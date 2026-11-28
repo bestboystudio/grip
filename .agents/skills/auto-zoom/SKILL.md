@@ -23,7 +23,10 @@ Turning clicks and typing into camera direction.
   A fixed 2x left a 27" display's text under 20 px and pushed a window's form past the frame.
   The level belongs to the recording, not the look: a preset neither carries nor sets it, and Default level resets to it.
   An iPhone or iPad records its panel's own pixels, so its scale is its pixels per point (the `capture` skill), and a phone's text reads large.
-- A zoomed view follows the cursor through a dead zone, panning only as the cursor nears the edge.
+- A zoomed view holds still while the cursor moves about in a dead zone, half the half view.
+  A cursor move that ends past it carries the view to center where it ends, as far along as the cursor is: the camera sets off with the cursor and lands with it.
+  A move runs one way, from where the cursor rests or turns back, so a fidget makes moves that end close by and pans nothing.
+  Held still until the cursor reached the zone's edge, the camera set off half a second late from a view at the screen's edge, and stopped with the cursor a quarter frame off center.
 - The camera sets off for a click or typing 0.28 s before it, twice that at Smooth: an auto zoom starts then, and so does a glide to a new place.
   The cursor leads, and the move lands through the action.
   A camera that is there by the click moves together with the cursor, and then everything stands still for a beat before the click.

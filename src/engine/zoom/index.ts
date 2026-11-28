@@ -5,6 +5,8 @@
 // camera there on the camera curve (easeCamera), as one zoom about the point of the screen that stays put.
 // Between moves three critically damped springs (center x, center y, scale) follow the cursor; a spring
 // stiff enough to follow turns a step across the zoomed screen into a whip pan, so springs never move it.
+// A cursor move that leaves the dead zone carries the springs' aim to center where it ends, in step with
+// the cursor, so the camera sets off and lands with it.
 // prepareZoom steps them exactly (closed form per step) at 120 Hz in output time; viewAt only reads
 // those samples, so a frame is a pure function of (project, t) and matches one rendered in sequence.
 // Output time means cuts and speed changes never shift or stretch an animation, and a cut that
@@ -58,7 +60,13 @@ const GLIDE = { min: 0.4, perView: 0.4, max: 2 } // s
 const moveTime = (views: number) => Math.min(GLIDE.min + GLIDE.perView * views, GLIDE.max)
 /** s the camera takes to zoom in to `level` from rest, or out to rest from it, at `pace`. */
 const zoomTime = (level: number, pace: number) => pace * moveTime(Math.abs(Math.log2(Math.max(level, 1e-3))) / 2)
-const DEAD_ZONE = 0.5 // the cursor roams this fraction of the half view before the camera pans
+/** The cursor roams this fraction of the half view and the camera holds still. A cursor move that ends past
+ *  it takes the camera to center where it ends, in step with the cursor: the camera sets off as the cursor
+ *  does and lands as it lands. Held still until the cursor reached the zone's edge, the camera set off half
+ *  a second late from a view at the screen's edge, and trailed the cursor in to stop with it off center. */
+const DEAD_ZONE = 0.5
+const STILL = 0.01 // output widths per s: a slower cursor is at rest, where a move ends
+const MOVE_STEPS = 6 // camera steps (50 ms) over which the cursor's motion is read
 const FOCUS_ZONE = 0.4 // clicked elements and typing stay this close to the center, so they show whole
 const EDGE_ZONE = 0.85 // the cursor never gets closer to the frame edge than this
 const WALL_ZONE = 0.95 // ...and when a fast flick outruns the trailing spring, never past this
@@ -532,6 +540,30 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
     // Off the shown area (another display, or cropped away): nothing to follow.
     return c && c.x >= r.x && c.x <= r.x + r.w && c.y >= r.y && c.y <= r.y + r.h ? { x: c.x, y: c.y } : null
   }
+  // The cursor's moves, per step: travel one way, from where it rests or turns back to where it rests or
+  // turns back again, so a cursor that fidgets makes moves that end close by. Motion is read over MOVE_STEPS
+  // steps, which bridges the still steps of a path with no smoothing between its events. A moving step's
+  // move runs from step `from` to step `to`; `len`, the path length to each step, says how far along it is.
+  const K = Math.ceil(map.duration / DT)
+  const X = new Float64Array(K + 1)
+  const Y = new Float64Array(K + 1)
+  for (let k = 0; k <= K; k++) {
+    const q = cursorPoint(cur, Math.min(k * DT, map.duration))
+    X[k] = q ? q.x : NaN
+    Y[k] = q ? q.y : NaN
+  }
+  const dx = (k: number) => (k < MOVE_STEPS ? 0 : X[k] - X[k - MOVE_STEPS])
+  const dy = (k: number) => (k < MOVE_STEPS ? 0 : Y[k] - Y[k - MOVE_STEPS])
+  const moving = new Uint8Array(K + 1)
+  for (let k = 0; k <= K; k++) moving[k] = +(Math.hypot(dx(k), dy(k)) >= STILL * W * MOVE_STEPS * DT)
+  const starts = (k: number) => moving[k] && (!moving[k - 1] || dx(k) * dx(k - MOVE_STEPS) + dy(k) * dy(k - MOVE_STEPS) < 0)
+  const len = new Float64Array(K + 1)
+  const from = new Int32Array(K + 1)
+  const to = new Int32Array(K + 1)
+  for (let k = 1; k <= K; k++) (len[k] = len[k - 1] + (Math.hypot(X[k] - X[k - 1], Y[k] - Y[k - 1]) || 0)), (from[k] = starts(k) ? k - 1 : moving[k] ? from[k - 1] : k)
+  to[K] = K
+  for (let k = K - 1; k >= 0; k--) to[k] = moving[k] && moving[k + 1] && !starts(k + 1) ? to[k + 1] : k
+  let move = null as { a: number; p: number; from: Pt; to: Pt | null } | null // the cursor's move now, and where it takes the view
 
   // Output-time windows during which a click or typing place must stay framed.
   const frames: Array<{ a: number; b: number; p: Pt }> = []
@@ -592,8 +624,21 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
         const first = frames.findIndex((f) => f.b >= seg.a && f.a <= seg.a + lead + 0.4)
         run = first >= 0 ? together(frames, first, seg.b, hw, hh) : null
         aim = run ?? cp ?? aim
+        move = null
       }
       c = aim ?? mid ?? { x: shown.x + shown.w / 2, y: shown.y + shown.h / 2 }
+      // A move that ends past the dead zone carries the view to center its end, as far along as the cursor is.
+      const j = Math.min(K, Math.round(tl / DT))
+      if (!cp || !moving[j]) move = null
+      else {
+        const a = from[j]
+        const L = len[to[j]] - len[a]
+        const p = L > 0 ? (len[j] - len[a]) / L : 1
+        const end = { x: X[to[j]], y: Y[to[j]] }
+        if (move?.a !== a) move = { a, p, from: c, to: Math.abs(end.x - c.x) > DEAD_ZONE * hw || Math.abs(end.y - c.y) > DEAD_ZONE * hh ? clampCenter(end, bounds, s, vp) : null }
+        const u = move.p < 1 ? (p - move.p) / (1 - move.p) : 1
+        if (move.to) c = { x: mix(move.from.x, move.to.x, u), y: mix(move.from.y, move.to.y, u) }
+      }
       // Click and typing places open their windows in order. One outside the focus zone, of the view or
       // of the run of places it frames, moves the action there: the view re-centers on it and the places
       // after it that fit, setting off as its window opens, LEAD before the click. Nudged only to the zone's
@@ -601,12 +646,12 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
       // opened from a corner button stays at the frame's side.
       const far = (p: Pt) => [c, run].some((q) => q && (Math.abs(p.x - q.x) > FOCUS_ZONE * hw || Math.abs(p.y - q.y) > FOCUS_ZONE * hh))
       for (let f; (f = frames[entered]) && f.a <= t; entered++) {
-        if (seg && far(f.p)) (c = run = together(frames, entered, seg.b, hw, hh)), (recenter = true)
+        if (seg && far(f.p)) (c = run = together(frames, entered, seg.b, hw, hh)), (recenter = true), (move = null)
       }
       // The latest place open holds the view; a newer one releases it. Between places the cursor roams a
-      // dead zone; while one holds the view, the cursor on its way there only has to stay in frame.
+      // dead zone; while a place holds the view, or a move carries it, the cursor only has to stay in frame.
       const spot = entered && frames[entered - 1].b >= tl ? frames[entered - 1].p : null
-      if (cp && !spot) c = keep(c, cp, DEAD_ZONE * hw, DEAD_ZONE * hh)
+      if (cp && !spot && !move?.to) c = keep(c, cp, DEAD_ZONE * hw, DEAD_ZONE * hh)
       const focus = spot ? [spot, ...points] : points // targeted points, which the level makes room for, go last
       for (const p of focus) c = keep(c, p, FOCUS_ZONE * hw, FOCUS_ZONE * hh)
       // The camera as it will sit once the view gets there (it steps back while zoomed in).

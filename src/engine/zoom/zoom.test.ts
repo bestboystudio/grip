@@ -128,6 +128,20 @@ test('dead zone: small moves do not pan, big moves do, and the cursor stays in f
   }
 })
 
+test('a move past the dead zone carries the view with the cursor, and it lands centered', () => {
+  // At 2x the half view is 720 screen px: a 560 px move ends past the dead zone, a 200 px one inside it.
+  const events = moves([[0, 1440, 900], [2, 1440, 900], [3, 2000, 900], [6, 2000, 900], [6.5, 1800, 900], [9, 1800, 900]])
+  const { p, view } = setup([zoom({ start: 0, end: 9, target: { kind: 'cursor' } })], events)
+  const x0 = view(2).center.x
+  const x1 = view(5).center.x
+  const c = (t: number) => cursorAt(p.cursor, t)!.x
+  // It sets off as the cursor does, and is as far along as the cursor at every point of the move.
+  for (const t of [2.25, 2.5, 2.75]) near((view(t).center.x - x0) / (x1 - x0), (c(t) - c(2)) / (c(5) - c(2)), 0.12, `at ${t}`)
+  near(x1, c(5), 0.5, 'centered once it lands')
+  // The move back ends in the dead zone: the view holds still.
+  for (const t of frames(5, 9)) near(view(t).center.x, x1, 0.5, `held at ${t}`)
+})
+
 test('clicked elements stay whole, but the cursor always stays in frame', () => {
   const click = (t: number, x: number, y: number): InputEvent => ({ t, type: 'down', x, y, button: 'left' })
   const path: Array<[number, number, number]> = [[0, 1440, 900], [3, 1440, 900], [4, 2100, 1250], [9.5, 2100, 1250], [9.9, 1440, 900], [10.1, 1440, 900], [10.4, 2700, 1700], [20, 2700, 1700]]
