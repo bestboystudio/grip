@@ -16,9 +16,9 @@ use objc2::rc::{Retained, Weak};
 use objc2::runtime::AnyObject;
 use objc2_app_kit::{
     NSAppearanceCustomization, NSAppearanceNameAqua, NSAppearanceNameDarkAqua, NSApplication, NSCursor, NSEvent, NSEventMask,
-    NSEventModifierFlags, NSView, NSWindow, NSWindowAnimationBehavior,
+    NSEventModifierFlags, NSEventTrackingRunLoopMode, NSEventType, NSView, NSWindow, NSWindowAnimationBehavior,
 };
-use objc2_foundation::NSArray;
+use objc2_foundation::{NSArray, NSDate, NSPoint};
 
 /// Whether the menu bar draws its icons white. It follows the wallpaper as well as the system
 /// appearance, so it is read off the window of Grip's own menu bar icon, the app's appearance until
@@ -74,9 +74,11 @@ thread_local! {
     static HANDLE: RefCell<Option<Retained<AnyObject>>> = const { RefCell::new(None) };
 }
 
-/// A press on `rect` (points from the top-left of the window's content) drags the window as a title bar
-/// does, with the closed hand; `None` takes the handle away. As a drag region (`-webkit-app-region`) the
-/// handle could show no cursor: AppKit takes the pointer there, and the page never sees it on the handle.
+/// A press on `rect` (points from the top-left of the window's content) drags the window, with the closed
+/// hand until the button comes up; `None` takes the handle away. As a drag region (`-webkit-app-region`)
+/// the handle could show no cursor: AppKit takes the pointer there, and the page never sees it on the
+/// handle. AppKit's own window drag (performWindowDragWithEvent) puts the arrow back as it starts, so the
+/// drag reads the mouse itself: nothing else sees the events that would set another cursor.
 /// ponytail: one window has a handle at a time; key the monitor by window when a second one wants one.
 #[napi]
 pub fn drag_by(handle: Buffer, rect: Option<crate::capture::Rect>) {
@@ -94,8 +96,24 @@ pub fn drag_by(handle: Buffer, rect: Option<crate::capture::Rect>) {
             if !on_handle(rect, w.contentRectForFrameRect(w.frame()).size.height, p.x, p.y) {
                 return e.as_ptr();
             }
+            let Some(mtm) = MainThreadMarker::new() else { return e.as_ptr() };
             NSCursor::closedHandCursor().set();
-            w.performWindowDragWithEvent(event);
+            let (from, origin) = (NSEvent::mouseLocation(), w.frame().origin);
+            let mask = NSEventMask::LeftMouseDragged | NSEventMask::LeftMouseUp;
+            let app = NSApplication::sharedApplication(mtm);
+            let mode = unsafe { NSEventTrackingRunLoopMode };
+            loop {
+                let next = app.nextEventMatchingMask_untilDate_inMode_dequeue(mask, Some(&NSDate::dateWithTimeIntervalSinceNow(0.1)), mode, true);
+                // Up where Grip never heard it (Mission Control opened mid-drag): waiting on would hold every other event.
+                if next.is_none() && NSEvent::pressedMouseButtons() & 1 == 0 {
+                    break;
+                }
+                let to = NSEvent::mouseLocation();
+                w.setFrameOrigin(NSPoint::new(origin.x + to.x - from.x, origin.y + to.y - from.y));
+                if next.is_some_and(|n| n.r#type() == NSEventType::LeftMouseUp) {
+                    break;
+                }
+            }
             null_mut()
         });
         *monitor = unsafe { NSEvent::addLocalMonitorForEventsMatchingMask_handler(NSEventMask::LeftMouseDown, &block) };
