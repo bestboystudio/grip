@@ -64,11 +64,11 @@ export function arrowPath(s: Arrow, n = 24): P[] {
 /** The head of an arrow along `line` (tail to tip): an open V, [one arm's end, the tip, the other's].
  *  Its arms turn 30 degrees off the line each way from where a circle around the tip crosses it, so on
  *  a curve the head points along the line's last stretch. The circle's radius is a fifth of the
- *  line's length, from one to three line widths. */
+ *  line's length, from one to four line widths. */
 export function arrowHead(line: P[], w = LINE): [P, P, P] {
   let len = 0
   for (let i = 1; i < line.length; i++) len += dist(line[i - 1], line[i])
-  const r = Math.min(Math.max(len / 5, w), w * 3)
+  const r = Math.min(Math.max(len / 5, w), w * 4)
   const tip = line.at(-1)!
   let i = line.length - 1
   while (i > 0 && dist(line[i - 1], tip) < r) i--

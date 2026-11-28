@@ -7,14 +7,14 @@ const close = (p: { x: number; y: number }, q: { x: number; y: number }, e = 1e-
 test('an arrow head is an open V, its arms 30 degrees off the line', () => {
   const [l, tip, r] = arrowHead([{ x: 0, y: 0 }, { x: 200, y: 0 }])
   assert.deepEqual(tip, { x: 200, y: 0 })
-  const c = Math.cos(Math.PI / 6) * LINE * 3
-  const s = Math.sin(Math.PI / 6) * LINE * 3
-  assert.ok(close(l, { x: 200 - c, y: -s }) && close(r, { x: 200 - c, y: s }), 'three line widths long, symmetric about the line')
+  const c = Math.cos(Math.PI / 6) * LINE * 4
+  const s = Math.sin(Math.PI / 6) * LINE * 4
+  assert.ok(close(l, { x: 200 - c, y: -s }) && close(r, { x: 200 - c, y: s }), 'four line widths long, symmetric about the line')
 })
 
-test('the head is a fifth of the arrow, from one to three line widths', () => {
+test('the head is a fifth of the arrow, from one to four line widths', () => {
   const head = (len: number) => Math.round(Math.hypot(...(([l, t]) => [t.x - l.x, t.y - l.y])(arrowHead([{ x: 0, y: 0 }, { x: len, y: 0 }]))) * 100) / 100
-  assert.deepEqual([2, 10, 30, 60, 200, 900].map(head), [2, LINE, 6, LINE * 3, LINE * 3, LINE * 3], 'a line shorter than one width: its whole length')
+  assert.deepEqual([2, 10, 30, 60, 200, 900].map(head), [2, LINE, 6, LINE * 3, LINE * 4, LINE * 4], 'a line shorter than one width: its whole length')
 })
 
 test('slips of the mouse are not marks', () => {
@@ -75,7 +75,7 @@ test('an arrow runs through its points on one smooth curve', () => {
   const mid = { x: (l.x + r.x) / 2, y: (l.y + r.y) / 2 }
   const k = 1 / Math.cos(Math.PI / 6)
   const at = { x: tip.x + (mid.x - tip.x) * k, y: tip.y + (mid.y - tip.y) * k }
-  assert.ok(Math.abs(Math.hypot(at.x - tip.x, at.y - tip.y) - LINE * 3) < 1e-6)
+  assert.ok(Math.abs(Math.hypot(at.x - tip.x, at.y - tip.y) - LINE * 4) < 1e-6)
   assert.ok(shapeAt([s], at, () => 0, 0.5) === 0 && at.y > 0, 'on the line, coming up to the tip from below')
 })
 
