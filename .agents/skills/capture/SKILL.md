@@ -27,7 +27,9 @@ Screen, window, area, and device recording.
   An arrow is one smooth curve through its points, and only they move it: a press on its line selects it, so a grab that misses a handle never shifts it off what it points at.
   Its handles are its points and a faint dot in the middle of each stretch; a drag on a dot adds a point there, so each half bends again.
   The dots show only while the pointer is on the arrow: shown on every selected arrow, they crowded it.
-  The head is a tenth of the arrow's length, from 16 to 40 pt, and the shaft widens with it: one head size looked lost on a long arrow, and a big head on a thin shaft looked like a dart.
+  Each stretch is a cubic Bezier whose handles run along the line between the points either side, a sixth of it times 1.25, and at the tail and tip they sit on the point, so the line eases out and in.
+  The line has one width, and the head is an open V, its arms 30 degrees off the line from where a circle round the tip crosses it: a fifth of the length, from one to three line widths.
+  The add dots sit halfway along each stretch by length.
   A point dragged back near the straight line between its neighbors drops, and that stretch goes straight.
   Copy is the one way out; the result card saves to the Desktop, since nobody used the picker's own Save.
   A drawn screenshot keeps the image as taken and its shapes beside the copy (`Capture.marks`), so Edit opens them as the still's own shapes, still movable.

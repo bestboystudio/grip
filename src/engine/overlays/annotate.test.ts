@@ -1,26 +1,20 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { arrowHandles, arrowOutline, arrowPath, dragHandle, halvings, handleAt, LINE, moved, shapeAt, tiny, type Arrow, type Shape } from './annotate.ts'
+import { arrowHandles, arrowHead, arrowPath, dragHandle, halvings, handleAt, LINE, moved, shapeAt, tiny, type Arrow, type Shape } from './annotate.ts'
 
-test('an arrow is one outline: a tapered shaft and a swept-back head, smaller on short arrows', () => {
-  const [tip, left, neckL, tailL, tailR, neckR, right] = arrowOutline([{ x: 0, y: 0 }, { x: 200, y: 0 }])
+const close = (p: { x: number; y: number }, q: { x: number; y: number }, e = 1e-6) => Math.hypot(p.x - q.x, p.y - q.y) < e
+
+test('an arrow head is an open V, its arms 30 degrees off the line', () => {
+  const [l, tip, r] = arrowHead([{ x: 0, y: 0 }, { x: 200, y: 0 }])
   assert.deepEqual(tip, { x: 200, y: 0 })
-  assert.ok(left.x < neckL.x && neckL.x < tip.x, 'the barbs sweep back past the neck')
-  assert.ok(Math.abs(tailL.y) < Math.abs(neckL.y) && Math.abs(neckL.y) < Math.abs(left.y), 'tail < shaft < head')
-  assert.equal(tailL.x, 0)
-  for (const [l, r] of [[left, right], [neckL, neckR], [tailL, tailR]]) assert.deepEqual([l.x, l.y], [r.x, -r.y])
-  assert.ok(200 - left.x <= LINE * 5 + 1e-9)
-  const short = arrowOutline([{ x: 0, y: 0 }, { x: 0, y: 10 }])
-  assert.ok(10 - short[1].y <= 6 + 1e-9, 'head at most 60% of a short arrow')
+  const c = Math.cos(Math.PI / 6) * LINE * 3
+  const s = Math.sin(Math.PI / 6) * LINE * 3
+  assert.ok(close(l, { x: 200 - c, y: -s }) && close(r, { x: 200 - c, y: s }), 'three line widths long, symmetric about the line')
 })
 
-test('the head grows with the arrow, and the shaft with the head', () => {
-  const head = (len: number) => {
-    const [tip, left, neck] = arrowOutline([{ x: 0, y: 0 }, { x: len, y: 0 }])
-    return { head: Math.round(tip.x - left.x), neck: Math.round(neck.y * 100) / 100 }
-  }
-  assert.deepEqual([100, 160, 300, 400, 900].map((l) => head(l).head), [16, 16, 30, 40, 40], 'a tenth of the length, from 4 to 10 line widths')
-  assert.equal(head(400).neck, 2 * head(200).neck, 'twice the head, twice the shaft')
+test('the head is a fifth of the arrow, from one to three line widths', () => {
+  const head = (len: number) => Math.round(Math.hypot(...(([l, t]) => [t.x - l.x, t.y - l.y])(arrowHead([{ x: 0, y: 0 }, { x: len, y: 0 }]))) * 100) / 100
+  assert.deepEqual([2, 10, 30, 60, 200, 900].map(head), [2, LINE, 6, LINE * 3, LINE * 3, LINE * 3], 'a line shorter than one width: its whole length')
 })
 
 test('slips of the mouse are not marks', () => {
@@ -75,19 +69,14 @@ test('an arrow runs through its points on one smooth curve', () => {
     return Math.abs(Math.atan2(r.y - q.y, r.x - q.x) - Math.atan2(q.y - p.y, q.x - p.x))
   }
   assert.ok(turn(24) < 0.2 && turn(48) < 0.2)
-  const [tip, left, ...rest] = arrowOutline(path)
-  const right = rest.at(-1)!
+  // The head points along the last stretch: its arms meet the line where a circle round the tip does.
+  const [l, tip, r] = arrowHead(path)
   assert.deepEqual(tip, s.b)
-  // The head points along the last stretch, which comes up to the tip from below the line.
-  assert.ok(left.x < tip.x && right.x < tip.x && left.y > tip.y - 1, 'barbs behind the tip')
-  const shaft = rest.slice(0, -1)
-  assert.ok(shaft.length > 20, 'the shaft follows the curve in many points')
-  const off = (q: { x: number; y: number }) => Math.min(...path.slice(1).map((b, i) => {
-    const a = path[i]
-    const t = Math.max(0, Math.min(1, ((q.x - a.x) * (b.x - a.x) + (q.y - a.y) * (b.y - a.y)) / ((b.x - a.x) ** 2 + (b.y - a.y) ** 2)))
-    return Math.hypot(a.x + (b.x - a.x) * t - q.x, a.y + (b.y - a.y) * t - q.y)
-  }))
-  for (const q of shaft) assert.ok(off(q) <= LINE * 10 * 0.11 + 1e-6, 'every shaft point hugs the curve, at most half the widest shaft off it')
+  const mid = { x: (l.x + r.x) / 2, y: (l.y + r.y) / 2 }
+  const k = 1 / Math.cos(Math.PI / 6)
+  const at = { x: tip.x + (mid.x - tip.x) * k, y: tip.y + (mid.y - tip.y) * k }
+  assert.ok(Math.abs(Math.hypot(at.x - tip.x, at.y - tip.y) - LINE * 3) < 1e-6)
+  assert.ok(shapeAt([s], at, () => 0, 0.5) === 0 && at.y > 0, 'on the line, coming up to the tip from below')
 })
 
 test('an arrow is picked up on its curve, moves only by its points, and gains one where a stretch is dragged', () => {

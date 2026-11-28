@@ -35,31 +35,20 @@ export const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, system-ui, sans-s
 /** An arrow's points in order: its tail, the points its line passes through, its tip. */
 export const arrowPoints = (s: Arrow): P[] => [s.a, ...(s.via ?? []), s.b]
 
-/** The point at t (0..1) of the stretch from p1 to p2, its curve shaped by the points around them
- *  (centripetal Catmull-Rom, Barry and Goldman's form): each stretch is one cubic Bezier through its two
- *  points, and the line stays smooth through every point, with no loops or cusps where they bunch up. */
-function through(p0: P, p1: P, p2: P, p3: P, t: number): P {
-  const k = (a: P, b: P) => Math.max(Math.sqrt(Math.hypot(b.x - a.x, b.y - a.y)), 1e-4)
-  const t1 = k(p0, p1)
-  const t2 = t1 + k(p1, p2)
-  const t3 = t2 + k(p2, p3)
-  const u = t1 + (t2 - t1) * t
-  const lerp = (a: P, b: P, ta: number, tb: number): P => ({ x: ((tb - u) * a.x + (u - ta) * b.x) / (tb - ta), y: ((tb - u) * a.y + (u - ta) * b.y) / (tb - ta) })
-  const a1 = lerp(p0, p1, 0, t1)
-  const a2 = lerp(p1, p2, t1, t2)
-  const a3 = lerp(p2, p3, t2, t3)
-  return lerp(lerp(a1, a2, 0, t2), lerp(a2, a3, t1, t3), t1, t2)
-}
+const dist = (a: P, b: P) => Math.hypot(b.x - a.x, b.y - a.y)
 
-/** The point at t (0..1) of stretch j of the line through `ps` (from ps[j] to ps[j + 1]). Past an
- *  end, the line goes on straight, as if mirrored there. */
+/** The point at t (0..1) of stretch j of the line through `ps` (from ps[j] to ps[j + 1]): one cubic
+ *  Bezier whose handles point along the line between the points either side, a sixth of it times
+ *  1.25, a little fuller than Catmull-Rom. At the tail and the tip the handle sits on the point itself,
+ *  so the line eases out of one and into the other. Two points make a straight line. */
 function stretch(ps: P[], j: number, t: number): P {
-  const p1 = ps[j]
-  const p2 = ps[j + 1]
-  if (ps.length === 2) return { x: p1.x + (p2.x - p1.x) * t, y: p1.y + (p2.y - p1.y) * t }
-  const p0 = ps[j - 1] ?? { x: 2 * p1.x - p2.x, y: 2 * p1.y - p2.y }
-  const p3 = ps[j + 2] ?? { x: 2 * p2.x - p1.x, y: 2 * p2.y - p1.y }
-  return through(p0, p1, p2, p3, t)
+  const [p1, p2] = [ps[j], ps[j + 1]]
+  const k = 1.25 / 6
+  const c1 = j === 0 ? p1 : { x: p1.x + (p2.x - ps[j - 1].x) * k, y: p1.y + (p2.y - ps[j - 1].y) * k }
+  const c2 = j === ps.length - 2 ? p2 : { x: p2.x - (ps[j + 2].x - p1.x) * k, y: p2.y - (ps[j + 2].y - p1.y) * k }
+  const u = 1 - t
+  const [a, b, c, d] = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t]
+  return { x: a * p1.x + b * c1.x + c * c2.x + d * p2.x, y: a * p1.y + b * c1.y + c * c2.y + d * p2.y }
 }
 
 /** An arrow's line from tail to tip: its two ends when straight, else `n` points per stretch along its
@@ -72,55 +61,47 @@ export function arrowPath(s: Arrow, n = 24): P[] {
   return out.filter((q, i) => !i || q.x !== out[i - 1].x || q.y !== out[i - 1].y)
 }
 
-/** An arrow along `line` (tail to tip) as one outline, tip first around: a shaft that widens from a
- *  fine tail to the head, and a head whose barbs sweep back past where the shaft meets it. The shaft
- *  follows the line, and the head points along its last stretch. The head grows with the line: a
- *  tenth of its length, from 4 to 10 line widths, and at most 60% of a very short arrow. */
-export function arrowOutline(line: P[], w = LINE): P[] {
-  const at0 = [0] // length along the line up to each of its points
-  for (let i = 1; i < line.length; i++) at0.push(at0[i - 1] + Math.hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y))
-  const len = at0.at(-1) || 1
-  const b = line.at(-1)!
-  /** The point `back` along the line from the tip, and the unit vector to its +side. */
-  const along = (back: number): [P, P] => {
-    const d = len - back
-    let i = 1
-    while (i < line.length - 1 && at0[i] < d) i++
-    const [p, q] = [line[i - 1], line[i]]
-    const l = at0[i] - at0[i - 1] || 1
-    const f = (d - at0[i - 1]) / l
-    return [{ x: p.x + (q.x - p.x) * f, y: p.y + (q.y - p.y) * f }, { x: -(q.y - p.y) / l, y: (q.x - p.x) / l }]
+/** The head of an arrow along `line` (tail to tip): an open V, [one arm's end, the tip, the other's].
+ *  Its arms turn 30 degrees off the line each way from where a circle around the tip crosses it, so on
+ *  a curve the head points along the line's last stretch. The circle's radius is a fifth of the
+ *  line's length, from one to three line widths. */
+export function arrowHead(line: P[], w = LINE): [P, P, P] {
+  let len = 0
+  for (let i = 1; i < line.length; i++) len += dist(line[i - 1], line[i])
+  const r = Math.min(Math.max(len / 5, w), w * 3)
+  const tip = line.at(-1)!
+  let i = line.length - 1
+  while (i > 0 && dist(line[i - 1], tip) < r) i--
+  let at = line[0] // a line shorter than the circle: its tail
+  if (i > 0) {
+    // Where the segment from line[i - 1] (outside the circle) to line[i] (inside) crosses it.
+    const [a, b] = [line[i - 1], line[i]]
+    const [dx, dy, fx, fy] = [b.x - a.x, b.y - a.y, a.x - tip.x, a.y - tip.y]
+    const A = dx * dx + dy * dy
+    const B = fx * dx + fy * dy
+    const f = (-B - Math.sqrt(Math.max(0, B * B - A * (fx * fx + fy * fy - r * r)))) / A
+    at = { x: a.x + dx * f, y: a.y + dy * f }
   }
-  const head = Math.min(Math.max(len * 0.1, w * 4), w * 10, len * 0.6)
-  const barb = head * 0.55 // half the head's width
-  const neck = head * 0.72 // where the shaft meets the head
-  const shaft = head * 0.11 // half the shaft's width there: it widens with the head, so a long arrow keeps its shape
-  const tail = shaft * 0.3
-  // The head is rigid, along the line from the neck to the tip.
-  const [n] = along(neck)
-  const hl = Math.hypot(b.x - n.x, b.y - n.y) || 1
-  const ux = (b.x - n.x) / hl
-  const uy = (b.y - n.y) / hl
-  const at = (back: number, side: number): P => ({ x: b.x - ux * back - uy * side, y: b.y - uy * back + ux * side }) // back from the tip
-  // The shaft, from the neck to the tail: a point every few points along a curve.
-  // ponytail: offsets fold on a bend tighter than the shaft's half width, a stroked shaft if one shows.
-  const steps = line.length > 2 ? Math.max(2, Math.ceil((len - neck) / 4)) : 1
-  const left: P[] = []
-  const right: P[] = []
-  for (let i = 0; i <= steps; i++) {
-    const [q, v] = along(neck + ((len - neck) * i) / steps)
-    const half = shaft + ((tail - shaft) * i) / steps
-    left.push({ x: q.x + v.x * half, y: q.y + v.y * half })
-    right.push({ x: q.x - v.x * half, y: q.y - v.y * half })
-  }
-  return [b, at(head, barb), ...left, ...right.reverse(), at(head, -barb)]
+  const turn = (t: number): P => ({
+    x: tip.x + (at.x - tip.x) * Math.cos(t) - (at.y - tip.y) * Math.sin(t),
+    y: tip.y + (at.x - tip.x) * Math.sin(t) + (at.y - tip.y) * Math.cos(t),
+  })
+  return [turn(Math.PI / 6), tip, turn(-Math.PI / 6)]
+}
+
+/** The point halfway along stretch j of the line through `ps`, by its length. */
+function middle(ps: P[], j: number, n = 32): P {
+  const q = Array.from({ length: n + 1 }, (_, i) => stretch(ps, j, i / n))
+  const run = [0]
+  for (let i = 1; i <= n; i++) run.push(run[i - 1] + dist(q[i - 1], q[i]))
+  return q[run.findIndex((d) => d >= run[n] / 2)]
 }
 
 /** An arrow's handles: its points, then the middle of each stretch between two, where a drag adds a
  *  point (handle `points.length + j` sits on stretch j). */
 export function arrowHandles(s: Arrow): { points: P[]; adds: P[] } {
   const ps = arrowPoints(s)
-  return { points: ps, adds: ps.slice(1).map((_, j) => stretch(ps, j, 0.5)) }
+  return { points: ps, adds: ps.slice(1).map((_, j) => middle(ps, j)) }
 }
 
 /** The handle of `s` nearest p within `r` points (an index into its points, then its adds), or -1. */
@@ -198,13 +179,14 @@ export function paintShapes(ctx: Ctx, shapes: Shape[], image: CanvasImageSource 
         ctx.roundRect(r.x, r.y, r.w, r.h, Math.min(4, r.w / 2, r.h / 2))
         ctx.stroke()
       } else if (s.kind === 'arrow') {
+        // The line and its head in one stroke: one shadow, and none falling from the head on the line.
+        const line = arrowPath(s)
+        const [l, tip, r] = arrowHead(line)
         ctx.beginPath()
-        for (const q of arrowOutline(arrowPath(s))) ctx.lineTo(q.x, q.y)
-        ctx.closePath()
-        ctx.fill()
-        // Corners rounded a hair, with no second shadow falling on the fill.
-        ctx.shadowColor = 'transparent'
-        ctx.lineWidth = LINE * 0.25
+        for (const q of line) ctx.lineTo(q.x, q.y)
+        ctx.moveTo(l.x, l.y)
+        ctx.lineTo(tip.x, tip.y)
+        ctx.lineTo(r.x, r.y)
         ctx.stroke()
       } else if (s.kind === 'text') {
         ctx.font = `600 ${FONT}px ${FONT_FAMILY}`
