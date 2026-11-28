@@ -25,14 +25,14 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset=".github/readme/hero-light.avif">
-    <img src=".github/readme/hero.avif" width="100%" alt="A deployments dashboard polished by Grip on a pastel iridescent wallpaper, in a seamless loop: a glass loupe on the top build's Ready status lets go as the cursor leaves, and the view zooms in as it glides to the Deploy button. The click swells through the screen and the build turns Building. A loupe appears on the cursor as it sweeps back, grows wide over the build's row, closes onto the status, and tightens as the build turns Ready.">
+    <img src=".github/readme/hero.avif" width="100%" alt="A deployments dashboard polished by Grip on a pastel iridescent wallpaper, in a seamless loop: the view zooms in as the cursor glides to the Deploy button. The click swells through the screen and the build turns Building. The view stays in and follows the cursor back to the build's status, holds as the build turns Ready, and zooms out.">
   </picture>
 </p>
 
 <p align="center">
-  <sub>Exported by Grip from a raw 4-second take.
+  <sub>Exported by Grip from a raw 5-second take.
   The zoom, the smooth cursor, and the click swell are automatic.
-  The only edits: a wallpaper, a glass loupe that follows the cursor and changes size, and a larger cursor.
+  The only edits: a wallpaper and a larger cursor.
   The take ends where it starts, so it loops.</sub>
 </p>
 

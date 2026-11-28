@@ -318,8 +318,10 @@ export const defaultStyle = (): Style => ({
 export const uid = () => crypto.randomUUID().slice(0, 8)
 
 /** A preset's look on a project: all of `look` but the camera's corner, which stays where the
- *  project has it (a new recording starts in its preset's corner; after that it is an edit). */
-export const lookOn = (look: Style, style: Style): Style => ({ ...look, camera: { ...look.camera, position: style.camera.position } })
+ *  project has it (a new recording starts in its preset's corner; after that it is an edit), and the
+ *  auto zoom level, which the recording's text size sets: a preset saved on a large display would
+ *  zoom a window's recording past the frame. */
+export const lookOn = (look: Style, style: Style): Style => ({ ...look, camera: { ...look.camera, position: style.camera.position }, autoZoom: { ...look.autoZoom, level: style.autoZoom.level } })
 
 /** Whether `style` is still `look` as applied (lookOn): equal as data, key order aside. */
 export function sameLook(look: Style, style: Style): boolean {

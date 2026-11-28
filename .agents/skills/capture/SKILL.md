@@ -62,6 +62,8 @@ Screen, window, area, and device recording.
   A 3-hour recording kept as tens of thousands of segment files is slow to copy, back up, and upload.
 - Window mode resizes the window to preset sizes precisely, focuses it before start, and follows it as it moves.
 - iPhone and iPad over USB (CoreMediaIO) and iPhone Mirroring, including device rotation and device audio.
+  A device sends its panel's own pixels and nothing about its points, so its scale comes from its size (`device_scale`): 3 for most iPhones, 2 for iPads and the 2x iPhones.
+  Recorded as 1, a phone's text counted at a third of its size, and auto zoom went far deeper than the text needed.
 - Request screen recording, accessibility, microphone, and camera permissions just in time, each with a one-line reason, and recover from a revoked permission.
 
 Done when every mode survives start/stop spam, a display unplugged mid-recording, and a full disk, and yields a playable file whose first frame is real content.

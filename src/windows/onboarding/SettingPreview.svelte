@@ -387,12 +387,12 @@
     0%,
     24% {
       scale: 1;
-      animation-timing-function: ease-out; /* the video's curve, in and out */
+      animation-timing-function: cubic-bezier(0.3, 0, 0, 1); /* the video's camera curve, in and out */
     }
     42%,
     72% {
       scale: 2;
-      animation-timing-function: ease-out;
+      animation-timing-function: cubic-bezier(0.3, 0, 0, 1);
     }
     90%,
     100% {

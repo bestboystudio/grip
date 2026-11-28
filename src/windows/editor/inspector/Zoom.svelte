@@ -4,6 +4,7 @@
   import { screenCrop, type Zoom } from '../../../shared/project.ts'
   import { fileUrl } from '../../../engine/media/index.ts'
   import { LOUPE_SIZE, setAutoZoom } from '../../../engine/zoom/index.ts'
+  import { readableLevel } from '../../../engine/scene.ts'
   import Section from '../../../ui/Section.svelte'
   import Segmented from '../../../ui/Segmented.svelte'
   import Slider from '../../../ui/Slider.svelte'
@@ -15,6 +16,7 @@
   const z = $derived(selected[0])
   const screen = $derived(project.sources.screen)
   const crop = $derived(screenCrop(project)) // the picker shows the part of the screen the video does
+  const readable = $derived(readableLevel(project)) // where Default level resets to: body text 26 px at 1080p
 
   const setAuto = (enabled: boolean) => edit((p) => setAutoZoom(p, doc.events, { ...p.style.autoZoom, enabled }, zoomLook()))
   const setAutoLevel = (level: number, merge?: string) => edit((p) => setAutoZoom(p, doc.events, { ...p.style.autoZoom, level }), merge)
@@ -53,13 +55,14 @@
     each((s) => { s.target = { kind: 'point', x: c(x + dx, crop.x, crop.w), y: c(y + dy, crop.y, crop.h) } })
   }
   const pct = (v: number) => `${Math.round(v * 100)}%`
+  const level = (v: number) => `${v.toFixed(2).replace(/0$/, '')}×` // 1.65×, 2.0×: the 0.05 steps show
   const css = (v: number) => `${v * 100}%`
 </script>
 
 {#if z}
   <Section title={selected.length > 1 ? `${selected.length} zooms selected` : z.auto ? 'Selected zoom (automatic)' : 'Selected zoom'}>
     <Toggle label="Enabled" checked={z.enabled} onchange={(v) => each((s) => (s.enabled = v))} />
-    <Slider label="Level" value={z.level} min={1.1} max={6} step={0.05} initial={auto.level} format={(v) => `${v.toFixed(1)}×`} onchange={(v, m) => each((s) => (s.level = v), m)} />
+    <Slider label="Level" value={z.level} min={1.1} max={6} step={0.05} initial={auto.level} format={level} onchange={(v, m) => each((s) => (s.level = v), m)} />
     <Segmented
       label="Type"
       value={z.mode ?? 'zoom'}
@@ -116,7 +119,7 @@
 
 <Section title="Auto zoom">
   <Toggle label="Zoom on clicks and typing" hint="Automatic zooms are ordinary timeline items you can edit or turn off one by one. Turn it off for new recordings in Settings." checked={auto.enabled} onchange={setAuto} />
-  <Slider label="Default level" value={auto.level} min={1.25} max={4} step={0.05} initial={2} disabled={!auto.enabled} format={(v) => `${v.toFixed(1)}×`} onchange={setAutoLevel} />
+  <Slider label="Default level" value={auto.level} min={1.25} max={4} step={0.05} initial={readable} disabled={!auto.enabled} format={level} onchange={setAutoLevel} />
 </Section>
 
 <style>
