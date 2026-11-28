@@ -1,12 +1,10 @@
 // Owner: auto-zoom. Camera direction: zoom items (source time) -> the zoom camera (View) and the
 // glass loupe in OUTPUT time, plus generateAutoZooms (clicks and typing -> Zoom items).
 //
-// The camera is three critically damped springs (center x, center y, scale) chasing a target.
-// Springing scale itself, not its log, front-loads a zoom in (it pops in, then lands softly on the
-// content) and eases a zoom out away from the content before it opens up.
-// A change of zooms while zoomed in (back to back, or one coming on or off over another) glides the
-// target to the new framing, eased in and out, instead of stepping it: a spring that stiff turns a
-// step across the zoomed screen into a whip pan.
+// Every change of framing (a zoom in or out, one zoom into the next, re-centering on a new place) moves the
+// camera there on the camera curve (easeCamera), as one zoom about the point of the screen that stays put.
+// Between moves three critically damped springs (center x, center y, scale) follow the cursor; a spring
+// stiff enough to follow turns a step across the zoomed screen into a whip pan, so springs never move it.
 // prepareZoom steps them exactly (closed form per step) at 120 Hz in output time; viewAt only reads
 // those samples, so a frame is a pure function of (project, t) and matches one rendered in sequence.
 // Output time means cuts and speed changes never shift or stretch an animation, and a cut that
@@ -41,13 +39,13 @@ import { mapRange, toOutput, type TimeMap } from '../../shared/timemap.ts'
 import type { Loupe, SceneInput, View } from '../scene.ts'
 import { frameOf, pipCameraAt, screenAt, type prepareLayout, type ScreenPlace } from '../layout.ts'
 import { cursorPoint, type prepareCursor } from '../motion/index.ts'
-import { easeGlide, easeOut, springProgress, mix, type SpringConfig } from '../motion/spring.ts'
+import { easeCamera, easeGlide, easeOut, springProgress, mix, type SpringConfig } from '../motion/spring.ts'
 import { idleSegments, typingSegments, type Segment } from '../input/index.ts'
 
 const DT = 1 / 120 // s between camera samples
 /** Camera springs per screen animation style, all critical (no overshoot), for following the cursor
  *  between moves: a critical spring trails a moving target by 2 / omega s, so following aims that far
- *  ahead. Every move to a new framing runs on the ease-out curve instead, PACE times as long in the style. */
+ *  ahead. Every move to a new framing runs on the camera curve instead, PACE times as long in the style. */
 const SPRINGS: Record<Style['screenAnimation'], SpringConfig> = {
   focused: { stiffness: 196, damping: 28, mass: 1 },
   smooth: { stiffness: 49, damping: 14, mass: 1 },
@@ -55,8 +53,8 @@ const SPRINGS: Record<Style['screenAnimation'], SpringConfig> = {
 const PACE: Record<Style['screenAnimation'], number> = { focused: 1, smooth: 2 }
 const BRIDGE = 1 // s: a shorter gap between zooms pans across instead of zooming out and back in
 /** A change of framing (zooming in or out, one zoom into the next, re-centering) moves the camera there
- *  on the ease-out curve: this long, plus this much per view it moves, at most this. */
-const GLIDE = { min: 0.3, perView: 0.3, max: 1.5 } // s
+ *  on the camera curve: this long, plus this much per view it moves, at most this. 2x takes 0.6 s, 90% in by 0.33 s. */
+const GLIDE = { min: 0.4, perView: 0.4, max: 2 } // s
 const moveTime = (views: number) => Math.min(GLIDE.min + GLIDE.perView * views, GLIDE.max)
 /** s the camera takes to zoom in to `level` from rest, or out to rest from it, at `pace`. */
 const zoomTime = (level: number, pace: number) => pace * moveTime(Math.abs(Math.log2(Math.max(level, 1e-3))) / 2)
@@ -87,16 +85,19 @@ const autoLevel = (level: number, mode: Zoom['mode']) => (mode === 'loupe' ? Mat
 const MERGE_GAP = 2 // s: auto zooms closer than this merge; zooming out and back in that fast looks erratic
 const MIN_AUTO = 1.2 // s: shorter auto zooms (clipped by the recording's ends) are dropped
 const FAR_JUMPS_PER_S = 0.5 // an auto zoom panning a half view more often than this is erratic: skipped
-/** s a lens at `level` takes to be picked up off the screen: a quarter less than the camera takes to zoom
- *  in that far. It lies flat at LOUPE_FLAT of its radius at 1x, its shadow tight under its rim; pulled up
+/** s a move on ease-out takes to be as far along (9/10) as the camera curve is after `s`. Loupes run on
+ *  ease-out and the glide curve, timed by what the camera took on ease-out. */
+const easeOutTime = (s: number) => 0.75 * s
+/** s a lens at `level` takes to be picked up off the screen: a quarter less than the camera took to zoom
+ *  in that far on ease-out. It lies flat at LOUPE_FLAT of its radius at 1x, its shadow tight under its rim; pulled up
  *  on the glide curve, it grows, magnifies, and its shadow drops away. It goes back down 30% faster. */
-const lensIn = (level: number) => 0.75 * zoomTime(level, PACE.focused)
+const lensIn = (level: number) => 0.75 * easeOutTime(zoomTime(level, PACE.focused))
 const lensOut = (level: number) => 0.7 * lensIn(level)
 const LOUPE_FLAT = 0.78
 /** s the glass (bevel light, dispersion) takes to show as a lens picks up. Put down, it dissolves with the
  *  move instead: flat glass left on the screen shows only its rim, a ring with nothing in it. */
 const LOUPE_GLASS = 0.08
-const LOUPE_GLIDE = zoomTime(2, PACE.focused) // s: one loupe glides into the next's target, level, size, and shape
+const LOUPE_GLIDE = easeOutTime(zoomTime(2, PACE.focused)) // s: one loupe glides into the next's target, level, size, and shape
 const LOUPE_FOLLOW: SpringConfig = { stiffness: 120, damping: 2 * 0.65 * Math.sqrt(120), mass: 1 } // follows the cursor softly, a little overshoot
 const LOUPE_LEAD = LOUPE_FOLLOW.damping / LOUPE_FOLLOW.stiffness // s: the follow spring trails a steady glide by this, so it aims that far ahead
 const LOUPE_TOP = 0.85 // the flat top's share of the lens radius (shaders.wgsl BEVEL): only it shows the content magnified
@@ -636,11 +637,11 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
     }
     const u = glide ? (t - glide.t0) / glide.dur : 1
     if (glide) {
-      // On the ease-out curve, as a zoom about the one point of the screen that stays put, in log scale:
+      // On the camera curve, as a zoom about the one point of the screen that stays put, in log scale:
       // every view on the way lies between the first and the last, so the screen flows under the camera
       // and never meets its edge. A clamp to the screen each step pinned the view to the corner it
       // zoomed toward within a few frames, and the rest of the move only spread out from there.
-      const left = 1 - easeOut(u) // 0 from u = 1: the move's last step lands on the framing
+      const left = 1 - easeCamera(u) // 0 from u = 1: the move's last step lands on the framing
       const s0 = glide.from
       const v = s * (s0 / s) ** left
       const at = (a: number, b: number) => (Math.abs(s - s0) < 1e-4 ? b + (a - b) * left : ((b * s - a * s0) / (s - s0)) * (1 - s0 / v) + (a * s0) / v)

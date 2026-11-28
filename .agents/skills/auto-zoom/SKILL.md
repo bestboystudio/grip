@@ -54,8 +54,8 @@ Turning clicks and typing into camera direction.
 - A loupe following the cursor keeps it on the magnifying flat top through the fastest flick: the lens aims ahead by its spring's lag, and a cursor that reaches the edge of what the flat top shows carries the lens along.
   A lens that trails a flick hides the cursor under its glass, then curls it back in at the rim, which reads as a stutter.
 - A loupe is picked up off the screen: it lies flat at 1x and 0.78 of its radius, then rises on the glide curve (the `motion` skill), growing and magnifying as it comes up.
-  It takes a quarter less than the camera's time to zoom in to its level, and it goes back down 30% faster.
-  On the camera's own curve and time, a lens is half open after 10 frames and reads as sluggish.
+  It rises to 2x in 0.34 s, longer the deeper its level, and it goes back down 30% faster.
+  On the camera's own curve and time, a lens is half open after 9 frames and reads as sluggish.
   Its glass shows in 0.08 s as it picks up, and dissolves with the move as it goes down.
   Flat glass left on the screen once its magnification is gone shows only its rim: a ring with nothing in it.
   Its shadow darkens with the square of its lift, so it lands last, and drops away from under the rim as it softens.
@@ -67,8 +67,9 @@ Turning clicks and typing into camera direction.
 - A loupe appears by growing its magnification from 1 with its content opaque; fading its content in shows the screen twice, magnified over unmagnified.
 - Zooms may overlap, and none of them wins: overlapping zooms combine.
   The camera takes the deepest level on and keeps every targeted point, and the followed cursor, in frame; it backs out to fit them, never past the shallowest zoom on.
-- Every camera move, in, out, or to a new framing, runs on the ease-out curve (the `motion` skill), longer the further the framing moves: 0.45 s for a 2x zoom in or out at Focused, twice that at Smooth.
-  A third longer, the move is still under way well after the click it serves, and the video reads as slow.
+- Every camera move, in, out, or to a new framing, runs on the camera curve (the `motion` skill), longer the further the framing moves: 0.6 s for a 2x zoom in or out at Focused, 90% there by 0.33 s, and twice that at Smooth.
+  It sets off from rest; on ease-out the whole picture jumps to full speed in the first frame, which reads as a jolt.
+  Slower still, the move is under way well after the click it serves, and the video reads as slow.
   A spring as stiff as a snappy zoom in, given a change of framing as one step, whips a pan across the zoomed screen half way in a tenth of a second, which reads as a jump.
 - A camera move is one zoom about the point that stays put on screen, in log scale, so the screen flows under the camera.
   Every view on the way lies between the first and the last, so none needs clamping to the screen.
