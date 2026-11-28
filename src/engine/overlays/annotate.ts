@@ -74,7 +74,8 @@ export function arrowPath(s: Arrow, n = 24): P[] {
 
 /** An arrow along `line` (tail to tip) as one outline, tip first around: a shaft that widens from a
  *  fine tail to the head, and a head whose barbs sweep back past where the shaft meets it. The shaft
- *  follows the line, and the head points along its last stretch. Short arrows get a smaller head. */
+ *  follows the line, and the head points along its last stretch. The head grows with the line: a
+ *  tenth of its length, from 4 to 10 line widths, and at most 60% of a very short arrow. */
 export function arrowOutline(line: P[], w = LINE): P[] {
   const at0 = [0] // length along the line up to each of its points
   for (let i = 1; i < line.length; i++) at0.push(at0[i - 1] + Math.hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y))
@@ -90,10 +91,10 @@ export function arrowOutline(line: P[], w = LINE): P[] {
     const f = (d - at0[i - 1]) / l
     return [{ x: p.x + (q.x - p.x) * f, y: p.y + (q.y - p.y) * f }, { x: -(q.y - p.y) / l, y: (q.x - p.x) / l }]
   }
-  const head = Math.min(w * 5, len * 0.6)
+  const head = Math.min(Math.max(len * 0.1, w * 4), w * 10, len * 0.6)
   const barb = head * 0.55 // half the head's width
   const neck = head * 0.72 // where the shaft meets the head
-  const shaft = Math.min(w * 0.55, barb * 0.4) // half the shaft's width there
+  const shaft = head * 0.11 // half the shaft's width there: it widens with the head, so a long arrow keeps its shape
   const tail = shaft * 0.3
   // The head is rigid, along the line from the neck to the tip.
   const [n] = along(neck)

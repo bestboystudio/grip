@@ -26,6 +26,8 @@ Screen, window, area, and device recording.
 - Screenshots come from the same area picker and are cut from that frozen frame: ⌘C copies the area, a drawing tool annotates it first, and drawn shapes drag to another place.
   An arrow is one smooth curve through its points, and only they move it: a press on its line selects it, so a grab that misses a handle never shifts it off what it points at.
   Its handles are its points and a faint dot in the middle of each stretch; a drag on a dot adds a point there, so each half bends again.
+  The dots show only while the pointer is on the arrow: shown on every selected arrow, they crowded it.
+  The head is a tenth of the arrow's length, from 16 to 40 pt, and the shaft widens with it: one head size looked lost on a long arrow, and a big head on a thin shaft looked like a dart.
   A point dragged back near the straight line between its neighbors drops, and that stretch goes straight.
   Copy is the one way out; the result card saves to the Desktop, since nobody used the picker's own Save.
   A drawn screenshot keeps the image as taken and its shapes beside the copy (`Capture.marks`), so Edit opens them as the still's own shapes, still movable.

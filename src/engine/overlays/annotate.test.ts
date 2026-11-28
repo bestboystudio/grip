@@ -14,6 +14,15 @@ test('an arrow is one outline: a tapered shaft and a swept-back head, smaller on
   assert.ok(10 - short[1].y <= 6 + 1e-9, 'head at most 60% of a short arrow')
 })
 
+test('the head grows with the arrow, and the shaft with the head', () => {
+  const head = (len: number) => {
+    const [tip, left, neck] = arrowOutline([{ x: 0, y: 0 }, { x: len, y: 0 }])
+    return { head: Math.round(tip.x - left.x), neck: Math.round(neck.y * 100) / 100 }
+  }
+  assert.deepEqual([100, 160, 300, 400, 900].map((l) => head(l).head), [16, 16, 30, 40, 40], 'a tenth of the length, from 4 to 10 line widths')
+  assert.equal(head(400).neck, 2 * head(200).neck, 'twice the head, twice the shaft')
+})
+
 test('slips of the mouse are not marks', () => {
   assert.ok(tiny({ kind: 'arrow', color: '#fff', a: { x: 0, y: 0 }, b: { x: 2, y: 2 } }))
   assert.ok(!tiny({ kind: 'rect', color: '#fff', a: { x: 0, y: 0 }, b: { x: 20, y: 2 } }))
@@ -73,7 +82,12 @@ test('an arrow runs through its points on one smooth curve', () => {
   assert.ok(left.x < tip.x && right.x < tip.x && left.y > tip.y - 1, 'barbs behind the tip')
   const shaft = rest.slice(0, -1)
   assert.ok(shaft.length > 20, 'the shaft follows the curve in many points')
-  for (const q of shaft) assert.ok(Math.min(...path.map((c) => Math.hypot(c.x - q.x, c.y - q.y))) < LINE, 'every shaft point hugs the curve')
+  const off = (q: { x: number; y: number }) => Math.min(...path.slice(1).map((b, i) => {
+    const a = path[i]
+    const t = Math.max(0, Math.min(1, ((q.x - a.x) * (b.x - a.x) + (q.y - a.y) * (b.y - a.y)) / ((b.x - a.x) ** 2 + (b.y - a.y) ** 2)))
+    return Math.hypot(a.x + (b.x - a.x) * t - q.x, a.y + (b.y - a.y) * t - q.y)
+  }))
+  for (const q of shaft) assert.ok(off(q) <= LINE * 10 * 0.11 + 1e-6, 'every shaft point hugs the curve, at most half the widest shaft off it')
 })
 
 test('an arrow is picked up on its curve, moves only by its points, and gains one where a stretch is dragged', () => {

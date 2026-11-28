@@ -96,9 +96,8 @@
     const p = at(e)
     if (!drag) {
       hot = handleUnder(p)
-      if (hot >= 0) return void (cursor = 'grab')
-      hovered = tool ? shapeAt(shapes, p, measure, 5 * p.pt) : -1
-      cursor = hovered < 0 ? '' : shapes[hovered].kind === 'arrow' ? 'default' : 'move'
+      hovered = hot >= 0 ? arrow!.i : tool ? shapeAt(shapes, p, measure, 5 * p.pt) : -1
+      cursor = hot >= 0 ? 'grab' : hovered < 0 ? '' : shapes[hovered].kind === 'arrow' ? 'default' : 'move'
       return
     }
     const { base, i, draft } = drag
@@ -145,8 +144,9 @@
   onpointerleave={() => drag || (hovered = hot = -1)}
 >
   {#if arrow && tool}
+    <!-- Its points show while it is selected too; the dots that add one only while the pointer is on it. -->
     {@const { points, adds } = arrowHandles(arrow.s)}
-    {#each [...points, ...adds] as q, h (h)}
+    {#each [...points, ...(hovered === arrow.i ? adds : [])] as q, h (h)}
       {@const add = h >= points.length}
       <span
         class="handle"
