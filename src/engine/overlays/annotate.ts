@@ -32,54 +32,63 @@ export const FONT = 20 // pt
 const BLOCK = 9 // pt, pixel blocks of the pixelate tool
 export const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, system-ui, sans-serif'
 
-/** The middle of the line from a to b, `bend` points off it to its left (seen from a): an arrow's
- *  bend handle, and the point its arc passes through. */
-export function bendPoint(a: P, b: P, bend = 0): P {
-  const c = Math.hypot(b.x - a.x, b.y - a.y) || 1
-  return { x: (a.x + b.x) / 2 + ((b.y - a.y) / c) * bend, y: (a.y + b.y) / 2 - ((b.x - a.x) / c) * bend }
+/** An arrow's points in order: its tail, the points its line passes through, its tip. */
+export const arrowPoints = (s: Arrow): P[] => [s.a, ...(s.via ?? []), s.b]
+
+/** The point at t (0..1) of the stretch from p1 to p2, its curve shaped by the points around them
+ *  (centripetal Catmull-Rom, Barry and Goldman's form): each stretch is one cubic Bezier through its two
+ *  points, and the line stays smooth through every point, with no loops or cusps where they bunch up. */
+function through(p0: P, p1: P, p2: P, p3: P, t: number): P {
+  const k = (a: P, b: P) => Math.max(Math.sqrt(Math.hypot(b.x - a.x, b.y - a.y)), 1e-4)
+  const t1 = k(p0, p1)
+  const t2 = t1 + k(p1, p2)
+  const t3 = t2 + k(p2, p3)
+  const u = t1 + (t2 - t1) * t
+  const lerp = (a: P, b: P, ta: number, tb: number): P => ({ x: ((tb - u) * a.x + (u - ta) * b.x) / (tb - ta), y: ((tb - u) * a.y + (u - ta) * b.y) / (tb - ta) })
+  const a1 = lerp(p0, p1, 0, t1)
+  const a2 = lerp(p1, p2, t1, t2)
+  const a3 = lerp(p2, p3, t2, t3)
+  return lerp(lerp(a1, a2, 0, t2), lerp(a2, a3, t1, t3), t1, t2)
 }
 
-/** The circle through a, the bend point, and b: its center, radius, the angle at a, and the signed
- *  angle swept on to b. Null for a straight arrow (a bend under half a point). */
-function arcOf(a: P, b: P, bend = 0): { o: P; r: number; from: number; sweep: number } | null {
-  const c = Math.hypot(b.x - a.x, b.y - a.y)
-  const h = Math.abs(bend)
-  if (c < 1e-6 || h < 0.5) return null
-  const r = (c * c) / 4 / (2 * h) + h / 2 // from the chord and its sagitta
-  const m = bendPoint(a, b, bend)
-  const k = (Math.sign(bend) * r) / c
-  const o = { x: m.x - (b.y - a.y) * k, y: m.y + (b.x - a.x) * k }
-  const from = Math.atan2(a.y - o.y, a.x - o.x)
-  const way = Math.sign((a.x - o.x) * (m.y - o.y) - (a.y - o.y) * (m.x - o.x)) // round toward the bend point
-  return { o, r, from, sweep: way * 2 * Math.atan2(c / 2, r - h) }
+/** The point at t (0..1) of stretch j of the line through `ps` (from ps[j] to ps[j + 1]). Past an
+ *  end, the line goes on straight, as if mirrored there. */
+function stretch(ps: P[], j: number, t: number): P {
+  const p1 = ps[j]
+  const p2 = ps[j + 1]
+  if (ps.length === 2) return { x: p1.x + (p2.x - p1.x) * t, y: p1.y + (p2.y - p1.y) * t }
+  const p0 = ps[j - 1] ?? { x: 2 * p1.x - p2.x, y: 2 * p1.y - p2.y }
+  const p3 = ps[j + 2] ?? { x: 2 * p2.x - p1.x, y: 2 * p2.y - p1.y }
+  return through(p0, p1, p2, p3, t)
 }
 
-/** An arrow's line from a to b: its two ends when straight, else `n` + 1 points along its arc. */
-export function arrowPath(a: P, b: P, bend = 0, n = 32): P[] {
-  const arc = arcOf(a, b, bend)
-  if (!arc) return [a, b]
-  return Array.from({ length: n + 1 }, (_, i) => {
-    const t = arc.from + (arc.sweep * i) / n
-    return { x: arc.o.x + arc.r * Math.cos(t), y: arc.o.y + arc.r * Math.sin(t) }
-  })
+/** An arrow's line from tail to tip: its two ends when straight, else `n` points per stretch along its
+ *  curve, through each of its points. */
+export function arrowPath(s: Arrow, n = 24): P[] {
+  const ps = arrowPoints(s)
+  if (ps.length === 2) return ps
+  const out = [ps[0]]
+  for (let j = 0; j < ps.length - 1; j++) for (let i = 1; i <= n; i++) out.push(i === n ? ps[j + 1] : stretch(ps, j, i / n))
+  return out.filter((q, i) => !i || q.x !== out[i - 1].x || q.y !== out[i - 1].y)
 }
 
-/** An arrow from a to b as one outline, tip first around: a shaft that widens from a fine tail to
- *  the head, and a head whose barbs sweep back past where the shaft meets it. A bent arrow's shaft
- *  follows its arc, and its head points along the arc's last stretch. Short arrows get a smaller head. */
-export function arrowOutline(a: P, b: P, bend = 0, w = LINE): P[] {
-  const arc = arcOf(a, b, bend)
-  const len = arc ? arc.r * Math.abs(arc.sweep) : Math.hypot(b.x - a.x, b.y - a.y) || 1
+/** An arrow along `line` (tail to tip) as one outline, tip first around: a shaft that widens from a
+ *  fine tail to the head, and a head whose barbs sweep back past where the shaft meets it. The shaft
+ *  follows the line, and the head points along its last stretch. Short arrows get a smaller head. */
+export function arrowOutline(line: P[], w = LINE): P[] {
+  const at0 = [0] // length along the line up to each of its points
+  for (let i = 1; i < line.length; i++) at0.push(at0[i - 1] + Math.hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y))
+  const len = at0.at(-1) || 1
+  const b = line.at(-1)!
   /** The point `back` along the line from the tip, and the unit vector to its +side. */
   const along = (back: number): [P, P] => {
-    if (!arc) {
-      const ux = (b.x - a.x) / len
-      const uy = (b.y - a.y) / len
-      return [{ x: b.x - ux * back, y: b.y - uy * back }, { x: -uy, y: ux }]
-    }
-    const t = arc.from + arc.sweep * (1 - back / len)
-    const k = Math.sign(arc.sweep) // the tangent toward the tip is k * (-sin t, cos t)
-    return [{ x: arc.o.x + arc.r * Math.cos(t), y: arc.o.y + arc.r * Math.sin(t) }, { x: -Math.cos(t) * k, y: -Math.sin(t) * k }]
+    const d = len - back
+    let i = 1
+    while (i < line.length - 1 && at0[i] < d) i++
+    const [p, q] = [line[i - 1], line[i]]
+    const l = at0[i] - at0[i - 1] || 1
+    const f = (d - at0[i - 1]) / l
+    return [{ x: p.x + (q.x - p.x) * f, y: p.y + (q.y - p.y) * f }, { x: -(q.y - p.y) / l, y: (q.x - p.x) / l }]
   }
   const head = Math.min(w * 5, len * 0.6)
   const barb = head * 0.55 // half the head's width
@@ -92,8 +101,9 @@ export function arrowOutline(a: P, b: P, bend = 0, w = LINE): P[] {
   const ux = (b.x - n.x) / hl
   const uy = (b.y - n.y) / hl
   const at = (back: number, side: number): P => ({ x: b.x - ux * back - uy * side, y: b.y - uy * back + ux * side }) // back from the tip
-  // The shaft, from the neck to the tail: a point every few points along an arc.
-  const steps = arc ? Math.max(2, Math.ceil((len - neck) / 6)) : 1
+  // The shaft, from the neck to the tail: a point every few points along a curve.
+  // ponytail: offsets fold on a bend tighter than the shaft's half width, a stroked shaft if one shows.
+  const steps = line.length > 2 ? Math.max(2, Math.ceil((len - neck) / 4)) : 1
   const left: P[] = []
   const right: P[] = []
   for (let i = 0; i <= steps; i++) {
@@ -105,27 +115,34 @@ export function arrowOutline(a: P, b: P, bend = 0, w = LINE): P[] {
   return [b, at(head, barb), ...left, ...right.reverse(), at(head, -barb)]
 }
 
-/** An arrow's handles, in order: its tail, its bend (the middle of its line), its tip. */
-export const arrowHandles = (s: Arrow): [P, P, P] => [s.a, bendPoint(s.a, s.b, s.bend), s.b]
+/** An arrow's handles: its points, then the middle of each stretch between two, where a drag adds a
+ *  point (handle `points.length + j` sits on stretch j). */
+export function arrowHandles(s: Arrow): { points: P[]; adds: P[] } {
+  const ps = arrowPoints(s)
+  return { points: ps, adds: ps.slice(1).map((_, j) => stretch(ps, j, 0.5)) }
+}
 
-/** The handle of `s` nearest p within `r` points (an index into arrowHandles), or -1. */
+/** The handle of `s` nearest p within `r` points (an index into its points, then its adds), or -1. */
 export function handleAt(s: Arrow, p: P, r: number): number {
+  const { points, adds } = arrowHandles(s)
   let best = -1
-  arrowHandles(s).forEach((q, i) => {
+  ;[...points, ...adds].forEach((q, i) => {
     const d = Math.hypot(q.x - p.x, q.y - p.y)
     if (d <= r) [best, r] = [i, d]
   })
   return best
 }
 
-/** `s` with handle `h` dragged to p: an end moves (keeping the bend), the middle bends the arrow
- *  through the point square to its line from p. Within `snap` points of straight, it snaps straight. */
+/** `s` with handle `h` dragged to p: a point moves there, and an add puts a new point there. A point
+ *  between two within `snap` points of the straight line between them drops: that stretch is straight. */
 export function dragHandle(s: Arrow, h: number, p: P, snap = 4): Arrow {
-  if (h === 0) return { ...s, a: p }
-  if (h === 2) return { ...s, b: p }
-  const c = Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y) || 1
-  const bend = ((p.x - (s.a.x + s.b.x) / 2) * (s.b.y - s.a.y) - (p.y - (s.a.y + s.b.y) / 2) * (s.b.x - s.a.x)) / c
-  return { ...s, bend: Math.abs(bend) < snap ? 0 : bend }
+  const ps = arrowPoints(s)
+  const k = h < ps.length ? h : h - ps.length + 1
+  if (h < ps.length) ps[k] = p
+  else ps.splice(k, 0, p)
+  if (k > 0 && k < ps.length - 1 && toSegment(p, ps[k - 1], ps[k + 1]) < snap) ps.splice(k, 1)
+  const { via: _, ...rest } = s
+  return { ...rest, a: ps[0], b: ps.at(-1)!, ...(ps.length > 2 && { via: ps.slice(1, -1) }) }
 }
 
 const box = (a: P, b: P) => ({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y) })
@@ -181,7 +198,7 @@ export function paintShapes(ctx: Ctx, shapes: Shape[], image: CanvasImageSource 
         ctx.stroke()
       } else if (s.kind === 'arrow') {
         ctx.beginPath()
-        for (const q of arrowOutline(s.a, s.b, s.bend)) ctx.lineTo(q.x, q.y)
+        for (const q of arrowOutline(arrowPath(s))) ctx.lineTo(q.x, q.y)
         ctx.closePath()
         ctx.fill()
         // Corners rounded a hair, with no second shadow falling on the fill.
@@ -219,7 +236,7 @@ export function shapeAt(shapes: Shape[], p: P, measure: (line: string) => number
     const s = shapes[i]
     let hit: boolean
     if (s.kind === 'pen') hit = toPath(p, s.points) <= near
-    else if (s.kind === 'arrow') hit = toPath(p, arrowPath(s.a, s.b, s.bend)) <= near
+    else if (s.kind === 'arrow') hit = toPath(p, arrowPath(s)) <= near
     else if (s.kind === 'text') {
       const lines = s.text.split('\n')
       hit = inside({ x: s.at.x, y: s.at.y, w: Math.max(...lines.map(measure)), h: lines.length * FONT * 1.25 }, slop - 1)
@@ -232,8 +249,9 @@ export function shapeAt(shapes: Shape[], p: P, measure: (line: string) => number
   return -1
 }
 
-/** `s` moved by (dx, dy). */
+/** `s` moved by (dx, dy). An arrow never moves whole: only its points do (dragHandle). */
 export function moved(s: Shape, dx: number, dy: number): Shape {
+  if (s.kind === 'arrow') return s
   const by = <T extends P>(q: T): T => ({ ...q, x: q.x + dx, y: q.y + dy })
   if (s.kind === 'pen') return { ...s, points: s.points.map(by) }
   if (s.kind === 'text') return { ...s, at: by(s.at) }

@@ -133,11 +133,10 @@ export interface Point {
   y: number
 }
 /** A shape drawn on a still (src/engine/overlays/annotate.ts paints it), in the image's points
- *  (px / screen.scale) from its top left. An arrow bends through the point `bend` points off the middle
- *  of the line from a to b, square to it (positive: to its left, seen from a). Pen points carry a
- *  stylus's pressure `p`. */
+ *  (px / screen.scale) from its top left. An arrow runs from a to b through the points `via`, in
+ *  order, on one smooth curve. Pen points carry a stylus's pressure `p`. */
 export type Shape =
-  | { kind: 'arrow'; color: string; a: Point; b: Point; bend?: number }
+  | { kind: 'arrow'; color: string; a: Point; b: Point; via?: Point[] }
   | { kind: 'rect' | 'blur'; color: string; a: Point; b: Point }
   | { kind: 'pen'; color: string; points: Array<Point & { p?: number }> }
   | { kind: 'text'; color: string; at: Point; text: string }

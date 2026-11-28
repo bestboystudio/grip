@@ -161,7 +161,7 @@ export const isShape = (s: unknown): boolean =>
   isObj(s) && typeof s.color === 'string' && (
     s.kind === 'pen' ? Array.isArray(s.points) && s.points.every((q: any) => point(q) && (q.p === undefined || num(q.p)))
     : s.kind === 'text' ? point(s.at) && typeof s.text === 'string'
-    : (s.kind === 'arrow' || s.kind === 'rect' || s.kind === 'blur') && point(s.a) && point(s.b) && (s.bend === undefined || num(s.bend)))
+    : (s.kind === 'arrow' || s.kind === 'rect' || s.kind === 'blur') && point(s.a) && point(s.b) && (s.via === undefined || (s.kind === 'arrow' && Array.isArray(s.via) && s.via.every(point))))
 
 function fail(what: string): never {
   throw new Error(`Invalid project: ${what}.`)

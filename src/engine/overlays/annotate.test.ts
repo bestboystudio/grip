@@ -1,16 +1,16 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { arrowHandles, arrowOutline, arrowPath, bendPoint, dragHandle, halvings, handleAt, LINE, moved, shapeAt, tiny, type Arrow, type Shape } from './annotate.ts'
+import { arrowHandles, arrowOutline, arrowPath, dragHandle, halvings, handleAt, LINE, moved, shapeAt, tiny, type Arrow, type Shape } from './annotate.ts'
 
 test('an arrow is one outline: a tapered shaft and a swept-back head, smaller on short arrows', () => {
-  const [tip, left, neckL, tailL, tailR, neckR, right] = arrowOutline({ x: 0, y: 0 }, { x: 200, y: 0 })
+  const [tip, left, neckL, tailL, tailR, neckR, right] = arrowOutline([{ x: 0, y: 0 }, { x: 200, y: 0 }])
   assert.deepEqual(tip, { x: 200, y: 0 })
   assert.ok(left.x < neckL.x && neckL.x < tip.x, 'the barbs sweep back past the neck')
   assert.ok(Math.abs(tailL.y) < Math.abs(neckL.y) && Math.abs(neckL.y) < Math.abs(left.y), 'tail < shaft < head')
   assert.equal(tailL.x, 0)
   for (const [l, r] of [[left, right], [neckL, neckR], [tailL, tailR]]) assert.deepEqual([l.x, l.y], [r.x, -r.y])
   assert.ok(200 - left.x <= LINE * 5 + 1e-9)
-  const short = arrowOutline({ x: 0, y: 0 }, { x: 0, y: 10 })
+  const short = arrowOutline([{ x: 0, y: 0 }, { x: 0, y: 10 }])
   assert.ok(10 - short[1].y <= 6 + 1e-9, 'head at most 60% of a short arrow')
 })
 
@@ -55,39 +55,45 @@ test('pixelate shrinks at most 2:1 per step, so every pixel counts toward its bl
   assert.deepEqual(halvings(8, 8, 8, 8), [])
 })
 
-test('an arrow bends through its middle handle, along a circle from tail to tip', () => {
-  const a = { x: 0, y: 0 }
-  const b = { x: 200, y: 0 }
-  assert.deepEqual(arrowPath(a, b, 0.2), [a, b], 'a bend under half a point is straight')
-  assert.deepEqual(bendPoint(a, b, 50), { x: 100, y: -50 }, 'positive bends to the left, seen from the tail')
-  for (const bend of [50, -30, 160]) {
-    const path = arrowPath(a, b, bend)
-    const close = (p: { x: number; y: number }, q: { x: number; y: number }) => Math.hypot(p.x - q.x, p.y - q.y) < 1e-6
-    assert.ok(close(path[0], a) && close(path.at(-1)!, b), 'from the tail to the tip')
-    assert.ok(close(path[16], bendPoint(a, b, bend)), 'through the bend point, halfway along')
+test('an arrow runs through its points on one smooth curve', () => {
+  const s: Arrow = { kind: 'arrow', color: '#fff', a: { x: 0, y: 0 }, b: { x: 300, y: 0 }, via: [{ x: 100, y: -60 }, { x: 200, y: 40 }] }
+  assert.deepEqual(arrowPath({ ...s, via: undefined }), [s.a, s.b], 'straight with no points between')
+  const path = arrowPath(s)
+  assert.deepEqual([path[0], path[24], path[48], path.at(-1)], [s.a, ...s.via!, s.b], 'through each point, in order')
+  // Smooth through a point: the line turns little from the stretch before it to the one after.
+  const turn = (i: number) => {
+    const [p, q, r] = [path[i - 1], path[i], path[i + 1]]
+    return Math.abs(Math.atan2(r.y - q.y, r.x - q.x) - Math.atan2(q.y - p.y, q.x - p.x))
   }
-  const [tip, left, ...rest] = arrowOutline(a, b, 50)
+  assert.ok(turn(24) < 0.2 && turn(48) < 0.2)
+  const [tip, left, ...rest] = arrowOutline(path)
   const right = rest.at(-1)!
-  assert.deepEqual(tip, b)
-  // The head points along the arc's last stretch: down and right, coming back from above the line.
-  assert.ok(left.y < tip.y && right.x < tip.x, 'barbs behind the tip')
+  assert.deepEqual(tip, s.b)
+  // The head points along the last stretch, which comes up to the tip from below the line.
+  assert.ok(left.x < tip.x && right.x < tip.x && left.y > tip.y - 1, 'barbs behind the tip')
   const shaft = rest.slice(0, -1)
-  assert.ok(shaft.length > 10, 'the shaft follows the arc in many points')
-  const arc = arrowPath(a, b, 50, 400)
-  for (const q of shaft) assert.ok(Math.min(...arc.map((c) => Math.hypot(c.x - q.x, c.y - q.y))) < LINE, 'every shaft point hugs the arc')
+  assert.ok(shaft.length > 20, 'the shaft follows the curve in many points')
+  for (const q of shaft) assert.ok(Math.min(...path.map((c) => Math.hypot(c.x - q.x, c.y - q.y))) < LINE, 'every shaft point hugs the curve')
 })
 
-test('an arrow is picked up on its arc, and its handles drag its ends or bend it', () => {
-  const s: Arrow = { kind: 'arrow', color: '#fff', a: { x: 0, y: 0 }, b: { x: 200, y: 0 }, bend: 60 }
+test('an arrow is picked up on its curve, moves only by its points, and gains one where a stretch is dragged', () => {
+  const s: Arrow = { kind: 'arrow', color: '#fff', a: { x: 0, y: 0 }, b: { x: 200, y: 0 }, via: [{ x: 100, y: -60 }] }
   const at = (x: number, y: number) => shapeAt([s], { x, y }, () => 0)
-  assert.equal(at(100, -60), 0, 'on the arc')
+  assert.equal(at(100, -60), 0, 'on the curve')
   assert.equal(at(100, 0), -1, 'not on the straight line it no longer follows')
-  assert.deepEqual(arrowHandles(s), [s.a, { x: 100, y: -60 }, s.b])
+  assert.equal(moved(s, 5, 5), s, 'never moves whole')
+  const { points, adds } = arrowHandles(s)
+  assert.deepEqual(points, [s.a, s.via![0], s.b])
+  assert.equal(adds.length, 2, 'one in the middle of each stretch')
   assert.equal(handleAt(s, { x: 103, y: -58 }, 8), 1)
   assert.equal(handleAt(s, { x: 3, y: 2 }, 8), 0)
+  assert.equal(handleAt(s, adds[1], 8), 4, 'the add on the second stretch')
   assert.equal(handleAt(s, { x: 50, y: 50 }, 8), -1)
-  assert.equal(dragHandle(s, 1, { x: 140, y: 30 }).bend, -30, 'the bend goes where the pointer is, square to the line')
-  assert.equal(dragHandle(s, 1, { x: 60, y: -3 }).bend, 0, 'snaps straight')
-  assert.deepEqual(dragHandle(s, 2, { x: 300, y: 10 }), { ...s, b: { x: 300, y: 10 } }, 'an end moves, the bend stays')
-  assert.deepEqual(moved(s, 5, 5), { ...s, a: { x: 5, y: 5 }, b: { x: 205, y: 5 } })
+  assert.deepEqual(dragHandle(s, 1, { x: 140, y: 30 }).via, [{ x: 140, y: 30 }], 'a point goes where the pointer is')
+  assert.deepEqual(dragHandle(s, 2, { x: 300, y: 10 }), { ...s, b: { x: 300, y: 10 } }, 'an end moves, the points between stay')
+  assert.deepEqual(dragHandle(s, 4, { x: 170, y: 40 }).via, [{ x: 100, y: -60 }, { x: 170, y: 40 }], 'an add puts a point in its stretch')
+  assert.deepEqual(dragHandle(s, 3, { x: 40, y: -55 }).via, [{ x: 40, y: -55 }, { x: 100, y: -60 }], 'in order along the line')
+  // Back near the straight line between its neighbors, a point drops: that stretch goes straight.
+  assert.deepEqual(dragHandle(s, 1, { x: 60, y: -3 }), { kind: 'arrow', color: '#fff', a: s.a, b: s.b })
+  assert.deepEqual(dragHandle(s, 4, { x: 150, y: -29 }), s, 'an add dragged along its chord adds nothing')
 })

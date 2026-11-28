@@ -1,7 +1,8 @@
 <!-- Drawing on a screenshot, the pointer side of what annotate.ts paints. It lies over the image (the
      picker's frozen area, the editor's still) and turns each gesture into the next list of shapes: a tool
-     draws, a drag moves a shape, and an arrow's handles move its ends or bend it through its middle. The
-     parent paints the shapes and keeps one undo step per gesture id. -->
+     draws, and a drag moves a shape. An arrow moves only by its points: a drag on one moves it, and a drag
+     on the dot in the middle of a stretch adds one there. The parent paints the shapes and keeps one undo
+     step per gesture id. -->
 <script module lang="ts">
   let gestures = 0 // across instances: an editor reopened never reuses the undo step of an older gesture
 </script>
@@ -29,8 +30,9 @@
 
   let layer = $state<HTMLElement>()
   let w = $state(0) // the layer's own px: text and handles follow its scale
-  let selected = $state(-1) // the shape last drawn or moved; an arrow shows its handles
+  let selected = $state(-1) // the shape last drawn, moved, or clicked; an arrow shows its handles
   let hovered = $state(-1)
+  let hot = $state(-1) // the handle under the pointer
   let typing = $state<{ at: P; text: string } | null>(null)
   let cursor = $state('') // over a shape or a handle; else the tool's
   type Drag = { gesture: number; base: Shape[]; i: number; from: P; handle: number; draft: Shape | null; changed: boolean }
@@ -77,6 +79,7 @@
     const base = $state.snapshot(shapes) as Shape[]
     const handle = handleUnder(p)
     const i = handle >= 0 ? arrow!.i : shapeAt(base, p, measure, 5 * p.pt)
+    if (handle < 0 && base[i]?.kind === 'arrow') return void (selected = i) // its handles stay; it never moves whole
     if (i < 0 && tool === 'text') {
       selected = -1
       typing = { at: { x: p.x, y: p.y }, text: '' }
@@ -92,9 +95,10 @@
   function move(e: PointerEvent) {
     const p = at(e)
     if (!drag) {
-      if (handleUnder(p) >= 0) return void (cursor = 'grab')
+      hot = handleUnder(p)
+      if (hot >= 0) return void (cursor = 'grab')
       hovered = tool ? shapeAt(shapes, p, measure, 5 * p.pt) : -1
-      cursor = hovered >= 0 ? 'move' : ''
+      cursor = hovered < 0 ? '' : shapes[hovered].kind === 'arrow' ? 'default' : 'move'
       return
     }
     const { base, i, draft } = drag
@@ -124,6 +128,7 @@
       if (changed) onchange(base, gesture) // drawn back down to nothing
     }
     cursor = ''
+    hot = -1
   }
 </script>
 
@@ -137,11 +142,20 @@
   onpointermove={move}
   onpointerup={up}
   onpointercancel={up}
-  onpointerleave={() => drag || (hovered = -1)}
+  onpointerleave={() => drag || (hovered = hot = -1)}
 >
   {#if arrow && tool}
-    {#each arrowHandles(arrow.s) as q, h (h)}
-      <span class="handle" class:bend={h === 1} style:left="{(q.x / width) * 100}%" style:top="{(q.y / height) * 100}%"></span>
+    {@const { points, adds } = arrowHandles(arrow.s)}
+    {#each [...points, ...adds] as q, h (h)}
+      {@const add = h >= points.length}
+      <span
+        class="handle"
+        class:mid={h > 0 && h < points.length - 1}
+        class:add
+        class:hot={add && hot === h}
+        style:left="{(q.x / width) * 100}%"
+        style:top="{(q.y / height) * 100}%"
+      ></span>
     {/each}
   {/if}
   {#if typing}
@@ -175,7 +189,9 @@
     inset: 0;
     touch-action: none;
   }
-  /* An arrow's handles: its ends, and the middle that bends it. Light on any image, ringed in the brand. */
+  /* An arrow's handles: its ends light, ringed in the brand, on any image; a point it passes through the
+     brand, ringed in light; and, faint until the pointer is on one, the middles of its stretches, where a
+     drag adds a point. */
   .handle {
     position: absolute;
     width: 10px;
@@ -188,7 +204,8 @@
       0 1px 4px rgb(0 0 0 / 0.4);
     pointer-events: none;
   }
-  .handle.bend {
+  .handle.mid,
+  .handle.add.hot {
     width: 8px;
     height: 8px;
     margin: -4px 0 0 -4px;
@@ -196,6 +213,13 @@
     box-shadow:
       0 0 0 1.5px #fff,
       0 1px 4px rgb(0 0 0 / 0.4);
+  }
+  .handle.add:not(.hot) {
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    background: rgb(255 255 255 / 0.55);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25);
   }
   .type {
     position: absolute;

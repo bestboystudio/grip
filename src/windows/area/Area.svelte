@@ -5,7 +5,7 @@
      alone with clear corners, as macOS takes it. Area mode: drag out a rectangle, resize it by its handles, type its size, lock
      an aspect; the last area shows as an outline, and a click picks it again. Then record it (↩, a 3-2-1 countdown over the region), or
      take a screenshot of it: ⌘C copies it at once, a tool from the strip beside it (or its key)
-     freezes it to draw on first (Marks: a shape drags to another place, an arrow bends by its middle),
+     freezes it to draw on first (Marks: a shape drags to another place, an arrow bends by its points),
      then ⌘C copies it; its card saves it to the Desktop.
      While an area records, the overlays stay as a click-through backdrop that dims everything around
      it; with the pen on (shell:draw), the recorded display's overlay takes the mouse and every stroke
