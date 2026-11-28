@@ -61,6 +61,9 @@ async function screen() {
 function voice(text: string) {
   const speech = join(src, 'speech.aiff')
   execFileSync('say', ['-v', 'Samantha', '-o', speech, text])
+  // Cut off from the speech service, as in a sandbox, say still exits 0, with a file of no sound in it.
+  const seconds = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', speech], { encoding: 'utf8' }))
+  if (!(seconds > 0)) throw new Error('say wrote no speech: it needs the speech service, which a sandbox blocks')
   ff(['-i', speech, '-af', `apad=whole_dur=${demo.duration}`, '-t', String(demo.duration), '-ac', '1', '-ar', '48000', '-c:a', 'aac', '-b:a', '128k', join(src, 'mic.m4a')])
   rmSync(speech)
 }
