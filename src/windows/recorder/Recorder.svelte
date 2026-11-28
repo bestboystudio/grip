@@ -360,10 +360,13 @@
     else if (shell.update) invoke('update:later')
     else invoke('shell:close-picker')
   }}
+  onmousedown={(e) => e.preventDefault()}
   ondragover={(e) => e.preventDefault()}
   ondrop={(e) => dropFiles(e).catch((err: Error) => invoke('shell:warn', err.message))}
 />
-<!-- The keyboard comes here while the pointer is on the bar: only the key window shows its cursor. -->
+<!-- The keyboard comes here while the pointer is on the bar: only the key window shows its cursor. A click
+     leaves the focus where it was (onmousedown above), as on any Mac button: a key typed over the bar (⇧, ↩)
+     ringed the button clicked last, and ↩ pressed it. Tab still moves the focus, and rings it. -->
 <svelte:body onpointerenter={() => invoke('shell:hover')} />
 
 {#snippet pill(b: Pill['box'], on: boolean)}

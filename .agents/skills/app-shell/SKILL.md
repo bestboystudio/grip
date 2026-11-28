@@ -38,6 +38,7 @@ The native macOS app around everything else.
   The toolbar drags by the handle at its left end, and each display keeps where it was left there, by display id: two monitors of one model share a name.
   Chromium shows a page's cursor only in the key window, so the toolbar borrows the keyboard from the picker's overlay while the pointer is on it (`shell:hover`).
   Without that, every button showed the arrow while picking.
+  A click on the toolbar leaves the focus where it was, as on any Mac button: with the keys borrowed, a stray ⇧ ringed the button clicked last, and ↩ pressed it.
   The recording controls open centered where the toolbar was, on its display, even when another display records: the user's eyes are there.
   Controls that opened on the recorded display, or where they were last dragged, made the user hunt for Stop on a second screen.
   The camera bubble and result card show on the display the recording was started on, never where the mouse went since.
