@@ -32,6 +32,7 @@ import { createProject, isStill, STILL_DURATION, type Project, type Sources, typ
 import { migrate, newerError, validateProject } from '../src/shared/migrate.ts'
 import { parseEvents } from '../src/shared/events.ts'
 import { generateAutoZooms } from '../src/engine/zoom/index.ts'
+import { readableLevel } from '../src/engine/scene.ts'
 import { applyPreset, registerPresets } from './presets.ts'
 import { plainError } from './shell/errors.ts'
 import { moveCapture } from './shell/captures.ts'
@@ -69,7 +70,7 @@ export async function createBundle(name: string, dir = projectsDir()): Promise<s
 }
 
 /** project.json for a recording that just finished (or was recovered): defaults plus auto zooms
- *  from its clicks and typing, so it opens already directed. `preset`: the look it starts with
+ *  from its clicks and typing, so it opens already directed, as deep as its text needs (readableLevel). `preset`: the look it starts with
  *  (settings.preset), the camera's corner included; a deleted or damaged preset leaves the default.
  *  `autoZoom: false`: no auto zooms. `zoomLook`: the look of the auto zooms (settings.zoomLook). */
 export async function writeNewRecording(bundle: string, sources: Sources, o: { created?: Date; preset?: string | null; autoZoom?: boolean; zoomLook?: ZoomLook } = {}): Promise<Project> {
@@ -78,6 +79,7 @@ export async function writeNewRecording(bundle: string, sources: Sources, o: { c
   const look = o.preset ? await applyPreset(o.preset, bundle).catch(() => null) : null
   if (look) Object.assign(p, { style: look, preset: o.preset })
   if (o.autoZoom === false) p.style.autoZoom.enabled = false
+  p.style.autoZoom.level = readableLevel(p)
   if (sources.events) {
     const events = parseEvents(await readFile(join(bundle, sources.events), 'utf8').catch(() => ''))
     p.zooms = generateAutoZooms(events, sources, p.style.autoZoom, o.zoomLook)

@@ -16,6 +16,12 @@ Turning clicks and typing into camera direction.
   The lens gives way to the next zoom, and is left out when that leaves it too short to read.
   A cursor that waits where it clicked, nudges a little, or wanders on gets no lens; a lens after every move is noise.
   An auto lens magnifies 2x at least, whatever the auto zoom level: at 1.5x a full zoom still frames a whole dialog, but a lens only bends the screen.
+- An auto zoom goes as deep as the recording's text needs: body text, 13 pt, at 26 px in a 1080p export (`readableLevel` in `scene.ts`), within 1.25x to 4x.
+  It counts the recording's pixels per point and where the layout puts the screen, so the display's points decide, not its pixels.
+  A 27" display at its default scale takes 2.65x, a 14" laptop 1.8x, and a window 800 pt tall 1.5x.
+  A fixed 2x left a 27" display's text under 20 px and pushed a window's form past the frame.
+  The level belongs to the recording, not the look: a preset neither carries nor sets it, and Default level resets to it.
+  An iPhone or iPad records one pixel per point, so it reads as 13 px text and gets about 2x.
 - A zoomed view follows the cursor through a dead zone, panning only as the cursor nears the edge.
 - The camera sets off for a click or typing 0.28 s before it, twice that at Smooth: an auto zoom starts then, and so does a glide to a new place.
   The cursor leads, and the move lands through the action.

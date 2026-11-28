@@ -200,6 +200,7 @@ test('a finished recording opens already directed: auto zooms from its clicks', 
   await writeFile(join(bundle, 'sources', 'events.jsonl'), jsonl)
   const p = await writeNewRecording(bundle, { ...sources, events: 'sources/events.jsonl' })
   assert.ok(p.zooms.length >= 1 && p.zooms.every((z) => z.auto && z.enabled && z.start < 1 && z.end > 1.8), JSON.stringify(p.zooms))
+  assert.ok(p.style.autoZoom.level === 1.25 && p.zooms.every((z) => z.mode === 'loupe' || z.level === 1.25), 'a 320 x 200 pt screen reads at 1x: the shallowest level')
   assert.deepEqual((await readProject(bundle)).zooms, p.zooms)
   const offBundle = await createBundle('Off', join(root, 'new'))
   await writeFile(join(offBundle, 'sources', 'events.jsonl'), jsonl)

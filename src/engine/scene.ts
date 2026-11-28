@@ -235,6 +235,20 @@ export function layoutOf(project: Project, map: TimeMap, transcript: Transcript 
   return prepareLayout(input, map, unitOf(input))
 }
 
+/** The auto zoom level at which body text, 13 pt as macOS's system font, is 26 px in a 1080p export: from
+ *  the recording's pixels per point and where the layout puts it. A 27" display at its default scale takes
+ *  2.65x, a 14" laptop 1.8x, a window 800 pt tall 1.5x; a fixed 2x left a large display's text small and
+ *  pushed a window's past the frame. Within the Default level's 1.25-4x, on its 0.05 steps.
+ *  ponytail: an iPhone or iPad records 1 px per point, so it reads as 13 px text and gets about 2x; record
+ *  a device's points to fix it. The layout counts as it is when the auto zooms are made. */
+export function readableLevel(project: Project): number {
+  const s = project.sources.screen
+  const rect = s && layoutAt(layoutOf(project, timeMap(project.clips)), 0).screen?.rect
+  if (!s || !rect) return 2
+  const text = 13 * (s.scale || 1) * (rect.w / s.width) // px at 1x
+  return Math.round(Math.min(Math.max(26 / text, 1.25), 4) * 20) / 20
+}
+
 /** The `outputSize` height at which the screen keeps its own pixels, one to one: a still's image renders as
  *  sharp as it was captured, at most 8000 px on its long side (every GPU takes 8192). */
 export function nativeHeight(project: Project): number {
