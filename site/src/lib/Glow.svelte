@@ -204,7 +204,8 @@ void main() {
 	}
 </script>
 
-<canvas {@attach draw} aria-hidden="true"></canvas>
+<!-- Hidden until it draws: Chromium paints a canvas whose WebGL failed or was lost white, with a broken-image icon. -->
+<canvas {@attach draw} style:visibility={lit ? null : 'hidden'} aria-hidden="true"></canvas>
 
 <style>
 	canvas {
