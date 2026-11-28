@@ -187,6 +187,25 @@ fn an_hour_with_pauses_has_no_drift() {
 }
 
 #[test]
+fn device_points_per_pixel_from_its_screen_size() {
+    let cases = [
+        ((1206, 2622), 3.0),              // iPhone 16 Pro, as a recording of one sent it
+        ((2622, 1206), 3.0),              // the same, turned
+        ((1320, 2868), 3.0),              // 16 Pro Max
+        ((750, 1334), 2.0),               // SE, 8
+        ((828, 1792), 2.0),               // XR, 11
+        ((1080, 1920), 1080.0 / 414.0),   // 8 Plus
+        ((1080, 2340), 1080.0 / 375.0),   // 13 mini
+        ((1640, 2360), 2.0),              // iPad Air
+        ((2064, 2752), 2.0),              // iPad Pro 13"
+        ((1488, 2266), 2.0),              // iPad mini
+    ];
+    for ((w, h), scale) in cases {
+        assert_eq!(device_scale(w, h), scale, "{w} x {h}");
+    }
+}
+
+#[test]
 fn picks_30fps_then_exact_height() {
     let formats = [(640, 480, 30.0), (1280, 720, 30.0), (1920, 1080, 15.0), (1552, 1552, 30.0), (3840, 2160, 30.0), (1440, 1080, 30.0)];
     assert_eq!(pick_format(&formats, 720), Some(1));

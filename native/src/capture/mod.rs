@@ -28,7 +28,7 @@ use objc2_foundation::{
     NSArray, NSNumber, NSURL, NSURLVolumeAvailableCapacityForImportantUsageKey, NSURLVolumeAvailableCapacityKey,
 };
 
-use crate::camera::{CameraRecorder, DeviceRecorder, Rotation};
+use crate::camera::{device_scale, CameraRecorder, DeviceRecorder, Rotation};
 use crate::clock::{self, SESSION};
 use crate::input::{CaptureGeometry, InputRecorder};
 use crate::mic::{self, MicRecorder};
@@ -586,7 +586,7 @@ impl Recording {
                 }
                 let v = d.video;
                 let rotations = (!d.rotations.is_empty()).then_some(d.rotations);
-                (Some(video(v.width, v.height, v.fps, 1.0, rotations)), v.duration)
+                (Some(video(v.width, v.height, v.fps, device_scale(v.width, v.height), rotations)), v.duration)
             }
             (None, Some(Ok(d))) => (Some(video(w as u32, h as u32, self.fps, self.scale, None)), d),
             (Some(Err(e)), _) | (None, Some(Err(e))) => {

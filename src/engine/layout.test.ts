@@ -201,6 +201,8 @@ test('auto zooms go as deep as body text needs: 13 pt at 26 px in a 1080p export
   assert.equal(readableLevel(screen(1200, 800, 2)), 1.5, 'window')
   assert.equal(readableLevel(screen(400, 300, 2)), 1.25, 'text already large: the shallowest level')
   assert.equal(readableLevel(screen(3840, 2160, 1)), 4, '4K at one pixel per point: the deepest level')
+  assert.equal(readableLevel(screen(402, 874, 3)), 1.25, 'iPhone: its text is large for a frame its own shape')
+  assert.equal(readableLevel(screen(1206, 2622, 1)), 2.25, 'the same iPhone counted as one pixel per point zooms far deeper')
   assert.equal(readableLevel(screen(1512, 982, 2, (p) => (p.style.padding = 120))), 2.35, 'padding shrinks the text, so the zoom goes deeper')
 })
 
