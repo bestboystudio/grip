@@ -19,6 +19,7 @@ Project files, presets, and their lifecycle.
 - Import any .mp4 or .mov as a project; features that need event data degrade gracefully.
 - A screenshot (.png) becomes a still project: its screen is the image, the same at every time of a nominal second (`isStill`).
   Its editor shows only Presets and Background, no timeline, and Copy and Save render the look at the screenshot's own pixels (`nativeHeight`).
+  Its shapes (`Project.shapes`) are data on the image as taken, in its points: the editor draws, moves, and bends them, and the still's frame source paints them for preview and export alike.
   A screenshot card's Edit makes its project once and opens that one again after, since a second project per Edit read as lost edits.
 - Presets are portable files that bundle their assets, with a default fallback for a missing asset.
 - A preset is shown on the project's own frame before it is applied: thumbnails and a hover preview, through the one compositor.

@@ -24,6 +24,16 @@ Screen, window, area, and device recording.
 - Area picking opens with nothing selected: windows move between recordings, and a restored area followed by a quick ↩ records the wrong place.
   The last area shows outlined and tagged: a click picks it again, a drag inside it draws a new one, and its aspect lock carries over.
 - Screenshots come from the same area picker and are cut from that frozen frame: ⌘C copies the area, a drawing tool annotates it first, and drawn shapes drag to another place.
+  An arrow is one smooth curve through its points, and only they move it: a press on its line selects it, so a grab that misses a handle never shifts it off what it points at.
+  Its handles are its points and a faint dot in the middle of each stretch; a drag on a dot adds a point there, so each half bends again.
+  The dots show only while the pointer is on the arrow: shown on every selected arrow, they crowded it.
+  Each stretch is a cubic Bezier whose handles run along the line between the points either side, a sixth of it times 1.25, and at the tail and tip they sit on the point, so the line eases out and in.
+  The line has one width, and the head is an open V, its arms 30 degrees off the line from where a circle round the tip crosses it: a fifth of the length, from one to four line widths.
+  Three widths looked weak at the tip of a long arrow on a full screenshot.
+  The add dots sit halfway along each stretch by length.
+  A point dragged back near the straight line between its neighbors drops, and that stretch goes straight.
+  Copy is the one way out; the result card saves to the Desktop, since nobody used the picker's own Save.
+  A drawn screenshot keeps the image as taken and its shapes beside the copy (`Capture.marks`), so Edit opens them as the still's own shapes, still movable.
   Picking a display or a window, ⌘C copies it without drawing; a window comes alone, as macOS takes it: nothing in front of it, clear corners, no shadow.
   The overlay under the pointer holds the keyboard, so ↩ and ⌘C reach the display the user is looking at.
   They leave out our UI and the cursor like recordings do, and carry their pixel density (144 dpi on Retina) so they paste at on-screen size.

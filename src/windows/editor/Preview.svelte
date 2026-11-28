@@ -1,7 +1,7 @@
 <!-- The preview: a canvas the player renders into, letterboxed to the output aspect (pure CSS: container
      query units). Clicking or dragging on it aims the selected zooms, or draws and moves the selected mask;
-     dragging the camera moves it to the corner it is dropped in. Hit-testing uses the same Scene the
-     renderer draws, so it matches. -->
+     dragging the camera moves it to the corner it is dropped in. Over a still, the tool picked draws on
+     its image (Marks). Hit-testing uses the same Scene the renderer draws, so it matches. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import { blur, fade, fly } from 'svelte/transition'
@@ -9,11 +9,15 @@
   import { doc, edit, selection } from '../../lib/doc.svelte.ts'
   import { player, attach, currentScene, previewTime } from '../../lib/player.svelte.ts'
   import { outputSize, type Scene } from '../../engine/scene.ts'
-  import type { CameraPosition } from '../../shared/project.ts'
+  import { isStill, type CameraPosition, type Shape } from '../../shared/project.ts'
+  import type { Tool } from '../../engine/overlays/annotate.ts'
+  import Marks from '../area/Marks.svelte'
   import { take } from '../../lib/take.svelte.ts'
   import Icon from '../../ui/Icon.svelte'
   import Countdown, { burst, pop } from '../area/Countdown.svelte'
   import { cornerAt, outputPoint, reason, screenPoint } from './helpers.ts'
+
+  let { marking }: { marking?: { tool: Tool; color: string } } = $props()
 
   const project = $derived(doc.project!)
   const size = $derived(outputSize(player.look ? { ...project, style: player.look.style } : project, 1080)) // the frame's aspect, a previewed look's own
@@ -73,6 +77,18 @@
     const b = s && outputPoint(s, r.x + r.w, r.y + r.h)
     return a && b && { left: pct(a.x, s.width), top: pct(a.y, s.height), width: pct(b.x - a.x, s.width), height: pct(b.y - a.y, s.height) }
   })
+
+  // A still's image, in % of the frame: the part that shows (its crop), and the whole image within it.
+  const image = $derived.by(() => {
+    if (!marking || !isStill(project.sources)) return null
+    doc.rev
+    player.prepared
+    const s = untrack(scene)
+    const r = s?.screen?.rect
+    const v = s?.screen?.visible
+    return r && v && { left: pct(v.x, s.width), top: pct(v.y, s.height), width: pct(v.w, s.width), height: pct(v.h, s.height), inner: { left: pct(r.x - v.x, v.w), top: pct(r.y - v.y, v.h), width: pct(r.w, v.w), height: pct(r.h, v.h) } }
+  })
+  const draw = (next: Shape[], g: number) => edit((p) => (p.shapes = next), `shapes:${g}`)
 
   let gesture = 0
   let aiming = false
@@ -180,6 +196,14 @@
       onpointerleave={() => !drag && !aiming && (hover = '')}
     >
       <canvas {@attach render}>Video preview</canvas>
+      {#if image && marking && project.sources.screen}
+        {@const { width, height, scale } = project.sources.screen}
+        <div class="image" style:left={image.left} style:top={image.top} style:width={image.width} style:height={image.height}>
+          <div class="whole" style:left={image.inner.left} style:top={image.inner.top} style:width={image.inner.width} style:height={image.inner.height}>
+            <Marks shapes={project.shapes ?? []} tool={marking.tool} color={marking.color} width={width / scale} height={height / scale} onchange={draw} />
+          </div>
+        </div>
+      {/if}
       {#if marker}
         <span class="marker" style:left="{marker.x}%" style:top="{marker.y}%" aria-hidden="true"></span>
       {/if}
@@ -220,6 +244,8 @@
   .frame.camera { cursor: grab; }
   .frame.dragging { cursor: grabbing; }
   canvas { display: block; width: 100%; height: 100%; }
+  .image { position: absolute; overflow: hidden; }
+  .whole { position: absolute; }
   .marker {
     position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; pointer-events: none;
     border: 2px solid #fff; background: var(--brand); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35), 0 2px 8px rgb(0 0 0 / 0.5);

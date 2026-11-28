@@ -9,7 +9,8 @@
 // timestamp <= t < the next frame's, which is what variable frame rate (ScreenCaptureKit) needs.
 
 import { ALL_FORMATS, EncodedPacketSink, Input, UrlSource, VideoSampleSink, type VideoSample } from 'mediabunny'
-import { STILL_FILE } from '../../shared/project.ts'
+import { STILL_FILE, type Shape } from '../../shared/project.ts'
+import { paintShapes } from '../overlays/annotate.ts'
 
 export interface FrameSource {
   readonly width: number
@@ -20,6 +21,8 @@ export interface FrameSource {
   /** Start decoding at source time t in the background (where the next clip starts after a cut),
    *  without disturbing the decoder that shows source time `now`. */
   prefetch(t: number, now: number): void
+  /** A still's image with `shapes` painted on (Project.shapes), `k` px per point. Caller closes it. */
+  marked?(shapes: Shape[], k: number): Promise<VideoFrame | null>
   close(): void
 }
 
@@ -69,30 +72,47 @@ export async function openVideo(url: string): Promise<FrameSource> {
 }
 
 /** A still's image (a screenshot) as a source with the same frame at every time, decoded once and color
- *  managed into sRGB the way a page shows the image.
+ *  managed into sRGB the way a page shows the image; `marked` paints its shapes on at its own pixels,
+ *  as the picker paints them into the PNG it copies.
  *  ponytail: sRGB, as the compositor draws video; Display P3 colors past sRGB clip. Upgrade: a display-p3
  *  canvas and PNG for stills. */
 async function openStill(url: string, name: string): Promise<FrameSource> {
+  let bitmap: ImageBitmap
   let frame: VideoFrame
   try {
     const r = await fetch(url)
     if (!r.ok) throw new Error(`${r.status}`)
-    const bitmap = await createImageBitmap(await r.blob())
+    bitmap = await createImageBitmap(await r.blob())
     frame = new VideoFrame(bitmap, { timestamp: 0 })
-    bitmap.close()
   } catch (e) {
     throw readError(`Could not open ${name}`, name, e)
   }
   let closed = false
+  let painted: { shapes: Shape[]; k: number; frame: VideoFrame } | null = null // the last shapes asked for
   return {
     width: frame.displayWidth,
     height: frame.displayHeight,
     duration: Infinity,
     frameAt: async () => (closed ? null : frame.clone()),
+    // Painted again only when the shapes change (a new array: the project is copied for each preparation).
+    async marked(shapes, k) {
+      if (closed) return null
+      if (painted?.shapes !== shapes || painted.k !== k) {
+        const c = new OffscreenCanvas(bitmap.width, bitmap.height)
+        const ctx = c.getContext('2d')!
+        ctx.drawImage(bitmap, 0, 0)
+        paintShapes(ctx, shapes, bitmap, k)
+        painted?.frame.close()
+        painted = { shapes, k, frame: new VideoFrame(c, { timestamp: 0 }) }
+      }
+      return painted.frame.clone()
+    },
     prefetch() {},
     close() {
       closed = true
       frame.close()
+      bitmap.close()
+      painted?.frame.close()
     },
   }
 }

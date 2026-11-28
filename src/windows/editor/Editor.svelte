@@ -1,7 +1,7 @@
 <!-- The editor window: #/editor?project=<bundle path>[&recovered]. Loads the project, events, and
      transcript into doc, restores the saved playhead, and lays out title bar, preview, inspector, and
      timeline (which owns the one transport bar). Keys go through the command registry (CommandMenu).
-     A still (a screenshot, isStill) has no timeline: its look is styled, then copied or saved as an image. -->
+     A still (a screenshot, isStill) has no timeline: it is drawn on and styled, then copied or saved as an image. -->
 <script lang="ts">
   import { onMount } from 'svelte'
   import { fade } from 'svelte/transition'
@@ -31,12 +31,15 @@
   import { reason } from './helpers.ts'
   import { renderStills, sendThumbnail, stillPng } from './thumbnail.ts'
   import { nativeHeight, outputSize } from '../../engine/scene.ts'
+  import { COLORS, TOOLS, type Tool } from '../../engine/overlays/annotate.ts'
+  import Tools from '../area/Tools.svelte'
 
   let { params }: { params: URLSearchParams } = $props()
 
   let error = $state('')
   let cropOpen = $state(false)
   let notice = $state('')
+  let marking = $state<{ tool: Tool; color: string }>({ tool: 'arrow', color: COLORS[0].value }) // drawing on a still
   let gone = false // moved to the Trash: nothing may write to the bundle any more
   let opened: Promise<void> = Promise.resolve()
 
@@ -148,7 +151,7 @@
     ]),
   )
 
-  // A still has no timeline, whose commands undo a video's edits: its own undo, and the image out.
+  // A still has no timeline, whose commands undo a video's edits: its own undo, its drawing tools, and the image out.
   $effect(() => {
     if (!still) return
     return registerCommands([
@@ -156,6 +159,7 @@
       { id: 'image.save', group: 'Image', title: 'Save image to the Desktop', run: () => void image('save'), keys: ['⌘S'] },
       { id: 'image.undo', group: 'Edit', title: 'Undo', run: undo, enabled: canUndo, keys: ['⌘Z'], repeat: true },
       { id: 'image.redo', group: 'Edit', title: 'Redo', run: redo, enabled: canRedo, keys: ['⇧⌘Z'], repeat: true },
+      ...TOOLS.map((t) => ({ id: `image.${t.id}`, group: 'Draw', title: t.label, run: () => (marking.tool = t.id), keys: [t.key.toUpperCase()] })),
     ])
   })
 
@@ -372,6 +376,10 @@
           <AspectPicker />
           {#if still}
             <button class="btn ghost crop" onclick={() => (cropOpen = true)} {@attach tooltip('Crop the screenshot')}><Icon name="crop" size={16} />Crop</button>
+            <span class="sep"></span>
+            <div class="draw" role="toolbar" aria-label="Draw on the image">
+              <Tools tool={marking.tool} color={marking.color} onpick={(t) => (marking.tool = t)} oncolor={(c) => (marking.color = c)} />
+            </div>
             {#if imageSize}<span class="size" {@attach tooltip('Copy and Save keep every pixel of the screenshot')}>{imageSize.width} × {imageSize.height} px</span>{/if}
           {:else if doc.project.sources.screen}
             <button class="btn ghost crop" onclick={() => (cropOpen = true)} {@attach tooltip('Crop the recording')}><Icon name="crop" size={16} />Crop</button>
@@ -390,7 +398,7 @@
             {notice}<button class="icon-btn" aria-label="Dismiss" onclick={() => (notice = '')}><Icon name="close" size={14} /></button>
           </p>
         {/if}
-        <Preview />
+        <Preview {marking} />
       </section>
     </main>
     {#if !still}<div class="timeline"><Timeline /></div>{/if}
@@ -433,6 +441,7 @@
   .toolbar { flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; }
   .crop { height: 28px; padding: 0 10px 0 8px; }
   .crop :global(.icon) { color: var(--fg-secondary); }
+  .draw { display: flex; align-items: center; gap: 2px; }
   .image { height: 28px; padding: 0 11px 0 9px; border-radius: var(--radius-sm); }
   .image.primary { margin-left: 4px; }
   .size { margin-left: auto; color: var(--fg-faint); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }

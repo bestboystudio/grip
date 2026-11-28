@@ -109,6 +109,16 @@ export interface Display {
   isMain: boolean
 }
 
+/**
+ * A press on `rect` (points from the top-left of the window's content) drags the window, with the closed
+ * hand until the button comes up; `None` takes the handle away. As a drag region (`-webkit-app-region`)
+ * the handle could show no cursor: AppKit takes the pointer there, and the page never sees it on the
+ * handle. AppKit's own window drag (performWindowDragWithEvent) puts the arrow back as it starts, so the
+ * drag reads the mouse itself: nothing else sees the events that would set another cursor.
+ * ponytail: one window has a handle at a time; key the monitor by window when a second one wants one.
+ */
+export declare function dragBy(handle: Buffer, rect?: Rect | undefined | null): void
+
 /** Stop the take and finalize its file. Resolves with its duration in seconds. */
 export declare function finishTake(): Promise<number>
 

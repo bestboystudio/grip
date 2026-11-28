@@ -60,5 +60,7 @@ GPU composition of each output frame.
   It fades in from 1 to 0.85 source px per output px, so a zoom through 1:1 shows no step.
   It trains on random UI pages rendered at 1x, 2x, and 4x, the low side averaged down and, half the time, put through the recorder's HEVC (`scripts/upscale/`).
   On held-out recorded pages bicubic gains 1.5 dB over bilinear, the network about 10.
+- The toolbar compiles the compositor once at idle after launch (`Renderer.warm`), so the GPU's shader caches hold its pipelines.
+  After an update that changed a shader, the first editor otherwise showed a black preview for 2-3 s while they compiled.
 
 Done when a frame grab of any export holds up at 200% zoom with no banding, aliasing, or misaligned layers.

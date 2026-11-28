@@ -208,6 +208,13 @@ export class Renderer {
     return r
   }
 
+  /** Compile the compositor into the GPU's shader caches ahead of the first editor (the toolbar does it
+   *  once it has drawn itself). Cold, after each update that changed a shader, the editor's first frame
+   *  waited 2-3 s for its pipelines; warm, they take a few ms. */
+  static async warm(): Promise<void> {
+    ;(await Renderer.create(new OffscreenCanvas(2, 2), String)).destroy()
+  }
+
   /** A scene with only a background, e.g. for wallpaper thumbnails. */
   static backgroundScene(background: Background, width: number, height: number, blur = 0): Scene {
     return {

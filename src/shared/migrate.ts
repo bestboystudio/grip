@@ -94,6 +94,7 @@ export function validateProject(x: unknown, version = PROJECT_VERSION): Project 
   timed(p.voiceovers, 'voiceovers', (v) => typeof v.take === 'string' && knots(v.knots) && num(v.volume) && v.volume >= 0 && typeof v.duck === 'boolean' && typeof v.enhance === 'boolean')
   const c = p.crop
   if (c !== undefined && !(isObj(c) && ['x', 'y', 'w', 'h'].every((k) => num(c[k])) && c.x >= 0 && c.y >= 0 && c.w > 0 && c.h > 0 && c.x + c.w <= 1 + 1e-9 && c.y + c.h <= 1 + 1e-9)) fail('crop')
+  if (p.shapes !== undefined && !(Array.isArray(p.shapes) && p.shapes.every(isShape))) fail('shapes')
   if (!isObj(p.captionEdits) || !Object.values(p.captionEdits).every((v) => typeof v === 'string')) fail('captionEdits')
   checkStyle(p.style)
   shape(p.audio, createProject('', { duration: 0 }).audio, 'audio.')
@@ -153,6 +154,14 @@ function timed(list: unknown, at: string, ok: (x: any) => boolean) {
  *  seconds always rising (src/shared/voiceover.ts). */
 const knots = (k: unknown) =>
   Array.isArray(k) && k.length >= 2 && k.every((x, i) => Array.isArray(x) && x.length === 2 && num(x[0]) && num(x[1]) && (!i || (x[0] >= k[i - 1][0] && x[1] > k[i - 1][1])))
+
+const point = (q: unknown) => isObj(q) && num(q.x) && num(q.y)
+/** A shape drawn on a still (Shape), with what its painter reads: the IPC boundary from the picker too. */
+export const isShape = (s: unknown): boolean =>
+  isObj(s) && typeof s.color === 'string' && (
+    s.kind === 'pen' ? Array.isArray(s.points) && s.points.every((q: any) => point(q) && (q.p === undefined || num(q.p)))
+    : s.kind === 'text' ? point(s.at) && typeof s.text === 'string'
+    : (s.kind === 'arrow' || s.kind === 'rect' || s.kind === 'blur') && point(s.a) && point(s.b) && (s.via === undefined || (s.kind === 'arrow' && Array.isArray(s.via) && s.via.every(point))))
 
 function fail(what: string): never {
   throw new Error(`Invalid project: ${what}.`)

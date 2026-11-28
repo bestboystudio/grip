@@ -1,0 +1,115 @@
+<!-- The drawing tools and colors for a screenshot: a column beside the picker's frozen area (with its own
+     undo), a row in the editor's toolbar over a still. The parent holds the strip. -->
+<script lang="ts">
+  import UiIcon from '../../ui/Icon.svelte'
+  import { tooltip } from '../../ui/tooltip.ts'
+  import { COLORS, TOOLS, type Tool } from '../../engine/overlays/annotate.ts'
+
+  let { tool, color, vertical = false, onpick, oncolor, onundo, undoable = false }: { tool: Tool | null; color: string; vertical?: boolean; onpick: (t: Tool) => void; oncolor: (c: string) => void; onundo?: () => void; undoable?: boolean } = $props()
+
+  const ICONS = { arrow: 'arrow', rect: 'rect', pen: 'pen', text: 'text', blur: 'pixelate' } as const
+  const side = $derived(vertical ? 'right' : 'bottom')
+</script>
+
+{#each TOOLS as t (t.id)}
+  <button class="tool" class:row={!vertical} class:on={tool === t.id} aria-pressed={tool === t.id} aria-label={t.label} onclick={() => onpick(t.id)} {@attach tooltip(t.label, t.key.toUpperCase(), side)}><UiIcon name={ICONS[t.id]} /></button>
+{/each}
+<span class="rule" class:row={!vertical}></span>
+<div class="swatches" class:row={!vertical} role="radiogroup" aria-label="Color">
+  {#each COLORS as c (c.value)}
+    <button class="swatch" class:row={!vertical} role="radio" aria-checked={color === c.value} aria-label={c.name} style:--c={c.value} onclick={() => oncolor(c.value)} {@attach tooltip(c.name, undefined, side)}></button>
+  {/each}
+</div>
+{#if onundo}
+  <span class="rule" class:row={!vertical}></span>
+  <button class="tool" class:row={!vertical} aria-label="Undo" disabled={!undoable} onclick={onundo} {@attach tooltip('Undo', '⌘Z', side)}><UiIcon name="undo" /></button>
+{/if}
+
+<style>
+  .tool {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--fg-secondary);
+  }
+  /* In a toolbar row: the size of its other icon buttons. */
+  .tool.row {
+    width: 28px;
+    height: 28px;
+  }
+  .tool:hover:not(:disabled) {
+    background: var(--surface-hover);
+    color: var(--fg-default);
+  }
+  .tool:disabled {
+    opacity: 0.35;
+  }
+  .tool.on {
+    background: var(--surface-150);
+    box-shadow: var(--hairline);
+    color: var(--fg-default);
+  }
+  .tool:focus-visible,
+  .swatch:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: -2px;
+  }
+  .rule {
+    width: 20px;
+    height: 0.5px;
+    margin: 4px 0;
+    background: var(--border-default);
+  }
+  .rule.row {
+    width: 0.5px;
+    height: 18px;
+    margin: 0 6px;
+  }
+  /* One column under the tools, each color centered on the tools' axis; in a row, beside them. */
+  .swatches {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 4px 0;
+  }
+  .swatches.row {
+    flex-direction: row;
+    gap: 6px;
+    padding: 0 4px;
+  }
+  .swatch {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.25);
+  }
+  .swatch.row {
+    width: 18px;
+    height: 18px;
+  }
+  /* The dark swatch needs a lighter rim to show on the dark strip. */
+  .swatch[aria-label='Black'] {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+  }
+  .swatch[aria-checked='true'] {
+    box-shadow:
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.25),
+      0 0 0 2px var(--surface-root),
+      0 0 0 3.5px var(--fg-default);
+  }
+  /* The editor's toolbar sits on the window's frame, not on a strip. */
+  .swatch.row[aria-checked='true'] {
+    box-shadow:
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.25),
+      0 0 0 2px var(--surface-frame),
+      0 0 0 3.5px var(--fg-default);
+  }
+</style>
