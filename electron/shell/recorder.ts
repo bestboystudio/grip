@@ -25,6 +25,7 @@
 //                                 it, so a hidden toolbar shows with this pick's state
 //   shell:focus                   overlay: the pointer is on it, picking a display or window: it takes the keyboard
 //   shell:hover                   toolbar: the pointer is on it: it borrows the keyboard from the overlay that has it
+//   shell:handle(rect | null)     toolbar: where its drag handle is ({ x, y, w, h } in the page): a press there drags it
 //   shell:select(area | null)     overlay: the area picked so far ({ display, rect, aspect }), also kept as the last area
 //   shell:close-picker            hide toolbar, overlays, and the idle camera bubble
 //   shell:countdown(on)           a countdown runs (Esc cancels it: "shell:escape")
@@ -963,6 +964,13 @@ export function registerRecorder() {
       if (b && picking && !counting && !k.isDestroyed() && k.isVisible() && t.isFocused()) reveal(k)
       lender = null
     }, 100)
+  })
+  ipcMain.handle('shell:handle', (e, r: unknown) => {
+    const t = toolbar
+    if (!t || t.isDestroyed() || e.sender !== t.webContents) return
+    const ok = (v: unknown) => typeof v === 'number' && Number.isFinite(v)
+    const rect = r && typeof r === 'object' && ['x', 'y', 'w', 'h'].every((k) => ok((r as Record<string, unknown>)[k])) ? (r as Rect) : null
+    native.dragBy(t.getNativeWindowHandle(), rect)
   })
   ipcMain.handle('shell:select', (_e, a: Settings['area']) => {
     selection = a ?? null

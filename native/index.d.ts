@@ -109,6 +109,14 @@ export interface Display {
   isMain: boolean
 }
 
+/**
+ * A press on `rect` (points from the top-left of the window's content) drags the window as a title bar
+ * does, with the closed hand; `None` takes the handle away. As a drag region (`-webkit-app-region`) the
+ * handle could show no cursor: AppKit takes the pointer there, and the page never sees it on the handle.
+ * ponytail: one window has a handle at a time; key the monitor by window when a second one wants one.
+ */
+export declare function dragBy(handle: Buffer, rect?: Rect | undefined | null): void
+
 /** Stop the take and finalize its file. Resolves with its duration in seconds. */
 export declare function finishTake(): Promise<number>
 

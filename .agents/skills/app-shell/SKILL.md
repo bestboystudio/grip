@@ -38,6 +38,8 @@ The native macOS app around everything else.
   The toolbar drags by the handle at its left end, and each display keeps where it was left there, by display id: two monitors of one model share a name.
   Chromium shows a page's cursor only in the key window, so the toolbar borrows the keyboard from the picker's overlay while the pointer is on it (`shell:hover`).
   Without that, every button showed the arrow while picking.
+  The handle is no drag region (`-webkit-app-region`): AppKit takes the pointer there, so the page's open hand never showed.
+  A press on it starts AppKit's own window drag instead (`dragBy`), with the closed hand while it moves.
   A click on the toolbar leaves the focus where it was, as on any Mac button: with the keys borrowed, a stray ⇧ ringed the button clicked last, and ↩ pressed it.
   The recording controls open centered where the toolbar was, on its display, even when another display records: the user's eyes are there.
   Controls that opened on the recorded display, or where they were last dragged, made the user hunt for Stop on a second screen.

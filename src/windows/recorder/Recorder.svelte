@@ -185,6 +185,12 @@
     clearTimeout(linger)
     hover.to(target)
   }
+  /** A press on the handle drags the window (shell:handle). As a drag region, it could show no cursor. */
+  function dragHandle(el: HTMLElement) {
+    const r = el.getBoundingClientRect()
+    invoke('shell:handle', { x: r.x, y: r.y, w: r.width, h: r.height })
+    return () => invoke('shell:handle', null)
+  }
   function move(e: PointerEvent) {
     pointer = { x: e.clientX, y: e.clientY } // the bar fills the window
     if (hover.el) hover.to(hover.el)
@@ -392,7 +398,7 @@
     <!-- One veil for both: the chosen mode is the hover bubble locked in place, and where the two meet
          they merge like drops instead of adding up to a glare. -->
     <span class="veil">{@render pill(c, !!chosen.el)}{@render pill(h, !!hover.el)}</span>
-    <span class="handle"><Icon name="handle" width={8} height={14} /></span>
+    <span class="handle" {@attach dragHandle}><Icon name="handle" width={8} height={14} /></span>
     <button class="close" aria-label="Close" onclick={() => invoke('shell:close-picker')}><span class="circle"><Icon name="close" size={22} stroke={2.4} /></span></button>
     <span class="sep"></span>
     {#each MODES as m (m.id)}
@@ -463,9 +469,11 @@
     outline: 2px solid var(--brand);
     outline-offset: -2px;
   }
-  /* The bar drags anywhere between its buttons; the handle says so. The window server takes the
-     pointer there, so it has no hover or cursor of its own. */
+  /* The bar drags anywhere between its buttons, where the window server takes the pointer: no cursor.
+     The handle drags it natively too (dragHandle), and shows the hand. */
   .handle {
+    -webkit-app-region: no-drag;
+    cursor: grab;
     display: grid;
     place-items: center;
     width: 20px;

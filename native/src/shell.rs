@@ -1,5 +1,6 @@
 //! Owner: app-shell. The menu bar's appearance, for the one menu bar icon that has color, and
 //! windows that show at once and without AppKit's zoom. macOS's own shortcuts, when the record shortcut wants their keys.
+//! The toolbar's drag handle.
 #![cfg_attr(test, allow(dead_code))] // napi exports are only referenced from JS
 
 use std::cell::RefCell;
@@ -11,10 +12,10 @@ use napi::bindgen_prelude::Buffer;
 use napi::threadsafe_function::{ThreadsafeFunction, ThreadsafeFunctionCallMode};
 use napi_derive::napi;
 use objc2::{MainThreadMarker, msg_send};
-use objc2::rc::Retained;
+use objc2::rc::{Retained, Weak};
 use objc2::runtime::AnyObject;
 use objc2_app_kit::{
-    NSAppearanceCustomization, NSAppearanceNameAqua, NSAppearanceNameDarkAqua, NSApplication, NSEvent, NSEventMask,
+    NSAppearanceCustomization, NSAppearanceNameAqua, NSAppearanceNameDarkAqua, NSApplication, NSCursor, NSEvent, NSEventMask,
     NSEventModifierFlags, NSView, NSWindow, NSWindowAnimationBehavior,
 };
 use objc2_foundation::NSArray;
@@ -66,6 +67,46 @@ pub fn commit_windows() {
     }
     // SAFETY: QuartzCore's CATransaction, loaded with AppKit; +flush takes no arguments, on the main thread.
     let _: () = unsafe { msg_send![objc2::class!(CATransaction), flush] };
+}
+
+thread_local! {
+    /// AppKit's mouse-down monitor for the window with a drag handle.
+    static HANDLE: RefCell<Option<Retained<AnyObject>>> = const { RefCell::new(None) };
+}
+
+/// A press on `rect` (points from the top-left of the window's content) drags the window as a title bar
+/// does, with the closed hand; `None` takes the handle away. As a drag region (`-webkit-app-region`) the
+/// handle could show no cursor: AppKit takes the pointer there, and the page never sees it on the handle.
+/// ponytail: one window has a handle at a time; key the monitor by window when a second one wants one.
+#[napi]
+pub fn drag_by(handle: Buffer, rect: Option<crate::capture::Rect>) {
+    let Some(window) = window_of(&handle) else { return };
+    HANDLE.with_borrow_mut(|monitor| {
+        if let Some(m) = monitor.take() {
+            unsafe { NSEvent::removeMonitor(&m) };
+        }
+        let Some(rect) = rect else { return };
+        let window = Weak::from_retained(&window);
+        let block = RcBlock::new(move |e: NonNull<NSEvent>| -> *mut NSEvent {
+            let event = unsafe { e.as_ref() };
+            let Some(w) = window.load().filter(|w| w.windowNumber() == event.windowNumber()) else { return e.as_ptr() };
+            let p = event.locationInWindow();
+            if !on_handle(rect, w.contentRectForFrameRect(w.frame()).size.height, p.x, p.y) {
+                return e.as_ptr();
+            }
+            NSCursor::closedHandCursor().set();
+            w.performWindowDragWithEvent(event);
+            null_mut()
+        });
+        *monitor = unsafe { NSEvent::addLocalMonitorForEventsMatchingMask_handler(NSEventMask::LeftMouseDown, &block) };
+    });
+}
+
+/// Whether AppKit's point `x, y` (from the bottom-left) in content `height` points tall is on `rect`
+/// (from the top-left).
+fn on_handle(rect: crate::capture::Rect, height: f64, x: f64, y: f64) -> bool {
+    let y = height - y;
+    x >= rect.x && x < rect.x + rect.w && y >= rect.y && y < rect.y + rect.h
 }
 
 // macOS's own shortcuts (System Settings › Keyboard › Keyboard Shortcuts) fire before any app sees
@@ -201,6 +242,16 @@ mod tests {
         assert_eq!(notation(u16::MAX, 0x60, 0x800000).as_deref(), Some("F5")); // F keys carry fn
         assert_eq!(notation(u16::MAX, u16::MAX, 0), None);
         assert_eq!(notation(b'5'.into(), u16::MAX, 0x120000), None);
+    }
+
+    #[test]
+    fn a_press_drags_only_on_the_handle() {
+        let handle = crate::capture::Rect { x: 4.0, y: 6.0, w: 20.0, h: 52.0 }; // the toolbar's, in a 64 pt bar
+        assert!(on_handle(handle, 64.0, 14.0, 32.0)); // its middle
+        assert!(on_handle(handle, 64.0, 4.0, 58.0)); // its top-left corner: AppKit counts up from the bottom
+        assert!(!on_handle(handle, 64.0, 14.0, 59.0)); // above it
+        assert!(!on_handle(handle, 64.0, 14.0, 6.0)); // its bottom edge, which belongs to what is under it
+        assert!(!on_handle(handle, 64.0, 24.0, 32.0)); // the close button beside it
     }
 
     #[test]
