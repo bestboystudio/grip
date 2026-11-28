@@ -1,12 +1,12 @@
 // Owner: auto-zoom. Camera direction: zoom items (source time) -> the zoom camera (View) and the
 // glass loupe in OUTPUT time, plus generateAutoZooms (clicks and typing -> Zoom items).
 //
-// The camera is three critically damped springs (center x, center y, scale) chasing a target.
-// Springing scale itself, not its log, front-loads a zoom in (it pops in, then lands softly on the
-// content) and eases a zoom out away from the content before it opens up.
-// A change of zooms while zoomed in (back to back, or one coming on or off over another) glides the
-// target to the new framing, eased in and out, instead of stepping it: a spring that stiff turns a
-// step across the zoomed screen into a whip pan.
+// Every change of framing (a zoom in or out, one zoom into the next, re-centering on a new place) moves the
+// camera there on the camera curve (easeCamera), as one zoom about the point of the screen that stays put.
+// Between moves three critically damped springs (center x, center y, scale) follow the cursor; a spring
+// stiff enough to follow turns a step across the zoomed screen into a whip pan, so springs never move it.
+// A cursor move that leaves the dead zone carries the springs' aim to center where it ends, in step with
+// the cursor, so the camera sets off and lands with it.
 // prepareZoom steps them exactly (closed form per step) at 120 Hz in output time; viewAt only reads
 // those samples, so a frame is a pure function of (project, t) and matches one rendered in sequence.
 // Output time means cuts and speed changes never shift or stretch an animation, and a cut that
@@ -41,13 +41,13 @@ import { mapRange, toOutput, type TimeMap } from '../../shared/timemap.ts'
 import type { Loupe, SceneInput, View } from '../scene.ts'
 import { frameOf, pipCameraAt, screenAt, type prepareLayout, type ScreenPlace } from '../layout.ts'
 import { cursorPoint, type prepareCursor } from '../motion/index.ts'
-import { easeGlide, easeOut, springProgress, mix, type SpringConfig } from '../motion/spring.ts'
+import { easeCamera, easeGlide, easeOut, springProgress, mix, type SpringConfig } from '../motion/spring.ts'
 import { idleSegments, typingSegments, type Segment } from '../input/index.ts'
 
 const DT = 1 / 120 // s between camera samples
 /** Camera springs per screen animation style, all critical (no overshoot), for following the cursor
  *  between moves: a critical spring trails a moving target by 2 / omega s, so following aims that far
- *  ahead. Every move to a new framing runs on the ease-out curve instead, PACE times as long in the style. */
+ *  ahead. Every move to a new framing runs on the camera curve instead, PACE times as long in the style. */
 const SPRINGS: Record<Style['screenAnimation'], SpringConfig> = {
   focused: { stiffness: 196, damping: 28, mass: 1 },
   smooth: { stiffness: 49, damping: 14, mass: 1 },
@@ -55,12 +55,18 @@ const SPRINGS: Record<Style['screenAnimation'], SpringConfig> = {
 const PACE: Record<Style['screenAnimation'], number> = { focused: 1, smooth: 2 }
 const BRIDGE = 1 // s: a shorter gap between zooms pans across instead of zooming out and back in
 /** A change of framing (zooming in or out, one zoom into the next, re-centering) moves the camera there
- *  on the ease-out curve: this long, plus this much per view it moves, at most this. */
-const GLIDE = { min: 0.3, perView: 0.3, max: 1.5 } // s
+ *  on the camera curve: this long, plus this much per view it moves, at most this. 2x takes 0.6 s, 90% in by 0.33 s. */
+const GLIDE = { min: 0.4, perView: 0.4, max: 2 } // s
 const moveTime = (views: number) => Math.min(GLIDE.min + GLIDE.perView * views, GLIDE.max)
 /** s the camera takes to zoom in to `level` from rest, or out to rest from it, at `pace`. */
 const zoomTime = (level: number, pace: number) => pace * moveTime(Math.abs(Math.log2(Math.max(level, 1e-3))) / 2)
-const DEAD_ZONE = 0.5 // the cursor roams this fraction of the half view before the camera pans
+/** The cursor roams this fraction of the half view and the camera holds still. A cursor move that ends past
+ *  it takes the camera to center where it ends, in step with the cursor: the camera sets off as the cursor
+ *  does and lands as it lands. Held still until the cursor reached the zone's edge, the camera set off half
+ *  a second late from a view at the screen's edge, and trailed the cursor in to stop with it off center. */
+const DEAD_ZONE = 0.5
+const STILL = 0.01 // output widths per s: a slower cursor is at rest, where a move ends
+const MOVE_STEPS = 6 // camera steps (50 ms) over which the cursor's motion is read
 const FOCUS_ZONE = 0.4 // clicked elements and typing stay this close to the center, so they show whole
 const EDGE_ZONE = 0.85 // the cursor never gets closer to the frame edge than this
 const WALL_ZONE = 0.95 // ...and when a fast flick outruns the trailing spring, never past this
@@ -76,10 +82,10 @@ const HOLD = 2 // s: auto zooms group as if each held this long after its last c
 /** s: ...but one zooms out this soon after it, once it has shown its framing for MIN_HOLD. Held longer,
  *  the view stays on a dialog the click just closed, while what the click did shows elsewhere. */
 const OUT = 0.4
-/** After an auto zoom, a cursor that sets off within HOLD to point at something gets a glass lens that
- *  follows it there: it rests (still this long, s) at least `away` screen points from the last action,
- *  within HOLD of setting off. The lens holds `hold` s once the cursor rests; `size` in LOUPE_SIZE units. */
-const POINT = { rest: 1, away: 60, hold: 1.3, size: 240 }
+/** After an auto zoom, a cursor that sets off within HOLD to point at something keeps the camera in, and
+ *  it follows the cursor there: it rests (still this long, s) at least `away` screen points from the last
+ *  action, within HOLD of setting off. The camera holds `hold` s once the cursor rests, then zooms out. */
+const POINT = { rest: 1, away: 60, hold: 1.3 }
 /** An auto lens magnifies at least this much, whatever the auto zoom level: a full zoom at 1.5x shows a
  *  whole dialog, but a lens at 1.5x bends the screen without making anything easier to read. */
 const LENS_MIN = 2
@@ -87,16 +93,19 @@ const autoLevel = (level: number, mode: Zoom['mode']) => (mode === 'loupe' ? Mat
 const MERGE_GAP = 2 // s: auto zooms closer than this merge; zooming out and back in that fast looks erratic
 const MIN_AUTO = 1.2 // s: shorter auto zooms (clipped by the recording's ends) are dropped
 const FAR_JUMPS_PER_S = 0.5 // an auto zoom panning a half view more often than this is erratic: skipped
-/** s a lens at `level` takes to be picked up off the screen: a quarter less than the camera takes to zoom
- *  in that far. It lies flat at LOUPE_FLAT of its radius at 1x, its shadow tight under its rim; pulled up
+/** s a move on ease-out takes to be as far along (9/10) as the camera curve is after `s`. Loupes run on
+ *  ease-out and the glide curve, timed by what the camera took on ease-out. */
+const easeOutTime = (s: number) => 0.75 * s
+/** s a lens at `level` takes to be picked up off the screen: a quarter less than the camera took to zoom
+ *  in that far on ease-out. It lies flat at LOUPE_FLAT of its radius at 1x, its shadow tight under its rim; pulled up
  *  on the glide curve, it grows, magnifies, and its shadow drops away. It goes back down 30% faster. */
-export const lensIn = (level: number) => 0.75 * zoomTime(level, PACE.focused)
+export const lensIn = (level: number) => 0.75 * easeOutTime(zoomTime(level, PACE.focused))
 export const lensOut = (level: number) => 0.7 * lensIn(level)
 export const LOUPE_FLAT = 0.78
 /** s the glass (bevel light, dispersion) takes to show as a lens picks up. Put down, it dissolves with the
  *  move instead: flat glass left on the screen shows only its rim, a ring with nothing in it. */
 export const LOUPE_GLASS = 0.08
-const LOUPE_GLIDE = zoomTime(2, PACE.focused) // s: one loupe glides into the next's target, level, size, and shape
+const LOUPE_GLIDE = easeOutTime(zoomTime(2, PACE.focused)) // s: one loupe glides into the next's target, level, size, and shape
 const LOUPE_FOLLOW: SpringConfig = { stiffness: 120, damping: 2 * 0.65 * Math.sqrt(120), mass: 1 } // follows the cursor softly, a little overshoot
 const LOUPE_LEAD = LOUPE_FOLLOW.damping / LOUPE_FOLLOW.stiffness // s: the follow spring trails a steady glide by this, so it aims that far ahead
 export const LOUPE_TOP = 0.85 // the flat top's share of the lens radius (glass.wgsl BEVEL): only it shows the content magnified
@@ -531,6 +540,30 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
     // Off the shown area (another display, or cropped away): nothing to follow.
     return c && c.x >= r.x && c.x <= r.x + r.w && c.y >= r.y && c.y <= r.y + r.h ? { x: c.x, y: c.y } : null
   }
+  // The cursor's moves, per step: travel one way, from where it rests or turns back to where it rests or
+  // turns back again, so a cursor that fidgets makes moves that end close by. Motion is read over MOVE_STEPS
+  // steps, which bridges the still steps of a path with no smoothing between its events. A moving step's
+  // move runs from step `from` to step `to`; `len`, the path length to each step, says how far along it is.
+  const K = Math.ceil(map.duration / DT)
+  const X = new Float64Array(K + 1)
+  const Y = new Float64Array(K + 1)
+  for (let k = 0; k <= K; k++) {
+    const q = cursorPoint(cur, Math.min(k * DT, map.duration))
+    X[k] = q ? q.x : NaN
+    Y[k] = q ? q.y : NaN
+  }
+  const dx = (k: number) => (k < MOVE_STEPS ? 0 : X[k] - X[k - MOVE_STEPS])
+  const dy = (k: number) => (k < MOVE_STEPS ? 0 : Y[k] - Y[k - MOVE_STEPS])
+  const moving = new Uint8Array(K + 1)
+  for (let k = 0; k <= K; k++) moving[k] = +(Math.hypot(dx(k), dy(k)) >= STILL * W * MOVE_STEPS * DT)
+  const starts = (k: number) => moving[k] && (!moving[k - 1] || dx(k) * dx(k - MOVE_STEPS) + dy(k) * dy(k - MOVE_STEPS) < 0)
+  const len = new Float64Array(K + 1)
+  const from = new Int32Array(K + 1)
+  const to = new Int32Array(K + 1)
+  for (let k = 1; k <= K; k++) (len[k] = len[k - 1] + (Math.hypot(X[k] - X[k - 1], Y[k] - Y[k - 1]) || 0)), (from[k] = starts(k) ? k - 1 : moving[k] ? from[k - 1] : k)
+  to[K] = K
+  for (let k = K - 1; k >= 0; k--) to[k] = moving[k] && moving[k + 1] && !starts(k + 1) ? to[k + 1] : k
+  let move = null as { a: number; p: number; from: Pt; to: Pt | null } | null // the cursor's move now, and where it takes the view
 
   // Output-time windows during which a click or typing place must stay framed.
   const frames: Array<{ a: number; b: number; p: Pt }> = []
@@ -591,8 +624,21 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
         const first = frames.findIndex((f) => f.b >= seg.a && f.a <= seg.a + lead + 0.4)
         run = first >= 0 ? together(frames, first, seg.b, hw, hh) : null
         aim = run ?? cp ?? aim
+        move = null
       }
       c = aim ?? mid ?? { x: shown.x + shown.w / 2, y: shown.y + shown.h / 2 }
+      // A move that ends past the dead zone carries the view to center its end, as far along as the cursor is.
+      const j = Math.min(K, Math.round(tl / DT))
+      if (!cp || !moving[j]) move = null
+      else {
+        const a = from[j]
+        const L = len[to[j]] - len[a]
+        const p = L > 0 ? (len[j] - len[a]) / L : 1
+        const end = { x: X[to[j]], y: Y[to[j]] }
+        if (move?.a !== a) move = { a, p, from: c, to: Math.abs(end.x - c.x) > DEAD_ZONE * hw || Math.abs(end.y - c.y) > DEAD_ZONE * hh ? clampCenter(end, bounds, s, vp) : null }
+        const u = move.p < 1 ? (p - move.p) / (1 - move.p) : 1
+        if (move.to) c = { x: mix(move.from.x, move.to.x, u), y: mix(move.from.y, move.to.y, u) }
+      }
       // Click and typing places open their windows in order. One outside the focus zone, of the view or
       // of the run of places it frames, moves the action there: the view re-centers on it and the places
       // after it that fit, setting off as its window opens, LEAD before the click. Nudged only to the zone's
@@ -600,12 +646,12 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
       // opened from a corner button stays at the frame's side.
       const far = (p: Pt) => [c, run].some((q) => q && (Math.abs(p.x - q.x) > FOCUS_ZONE * hw || Math.abs(p.y - q.y) > FOCUS_ZONE * hh))
       for (let f; (f = frames[entered]) && f.a <= t; entered++) {
-        if (seg && far(f.p)) (c = run = together(frames, entered, seg.b, hw, hh)), (recenter = true)
+        if (seg && far(f.p)) (c = run = together(frames, entered, seg.b, hw, hh)), (recenter = true), (move = null)
       }
       // The latest place open holds the view; a newer one releases it. Between places the cursor roams a
-      // dead zone; while one holds the view, the cursor on its way there only has to stay in frame.
+      // dead zone; while a place holds the view, or a move carries it, the cursor only has to stay in frame.
       const spot = entered && frames[entered - 1].b >= tl ? frames[entered - 1].p : null
-      if (cp && !spot) c = keep(c, cp, DEAD_ZONE * hw, DEAD_ZONE * hh)
+      if (cp && !spot && !move?.to) c = keep(c, cp, DEAD_ZONE * hw, DEAD_ZONE * hh)
       const focus = spot ? [spot, ...points] : points // targeted points, which the level makes room for, go last
       for (const p of focus) c = keep(c, p, FOCUS_ZONE * hw, FOCUS_ZONE * hh)
       // The camera as it will sit once the view gets there (it steps back while zoomed in).
@@ -636,11 +682,11 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
     }
     const u = glide ? (t - glide.t0) / glide.dur : 1
     if (glide) {
-      // On the ease-out curve, as a zoom about the one point of the screen that stays put, in log scale:
+      // On the camera curve, as a zoom about the one point of the screen that stays put, in log scale:
       // every view on the way lies between the first and the last, so the screen flows under the camera
       // and never meets its edge. A clamp to the screen each step pinned the view to the corner it
       // zoomed toward within a few frames, and the rest of the move only spread out from there.
-      const left = 1 - easeOut(u) // 0 from u = 1: the move's last step lands on the framing
+      const left = 1 - easeCamera(u) // 0 from u = 1: the move's last step lands on the framing
       const s0 = glide.from
       const v = s * (s0 / s) ** left
       const at = (a: number, b: number) => (Math.abs(s - s0) < 1e-4 ? b + (a - b) * left : ((b * s - a * s0) / (s - s0)) * (1 - s0 / v) + (a * s0) / v)
@@ -750,7 +796,8 @@ function lensAt(lens: ReturnType<typeof prepareZoom>['loupes'][number], t: numbe
 /** Auto zooms (source time) from clicks and typing: merge activity close in time, start LEAD before
  *  it, hold HOLD after it (after a press's release, so a drag stays zoomed, and to the end when that
  *  leaves too little to zoom out), and skip stretches that would pan erratically. Each zoom follows the cursor with `look`; viewAt frames its clicks
- *  and typing. `typing` defaults to the input domain's detector. */
+ *  and typing, and a camera stays in while the cursor goes on to point at what the action did (POINT).
+ *  `typing` defaults to the input domain's detector. */
 export function generateAutoZooms(events: InputEvent[], sources: Sources, autoZoom: Style['autoZoom'], look: ZoomLook = {}, typing: Segment[] = typingSegments(events)): Zoom[] {
   const screen = sources.screen
   if (!autoZoom.enabled || !screen) return []
@@ -784,34 +831,30 @@ export function generateAutoZooms(events: InputEvent[], sources: Sources, autoZo
       const end = Math.max(g.done + OUT, g.points[0].t0 + MIN_HOLD)
       return { ...g, end: end > D - out ? D : end }
     })
-  const zooms = kept.map((g): Zoom => ({ id: uid(), start: g.start, end: g.end, level: autoLevel(level, shape.mode), target: { kind: 'cursor' }, auto: true, enabled: true, ...shape }))
-
   const rests = idleSegments(events, POINT.rest, D)
   const away = POINT.away * (screen.scale || 1)
-  const lens = { ...shape, mode: 'loupe' as const }
   let j = 0 // rests that end before a zoom's last action matter to no later zoom either
-  const lenses = kept.flatMap((g, i): Zoom[] => {
+  return kept.map((g, i): Zoom => {
     const next = kept[i + 1]?.start ?? D
     const last = g.points.at(-1)!
     while (j < rests.length && rests[j].end <= g.done) j++
     // The cursor waits where the last action left it, then sets off: it points at the first place it
-    // rests away from there.
-    let off = g.done
-    for (let k = j; k < rests.length && rests[k].start < next && off <= g.end + HOLD; k++) {
-      const { start, end, at } = rests[k]
-      if (start < g.done || !at || Math.hypot(at.x - last.x, at.y - last.y) < away) {
-        off = Math.max(off, end)
+    // rests away from there, and the camera stays in and follows it. A lens never rides the cursor out.
+    let off = g.done, end = g.end
+    for (let k = j; shape.mode !== 'loupe' && k < rests.length && rests[k].start < next && off <= g.end + HOLD; k++) {
+      const { start, end: still, at } = rests[k]
+      if (start <= g.done || !at || Math.hypot(at.x - last.x, at.y - last.y) < away) {
+        off = Math.max(off, still)
         continue
       }
-      const a = Math.max(g.end + zoomTime(level, PACE.focused), off) // once the camera is out
-      const b = Math.min(start + POINT.hold, next)
+      const b = start + POINT.hold
       const shown = at.x >= 0 && at.y >= 0 && at.x <= screen.width && at.y <= screen.height
-      if (start - off > HOLD || !shown || b - a < MIN_AUTO) return []
-      return [{ id: uid(), start: a, end: b > D - lensOut(autoLevel(level, 'loupe')) ? D : b, level: autoLevel(level, 'loupe'), target: { kind: 'cursor' }, auto: true, enabled: true, ...lens, size: lens.size ?? POINT.size }]
+      // Close to the next zoom, it stays in up to it: out and back in that fast looks erratic.
+      if (start - off <= HOLD && shown) end = Math.max(end, kept[i + 1] && next - b < MERGE_GAP ? next : b)
+      break
     }
-    return []
+    return { id: uid(), start: g.start, end: end > D - out ? D : end, level: autoLevel(level, shape.mode), target: { kind: 'cursor' }, auto: true, enabled: true, ...shape }
   })
-  return [...zooms, ...lenses].sort((a, b) => a.start - b.start)
 }
 
 /** Set the auto zoom defaults (the inspector, a preset) and bring the auto zooms along: turned on or

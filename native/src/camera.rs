@@ -8,7 +8,7 @@
 //!   returned `VideoInfo` into `sources.camera`. The camera keeps running through pauses.
 //! - iPhone/iPad screen as the recording target: `DeviceRecorder::start(id, ".../screen.mp4",
 //!   Some(".../system.m4a"))` with the same lifecycle. `stop(end)` returns `DeviceInfo`: `video` goes
-//!   into `sources.screen` (scale 1), `audio` into `sources.system`, and `rotations` into
+//!   into `sources.screen` (scale from `device_scale`), `audio` into `sources.system`, and `rotations` into
 //!   `sources.screen.rotations` (the file keeps the first frame's orientation; see `Rotation`).
 //!   Device ids come from `listCameras()` entries with kind "ios".
 //! - Both fail cleanly with a one-line, plain-language reason (no camera access, unplugged, ...).
@@ -72,6 +72,22 @@ pub struct VideoInfo {
 pub struct Rotation {
     pub t: f64,
     pub deg: u32,
+}
+
+/// Pixels per point of an iPhone or iPad screen recorded at `width` x `height`, either way up. The device
+/// sends its panel's own pixels (a 402 pt wide iPhone as 1206 x 2622), and has no other word on its points.
+/// An iPad draws at 2x. An iPhone draws at 3x, but at 2x up to 828 px wide (SE, 8, XR, 11), and a Plus
+/// (16:9) or a mini shows its 3x picture, 414 or 375 pt wide, on 1080 px. Taken as 1, a phone's text
+/// reads as a third of its size, and auto zoom goes in that much deeper (src/engine/scene.ts).
+pub fn device_scale(width: u32, height: u32) -> f64 {
+    let (short, long) = (width.min(height), width.max(height));
+    if 10 * long < 17 * short || short <= 828 {
+        2.0
+    } else if short == 1080 {
+        1080.0 / if 10 * long < 19 * short { 414.0 } else { 375.0 }
+    } else {
+        3.0
+    }
 }
 
 pub struct DeviceInfo {
@@ -328,6 +344,7 @@ struct Sink {
     bits_per_pixel: f64,
     /// Fixed output size (webcam: the chosen format). None = the first frame's size (iOS device).
     size: Option<(usize, usize)>,
+    /// An iOS device: frames of swapped size are turned back (see `Rotation`).
     rotate: bool,
     /// Device audio goes here (created on the first audio sample).
     audio_path: Option<PathBuf>,
@@ -466,7 +483,9 @@ impl Sink {
             if let Some(a) = audio {
                 let _ = a.finish(0.0);
             }
-            return Err(st.error.take().unwrap_or_else(|| "The camera did not deliver any video.".into()));
+            // Only a device turns. A locked iPhone or iPad sends no frames at all.
+            let none = if self.rotate { "The iPhone or iPad sent no picture. Unlock it and keep its screen on." } else { "The camera did not deliver any video." };
+            return Err(st.error.take().unwrap_or_else(|| none.into()));
         };
         let end = end.or(video.last_time().map(|l| l + 1.0 / self.fps)).unwrap_or(0.0);
         let (width, height, frames) = (video.spec.width as u32, video.spec.height as u32, video.frames);

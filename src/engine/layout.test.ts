@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createProject, type Project, type Rect } from '../shared/project.ts'
 import { mapRange, timeMap } from '../shared/timemap.ts'
-import { nativeHeight, outputSize } from './scene.ts'
+import { nativeHeight, outputSize, readableLevel } from './scene.ts'
 import { prepareLayout, layoutAt, fitScreen, deviceGeometry, deviceBounds, cameraCrop, faceAt, silentRanges, voiceRanges, coverRatio } from './layout.ts'
 import { easeOut } from './motion/spring.ts'
 
@@ -189,6 +189,21 @@ test('a still renders at its own pixels: one image px to one output px, padded, 
   const huge = project((p) => (delete p.sources.camera, (p.sources.screen!.width = 16000), (p.sources.screen!.height = 9000)))
   const out = outputSize(huge, nativeHeight(huge))
   assert.ok(Math.max(out.width, out.height) <= 8000, `${out.width} x ${out.height}`)
+})
+
+test('auto zooms go as deep as body text needs: 13 pt at 26 px in a 1080p export, from the display points', () => {
+  const screen = (w: number, h: number, scale: number, edit = (_: Project) => {}) =>
+    project((p) => (delete p.sources.camera, Object.assign(p.sources.screen!, { width: w * scale, height: h * scale, scale }), edit(p)))
+  assert.equal(readableLevel(screen(2560, 1440, 2)), 2.65, '27" display')
+  assert.equal(readableLevel(screen(1512, 982, 2)), 1.8, '14" laptop')
+  assert.equal(readableLevel(screen(1920, 1080, 1)), 2, '1080p display')
+  assert.equal(readableLevel(screen(1920, 1080, 2)), 2, '4K display at the scale that looks like 1080p: the points count, not the pixels')
+  assert.equal(readableLevel(screen(1200, 800, 2)), 1.5, 'window')
+  assert.equal(readableLevel(screen(400, 300, 2)), 1.25, 'text already large: the shallowest level')
+  assert.equal(readableLevel(screen(3840, 2160, 1)), 4, '4K at one pixel per point: the deepest level')
+  assert.equal(readableLevel(screen(402, 874, 3)), 1.25, 'iPhone: its text is large for a frame its own shape')
+  assert.equal(readableLevel(screen(1206, 2622, 1)), 2.25, 'the same iPhone counted as one pixel per point zooms far deeper')
+  assert.equal(readableLevel(screen(1512, 982, 2, (p) => (p.style.padding = 120))), 2.35, 'padding shrinks the text, so the zoom goes deeper')
 })
 
 test('auto hugs the framed recording with even padding; a cover crop fills a fixed shape up to its padding', () => {

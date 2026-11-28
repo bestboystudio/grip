@@ -12,6 +12,7 @@ mkdir -p static/media
 for clip in hero:0.1 loupe:1.3 captions:7.1 macbook:9.9 formats:7.6; do
 	name=${clip%:*}
 	src=../.context/readme/$name-light.mp4
+	[ -e "$src" ] || { echo "$name: not exported, kept as it is"; continue; } # export.ts ran for some demos only
 	ffmpeg -v error -y -i "$src" -an -c:v libx264 -preset veryslow -crf 26 -level:v 5.1 -pix_fmt yuv420p \
 		-vf 'scale=trunc(iw/2)*2:trunc(ih/2)*2' -movflags +faststart "static/media/$name.mp4"
 	ffmpeg -v error -y -ss "${clip#*:}" -i "$src" -frames:v 1 "static/media/$name.png"

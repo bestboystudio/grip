@@ -1,17 +1,22 @@
 ---
 name: motion
-description: Animation engine: the one ease-out curve, springs for followers, cursor smoothing, motion blur. Use when changing how anything moves over time: cursor, zoom, layout transitions, or overlays.
+description: Animation engine: the ease-out curve, the camera curve, springs for followers, cursor smoothing, motion blur. Use when changing how anything moves over time: cursor, zoom, layout transitions, or overlays.
 ---
 
 # Motion
 
 The animation engine behind cursor, zoom, layout, and overlay movement.
 
-- Every timed move and fade on screen runs on one curve, CSS ease-out, `cubic-bezier(0, 0, 0.58, 1)` (`easeOut` in `spring.ts`).
-  That covers camera zooms and pans, a loupe gliding into the next, the cursor's press, fades, cut, and loop, layout changes, masks, click effects, keystrokes, captions, and drawings.
+- Every timed move and fade on screen but the camera's runs on one curve, CSS ease-out, `cubic-bezier(0, 0, 0.58, 1)` (`easeOut` in `spring.ts`).
+  That covers a loupe gliding into the next, the cursor's press, fades, cut, and loop, layout changes, masks, click effects, keystrokes, captions, and drawings.
   A fade out runs the same curve toward its end, as CSS does, so it leaves fast and settles.
   Mixed curves make one video feel like several: a zoom that snaps in and drifts out.
   The onboarding preview of a setting plays the same curve as the video it shows.
+- The camera has a curve of its own: every zoom and pan of the screen runs on `cubic-bezier(0.3, 0, 0, 1)` (`easeCamera`), in and out alike.
+  It sets off from rest, is at top speed a fifth of the way through, and lands long and soft.
+  Given a third more time than ease-out, it is as far in by ease-out's 90%, so the move arrives as early.
+  On ease-out the whole picture jumps from rest to full speed in one frame, a jolt no hand in the video set off.
+  A cursor or a caption can leave at full speed, since it is a small part of the frame; the camera moves every pixel of it.
 - One move has a curve of its own: a loupe picked up off the screen and put back down runs on the glide curve, `cubic-bezier(0.32, 0.72, 0, 1)` (`easeGlide`, the windows' `--ease-glide`).
   It is two thirds there at a fifth of the move, then lands long and soft, the way a hand lifts glass.
   On ease-out, the lens is half open after 10 frames, and the pick-up reads as sluggish.

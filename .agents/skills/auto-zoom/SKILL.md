@@ -12,11 +12,21 @@ Turning clicks and typing into camera direction.
 - An auto zoom pulls out 0.4 s after its last click, keystroke, or release, once it has shown its framing for 1 s.
   Held 2 s, the view stays on the spot of a dialog its submit just closed, while what the submit did shows elsewhere.
   Clicks still join one zoom as if each held 2 s: pulling out and back in between clicks a few seconds apart looks erratic.
-- After an auto zoom, a cursor that sets off within 2 s and comes to rest elsewhere is pointing at what the action did: a glass lens follows it there and holds 1.3 s once it rests.
-  The lens gives way to the next zoom, and is left out when that leaves it too short to read.
-  A cursor that waits where it clicked, nudges a little, or wanders on gets no lens; a lens after every move is noise.
+- After an auto zoom, a cursor that sets off within 2 s and comes to rest elsewhere is pointing at what the action did: the camera stays in, follows it there, and holds 1.3 s once it rests.
+  Close to the next zoom, it stays in up to it instead of pulling out and back in.
+  A cursor that waits where it clicked, nudges a little, or wanders on keeps no zoom; a zoom after every move is noise.
+  A lens never rides the cursor out: a glass lens on a moving cursor magnifies a blur on its way, so the loupe look gets no follow.
   An auto lens magnifies 2x at least, whatever the auto zoom level: at 1.5x a full zoom still frames a whole dialog, but a lens only bends the screen.
-- A zoomed view follows the cursor through a dead zone, panning only as the cursor nears the edge.
+- An auto zoom goes as deep as the recording's text needs: body text, 13 pt, at 26 px in a 1080p export (`readableLevel` in `scene.ts`), within 1.25x to 4x.
+  It counts the recording's pixels per point and where the layout puts the screen, so the display's points decide, not its pixels.
+  A 27" display at its default scale takes 2.65x, a 14" laptop 1.8x, and a window 800 pt tall 1.5x.
+  A fixed 2x left a 27" display's text under 20 px and pushed a window's form past the frame.
+  The level belongs to the recording, not the look: a preset neither carries nor sets it, and Default level resets to it.
+  An iPhone or iPad records its panel's own pixels, so its scale is its pixels per point (the `capture` skill), and a phone's text reads large.
+- A zoomed view holds still while the cursor moves about in a dead zone, half the half view.
+  A cursor move that ends past it carries the view to center where it ends, as far along as the cursor is: the camera sets off with the cursor and lands with it.
+  A move runs one way, from where the cursor rests or turns back, so a fidget makes moves that end close by and pans nothing.
+  Held still until the cursor reached the zone's edge, the camera set off half a second late from a view at the screen's edge, and stopped with the cursor a quarter frame off center.
 - The camera sets off for a click or typing 0.28 s before it, twice that at Smooth: an auto zoom starts then, and so does a glide to a new place.
   The cursor leads, and the move lands through the action.
   A camera that is there by the click moves together with the cursor, and then everything stands still for a beat before the click.
@@ -54,8 +64,8 @@ Turning clicks and typing into camera direction.
 - A loupe following the cursor keeps it on the magnifying flat top through the fastest flick: the lens aims ahead by its spring's lag, and a cursor that reaches the edge of what the flat top shows carries the lens along.
   A lens that trails a flick hides the cursor under its glass, then curls it back in at the rim, which reads as a stutter.
 - A loupe is picked up off the screen: it lies flat at 1x and 0.78 of its radius, then rises on the glide curve (the `motion` skill), growing and magnifying as it comes up.
-  It takes a quarter less than the camera's time to zoom in to its level, and it goes back down 30% faster.
-  On the camera's own curve and time, a lens is half open after 10 frames and reads as sluggish.
+  It rises to 2x in 0.34 s, longer the deeper its level, and it goes back down 30% faster.
+  On the camera's own curve and time, a lens is half open after 9 frames and reads as sluggish.
   Its glass shows in 0.08 s as it picks up, and dissolves with the move as it goes down.
   Flat glass left on the screen once its magnification is gone shows only its rim: a ring with nothing in it.
   Its shadow darkens with the square of its lift, so it lands last, and drops away from under the rim as it softens.
@@ -67,8 +77,9 @@ Turning clicks and typing into camera direction.
 - A loupe appears by growing its magnification from 1 with its content opaque; fading its content in shows the screen twice, magnified over unmagnified.
 - Zooms may overlap, and none of them wins: overlapping zooms combine.
   The camera takes the deepest level on and keeps every targeted point, and the followed cursor, in frame; it backs out to fit them, never past the shallowest zoom on.
-- Every camera move, in, out, or to a new framing, runs on the ease-out curve (the `motion` skill), longer the further the framing moves: 0.45 s for a 2x zoom in or out at Focused, twice that at Smooth.
-  A third longer, the move is still under way well after the click it serves, and the video reads as slow.
+- Every camera move, in, out, or to a new framing, runs on the camera curve (the `motion` skill), longer the further the framing moves: 0.6 s for a 2x zoom in or out at Focused, 90% there by 0.33 s, and twice that at Smooth.
+  It sets off from rest; on ease-out the whole picture jumps to full speed in the first frame, which reads as a jolt.
+  Slower still, the move is under way well after the click it serves, and the video reads as slow.
   A spring as stiff as a snappy zoom in, given a change of framing as one step, whips a pan across the zoomed screen half way in a tenth of a second, which reads as a jump.
 - A camera move is one zoom about the point that stays put on screen, in log scale, so the screen flows under the camera.
   Every view on the way lies between the first and the last, so none needs clamping to the screen.

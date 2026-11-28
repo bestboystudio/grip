@@ -64,10 +64,16 @@ const cubic = (x1: number, y1: number, x2: number, y2: number) => (u: number): n
 }
 
 /** CSS `ease-out`, cubic-bezier(0, 0, 0.58, 1). Every timed move and fade the renderer draws runs on it, so
- *  the camera, cursor, overlays, and layout move as one: it sets off at 1.72 times the mean speed, is 90%
+ *  the cursor, overlays, loupes, and layout move as one: it sets off at 1.72 times the mean speed, is 90%
  *  there at 0.74, and lands with no speed left. Springs stay only on what follows something moving (the
  *  camera and a loupe on the cursor, the tilt). */
 export const easeOut = cubic(0, 0, 0.58, 1)
+
+/** The camera's curve, cubic-bezier(0.3, 0, 0, 1): every zoom and pan of the screen runs on it. It sets off
+ *  from rest, is at top speed a fifth of the way through, 90% there at 0.55, and lands long and soft. Given a
+ *  third more time than ease-out, it is as far in by ease-out's 90%. On ease-out the whole picture jumps to
+ *  full speed in one frame, a jolt no hand in the video set off. */
+export const easeCamera = cubic(0.3, 0, 0, 1)
 
 /** `--ease-glide` of the app's windows, cubic-bezier(0.32, 0.72, 0, 1): a loupe picked up off the screen and
  *  put back down. It is two thirds there at a fifth of the move, then lands long and soft, as a hand lifts glass. */
