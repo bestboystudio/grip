@@ -30,7 +30,8 @@
 //   shell:countdown(on)           a countdown runs (Esc cancels it: "shell:escape")
 //   shell:start(opts)             overlay -> controller: start recording with these options
 //   shell:draw(on?)               toggle (or set) drawing on screen while recording
-//   shell:shot(png, scale, save)  overlay: a finished screenshot; copied to the clipboard, or saved to the Desktop
+//   shell:shot(png, scale, marks?) overlay: a finished screenshot, copied to the clipboard; with shapes drawn on it,
+//                                 marks has the image without them and the shapes, for Edit to keep them editable
 //   shell:fit(height)             the result card sizes itself to its content (bottom edge stays), and shows
 //   shell:drag(path, iconUrl)     the result card: drag its file out (into Slack, Mail, Finder)
 //   shell:reveal(path)            the result card: show its file in Finder
@@ -80,7 +81,8 @@ import { toolbarUpdate, updateListeners } from './update.ts'
 import { setAppMenu } from './menu.ts'
 import { count } from '../usage.ts'
 import { symbols } from '../../src/shared/shortcut.ts'
-import { STILL_FILE } from '../../src/shared/project.ts'
+import { STILL_FILE, type Shape } from '../../src/shared/project.ts'
+import { isShape } from '../../src/shared/migrate.ts'
 import { safeFileName, uniqueName } from '../../src/engine/export/options.ts'
 import type { Mode } from './url.ts'
 import type { Rect, StartOptions, Still } from '../../native/index.d.ts'
@@ -637,15 +639,21 @@ async function writeShot(dir: string, png: Uint8Array): Promise<string> {
 
 const copyImage = (png: Uint8Array) => clipboard.write([new ClipboardItem({ 'image/png': new Blob([png as Uint8Array<ArrayBuffer>]) })])
 
-/** A finished screenshot: onto the clipboard, or into a file on the Desktop. Then the card. */
-async function finishShot(png: Uint8Array, scale: number, save: boolean) {
+/** A finished screenshot onto the clipboard (its card saves it to the Desktop). Drawn on, the image as
+ *  taken stays beside it in Unmarked, with the shapes: Edit opens them as the still's own, to move and bend. */
+async function finishShot(png: Uint8Array, scale: number, marks?: { raw: Uint8Array; shapes: Shape[] }) {
   png = withScale(png, scale) // pastes and opens as big as it was on screen
-  const file = await writeShot(save ? app.getPath('desktop') : shotsDir(), png)
-  addCapture({ kind: 'shot', path: file, at: Date.now() })
-  count('screenshot', { saved: save })
-  if (!save) await copyImage(png)
+  const file = await writeShot(shotsDir(), png)
+  const raw = marks && join(shotsDir(), 'Unmarked', basename(file))
+  if (raw) {
+    await mkdir(dirname(raw), { recursive: true })
+    await writeFile(raw, withScale(marks.raw, scale))
+  }
+  addCapture({ kind: 'shot', path: file, at: Date.now(), ...(raw && { marks: { raw, shapes: marks.shapes } }) })
+  count('screenshot', { marks: marks?.shapes.length ?? 0 })
+  if (!hidden) await copyImage(png) // a test run leaves the user's clipboard alone
   closePicker()
-  showResult(`shot=${encodeURIComponent(file)}${save ? '&saved' : ''}`)
+  showResult(`shot=${encodeURIComponent(file)}`)
 }
 
 /** A recent capture's card again (menu bar and gear menus), saying nothing was copied or saved yet,
@@ -997,9 +1005,12 @@ export function registerRecorder() {
     return command('start', opts)
   })
   ipcMain.handle('shell:draw', (_e, on?: unknown) => setDrawing(typeof on === 'boolean' ? on : !drawing))
-  ipcMain.handle('shell:shot', (_e, png: unknown, scale: unknown, save: unknown) => {
-    if (!(png instanceof Uint8Array) || png.byteLength < 8) throw new Error('The screenshot is empty.')
-    return finishShot(png, Math.min(Math.max(Number(scale) || 1, 1), 4), save === true)
+  ipcMain.handle('shell:shot', (_e, png: unknown, scale: unknown, marks: unknown) => {
+    const image = (b: unknown): b is Uint8Array => b instanceof Uint8Array && b.byteLength < 512 << 20 && !!pngInfo(b)
+    if (!image(png)) throw new Error('The screenshot is empty.')
+    const m = marks as { raw?: unknown; shapes?: unknown } | undefined
+    const valid = !!m && image(m.raw) && Array.isArray(m.shapes) && m.shapes.length > 0 && m.shapes.every(isShape)
+    return finishShot(png, Math.min(Math.max(Number(scale) || 1, 1), 4), valid ? (m as { raw: Uint8Array; shapes: Shape[] }) : undefined)
   })
   ipcMain.handle('shell:fit', (e, height: unknown) => {
     const win = BrowserWindow.fromWebContents(e.sender)
@@ -1030,9 +1041,11 @@ export function registerRecorder() {
   ipcMain.handle('shell:finder-icon', () => (finderIcon ??= nativeImage.createThumbnailFromPath('/System/Library/CoreServices/Finder.app', { width: 32, height: 32 }).then((i) => i.toDataURL(), () => '')))
   ipcMain.handle('shell:shot-edit', async (_e, path: unknown) => {
     if (!ours(path) || !shots.has(path)) return
-    const made = captures().find((c) => c.path === path)?.project
-    if (made && existsSync(made)) return void openProject(made)
-    const bundle = await importImage(path, projectsDir(), settings().preset)
+    const c = captures().find((c) => c.path === path)
+    if (c?.project && existsSync(c.project)) return void openProject(c.project)
+    // Drawn on: the image as taken, and its shapes on it as the still's own, to move, bend, and remove.
+    const marks = c?.marks && existsSync(c.marks.raw) ? c.marks : undefined
+    const bundle = await importImage(marks?.raw ?? path, projectsDir(), settings().preset, marks?.shapes)
     linkProject(path, bundle)
     openProject(bundle)
   })
@@ -1106,7 +1119,7 @@ export function registerRecorder() {
     })
   })
   ipcMain.handle('shell:open-settings', () => openOnboarding('page=settings'))
-  ipcMain.handle('shell:open-project', (_e, path?: string) => (typeof path === 'string' ? openProject(path) : openProjectDialog()))
+  ipcMain.handle('shell:open-project', async (_e, path?: string) => void (await (typeof path === 'string' ? openProject(path) : openProjectDialog())))
   ipcMain.handle('shell:open-files', (_e, paths: unknown) => openFiles(Array.isArray(paths) ? paths.filter((p) => typeof p === 'string' && isAbsolute(p)) : []))
   ipcMain.handle('editor:closed', (e, error: unknown) => {
     const win = BrowserWindow.fromWebContents(e.sender)

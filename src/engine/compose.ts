@@ -24,8 +24,11 @@ const SAMPLES = 9
 export async function renderFrame(r: Renderer, p: Prepared, media: Media, t: number): Promise<void> {
   const scene = sceneAt(p, t)
   const cam = scene.camera
+  const { shapes, sources } = p.input.project
   const got = await Promise.allSettled([
-    scene.screen && media.screen ? media.screen.frameAt(scene.src) : null,
+    !scene.screen || !media.screen ? null
+    : shapes?.length && media.screen.marked ? media.screen.marked(shapes, sources.screen?.scale ?? 1)
+    : media.screen.frameAt(scene.src),
     cam && media.camera ? media.camera.frameAt(cam.src) : null,
     cam?.removeBackground && media.matte ? media.matte.frameAt(cam.src) : null,
   ])

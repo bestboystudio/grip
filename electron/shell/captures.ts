@@ -8,7 +8,7 @@ import type { NativeImage } from 'electron'
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
-import type { Project } from '../../src/shared/project.ts'
+import type { Project, Shape } from '../../src/shared/project.ts'
 import type { RecentProject } from '../projects.ts'
 
 export interface Capture {
@@ -16,6 +16,7 @@ export interface Capture {
   path: string // the PNG, or the .grip bundle
   at: number // ms since epoch
   project?: string // a shot's still project, made by its first Edit: every later Edit opens it again
+  marks?: { raw: string; shapes: Shape[] } // a shot drawn on: the image as taken (Grip's), and the shapes
 }
 
 export const KEEP = 5
@@ -23,9 +24,12 @@ export const KEEP = 5
 /** `list` with `c` on top: once per path, KEEP at most. */
 export const remember = (list: Capture[], c: Capture): Capture[] => [c, ...list.filter((x) => x.path !== c.path)].slice(0, KEEP)
 
-/** Files in `dir` (Grip's screenshots) on `before` but not on `after`: they go. Files elsewhere are the user's. */
-export const dropped = (before: Capture[], after: Capture[], dir: string): string[] =>
-  before.filter((c) => dirname(c.path) === dir && !after.some((a) => a.path === c.path)).map((c) => c.path)
+/** Files in `dir` (Grip's screenshots) and the images under drawn shots, on `before` but not on `after`:
+ *  they go. Files elsewhere are the user's. */
+export function dropped(before: Capture[], after: Capture[], dir: string): string[] {
+  const kept = new Set(after.flatMap((c) => [c.path, c.marks?.raw]))
+  return before.flatMap((c) => [dirname(c.path) === dir ? c.path : '', c.marks?.raw ?? '']).filter((f) => f && !kept.has(f))
+}
 
 const file = () => join(electron.app.getPath('userData'), 'captures.json')
 export const shotsDir = () => join(electron.app.getPath('userData'), 'Screenshots')

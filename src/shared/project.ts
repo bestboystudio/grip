@@ -128,6 +128,20 @@ export interface Voiceover {
   enhance: boolean // plays the take's voice track (Take.voice), like Enhance voice on the mic
 }
 
+export interface Point {
+  x: number
+  y: number
+}
+/** A shape drawn on a still (src/engine/overlays/annotate.ts paints it), in the image's points
+ *  (px / screen.scale) from its top left. An arrow bends through the point `bend` points off the middle
+ *  of the line from a to b, square to it (positive: to its left, seen from a). Pen points carry a
+ *  stylus's pressure `p`. */
+export type Shape =
+  | { kind: 'arrow'; color: string; a: Point; b: Point; bend?: number }
+  | { kind: 'rect' | 'blur'; color: string; a: Point; b: Point }
+  | { kind: 'pen'; color: string; points: Array<Point & { p?: number }> }
+  | { kind: 'text'; color: string; at: Point; text: string }
+
 /** Speed-up segments derived from typing or chosen by the user are just Clips with speed != 1. */
 
 export interface Word {
@@ -232,6 +246,9 @@ export interface Project {
   voiceovers: Voiceover[]
   /** The part of the screen recording the video shows; absent = all of it. */
   crop?: NRect
+  /** A still's arrows, boxes, ink, text, and pixelated parts, drawn on its image in the picker or the
+   *  editor, in order. The image itself stays as taken. */
+  shapes?: Shape[]
   /** Caption text fixes keyed by word: a mic word's index, or "<take id>:<index>" for a voiceover's
    *  (Word.key). The transcripts themselves stay immutable. */
   captionEdits: Record<string, string>

@@ -16,7 +16,7 @@
 
 import { doc, save, trackPlayhead } from './doc.svelte.ts'
 import type { InputEvent } from '../shared/events.ts'
-import type { Clip, Project, Style, Transcript } from '../shared/project.ts'
+import { isStill, type Clip, type Project, type Style, type Transcript } from '../shared/project.ts'
 import { mapRange, timeMap, toOutput, toSource } from '../shared/timemap.ts'
 import { outputSize, prepare, sceneAt, type FaceSample, type Paths, type Prepared, type Scene, type SceneInput } from '../engine/scene.ts'
 import { prefetchCut, renderFrame, type Media } from '../engine/compose.ts'
@@ -257,8 +257,9 @@ function frame(ts: number) {
     stale = true
     staleAt = 0
   }
-  // Debounced re-prepare, one at a time: after 40 ms of quiet, or every 150 ms during a continuous drag.
-  if (stale && !preparing && (ts - staleAt > 40 || ts - preparedAt > 150)) rebuild(project, w, h)
+  // Debounced re-prepare, one at a time: after 40 ms of quiet, or every 150 ms during a continuous drag. A
+  // still prepares in no time, so it follows each edit at once: a shape drawn on it follows the pointer.
+  if (stale && !preparing && (isStill(project.sources) || ts - staleAt > 40 || ts - preparedAt > 150)) rebuild(project, w, h)
   if (player.playing) {
     const t = clock()
     if (t >= player.duration) {

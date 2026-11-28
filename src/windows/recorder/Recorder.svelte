@@ -58,6 +58,13 @@
   $effect(() => {
     if (ready) requestAnimationFrame(() => setTimeout(() => invoke('shell:painted'))) // after the frame that draws it
   })
+  // Then, once the overlays it loads next are in, the compositor warms up for the first editor (Renderer.warm).
+  let warmed = false
+  $effect(() => {
+    if (!ready || warmed) return
+    warmed = true
+    requestIdleCallback(() => import('../../engine/gpu/renderer.ts').then(({ Renderer }) => Renderer.warm()).catch((e) => console.warn('[toolbar] GPU warm-up:', e)), { timeout: 3000 })
+  })
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   /** A value on a spring (the engine's closed form). A new target mid-glide keeps its velocity, so a

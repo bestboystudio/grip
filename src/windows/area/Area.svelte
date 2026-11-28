@@ -5,8 +5,8 @@
      alone with clear corners, as macOS takes it. Area mode: drag out a rectangle, resize it by its handles, type its size, lock
      an aspect; the last area shows as an outline, and a click picks it again. Then record it (↩, a 3-2-1 countdown over the region), or
      take a screenshot of it: ⌘C copies it at once, a tool from the strip beside it (or its key)
-     freezes it to draw on first (a drawn shape drags to another place), then ⌘C copies or ⌘S
-     saves it to the Desktop.
+     freezes it to draw on first (Marks: a shape drags to another place, an arrow bends by its middle),
+     then ⌘C copies it; its card saves it to the Desktop.
      While an area records, the overlays stay as a click-through backdrop that dims everything around
      it; with the pen on (shell:draw), the recorded display's overlay takes the mouse and every stroke
      goes into the recording, fading out on screen like it will in the video. -->
@@ -22,7 +22,9 @@
   import { paintStroke, visibleStrokes, type Stroke } from '../../engine/overlays/drawings.ts'
   import { fromEngine, shell, startRequest, toEngine, windowList, type Rect, type Settings, type StartRequest, type WindowSource } from '../recorder/shell.svelte.ts'
   import { ASPECTS, clamp, constrainIn, formAt, presetFrame, presetSize, PRESETS, resizeIn, toolsAt, type Handle } from './geometry.ts'
-  import { COLORS, FONT, FONT_FAMILY, moved, P3, paintShapes, shapeAt, tiny, TOOLS, type P, type Shape, type Tool } from './annotate.ts'
+  import { COLORS, P3, paintShapes, TOOLS, type P, type Shape, type Tool } from '../../engine/overlays/annotate.ts'
+  import Marks from './Marks.svelte'
+  import Tools from './Tools.svelte'
   import { beyond, type Pixels } from './beyond.ts'
   import { easeGlide, easeOut, still as calm } from '../../ui/motion.ts'
   import { mix } from '../../engine/motion/spring.ts'
@@ -533,18 +535,17 @@
   let toolsH = $state(0)
   const tools = $derived(view && form && toolsAt(view, toolsW, toolsH, W, H, { ...form, width: formW, height: formH }))
 
-  // ---- Screenshot: the area frozen into an image, drawn on, then copied or saved ----
+  // ---- Screenshot: the area frozen into an image, drawn on, then copied ----
 
   type Shot = { image: ImageBitmap; png?: Uint8Array; rect: Rect }
   let shot = $state<Shot | null>(null) // frozen to draw on
   let tool = $state<Tool | null>(null)
   let color = $state(COLORS[0].value)
   let shapes = $state<Shape[]>([])
-  let past = $state.raw<Shape[][]>([]) // the shapes before each change, for undo
-  let draft = $state<Shape | null>(null)
-  let typing = $state<{ at: P; text: string } | null>(null)
+  let past = $state.raw<Shape[][]>([]) // the shapes before each gesture, for undo
+  let gesture = 0 // the gesture the last change came from: one undo step each
   let capturing: Promise<Shot | null> | null = null
-  let finishing = false // a copy or save is on its way: ⌘C spam makes one screenshot
+  let finishing = false // a copy is on its way: ⌘C spam makes one screenshot
 
   /** The selected area or the display under the mouse: cut from the still, else as it is now (without
    *  Grip's own windows). The window: alone, with nothing in front of it and clear corners, as macOS
@@ -586,43 +587,42 @@
     tool = t
   }
 
-  const remember = () => (past = [...past, $state.snapshot(shapes)])
+  function draw(next: Shape[], g: number) {
+    if (g !== gesture) past = [...past, $state.snapshot(shapes)]
+    gesture = g
+    shapes = next
+  }
   function undo() {
-    if (typing) typing = null
-    else if (past.length) {
-      shapes = past.at(-1)!
-      past = past.slice(0, -1)
-    }
+    if (!past.length) return
+    shapes = past.at(-1)!
+    past = past.slice(0, -1)
+    gesture = 0
   }
 
-  function commitText() {
-    if (typing && !tiny({ kind: 'text', color, ...typing })) {
-      remember()
-      shapes.push({ kind: 'text', color, at: typing.at, text: typing.text })
-    }
-    typing = null
+  /** The image as a PNG, with `marks` painted on it at k px per point. */
+  async function encode(image: ImageBitmap, marks: Shape[], k: number) {
+    const c = new OffscreenCanvas(image.width, image.height)
+    const ctx = c.getContext('2d', P3)!
+    ctx.drawImage(image, 0, 0)
+    paintShapes(ctx, marks, image, k)
+    return new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer())
   }
 
-  /** Copy (or save) the screenshot: the area as it was frozen, with its drawings. */
-  async function finishShot(save: boolean) {
+  /** Copy the screenshot: the area as it was frozen, with its drawings. Drawn on, the image as taken and
+   *  the shapes go too, for its card's Edit to open them editable. */
+  async function finishShot() {
     if (finishing) return
     finishing = true
-    commitText()
+    ;(document.activeElement as HTMLElement | null)?.blur() // places text still being typed
     const s = await capture()
     if (!s) return void (finishing = false)
-    const { image } = s
-    let png = s.png
-    if (shapes.length || !png) {
-      const c = new OffscreenCanvas(image.width, image.height)
-      const ctx = c.getContext('2d', P3)!
-      ctx.drawImage(image, 0, 0)
-      paintShapes(ctx, $state.snapshot(shapes), image, image.width / s.rect.width)
-      png = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer())
-    }
-    invoke('shell:shot', png, image.width / s.rect.width, save).catch(() => (finishing = false))
+    const k = s.image.width / s.rect.width
+    const marks = $state.snapshot(shapes) as Shape[]
+    const [png, raw] = await Promise.all([s.png && !marks.length ? s.png : encode(s.image, marks, k), marks.length ? (s.png ?? encode(s.image, [], k)) : null])
+    invoke('shell:shot', png, k, raw && { raw, shapes: marks }).catch(() => (finishing = false))
   }
 
-  /** The drawing board over the frozen area: the image and every shape, painted with the code that
+  /** The drawing board under Marks: the frozen area and every shape, painted with the code that
    *  makes the copied PNG. Repaints whenever a shape changes. */
   function board(canvas: HTMLCanvasElement) {
     if (!shot) return
@@ -632,54 +632,8 @@
     if (canvas.width !== w || canvas.height !== h) [canvas.width, canvas.height] = [w, h] // a resize reallocates: only once
     const ctx = canvas.getContext('2d', P3)!
     ctx.drawImage(shot.image, 0, 0, w, h)
-    paintShapes(ctx, draft ? [...shapes, draft] : shapes, shot.image, k)
+    paintShapes(ctx, shapes, shot.image, k)
   }
-
-  /** Where `e` is on the board, in its points (it shows at z); `on`: the event the board got (coalesced events have no target). */
-  const at = (e: PointerEvent, on = e): P => {
-    const r = (on.currentTarget as Element).getBoundingClientRect()
-    return { x: (e.clientX - r.left) / z.current, y: (e.clientY - r.top) / z.current }
-  }
-  /** A pen point, with a stylus's pressure; a mouse's ink goes by its speed (paintStroke). */
-  const inkAt = (e: PointerEvent, on = e) => ({ ...at(e, on), ...(e.pointerType === 'pen' && { p: e.pressure }) })
-  const measurer = new OffscreenCanvas(1, 1).getContext('2d')!
-  measurer.font = `600 ${FONT}px ${FONT_FAMILY}`
-  const shapeUnder = (p: P) => shapeAt(shapes, p, (line) => measurer.measureText(line).width)
-  let over = $state(false) // the pointer is on a shape: a drag moves it
-  let moving: { i: number; from: P; orig: Shape; moved: boolean } | null = null
-
-  function boardDown(e: PointerEvent) {
-    e.stopPropagation()
-    e.preventDefault() // keeps the focus where it goes (the text input), not on the page
-    if (e.button !== 0 || !tool) return
-    const p = at(e)
-    commitText()
-    const i = shapeUnder(p)
-    if (i >= 0) moving = { i, from: p, orig: $state.snapshot(shapes[i]), moved: false }
-    else if (tool === 'text') return void (typing = { at: p, text: '' })
-    else draft = tool === 'pen' ? { kind: 'pen', color, points: [inkAt(e)] } : { kind: tool, color, a: p, b: p }
-    ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
-  }
-  function boardMove(e: PointerEvent) {
-    const p = at(e)
-    if (moving) {
-      if (!moving.moved) remember()
-      moving.moved = true
-      shapes[moving.i] = moved(moving.orig, p.x - moving.from.x, p.y - moving.from.y)
-    } else if (!draft) over = shapeUnder(p) >= 0
-    else if (draft.kind === 'pen') for (const c of e.getCoalescedEvents?.() ?? [e]) draft.points.push(inkAt(c, e))
-    else if (draft.kind !== 'text') draft.b = p
-  }
-  function boardUp() {
-    moving = null
-    if (draft && !tiny(draft)) {
-      remember()
-      shapes.push(draft)
-    }
-    draft = null
-  }
-
-  const ICONS = { arrow: 'arrow', rect: 'rect', pen: 'pen', text: 'text', blur: 'pixelate' } as const
 
   // ---- The pen while recording: ink in local points, on this overlay's own clock ----
 
@@ -776,18 +730,18 @@
     const k = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.code.replace(/^Key/, '').toLowerCase()
     const cmd = e.metaKey && !e.ctrlKey && !e.altKey
     if (shell.mode === 'area' && sel) {
-      const shortcut = { c: () => finishShot(false), s: () => finishShot(true), z: undo }[k]
+      const shortcut = { c: finishShot, z: undo }[k]
       if (cmd && shortcut) {
         e.preventDefault()
         return shortcut()
       }
       const t = TOOLS.find((t) => t.key === k)
       if (!e.metaKey && !e.ctrlKey && !e.altKey && t) return pickTool(t.id)
-      if (e.key === 'Enter' && shot) return finishShot(false)
+      if (e.key === 'Enter' && shot) return finishShot()
     } else if (cmd && k === 'c') {
       // The display or the window: straight onto the clipboard, no drawing.
       e.preventDefault()
-      return finishShot(false)
+      return finishShot()
     }
     if (e.key !== 'Enter') return
     if (shell.mode === 'area') startArea()
@@ -834,7 +788,7 @@
 <!-- A display or window card's actions, like the area's: a screenshot onto the clipboard, or record it. -->
 {#snippet actions(record: () => void)}
   <div class="actions">
-    <button class="action" onclick={() => finishShot(false)}><UiIcon name="copy" size={16} />Screenshot<kbd>⌘C</kbd></button>
+    <button class="action" onclick={() => finishShot()}><UiIcon name="copy" size={16} />Screenshot<kbd>⌘C</kbd></button>
     <button class="start" onclick={record}><span class="dot" style:background-image="url({logoDot})"></span>Record<kbd>↩</kbd></button>
   </div>
 {/snippet}
@@ -911,28 +865,8 @@
         {#if shot}
           <!-- In the area's own points, shown at the screen's scale. -->
           <div class="paper" style:width="{sel.width}px" style:height="{sel.height}px" style:scale={z.current}>
-            <canvas class="board" class:pointing={!!tool && tool !== 'text'} class:typing={tool === 'text'} class:over {@attach board} onpointerdown={boardDown} onpointermove={boardMove} onpointerup={boardUp}></canvas>
-            {#if typing}
-              <!-- Enter places the text, ⇧↩ starts a new line. -->
-              <textarea
-                class="type"
-                style:left="{typing.at.x}px"
-                style:top="{typing.at.y}px"
-                style:color
-                style:font="600 {FONT}px/{FONT * 1.25}px {FONT_FAMILY}"
-                rows={typing.text.split('\n').length}
-                spellcheck="false"
-                aria-label="Text"
-                bind:value={typing.text}
-                {@attach (el) => el.focus()}
-                onpointerdown={(e) => e.stopPropagation()}
-                onkeydown={(e) => {
-                  if (e.key !== 'Enter' || e.shiftKey) return
-                  e.preventDefault()
-                  commitText()
-                }}
-              ></textarea>
-            {/if}
+            <canvas class="board" {@attach board}></canvas>
+            <Marks {shapes} {tool} {color} width={sel.width} height={sel.height} onchange={draw} />
           </div>
         {:else}
           {#if dragging && drag?.kind !== 'move'}
@@ -950,8 +884,7 @@
         <div class="form" style:left="{form.x}px" style:top="{form.y}px" bind:offsetWidth={formW} bind:offsetHeight={formH} role="group" aria-label="Area" onpointerdown={(e) => e.stopPropagation()}>
           {#if shot}
             <span class="readout">{px(sel.width)} × {px(sel.height)}</span>
-            <button class="action" onclick={() => finishShot(true)}><UiIcon name="download" size={16} />Save<kbd>⌘S</kbd></button>
-            <button class="start" onclick={() => finishShot(false)}><UiIcon name="copy" size={16} />Copy<kbd>⌘C</kbd></button>
+            <button class="start" onclick={() => finishShot()}><UiIcon name="copy" size={16} />Copy<kbd>⌘C</kbd></button>
           {:else}
             <label class="size"
               ><input
@@ -975,7 +908,7 @@
                 <button role="radio" aria-checked={aspect === a} class:on={aspect === a} onclick={() => setAspect(a)}>{a === 'free' ? 'Free' : a}</button>
               {/each}
             </div>
-            <button class="action" onclick={() => finishShot(false)}><UiIcon name="copy" size={16} />Screenshot<kbd>⌘C</kbd></button>
+            <button class="action" onclick={() => finishShot()}><UiIcon name="copy" size={16} />Screenshot<kbd>⌘C</kbd></button>
             <button class="start" onclick={startArea} disabled={outside(sel)} title={outside(sel) ? 'A recording stays on the screen. The editor adds room around it.' : undefined}
               ><span class="dot" style:background-image="url({logoDot})"></span>Record<kbd>↩</kbd></button
             >
@@ -995,17 +928,7 @@
           bind:offsetHeight={toolsH}
           onpointerdown={(e) => e.stopPropagation()}
         >
-          {#each TOOLS as t (t.id)}
-            <button class="tool" class:on={tool === t.id} aria-pressed={tool === t.id} aria-label={t.label} title="{t.label} ({t.key.toUpperCase()})" onclick={() => pickTool(t.id)}><UiIcon name={ICONS[t.id]} /></button>
-          {/each}
-          <span class="rule"></span>
-          <div class="swatches" role="radiogroup" aria-label="Color">
-            {#each COLORS as c (c.value)}
-              <button class="swatch" role="radio" aria-checked={color === c.value} aria-label={c.name} title={c.name} style:--c={c.value} onclick={() => (color = c.value)}></button>
-            {/each}
-          </div>
-          <span class="rule"></span>
-          <button class="tool" aria-label="Undo" title="Undo (⌘Z)" disabled={!past.length && !typing} onclick={undo}><UiIcon name="undo" /></button>
+          <Tools vertical {tool} {color} onpick={pickTool} oncolor={(c) => (color = c)} onundo={undo} undoable={past.length > 0} />
         </div>
       {/if}
     {:else}
@@ -1566,30 +1489,6 @@
     width: 100%;
     height: 100%;
   }
-  .board.pointing {
-    cursor: crosshair;
-  }
-  .board.typing {
-    cursor: text;
-  }
-  .board.over {
-    cursor: move;
-  }
-  .type {
-    position: absolute;
-    min-width: 40px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    outline: 1px dashed rgb(255 255 255 / 0.7);
-    outline-offset: 3px;
-    background: none;
-    resize: none;
-    overflow: hidden;
-    field-sizing: content;
-    text-shadow: 0 0.5px 3px rgb(0 0 0 / 0.3);
-    caret-color: currentColor;
-  }
   /* Drawing tools beside the area: a column of tools, colors, and undo. */
   .tools {
     position: absolute;
@@ -1602,66 +1501,6 @@
     background: var(--surface-root);
     box-shadow: var(--shadow-pop);
     cursor: default;
-  }
-  .tool {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: none;
-    color: var(--fg-secondary);
-  }
-  .tool:hover:not(:disabled) {
-    background: var(--surface-hover);
-    color: var(--fg-default);
-  }
-  .tool.on {
-    background: var(--surface-150);
-    box-shadow: var(--hairline);
-    color: var(--fg-default);
-  }
-  .tool:disabled {
-    opacity: 0.35;
-  }
-  .tool:focus-visible,
-  .swatch:focus-visible {
-    outline: 2px solid var(--brand);
-    outline-offset: -2px;
-  }
-  .rule {
-    width: 20px;
-    height: 0.5px;
-    margin: 4px 0;
-    background: var(--border-default);
-  }
-  /* One column under the tools, each color centered on the tools' axis. */
-  .swatches {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 4px 0;
-  }
-  .swatch {
-    width: 20px;
-    height: 20px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: var(--c);
-    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.25);
-  }
-  /* The dark swatch needs a lighter rim to show on the dark strip. */
-  .swatch[aria-label='Black'] {
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
-  }
-  .swatch[aria-checked='true'] {
-    box-shadow:
-      inset 0 0 0 0.5px rgb(255 255 255 / 0.25),
-      0 0 0 2px var(--surface-root),
-      0 0 0 3.5px var(--fg-default);
   }
   /* The pen while recording: ink everywhere, the mouse only while it is on. A dot in the ink's color
      is the cursor, so the recorded cursor reads as the pen's tip. */

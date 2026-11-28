@@ -24,6 +24,9 @@ Screen, window, area, and device recording.
 - Area picking opens with nothing selected: windows move between recordings, and a restored area followed by a quick ↩ records the wrong place.
   The last area shows outlined and tagged: a click picks it again, a drag inside it draws a new one, and its aspect lock carries over.
 - Screenshots come from the same area picker and are cut from that frozen frame: ⌘C copies the area, a drawing tool annotates it first, and drawn shapes drag to another place.
+  An arrow shows handles at its ends and its middle: the ends move it, the middle bends it into an arc, and near straight it snaps straight.
+  Copy is the one way out; the result card saves to the Desktop, since nobody used the picker's own Save.
+  A drawn screenshot keeps the image as taken and its shapes beside the copy (`Capture.marks`), so Edit opens them as the still's own shapes, still movable.
   Picking a display or a window, ⌘C copies it without drawing; a window comes alone, as macOS takes it: nothing in front of it, clear corners, no shadow.
   The overlay under the pointer holds the keyboard, so ↩ and ⌘C reach the display the user is looking at.
   They leave out our UI and the cursor like recordings do, and carry their pixel density (144 dpi on Retina) so they paste at on-screen size.

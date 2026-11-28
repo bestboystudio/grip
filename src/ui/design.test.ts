@@ -6,8 +6,9 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 
 const root = join(import.meta.dirname, '..')
-// A raw color belongs only on media: these draw over the desktop or a video frame, or mock one.
-const ON_MEDIA = ['windows/area/Area.svelte', 'windows/area/Countdown.svelte', 'windows/editor/CropDialog.svelte', 'windows/editor/Preview.svelte', 'windows/onboarding/SettingPreview.svelte']
+// A raw color belongs only on media: these draw over the desktop or a video frame, or mock one, or
+// show the colors drawn on a screenshot (Tools' swatches).
+const ON_MEDIA = ['windows/area/Area.svelte', 'windows/area/Countdown.svelte', 'windows/area/Marks.svelte', 'windows/area/Tools.svelte', 'windows/editor/CropDialog.svelte', 'windows/editor/Preview.svelte', 'windows/onboarding/SettingPreview.svelte']
 
 const styleFiles = readdirSync(root, { recursive: true, encoding: 'utf8' })
   .filter((f) => /\.(svelte|css)$/.test(f) && f !== join('ui', 'theme.css') && !f.includes(join('dev', 'labs')))

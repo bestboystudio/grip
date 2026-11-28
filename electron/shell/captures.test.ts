@@ -26,3 +26,14 @@ test('recent captures: newest first, once per path, KEEP at most, and only Grip�
   const moved = next.map((c) => (c.path === shot(6).path ? shot(6, '/Users/me/Desktop') : c))
   assert.deepEqual(dropped(next, moved, own), [shot(6).path])
 })
+
+test('a drawn screenshot’s image as taken goes with it, and stays while it moves to the Desktop', () => {
+  const own = '/Users/me/Library/Application Support/Grip/Screenshots'
+  const raw = `${own}/Unmarked/Screenshot #1 ✨ café.png`
+  const marks = { raw, shapes: [] }
+  const shot: Capture = { kind: 'shot', path: `${own}/Screenshot #1 ✨ café.png`, at: 1, marks }
+  const saved: Capture = { ...shot, path: '/Users/me/Desktop/Screenshot #1 ✨ café.png' }
+  assert.deepEqual(dropped([shot], [saved], own), [shot.path])
+  assert.deepEqual(dropped([saved], [], own), [raw])
+  assert.deepEqual(dropped([shot], [], own), [shot.path, raw])
+})

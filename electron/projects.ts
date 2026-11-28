@@ -28,7 +28,7 @@ import { EventEmitter } from 'node:events'
 import { constants, existsSync } from 'node:fs'
 import { access, copyFile, mkdir, open, readFile, readdir, rename, rm, rmdir, stat } from 'node:fs/promises'
 import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path'
-import { createProject, isStill, STILL_DURATION, type Project, type Sources, type ZoomLook } from '../src/shared/project.ts'
+import { createProject, isStill, STILL_DURATION, type Project, type Shape, type Sources, type ZoomLook } from '../src/shared/project.ts'
 import { migrate, newerError, validateProject } from '../src/shared/migrate.ts'
 import { parseEvents } from '../src/shared/events.ts'
 import { generateAutoZooms } from '../src/engine/zoom/index.ts'
@@ -72,12 +72,13 @@ export async function createBundle(name: string, dir = projectsDir()): Promise<s
  *  from its clicks and typing, so it opens already directed. `preset`: the look it starts with
  *  (settings.preset), the camera's corner included; a deleted or damaged preset leaves the default.
  *  `autoZoom: false`: no auto zooms. `zoomLook`: the look of the auto zooms (settings.zoomLook). */
-export async function writeNewRecording(bundle: string, sources: Sources, o: { created?: Date; preset?: string | null; autoZoom?: boolean; zoomLook?: ZoomLook } = {}): Promise<Project> {
+export async function writeNewRecording(bundle: string, sources: Sources, o: { created?: Date; preset?: string | null; autoZoom?: boolean; zoomLook?: ZoomLook; shapes?: Shape[] } = {}): Promise<Project> {
   const p = createProject(basename(bundle, '.grip'), sources)
   p.createdAt = (o.created ?? new Date()).toISOString()
   const look = o.preset ? await applyPreset(o.preset, bundle).catch(() => null) : null
   if (look) Object.assign(p, { style: look, preset: o.preset })
   if (o.autoZoom === false) p.style.autoZoom.enabled = false
+  if (o.shapes?.length) p.shapes = o.shapes
   if (sources.events) {
     const events = parseEvents(await readFile(join(bundle, sources.events), 'utf8').catch(() => ''))
     p.zooms = generateAutoZooms(events, sources, p.style.autoZoom, o.zoomLook)
@@ -313,7 +314,7 @@ export async function importVideo(file: string, dir = projectsDir()): Promise<st
 
 /** A screenshot (.png) as a new still project (isStill), its look `preset`'s like a new recording's: the image
  *  is copied in as sources/screen.png, at the display scale its density says. Returns the bundle path. */
-export async function importImage(file: string, dir = projectsDir(), preset?: string | null): Promise<string> {
+export async function importImage(file: string, dir = projectsDir(), preset?: string | null, shapes?: Shape[]): Promise<string> {
   const label = `“${basename(file)}”`
   const png = await readFile(file).catch((e) => {
     throw e.code === 'ENOENT' ? new Error(`${label} was not found.`) : e
@@ -324,7 +325,7 @@ export async function importImage(file: string, dir = projectsDir(), preset?: st
   try {
     const screen = { file: 'sources/screen.png', width: info.width, height: info.height, fps: 1, scale: info.scale }
     await writeFileAtomic(join(bundle, screen.file), png)
-    await writeNewRecording(bundle, { duration: STILL_DURATION, screen }, { preset })
+    await writeNewRecording(bundle, { duration: STILL_DURATION, screen }, { preset, shapes })
   } catch (e) {
     await rm(bundle, { recursive: true, force: true })
     throw (e as { code?: string }).code === 'ENOSPC' ? new Error(`Not enough free disk space to import ${label}.`) : e
