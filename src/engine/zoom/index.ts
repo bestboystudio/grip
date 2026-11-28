@@ -74,10 +74,10 @@ const HOLD = 2 // s: auto zooms group as if each held this long after its last c
 /** s: ...but one zooms out this soon after it, once it has shown its framing for MIN_HOLD. Held longer,
  *  the view stays on a dialog the click just closed, while what the click did shows elsewhere. */
 const OUT = 0.4
-/** After an auto zoom, a cursor that sets off within HOLD to point at something gets a glass lens that
- *  follows it there: it rests (still this long, s) at least `away` screen points from the last action,
- *  within HOLD of setting off. The lens holds `hold` s once the cursor rests; `size` in LOUPE_SIZE units. */
-const POINT = { rest: 1, away: 60, hold: 1.3, size: 240 }
+/** After an auto zoom, a cursor that sets off within HOLD to point at something keeps the camera in, and
+ *  it follows the cursor there: it rests (still this long, s) at least `away` screen points from the last
+ *  action, within HOLD of setting off. The camera holds `hold` s once the cursor rests, then zooms out. */
+const POINT = { rest: 1, away: 60, hold: 1.3 }
 /** An auto lens magnifies at least this much, whatever the auto zoom level: a full zoom at 1.5x shows a
  *  whole dialog, but a lens at 1.5x bends the screen without making anything easier to read. */
 const LENS_MIN = 2
@@ -751,7 +751,8 @@ function lensAt(lens: ReturnType<typeof prepareZoom>['loupes'][number], t: numbe
 /** Auto zooms (source time) from clicks and typing: merge activity close in time, start LEAD before
  *  it, hold HOLD after it (after a press's release, so a drag stays zoomed, and to the end when that
  *  leaves too little to zoom out), and skip stretches that would pan erratically. Each zoom follows the cursor with `look`; viewAt frames its clicks
- *  and typing. `typing` defaults to the input domain's detector. */
+ *  and typing, and a camera stays in while the cursor goes on to point at what the action did (POINT).
+ *  `typing` defaults to the input domain's detector. */
 export function generateAutoZooms(events: InputEvent[], sources: Sources, autoZoom: Style['autoZoom'], look: ZoomLook = {}, typing: Segment[] = typingSegments(events)): Zoom[] {
   const screen = sources.screen
   if (!autoZoom.enabled || !screen) return []
@@ -785,34 +786,30 @@ export function generateAutoZooms(events: InputEvent[], sources: Sources, autoZo
       const end = Math.max(g.done + OUT, g.points[0].t0 + MIN_HOLD)
       return { ...g, end: end > D - out ? D : end }
     })
-  const zooms = kept.map((g): Zoom => ({ id: uid(), start: g.start, end: g.end, level: autoLevel(level, shape.mode), target: { kind: 'cursor' }, auto: true, enabled: true, ...shape }))
-
   const rests = idleSegments(events, POINT.rest, D)
   const away = POINT.away * (screen.scale || 1)
-  const lens = { ...shape, mode: 'loupe' as const }
   let j = 0 // rests that end before a zoom's last action matter to no later zoom either
-  const lenses = kept.flatMap((g, i): Zoom[] => {
+  return kept.map((g, i): Zoom => {
     const next = kept[i + 1]?.start ?? D
     const last = g.points.at(-1)!
     while (j < rests.length && rests[j].end <= g.done) j++
     // The cursor waits where the last action left it, then sets off: it points at the first place it
-    // rests away from there.
-    let off = g.done
-    for (let k = j; k < rests.length && rests[k].start < next && off <= g.end + HOLD; k++) {
-      const { start, end, at } = rests[k]
-      if (start < g.done || !at || Math.hypot(at.x - last.x, at.y - last.y) < away) {
-        off = Math.max(off, end)
+    // rests away from there, and the camera stays in and follows it. A lens never rides the cursor out.
+    let off = g.done, end = g.end
+    for (let k = j; shape.mode !== 'loupe' && k < rests.length && rests[k].start < next && off <= g.end + HOLD; k++) {
+      const { start, end: still, at } = rests[k]
+      if (start <= g.done || !at || Math.hypot(at.x - last.x, at.y - last.y) < away) {
+        off = Math.max(off, still)
         continue
       }
-      const a = Math.max(g.end + zoomTime(level, PACE.focused), off) // once the camera is out
-      const b = Math.min(start + POINT.hold, next)
+      const b = start + POINT.hold
       const shown = at.x >= 0 && at.y >= 0 && at.x <= screen.width && at.y <= screen.height
-      if (start - off > HOLD || !shown || b - a < MIN_AUTO) return []
-      return [{ id: uid(), start: a, end: b > D - lensOut(autoLevel(level, 'loupe')) ? D : b, level: autoLevel(level, 'loupe'), target: { kind: 'cursor' }, auto: true, enabled: true, ...lens, size: lens.size ?? POINT.size }]
+      // Close to the next zoom, it stays in up to it: out and back in that fast looks erratic.
+      if (start - off <= HOLD && shown) end = Math.max(end, kept[i + 1] && next - b < MERGE_GAP ? next : b)
+      break
     }
-    return []
+    return { id: uid(), start: g.start, end: end > D - out ? D : end, level: autoLevel(level, shape.mode), target: { kind: 'cursor' }, auto: true, enabled: true, ...shape }
   })
-  return [...zooms, ...lenses].sort((a, b) => a.start - b.start)
 }
 
 /** Set the auto zoom defaults (the inspector, a preset) and bring the auto zooms along: turned on or

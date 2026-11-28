@@ -541,9 +541,9 @@ test('generateAutoZooms: merges, leads, holds, covers typing, skips the erratic'
   assert.deepEqual([+last.start.toFixed(2), last.end], [43.12, 45], 'too close to the end to zoom out: it holds to the end')
 })
 
-test('generateAutoZooms: a cursor that sets off to point at something after a zoom gets a lens that follows it there', () => {
-  // Submit a form, wait for it to close, then point at what it added: the zoom is out by then, and a
-  // lens rides the cursor to the new row and holds on it a moment.
+test('generateAutoZooms: a cursor that sets off to point at something after a zoom keeps the camera in, following it there', () => {
+  // Submit a form, wait for it to close, then point at what it added: the camera stays in, follows the
+  // cursor to the new row, and holds on it a moment before it zooms out.
   const sources = createProject('t', { duration: 45, screen: SCREEN }).sources
   const on = { enabled: true, level: 2 }
   const press = (t: number, type: 'down' | 'up', x = 1400, y = 900): InputEvent => ({ t, type, x, y, button: 'left' })
@@ -551,18 +551,17 @@ test('generateAutoZooms: a cursor that sets off to point at something after a zo
     [...moves([[0, 1400, 900], [setOff, 1400, 900], [setOff + 0.5, ...to], [45, ...to]]), press(3, 'down'), press(3.1, 'up'), ...more].sort((a, b) => a.t - b.t)
   const spans = (zs: Zoom[]) => zs.map((z) => [z.mode ?? 'zoom', +z.start.toFixed(2), +z.end.toFixed(2)])
   const zs = generateAutoZooms(take(4.8, [1800, 700]), sources, on, {}, [])
-  assert.deepEqual(spans(zs), [['zoom', 2.72, 4], ['loupe', 4.81, 6.6]], 'on as the cursor sets off, off 1.3 s after it rests')
-  assert.ok(zs[1].auto && zs[1].target.kind === 'cursor' && zs[1].level === 2 && zs[1].size === 240)
+  assert.deepEqual(spans(zs), [['zoom', 2.72, 6.6]], 'in until 1.3 s after the cursor rests')
   assert.deepEqual(spans(generateAutoZooms(take(4.8, [1440, 880]), sources, on, {}, [])), [['zoom', 2.72, 4]], 'a nudge points at nothing new')
   assert.deepEqual(spans(generateAutoZooms(take(6.5, [1800, 700]), sources, on, {}, [])), [['zoom', 2.72, 4]], 'setting off long after is not a follow-up')
   const next = (t: number) => [press(t, 'down', 1800, 700), press(t + 0.1, 'up', 1800, 700)]
-  assert.deepEqual(spans(generateAutoZooms(take(5.9, [1800, 700], next(7.6)), sources, on, {}, [])), [['zoom', 2.72, 4], ['loupe', 5.91, 7.32], ['zoom', 7.32, 8.6]], 'the lens gives way to the next zoom')
-  assert.deepEqual(spans(generateAutoZooms(take(6.2, [1800, 700], next(7.6)), sources, on, {}, [])), [['zoom', 2.72, 4], ['zoom', 7.32, 8.6]], '...or leaves it to it when it would flinch')
-  const [, lens] = generateAutoZooms(take(4.8, [1800, 700]), sources, on, { mode: 'loupe', size: 300, liquid: true }, [])
-  assert.ok(lens.mode === 'loupe' && lens.size === 300 && lens.liquid, 'the lens look the user last picked')
+  assert.deepEqual(spans(generateAutoZooms(take(5.9, [1800, 700], next(7.6)), sources, on, {}, [])), [['zoom', 2.72, 7.32], ['zoom', 7.32, 8.6]], 'in up to the next zoom, not out and back in')
+  assert.deepEqual(spans(generateAutoZooms(take(4.8, [1800, 700], next(9)), sources, on, {}, [])), [['zoom', 2.72, 6.6], ['zoom', 8.72, 10]], 'out between when the next is far')
+  // A lens never rides the cursor out: with the loupe look, it closes on time.
+  assert.deepEqual(spans(generateAutoZooms(take(4.8, [1800, 700]), sources, on, { mode: 'loupe', size: 300 }, [])), [['loupe', 2.72, 4]])
   // A lens magnifies 2x at least, whatever the auto level, and keeps to that as the level changes.
   const p = createProject('t', { duration: 45, screen: SCREEN })
-  p.zooms = generateAutoZooms(take(4.8, [1800, 700]), sources, { enabled: true, level: 1.5 }, {}, [])
+  p.zooms = [...generateAutoZooms(take(4.8, [1800, 700]), sources, { enabled: true, level: 1.5 }, {}, []), ...generateAutoZooms([press(20, 'down'), press(20.1, 'up')], sources, { enabled: true, level: 1.5 }, { mode: 'loupe' }, [])]
   assert.deepEqual(p.zooms.map((z) => z.level), [1.5, 2])
   p.style.autoZoom.level = 1.5
   setAutoZoom(p, [], { enabled: true, level: 3 })

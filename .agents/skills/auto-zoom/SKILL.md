@@ -12,9 +12,10 @@ Turning clicks and typing into camera direction.
 - An auto zoom pulls out 0.4 s after its last click, keystroke, or release, once it has shown its framing for 1 s.
   Held 2 s, the view stays on the spot of a dialog its submit just closed, while what the submit did shows elsewhere.
   Clicks still join one zoom as if each held 2 s: pulling out and back in between clicks a few seconds apart looks erratic.
-- After an auto zoom, a cursor that sets off within 2 s and comes to rest elsewhere is pointing at what the action did: a glass lens follows it there and holds 1.3 s once it rests.
-  The lens gives way to the next zoom, and is left out when that leaves it too short to read.
-  A cursor that waits where it clicked, nudges a little, or wanders on gets no lens; a lens after every move is noise.
+- After an auto zoom, a cursor that sets off within 2 s and comes to rest elsewhere is pointing at what the action did: the camera stays in, follows it there, and holds 1.3 s once it rests.
+  Close to the next zoom, it stays in up to it instead of pulling out and back in.
+  A cursor that waits where it clicked, nudges a little, or wanders on keeps no zoom; a zoom after every move is noise.
+  A lens never rides the cursor out: a glass lens on a moving cursor magnifies a blur on its way, so the loupe look gets no follow.
   An auto lens magnifies 2x at least, whatever the auto zoom level: at 1.5x a full zoom still frames a whole dialog, but a lens only bends the screen.
 - An auto zoom goes as deep as the recording's text needs: body text, 13 pt, at 26 px in a 1080p export (`readableLevel` in `scene.ts`), within 1.25x to 4x.
   It counts the recording's pixels per point and where the layout puts the screen, so the display's points decide, not its pixels.

@@ -18,7 +18,7 @@
 
 	const HORIZON: readonly Layer[] = [{ box: [0, -0.46, 1, 0.9], peak: [0.42, 0.86], start: 0.18 }];
 	const ALT =
-		'Grip’s editor playing a 4-second take of a deployments dashboard: the view zooms in as the cursor glides to Deploy, the click swells and starts a build, and a glass loupe rides the cursor to the build’s status as it turns Ready. The timeline under it holds the zooms Grip made.';
+		'Grip’s editor playing a 5-second take of a deployments dashboard: the view zooms in as the cursor glides to Deploy, the click swells and starts a build, and the view follows the cursor back to the build’s status as it turns Ready. The timeline under it holds the zooms Grip made.';
 	let lit = $state(false);
 </script>
 
