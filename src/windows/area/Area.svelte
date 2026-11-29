@@ -340,11 +340,14 @@
     y: d.y < 0 ? 18 : d.y > 0 ? floor - 18 - pushH : clamp(client.y - pushH / 2 - (d.x ? 40 : 0), 12, floor - pushH - 12),
   })
 
-  // ---- The loupe: a resize that slows down picks up the editor's glass lens, in place under the pointer ----
+  // ---- The loupe: Z, held, picks up the editor's glass lens, in place under the pointer ----
+  // A lens that came by itself, as a resize slowed down, hid the area the user framed: they could not see
+  // the whole of what they took. A resize that slows down shows how to call it, until they have.
 
-  const SLOW = 70 // pt/s: slower than this for SETTLE ms, the loupe comes
+  const SLOW = 70 // pt/s: slower than this for SETTLE ms, the hint comes
   const SETTLE = 140
   const FAST = 320 // pt/s: faster, it goes
+  const LEARNED = 'area.lens.learned'
   const RADIUS = 300 // points: too big costs nothing, too small hides what the user aims at
   const MAG = 6 // a still pixel shows 3 points wide on a Retina display
   const LEAN = 0.3 // of the radius: the lens leans in toward the area's middle, where what the user frames lies
@@ -359,7 +362,27 @@
    *  lengths show through it. */
   let lensAt = $state.raw<{ x: number; y: number; px: number; py: number; sx: number; sy: number; r: number; mag: number } | null>(null)
   let liftSince = 0 // when it set off up: its glass shows over LOUPE_GLASS
+  /** Z is down. With ⌘ it is undo, and with ⌘ down macOS sends no keyup for Z: any modifier lets go. */
+  let held = $state(false)
+  function hold(e: KeyboardEvent) {
+    if (e.metaKey || e.ctrlKey || e.altKey) held = false
+    else if (letter(e) === 'z') held = e.type === 'keydown' && !typing(e)
+  }
+  let slow = false
   let slowSince = 0
+  let learned = localStorage.getItem(LEARNED) === '1' // in any display's picker (onstorage)
+  /** How to pick the lens up: beside the pointer, away from the area's middle, back where the screen ends. */
+  let hint = $state<P | null>(null)
+  let hintW = $state(0)
+  let hintH = $state(0)
+  function hintAt(): P {
+    const m = view ? { x: view.x + view.width / 2, y: view.y + view.height / 2 } : client
+    const at = (q: number, mid: number, size: number, max: number) => {
+      const [out, back] = q >= mid ? [q + 16, q - 16 - size] : [q - 16 - size, q + 16]
+      return clamp(out >= 8 && out + size <= max - 8 ? out : back, 8, max - size - 8)
+    }
+    return { x: at(client.x, m.x, hintW, W), y: at(client.y, m.y, hintH, floor) }
+  }
   let checker: number[][] = []
 
   $effect(() => {
@@ -469,11 +492,17 @@
     for (let i = 1; i < samples.length; i++) dist += Math.hypot(samples[i].x - samples[i - 1].x, samples[i].y - samples[i - 1].y)
     const speed = dist / 0.12 // points per second
     // Pressed on the edge, the area is the edge itself: nothing to calibrate.
-    if (!dragging || drag?.kind === 'move' || p || !still || speed > FAST) [lensOn, slowSince] = [false, 0]
+    lensOn = peek && drag?.kind !== 'move' && !p
+    if (lensOn && !learned) {
+      learned = true
+      localStorage.setItem(LEARNED, '1')
+    }
+    if (!dragging || drag?.kind === 'move' || p || !still || speed > FAST) [slow, slowSince] = [false, 0]
     else if (speed < SLOW) {
       slowSince ||= now
-      if (now - slowSince > SETTLE) lensOn = true
+      if (now - slowSince > SETTLE) slow = true
     }
+    hint = slow && !learned ? hintAt() : null
     if (lensOn !== (lift.target === 1)) {
       if (lensOn) liftSince = now
       lift.set(lensOn ? 1 : 0, { duration: calm() ? 0 : 1000 * (lensOn ? lensIn(MAG) : lensOut(MAG)) })
@@ -482,14 +511,15 @@
     else if (lensAt) lensAt = null
   }
   $effect(() => {
-    if (!drag && !lensShown) return // a lens let go of goes back down
+    // `peek` only read with no drag: Z pressed mid-drag must not start the push past the edge again.
+    if (!drag && !lensShown && !peek) return void (lensAt = null) // a lens let go of goes back down
     let id = requestAnimationFrame(function tick(now) {
       onFrame(now)
       id = requestAnimationFrame(tick)
     })
     return () => {
       cancelAnimationFrame(id)
-      ;[press, pressSince, shove, pushing, lensOn, slowSince, lensAt] = [null, 0, 0, null, false, 0, null]
+      ;[press, pressSince, shove, pushing, slow, slowSince, hint] = [null, 0, 0, null, false, 0, null]
     }
   })
   // Back to true size once there is no area to take past the edge.
@@ -539,6 +569,8 @@
 
   type Shot = { image: ImageBitmap; png?: Uint8Array; rect: Rect }
   let shot = $state<Shot | null>(null) // frozen to draw on
+  /** Z can pick the lens up: over the screen while sizing an area, or before one, with nothing else on. */
+  const peek = $derived(held && shell.mode === 'area' && !!still && !shot && !target && (!!drag || !!mouse))
   let tool = $state<Tool | null>(null)
   let color = $state(COLORS[0].value)
   let shapes = $state<Shape[]>([])
@@ -724,10 +756,12 @@
     // edges, it is a screenshot only: a recording stays on the screen, and the editor adds room around it.
     if (sel && display && !outside(sel)) begin(startRequest({ kind: 'area', displayId: display.id, rect: toEngine(sel) }), sel)
   }
+  const typing = (e: KeyboardEvent) => ['INPUT', 'TEXTAREA'].includes((e.target as Element).tagName)
+  /** Shortcuts by letter, on any layout: the typed Latin letter, else the key's place (QWERTY). */
+  const letter = (e: KeyboardEvent) => (/^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.code.replace(/^Key/, '').toLowerCase())
   function key(e: KeyboardEvent) {
-    if (target || ['INPUT', 'TEXTAREA'].includes((e.target as Element).tagName)) return
-    // Shortcuts by letter, on any layout: the typed Latin letter, else the key's place (QWERTY).
-    const k = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.code.replace(/^Key/, '').toLowerCase()
+    if (target || typing(e)) return
+    const k = letter(e)
     const cmd = e.metaKey && !e.ctrlKey && !e.altKey
     if (shell.mode === 'area' && sel) {
       const shortcut = { c: finishShot, z: undo }[k]
@@ -751,7 +785,12 @@
   const HANDLES: Handle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']
 </script>
 
-<svelte:window onkeydown={(e) => (shift(e), key(e))} onkeyup={shift} />
+<svelte:window
+  onkeydown={(e) => (shift(e), hold(e), key(e))}
+  onkeyup={(e) => (shift(e), hold(e))}
+  onblur={() => (held = false)}
+  onstorage={(e) => e.key === LEARNED && (learned = true)}
+/>
 
 {#if still}
   <!-- The frozen screen and, once an area presses past its edge, what lies past it (a checkerboard where
@@ -943,6 +982,9 @@
       <div class="push" role="status" style:left="{pushing.x}px" style:top="{pushing.y}px" bind:offsetWidth={pushW} bind:offsetHeight={pushH}>
         Keep pushing to go past the screen<i style:width="{pushing.fill * 100}%"></i>
       </div>
+    {/if}
+    {#if hint}
+      <div class="look" role="status" style:left="{hint.x}px" style:top="{hint.y}px" bind:offsetWidth={hintW} bind:offsetHeight={hintH}>Hold <kbd>Z</kbd> to look closer</div>
     {/if}
     <canvas class="lens" class:on={lensShown} width={Math.round(W * devicePixelRatio)} height={Math.round(H * devicePixelRatio)} aria-hidden="true" bind:this={lens}></canvas>
     {#each gaps as g (g.side)}
@@ -1376,6 +1418,36 @@
     overflow: hidden;
     animation: come var(--come) var(--ease-out);
   }
+  /* How to look closer: the push pill's look, with the countdown's keycap (ZoomHint.svelte) a step up
+     from the pill, which is darker than the countdown's veil. */
+  .look {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--radius-lg);
+    background: var(--surface-root);
+    box-shadow: var(--shadow-pop);
+    color: var(--fg-secondary);
+    font-size: 13px;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: come var(--come) var(--ease-out);
+  }
+  .look kbd {
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    margin: 0;
+    padding: 0 5px;
+    border-radius: 5px;
+    background: var(--surface-150);
+    color: var(--fg-default);
+    font: 600 11.5px var(--font);
+    opacity: 1;
+  }
   .push i {
     position: absolute;
     left: 0;
@@ -1438,7 +1510,7 @@
   @media (prefers-reduced-motion: reduce) {
     .third { animation: none; }
     .frame { transition: none; }
-    .push { animation: none; }
+    .push, .look { animation: none; }
   }
   /* Secondary action beside the accent one: same height, a control on the panel. */
   .action {
