@@ -40,7 +40,7 @@ test('a drawn screenshot’s image as taken goes with it, and stays while it mov
   assert.deepEqual(dropped([shot], [], own), [shot.path, raw])
 })
 
-test('the recent panel: Finder’s date headers, one tile per capture or project, newest first', () => {
+test('Recent: Finder’s date headers, one row per capture or project, newest first', () => {
   const now = new Date(2026, 10, 29, 9) // Sun Nov 29, 09:00
   const at = (m: number, d: number, h = 12, y = 2026) => new Date(y, m, d, h).getTime()
   assert.equal(period(at(10, 29, 0), now), 'Today')
@@ -67,16 +67,16 @@ test('the recent panel: Finder’s date headers, one tile per capture or project
     project('Screenshot 2026-11-20 at 09.00.00', 0, at(10, 21)),
     project('Old talk', 600, 0, at(9, 1)), // opened before Grip kept open times: its last save
   ]
+  const time = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  const day = (ms: number) => `${new Date(ms).toLocaleDateString([], { month: 'short', day: 'numeric' })}, ${time(ms)}`
   const items = recents(caps, projects, now)
-  assert.deepEqual(items.map((r) => [r.name, r.card, r.kind, r.duration, r.group]), [
-    ['Screenshot', true, 'shot', 0, 'Today'],
-    ['Recording', false, 'recording', 5, 'Today'],
-    ['Demo #1 ✨ café', false, 'recording', 62, 'Today'],
-    ['Recording', true, 'recording', 24, 'Yesterday'],
-    ['Screenshot', false, 'shot', 0, 'Previous 30 Days'],
-    ['Old talk', false, 'recording', 600, new Date(at(9, 1)).toLocaleDateString([], { month: 'long' })],
+  assert.deepEqual(items.map((r) => [r.label, r.card, r.group]), [
+    [`Screenshot, ${time(at(10, 29, 8))}`, true, 'Today'],
+    [`Recording (00:05), ${time(at(10, 29, 7))}`, false, 'Today'],
+    [`Demo #1 ✨ café (01:02), ${time(at(10, 29, 6))}`, false, 'Today'],
+    [`Recording (00:24), ${time(at(10, 28, 10))}`, true, 'Yesterday'],
+    [`Screenshot, ${day(at(10, 21))}`, false, 'Previous 30 Days'],
+    [`Old talk (10:00), ${day(at(9, 1))}`, false, new Date(at(9, 1)).toLocaleDateString([], { month: 'long' })],
   ])
   assert.equal(new Set(items.map((r) => r.path)).size, items.length)
-  assert.equal(items[0].when, new Date(at(10, 29, 8)).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))
-  assert.match(items.at(-1)!.when, /, /) // "Oct 1, 12:00" under the older headers
 })

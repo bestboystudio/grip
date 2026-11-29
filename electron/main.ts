@@ -24,7 +24,6 @@ import { registerSettings, settings } from './shell/settings.ts'
 import { afterToolbar, command, editorsDone, isQuitting, openFilesOrAlert, openOnboarding, openProject, recordFromUrl, registerRecorder, setQuitting, showPicker, taking, warmUp } from './shell/recorder.ts'
 import { setAppMenu } from './shell/menu.ts'
 import { createTray } from './shell/tray.ts'
-import { registerRecent } from './shell/recent.ts'
 import { registerGrant } from './shell/grant.ts'
 import { registerAgents } from './agents.ts'
 import { restartAsked, restartedToUpdate, startUpdates } from './shell/update.ts'
@@ -129,7 +128,6 @@ app.whenReady().then(() => {
   if (!app.isPackaged && process.env.STUDIO_FAKE_RECORDING) registerFakeRecording(process.env.STUDIO_FAKE_RECORDING)
   registerSettings()
   registerRecorder()
-  registerRecent()
   registerGrant()
   registerAgents()
   watchDisplays()

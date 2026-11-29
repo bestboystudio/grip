@@ -30,7 +30,7 @@
 // STUDIO_FAKE_SQUIRREL_HANG=1 (dev or hidden runs only; updates run in packaged builds, so a hidden
 // one): Squirrel's update-downloaded never reaches the updater, so a download sits at "Checking the
 // download…" until the stall watchdog ends it as failed (STUDIO_UPDATE_STALL ms, 5 min by default).
-import { app, BrowserWindow, autoUpdater as squirrel, ipcMain, powerMonitor, screen, type MenuItemConstructorOptions } from 'electron'
+import { app, BrowserWindow, autoUpdater as squirrel, ipcMain, powerMonitor, screen, type MenuItemConstructorOptions, type Rectangle } from 'electron'
 import type { AppUpdater } from 'electron-updater'
 import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -39,7 +39,7 @@ import { floating, isQuitting, openProject, projectOf } from './recorder.ts'
 import { setAppMenu } from './menu.ts'
 import { offline, plainError } from './errors.ts'
 import { reachable } from './bounds.ts'
-import { underIcon } from './tray.ts'
+import { trayBounds } from './tray.ts'
 import { whatsNew } from './changes.ts'
 import { setSettings, settings, type Settings } from './settings.ts'
 import { awayRefusal, cue, nextCheck, offered, readCue, readLater, updateError, type Editor, type Later } from './updating.ts'
@@ -133,7 +133,16 @@ function card(): Card {
 const cardWindow = () => windowsOf('update')[0] as BrowserWindow | undefined
 const changed = () => cardWindow()?.webContents.send('update:state', card())
 
-const spot = (height: number) => underIcon(CARD.width, height)
+/** Under the menu bar icon, centered on it, where the click that asked for it was; top right without
+ *  one (hidden runs). Read as the card shows: a new icon sits at 0, 0 until the menu bar places it, and
+ *  the card that asks to move Grip comes up at launch. */
+function spot(height: number): Rectangle {
+  const b = trayBounds()
+  const icon = b && (b.x || b.y) ? b : undefined
+  const work = (icon ? screen.getDisplayMatching(icon) : screen.getPrimaryDisplay()).workArea
+  const center = icon ? icon.x + icon.width / 2 : work.x + work.width
+  return { x: Math.round(Math.max(work.x + 8, Math.min(center - CARD.width / 2, work.x + work.width - 8 - CARD.width))), y: work.y + 6, width: CARD.width, height }
+}
 
 /** The card under the menu bar icon. A click anywhere else closes it, as it closes a menu; whatever
  *  runs goes on behind the icon. */

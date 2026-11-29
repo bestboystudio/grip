@@ -51,6 +51,8 @@
 //   shell:shot-edit(path)         the result card: a screenshot in the editor, as its still project (made once)
 //   shell:image-copy(png, scale)  a still's editor: its styled image onto the clipboard
 //   shell:image-save(png, scale, name) -> path   a still's editor: its styled image into a new file on the Desktop
+//   shell:recent -> [{ id, label, icon, card } | { header, label }]   the gear's Recent submenu under date headers
+//                                 (id: the path; card: reopen it with shell:reopen, else shell:open-project; icon: PNG at 2x)
 //   shell:reopen(path)            a recent capture's result card again (the picker closes first)
 //   shell:fail(error, title?)     a recording (or screenshot) call failed: plain-language message or permission fix
 //   shell:shortcut(keys | null) -> ok   Settings: the record shortcut becomes `keys` (an accelerator), false if
@@ -87,7 +89,7 @@ import { due, escWanted, helpersShown, initial, inTake, modeOf, overlaysFor, pic
 import { begin, cancelQuit, quitSettled } from '../work.ts'
 import { claimRecordShortcut, setSettings, settings, settingsListeners, workingShortcut, type Settings } from './settings.ts'
 import { log } from '../log.ts'
-import { addCapture, captures, linkProject, moveCapture, shotsDir } from './captures.ts'
+import { addCapture, captures, linkProject, moveCapture, recentRows, shotsDir } from './captures.ts'
 import { restartingWhileAway, toolbarUpdate, updateListeners } from './update.ts'
 import { count, explained, loginSet, setupLeft } from '../usage.ts'
 import { symbols } from '../../src/shared/shortcut.ts'
@@ -1163,7 +1165,7 @@ export function openOnboarding(query = '') {
 
 // ---- IPC ----
 
-type PopupItem = { id?: string; label?: string; checked?: boolean; enabled?: boolean; separator?: boolean; accelerator?: string; icon?: Uint8Array; submenu?: PopupItem[] }
+type PopupItem = { id?: string; label?: string; checked?: boolean; enabled?: boolean; separator?: boolean; header?: boolean; accelerator?: string; icon?: Uint8Array; submenu?: PopupItem[] }
 
 export function registerRecorder() {
   ipcMain.handle('shell:state', state)
@@ -1319,6 +1321,9 @@ export function registerRecorder() {
     await writeFile(file, styled(png, scale), { flag: 'wx' })
     return file
   })
+  ipcMain.handle('shell:recent', async () =>
+    (await recentRows()).map((r) => ('header' in r ? { header: true, label: r.header } : { id: r.path, label: r.label, icon: r.icon.toPNG({ scaleFactor: 2 }), card: r.card })),
+  )
   ipcMain.handle('shell:reopen', (_e, path: unknown) => typeof path === 'string' && reopenCapture(path))
   // A page's recording call (a screenshot) failed: the alert, then the picker back; a permission to fix opens
   // onboarding, after the take when one records (O4).
@@ -1341,17 +1346,19 @@ export function registerRecorder() {
         list.map((i) =>
           i.separator
             ? { type: 'separator' }
-            : {
-                label: i.label,
-                type: i.checked === undefined ? 'normal' : 'checkbox',
-                checked: i.checked,
-                enabled: i.enabled ?? true,
-                accelerator: i.accelerator,
-                registerAccelerator: false,
-                icon: i.icon instanceof Uint8Array ? nativeImage.createFromBuffer(Buffer.from(i.icon), { scaleFactor: 2 }) : undefined,
-                submenu: i.submenu && build(i.submenu),
-                click: () => (picked = i.id ?? null),
-              },
+            : i.header
+              ? { type: 'header', label: i.label }
+              : {
+                  label: i.label,
+                  type: i.checked === undefined ? 'normal' : 'checkbox',
+                  checked: i.checked,
+                  enabled: i.enabled ?? true,
+                  accelerator: i.accelerator,
+                  registerAccelerator: false,
+                  icon: i.icon instanceof Uint8Array ? nativeImage.createFromBuffer(Buffer.from(i.icon), { scaleFactor: 2 }) : undefined,
+                  submenu: i.submenu && build(i.submenu),
+                  click: () => (picked = i.id ?? null),
+                },
         )
       menus.set(win, (menus.get(win) ?? 0) + 1)
       setEsc()

@@ -26,7 +26,7 @@ test('the away restart needs the idle period, the lock screen included, and noth
   assert.match(awayRefusal(seen({ held: true }), AWAY), /cancelled/, 'one an editor cancelled waits until the user was back')
   assert.equal(awayRefusal(seen({ work: [{ kind: 'playback' }, { kind: 'transcription' }, { kind: 'playback' }] }), AWAY), 'playback, transcription in flight', 'a playing preview holds it too')
   // Editors, the card, and the picker's toolbar, bubble, and notes, shown alone: it goes.
-  const ok = ['editor', 'update', 'recorder', 'camera', 'notes', 'recent'].map((kind) => ({ kind, visible: true }))
+  const ok = ['editor', 'update', 'recorder', 'camera', 'notes'].map((kind) => ({ kind, visible: true }))
   assert.equal(awayRefusal(seen({ windows: [...ok, { kind: 'area', visible: false }, { kind: 'widget', visible: false }] }), AWAY), '')
   assert.equal(awayRefusal(seen({ windows: [...ok, { kind: 'area', visible: true }] }), AWAY), 'area window open', 'a pick in progress')
   assert.equal(awayRefusal(seen({ windows: [{ kind: 'onboarding', visible: false }, { kind: 'result', visible: true }, { kind: '', visible: true }] }), AWAY), 'hidden onboarding, result, unknown window open')
@@ -107,7 +107,7 @@ const mods: Record<string, string> = {
   '../windows.ts': `export const hidden = false, kindOf = (w) => w.kind, windowsOf = (k) => globalThis.fake.windows.filter((w) => w.kind === k), openWindow = () => {}, protect = () => {}, reveal = () => {}`,
   './recorder.ts': `export const floating = {}, isQuitting = () => globalThis.fake.quitting, openProject = () => undefined, projectOf = (w) => w.project`,
   './menu.ts': `export const setAppMenu = () => {}`,
-  './tray.ts': `export const underIcon = (width, height) => ({ x: 0, y: 0, width, height })`,
+  './tray.ts': `export const trayBounds = () => undefined`,
   './settings.ts': `export const settings = () => globalThis.fake.settings, setSettings = (p) => Object.assign(globalThis.fake.settings, p)`,
 }
 register(stub(`const mods = ${JSON.stringify(Object.fromEntries(Object.entries(mods).map(([k, v]) => [k, stub(v)])))}

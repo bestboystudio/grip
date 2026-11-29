@@ -185,7 +185,7 @@ claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/gr
 - Exact sizes, locked ratios, and window size presets
 - **⌘C** copies, and **⌘S** saves to the Desktop
 - Display P3 colors
-- Recent Captures, a right-click on the menu bar icon, shows every recent screenshot, recording, and project as thumbnails, grouped by date
+- Recent in the menu bar reopens your last hundred captures and your projects, with thumbnails, grouped by date
 
 ### Recording
 

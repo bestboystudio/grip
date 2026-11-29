@@ -327,17 +327,19 @@
       ['hideDesktopIcons', 'Hide Desktop Icons'],
       ['autoZoom', 'Auto Zoom'],
     ]
+    const recent: MenuItem[] = await invoke('shell:recent').catch(() => [])
     const id = await popup(
       [
         ...toggles.map(([id, label]) => ({ id, label, checked: !!s[id] })),
         { separator: true },
-        { id: 'recent', label: 'Recent Captures…' },
+        { label: 'Recent', enabled: recent.length > 0, submenu: recent },
         { id: 'open', label: 'Open Project…' },
         { id: 'settings', label: 'Settings…' },
       ],
       el,
     )
-    if (id === 'recent') invoke('recent:show')
+    const r = recent.find((r) => r.id && r.id === id)
+    if (r) invoke(r.card ? 'shell:reopen' : 'shell:open-project', id)
     else if (id === 'open') invoke('shell:open-project')
     else if (id === 'settings') invoke('shell:open-settings')
     else if (id) setSettings({ [id]: !s[id as keyof Settings] })

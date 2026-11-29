@@ -27,12 +27,14 @@ The native macOS app around everything else.
   The card leaves by itself 4 s after it shows or its copy is done, held while the pointer rests on it, an export runs, or a failure shows.
   A recording's card that stayed until closed sat over the user's work after every take.
   Its copy, GIF, and link use the project's style, which starts plain (see compositor).
-  Recent Captures (`electron/shell/recent.ts`) is a panel under the menu bar icon, opened by its right-click and by the toolbar gear: the last hundred cards, across restarts, and the recent projects, one grid of thumbnails under Finder's date headers for Recents (projects by their last open), with a search and a Recordings/Screenshots filter.
-  A capture's tile reopens its card, a project's its editor, so a closed editor is one click back, and the editor's title bar says its edits are saved.
+  Recent (menu bar menu and the toolbar's gear) is one submenu of the last hundred cards, across restarts, and the recent projects, newest first under Finder's date headers for Recents (projects by their last open), each row with its thumbnail (`captures.ts` recentRows).
+  A capture's row reopens its card, a project's its editor, so a closed editor is one click back, and the editor's title bar says its edits are saved.
+  A capture that became a project shows once, as the project.
   Captured screenshots stay in Grip's own folder, since `$TMPDIR` gets purged.
-  Five captures and ten projects in a menu were too few: the morning's takes fell off by the afternoon, and a native menu builds every row before it opens.
-  The panel's window stays loaded once made, so each later open shows at once; it fits its height to its tiles, and hides as a menu closes (a click elsewhere, Esc, or anything used).
-  Thumbnails come from Quick Look off the main thread (`media://thumb`), as each tile nears the view; decoding 5K screenshots on the main thread would hold the app up.
+  Five captures and ten projects were too few: the morning's takes fell off by the afternoon.
+  A list taller than the screen scrolls as any menu does, and AppKit draws only the rows on screen.
+  A panel in place of the menu was tried and dropped: the menu bar icon's right-click must stay a menu.
+  Thumbnails come from Quick Look off the main thread, made once per version and warmed at launch; decoding 5K screenshots on the main thread would hold the menu up.
 - A launch shows the toolbar whole in its first frame: it shows once it has drawn itself with its settings and devices (shell:painted).
   A panel that fills in after it appears reads as a blink.
   The main thread stays free until then: device discovery runs on a worker (AVFoundation's first takes ~60 ms), and modules only some features use (the updater, mediabunny) load on first use, since every static import in `electron/` costs every launch.

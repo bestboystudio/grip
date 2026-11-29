@@ -1,14 +1,13 @@
 // Menu bar icon. A click starts a capture (the area picker: record it or copy a screenshot); during a
 // take it does what the recording controls would (Finish, Cancel before it records), or brings them back
-// when they are hidden. Right-click (or ⌃-click) opens the recent panel (recent.ts): every recent capture
-// and project, New Recording, Open Project…, and More, the menu with the rest: running exports (Cancel
-// included), open, import, settings, account, updates, the GitHub star, quit. During a take it opens the
-// menu instead: finish, pause, draw, delete, and Show Recording Controls when they are hidden, then the
-// rest. Dropped .grip bundles open; dropped videos import as new projects. While exports run the icon is
-// a progress ring. A blue dot marks an update waiting for a restart, and an outlined one a check or
-// download under way. The update card and the recent panel hang under the icon (underIcon); a click on
-// the icon closes either, as it closes a menu.
-import { app, Menu, nativeImage, screen, shell, Tray, type MenuItemConstructorOptions, type Rectangle } from 'electron'
+// when they are hidden. Right-click opens the menu: new recording, Recent (every capture, which reopens its
+// result card, and recent project, under date headers), open, import, settings, account, updates, the GitHub star, quit; while
+// recording finish, pause, draw, delete, and Show Recording Controls when they are hidden. Dropped .grip bundles open; dropped
+// videos import as new projects. While exports run the icon is a progress ring and the menu leads with them, Cancel
+// included. A blue dot marks an update waiting for a restart, and an outlined one a check or
+// download under way. The update card hangs under the icon (electron/shell/update.ts); a click on
+// the icon closes it, as it closes a menu.
+import { app, Menu, nativeImage, shell, Tray, type MenuItemConstructorOptions } from 'electron'
 import { join } from 'node:path'
 import { native } from '../native.ts'
 import { exportListeners, exportMenuItems, exportStatus } from '../export.ts'
@@ -17,21 +16,12 @@ import { accountMenuItems } from '../account.ts'
 import { closeCard, readyVersion, updateActivity, updateListeners, updateMenuItems } from './update.ts'
 import { workingShortcut } from './settings.ts'
 import { REPO } from './menu.ts'
-import { closeRecent, showRecent } from './recent.ts'
-import { cancelRecording, command, controlsHidden, importDialog, openFilesOrAlert, openOnboarding, openProjectDialog, phaseOf, record, SHORTCUTS, showPicker, statusListeners, taking, toggleDrawing } from './recorder.ts'
+import { recentRows } from './captures.ts'
+import { cancelRecording, command, controlsHidden, importDialog, openFilesOrAlert, openOnboarding, openProject, openProjectDialog, phaseOf, record, reopenCapture, SHORTCUTS, showPicker, statusListeners, taking, toggleDrawing } from './recorder.ts'
 
 let tray: Tray | null = null // module scope: a collected Tray disappears from the menu bar
-
-/** A window `width` × `height` under the menu bar icon, centered on it, where the click that asked for
- *  it was; top right without one (hidden runs). Read as the window shows: a new icon sits at 0, 0 until
- *  the menu bar places it, and the card that asks to move Grip comes up at launch. */
-export function underIcon(width: number, height: number): Rectangle {
-  const b = tray?.getBounds()
-  const icon = b && (b.x || b.y) ? b : undefined
-  const work = (icon ? screen.getDisplayMatching(icon) : screen.getPrimaryDisplay()).workArea
-  const center = icon ? icon.x + icon.width / 2 : work.x + work.width
-  return { x: Math.round(Math.max(work.x + 8, Math.min(center - width / 2, work.x + work.width - 8 - width))), y: work.y + 6, width, height }
-}
+/** Where the icon is on screen, for the update card under it; none in hidden runs. */
+export const trayBounds = () => tray?.getBounds()
 
 /** The export ring at `pct` percent, drawn for both display scales. */
 function ringIcon(pct: number) {
@@ -47,27 +37,28 @@ function icon(name: string) {
   return img
 }
 
-/** What the menu offers besides a take's controls. */
-const rest = (): MenuItemConstructorOptions[] => [
-  { label: 'Open Project…', click: openProjectDialog },
-  { label: 'Import Video…', click: importDialog },
-  { type: 'separator' },
-  { label: 'Settings…', click: () => openOnboarding('page=settings') },
-  ...accountMenuItems(),
-  ...updateMenuItems(),
-  { label: 'Star Grip on GitHub', click: () => void shell.openExternal(REPO) },
-  { type: 'separator' },
-  { label: 'Quit Grip', accelerator: 'Command+Q', registerAccelerator: false, click: () => app.quit() },
-]
-
-/** The recent panel's More: running exports, then the rest. */
-export const moreMenu = (): MenuItemConstructorOptions[] => [...exportMenuItems(), ...rest()]
-
-/** The menu during a take: what the take can do now, as its controls offer it (O6): Cancel before it
- *  records, nothing while it saves. */
-function takeMenu(): MenuItemConstructorOptions[] {
+async function template(): Promise<MenuItemConstructorOptions[]> {
   const p = phaseOf()
+  const rows = await recentRows().catch(() => [])
+  const common: MenuItemConstructorOptions[] = [
+    {
+      label: 'Recent',
+      enabled: rows.length > 0,
+      submenu: rows.map((r) => ('header' in r ? { type: 'header', label: r.header } : { label: r.label, icon: r.icon, click: () => (r.card ? reopenCapture(r.path) : openProject(r.path)) })),
+    },
+    { label: 'Open Project…', click: openProjectDialog },
+    { label: 'Import Video…', click: importDialog },
+    { type: 'separator' },
+    { label: 'Settings…', click: () => openOnboarding('page=settings') },
+    ...accountMenuItems(),
+    ...updateMenuItems(),
+    { label: 'Star Grip on GitHub', click: () => void shell.openExternal(REPO) },
+    { type: 'separator' },
+    { label: 'Quit Grip', accelerator: 'Command+Q', registerAccelerator: false, click: () => app.quit() },
+  ]
   const key = workingShortcut() || undefined // none while another app holds its keys
+  if (!taking()) return [...exportMenuItems(), { label: 'New Recording', accelerator: key, registerAccelerator: false, click: () => showPicker() }, ...common]
+  // What the take can do now, as its controls offer it (O6): Cancel before it records, nothing while it saves.
   const take: MenuItemConstructorOptions[] =
     p.kind === 'recording'
       ? [
@@ -84,20 +75,20 @@ function takeMenu(): MenuItemConstructorOptions[] {
     ...take,
     ...(controlsHidden() ? [{ label: 'Show Recording Controls', click: () => showPicker(null) }] : []), // D21
     { type: 'separator' },
-    ...rest(),
+    ...common,
   ]
 }
 
 export function createTray() {
   tray = new Tray(icon('trayTemplate.png'))
   tray.setToolTip('Record or take a screenshot')
-  // Right-click (or ⌃-click): the recent panel, or a second one closes it; during a take, the menu.
-  const menu = () => (taking() ? tray?.popUpContextMenu(Menu.buildFromTemplate(takeMenu())) : closeRecent() || showRecent())
+  const pop = async () => tray?.popUpContextMenu(Menu.buildFromTemplate(await template()))
+  void recentRows().catch(() => {}) // makes Recent's thumbnails now, so the first right-click opens at once
   // One click to capture: the picker, or during a take what its controls would do (Finish, Cancel before it
   // records, nothing while it saves), or the controls when they are hidden, with no menu to land in the
-  // recording. It closes the update card or the recent panel instead, as a click closes a menu.
-  tray.on('click', (e) => (closeCard() || closeRecent() ? undefined : e.ctrlKey ? menu() : record()))
-  tray.on('right-click', () => (closeCard(), menu()))
+  // recording. Right-click (or ⌃-click) opens the menu.
+  tray.on('click', (e) => (closeCard() ? undefined : e.ctrlKey ? pop() : record()))
+  tray.on('right-click', pop)
   tray.on('drop-files', (_e, files) => openFilesOrAlert(files))
   let shown = 'trayTemplate.png'
   let tipShown = ''

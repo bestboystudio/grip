@@ -7,8 +7,8 @@ const DAY = 24 * 60 * 60 * 1000
 
 /** Windows the away restart may close, of any visibility: editors come back as they were, the update card
  *  offers this restart, and the picker's toolbar, camera bubble, and speaker notes, shown with nothing
- *  frozen, and the recent panel, kept loaded, hold nothing their settings do not. */
-const ANY = ['editor', 'update', 'recorder', 'camera', 'notes', 'recent']
+ *  frozen, hold nothing their settings do not. */
+const ANY = ['editor', 'update', 'recorder', 'camera', 'notes']
 /** And these only hidden, loaded ahead: a shown overlay is a pick in progress, maybe a still being drawn
  *  on, and shown recording controls are a recording. Any other window, shown or hidden, is the user's:
  *  Settings and onboarding, a result card, the grant helper, an export or demo window, a dev lab. */

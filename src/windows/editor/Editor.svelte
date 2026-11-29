@@ -369,7 +369,7 @@
       />
       <div class="actions">
         <!-- Says the edits are on disk, and where the project waits once this window closes. -->
-        <span class="saved" class:failed={!!doc.saveError} {@attach tooltip('Edits save as you go. Find this project again under Recent Captures: right-click Grip’s menu bar icon.')}>
+        <span class="saved" class:failed={!!doc.saveError} {@attach tooltip('Edits save as you go. Find this project again under Recent in Grip’s menu.')}>
           {#if !doc.dirty && !doc.saveError}<Icon name="check" size={14} />{/if}{doc.saveError ? 'Not saved' : doc.dirty ? 'Edited' : 'Saved'}
         </span>
         {#if still}
