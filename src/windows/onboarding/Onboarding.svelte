@@ -12,6 +12,7 @@
   import { ensurePermission, setSettings, shell, type Permission, type PermissionStatus, type Settings } from '../recorder/shell.svelte.ts'
   import appIcon from '../../../build/icon.png'
   import { acceleratorOf, modifiersOf, pressed, symbols, takesAppKeys, type Press } from '../../shared/shortcut.ts'
+  import LoginSwitch from './LoginSwitch.svelte'
   import SettingPreview from './SettingPreview.svelte'
 
   let { params }: { params: URLSearchParams } = $props()
@@ -266,7 +267,7 @@
     </section>
     <footer>
       <span>{#if !recordKeys}<button class="link" onclick={finish}>Skip for now</button>{/if}</span>
-      <label class="login">Open at login <input type="checkbox" role="switch" bind:checked={atLogin} /></label>
+      <LoginSwitch bind:checked={atLogin} keys={recordKeys} />
       <button class="button primary" disabled={!recordKeys} onclick={finish}>Continue</button>
     </footer>
   {:else}
@@ -759,15 +760,6 @@
   footer .link {
     font-size: 13px;
     color: var(--fg-secondary);
-  }
-  /* Beside Continue, which sets it as onboarding ends. */
-  footer .login {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 24px 0 auto;
-    color: var(--fg-secondary);
-    font-size: 13px;
   }
   input[role='switch'] {
     appearance: none;

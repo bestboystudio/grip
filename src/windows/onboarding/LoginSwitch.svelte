@@ -1,0 +1,740 @@
+<!-- Onboarding's Open at login: a switch that begs to stay on, since a quarter of new users turned it off. It notices
+     the pointer and leans away, dodges it twice, shrugs off two presses, each with its proof (its CPU while it waits,
+     then its promise), and lets go on the third, with a tear. It begs once: turned back on it is glad, and off again
+     it goes without a word. Keys and screen readers get the same words and presses; reduced motion gets the words.
+     Springs move it, since the pointer redirects it mid-move, on one frame loop that sleeps once nothing moves. -->
+<script lang="ts">
+  import { onMount } from 'svelte'
+  import { blur } from 'svelte/transition'
+  import { EASE_GLIDE, EASE_OUT, easeOut, still } from '../../ui/motion.ts'
+
+  let { checked = $bindable(true), keys }: { checked?: boolean; keys: string } = $props()
+
+  // ponytail: measured once, 0.13 s of CPU in 120 s across all seven processes of a Grip waiting in the menu bar.
+  // Measure again when what runs while Grip waits changes (a timer, a poll).
+  const IDLE_CPU = '0.1%'
+  const NEAR = 150 // the switch notices the pointer
+  const CLOSE = 58 // and runs from it
+  const DODGES = 2
+  const RESISTS = 2 // presses it shrugs off before it lets go
+  const BOX = { x0: -96, x1: 6, y0: -56, y1: 14 } // where it may run: inside its footer, never onto Continue
+  const pledge = $derived(['No window at login', 'No Dock icon', `${IDLE_CPU} CPU while I wait`, keys ? `I open on ${keys}. Only then.` : 'I open when you call. Only then.'])
+  const waits = () => (keys ? `Fine. I’ll wait for ${keys}.` : 'Fine. I’ll wait in the menu bar.')
+
+  type Mood = 'plain' | 'calm' | 'alert' | 'nervous' | 'wince' | 'plead' | 'sad' | 'sleep' | 'happy'
+  let mood = $state<Mood>('plain') // plain: no face until the pointer first comes close
+  let blinking = $state(false)
+  let ticked = $state(0) // promises ticked off
+
+  let seat: HTMLElement, group: HTMLElement, wrap: HTMLElement, sw: HTMLButtonElement, knob: HTMLElement, face: HTMLElement
+  let say: HTMLElement, line: HTMLElement, bubble: HTMLElement, cpuPane: HTMLElement, pledgePane: HTMLElement, me: SVGPathElement, sig: SVGPathElement
+
+  type Spring = { x: number; to: number; v: number; k: number; c: number }
+  const spring = (x: number, k: number, c: number): Spring => ({ x, to: x, v: 0, k, c })
+  const step = (s: Spring, dt: number) => {
+    s.v += (-s.k * (s.x - s.to) - s.c * s.v) * dt
+    s.x += s.v * dt
+  }
+  const settled = (s: Spring) => Math.abs(s.x - s.to) < 0.004 && Math.abs(s.v) < 0.004
+  const ox = spring(0, 220, 19) // the group: lean and dodge
+  const oy = spring(0, 220, 19)
+  const kt = spring(checked ? 1 : 0, 420, 22) // the knob: 1 on, 0 off
+  const sc = spring(1, 380, 20) // the switch puffs up as the pointer nears
+  const lx = spring(0, 260, 24) // where its eyes look
+  const ly = spring(0, 260, 24)
+  const hop = spring(0, 520, 11)
+  const springs = [ox, oy, kt, sc, lx, ly, hop]
+
+  type Point = { x: number; y: number }
+  let begged = false, awake = false, presses = 0, dodges = 0, visits = 0
+  let near = false, close = false, hovering = false, pressing = false, gone = false
+  let home: Point = { x: 0, y: 0 }, cursor: Point | null = null, prev: Point | null = null
+  let shakeAt = -1e9, zipUntil = 0, transient: Mood | null = null, transientUntil = 0
+  let holdTimer: ReturnType<typeof setTimeout> | undefined
+  const begging = () => checked && !begged
+  const later = (fn: () => void, ms: number) => setTimeout(() => !gone && fn(), ms)
+
+  function rest(): Point {
+    const r = seat.getBoundingClientRect()
+    return { x: r.right - 16, y: r.top + r.height / 2 }
+  }
+
+  // What it says: one line beside the switch, crossfading through a 2px blur as the family's tooltips do.
+  let lineId = 0, lockUntil = 0
+  let backTimer: ReturnType<typeof setTimeout> | undefined
+  function swap(text: string) {
+    if (line.textContent === text && !line.getAnimations().length) return
+    if (still()) return void (line.textContent = text)
+    const id = ++lineId
+    for (const a of line.getAnimations()) a.cancel()
+    const out = line.animate([{ opacity: 1, filter: 'blur(0px)', translate: '0 0' }, { opacity: 0, filter: 'blur(2px)', translate: '0 -4px' }], { duration: 110, easing: EASE_OUT, fill: 'forwards' })
+    out.onfinish = () => {
+      if (id !== lineId) return
+      line.textContent = text
+      out.cancel()
+      line.animate([{ opacity: 0, filter: 'blur(2px)', translate: '0 4px' }, { opacity: 1, filter: 'blur(0px)', translate: '0 0' }], { duration: 220, easing: EASE_OUT })
+    }
+  }
+  /** Says it now and keeps it `hold` ms against idle chatter; `then` follows once it ends. */
+  function speak(text: string, hold = 1200, then?: string) {
+    swap(text)
+    lockUntil = performance.now() + hold
+    clearTimeout(backTimer)
+    if (then) backTimer = later(() => ((lockUntil = 0), swap(then)), hold)
+  }
+  /** Idle chatter: never talks over a line that still holds. */
+  function murmur(text: string) {
+    if (performance.now() < lockUntil) return
+    clearTimeout(backTimer)
+    swap(text)
+  }
+  function feel(m: Mood, ms: number) {
+    transient = m
+    transientUntil = performance.now() + ms
+    later(kick, ms + 16)
+    kick()
+  }
+
+  // The pointer: it notices, leans away, dodges, and gives up dodging.
+  function move(e: PointerEvent) {
+    prev = cursor
+    cursor = { x: e.clientX, y: e.clientY }
+    if (!pressing) sense(cursor)
+    kick()
+  }
+  function sense(p: Point) {
+    const r = rest()
+    const dx = r.x + home.x - p.x, dy = r.y + home.y - p.y, d = Math.hypot(dx, dy)
+    if (!begging()) {
+      if (near && d > NEAR + 24) ((near = false), hide())
+      return
+    }
+    if (!near && d < NEAR) {
+      near = true
+      close = false
+      visits++
+      if (!awake) ((awake = true), feel('alert', 500))
+      murmur(['Hey… what are you doing?', 'You again?', 'Still thinking about it?'][Math.min(visits, 3) - 1])
+    }
+    if (near && d > NEAR + 24) return leave()
+    if (near && !close && d < CLOSE) {
+      close = true
+      if (!presses && dodges < DODGES) murmur('Don’t. I just sit quietly in the menu bar.')
+    }
+    const toward = prev && (p.x - prev.x) * dx + (p.y - prev.y) * dy > 0
+    if (d < CLOSE && toward && dodges < DODGES && !still() && !hovering && performance.now() > zipUntil + 250) dodge(r, p)
+  }
+  function dodge(r: Point, p: Point) {
+    // The spot in the box farthest from the pointer: a juke past it when it comes from the side it cannot run to.
+    let best = { x: 0, y: 0, dist: -1 }
+    for (let x = BOX.x0; x <= BOX.x1; x += 6)
+      for (let y = BOX.y0; y <= BOX.y1; y += 5) {
+        const dist = Math.hypot(r.x + x - p.x, r.y + y - p.y)
+        if (dist > best.dist) best = { x, y, dist }
+      }
+    home = { x: best.x, y: best.y }
+    zipUntil = performance.now() + 320
+    dodges++
+    close = false
+    if (dodges < DODGES) speak('Nope!', 1300)
+    else speak('Hehe, missed me.', 1300, 'Okay, okay. Hear me out.') // and it stops running
+    feel('nervous', 900)
+  }
+  function leave() {
+    near = close = false
+    home = { x: 0, y: 0 }
+    hide()
+    if (begging()) speak('Phew.', 1300, 'Open at login')
+  }
+
+  // Presses: it shrugs off two, then lets go with grace. A press on its words counts too, as on a label.
+  function down(e: PointerEvent) {
+    if (e.button !== 0) return
+    e.preventDefault()
+    sw.focus({ focusVisible: false })
+    ;(e.currentTarget as Element).setPointerCapture(e.pointerId) // a release off the switch still counts
+    grab()
+  }
+  function cancel() {
+    if (!pressing) return
+    pressing = false
+    clearTimeout(holdTimer)
+    kt.to = checked ? 1 : 0
+    kick()
+  }
+  // Space and Enter: the same press, held for a beat. A pointer's click already pressed on its way down.
+  function key(e: MouseEvent) {
+    if (e.detail !== 0) return
+    grab()
+    later(release, 160)
+  }
+  function focus() {
+    if (begging() && !near && sw.matches(':focus-visible')) ((awake = true), murmur('Hey… what are you doing?'), kick())
+  }
+
+  function grab() {
+    pressing = true
+    if (begging()) {
+      kt.to = presses === 0 ? 0.55 : 0.32 // it gives a little more each time
+      clearTimeout(holdTimer)
+      holdTimer = later(() => pressing && speak('Hey! Let go of me!', 1e9), 750)
+    } else kt.to = checked ? 0.82 : 0.18
+    kick()
+  }
+  function release() {
+    if (!pressing) return
+    pressing = false
+    clearTimeout(holdTimer)
+    if (begging() && presses < RESISTS) {
+      presses++
+      kt.to = 1
+      shakeAt = performance.now() / 1000
+      feel('plead', 2600)
+      if (presses === 1) (speak(`I use ${IDLE_CPU} CPU. Look!`, 1e9), show(cpuPane))
+      else (speak('No window at login. Pinky promise.', 1e9), show(pledgePane))
+    } else if (begging()) {
+      // It lets go: slides off slowly, sheds a tear, and says where to find it.
+      begged = true
+      set(false)
+      kt.k = 70
+      kt.c = 15
+      later(() => ((kt.k = 420), (kt.c = 22)), 1400)
+      feel('sad', 2600)
+      tear()
+      hide()
+      speak(waits(), 3200, 'Open at login')
+    } else if (!checked) {
+      set(true)
+      hop.v = -190
+      feel('happy', 1800)
+      hearts()
+      speak('Yay! You won’t regret it.', 2200, 'Open at login')
+    } else {
+      // It begs once. The second time, it goes without a word of protest.
+      set(false)
+      speak('Okay. Bye for real.', 1800, 'Open at login')
+    }
+    kick()
+  }
+  function set(on: boolean) {
+    checked = on
+    kt.to = on ? 1 : 0
+    if (!on) home = { x: 0, y: 0 }
+  }
+
+  // Flourishes: a tear as it lets go, hearts as it comes back on.
+  function tear() {
+    if (still()) return
+    const t = document.createElement('i')
+    t.className = 'tear'
+    knob.append(t)
+    t.animate([{ opacity: 0, translate: '0 -1px' }, { opacity: 1, translate: '0 0', offset: 0.2 }, { opacity: 0, translate: '0 7px' }], { duration: 1300, delay: 500, easing: 'ease-in', fill: 'both' }).onfinish = () => t.remove()
+  }
+  function hearts() {
+    if (still()) return
+    for (let i = 0; i < 4; i++) {
+      const h = document.createElement('i')
+      h.className = 'heart'
+      h.textContent = '♥'
+      wrap.append(h)
+      const dx = (i - 1.5) * 9 + (Math.random() - 0.5) * 6
+      h.animate([{ opacity: 0, transform: 'translate(0, 0) scale(0.4)' }, { opacity: 1, transform: `translate(${dx * 0.4}px, -10px) scale(1)`, offset: 0.25 }, { opacity: 0, transform: `translate(${dx}px, -34px) scale(0.8)` }], { duration: 1000, delay: i * 70, easing: EASE_OUT, fill: 'both' }).onfinish = () => h.remove()
+    }
+  }
+
+  // Its proof, in the family's tooltip shell. One already up morphs into the next: the old slides off and blurs,
+  // the new comes in from the other side, and the shell grows to fit.
+  let pane: HTMLElement | null = null
+  let sceneId = 0
+  function show(next: HTMLElement) {
+    if (bubble.hidden) {
+      use(next)
+      bubble.hidden = false
+      if (!still()) bubble.animate([{ opacity: 0, scale: 0.935 }, { opacity: 1, scale: 1 }], { duration: 200, easing: EASE_OUT })
+      return
+    }
+    if (next === pane) return
+    const from = pane!, h0 = bubble.offsetHeight
+    if (still()) return use(next)
+    from.classList.add('leaving')
+    use(next, from)
+    bubble.animate([{ height: `${h0}px` }, { height: `${bubble.offsetHeight}px` }], { duration: 260, easing: EASE_GLIDE })
+    from.animate([{ opacity: 1, translate: '0 0', filter: 'blur(0px)' }, { opacity: 0, translate: '-14px 0', filter: 'blur(2px)' }], { duration: 160, easing: EASE_OUT, fill: 'forwards' }).onfinish = (e) => {
+      from.hidden = true
+      from.classList.remove('leaving')
+      ;(e.target as Animation).cancel()
+    }
+    next.animate([{ opacity: 0, translate: '14px 0', filter: 'blur(2px)' }, { opacity: 1, translate: '0 0', filter: 'blur(0px)' }], { duration: 240, delay: 40, easing: EASE_OUT, fill: 'backwards' })
+  }
+  function use(next: HTMLElement, leaving?: HTMLElement) {
+    pane = next
+    for (const el of [cpuPane, pledgePane]) if (el !== leaving) el.hidden = el !== next
+    if (next === cpuPane) chart()
+    else void promise()
+  }
+  function hide() {
+    if (bubble.hidden) return
+    sceneId++
+    if (still()) return void (bubble.hidden = true)
+    bubble.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.935 }], { duration: 150, easing: EASE_OUT }).onfinish = () => (bubble.hidden = true)
+  }
+
+  // The CPU proof: its line drawn in under the 100% mark, to scale, so it lies flat on the floor.
+  function chart() {
+    sceneId++
+    if (!still()) me.animate([{ strokeDashoffset: 176 }, { strokeDashoffset: 0 }], { duration: 450, easing: EASE_OUT })
+  }
+
+  // The promise: each line ticks off, the count follows, and Grip signs. It plays once and stays.
+  async function promise() {
+    const id = ++sceneId
+    const alive = () => id === sceneId && pane === pledgePane && !bubble.hidden && !gone
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+    const ticks = [...pledgePane.querySelectorAll<SVGElement>('.tick')]
+    for (const t of ticks) for (const a of t.getAnimations({ subtree: true })) a.cancel()
+    for (const a of sig.getAnimations()) a.cancel()
+    const length = sig.getTotalLength()
+    sig.style.strokeDasharray = `${length}`
+    sig.style.strokeDashoffset = `${length}`
+    ticked = 0
+    for (const [i, tick] of ticks.entries()) {
+      await wait(i ? 360 : 280)
+      if (!alive()) return
+      ticked = i + 1
+      tick.querySelector('path')!.animate([{ strokeDashoffset: 9 }, { strokeDashoffset: 0 }], { duration: still() ? 0 : 220, easing: EASE_OUT, fill: 'forwards' })
+      if (!still()) tick.animate([{ scale: 0.7 }, { scale: 1.15, offset: 0.6 }, { scale: 1 }], { duration: 280, easing: EASE_OUT })
+    }
+    await wait(320)
+    if (!alive()) return
+    sig.animate([{ strokeDashoffset: length }, { strokeDashoffset: 0 }], { duration: still() ? 0 : 1100, easing: 'ease-in-out', fill: 'forwards' })
+  }
+
+  // One frame loop that sleeps once nothing moves: the switch itself takes no CPU when left alone.
+  let raf = 0, last = 0
+  function kick() {
+    if (!raf && !gone) ((last = performance.now()), (raf = requestAnimationFrame(frame)))
+  }
+  function moodAt(now: number, prox: number): Mood {
+    if (transient && now < transientUntil) return transient
+    if (pressing && begging()) return 'wince'
+    if (!checked) return begged || awake ? 'sleep' : 'plain'
+    if (!awake) return 'plain'
+    if (!begging()) return 'calm'
+    if (hovering || prox > 0.62) return 'nervous'
+    return prox > 0 ? 'alert' : 'calm'
+  }
+  function frame(now: number) {
+    raf = 0
+    const dt = Math.min(0.033, (now - last) / 1000)
+    last = now
+    const t = now / 1000
+    const calm = still()
+    const r = rest()
+    let prox = 0, tx = home.x, ty = home.y
+    if (cursor) {
+      const dx = r.x + home.x - cursor.x, dy = r.y + home.y - cursor.y, d = Math.hypot(dx, dy) || 1
+      prox = Math.max(0, 1 - d / NEAR)
+      if (begging() && awake && !calm && !hovering && !pressing) {
+        const lean = 8 * prox ** 1.5
+        tx += (dx / d) * lean
+        ty += (dy / d) * lean
+      }
+    }
+    const m = moodAt(now, prox)
+    ox.to = tx
+    oy.to = ty
+    const zip = now < zipUntil
+    ox.k = oy.k = zip ? 900 : 220
+    ox.c = oy.c = zip ? 40 : 19
+    sc.to = pressing ? 0.9 : begging() && awake ? 1 + 0.16 * prox : 1
+    const kr = knob.getBoundingClientRect(), kx = kr.left + kr.width / 2, ky = kr.top + kr.height / 2
+    if (cursor && !['sleep', 'sad', 'happy', 'wince', 'plain'].includes(m)) {
+      const ex = cursor.x - kx, ey = cursor.y - ky, ed = Math.hypot(ex, ey) || 1, mag = 1.3 * Math.min(1, ed / 50)
+      lx.to = (ex / ed) * mag
+      ly.to = (ey / ed) * mag * 0.8
+    } else lx.to = ly.to = 0
+    for (const s of springs) calm ? ((s.x = s.to), (s.v = 0)) : step(s, dt)
+
+    let sx = 0, sy = 0
+    const since = t - shakeAt
+    if (!calm && since < 0.7) sx += 4.5 * Math.exp(-since / 0.17) * Math.sin(2 * Math.PI * 10 * since)
+    const trembling = !calm && m === 'nervous' && begging()
+    if (trembling) {
+      sx += Math.sin(t * 57) * 0.45 + Math.sin(t * 23.3) * 0.25
+      sy += Math.cos(t * 49) * 0.3
+    }
+    group.style.translate = `${ox.x.toFixed(2)}px ${oy.x.toFixed(2)}px`
+    sw.style.transform = `translate(${sx.toFixed(2)}px, ${(sy + hop.x).toFixed(2)}px) scale(${sc.x.toFixed(3)})`
+    knob.style.transform = `translateX(${(13 * kt.x).toFixed(2)}px)`
+    sw.style.setProperty('--t', Math.min(1, Math.max(0, kt.x)).toFixed(3))
+    face.style.transform = `translate(${lx.x.toFixed(2)}px, ${ly.x.toFixed(2)}px)`
+    if (mood !== m) mood = m
+
+    if (springs.some((s) => !settled(s)) || trembling || since < 0.7 || zip) raf = requestAnimationFrame(frame)
+  }
+
+  onMount(() => {
+    const away = () => {
+      cursor = prev = null
+      if (near) leave()
+      kick()
+    }
+    const off: Array<() => void> = []
+    const listen = (el: EventTarget, type: string, fn: (e: any) => void) => (el.addEventListener(type, fn), off.push(() => el.removeEventListener(type, fn)))
+    listen(window, 'pointermove', move)
+    listen(document.documentElement, 'pointerleave', away)
+    listen(group, 'pointerenter', () => ((hovering = true), kick()))
+    listen(group, 'pointerleave', () => ((hovering = false), kick()))
+    for (const el of [sw, say]) {
+      listen(el, 'pointerdown', down)
+      listen(el, 'pointerup', release)
+      listen(el, 'pointercancel', cancel)
+    }
+    // Now and then it blinks, sometimes twice.
+    let blinker: ReturnType<typeof setTimeout>
+    const blink = () =>
+      (blinker = later(() => {
+        if (['calm', 'alert', 'nervous', 'plead'].includes(mood) && !still()) {
+          blinking = true
+          later(() => (blinking = false), 110)
+          if (Math.random() < 0.3) later(() => ((blinking = true), later(() => (blinking = false), 100)), 240)
+        }
+        blink()
+      }, 2200 + Math.random() * 3000))
+    blink()
+    frame((last = performance.now())) // the knob where `checked` puts it, before the first paint
+    return () => {
+      gone = true
+      cancelAnimationFrame(raf)
+      clearTimeout(blinker)
+      for (const fn of off) fn()
+    }
+  })
+</script>
+
+<div class="seat" bind:this={seat}>
+  <div class="login" bind:this={group}>
+    <span class="say" bind:this={say} aria-live="polite"><span bind:this={line}>Open at login</span></span>
+    <div class="wrap" bind:this={wrap}>
+      <button class="sw" bind:this={sw} role="switch" aria-checked={checked} aria-label="Open at login" data-mood={mood} onclick={key} onfocus={focus} onblur={() => begging() && !near && murmur('Open at login')}>
+        <span class="knob" bind:this={knob}><span class="face" class:blink={blinking} bind:this={face}><i class="eye l"></i><i class="eye r"></i></span></span>
+      </button>
+      <div class="bubble" bind:this={bubble} aria-hidden="true" hidden>
+        <div class="pane" bind:this={cpuPane}>
+          <div class="bhead"><span>My CPU while I wait</span><b>{IDLE_CPU}</b></div>
+          <svg class="chart" viewBox="0 0 176 34">
+            <line x1="0" y1="5" x2="146" y2="5" />
+            <text x="176" y="5.5">100%</text>
+            <path bind:this={me} d="M0.75 32H175.25" />
+          </svg>
+          <div class="bfoot">That flat line is me.</div>
+        </div>
+        <div class="pane" bind:this={pledgePane} hidden>
+          <div class="bhead">
+            <span>My promise</span>
+            {#key ticked}<b in:blur={{ amount: 2, duration: still() ? 0 : 200, easing: easeOut }}>{ticked}/{pledge.length}</b>{/key}
+          </div>
+          <ul class="pledge">
+            {#each pledge as words, i (i)}
+              <li class:done={i < ticked}><svg class="tick" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.4" /><path d="M3.6 6.2 5.3 7.8 8.5 4.4" /></svg>{words}</li>
+            {/each}
+          </ul>
+          <div class="sign">
+            <span>Signed,</span>
+            <svg class="sig" viewBox="0 0 78 26"
+              ><path
+                bind:this={sig}
+                d="M13 5.5C7 2 1.5 9 3.5 16 5.5 22.5 13 21.5 15 15.5 16 12.5 13.5 10.5 10.5 12.5L19.5 12.5C20.5 10.5 22.5 9 23.5 11.5 24.3 14 24 18 25 18.5 26.5 13 28.5 10 31.5 10.5M35.5 7.6 35.6 7.8M34.8 12C34.3 15.5 35 18.5 37 18.5 39.5 18.5 40.5 13.5 42.5 11 43.5 15 43.5 20.5 42.8 25.5M42.8 13.5C45.5 9.5 51.5 10 50.5 14.5 49.5 18.5 44.5 18.5 43.5 16.5 50 17.5 60 14 76 8"
+              /></svg
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Beside Continue, which sets it as onboarding ends. The seat holds the layout; the group in it runs. */
+  .seat {
+    margin: 0 24px 0 auto;
+  }
+  .login {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--fg-secondary);
+    font-size: 13px;
+  }
+  .say {
+    white-space: nowrap; /* its words grow to the left: the switch stays put */
+  }
+  .say span {
+    display: inline-block;
+  }
+  .wrap {
+    position: relative;
+    width: 32px;
+    height: 19px;
+  }
+  /* The track fills with blue as the knob goes, so a knob held halfway sits on a half-blue track. */
+  .sw {
+    --t: 1;
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--brand) calc(var(--t) * 100%), var(--surface-200));
+    box-shadow: var(--hairline);
+  }
+  .sw:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  .knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--color-white);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  }
+  .face {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Its eyes: none until the pointer first comes close, then each mood draws them its own way. */
+  .eye {
+    position: absolute;
+    top: 5.6px;
+    width: 2.4px;
+    height: 3.4px;
+    border-radius: 50%;
+    background: var(--color-grey-900);
+    transform-origin: 50% 60%;
+    transition: transform 70ms var(--ease-out);
+  }
+  .eye.l {
+    left: 3.9px;
+  }
+  .eye.r {
+    left: 8.7px;
+  }
+  .sw[data-mood='plain'] .eye {
+    transform: scaleY(0);
+  }
+  .face.blink .eye {
+    transform: scaleY(0.12);
+  }
+  .sw[data-mood='alert'] .eye {
+    top: 5.1px;
+    width: 2.8px;
+    height: 3.9px;
+  }
+  .sw[data-mood='nervous'] .eye {
+    top: 4.8px;
+    width: 3px;
+    height: 4.3px;
+  }
+  .sw[data-mood='plead'] .eye {
+    top: 4.5px;
+    width: 3.3px;
+    height: 4.6px;
+  }
+  .sw[data-mood='plead'] .eye::after {
+    content: '';
+    position: absolute;
+    top: 0.7px;
+    left: 0.6px;
+    width: 1.1px;
+    height: 1.1px;
+    border-radius: 50%;
+    background: var(--color-white);
+  }
+  .sw:is([data-mood='wince'], [data-mood='sad']) .eye {
+    width: 3.4px;
+    height: 1.3px;
+    border-radius: 1px;
+  }
+  .sw[data-mood='wince'] .eye {
+    top: 6.6px;
+  }
+  .sw[data-mood='wince'] .eye.l {
+    rotate: 28deg;
+  }
+  .sw[data-mood='wince'] .eye.r {
+    rotate: -28deg;
+  }
+  .sw[data-mood='sad'] .eye {
+    top: 6.4px;
+  }
+  .sw[data-mood='sad'] .eye.l {
+    rotate: -22deg;
+  }
+  .sw[data-mood='sad'] .eye.r {
+    rotate: 22deg;
+  }
+  .sw:is([data-mood='sleep'], [data-mood='happy']) .eye {
+    width: 3.4px;
+    height: 1.9px;
+    border: 0 solid var(--color-grey-900);
+    background: none;
+  }
+  .sw[data-mood='sleep'] .eye {
+    top: 6px;
+    border-bottom-width: 1.2px;
+    border-radius: 0 0 2px 2px;
+  }
+  .sw[data-mood='happy'] .eye {
+    top: 5.4px;
+    border-top-width: 1.2px;
+    border-radius: 2px 2px 0 0;
+  }
+  .knob :global(.tear) {
+    position: absolute;
+    top: 8px;
+    left: 4.4px;
+    width: 1.8px;
+    height: 2.6px;
+    border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;
+    background: var(--brand-text);
+    pointer-events: none;
+  }
+  .wrap :global(.heart) {
+    position: absolute;
+    top: -2px;
+    left: 19px;
+    color: var(--brand-text);
+    font-size: 10px;
+    font-style: normal;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  /* Its proof, in the family's tooltip shell over the switch. */
+  .bubble {
+    position: absolute;
+    right: -10px;
+    bottom: calc(100% + 12px);
+    width: 196px;
+    padding: 8px 10px 9px;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--surface-150);
+    box-shadow: var(--shadow-pop);
+    transform-origin: calc(100% - 26px) 100%;
+    pointer-events: none;
+  }
+  .pane:global(.leaving) {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    left: 10px;
+  }
+  .bhead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    color: var(--fg-default);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .bhead b {
+    font: 500 12px var(--mono);
+  }
+  .bfoot {
+    color: var(--fg-secondary);
+    font-size: 11.5px;
+  }
+  .chart {
+    display: block;
+    width: 176px;
+    height: 34px;
+    margin: 6px 0 5px;
+    overflow: visible;
+  }
+  .chart line {
+    stroke: var(--border-strong);
+    stroke-dasharray: 3 3;
+  }
+  .chart text {
+    fill: var(--fg-muted);
+    font: 9.5px var(--mono);
+    text-anchor: end;
+    dominant-baseline: middle;
+  }
+  .chart path {
+    fill: none;
+    stroke: var(--brand-text);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-dasharray: 176;
+  }
+  .pledge {
+    margin: 8px 0 4px;
+    padding: 0;
+    list-style: none;
+  }
+  .pledge li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 19px;
+    color: var(--fg-muted);
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .pledge li.done {
+    color: var(--fg-default);
+  }
+  .tick {
+    flex: none;
+    width: 12px;
+    height: 12px;
+  }
+  .tick circle {
+    fill: none;
+    stroke: var(--border-strong);
+    stroke-width: 1.2;
+  }
+  .done .tick circle {
+    fill: var(--brand);
+    stroke: var(--brand);
+  }
+  .tick path {
+    fill: none;
+    stroke: var(--color-white);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 9;
+    stroke-dashoffset: 9;
+  }
+  .sign {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    margin-top: 4px;
+    padding-top: 6px;
+    box-shadow: var(--hairline-t);
+    color: var(--fg-secondary);
+    font-size: 11.5px;
+  }
+  .sig {
+    display: block;
+    width: 78px;
+    height: 26px;
+    overflow: visible;
+  }
+  .sig path {
+    fill: none;
+    stroke: var(--brand-text);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>
