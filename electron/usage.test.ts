@@ -10,7 +10,10 @@ const g = globalThis as any
 const stub = (code: string) => `data:text/javascript,${encodeURIComponent(code)}`
 const modules = {
   electron: stub(`export const app = { getPath: () => globalThis.userData, getAppPath: () => globalThis.appPath ?? globalThis.userData, isPackaged: true, getVersion: () => '1.0.0',
-      getLoginItemSettings: () => ({ openAtLogin: globalThis.atLogin ?? true }) }
+      getLoginItemSettings: () => {
+        const status = globalThis.loginStatus ?? ((globalThis.atLogin ?? true) ? 'enabled' : 'not-registered')
+        return { status, openAtLogin: status !== 'not-registered' } // Electron's reads on while it waits for approval
+      } }
     export const ipcMain = { handle: (channel, fn) => (globalThis.ipc[channel] = fn) }`),
   './account.ts': stub(`export const SERVER = 'https://platform', USER_AGENT = 'Grip', accountToken = () => globalThis.token ?? ''`),
   './shell/settings.ts': stub(`export const settings = () => globalThis.settings, settingsListeners = []`),
@@ -147,6 +150,39 @@ test('a login item change Grip did not make counts once, after delivery; its own
   usage.count('recorded')
   await settle()
   assert.deepEqual(named('login_item'), [{ on: true, where: 'system' }])
+
+  // Turned off for Grip in System Settings: the item waits for approval, and opens nothing at login.
+  sent = []
+  g.loginStatus = 'requires-approval'
+  t.after(() => delete g.loginStatus)
+  usage.count('recorded')
+  await settle()
+  assert.deepEqual(named('login_item'), [{ on: false, where: 'system' }])
+})
+
+test('offline, waiting markers go again after a backoff, never with every count', async (t) => {
+  g.userData = scratch(t)
+  g.settings = { usageCounts: true, onboarded: true }
+  mock.timers.enable({ apis: ['Date'] })
+  up = false
+  const usage = await launch('2026-11-12T09:00') // first_open and the day fail
+  requests = 0
+  for (let i = 0; i < 5; i++) usage.count('recorded') // first_recording joins them
+  await settle()
+  assert.equal(requests, 5) // the counts alone
+  mock.timers.setTime(Date.now() + 61e3)
+  usage.count('recorded')
+  await settle()
+  assert.equal(requests, 5 + 1 + 3) // a minute on: the three waiting go once, and fail again
+  mock.timers.setTime(Date.now() + 61e3)
+  up = true
+  usage.count('recorded')
+  await settle()
+  assert.equal(named('first_open').length, 0) // the backoff doubled: two minutes
+  mock.timers.setTime(Date.now() + 60e3)
+  usage.count('recorded')
+  await settle()
+  assert.deepEqual([named('first_open').length, named('first_recording').length, named('day').length], [1, 1, 1])
 })
 
 test('signed out, every count but the last carries one install ID until stats turn off', async (t) => {

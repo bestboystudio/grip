@@ -1,7 +1,7 @@
 //! The one master clock. Every source (screen, camera, mic, system audio, input events)
 //! stamps samples with host time and converts through here, so all tracks share source time.
 
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Mutex;
 
 use objc2_core_media::{CMTime, CMTimeFlags};
 
@@ -31,41 +31,58 @@ pub fn cm_ns(t: CMTime) -> Option<u64> {
 }
 
 /// Session clock: source time 0 = recording start, paused intervals removed.
-pub struct SessionClock {
-    start_ns: AtomicU64,
-    paused_total_ns: AtomicU64,
-    paused_at_ns: AtomicU64, // 0 = running
+/// One lock, so a sample stamped while another thread pauses or resumes sees all of a change or none of it.
+pub struct SessionClock(Mutex<Clock>);
+
+#[derive(Clone, Copy)]
+struct Clock {
+    /// Host ns of source time 0; 0 = not started.
+    start: u64,
+    /// Host ns removed by pauses so far.
+    paused: u64,
+    /// Host ns the current pause began; 0 = running.
+    at: u64,
+    /// Host window [from, to) of the last pause that ended.
+    last: (u64, u64),
 }
 
 impl SessionClock {
     pub const fn new() -> Self {
-        Self { start_ns: AtomicU64::new(0), paused_total_ns: AtomicU64::new(0), paused_at_ns: AtomicU64::new(0) }
+        Self(Mutex::new(Clock { start: 0, paused: 0, at: 0, last: (0, 0) }))
+    }
+    fn lock(&self) -> std::sync::MutexGuard<'_, Clock> {
+        self.0.lock().unwrap_or_else(|e| e.into_inner())
     }
     pub fn start(&self, start_ns: u64) {
-        self.start_ns.store(start_ns, Ordering::SeqCst);
-        self.paused_total_ns.store(0, Ordering::SeqCst);
-        self.paused_at_ns.store(0, Ordering::SeqCst);
+        *self.lock() = Clock { start: start_ns, paused: 0, at: 0, last: (0, 0) };
     }
     pub fn pause(&self, at_ns: u64) {
-        let _ = self.paused_at_ns.compare_exchange(0, at_ns, Ordering::SeqCst, Ordering::SeqCst);
+        let mut c = self.lock();
+        if c.at == 0 {
+            c.at = at_ns;
+        }
     }
     pub fn resume(&self, at_ns: u64) {
-        let p = self.paused_at_ns.swap(0, Ordering::SeqCst);
-        if p != 0 {
-            self.paused_total_ns.fetch_add(at_ns.saturating_sub(p), Ordering::SeqCst);
+        let mut c = self.lock();
+        if c.at != 0 {
+            let to = at_ns.max(c.at);
+            c.paused += to - c.at;
+            c.last = (c.at, to);
+            c.at = 0;
         }
     }
-    pub fn is_paused(&self) -> bool {
-        self.paused_at_ns.load(Ordering::SeqCst) != 0
-    }
-    /// Source time in seconds for a host time in ns. None while paused or before start.
+    /// Source time in seconds for a host time in ns. None before start and for a sample captured
+    /// in a pause, also one that a device delivers after the resume.
     pub fn source_secs(&self, host_ns: u64) -> Option<f64> {
-        let start = self.start_ns.load(Ordering::SeqCst);
-        if start == 0 || host_ns < start || self.is_paused() {
+        let c = *self.lock();
+        let (from, to) = c.last;
+        if c.start == 0 || host_ns < c.start || (c.at != 0 && host_ns >= c.at) || (from..to).contains(&host_ns) {
             return None;
         }
-        let t = host_ns - start - self.paused_total_ns.load(Ordering::SeqCst).min(host_ns - start);
-        Some(t as f64 / 1e9)
+        // Captured before the last pause, delivered after it: that pause comes later on its timeline.
+        // ponytail: one window remembered; a sample delivered more than a whole pause late maps early.
+        let removed = if host_ns < from { c.paused - (to - from) } else { c.paused };
+        Some((host_ns - c.start).saturating_sub(removed) as f64 / 1e9)
     }
 }
 
@@ -91,7 +108,12 @@ mod tests {
         assert_eq!(c.source_secs(2_000_000_000), Some(1.0));
         c.pause(2_000_000_000);
         assert_eq!(c.source_secs(2_500_000_000), None);
+        assert_eq!(c.source_secs(1_900_000_000), Some(0.9), "captured before the pause, delivered in it");
         c.resume(3_000_000_000);
         assert_eq!(c.source_secs(4_000_000_000), Some(2.0));
+        // Late deliveries keep their place: in the pause dropped, before it at its own time.
+        assert_eq!(c.source_secs(2_400_000_000), None);
+        assert_eq!(c.source_secs(1_900_000_000), Some(0.9));
+        assert_eq!(c.source_secs(3_000_000_000), Some(1.0));
     }
 }

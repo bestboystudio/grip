@@ -2,6 +2,9 @@
 // (electron/account.ts). Uploads run here, in the background, and survive network loss and app restarts (state in
 // userData/share.json). The link exists, and is copied, as soon as the server knows the item: long before the bytes
 // are up, the link page shows the upload's progress.
+// Until its link exists an upload is work a quit asks about (electron/work.ts); a confirmed quit stops it for this run,
+// and it goes on at the next launch. A failure nobody waits for any more (the link went out, or the share started in
+// an earlier run) says so in a notification: the Share button is often closed by then.
 //
 //   share:upload(path, {title?, private?, project?, terms?}) -> link, or null when canceled before the link existed.
 //                                         path: an exported video, or a .grip bundle (sent as an archive).
@@ -13,7 +16,7 @@
 //   share:cancel(jobId)                   stop the upload and delete the link
 //   share:copy(text)                      share:open(jobId): the link in the browser
 //   share:import(url) -> bundle path      open a shared project link in the editor; grip://open?url=<link> does the same
-import { app, BrowserWindow, clipboard, dialog, ipcMain, nativeImage, shell } from 'electron'
+import { app, BrowserWindow, clipboard, ipcMain, nativeImage, Notification, shell } from 'electron'
 import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { createWriteStream, readFileSync } from 'node:fs'
@@ -25,8 +28,11 @@ import { promisify } from 'node:util'
 import { SERVER, accountToken, forget, refresh } from './account.ts'
 import { api, ShareError, upload, type Upload } from './upload.ts'
 import { projectsDir } from './projects.ts'
-import { openWindow } from './windows.ts'
+import { hidden, prompt } from './windows.ts'
+import { openProject } from './shell/recorder.ts'
 import { count } from './usage.ts'
+import { begin } from './work.ts'
+import { log } from './log.ts'
 
 const exec = promisify(execFile)
 
@@ -46,7 +52,8 @@ export interface Job extends Upload {
 const state = { jobs: [] as Job[] }
 let stateFile = ''
 const running = new Map<string, AbortController>()
-const waiters = new Map<string, { resolve(job: Job | null): void; reject(e: Error): void }>()
+/** Who waits for each job's link, and whether they still show its failure (shareFile's `heard`). */
+const waiters = new Map<string, { resolve(job: Job | null): void; reject(e: Error): void; heard(): boolean }>()
 // Jobs started in this run, each with whether its link goes to the clipboard: the user's does, an agent's
 // never takes over what the user copied.
 const startedNow = new Map<string, boolean>()
@@ -59,8 +66,10 @@ function persist() {
       await writeFile(stateFile + '.tmp', JSON.stringify(state))
       await rename(stateFile + '.tmp', stateFile)
     })
-    .catch((e) => console.error('share: could not save state', e))
+    .catch((e) => log(`[share] could not save share.json: ${e}`))
 }
+
+const say = (job: Job, what: string) => log(`[share] ${job.kind} “${job.title}” ${what}`)
 
 function emit(job: Job, throttle = false) {
   const now = Date.now()
@@ -88,10 +97,15 @@ export function sharedFrom(itemId: string, version?: number) {
   return (version === undefined ? shares.at(-1) : shares.findLast((j) => (j.remote!.version ?? 1) === version))?.project
 }
 
+/** The newest share of the file at path, as it stands (electron/agents.ts and demo.ts read an agent's link after a restart). */
+export const shareFor = (path: string): Job | undefined => state.jobs.findLast((j) => j.path === path)
+
 /** Upload a video or .grip bundle in the background; resolves to the job once its link exists, or null when canceled
  *  before (also used by export). versionOf: the link's item id to add the video to as its next version (electron/upload.ts).
- *  copy: false keeps the link off the clipboard, for an agent's share. */
-export async function shareFile(path: string, o: { title?: string; private?: boolean; project?: string; terms?: string; chapters?: Upload['chapters']; versionOf?: string; gif?: string; copy?: boolean } = {}): Promise<Job | null> {
+ *  copy: false keeps the link off the clipboard, for an agent's share. signal: cancels the share while its link does not
+ *  exist yet, as share:cancel does. heard: whether the caller still shows a failure before the link exists (export.ts
+ *  and agents report theirs); one it would not show is a notification. */
+export async function shareFile(path: string, o: { title?: string; private?: boolean; project?: string; terms?: string; chapters?: Upload['chapters']; versionOf?: string; gif?: string; copy?: boolean; signal?: AbortSignal; heard?: () => boolean } = {}): Promise<Job | null> {
   if (!accountToken()) throw new Error('Sign in to share links.')
   const s = await stat(path).catch(() => null)
   if (!s) throw new Error('The file to share is gone.')
@@ -119,8 +133,12 @@ export async function shareFile(path: string, o: { title?: string; private?: boo
   startedNow.set(job.id, o.copy !== false)
   persist()
   emit(job)
-  const created = new Promise<Job | null>((resolve, reject) => waiters.set(job.id, { resolve, reject }))
+  say(job, `started: ${(job.size / 1e6).toFixed(1)} MB${job.versionOf ? ', a new version' : ''}`)
+  const created = new Promise<Job | null>((resolve, reject) => waiters.set(job.id, { resolve, reject, heard: o.heard ?? (() => true) }))
   drive(job)
+  const stop = () => waiters.has(job.id) && void cancel(job).catch(() => {})
+  o.signal?.addEventListener('abort', stop, { once: true })
+  if (o.signal?.aborted) stop() // while the file was looked at
   return created
 }
 
@@ -128,6 +146,18 @@ async function drive(job: Job) {
   if (running.has(job.id)) return
   const ac = new AbortController()
   running.set(job.id, ac)
+  // Until its link exists, a quit asks first; confirmed, the upload stops for this run, as it is (share.json has
+  // it), and goes on at the next launch.
+  const work = job.link
+    ? undefined
+    : begin('upload', job.title, {
+        abort: () => {
+          say(job, 'paused for the next launch')
+          ac.abort()
+          work?.end('paused for the next launch')
+        },
+      })
+  let used = '' // the token the last call sent: a 401 signs out only while it is still the account's
   try {
     if (job.kind === 'project' && !job.remote) {
       // Pack (again, after a restart) until the server knows the item; from then on the bytes must not change.
@@ -145,10 +175,11 @@ async function drive(job: Job) {
       persist()
     }
     if (job.kind === 'video' && !job.remote) job.meta ??= (await videoMeta(job.path)) ?? undefined
-    const item = await upload(job.server, accountToken(), job, {
+    const item = await upload(job.server, () => (used = accountToken()), job, {
       signal: ac.signal,
       progress(sent, st, note) {
         const changed = st !== job.state || note !== job.note
+        if (st !== job.state) say(job, `${st}${note ? `: ${note}` : ''}`)
         job.sent = sent
         job.state = st
         job.note = note
@@ -156,39 +187,76 @@ async function drive(job: Job) {
         emit(job, !changed)
       },
       created() {
+        // Counted once per share, a share resumed in a later run too. Copied only in the run that started it: at a
+        // later launch, the user may have copied something since.
+        if (!job.link) count('shared', { kind: job.kind })
         job.link = job.remote!.link
         persist()
         emit(job)
-        const copy = startedNow.get(job.id)
-        if (startedNow.delete(job.id)) {
-          if (copy) clipboard.writeText(job.link)
-          count('shared', { kind: job.kind })
-        }
+        say(job, 'has its link')
+        if (startedNow.get(job.id)) clipboard.writeText(job.link)
+        startedNow.delete(job.id)
         if (job.terms) void refresh() // accepted: the Share button's Terms line goes away
         waiters.get(job.id)?.resolve(job)
         waiters.delete(job.id)
+        work?.end('link created')
       },
       poster: job.kind === 'video' ? () => poster(job.path) : undefined,
     })
     Object.assign(job, { state: 'done', link: item.link, private: item.private, sent: job.size, note: undefined })
+    say(job, 'uploaded')
     if (job.kind === 'project') await rm(job.file, { force: true })
   } catch (e) {
     if (ac.signal.aborted) return
-    if (e instanceof ShareError && e.status === 401) forget()
+    if (e instanceof ShareError && e.status === 401) forget(used)
     job.state = 'failed'
     job.note = plain(e)
     job.opensAt = (e as ShareError).opensAt
+    say(job, `failed: ${job.note}`)
+    work?.end(`failed: ${job.note}`)
     // A failed job is never resumed: its packed copy of the project only takes space.
     if (job.kind === 'project') await rm(join(app.getPath('userData'), 'share', `${job.id}.tar`), { force: true }).catch(() => {})
-    waiters.get(job.id)?.reject(e instanceof ShareError ? e : new Error(job.note))
+    const waiter = waiters.get(job.id)
     waiters.delete(job.id)
+    waiter?.reject(e instanceof ShareError ? e : new Error(job.note))
+    if (!waiter?.heard()) stopped(job)
   } finally {
     running.delete(job.id)
+    work?.end(job.state)
     if (job.state !== 'canceled') {
       persist()
       emit(job)
     }
   }
+}
+
+let note: Notification | undefined // held: a collected notification no longer hears its click
+
+/** A share that failed with nobody to show it: its link went out already, it started in an earlier run, or the Share
+ *  button that started it is no longer in front (an upload gives up after about an hour offline). A click opens its
+ *  project, where Share makes a new link. */
+function stopped(job: Job) {
+  if (hidden || !Notification.isSupported()) return
+  note = new Notification({ title: 'Upload stopped', body: `“${job.title}”: ${job.note}` })
+  note.on('click', () => job.project && openProject(job.project))
+  note.on('failed', (_e, err) => log(`[share] notification not shown: ${err}`))
+  note.show()
+}
+
+/** Stop a share and delete its link: a finished link must really be gone before it leaves the list; an unfinished one
+ *  is swept by the server anyway. */
+async function cancel(job: Job) {
+  if (job.remote && job.state === 'done') await api(job.server, accountToken(), 'DELETE', `/api/items/${job.remote.id}`)
+  else if (job.remote) api(job.server, accountToken(), 'DELETE', `/api/items/${job.remote.id}`).catch(() => {})
+  say(job, 'canceled')
+  running.get(job.id)?.abort()
+  job.state = 'canceled'
+  state.jobs = state.jobs.filter((j) => j !== job)
+  waiters.get(job.id)?.resolve(null)
+  waiters.delete(job.id)
+  if (job.kind === 'project') await rm(join(app.getPath('userData'), 'share', `${job.id}.tar`), { force: true })
+  persist()
+  emit(job)
 }
 
 /** A video to read with mediabunny, loaded on first use: its ~25 ms of modules stay out of the launch. */
@@ -243,14 +311,7 @@ export async function importProject(link: string, ask: boolean): Promise<string 
   if (!u || !/^https?:$/.test(u.protocol)) throw new Error('That is not a project link.')
   if (/^\/v\/[A-Za-z0-9]{12}$/.test(u.pathname)) u.pathname += '/project.tar' // the app origin sends it on to the media origin
   if (ask) {
-    const { response } = await dialog.showMessageBox({
-      type: 'question',
-      message: 'Open the shared project?',
-      detail: `Grip downloads it from ${u.host} into your projects folder.`,
-      buttons: ['Open', 'Cancel'],
-      defaultId: 0,
-      cancelId: 1,
-    })
+    const response = await prompt({ type: 'question', message: 'Open the shared project?', detail: `Grip downloads it from ${u.host} into your projects folder.`, buttons: ['Open', 'Cancel'], defaultId: 0, cancelId: 1 }, 0)
     if (response !== 0) return null
   }
   const root = projectsDir()
@@ -284,7 +345,8 @@ export async function importProject(link: string, ask: boolean): Promise<string 
         if (['ENOTEMPTY', 'EEXIST', 'ENOTDIR'].includes((e as NodeJS.ErrnoException).code ?? '')) continue
         throw e
       }
-      openWindow(`editor?project=${encodeURIComponent(dest)}`)
+      // As every editor opens: it saves on close, and a second open brings this one forward.
+      openProject(dest)
       return dest
     }
   } finally {
@@ -294,7 +356,7 @@ export async function importProject(link: string, ask: boolean): Promise<string 
 
 /** grip://open?url=<project link>, routed here by the app shell (electron/main.ts) once the app is ready. */
 export function openSharedLink(url: string) {
-  importProject(url, true).catch((e) => dialog.showErrorBox('Could not open the shared project', plain(e)))
+  importProject(url, true).catch((e) => prompt({ type: 'error', message: 'Could not open the shared project', detail: plain(e), buttons: ['OK'] }, 0))
 }
 
 export function registerShare() {
@@ -305,9 +367,17 @@ export function registerShare() {
     // first run, or a damaged file: start clean (the server keeps everything already shared)
   }
   // Uploads to another server (an earlier one, or a local one in development) are not resumed here.
-  for (const job of state.jobs) if (job.server === SERVER && !['done', 'failed', 'canceled'].includes(job.state)) drive(job)
+  for (const job of state.jobs)
+    if (job.server === SERVER && !['done', 'failed', 'canceled'].includes(job.state)) {
+      say(job, `resumes (${job.state}, ${job.link ? 'its link exists' : 'no link yet'})`)
+      drive(job)
+    }
 
-  ipcMain.handle('share:upload', (_e, path: string, o?: { title?: string; private?: boolean; project?: string; terms?: string }) => shareFile(path, o).then((j) => j && j.link))
+  ipcMain.handle('share:upload', (e, path: string, o?: { title?: string; private?: boolean; project?: string; terms?: string }) => {
+    // The Share button shows a failure while its editor is in front; one that comes later is a notification.
+    const win = BrowserWindow.fromWebContents(e.sender)
+    return shareFile(path, { ...o, heard: () => !!win && !win.isDestroyed() && win.isFocused() }).then((j) => j && j.link)
+  })
   ipcMain.handle('share:jobs', () => state.jobs)
   ipcMain.handle('share:status', async (_e, id: string) => {
     const job = find(id)
@@ -333,20 +403,7 @@ export function registerShare() {
     emit(job)
     return job
   })
-  ipcMain.handle('share:cancel', async (_e, id: string) => {
-    const job = find(id)
-    // A finished link must really be gone before it leaves the list; an unfinished one is swept by the server anyway.
-    if (job.remote && job.state === 'done') await api(job.server, accountToken(), 'DELETE', `/api/items/${job.remote.id}`)
-    else if (job.remote) api(job.server, accountToken(), 'DELETE', `/api/items/${job.remote.id}`).catch(() => {})
-    running.get(job.id)?.abort()
-    job.state = 'canceled'
-    state.jobs = state.jobs.filter((j) => j !== job)
-    waiters.get(job.id)?.resolve(null)
-    waiters.delete(job.id)
-    if (job.kind === 'project') await rm(join(app.getPath('userData'), 'share', `${job.id}.tar`), { force: true })
-    persist()
-    emit(job)
-  })
+  ipcMain.handle('share:cancel', (_e, id: string) => cancel(find(id)))
   ipcMain.handle('share:copy', (_e, text: string) => clipboard.writeText(String(text)))
   ipcMain.handle('share:open', (_e, id: string) => {
     const job = find(id)

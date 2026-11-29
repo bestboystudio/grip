@@ -2,6 +2,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { editorCloser, NO_ANSWER, type Choice } from './closing.ts'
+import { setLogSink } from '../log.ts'
+
+const lines: string[] = []
+setLogSink((l) => lines.push(l))
 
 /** Let every queued hop run (answers come back through setImmediate, prompts through promises).
  *  Turns of the loop, not wall time: a timer can fire before pending immediates on a busy machine. */
@@ -12,7 +16,7 @@ const settle = async () => {
 /** Editor windows driven by a fake shell: each `ask` is answered by the window's next queued save
  *  result, each prompt by the next queued choice. */
 function setup(timeout = 1000) {
-  type Win = { name: string; saves: Array<string | null>; choices: Choice[]; closed?: boolean }
+  type Win = { name: string; saves: Array<string | null>; choices: Array<Choice | Error | Promise<Choice>>; closed?: boolean }
   const log: string[] = []
   let quitting = false
   const closer = editorCloser<Win>(
@@ -22,7 +26,13 @@ function setup(timeout = 1000) {
         const result = w.saves.shift()
         if (result !== null && result !== undefined) setImmediate(() => closer.answered(w, result)) // null: never answers
       },
-      prompt: async (w, error) => (log.push(`prompt ${w.name}: ${error}`), w.choices.shift()!),
+      prompt: async (w, error) => {
+        log.push(`prompt ${w.name}: ${error}`)
+        const c = w.choices.shift()!
+        if (c instanceof Error) throw c
+        return c
+      },
+      name: (w) => w.name,
       close: (w) => {
         log.push(`close ${w.name}`)
         w.closed = closer.closing(w) // the close event that follows
@@ -34,7 +44,7 @@ function setup(timeout = 1000) {
     },
     timeout,
   )
-  const win = (name: string, saves: Array<string | null>, choices: Choice[] = []): Win => ({ name, saves, choices })
+  const win = (name: string, saves: Array<string | null>, choices: Win['choices'] = []): Win => ({ name, saves, choices })
   return { closer, log, win, quit: () => (quitting = true) }
 }
 
@@ -88,4 +98,36 @@ test('quitting: every editor saves first; Cancel cancels the quit and keeps them
   await settle()
   assert.deepEqual(log.splice(0), ['ask a', 'ask b', 'quit'])
   assert.deepEqual([closer.closing(a), closer.closing(b)], [true, true], 'the resumed quit closes them')
+})
+
+test('quitting: an editor edited after it saved, while another asks, saves again before the quit goes on', async () => {
+  const { closer, log, win, quit } = setup()
+  const later = Promise.withResolvers<Choice>()
+  const a = win('a', ['', ''])
+  const b = win('b', ['disk full', ''], [later.promise])
+  quit()
+  closer.closing(a)
+  closer.closing(b)
+  await settle()
+  assert.deepEqual(log.splice(0), ['ask a', 'ask b', 'prompt b: disk full'], 'a saved; b asks')
+  closer.edited(a) // the user edits a while b's prompt is open
+  later.resolve('save')
+  await settle()
+  assert.deepEqual(log.splice(0), ['ask b', 'quit'], 'Save Again on b resumes the quit')
+  assert.deepEqual([closer.closing(a), closer.closing(b)], [false, true], 'the resumed quit asks a again')
+  await settle()
+  assert.deepEqual(log.splice(0), ['ask a', 'quit'])
+  assert.deepEqual([closer.closing(a), closer.closing(b)], [true, true])
+  assert.ok(lines.some((l) => /\[editor\] “a” was edited after it saved/.test(l)), 'the decision is logged')
+})
+
+test('a prompt that fails keeps the window and cancels the quit instead of waiting forever', async () => {
+  const { closer, log, win, quit } = setup()
+  const a = win('a', ['disk full'], [new Error('window destroyed')])
+  quit()
+  closer.closing(a)
+  await settle()
+  assert.deepEqual(log.splice(0), ['ask a', 'prompt a: disk full', 'stay'])
+  assert.ok(!a.closed)
+  assert.equal(closer.closing(a), false, 'the next close asks again')
 })

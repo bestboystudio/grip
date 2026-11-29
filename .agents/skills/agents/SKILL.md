@@ -75,6 +75,12 @@ Gotchas:
 - Chromium names the arrow `pointer` and the pointing hand `hand` in `cursor-changed`.
 - A Mac turns ⌘A, ⌘Z, and ⌘← into editing commands in its key bindings, which an offscreen page lacks: press sends those keys over the debugger with their command (`Input.dispatchKeyEvent` `commands`), which runs unless the page takes the key.
   ⌘C, ⌘X, and ⌘V reach only the page's own handlers, so a demo never reads or replaces the user's clipboard.
+- Agents' export and demo ids live in `<userData>/agents.json`, so `export_status` answers after a restart; caps (200 exports, 50 demos) drop only ended entries, never live ones.
+- The socket listens again after an error (1 s, doubling to 60 s); `grip-mcp` probes for it before each request until Grip is up (`STUDIO_MCP_WAIT`).
+- `open_project` and every tool that would take focus are refused while Grip records or saves; the live recording's bundle is refused by name.
+- `get_frame` borrows an offscreen editor (`openProject(path, { offscreen: true })`: no window, no alert, no recent entry) that closes 60 s after its last use.
+- Each `record_demo` is `demo` work a quit stops; its slot covers the recording only, with a 12 min watchdog, and more than 10 dropped frames fail it.
+  A stop ends a step at once, a `wait` included: a 10 s wait held the quit up for 10 s.
 
 Done when an agent app, set up with one paste from Settings and Grip quit, cuts, zooms, captions, and exports a project, and the user undoes it all in one step.
 And when a small model given the same short brief as a large one exports a video with no problems that scores close to the large one's.

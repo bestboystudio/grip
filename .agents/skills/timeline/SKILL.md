@@ -62,5 +62,7 @@ The editor where users cut, speed up, and direct the video.
   A take lands selected where it was heard, punched in over older ones, and the Audio tab opens on it; a take under 0.2 s was a slip of the key and is dropped.
   Voiceovers slide with their audio, trim only within their take's audio, and mute with M; the mic's waveform under one that mutes it is ghosted.
   Record again hides the item and records from its start under its number; cancelled, the item is back.
+- The end of playback is detected in the 50 ms audio pump as well as `requestAnimationFrame`, which a hidden window throttles; one `atEnd()` means ended.
+  A playing preview is quiet `playback` work that ends on stop, close, or crash, so the away restart waits for it.
 
 Done when scrolling, zooming, and dragging hold 60 fps on a 2-hour project with hundreds of items.

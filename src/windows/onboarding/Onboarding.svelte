@@ -75,14 +75,23 @@
     return () => clearInterval(t)
   })
 
+  // Asked for and not answered yet: the camera's and microphone's system prompt stays up until the user answers.
+  let asking = $state<Permission[]>([])
   async function request(p: Permission) {
     asked = [...asked, p]
-    if (await ensurePermission(p)) status = { ...status, [p]: 'granted' }
+    asking = [...asking, p]
+    try {
+      if (await ensurePermission(p)) status = { ...status, [p]: 'granted' }
+    } finally {
+      asking = asking.filter((a) => a !== p)
+    }
   }
 
-  // Open at login: onboarding proposes it and sets it as it ends; Settings shows and sets macOS's own.
+  // Open at login: onboarding proposes it and sets it as it ends; Settings shows and sets macOS's own, read
+  // again each time the window comes back (from System Settings' Login Items, say).
   let atLogin = $state(true)
-  if (query.page === 'settings') invoke('shell:login-item').then((on) => (atLogin = on))
+  const readLoginItem = () => invoke('shell:login-item').then((on) => (atLogin = on))
+  if (query.page === 'settings') readLoginItem()
 
   // Agents: how an agent app adds Grip's tools (electron/agents.ts), each one copied with a click.
   let agents = $state<{ command: string; config: string } | null>(null)
@@ -103,14 +112,20 @@
   let keysNote = $state('') // why the last one typed can't be used
   let held = $state('') // the keys down while listening, shown as they go down
   const caps = (keys: string) => keys.match(/[⌃⌥⇧⌘]|.+/gu) ?? [] // one cap a key
-  const recordKeys = $derived(symbols(shell.settings?.recordShortcut ?? '') ?? '')
+  const savedKeys = $derived(symbols(shell.settings?.recordShortcut ?? '') ?? '')
+  // Another app took the saved keys first (at launch): they do nothing, so nothing shows them as set.
+  const taken = $derived(!!savedKeys && !!shell.settings?.recordShortcutTaken)
+  const recordKeys = $derived(taken ? '' : savedKeys)
 
+  // While the field listens, macOS's own shortcuts are off everywhere: main lets it listen only with the
+  // window in front, and stops it when the window blurs, closes, or crashes.
   function listen() {
     if (typingKeys) return
     typingKeys = true
     keysNote = ''
     held = ''
-    invoke('shell:shortcut', null) // pressing the current one records it, not opens the picker
+    // Pressing the current one records it, not opens the picker.
+    invoke('shell:shortcut', null).then((ok) => ok || (typingKeys = false))
   }
   function stopListening() {
     if (!typingKeys) return
@@ -118,10 +133,20 @@
     keysNote = ''
     invoke('shell:shortcut', shell.settings?.recordShortcut)
   }
-  // Onboarding's step listens from the moment it opens, wherever focus is, until keys are set.
+  // Onboarding's step listens from the moment it opens, wherever focus is in the window, until keys are set.
   function toShortcut() {
     page = 'shortcut'
     if (!recordKeys) listen()
+  }
+  // Away from the window, macOS's shortcuts are back: listening stops, and onboarding's step listens again on
+  // the way back.
+  function away() {
+    held = ''
+    stopListening()
+  }
+  function back() {
+    if (page === 'shortcut' && !recordKeys) listen()
+    if (page === 'settings') readLoginItem()
   }
   function stepKeys(e: KeyboardEvent) {
     if (!typingKeys) return
@@ -197,8 +222,11 @@
           <span class="ok"><Icon name="check" size={15} stroke={2.2} />Allowed</span>
         {:else if s === 'restricted'}
           <span class="reason">Set by your organization</span>
+        {:else if s === 'notDetermined' && asking.includes(row.id)}
+          <!-- macOS's prompt is up: one answer away. -->
+          <button class="button ask" disabled aria-busy="true" aria-label="Waiting for your answer to macOS about {row.title}">Waiting…</button>
         {:else if s}
-          <button class="button" aria-label="{s === 'notDetermined' ? 'Allow' : 'Open System Settings for'} {row.title}" onclick={() => request(row.id)}
+          <button class="button" class:ask={s === 'notDetermined'} aria-label="{s === 'notDetermined' ? 'Allow' : 'Open System Settings for'} {row.title}" onclick={() => request(row.id)}
             >{s === 'notDetermined' ? 'Allow' : 'Open System Settings'}</button
           >
         {/if}
@@ -216,7 +244,7 @@
   </ul>
 {/snippet}
 
-<svelte:window onkeydown={stepKeys} onkeyup={stepKeys} onblur={() => (held = '')} />
+<svelte:window onkeydown={stepKeys} onkeyup={stepKeys} onblur={away} onfocus={back} />
 
 <main class="window">
   <div class="titlebar">{#if page === 'settings'}<span class="name">Settings</span>{/if}</div>
@@ -304,13 +332,26 @@
             <!-- macOS's own shortcuts reach this field while it listens, with Accessibility on; Grip turns off the one it takes. -->
             <div class="reason" role="status">
               {keysNote ||
-                (!typingKeys ? (recordKeys ? 'Works in any app. Click it to change it.' : 'Opens Grip from any app. Click to set one.')
-                : (recordKeys ? 'Press the new keys, or ⌫ to remove them. ' : 'Press the new keys. ') +
-                  (status?.accessibility === 'granted' ? 'macOS’s screenshot keys work too.' : 'To use macOS’s own, allow Accessibility below.'))}
+                (!typingKeys
+                  ? taken
+                    ? `Another app took ${savedKeys} first, so it does nothing. Click it to pick other keys.`
+                    : recordKeys
+                      ? 'Works in any app. Click it to change it.'
+                      : 'Opens Grip from any app. Click to set one.'
+                  : (savedKeys ? 'Press the new keys, or ⌫ to remove them. ' : 'Press the new keys. ') +
+                    (status?.accessibility === 'granted' ? 'macOS’s screenshot keys work too.' : 'To use macOS’s own, allow Accessibility below.'))}
             </div>
           </div>
-          <button class="keys" class:typing={typingKeys} class:empty={!(typingKeys ? held : recordKeys)} aria-label="New recording shortcut: {recordKeys || 'none'}. Change" title="Click to change" onclick={listen} onkeydown={typeKeys} onblur={stopListening}
-            >{typingKeys ? held || 'Type a shortcut' : recordKeys || 'Set a shortcut'}</button
+          <button
+            class="keys"
+            class:typing={typingKeys}
+            class:taken={taken && !typingKeys}
+            class:empty={!(typingKeys ? held : savedKeys)}
+            aria-label="New recording shortcut: {taken ? `${savedKeys}, taken by another app` : recordKeys || 'none'}. Change"
+            title="Click to change"
+            onclick={listen}
+            onkeydown={typeKeys}
+            onblur={stopListening}>{typingKeys ? held || 'Type a shortcut' : savedKeys || 'Set a shortcut'}</button
           >
         </li>
         <li>
@@ -319,7 +360,7 @@
               <span class="title">Record with ⇧⌘5</span>
               <span class="reason">Opens Grip instead of macOS’s screenshot toolbar.</span>
             </span>
-            <input type="checkbox" role="switch" checked={shell.settings?.recordShortcut === MACOS_KEYS} onchange={(e) => use(e.currentTarget.checked ? MACOS_KEYS : '')} />
+            <input type="checkbox" role="switch" checked={shell.settings?.recordShortcut === MACOS_KEYS && !taken} onchange={(e) => use(e.currentTarget.checked ? MACOS_KEYS : '')} />
           </label>
         </li>
         {#each SHORTCUTS as [label, keys] (label)}
@@ -700,6 +741,9 @@
   .copy {
     min-width: 76px; /* Copy and Copied take the same room */
   }
+  .ask {
+    min-width: 88px; /* Allow and Waiting… take the same room */
+  }
   .ok {
     display: flex;
     align-items: center;
@@ -814,5 +858,9 @@
   .keys.empty {
     color: var(--fg-secondary);
     letter-spacing: 0;
+  }
+  /* Saved, but another app has the keys: they do nothing. */
+  .keys.taken {
+    color: var(--warm);
   }
 </style>

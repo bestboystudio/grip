@@ -7,24 +7,26 @@
 
   // Background removal and face follow need the camera analysis (matte and face track). It runs after
   // recording; when it is missing (interrupted by quitting, or failed) and either effect is on, the
-  // editor runs it (the main process dedupes a run in progress). State is per window, so it survives
-  // switching inspector tabs.
+  // editor runs it (the main process dedupes a run in progress, and answers at once with the reason for
+  // one that failed before on the same file). State is per window, so it survives switching inspector tabs.
   const analysis = $state({ progress: null as number | null, failed: '' })
   let tried = ''
   listen('camera:progress', (e: { bundle: string; progress: number }) => e.bundle === doc.path && (analysis.progress = e.progress))
-  listen('camera:analyzed', (e: { bundle: string; error?: string }) => {
+  listen('camera:analyzed', (e: { bundle: string; error?: string; aborted?: boolean }) => {
     if (e.bundle !== doc.path) return
     analysis.progress = null
     analysis.failed = e.error ?? ''
+    if (e.aborted) tried = '' // stopped by a quit: the next ask runs it again
   })
 
-  /** Start the camera analysis if an effect needs it. Once per project unless `retry` (a toggle). */
+  /** Start the camera analysis if an effect needs it. Once per project unless `retry` (a toggle), which
+   *  also runs one that failed before. */
   export function ensureCameraAnalysis(retry = false) {
     if (!owesCameraAnalysis(doc.project) || (tried === doc.path && !retry)) return
     tried = doc.path
     analysis.failed = ''
     analysis.progress ??= 0
-    invoke('camera:analyze', doc.path).catch((e) => {
+    invoke('camera:analyze', doc.path, retry).catch((e) => {
       analysis.progress = null
       analysis.failed = reason(e)
     })

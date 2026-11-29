@@ -1,0 +1,331 @@
+// `node scripts/smoke.ts [scenario]`: the recording and quit paths end to end in hidden runs (STUDIO_HIDDEN,
+// STUDIO_FAKE_RECORDING), nothing on screen, each scenario its own launch, asserted on main.log and the pages:
+//   quit      With every kind of work a hidden run can start in flight (a recording, an export, an agent's demo, a
+//             transcription, a playing preview, the editor's voice pass while it runs), a quit asks once and names
+//             every kind but the preview; Keep Recording leaves all of it running, nothing aborted. The next quit
+//             saves the recording, ends each work its own way, waits for all of it, and exits 0 well inside its
+//             30 s, the recording's project.json whole and the export's partial file gone. A share upload needs a
+//             signed-in account and a voiceover the microphone, so neither runs; electron/work.test.ts covers their
+//             prompts.
+//   hang      A start that never records (STUDIO_FAKE_HANG=starting), Finish pressed: given up at 20 s, the toolbar
+//             back with no controls. A second one, then a quit: nothing is recorded yet, so Quit cancels it at once.
+//   controls  The recording controls closed mid-take come back when Grip opens again, as the record shortcut,
+//             the menu bar icon, and the Dock icon bring them.
+//   fail      A start that fails once the engine said starting (STUDIO_FAKE_FAIL): its alert, then the picker back.
+//   menu      A menu takes Esc while it is open and gives it back once picked; the recording controls' menu, still
+//             open when the take ends and destroys them, gives it back too, though nothing ever calls it back. A
+//             hidden menu draws nothing (electron/shell/recorder.ts, shell:popup).
+// Each quit is app.quit() through the main process's inspector, what ⌘Q calls: a signal quits only once.
+// Esc, displays coming and going, and drags need real input or hardware: electron/shell/shell.test.ts runs them
+// through the phase reducer, and src/windows/area/drag.test.ts the drag rule.
+import { spawn } from 'node:child_process'
+import { cpSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { connect } from 'node:net'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import electron from 'electron'
+import { createServer } from 'vite'
+import { quitPrompt, type Kind, type Work } from '../electron/work.ts'
+
+const repo = join(import.meta.dirname, '..')
+process.chdir(repo)
+const CDP = 9347 // the hidden windows
+const INSPECT = 9348 // the main process
+const dir = join(repo, '.context/smoke')
+const fixture = join(dir, 'Fixture #1 ✨ café.grip')
+const run = join(dir, 'run')
+const project = join(run, 'Smoke #1 ✨ café.grip') // a hostile name, as every feature must take
+const out = join(run, 'export.mp4')
+const logFile = join(repo, '.context/logs/main.log')
+const projects = join(repo, '.context/userdata/Projects')
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const failures: string[] = []
+const check = (ok: unknown, what: string) => (console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`), ok || failures.push(what))
+
+if (!existsSync(fixture)) {
+  mkdirSync(dir, { recursive: true })
+  const made = spawn('npx', ['electron', 'scripts/run.ts', 'scripts/fixture/make.ts', fixture], { stdio: 'inherit' })
+  if ((await new Promise((r) => made.on('exit', r))) !== 0) throw new Error('the fixture was not made')
+}
+const vite = await createServer({ configFile: 'vite.config.ts' })
+await vite.listen()
+const base = { ...process.env, VITE_DEV_SERVER_URL: vite.resolvedUrls!.local[0], STUDIO_HIDDEN: '1', STUDIO_FAKE_RECORDING: fixture }
+
+/** One hidden launch, as `npm run dev` starts it, with the main process's inspector open. */
+async function launch(name: string, env: Record<string, string> = {}) {
+  const from = existsSync(logFile) ? statSync(logFile).size : 0
+  const output = openSync(join(dir, `${name}.log`), 'w')
+  const app = spawn(electron as unknown as string, [`--inspect=${INSPECT}`, '.'], { env: { ...base, STUDIO_CDP_PORT: String(CDP), ...env }, stdio: ['ignore', output, output] })
+  const exited = new Promise<number | null>((r) => app.on('exit', (code) => r(code)))
+  /** main.log since the launch, a line each. `from` counts bytes. */
+  const lines = () => (existsSync(logFile) ? readFileSync(logFile).subarray(from).toString('utf8').split('\n').filter(Boolean) : [])
+  async function until<T>(fn: () => Promise<T> | T, ms: number, what: string): Promise<NonNullable<T>> {
+    const end = Date.now() + ms
+    while (Date.now() < end) {
+      if (app.exitCode !== null) throw new Error(`Grip exited (${app.exitCode}) while waiting for ${what}: is another dev run of this checkout open?`)
+      const v = await Promise.resolve(fn()).catch(() => undefined)
+      if (v) return v as NonNullable<T>
+      await sleep(250)
+    }
+    throw new Error(`timed out waiting for ${what}`)
+  }
+  const page = async (route: string) => (await targets(CDP)).find((t) => t.type === 'page' && t.url.includes(`#/${route}`))
+  const invoke = async (route: string, ...args: unknown[]) => evaluate((await page(route))!.webSocketDebuggerUrl, `window.studio.invoke(${args.map((a) => JSON.stringify(a)).join(', ')})`)
+  const phase = async () => ((await invoke('recorder', 'shell:state')) as { phase: { kind: string } }).phase.kind
+  const g = {
+    app,
+    lines,
+    since: (mark: number) => lines().slice(mark),
+    until,
+    page,
+    invoke,
+    phase,
+    quit: async () => evaluate((await targets(INSPECT))[0].webSocketDebuggerUrl, `process._linkedBinding('electron_browser_app').app.quit()`),
+    /** The quit's outcome: its exit code, and how long it took. */
+    exit: async (ms = 45_000) => {
+      const t0 = Date.now()
+      const code = await Promise.race([exited, sleep(ms).then(() => 'still running')])
+      return { code, secs: (Date.now() - t0) / 1000 }
+    },
+    /** The toolbar, then a take of the display it is on, as the user starts one from the picker. */
+    async start() {
+      await until(async () => (await phase()) === 'toolbar', 10_000, 'the toolbar')
+      await invoke('recorder', 'shell:pick', 'display')
+      const area = await until(() => page('area'), 10_000, 'the picker')
+      const displayId = Number(new URLSearchParams(area.url.split('?')[1]).get('display'))
+      await invoke('recorder', 'shell:start', { target: { kind: 'display', displayId }, systemAudio: false, hideDesktopIcons: false })
+    },
+  }
+  await until(() => page('recorder'), 90_000, 'the toolbar')
+  if (await page('onboarding')) await invoke('onboarding', 'shell:finish-onboarding')
+  return g
+}
+type Grip = Awaited<ReturnType<typeof launch>>
+
+// Chrome DevTools Protocol: Runtime.evaluate in a page, or in the main process.
+let seq = 0
+async function evaluate(ws: string, expression: string) {
+  const sock = new WebSocket(ws)
+  await new Promise((r, j) => ((sock.onopen = r), (sock.onerror = j)))
+  const id = ++seq
+  const res = await new Promise<any>((r) => {
+    sock.onmessage = (m) => {
+      const d = JSON.parse(String(m.data))
+      if (d.id === id) r(d.result)
+    }
+    sock.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } }))
+  })
+  sock.close()
+  if (res.exceptionDetails) throw new Error(res.exceptionDetails.exception?.description ?? res.exceptionDetails.text)
+  return res.result.value
+}
+const targets = async (port: number) => (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as Array<{ url: string; type: string; webSocketDebuggerUrl: string }>
+
+/** Work in flight by kind, from the [work] lines. */
+function inFlight(lines: string[]) {
+  const n = new Map<string, number>()
+  const add = (k: string, d: number) => n.set(k, (n.get(k) ?? 0) + d)
+  for (const l of lines) {
+    let m = l.match(/\[work\] begin (\w+)/)
+    if (m) add(m[1], 1)
+    else if ((m = l.match(/\[work\] end (\w+)/))) add(m[1], -1)
+    else if ((m = l.match(/\[work\] (\w+)(?: “[^”]*”)? is now (\w+)/))) add(m[1], -1), add(m[2], 1)
+  }
+  return [...n].filter(([, c]) => c > 0).map(([k]) => k as Kind)
+}
+/** What the prompt says of `kind`, whatever else runs: its sentence on what quitting does to it. */
+const says = (kind: Kind) => quitPrompt([{ kind } as Work])?.detail
+const settled = (lines: string[]) => check(lines.some((l) => l.includes('[quit] every work ended')) && !lines.some((l) => l.includes('[quit] gave up')), 'every work ended before the exit')
+
+const scenarios: Record<string, [env: Record<string, string>, (g: Grip) => Promise<void>]> = {
+  quit: [
+    { STUDIO_PROMPT_ANSWERS: 'Keep Recording' }, // the first quit's answer; the second is the unattended one
+    async (g) => {
+      rmSync(run, { recursive: true, force: true })
+      mkdirSync(run, { recursive: true })
+      cpSync(fixture, project, { recursive: true }) // never opened: its voice pass runs
+      writeFileSync(join(run, 'page.html'), '<!doctype html><title>Smoke</title><h1>A page an agent films</h1>')
+      const before = new Set(existsSync(projects) ? readdirSync(projects) : [])
+      await g.start()
+      await g.until(async () => (await g.phase()) === 'recording', 10_000, 'the recording')
+      // The project opens in an editor (its voice pass and camera analysis start), and its preview plays.
+      await g.invoke('recorder', 'shell:open-project', project)
+      await g.until(() => g.page('editor'), 30_000, 'the editor')
+      await sleep(2_000) // its page says it is paused once it loaded
+      await g.invoke('editor', 'editor:playing', true)
+      // An agent exports, transcribes, and films a demo, over the MCP socket as grip-mcp does.
+      const socket = await g.until(() => g.lines().map((l) => l.match(/\[agents\] listening on (.+)$/)?.[1]).find(Boolean), 10_000, 'the agents socket')
+      const mcp = connect(socket!)
+      await new Promise((r) => mcp.once('connect', r))
+      mcp.on('data', () => {}).on('error', () => {})
+      const send = (m: object) => mcp.write(JSON.stringify({ jsonrpc: '2.0', ...m }) + '\n')
+      send({ id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'smoke', version: '1' } } })
+      send({ method: 'notifications/initialized' })
+      send({ id: 2, method: 'tools/call', params: { name: 'export_project', arguments: { project, path: out } } })
+      send({ id: 3, method: 'tools/call', params: { name: 'transcribe_project', arguments: { project } } })
+      send({ id: 4, method: 'tools/call', params: { name: 'record_demo', arguments: { url: pathToFileURL(join(run, 'page.html')).href, steps: [{ wait: 10_000 }, { wait: 10_000 }, { wait: 10_000 }] } } })
+      // The quit comes at once: an export takes ~6 s here, a transcription ~2 s once its model is on disk, and
+      // the voice pass well under one (Vision fails in a sandbox), so the prompt names what is in flight then.
+      await g.until(() => ['export', 'demo', 'playback'].every((k) => inFlight(g.lines()).includes(k as Kind)), 20_000, 'an export, a demo, and the preview')
+
+      // The first quit: asked, kept, nothing changed.
+      const running = inFlight(g.lines())
+      console.log(`in flight: ${running.join(', ')}`)
+      let mark = g.lines().length
+      await g.quit()
+      const asked = await g.until(() => g.since(mark).find((l) => l.includes('[prompt]')), 5_000, 'the quit prompt')
+      await sleep(1_000)
+      const after = g.since(mark)
+      check(after.filter((l) => l.includes('[prompt]')).length === 1, 'the quit asks once')
+      for (const k of running) {
+        if (k === 'playback') check(!asked.includes('preview'), 'the prompt never names a playing preview')
+        else check(asked.includes(says(k)!), `the prompt names ${k}`)
+      }
+      check(asked.includes('-> Keep Recording'), 'Keep Recording answers it')
+      check(after.some((l) => l.includes('[quit] cancelled')), 'the quit is cancelled')
+      check(!after.some((l) => /\[quit\] (confirmed|ending)/.test(l)), 'nothing confirmed, nothing ended')
+      check(!after.some((l) => /\[work\] end .*(abort|cancel|paused|quit)/i.test(l)), 'no work aborted')
+      check((await g.phase()) === 'recording', 'the recording goes on')
+      check(running.every((k) => inFlight(g.lines()).includes(k) || after.some((l) => l.includes(`[work] end ${k}`) && l.endsWith(': done'))), 'every work still runs, or finished by itself')
+
+      // The second quit: confirmed, each work ended its own way, all of it waited for.
+      mark = g.lines().length
+      const left = inFlight(g.lines())
+      await g.quit()
+      const { code, secs } = await g.exit()
+      mcp.destroy()
+      const end = g.since(mark)
+      check(code === 0 && secs < 10, `Grip exits 0 at once (${code}, after ${secs.toFixed(1)} s)`)
+      check(end.some((l) => l.includes('[prompt]') && l.includes('-> Save Recording and Quit')), 'Save Recording and Quit answers the second prompt')
+      for (const k of left) check(end.some((l) => l.includes(`[quit] ending ${k}`) || (l.includes(`[work] end ${k}`) && l.endsWith(': done'))), `the quit ends ${k}, or it finished first`)
+      check(end.some((l) => /\[work\] recording.* is now saving/.test(l)), 'the recording saves')
+      settled(end)
+      check(!end.slice(end.findIndex((l) => l.includes('[quit] every work ended')) + 1).some((l) => l.includes('[work] begin')), 'nothing began after the last wait')
+      const made = readdirSync(projects).filter((p) => !before.has(p) && p.startsWith('Recording ') && p.endsWith('.grip'))
+      const json = made.map((p) => join(projects, p, 'project.json')).find(existsSync)
+      check(json && JSON.parse(readFileSync(json, 'utf8')).sources?.screen, `the recording's project.json is whole (${made.join(', ') || 'none'})`)
+      check(!existsSync(out), "the export's partial file is gone")
+    },
+  ],
+  hang: [
+    { STUDIO_FAKE_HANG: 'starting' },
+    async (g) => {
+      // 10.3, 3: Finish on a start that hangs.
+      await g.start()
+      await g.until(async () => (await g.phase()) === 'starting', 5_000, 'the start')
+      const mark = g.lines().length
+      const t0 = Date.now()
+      await g.invoke('recorder', 'shell:command', 'stop')
+      await g.until(() => g.since(mark).some((l) => l.includes('[prompt]')), 25_000, 'the take given up')
+      const secs = (Date.now() - t0) / 1000
+      check(secs > 19 && secs < 22, `the start is given up at 20 s (${secs.toFixed(1)} s)`)
+      check(g.since(mark).some((l) => /slow/.test(l)), 'it says it is slow first')
+      await g.until(async () => (await g.phase()) === 'toolbar', 5_000, 'the toolbar back')
+      check(!(await g.page('widget')), 'no recording controls left')
+      // 10.3, 4: a quit on the next start that hangs.
+      await g.until(() => !inFlight(g.lines()).length, 35_000, 'the given-up take cancelled')
+      await g.start()
+      await g.until(async () => (await g.phase()) === 'starting', 5_000, 'the second start')
+      const q = g.lines().length
+      await g.quit()
+      const { code, secs: quitSecs } = await g.exit(40_000)
+      const end = g.since(q)
+      check(code === 0 && quitSecs < 5, `Grip exits 0 at once: nothing to save (${code}, after ${quitSecs.toFixed(1)} s)`)
+      check(end.some((l) => l.includes('[prompt] Grip is starting a recording. Nothing is recorded yet') && l.includes('-> Quit (hidden run)')), 'the prompt says it is starting, and Quit cancels it')
+      settled(end)
+    },
+  ],
+  controls: [
+    {},
+    async (g) => {
+      // 10.3, 5: the controls closed, then the way back.
+      await g.start()
+      await g.until(async () => (await g.phase()) === 'recording', 10_000, 'the recording')
+      const widget = await g.until(() => g.page('widget'), 10_000, 'the controls')
+      await evaluate(widget.webSocketDebuggerUrl, 'setTimeout(() => window.close(), 50)')
+      await g.until(async () => !(await g.page('widget')), 5_000, 'the controls closed')
+      // Opening Grip again, as the shortcut, the menu bar icon, and the Dock icon do: a second launch hands over.
+      const again = spawn(electron as unknown as string, ['.'], { env: base, stdio: 'ignore' })
+      await new Promise((r) => again.on('exit', r))
+      check(await g.until(() => g.page('widget'), 5_000, 'the controls back').catch(() => false), 'the controls come back')
+      check((await g.phase()) === 'recording', 'the recording goes on')
+      await g.quit()
+      const { code } = await g.exit()
+      check(code === 0, `Grip exits 0 (${code})`)
+      settled(g.lines())
+    },
+  ],
+  menu: [
+    { STUDIO_PROMPT_ANSWERS: 'Alpha' }, // the picker's menu; the controls' gets none and stays open
+    async (g) => {
+      await g.until(async () => (await g.phase()) === 'toolbar', 10_000, 'the toolbar')
+      await g.invoke('recorder', 'shell:pick', 'display')
+      const area = await g.until(() => g.page('area'), 10_000, 'the picker')
+      const esc = (from: number) => g.since(from).filter((l) => l.includes('[shell] Esc'))
+      check(await g.until(() => esc(0).at(-1)?.endsWith('Esc on'), 5_000, 'Esc while picking').catch(() => false), 'Esc is on while picking')
+      let mark = g.lines().length
+      const picked = await g.invoke('recorder', 'shell:popup', [{ id: 'a', label: 'Alpha' }, { separator: true }, { id: 'b', label: 'Beta' }], 10, 10)
+      check(picked === 'a', `the menu answers its pick (${picked})`)
+      check(esc(mark).map((l) => l.split('[shell] ')[1]).join(', ') === 'Esc off: a menu is open, Esc on', 'the menu holds Esc while open, then gives it back')
+      // D20: the take ends while the controls' menu is open, which destroys them with it.
+      const displayId = Number(new URLSearchParams(area.url.split('?')[1]).get('display'))
+      await g.invoke('recorder', 'shell:start', { target: { kind: 'display', displayId }, systemAudio: false, hideDesktopIcons: false })
+      await g.until(async () => (await g.phase()) === 'recording', 10_000, 'the recording')
+      const widget = await g.until(() => g.page('widget'), 10_000, 'the controls')
+      mark = g.lines().length
+      await evaluate(widget.webSocketDebuggerUrl, `void window.studio.invoke('shell:popup', [{ id: 'hide', label: 'Hide Recording Controls' }], 10, 10)`)
+      check(await g.until(() => g.since(mark).some((l) => l.includes('-> left open (hidden run)')), 5_000, 'the open menu').catch(() => false), 'the controls\' menu stays open')
+      await g.invoke('recorder', 'shell:command', 'stop')
+      await g.until(async () => !(await g.page('widget')), 10_000, 'the controls gone')
+      check(g.since(mark).some((l) => l.includes('[shell] a menu closed with its window')), 'their menu closes with them')
+      mark = g.lines().length
+      await g.until(async () => (await g.phase()) === 'idle', 20_000, 'the take saved')
+      // The next take, as the user opens Grip again for it: a second launch hands over, and the toolbar shows.
+      await new Promise((r) => spawn(electron as unknown as string, ['.'], { env: base, stdio: 'ignore' }).on('exit', r))
+      await g.until(async () => (await g.phase()) === 'toolbar', 10_000, 'the toolbar again')
+      await g.invoke('recorder', 'shell:pick', 'display')
+      await g.until(async () => (await g.phase()) === 'picking', 10_000, 'the picker again')
+      check(await g.until(() => esc(mark).at(-1)?.endsWith('Esc on'), 5_000, 'Esc back').catch(() => false), 'Esc is on again in the next picker')
+      await g.quit()
+      const { code } = await g.exit()
+      check(code === 0, `Grip exits 0 (${code})`)
+      settled(g.lines())
+    },
+  ],
+  fail: [
+    { STUDIO_FAKE_FAIL: 'The display went to sleep.' },
+    async (g) => {
+      // 10.3, 12: a start that fails after starting.
+      const mark = g.lines().length
+      await g.start()
+      const alert = await g.until(() => g.since(mark).find((l) => l.includes('[prompt]')), 10_000, 'the alert')
+      check(alert.includes('The display went to sleep.'), 'the alert says why')
+      check(await g.until(async () => (await g.phase()) === 'picking', 5_000, 'the picker').catch(() => false), 'the picker is back')
+      check(!(await g.page('widget')), 'no recording controls left')
+      await g.quit()
+      const { code } = await g.exit()
+      check(code === 0, `Grip exits 0 (${code})`)
+    },
+  ],
+}
+
+const only = process.argv[2]
+if (only && !scenarios[only]) throw new Error(`no scenario ${only}: ${Object.keys(scenarios).join(', ')}`)
+for (const [name, [env, test]] of Object.entries(scenarios)) {
+  if (only && name !== only) continue
+  console.log(`\n${name}`)
+  let g: Grip | undefined
+  try {
+    g = await launch(name, env)
+    await test(g)
+  } catch (err) {
+    failures.push(`${name}: ${err}`)
+    console.error(err)
+  } finally {
+    if (g?.app.exitCode === null) g.app.kill('SIGKILL')
+    if (g) await new Promise((r) => (g!.app.exitCode === null ? g!.app.once('exit', r) : r(null)))
+  }
+}
+await vite.close()
+console.log(failures.length ? `\n${failures.length} failed (each launch's output: ${dir}/<scenario>.log)` : '\nevery scenario holds')
+process.exit(failures.length ? 1 : 0)

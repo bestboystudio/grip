@@ -15,8 +15,13 @@
 //   script into caption fixes, and every project answer lists its problems (zoomProblems) with the
 //   edit_project call that fixes each.
 //
+//   The socket listens again after any error (electron/mcp.ts). Export and demo ids live in
+//   <userData>/agents.json, so export_status answers for them after a restart. open_project is refused
+//   while Grip records: no agent tool takes the keyboard from the app being recorded.
+//
 // A project open in an editor is read and edited through that editor, so the user sees an agent's edits
 // as they land, as one undo step saved before the reply; a closed one is edited on disk under the bundle lock.
+// One that get_frame needs opens offscreen, never on screen, and closes a minute after its last frame.
 //   event agents:request(id, { edits?, time?, frame? })   to the editor (Editor.svelte); frame: { t, height }
 //   agents:reply(id, { project, frame? } | { error })      its answer; frame: JPEG bytes
 //   agents:ready()                                 its page listens for requests (again after each load)
@@ -24,11 +29,11 @@
 import { app, ipcMain, type BrowserWindow, type WebContents } from 'electron'
 import { execFile } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
-import { chmod, existsSync, realpathSync, rmSync } from 'node:fs'
+import { existsSync, realpathSync } from 'node:fs'
 import { readdir, readFile, stat } from 'node:fs/promises'
-import { createServer, type Server, type Socket } from 'node:net'
+import type { Socket } from 'node:net'
 import { basename, dirname, extname, isAbsolute, join } from 'node:path'
-import { bundleArg, projectsDir, readProject, recentProjects, updateProject } from './projects.ts'
+import { bundleArg, liveRecording, projectsDir, readProject, recentProjects, updateProject } from './projects.ts'
 import { exportListeners, exportWithoutAsking } from './export.ts'
 import { loadSpoken, runTranscript, type Progress as Heard } from './transcript.ts'
 import { editorFor, openProject } from './shell/recorder.ts'
@@ -46,6 +51,10 @@ import { outputWords, PAUSE_KEEP, PAUSE_MIN, resolveWordEdits } from '../src/eng
 import { lookOf, zoomProblems } from '../src/engine/zoom/index.ts'
 import { layoutOf } from '../src/engine/scene.ts'
 import { cleanOptions, defaultOptions, formatBytes, QUALITIES, RATES, SIZES, type ExportOptions, type ExportRequest, type JobInfo } from '../src/engine/export/options.ts'
+import { busy, quitSettled } from './work.ts'
+import { log } from './log.ts'
+import { keepIn, ledger, serve } from './mcp.ts'
+import { shareFor } from './share.ts'
 
 /** Protocol versions this server speaks, newest first: a client gets its own, or the newest. */
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
@@ -391,11 +400,19 @@ async function transcribeProject(a: Args, progress: Progress): Promise<Result> {
   if ((await readProject(path)).sources.transcript) return words('Already transcribed')
   let at: Heard = { phase: 'queued', progress: 0 }
   const step = (h: Heard) => (h.phase === 'download' ? `downloading the speech model, ${Math.floor(h.progress * 100)}%` : h.phase === 'transcribe' ? `transcribing, ${Math.floor(h.progress * 100)}%` : 'waiting to start')
+  // The run keeps its listeners until it ends, so this one goes quiet once the call answered: nothing
+  // may follow the answer, and a client asking again every 45 s gets one new listener each time.
+  let answered = false
   const run = runTranscript(path, (h) => {
+    if (answered) return
     at = h
     progress(h.phase === 'download' ? Math.floor(h.progress * 50) : h.phase === 'transcribe' ? 50 + Math.floor(h.progress * 50) : 0, step(h)) // the download, then the words
   })
-  const t = await Promise.race([run, new Promise<undefined>((r) => setTimeout(r, WAIT_MS))])
+  let timer: NodeJS.Timeout | undefined
+  const t = await Promise.race([run, new Promise<undefined>((r) => (timer = setTimeout(() => r(undefined), WAIT_MS)))]).finally(() => {
+    answered = true
+    clearTimeout(timer)
+  })
   if (t === undefined) {
     const text = `Still working on ${quoted(path)}: ${step(at)}. transcribe_project again waits for it.`
     return { text, data: { message: text, state: 'running', phase: at.phase, progress: Math.round(at.progress * 100) / 100 } }
@@ -449,10 +466,7 @@ async function getFrame(a: Args): Promise<Result> {
   const at = time(a.time, 'time')!
   const height = a.size ?? 720
   if (!FRAME_SIZES.includes(height as number)) throw new Error(`size must be one of ${FRAME_SIZES.join(', ')}.`)
-  if (!editorFor(path)) openProject(path, { focus: false }) // the user keeps typing where they are
-  const win = editorFor(path)
-  if (!win) throw new Error(`Grip could not open ${quoted(path)}.`)
-  const { frame } = await ask(win, { frame: { t: at, height: height as number } })
+  const { frame } = await borrow(path, (win) => ask(win, { frame: { t: at, height: height as number } }))
   if (!frame) throw new Error(`Grip could not render ${quoted(path)} at ${sec(at)}.`)
   const text = `${quoted(path)} at ${sec(at)}, ${height} px tall, as the export renders it.`
   return { text, data: { message: text, time: at, height }, image: { data: Buffer.from(frame).toString('base64'), mimeType: 'image/jpeg' } }
@@ -484,11 +498,35 @@ async function shareProject(a: Args, progress: Progress): Promise<Result> {
 }
 
 async function exportStatus(a: Args, progress: Progress): Promise<Result> {
-  if (typeof a.id !== 'string' || !ours.has(a.id)) throw new Error(`No export has the id “${String(a.id)}” since Grip started. export_project and share_project return the ids.`)
-  return report(await settle(a.id, progress))
+  const id = typeof a.id === 'string' ? a.id : ''
+  if (live.has(id)) return report(await settle(id, progress))
+  const j = kept.get(id)
+  if (!j) throw new Error(`No export has the id “${String(a.id)}”. export_project and share_project return the ids.`)
+  if (ended(j)) return report(j)
+  const r = await restored(j)
+  if (ended(r)) kept.set(id, r) // the answer stays once share.json lets the upload go
+  return report(r)
 }
 
+/** An export from before Grip restarted that had not ended: the restart stopped it, unless its file was
+ *  complete and only the upload was left, which goes on (electron/share.ts). Its link once it exists. */
+async function restored(j: JobInfo): Promise<JobInfo> {
+  const gone = { ...j, state: 'failed' as const, error: `Grip quit before it finished. ${j.dest === 'share' ? 'share_project' : 'export_project'} makes it again.` }
+  if (j.state !== 'uploading') return gone
+  for (const until = Date.now() + WAIT_MS; ; await new Promise((r) => setTimeout(r, 1000))) {
+    const s = shareFor(j.path)
+    if (!s || s.state === 'canceled') return gone
+    if (s.link) return { ...j, state: 'done', progress: 1, phase: 'Done', url: s.link }
+    if (s.state === 'failed') return { ...j, state: 'failed', error: `The video was saved, but the upload failed: ${s.note ?? 'no reason given'}` }
+    if (Date.now() > until) return j
+  }
+}
+
+/** open_project shows a window, which pulls the keyboard off the app being recorded. */
+const RECORDING = 'Grip is recording the screen, so it opens no window now: one would take the keyboard from the app being recorded. Ask again once the recording is saved; get_project and get_frame work meanwhile.'
+
 async function openInEditor(a: Args): Promise<Result> {
+  if (busy('starting', 'recording', 'saving')) throw new Error(RECORDING)
   const path = await locate(a.project)
   const at = time(a.time, 'time')
   const was = !!editorFor(path)
@@ -510,24 +548,68 @@ async function openInEditor(a: Args): Promise<Result> {
         throw e
       },
     ))
+  const seen = was && !borrowed.has(editorFor(path)!) // an editor opened for a frame was never on screen
   openProject(path)
   const win = editorFor(path)
   if (!win) throw new Error(`Grip could not open ${quoted(path)}.`)
+  keep(win) // the agent asked to show it: it stays open
   if (!hidden) app.focus({ steal: true }) // the user asked their agent for it: Grip comes forward
   const { project } = await ask(win, at !== undefined && !onDisk ? { time: at } : {}) // answers once it has loaded
-  return describe({ path, project, open: true }, `${was ? 'Brought forward' : 'Opened'} ${quoted(path)} in the editor${at !== undefined ? ` at ${sec(at)}` : ''}.`)
+  const when = at !== undefined ? ` at ${sec(at)}` : ''
+  // A hidden run (STUDIO_HIDDEN) shows no window, so nothing came forward.
+  const note = hidden ? `${quoted(path)} is open in the editor${when}. Grip runs hidden, so no window shows.` : `${seen ? 'Brought forward' : 'Opened'} ${quoted(path)} in the editor${when}.`
+  return describe({ path, project, open: true }, note)
+}
+
+// ---- Editors agents open for nobody to see ----
+
+const IDLE_MS = 60_000 // an agent's next get_frame on the same project comes within this, and finds it loaded
+/** Editors opened offscreen for an agent's frame, each with the calls using it now and its closing timer. */
+const borrowed = new Map<BrowserWindow, { uses: number; timer?: NodeJS.Timeout }>()
+
+/** Run `use` on the project's editor. With none open, one opens offscreen, with no window on screen and
+ *  no focus taken, and closes once no call used it for IDLE_MS, unless open_project or the user showed it. */
+async function borrow<T>(path: string, use: (win: BrowserWindow) => Promise<T>): Promise<T> {
+  let win = editorFor(path)
+  if (!win) {
+    const opened = openProject(path, { focus: false, offscreen: true })
+    if (!opened) throw new Error(`Grip could not open ${quoted(path)}.`)
+    borrowed.set((win = opened), { uses: 0 })
+    opened.once('closed', () => keep(opened))
+  }
+  const b = borrowed.get(win)
+  if (b) {
+    b.uses++
+    clearTimeout(b.timer)
+  }
+  try {
+    return await use(win)
+  } finally {
+    if (b && borrowed.get(win) === b && !--b.uses) {
+      b.timer = setTimeout(() => {
+        keep(win)
+        if (!win.isDestroyed() && !win.isVisible()) win.close() // saves first, as any editor closing does
+      }, IDLE_MS)
+    }
+  }
+}
+
+/** An editor an agent opened offscreen is the user's from now on. */
+function keep(win: BrowserWindow) {
+  clearTimeout(borrowed.get(win)?.timer)
+  borrowed.delete(win)
 }
 
 // ---- Projects ----
 
 /** Every project Grip knows: the recent list, then the projects folder. One path a bundle, whatever
- *  Unicode form of an accented name each list holds. */
+ *  Unicode form of an accented name each list holds. The bundle a recording still writes is not one yet. */
 async function known(): Promise<string[]> {
   const dir = projectsDir()
   const inFolder = (await readdir(dir).catch(() => [] as string[])).filter((f) => f.endsWith('.grip')).map((f) => join(dir, f))
   const paths = new Map<string, string>()
   for (const p of [...(await recentProjects()).map((r) => r.path), ...inFolder]) if (!paths.has(p.normalize('NFC'))) paths.set(p.normalize('NFC'), p)
-  return [...paths.values()]
+  return [...paths.values()].filter((p) => !liveRecording(p))
 }
 
 /** The bundle `x` names: an absolute .grip path, or the name of a project Grip knows (exactly, else
@@ -537,6 +619,8 @@ async function locate(x: unknown): Promise<string> {
   if (isAbsolute(x)) {
     const path = bundleArg(x) // follows in-app renames
     if (!(await stat(path).catch(() => null))?.isDirectory()) throw new Error(`No project at “${path}”. It may have been moved or deleted; list_projects shows the projects Grip knows.`)
+    const live = liveRecording(path)
+    if (live) throw new Error(live)
     return path
   }
   const name = x.trim().replace(/\.grip$/i, '').normalize('NFC')
@@ -693,37 +777,51 @@ async function describe({ path, project: p, open }: Opened, note: string, [from,
 
 // ---- Exports ----
 
-const ours = new Map<string, JobInfo>() // agents' exports, as they last stood
-const waiting = new Map<string, Set<(j: JobInfo) => void>>()
 const ended = (j: JobInfo) => j.state === 'done' || j.state === 'failed' || j.state === 'canceled'
+/** Agents' exports as they last changed state, this run's and earlier runs' (electron/mcp.ts). */
+const kept = ledger<JobInfo>('exports', 200, (j) => !ended(j))
+const live = new Map<string, JobInfo>() // agents' exports of this run that have not ended, as they stand now
+const waiting = new Map<string, Set<(j: JobInfo) => void>>()
 
 /** Queue an export of what the user sees: an open editor's project, unsaved edits included. */
 async function queue(r: ExportRequest): Promise<string> {
   const win = editorFor(r.bundle)
   const job = await exportWithoutAsking({ ...r, project: win ? (await ask(win, {})).project : undefined })
-  ours.set(job.id, job)
-  if (ours.size > 200) ours.delete(ours.keys().next().value!)
+  live.set(job.id, job)
+  kept.set(job.id, job)
   return job.id
+}
+
+/** An agent's export changed: kept when its state did, and told to the calls waiting on it. */
+function changed(j: JobInfo) {
+  const was = live.get(j.id)
+  if (!was) return
+  if (ended(j)) live.delete(j.id)
+  else live.set(j.id, j)
+  if (j.state !== was.state || j.url !== was.url) kept.set(j.id, j)
+  for (const f of [...(waiting.get(j.id) ?? [])]) f(j)
 }
 
 /** The job once it ends, or as it stands after WAIT_MS; its progress meanwhile. */
 function settle(id: string, progress: Progress): Promise<JobInfo> {
   return new Promise((resolve) => {
+    let last = live.get(id)!
     const listeners = waiting.get(id) ?? waiting.set(id, new Set()).get(id)!
     const done = () => {
       clearTimeout(timer)
       listeners.delete(seen)
       if (!listeners.size) waiting.delete(id)
-      resolve(ours.get(id)!)
+      resolve(last)
     }
     const seen = (j: JobInfo) => {
       if (!listeners.has(seen)) return // done already: nothing may follow the answer
+      last = j
       if (ended(j)) return done()
       progress(Math.floor(j.progress * 100), `${j.phase}, ${Math.floor(j.progress * 100)}%`)
     }
     const timer = setTimeout(done, WAIT_MS)
     listeners.add(seen)
-    seen(ours.get(id)!)
+    seen(last)
   })
 }
 
@@ -808,9 +906,12 @@ async function call(params: Args, send: (m: unknown) => void): Promise<unknown> 
     for (const k of Object.keys(a)) if (!names.includes(k)) throw new Error(`${tool.name} has no argument “${k}”. It takes ${names.join(', ') || 'none'}.`)
     for (const k of tool.inputSchema.required ?? []) if ((a as Args)[k] === undefined) throw new Error(`${tool.name} needs ${k}.`)
     const r = await tool.run(a as Args, progress, clients.get(send))
+    if (r.failed) log(`[agents] ${tool.name} failed: ${r.text.split('\n')[0]}`)
+    else if (r.data.state === 'running') log(`[agents] ${tool.name} still running after ${WAIT_MS / 1000} s${r.data.id ? `: ${r.data.id}` : ''}`)
     return { content: [{ type: 'text', text: r.text }, ...[r.image, ...(r.images ?? [])].flatMap((i) => (i ? [{ type: 'image', ...i }] : []))], structuredContent: r.data, ...(r.failed && { isError: true }) }
   } catch (e) {
-    if (!(e instanceof Error) || e.constructor !== Error) console.error(`[agents] ${tool.name}:`, e) // a bug, not a bad request
+    const bug = !(e instanceof Error) || e.constructor !== Error // a bug, not a bad request
+    log(`[agents] ${tool.name} refused: ${bug && e instanceof Error ? e.stack : plainError(e).message}`)
     return { content: [{ type: 'text', text: plainError(e).message }], isError: true }
   }
 }
@@ -852,7 +953,7 @@ async function answer(m: unknown, send: (m: unknown) => void): Promise<unknown> 
     return { jsonrpc: '2.0', id, result: await handle(msg.method, params as Args, send) }
   } catch (e) {
     if (e instanceof RpcError) return failure(id, e.code, e.message)
-    console.error('[agents]', e)
+    log(`[agents] ${msg.method}: ${e instanceof Error ? e.stack : e}`)
     return failure(id, -32603, `Internal error: ${plainError(e).message}`)
   }
 }
@@ -926,34 +1027,28 @@ function setup() {
 }
 
 export function registerAgents() {
+  keepIn(join(app.getPath('userData'), 'agents.json'))
   let path = ''
-  let server: Server | undefined
-  const listen = () => {
-    server?.close()
-    rmSync(path, { force: true }) // a crashed run's: this one holds the single-instance lock
-    server = createServer({ allowHalfOpen: true }, session).on('error', (e) => console.error('[agents] socket:', e))
-    server.listen(path, () => chmod(path, 0o600, () => {}))
-  }
+  let socket: ReturnType<typeof serve> | undefined
+  let quitting = false
   // The temporary folder getconf names, as in grip-mcp, whose environment may lack TMPDIR. Asked
-  // without blocking: the launch waits for nothing of this.
+  // without blocking: the launch waits for nothing of this. Should getconf fail, TMPDIR is the same
+  // folder for an app launchd started.
   execFile('/usr/bin/getconf', ['DARWIN_USER_TEMP_DIR'], { encoding: 'utf8' }, (err, tmp) => {
-    if (err) return console.error('[agents] socket:', err)
-    path = socketPath(tmp)
-    listen()
+    if (quitting) return
+    if (err) log(`[agents] getconf failed (${err.message}); the socket goes in TMPDIR`)
+    if (!(tmp = err ? (process.env.TMPDIR ?? '') : tmp).trim()) return log('[agents] no temporary folder, so no socket: agent apps cannot reach Grip')
+    socket = serve((path = socketPath(tmp)), session)
   })
   // grip-mcp starts Grip when it finds no socket. A Grip already running whose socket went (the system
   // empties the temporary folder) gets that start as a second instance, and listens again.
-  app.on('second-instance', () => !path || existsSync(path) || listen())
-  app.on('will-quit', () => {
-    server?.close()
+  app.on('second-instance', () => !path || existsSync(path) || (log('[agents] the socket file went: listening again'), socket?.again()))
+  quitSettled.push(() => {
+    quitting = true
+    socket?.close()
     for (const s of sessions) s.destroy()
-    if (path) rmSync(path, { force: true })
   })
-  exportListeners.push((j) => {
-    if (!ours.has(j.id)) return
-    ours.set(j.id, j)
-    for (const f of [...(waiting.get(j.id) ?? [])]) f(j)
-  })
+  exportListeners.push(changed)
   ipcMain.handle('agents:ready', (e) => ready(e.sender))
   ipcMain.handle('agents:reply', (e, id: unknown, r: unknown) => {
     const a = typeof id === 'string' ? asked.get(id) : undefined

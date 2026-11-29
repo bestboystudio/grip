@@ -4,7 +4,7 @@
 import { app, BrowserWindow, Menu, shell, type MenuItemConstructorOptions } from 'electron'
 import { kindOf } from '../windows.ts'
 import { importDialog, openOnboarding, openProjectDialog, showPicker } from './recorder.ts'
-import { settings } from './settings.ts'
+import { settingsListeners, workingShortcut } from './settings.ts'
 import { updateMenuItems } from './update.ts'
 
 export const REPO = 'https://github.com/bestboystudio/grip'
@@ -53,7 +53,7 @@ export function setAppMenu() {
     {
       label: 'File',
       submenu: [
-        { label: 'New Recording', accelerator: settings().recordShortcut || undefined, registerAccelerator: false, click: () => showPicker() },
+        { label: 'New Recording', accelerator: workingShortcut() || undefined, registerAccelerator: false, click: () => showPicker() },
         { label: 'Open Project…', accelerator: 'Command+O', click: openProjectDialog },
         { role: 'recentDocuments', submenu: [{ role: 'clearRecentDocuments' }] },
         { type: 'separator' },
@@ -100,3 +100,6 @@ export function setAppMenu() {
   ]
   Menu.setApplicationMenu(Menu.buildFromTemplate(template))
 }
+
+// New Recording shows the record shortcut while it works: built again when it changes, or another app takes it.
+settingsListeners.push((s, prev) => void (workingShortcut(s) !== workingShortcut(prev) && setAppMenu()))

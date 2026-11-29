@@ -5,16 +5,19 @@ import { createServer, type IncomingMessage } from 'node:http'
 import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { client, ShareError, upload, usedUp, type Upload } from './upload.ts'
+import { client, retry, ShareError, upload, usedUp, type Upload } from './upload.ts'
 
 const PART = 64 * 1024
 const TOKEN = 't'.repeat(43)
+const token = () => TOKEN
 client.userAgent = 'Grip/1.2.3 (Macintosh; Mac OS X 15.6.1)'
 
 /** What the server holds, the calls it answered, and the misfortunes to stage on the next part uploads. */
 const fake = {
   ...{ id: 'x7Kq2mP9aB3c', parts: [] as Buffer[], size: 0, ready: false, private: false, version: 1, gif: undefined as Buffer | undefined, calls: [] as string[] },
   ...{ limitReached: false, gifStatus: 0, lostAnswer: false, cutPart: false, terms: undefined as unknown },
+  /** Tokens it takes, and what happens as the next part arrives (the user signs out and in meanwhile). */
+  ...{ tokens: new Set([TOKEN]), onPart: undefined as (() => void) | undefined },
 }
 
 const body = (req: IncomingMessage) =>
@@ -27,7 +30,12 @@ const server = createServer(async (req, res) => {
   const send = (status: number, data?: object) => res.writeHead(status, { 'content-type': 'application/json' }).end(data && JSON.stringify(data))
   const offset = () => Math.min(fake.parts.length * PART, fake.size)
   const item = () => ({ id: fake.id, state: fake.ready ? 'ready' : 'uploading', private: fake.private, size: fake.size, offset: offset(), part: PART, version: fake.version, link: `http://fake/v/${fake.id}` })
-  if (req.headers.authorization !== `Bearer ${TOKEN}`) return send(401, { error: 'Sign in first.' })
+  const onPart = req.method === 'PUT' && req.url!.includes('/data') ? fake.onPart : undefined
+  if (onPart) {
+    fake.onPart = undefined
+    onPart()
+  }
+  if (![...fake.tokens].some((t) => req.headers.authorization === `Bearer ${t}`)) return send(401, { error: 'Sign in first.' })
   if (req.method !== 'GET' && !req.headers['content-type']) return send(403, { error: 'No content type.' })
   // Every call names Grip: the platform leaves a script's `node` out of its counts.
   if (req.headers['user-agent'] !== client.userAgent) return send(403, { error: 'Not Grip.' })
@@ -85,7 +93,7 @@ test('parts resume after a lost answer and a dropped connection, and arrive whol
   const j = { ...job('Demo #1 ✨ café.mp4', 3 * PART + 1234), terms: '2026-11-02' }
   Object.assign(fake, { lostAnswer: true, cutPart: true })
   const states: string[] = []
-  const item = await upload(URL_, TOKEN, j, { progress: (_n, s) => states.push(s), created() {} })
+  const item = await upload(URL_, token,j, { progress: (_n, s) => states.push(s), created() {} })
   assert.equal(item.state, 'ready')
   assert.equal(fake.terms, '2026-11-02', 'the Terms date the Share button showed is accepted with the item')
   assert.ok(states.includes('waiting'), 'reported waiting while the part was resent')
@@ -94,17 +102,17 @@ test('parts resume after a lost answer and a dropped connection, and arrive whol
 
 test('the monthly limit, a version’s too, and a signed-out token end the upload with the reason', async () => {
   fake.limitReached = true
-  await assert.rejects(upload(URL_, TOKEN, job('over.mp4', 10), { progress() {}, created() {} }), (e: ShareError) => {
+  await assert.rejects(upload(URL_, token,job('over.mp4', 10), { progress() {}, created() {} }), (e: ShareError) => {
     // Why and when, in UTC, without a count; no retry.
     assert.equal(e.message, 'This month’s uploads are used. Your links keep playing, and uploads open again on November 1.')
     return e instanceof ShareError && e.status === 402 && e.opensAt === '2026-11-01T00:00:00.000Z'
   })
   assert.match(usedUp(undefined).message, /open again next month\.$/)
   fake.ready = true
-  await assert.rejects(upload(URL_, TOKEN, { ...job('over-version.mp4', 10), versionOf: fake.id }, { progress() {}, created() {} }), (e: ShareError) => e.status === 402 && !!e.opensAt)
+  await assert.rejects(upload(URL_, token,{ ...job('over-version.mp4', 10), versionOf: fake.id }, { progress() {}, created() {} }), (e: ShareError) => e.status === 402 && !!e.opensAt)
   fake.limitReached = false
   await assert.rejects(
-    upload(URL_, 'nope', job('signed-out.mp4', 10), { progress() {}, created() {} }),
+    upload(URL_, () => 'nope', job('signed-out.mp4', 10), { progress() {}, created() {} }),
     (e: ShareError) => e instanceof ShareError && e.status === 401 && e.message === 'Sign in to share links.',
   )
 })
@@ -117,8 +125,8 @@ test('a version resumes behind the same link, keeps its privacy, and sends its G
   const j: Upload = { ...job('version.mp4', 2 * PART + 7), versionOf: link, gif }
   // Grip quits once the version exists; it resumes from share.json, where remote is the version.
   const ac = new AbortController()
-  await assert.rejects(upload(URL_, TOKEN, j, { signal: ac.signal, progress() {}, created: () => ac.abort() }))
-  const item = await upload(URL_, TOKEN, j, { progress() {}, created() {} })
+  await assert.rejects(upload(URL_, token,j, { signal: ac.signal, progress() {}, created: () => ac.abort() }))
+  const item = await upload(URL_, token,j, { progress() {}, created() {} })
   assert.equal(item.id, link)
   assert.equal(item.version, 2)
   assert.equal(item.private, true, 'a version keeps its link’s privacy')
@@ -130,15 +138,67 @@ test('a version resumes behind the same link, keeps its privacy, and sends its G
 
 test('a version of a link whose first upload is unfinished ends at once', async () => {
   fake.ready = false
-  await assert.rejects(upload(URL_, TOKEN, { ...job('early.mp4', 10), versionOf: fake.id }, { progress() {}, created() {} }), (e: ShareError) => e instanceof ShareError && e.status === 409)
+  await assert.rejects(upload(URL_, token,{ ...job('early.mp4', 10), versionOf: fake.id }, { progress() {}, created() {} }), (e: ShareError) => e instanceof ShareError && e.status === 409)
 })
 
 test('a GIF the server refuses costs only the image', async () => {
   fake.gifStatus = 404 // a platform without GIFs
   const gif = join(dir, 'refused.gif')
   writeFileSync(gif, 'GIF89a')
-  const item = await upload(URL_, TOKEN, { ...job('refused.mp4', 10), gif }, { progress() {}, created() {} })
+  const item = await upload(URL_, token,{ ...job('refused.mp4', 10), gif }, { progress() {}, created() {} })
   fake.gifStatus = 0
   assert.equal(item.state, 'ready')
   assert.ok(fake.calls.includes(`PUT /api/items/${item.id}/gif`), 'the GIF was offered')
+})
+
+test('a server that stays down or a Mac that stays offline ends the upload after the retry cap, backing off', async () => {
+  const was = { ...retry }
+  Object.assign(retry, { first: 20, max: 80, tries: 5 })
+  try {
+    for (const kind of ['5xx', 'offline'] as const) {
+      client.fake = kind // STUDIO_FAKE_UPLOAD
+      const waits: Array<{ at: number; note?: string }> = []
+      await assert.rejects(upload(URL_, token, job(`down-${kind}.mp4`, 10), { progress: (_n, s, note) => s === 'waiting' && waits.push({ at: performance.now(), note }), created() {} }), (e: ShareError) => {
+        assert.ok(e instanceof ShareError, 'final: the caller reports it, nothing retries it again')
+        assert.match(e.message, kind === '5xx' ? /^STUDIO_FAKE_UPLOAD=5xx answered\. Grip stopped retrying\. Share it again\.$/ : /^Can’t reach localhost:\d+\. Grip stopped retrying\. Share it again\.$/)
+        return true
+      })
+      assert.equal(waits.length, retry.tries - 1, `${kind}: waits between tries`)
+      assert.match(waits[0].note!, /Retrying in \d+ s\.$/)
+      // Each wait doubles up to the ceiling (a timer never fires early; a ms of slack for its rounding).
+      const gaps = waits.slice(1).map((w, i) => w.at - waits[i].at)
+      gaps.forEach((g, i) => assert.ok(g >= [20, 40, 80][i] - 1, `${kind}: wait ${i + 1} was ${g.toFixed(1)} ms`))
+    }
+  } finally {
+    client.fake = ''
+    Object.assign(retry, was)
+  }
+})
+
+test('a sign-out and sign-in during an upload carries on with the new token; a revoked one ends it', async () => {
+  const fresh = 'n'.repeat(43)
+  let current = TOKEN
+  // The user signs out (the server revokes the old token) and in again while a part is on its way.
+  fake.onPart = () => {
+    fake.tokens.delete(TOKEN)
+    fake.tokens.add(fresh)
+    current = fresh
+  }
+  const j = job('relogged.mp4', 2 * PART + 5)
+  try {
+    const item = await upload(URL_, () => current, j, { progress() {}, created() {} })
+    assert.equal(item.state, 'ready')
+    assert.deepEqual(Buffer.concat(fake.parts), readFileSync(j.file))
+    // Revoked with no new sign-in: signed out, no retry.
+    fake.tokens.delete(fresh)
+    await assert.rejects(upload(URL_, () => current, job('revoked.mp4', 10), { progress() {}, created() {} }), (e: ShareError) => e instanceof ShareError && e.status === 401)
+    fake.tokens.add(TOKEN)
+    client.fake = '401' // STUDIO_FAKE_UPLOAD
+    const before = fake.calls.length
+    await assert.rejects(upload(URL_, token, job('fake-401.mp4', 10), { progress() {}, created() {} }), (e: ShareError) => e instanceof ShareError && e.status === 401)
+    assert.equal(fake.calls.length, before, 'a faked answer never reaches the server')
+  } finally {
+    client.fake = ''
+    fake.tokens = new Set([TOKEN])
+  }
 })

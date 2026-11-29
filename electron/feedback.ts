@@ -86,11 +86,12 @@ export function threads(comments: Comment[], from = 0) {
 
 /** One call to the platform, its failures in words that say what to do. */
 async function call(method: string, path: string, key: string | undefined, body?: unknown): Promise<any> {
+  const token = accountToken()
   try {
-    return await api(SERVER, accountToken(), method, key ? `${path}?k=${encodeURIComponent(key)}` : path, body, AbortSignal.timeout(15_000))
+    return await api(SERVER, token, method, key ? `${path}?k=${encodeURIComponent(key)}` : path, body, AbortSignal.timeout(15_000))
   } catch (e) {
     const status = (e as { status?: number }).status
-    if (status === 401) forget() // revoked: signed out here too, as a failed share does
+    if (status === 401) forget(token) // revoked: signed out here too, as a failed share does; a sign-in since then stays
     throw new Error(
       status === 401 ? `Grip is signed out of its Bestboy account. ${SIGN_IN}, then ask again.`
       : status === 403 ? `${(e as Error).message} ${SIGN_IN} with an account in the link’s team${key ? '' : ', or give the whole link with its ?k= key'}, then ask again.`

@@ -28,5 +28,11 @@ Project files, presets, and their lifecycle.
   A preset keeps its assets under content-addressed names that end in the file's own name, and saving one points the project at those copies, so the look it just saved reads as in use, not edited.
 - One preset can be the look new recordings start with; a deleted one leaves the default look.
 - Finder and Quick Look previews, recent projects, and reopening at the saved playhead.
+- The bundle a recording still writes never opens and is not in the recent list (`liveRecording`, from its `recording` or `saving` work): opening it repaired files mid-write and saved a project of its first seconds.
+  Every open goes through `openBundle`'s guard: Finder, `grip://open`, a Dock drop, the agents' tools.
+- Compare bundle paths with `canonical()` (`realpathSync.native`), never with `===` or NFC alone: APFS finds a name in any case and either Unicode form.
+  A name renamed away this session stays taken for new bundles, so a stale save that follows the rename never reaches a stranger.
+- `projects:open` reads in the write queue (`locked`), so a reload or an agent's edit never hands the editor a stale project.
+- A failed save retries every 5 s, and nothing writes after Move to Trash (`doc.gone`).
 
 Done when killing the app at any instant during save, recording, or export leaves every project openable.

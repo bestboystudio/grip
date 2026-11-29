@@ -91,7 +91,8 @@
 
     {#if c.step === 'downloading' || c.step === 'ready'}
       <div class="actions">
-        <button class="btn" onclick={close}>Later</button>
+        <!-- The toolbar's Later too: that version stays off the recording toolbar for a day. -->
+        <button class="btn" onclick={() => (invoke('update:later'), close())}>Later</button>
         <button class="btn primary" disabled={c.step !== 'ready'} onclick={() => invoke('update:restart')}>Restart to Update</button>
       </div>
     {:else if failed}
