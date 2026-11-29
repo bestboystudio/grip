@@ -110,7 +110,7 @@ export function compare(shown: ReadonlySet<string>, search: string): string {
 }
 
 // Spelled out, not taken from links.ts, so the site's tests can read this file without SvelteKit.
-const GITHUB_URL = 'https://github.com/bestboyhq/grip';
+const GITHUB_URL = 'https://github.com/bestboystudio/grip';
 const README = `${GITHUB_URL}#readme`;
 
 export const RECORDERS: readonly Recorder[] = [

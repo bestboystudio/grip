@@ -7,7 +7,7 @@ import { importDialog, openOnboarding, openProjectDialog, showPicker } from './r
 import { settings } from './settings.ts'
 import { updateMenuItems } from './update.ts'
 
-export const REPO = 'https://github.com/bestboyhq/grip'
+export const REPO = 'https://github.com/bestboystudio/grip'
 
 /** The bundle shown by the focused editor window. */
 function focusedProject(): string | null {
