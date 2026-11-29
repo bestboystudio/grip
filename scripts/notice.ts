@@ -2,10 +2,11 @@
 // with its license and the copyright notices that license asks to keep, then the license texts.
 // Run it after changing dependencies: scripts/notice.test.ts fails until NOTICE matches them.
 // It reads node_modules and `cargo metadata` (after `npm ci`, with Rust installed) and fetches the
-// license texts from SPDX and ONNX Runtime's third-party notices, both pinned.
+// license texts from SPDX and ONNX Runtime's third-party notices from its PyPI wheel, both pinned.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
 const root = join(import.meta.dirname, '..')
@@ -163,6 +164,27 @@ async function fetchText(url: string): Promise<string> {
   return (await res.text()).trim()
 }
 
+// ONNX Runtime's source left GitHub, so its notices come from the smallest wheel of the release on PyPI, which
+// carries ThirdPartyNotices.txt, checked against the digest PyPI lists for it. A Windows wheel's copy ends its
+// lines in CRLF, so they are made LF, as in the source.
+async function ortNotices(): Promise<string> {
+  type Wheel = { packagetype: string; size: number; url: string; digests: { sha256: string } }
+  const { urls } = JSON.parse(await fetchText(`https://pypi.org/pypi/onnxruntime/${ORT.version}/json`)) as { urls: Wheel[] }
+  const wheel = urls.filter((file) => file.packagetype === 'bdist_wheel').sort((a, b) => a.size - b.size)[0]
+  if (!wheel) throw new Error(`PyPI lists no wheel of onnxruntime ${ORT.version}`)
+  const res = await fetch(wheel.url)
+  if (!res.ok) throw new Error(`${wheel.url}: HTTP ${res.status}`)
+  const bytes = Buffer.from(await res.arrayBuffer())
+  if (createHash('sha256').update(bytes).digest('hex') !== wheel.digests.sha256) throw new Error(`${wheel.url}: sha256 mismatch`)
+  const dir = mkdtempSync(join(tmpdir(), 'grip-notice-'))
+  try {
+    writeFileSync(join(dir, 'ort.whl'), bytes)
+    return execFileSync('unzip', ['-p', join(dir, 'ort.whl'), 'onnxruntime/ThirdPartyNotices.txt'], { encoding: 'utf8', maxBuffer: 1 << 24 }).replaceAll('\r\n', '\n').trim()
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+
 const byName = (a: Component, b: Component) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version)
 
 function section(title: string, intro: string, items: Component[]): string {
@@ -177,7 +199,7 @@ if (import.meta.main) {
   const all = [...MODELS, ...npm, ...crates]
   const used = new Set([...all.flatMap((c) => choose(c.license)), ...all.flatMap((c) => EXTRA[c.name]?.licenses ?? [])])
   const texts = await Promise.all([...used].sort().map(async (id) => `${id}\n${'-'.repeat(id.length)}\n\n${await fetchText(`${SPDX}/${id}.txt`)}\n`))
-  const ort = await fetchText(`https://raw.githubusercontent.com/microsoft/onnxruntime/v${ORT.version}/ThirdPartyNotices.txt`)
+  const ort = await ortNotices()
   const notice = `Grip
 Copyright (C) 2026 Szymon Grącki and Grip contributors
 
