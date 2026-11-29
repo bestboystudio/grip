@@ -41,8 +41,11 @@ Screen, window, area, and device recording.
   Past the edge shows the desktop picture alone, mirrored, with shadows that cross the edge fading out.
   A window the edge cuts stays cut: a shadow only darkens the wallpaper, keeping its hue, so a window's pixels never smear past the edge.
   A screenshot takes it; a recording stays on the screen, since the editor adds room around it.
-- A resize that slows down picks up the editor's glass lens (`src/engine/gpu/glass.wgsl`) under the pointer, leaning a little toward the area's middle, with the pointer still on the pixel it magnifies.
+- Z, held, picks up the editor's glass lens (`src/engine/gpu/glass.wgsl`) under the pointer, while an area resizes or before one, leaning a little toward the area's middle, with the pointer still on the pixel it magnifies.
+  A lens that comes by itself as a resize slows down covers the area the user frames, so they cannot see the whole of what they take.
+  A resize that slows down shows "Hold Z to look closer" beside the pointer instead, until the user first holds Z.
   A loupe beside the pointer that flips sides as the pointer crosses the area's middle jumps around while the user aims.
+  Z is read by letter like the tool keys; ⌘Z stays undo, and during a countdown Z turns auto zoom on or off.
 - Sizing an area shows a crosshair everywhere, and moving it shows the move cursor, set on every element while the drag lasts.
   The body holds the pointer during a drag, and Chromium then shows the body's arrow, not the cursor of the handle under it.
 - While an area drags, the sides it moves measure in to the first content (`src/windows/area/measure.ts`): a blue line with its length in pixels, as near the pointer as that content allows.
