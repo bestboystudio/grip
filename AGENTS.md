@@ -37,7 +37,7 @@ Every domain obeys these invariants:
 - **Defaults over knobs.** Ship one tuned default before adding a setting.
   A setting added before its default was tuned usually ends up removed.
 - **One family.** Every window looks, moves, and behaves like the other Bestboy apps.
-  The platform's `docs/design.md` and `.agents/skills/design/SKILL.md` are the source; read them before changing a window's look or motion (`gh api repos/bestboyhq/platform/contents/<path> --jq .content | base64 -d`).
+  The platform's `docs/design.md` and `.agents/skills/design/SKILL.md` are the source; read them before changing a window's look or motion (`gh api repos/bestboystudio/platform/contents/<path> --jq .content | base64 -d`).
   `src/ui/theme.css` and `src/ui/motion.ts` copy their tokens, type, and motion by hand, and `src/ui/design.test.ts` fails on raw colors, stray curves, and hovers that fade.
 
 ## Stack
@@ -69,7 +69,7 @@ Every domain obeys these invariants:
   `site/seo.ts` runs after `vite build`: it writes `sitemap.xml` and `llms.txt` from each built page's own title, description, and canonical link, skipping `noindex` pages, and `benchmark.md` from `benchmark.ts`.
   A new page needs no registry: `site/tests/site.test.ts` checks every built page's H1, title, description, canonical link, and JSON-LD.
 
-Share links, accounts, and teams are hosted by the Bestboy platform at bestboy.dev (the private `bestboyhq/platform` repo, whose `docs/api.md` is the contract).
+Share links, accounts, and teams are hosted by the Bestboy platform at bestboy.dev (the private `bestboystudio/platform` repo, whose `docs/api.md` is the contract).
 Grip's side is `electron/upload.ts` and `electron/account.ts`; `STUDIO_SHARE_URL=http://localhost:8787` points a dev run at a local platform.
 
 ## Commands

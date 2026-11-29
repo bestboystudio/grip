@@ -7,8 +7,8 @@ import { CHECKED, FACTS, RECORDERS } from './src/lib/benchmark.ts';
 
 export const BUILD = join(import.meta.dirname, 'build', 'grip');
 const SITE = 'https://bestboy.dev/grip';
-const GITHUB_URL = 'https://github.com/bestboyhq/grip';
-const RAW = 'https://raw.githubusercontent.com/bestboyhq/grip/main';
+const GITHUB_URL = 'https://github.com/bestboystudio/grip';
+const RAW = 'https://raw.githubusercontent.com/bestboystudio/grip/main';
 
 export type Page = Readonly<{
 	file: string;

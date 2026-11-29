@@ -40,3 +40,13 @@ jobs:
       - name: Deploy the worker
         if: github.event_name == 'push' && env.CLOUDFLARE_API_TOKEN != ''
         run: npx --yes wrangler@4 deploy
+      # IndexNow tells Bing about each page at once, and ChatGPT, Copilot, and DuckDuckGo search Bing's index.
+      # The key in static/indexnow.txt, served under /grip, proves that the list comes from this site.
+      # ponytail: sends every page on each deploy; send only the changed ones if the sitemap grows past a few hundred.
+      - name: Send every page to IndexNow
+        if: github.event_name == 'push' && env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          urls=$(grep -o '<loc>[^<]*' build/grip/sitemap.xml | cut -c6- | jq -R . | jq -sc .)
+          jq -nc --arg key "$(cat static/indexnow.txt)" --argjson urls "$urls" \
+            '{host: "bestboy.dev", key: $key, keyLocation: "https://bestboy.dev/grip/indexnow.txt", urlList: $urls}' |
+            curl -fsS https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' --data-binary @-

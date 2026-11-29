@@ -5,7 +5,7 @@ description: Shareable links, accounts, and collaboration. Use when changing upl
 
 # Sharing
 
-Links and collaboration, hosted by the Bestboy platform at bestboy.dev (the private `bestboyhq/platform` repo).
+Links and collaboration, hosted by the Bestboy platform at bestboy.dev (the private `bestboystudio/platform` repo).
 Its `docs/api.md` is the contract; a change to what Grip sends or reads changes it there too, in step.
 
 - One click uploads to a shareable link, resumable and with progress, while the user keeps working.
