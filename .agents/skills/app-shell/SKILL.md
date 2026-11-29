@@ -13,7 +13,7 @@ The native macOS app around everything else.
   The policy turns regular before a normal window shows: once the window has activated Grip, macOS keeps the other app's menu bar.
   Floating panels skip Electron's dock change in `setVisibleOnAllWorkspaces` (`skipTransformProcessType`) and keep `canHide` off themselves, so hiding other apps never takes the recording controls.
   It opens at login unless the user turns that off (onboarding's last page proposes it, Settings has the switch): waiting in the menu bar, Grip opens within a frame or two, while a cold launch takes ~350 ms.
-  Onboarding's switch begs to stay on, since a quarter of new users turned it off there: it dodges the pointer twice, answers two presses with its CPU while it waits and a signed promise (no window and no Dock icon at login), and lets go on the third.
+  Onboarding's switch begs to stay on, since a quarter of new users turned it off there: it notices only a pointer aimed at it, so one bound for Continue goes by, flinches from it twice without leaving its reach, answers two presses with its CPU while it waits and a signed promise (no window and no Dock icon at login), and lets go on the third.
   It begs once, and keys, screen readers, and reduced motion get the same words and presses.
   A launch at login stays in the menu bar; macOS marks it with the launched-as-login-item Apple Event (`wasOpenedAtLogin`).
   Dev and hidden runs never add a login item: the bare dev Electron would open at login instead.

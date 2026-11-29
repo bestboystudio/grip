@@ -28,8 +28,8 @@ const SETUP = ['welcome', 'permissions', 'shortcut']
 /** Counts whose first one is a journey marker. */
 const FIRSTS: Record<string, string> = { recorded: 'first_recording', exported: 'first_export', onboarded: 'setup_finished' }
 /** How far onboarding's login switch begged (src/windows/onboarding/LoginSwitch.svelte), in order: noticed the
- *  pointer or the keys, dodged, showed its CPU, its promise, let go, was turned back on. */
-const BEGGED = ['none', 'noticed', 'dodged', 'cpu', 'promise', 'off', 'back_on']
+ *  pointer or the keys, flinched, showed its CPU, its promise, let go, was turned back on. */
+const BEGGED = ['none', 'noticed', 'flinched', 'cpu', 'promise', 'off', 'back_on']
 export const begged = (v: unknown) => (BEGGED.includes(v as string) ? (v as string) : 'none')
 
 interface State {

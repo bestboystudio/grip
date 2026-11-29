@@ -1,6 +1,7 @@
 <!-- Onboarding's Open at login: a switch that begs to stay on, since a quarter of new users turned it off. It notices
-     the pointer and leans away, dodges it twice, shrugs off two presses, each with its proof (its CPU while it waits,
-     then its promise), and lets go on the third, with a tear. It begs once: turned back on it is glad, and off again
+     a pointer aimed at it, leans away and flinches twice without leaving the pointer's reach, shrugs off two presses,
+     each with its proof (its CPU while it waits, then its promise), and lets go on the third, with a tear. A pointer
+     on its way to Continue, a few px away, goes by unnoticed. It begs once: turned back on it is glad, and off again
      it goes without a word. Keys and screen readers get the same words and presses; reduced motion gets the words.
      Springs move it, since the pointer redirects it mid-move, on one frame loop that sleeps once nothing moves. -->
 <script lang="ts">
@@ -9,17 +10,16 @@
 
   // `reached`: how far it begged, its furthest step, for onboarding's usage counts (electron/usage.ts, BEGGED).
   let { checked = $bindable(true), keys, reached = $bindable('none') }: { checked?: boolean; keys: string; reached?: string } = $props()
-  const STEPS = ['none', 'noticed', 'dodged', 'cpu', 'promise', 'off', 'back_on']
+  const STEPS = ['none', 'noticed', 'flinched', 'cpu', 'promise', 'off', 'back_on']
   const reach = (step: string) => STEPS.indexOf(step) > STEPS.indexOf(reached) && (reached = step)
 
   // ponytail: measured once, 0.13 s of CPU in 120 s across all seven processes of a Grip waiting in the menu bar.
   // Measure again when what runs while Grip waits changes (a timer, a poll).
   const IDLE_CPU = '0.1%'
-  const NEAR = 150 // the switch notices the pointer
-  const CLOSE = 58 // and runs from it
-  const DODGES = 2
+  const NEAR = 150 // the switch notices a pointer aimed at it
+  const CLOSE = 58 // and flinches from it
+  const FLINCHES = 2
   const RESISTS = 2 // presses it shrugs off before it lets go
-  const BOX = { x0: -96, x1: 6, y0: -56, y1: 14 } // where it may run: inside its footer, never onto Continue
   const pledge = $derived(['No window at login', 'No Dock icon', `${IDLE_CPU} CPU while I wait`, keys ? `I open on ${keys}. Only then.` : 'I open when you call. Only then.'])
   const waits = () => (keys ? `Fine. I’ll wait for ${keys}.` : 'Fine. I’ll wait in the menu bar.')
 
@@ -38,7 +38,7 @@
     s.x += s.v * dt
   }
   const settled = (s: Spring) => Math.abs(s.x - s.to) < 0.004 && Math.abs(s.v) < 0.004
-  const ox = spring(0, 220, 19) // the group: lean and dodge
+  const ox = spring(0, 220, 19) // the group: lean and flinch
   const oy = spring(0, 220, 19)
   const kt = spring(checked ? 1 : 0, 420, 22) // the knob: 1 on, 0 off
   const sc = spring(1, 380, 20) // the switch puffs up as the pointer nears
@@ -48,10 +48,11 @@
   const springs = [ox, oy, kt, sc, lx, ly, hop]
 
   type Point = { x: number; y: number }
-  let begged = false, awake = false, presses = 0, dodges = 0, visits = 0
-  let near = false, close = false, hovering = false, pressing = false, gone = false
-  let home: Point = { x: 0, y: 0 }, cursor: Point | null = null, prev: Point | null = null
-  let shakeAt = -1e9, zipUntil = 0, transient: Mood | null = null, transientUntil = 0
+  let begged = false, awake = false, presses = 0, flinches = 0, visits = 0
+  let near = false, close = false, hovering = false, elsewhere = false, pressing = false, gone = false
+  let cursor: Point | null = null, prev: Point | null = null
+  const heading: Point = { x: 0, y: 0 } // where the pointer goes: its last moves, the latest weighing most
+  let shakeAt = -1e9, flinchAt = -1e9, transient: Mood | null = null, transientUntil = 0
   let holdTimer: ReturnType<typeof setTimeout> | undefined
   const begging = () => checked && !begged
   const later = (fn: () => void, ms: number) => setTimeout(() => !gone && fn(), ms)
@@ -97,55 +98,63 @@
     kick()
   }
 
-  // The pointer: it notices, leans away, dodges, and gives up dodging.
+  // The pointer: it notices one aimed at it, leans away, flinches, and gives up flinching. Continue sits 24px away,
+  // so nearness alone would startle everyone on their way there.
   function move(e: PointerEvent) {
     prev = cursor
     cursor = { x: e.clientX, y: e.clientY }
+    if (prev) ((heading.x = heading.x / 2 + cursor.x - prev.x), (heading.y = heading.y / 2 + cursor.y - prev.y))
+    const on = e.target as Element
+    elsewhere = !group.contains(on) && !!on.closest?.('a, button, input, select, textarea')
     if (!pressing) sense(cursor)
     kick()
   }
+  /** The pointer heads for the switch: the line it moves along passes it within a cone that narrows as it nears, so
+   *  a pointer bound for Continue goes by. (dx, dy): from the pointer to the switch. */
+  function aimed(dx: number, dy: number) {
+    const v = Math.hypot(heading.x, heading.y)
+    if (v < 1) return false
+    const along = (dx * heading.x + dy * heading.y) / v
+    return along > 0 && Math.abs(dx * heading.y - dy * heading.x) / v < 6 + 0.1 * along
+  }
   function sense(p: Point) {
     const r = rest()
-    const dx = r.x + home.x - p.x, dy = r.y + home.y - p.y, d = Math.hypot(dx, dy)
+    const dx = r.x - p.x, dy = r.y - p.y, d = Math.hypot(dx, dy)
     if (!begging()) {
       if (near && d > NEAR + 24) ((near = false), hide())
       return
     }
-    if (!near && d < NEAR) {
+    if (elsewhere) return void (near && leave()) // on Continue: it is left alone, and glad of it
+    const aim = aimed(dx, dy)
+    if (!near && d < NEAR && (aim || hovering)) {
       near = true
       close = false
       visits++
       if (!awake) ((awake = true), feel('alert', 500), reach('noticed'))
       murmur(['Hey… what are you doing?', 'You again?', 'Still thinking about it?'][Math.min(visits, 3) - 1])
     }
-    if (near && d > NEAR + 24) return leave()
-    if (near && !close && d < CLOSE) {
+    if (!near) return
+    if (d > NEAR + 24) return leave()
+    if (!close && d < CLOSE) {
       close = true
-      if (!presses && dodges < DODGES) murmur('Don’t. I just sit quietly in the menu bar.')
+      if (!presses && flinches < FLINCHES) murmur('Don’t. I just sit quietly in the menu bar.')
     }
-    const toward = prev && (p.x - prev.x) * dx + (p.y - prev.y) * dy > 0
-    if (d < CLOSE && toward && dodges < DODGES && !still() && !hovering && performance.now() > zipUntil + 250) dodge(r, p)
+    if (d < CLOSE && aim && flinches < FLINCHES && !still() && !hovering && performance.now() > flinchAt + 250) flinch(dx / d, dy / d)
   }
-  function dodge(r: Point, p: Point) {
-    // The spot in the box farthest from the pointer: a juke past it when it comes from the side it cannot run to.
-    let best = { x: 0, y: 0, dist: -1 }
-    for (let x = BOX.x0; x <= BOX.x1; x += 6)
-      for (let y = BOX.y0; y <= BOX.y1; y += 5) {
-        const dist = Math.hypot(r.x + x - p.x, r.y + y - p.y)
-        if (dist > best.dist) best = { x, y, dist }
-      }
-    home = { x: best.x, y: best.y }
-    zipUntil = performance.now() + 320
-    dodges++
-    reach('dodged')
+  /** A jolt away from the pointer that springs back to its seat: it never leaves the pointer's reach. */
+  function flinch(ux: number, uy: number) {
+    ox.v += ux * 320
+    oy.v += uy * 320
+    flinchAt = performance.now()
+    flinches++
+    reach('flinched')
     close = false
-    if (dodges < DODGES) speak('Nope!', 1300)
-    else speak('Hehe, missed me.', 1300, 'Okay, okay. Hear me out.') // and it stops running
+    if (flinches < FLINCHES) speak('Eek!', 1300)
+    else speak('Okay, okay. Hear me out.', 1300) // and it stops flinching
     feel('nervous', 900)
   }
   function leave() {
     near = close = false
-    home = { x: 0, y: 0 }
     hide()
     if (begging()) speak('Phew.', 1300, 'Open at login')
   }
@@ -224,7 +233,6 @@
   function set(on: boolean) {
     checked = on
     kt.to = on ? 1 : 0
-    if (!on) home = { x: 0, y: 0 }
   }
 
   // Flourishes: a tear as it lets go, hearts as it comes back on.
@@ -375,9 +383,9 @@
     const t = now / 1000
     const calm = still()
     const r = rest()
-    let prox = 0, tx = home.x, ty = home.y
-    if (cursor) {
-      const dx = r.x + home.x - cursor.x, dy = r.y + home.y - cursor.y, d = Math.hypot(dx, dy) || 1
+    let prox = 0, tx = 0, ty = 0
+    if (cursor && near) {
+      const dx = r.x - cursor.x, dy = r.y - cursor.y, d = Math.hypot(dx, dy) || 1
       prox = Math.max(0, 1 - d / NEAR)
       if (begging() && awake && !calm && !hovering && !pressing) {
         const lean = 8 * prox ** 1.5
@@ -388,9 +396,6 @@
     const m = moodAt(now, prox)
     ox.to = tx
     oy.to = ty
-    const zip = now < zipUntil
-    ox.k = oy.k = zip ? 900 : 220
-    ox.c = oy.c = zip ? 40 : 19
     sc.to = pressing ? 0.9 : begging() && awake ? 1 + 0.16 * prox : 1
     const kr = knob.getBoundingClientRect(), kx = kr.left + kr.width / 2, ky = kr.top + kr.height / 2
     if (cursor && !['sleep', 'sad', 'happy', 'wince', 'plain'].includes(m)) {
@@ -415,7 +420,7 @@
     face.style.transform = `translate(${lx.x.toFixed(2)}px, ${ly.x.toFixed(2)}px)`
     if (mood !== m) mood = m
 
-    if (springs.some((s) => !settled(s)) || trembling || since < 0.7 || zip) raf = requestAnimationFrame(frame)
+    if (springs.some((s) => !settled(s)) || trembling || since < 0.7) raf = requestAnimationFrame(frame)
   }
 
   onMount(() => {
