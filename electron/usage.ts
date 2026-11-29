@@ -13,7 +13,11 @@
 // The journey (first open, each onboarding step, first recording, first export, coming back) is one marker each,
 // sent once: a marker waits in <userData>/usage.json until the platform takes it, and is retried at each launch.
 // Every marker carries `cohort` (the local day of the first open) and `days` since it, so only a fresh install has
-// a journey. `grip_day` counts each active local day.
+// a journey. Closing onboarding before its end marks `setup_left`, with its page and how far the login switch explained itself.
+// `grip_day` counts each active local day, with whether Grip opens at login that day.
+// A login item change Grip did not make (System Settings, or another tool) counts `grip_login_item` with
+// `where: 'system'` once Grip sees it: at each count and every minute while it runs. A person who turns it off
+// there and never opens Grip again still counts, since Grip was running when they did.
 import { app, ipcMain } from 'electron'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -26,6 +30,11 @@ type Props = Record<string, string | number | boolean>
 const SETUP = ['welcome', 'permissions', 'shortcut']
 /** Counts whose first one is a journey marker. */
 const FIRSTS: Record<string, string> = { recorded: 'first_recording', exported: 'first_export', onboarded: 'setup_finished' }
+/** How far onboarding's login switch explained itself (src/windows/onboarding/LoginSwitch.svelte), in order: showed
+ *  its promise, stayed up until Grip signed it, was turned off and said what that costs, was turned back on with
+ *  the switch or with that card's Keep it on. */
+const EXPLAINED = ['none', 'promise', 'signed', 'off', 'back_on', 'kept']
+export const explained = (v: unknown) => (EXPLAINED.includes(v as string) ? (v as string) : 'none')
 
 interface State {
   /** Local day of the first open; null for an install older than the journey, which then has none. */
@@ -39,9 +48,13 @@ interface State {
   day: string | null
   /** Random UUID sent as `install` while signed out; null until the first such count, and after stats turn off. */
   install?: string | null
+  /** The login item as Grip last saw it; unset until it first looks. */
+  login?: boolean
 }
 
 let state: State | null = null
+/** The onboarding page showing, and how far its login switch explained itself: what `setup_left` says if it closes now. */
+let setup: Props | null = null
 const file = () => join(app.getPath('userData'), 'usage.json')
 const on = () => settings().usageCounts !== false
 /** Atomic, and never throws: a full disk only means a marker is sent again. */
@@ -56,13 +69,24 @@ function save() {
 /** Load the journey before anything writes settings.json: a fresh install has none yet. Call once userData is set. */
 export function registerUsage() {
   load()
-  ipcMain.handle('usage:setup', (_e, page: unknown) => {
+  setInterval(loginWatch, 60e3).unref()
+  ipcMain.handle('usage:setup', (_e, page: unknown, stage: unknown) => {
     if (settings().onboarded || typeof page !== 'string' || !SETUP.includes(page)) return
+    setup = { page, explained: explained(stage) }
     const s = load()
     if (s.setupAt === null) ((s.setupAt = Date.now()), save())
     journey(`setup_${page}`, setupSeconds())
     daily()
   })
+}
+
+/** The user closed onboarding before its end. Once per install, like every marker: where people first leave.
+ *  A quit is no leave: macOS's own Quit & Reopen after a Screen Recording grant quits the same way, and a quit
+ *  for good shows as no `setup_finished`. */
+export function setupLeft() {
+  if (!setup || settings().onboarded) return
+  journey('setup_left', { ...setup, ...setupSeconds() })
+  daily()
 }
 
 function load(): State {
@@ -116,8 +140,24 @@ function once(key: string, name: string, props: Props, done: () => void) {
     .finally(() => sending.delete(key))
 }
 
+/** Grip turned its login item on or off itself (Settings, onboarding): nothing for `loginWatch` to count. */
+export function loginSet(on: boolean) {
+  load().login = on
+  save()
+}
+
+/** Count a login item change Grip did not make, once the platform takes it; offline, the next look tries again. */
+function loginWatch() {
+  const s = load()
+  const now = app.getLoginItemSettings().openAtLogin
+  if (s.login === now) return
+  if (s.login === undefined || !on()) return loginSet(now) // a first look has nothing to compare with
+  once('login', 'login_item', { on: now, where: 'system' }, () => (s.login = now))
+}
+
 /** The day's count, the return markers, and every journey marker still due. */
 function daily() {
+  loginWatch()
   const s = load()
   const day = today()
   if (s.first) {
@@ -133,6 +173,7 @@ function daily() {
       month_first: !s.day || s.day.slice(0, 7) !== day.slice(0, 7) ? 'yes' : 'no',
       // ponytail: an install older than the journey has no first open and reads as later.
       age: s.first ? age(daysBetween(s.first, day)) : 'later',
+      at_login: app.getLoginItemSettings().openAtLogin, // turned off later, in Settings or System Settings
     }
     once('day', 'day', props, () => (s.day = day))
   }
