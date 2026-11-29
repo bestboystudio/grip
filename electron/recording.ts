@@ -116,6 +116,8 @@ function finish(dir: string, sources: RecordingSources, reason = 'user', message
         mic: !!sources.mic,
         system_audio: !!sources.system,
         stopped: reason,
+        // Which source went away, or ScreenCaptureKit's own error text: fixed system wording, never content.
+        ...(reason === 'source-lost' && message ? { why: message.replace(/\s*Your recording is safe up to that point\.$/, '').slice(0, 100) } : {}),
       })
       if (sources.camera) analyzeCamera(dir).catch((err) => console.error('analyzeCamera', dir, err))
       if (sources.mic) void analyzeVoice(dir)
