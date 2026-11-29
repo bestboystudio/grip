@@ -75,6 +75,11 @@ export const easeOut = cubic(0, 0, 0.58, 1)
  *  full speed in one frame, a jolt no hand in the video set off. */
 export const easeCamera = cubic(0.3, 0, 0, 1)
 
+/** A hand's reach, the minimum-jerk profile: speed rises and falls in one symmetric bell. The camera carried
+ *  along a cursor's trip runs on it, so it moves the way the hand does without copying the hand's own pauses
+ *  and corrections, each of which the whole picture showed as a stutter. */
+export const easeReach = (u: number) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * u * (10 - 15 * u + 6 * u * u))
+
 /** `--ease-glide` of the app's windows, cubic-bezier(0.32, 0.72, 0, 1): a loupe picked up off the screen and
  *  put back down. It is two thirds there at a fifth of the move, then lands long and soft, as a hand lifts glass. */
 export const easeGlide = cubic(0.32, 0.72, 0, 1)

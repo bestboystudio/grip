@@ -48,7 +48,13 @@ function setup(zooms: Zoom[], events: InputEvent[] = [], o: { width?: number; he
       return x >= r.x - 0.5 && x <= r.x + r.w + 0.5 && y >= r.y - 0.5 && y <= r.y + r.h + 0.5 && Math.hypot(x - cx, y - cy) <= radius + 0.5
     })
   }
-  return { p, view, screen, covered }
+  /** The largest share of the view's width or height that lies past the shown screen. */
+  const past = (t: number, W = 1920, H = 1200) => {
+    const r = layoutAt(p.layout, t).screen!.visible
+    const v = visible(view(t), W, H)
+    return Math.max(Math.max(r.x - v.x0, v.x1 - r.x - r.w, 0) / (v.x1 - v.x0), Math.max(r.y - v.y0, v.y1 - r.y - r.h, 0) / (v.y1 - v.y0))
+  }
+  return { p, view, screen, covered, past }
 }
 
 /** The part of the unzoomed output a view shows. */
@@ -173,7 +179,7 @@ test('clicked elements stay whole, but the cursor always stays in frame', () => 
   }
 })
 
-test('a click away from the framing re-centers the view on it and the clicks after it, setting off 0.28 s before the click', () => {
+test('a click away from the framing re-centers the view on it and the clicks after it, carried there along the trip of the cursor', () => {
   // A button in the top-right corner opens a dialog in the middle, filled in with three clicks: the action
   // moves there, and so does the view, framing them all, so the clicks after the first do not pan it again.
   // Clamped at the screen's edge for the button, the view reaches the dialog's first field just inside its
@@ -191,34 +197,37 @@ test('a click away from the framing re-centers the view on it and the clicks aft
   }
   // Centered between them (left where it was, the first field would sit at the zone's 0.4 edge) from the first click on.
   for (const t of [3.3, 4.5, 5.6, 7]) assert.ok(off(t, at(1606, 788.5)) < 0.06, `the dialog is ${off(t, at(1606, 788.5))} of the half view off center at ${t} s`)
-  // The corner button stays framed through its click, and the pan runs on the curve like a change of zooms.
+  // The corner button stays framed through its click, and the pan rides the cursor's trip to the dialog in one move.
   assert.ok(view(1.7).center.x >= view(1.5).center.x - 0.5, 'the pan leaves the corner button before its click')
   const x0 = view(1.5).center.x
   const x1 = view(3.4).center.x
   const when = (share: number) => frames(1.5, 3.4, 240).find((t) => (view(t).center.x - x0) / (x1 - x0) >= share)!
   // A spring as stiff as a zoom in whips across in a tenth of a second.
-  assert.ok(when(0.9) - when(0.1) >= 0.15, `the pan takes ${when(0.9) - when(0.1)} s`)
-  // The cursor leads and the pan lands through the click. There by the click, the view moves with the
-  // cursor and everything then stands still until the click.
-  assert.ok(Math.abs(when(0.001) - 2.72) < 0.02, `the pan sets off at ${when(0.001)} s for the click at 3 s`)
-  assert.ok(when(0.99) > 3 && when(0.99) < 3.3, `the pan lands at ${when(0.99)} s`)
+  assert.ok(when(0.9) - when(0.1) >= 0.3, `the pan takes ${when(0.9) - when(0.1)} s`)
+  // It sets off once the button has shown for a second, and lands with the cursor on the dialog: a pan
+  // that went on once the cursor rested swung the view on as the click came.
+  assert.ok(when(0.001) > 2 && when(0.001) < 2.3, `the pan sets off at ${when(0.001)} s`)
+  assert.ok(when(0.99) > 2.7 && when(0.99) <= 3, `the pan lands at ${when(0.99)} s, the cursor at 2.8 s`)
 })
 
-test('clamped: a zoomed view never shows background past the screen edge', () => {
-  for (const level of [2, 3.5]) {
+test('at the screen edge, a view zoomed in shows a quarter of its frame past it at most, less the shallower it is', () => {
+  for (const level of [1.25, 2, 3.5]) {
+    const room = 0.25 * Math.min(Math.log2(level), 1)
     for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1], [0.02, 0.5], [0.5, 0.99]]) {
-      const { view, covered } = setup([zoom({ start: 1, end: 5, level, target: point(x, y) })])
-      near(view(4).scale, level, 0.02)
-      assert.ok(covered(4), `level ${level} at ${x},${y}`)
+      const o = setup([zoom({ start: 1, end: 5, level, target: point(x, y) })])
+      near(o.view(4).scale, level, 0.02)
+      assert.ok(o.past(4) <= room + 1e-3, `level ${level} at ${x},${y}: ${o.past(4)} of the view past the edge`)
+      // A corner moves toward the middle of the frame: held at the frame's edge, a menu bar is never framed.
+      if (x === 0 && y === 0) near(o.past(4), room, 1e-3, `level ${level} at the corner`)
     }
   }
-  // Cropped: aimed anywhere on the recording, the view stays inside the crop.
+  // Cropped: aimed anywhere on the recording, the view keeps to the crop by the same rule.
   const project = createProject('t', { duration: 20, screen: SCREEN })
   project.crop = { x: 0.5, y: 0.25, w: 0.4, h: 0.5 }
   for (const [x, y] of [[0, 0], [1, 1], [0.1, 0.9], [0.7, 0.5]]) {
-    const { view, covered } = setup([zoom({ start: 1, end: 5, level: 2, target: point(x, y) })], [], { project })
-    near(view(4).scale, 2, 0.02)
-    assert.ok(covered(4), `cropped, at ${x},${y}`)
+    const o = setup([zoom({ start: 1, end: 5, level: 2, target: point(x, y) })], [], { project })
+    near(o.view(4).scale, 2, 0.02)
+    assert.ok(o.past(4) <= 0.25 + 1e-3, `cropped, at ${x},${y}: ${o.past(4)}`)
   }
 })
 
@@ -303,7 +312,7 @@ test('vertical output: the screen covers the frame and the camera follows the cu
   const W = 1080
   const H = 1920
   const events = moves([[0, 100, 900], [4, 2780, 900], [6, 1400, 1700], [10, 1400, 1700]])
-  const { p, view, screen, covered } = setup([zoom({ start: 4.5, end: 5.5 }), zoom({ start: 7, end: 9, level: 5 })], events, { width: W, height: H, duration: 10 })
+  const { p, view, screen, covered, past } = setup([zoom({ start: 4.5, end: 5.5 }), zoom({ start: 7, end: 9, level: 5 })], events, { width: W, height: H, duration: 10 })
   const base = view(3).scale
   assert.ok(base >= (H / screen(0).h) * (1 - 1e-6) && base < (H / screen(0).h) * 1.05, `base ${base}`) // samples are float32
   near(view(5.3).scale, base, 1e-3) // level 2 is less than the base view already magnifies
@@ -311,7 +320,9 @@ test('vertical output: the screen covers the frame and the camera follows the cu
   for (const t of frames(0, 10)) {
     const v = visible(view(t), W, H)
     const c = cursorAt(p.cursor, t)!
-    assert.ok(covered(t, W, H), `background shows at t=${t}`)
+    // Zoomed in past the rest framing, the view may show a little background at the screen's edge.
+    const room = 0.25 * Math.min(Math.max(Math.log2(view(t).scale / base), 0), 1)
+    assert.ok(room > 1e-3 ? past(t, W, H) <= room + 1e-3 : covered(t, W, H), `background shows at t=${t}`)
     assert.ok(c.x >= v.x0 && c.x <= v.x1 && c.y >= v.y0 && c.y <= v.y1, `cursor out of frame at t=${t}`)
   }
   assert.ok(view(4.5).center.x > view(0).center.x + 500, 'follows the cursor across')
@@ -344,16 +355,17 @@ test('split layouts zoom inside the screen panel and leave the stack in place', 
   const panel = layoutAt(p.layout, 1).screen!.viewport
   assert.ok(panel.h < H / 2, 'stacked: the panel is the screen frame, not the whole output')
   near(view(1).scale, 1, 1e-9)
-  near(view(1).center.x, W / 2, 1e-6)
-  near(view(1).center.y, H / 2, 1e-6) // unzoomed: the screen stays in its panel
+  near(view(1).center.x, W / 2, 1e-3) // samples are float32
+  near(view(1).center.y, H / 2, 1e-3) // unzoomed: the screen stays in its panel
   const v = view(7)
   near(v.scale, 2, 0.02)
-  // The panel shows screen content only, around the zoom target.
+  // The panel shows the screen around the zoom target, and past its edge a quarter of the panel at most.
   const r = layoutAt(p.layout, 7).screen!.rect
   const un = (x: number, y: number) => ({ x: (x - W / 2) / v.scale + v.center.x, y: (y - H / 2) / v.scale + v.center.y })
+  const [mx, my] = [(0.25 * panel.w) / v.scale + 0.5, (0.25 * panel.h) / v.scale + 0.5]
   for (const [x, y] of [[panel.x, panel.y], [panel.x + panel.w, panel.y + panel.h]]) {
     const u = un(x, y)
-    assert.ok(u.x >= r.x - 0.5 && u.x <= r.x + r.w + 0.5 && u.y >= r.y - 0.5 && u.y <= r.y + r.h + 0.5, `panel corner ${x},${y} shows ${u.x},${u.y}`)
+    assert.ok(u.x >= r.x - mx && u.x <= r.x + r.w + mx && u.y >= r.y - my && u.y <= r.y + r.h + my, `panel corner ${x},${y} shows ${u.x},${u.y}`)
   }
   const c = un(panel.x + panel.w / 2, panel.y + panel.h / 2)
   assert.ok(c.x > r.x + r.w / 2 && c.y < r.y + r.h / 2, 'aimed at the target')
@@ -576,9 +588,10 @@ test('generateAutoZooms: a jump more than a view away ends the zoom, and the cam
   const path: Array<[number, number, number]> = [[0, 1800, 150], [4.2, 1800, 150], [4.4, 1400, 1700], [5.6, 1400, 1700], [5.8, 1900, 180], [8.3, 1900, 180], [8.5, 1400, 1700], [9.5, 1400, 1700], [12, 900, 1100], [20, 900, 1100]]
   const clicks = [click(3, top), click(3.6, top), click(5, tab), click(7, [1900, 180]), click(7.5, [1950, 200]), click(8, [1900, 180]), click(9, tab), click(13, field), click(13.5, [950, 1150])]
   const zs = generateAutoZooms([...moves(path), ...clicks].sort((a, b) => a.t - b.t), sources, { enabled: true, level: 2 }, {}, [])
-  // The top, the tab 1 s after it pulls out gets none, the top again until the cursor sets off at 8.3 s,
-  // the tab right after gets none, and the form, with the camera out 2 s first.
-  assert.deepEqual(zs.map((z) => [+z.start.toFixed(2), +z.end.toFixed(2)]), [[2.72, 4], [6.72, 8.31], [12.72, 14]])
+  // The top, out 0.28 s before the cursor sets off at 4.2 s; the tab 1 s after it gets none; the top again,
+  // out before the cursor sets off at 8.3 s; the tab right after gets none; and the form, with the camera
+  // out 2 s first. Out only as the cursor left, the first flick dragged the view still zoomed in along.
+  assert.deepEqual(zs.map((z) => [+z.start.toFixed(2), +z.end.toFixed(2)]), [[2.72, 3.93], [6.72, 8.03], [12.72, 14]])
 })
 
 test('generateAutoZooms: a cursor that sets off to point at something after a zoom keeps the camera in, following it there', () => {
@@ -777,8 +790,8 @@ test('zoom problems: each fix leaves nothing to fix, and the camera then holds s
     ['cut out', [zoom({ id: 'z', start: 5.5, end: 7.5 })], /never plays/, { type: 'remove_zoom', id: 'z' }],
     ['a stretch out over the cut', [zoom({ id: 'y', start: 1, end: 3 }), zoom({ id: 'z', start: 3.3, end: 4.9 })], /Zooms y to z/, { type: 'set_zoom', id: 'z', end: 4.4 }],
     ['a loupe out over the cut', [zoom({ id: 'z', start: 1, end: 4.95, mode: 'loupe' })], /the loupe moves out over 4.95-5.19 s/, { type: 'set_zoom', id: 'z', end: 4.76 }],
-    ['a glide that never lands', [zoom({ id: 'y', start: 9, end: 12, target: pt(0.2, 0.25) }), zoom({ id: 'z', start: 12.2, end: 13, target: pt(0.8, 0.75) })], /glides to it from zoom y over 9.2-10.17 s and moves on at 10 s/, { type: 'set_zoom', id: 'z', end: 10.67 }, 10.3],
-    ['a glide into the end', [zoom({ id: 'y', start: 15, end: 19, target: pt(0.2, 0.25) }), zoom({ id: 'z', start: 19.2, end: 20, target: pt(0.8, 0.75) })], /holds only 0 s. Hold it at least 0.5 s/, [{ type: 'set_zoom', id: 'y', end: 15.53 }, { type: 'set_zoom', id: 'z', start: 15.53 }], 16.9],
+    ['a glide that never lands', [zoom({ id: 'y', start: 9, end: 12, target: pt(0.2, 0.25) }), zoom({ id: 'z', start: 12.2, end: 13, target: pt(0.8, 0.75) })], /glides to it from zoom y over 9.2-10.22 s and moves on at 10 s/, { type: 'set_zoom', id: 'z', end: 10.73 }, 10.3],
+    ['a glide into the end', [zoom({ id: 'y', start: 15, end: 19, target: pt(0.2, 0.25) }), zoom({ id: 'z', start: 19.2, end: 20, target: pt(0.8, 0.75) })], /holds only 0 s. Hold it at least 0.5 s/, [{ type: 'set_zoom', id: 'y', end: 15.47 }, { type: 'set_zoom', id: 'z', start: 15.47 }], 16.9],
   ]
   for (const [name, zooms, message, fix, holds] of cases) {
     const project = createProject('t', { duration: 20, screen: SCREEN, events: 'sources/events.jsonl' })

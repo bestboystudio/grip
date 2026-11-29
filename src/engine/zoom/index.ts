@@ -41,7 +41,7 @@ import { mapRange, toOutput, type TimeMap } from '../../shared/timemap.ts'
 import type { Loupe, SceneInput, View } from '../scene.ts'
 import { frameOf, pipCameraAt, screenAt, type prepareLayout, type ScreenPlace } from '../layout.ts'
 import { cursorPoint, type prepareCursor } from '../motion/index.ts'
-import { easeCamera, easeGlide, easeOut, springProgress, mix, type SpringConfig } from '../motion/spring.ts'
+import { easeCamera, easeGlide, easeOut, easeReach, springProgress, mix, type SpringConfig } from '../motion/spring.ts'
 import { idleSegments, typingSegments, type Segment } from '../input/index.ts'
 
 const DT = 1 / 120 // s between camera samples
@@ -67,8 +67,17 @@ const zoomTime = (level: number, pace: number) => pace * moveTime(Math.abs(Math.
 const DEAD_ZONE = 0.5
 const STILL = 0.01 // output widths per s: a slower cursor is at rest, where a move ends
 const MOVE_STEPS = 6 // camera steps (50 ms) over which the cursor's motion is read
+const TRIP_PAUSE = 0.5 // s: a shorter pause that carries on the same way joins the moves on either side
+const REFRAME = 0.2 // of the half view: a click re-frames the view at least this far, or not at all
+const SNAP = 0.05 // of the half view: a framing that jumps further in one step glides there
+const RELEASE = 0.5 // s: a clicked place lets go of the view over this last part of its window
 const FOCUS_ZONE = 0.4 // clicked elements and typing stay this close to the center, so they show whole
 const EDGE_ZONE = 0.85 // the cursor never gets closer to the frame edge than this
+/** A view zoomed in twice past its rest scale may show this share of its half size past the screen's
+ *  edge (less, the shallower it is), so a place at the edge sits clear of the frame's own edge. Held at
+ *  the edge, a menu bar or toolbar sat on the frame's edge, never framed. Room for the place to sit
+ *  centered fills up to three quarters of the frame with background at a corner. */
+const EDGE_ROOM = 0.5
 const WALL_ZONE = 0.95 // ...and when a fast flick outruns the trailing spring, never past this
 const CAMERA_CLEAR = 28 // screen points x cursor size (about a cursor's height, magnified with it by the
 // zoom) the cursor and clicked elements keep from a picture-in-picture camera
@@ -263,10 +272,12 @@ function inner(r: Rect, radius: number): Rect {
   return { x: r.x + i, y: r.y + i, w: r.w - 2 * i, h: r.h - 2 * i }
 }
 
-/** Nearest center at scale s whose view of viewport vp stays inside rect r (and always inside vp). */
-function clampCenter(c: Pt, r: Rect, s: number, vp: Rect): Pt {
+/** Nearest center at scale s whose view of viewport vp stays inside rect r, or past its edges by up to
+ *  EDGE_ROOM once zoomed in from the rest scale `base` (and inside vp while the view is larger than r). */
+function clampCenter(c: Pt, r: Rect, s: number, vp: Rect, base: number): Pt {
+  const inside = 1 - EDGE_ROOM * magnified(s, base)
   const axis = (v: number, lo: number, size: number, view: number, from: number, full: number) =>
-    view <= size ? clamp(v, lo + view / 2, lo + size - view / 2) : clamp(lo + size / 2, from + view / 2, from + full - view / 2)
+    view <= size ? clamp(v, lo + (inside * view) / 2, lo + size - (inside * view) / 2) : clamp(lo + size / 2, from + view / 2, from + full - view / 2)
   return { x: axis(c.x, r.x, r.w, vp.w / s, vp.x, vp.w), y: axis(c.y, r.y, r.h, vp.h / s, vp.y, vp.h) }
 }
 
@@ -321,7 +332,7 @@ const keep = (c: Pt, p: Pt, rx: number, ry: number): Pt => ({ x: clamp(c.x, p.x 
  *  the camera the aim had it on, and the aim holds while it clears p by up to m more, so a cursor
  *  jittering at the camera's edge (with a clicked field pulling the view the other way) neither
  *  shakes the view nor flips it from one side of the camera to the other. */
-function clear(c: Pt, p: Pt, hold: Pt | null, cam: Rect, m: number, s: number, vp: Rect, bounds: Rect): Pt {
+function clear(c: Pt, p: Pt, hold: Pt | null, cam: Rect, m: number, s: number, vp: Rect, bounds: Rect, base: number): Pt {
   const mx = vp.x + vp.w / 2
   const my = vp.y + vp.h / 2
   // The side of the frame the camera sits on, and its inner edges grown by m.
@@ -332,14 +343,14 @@ function clear(c: Pt, p: Pt, hold: Pt | null, cam: Rect, m: number, s: number, v
   // How far p shows past each edge with the view centered at v (past both: under the camera).
   const pastX = (v: Pt) => sx * (mx + (p.x - v.x) * s - ex)
   const pastY = (v: Pt) => sy * (my + (p.y - v.y) * s - ey)
-  const q = clampCenter(c, bounds, s, vp) // where the view will be
+  const q = clampCenter(c, bounds, s, vp, base) // where the view will be
   const dx = pastX(q)
   const dy = pastY(q)
   if (dx <= 0 || dy <= 0) return c
   // The least pan along each axis that clears p, where the bounds allow it.
   const x = q.x + (sx * dx) / s
   const y = q.y + (sy * dy) / s
-  const k = clampCenter({ x, y }, bounds, s, vp)
+  const k = clampCenter({ x, y }, bounds, s, vp, base)
   const okX = Math.abs(k.x - x) < 1e-6
   const okY = Math.abs(k.y - y) < 1e-6
   const hx = hold ? pastX(hold) : dx
@@ -540,10 +551,12 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
     // Off the shown area (another display, or cropped away): nothing to follow.
     return c && c.x >= r.x && c.x <= r.x + r.w && c.y >= r.y && c.y <= r.y + r.h ? { x: c.x, y: c.y } : null
   }
-  // The cursor's moves, per step: travel one way, from where it rests or turns back to where it rests or
-  // turns back again, so a cursor that fidgets makes moves that end close by. Motion is read over MOVE_STEPS
-  // steps, which bridges the still steps of a path with no smoothing between its events. A moving step's
-  // move runs from step `from` to step `to`; `len`, the path length to each step, says how far along it is.
+  // The cursor's trips, per step: travel one way, from where it rests or turns back to where it rests or
+  // turns back again, so a cursor that fidgets makes trips that end close by. A pause under TRIP_PAUSE on
+  // the way, such as down a page and then across it, is part of the trip: the camera glides on through it.
+  // Split there, it stopped and set off again with the hand, a stutter on every trip. Motion is read over
+  // MOVE_STEPS steps, which bridges the still steps of a path with no smoothing between its events. A moving
+  // step's trip runs from step `from` to step `to`.
   const K = Math.ceil(map.duration / DT)
   const X = new Float64Array(K + 1)
   const Y = new Float64Array(K + 1)
@@ -554,13 +567,19 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
   }
   const dx = (k: number) => (k < MOVE_STEPS ? 0 : X[k] - X[k - MOVE_STEPS])
   const dy = (k: number) => (k < MOVE_STEPS ? 0 : Y[k] - Y[k - MOVE_STEPS])
-  const moving = new Uint8Array(K + 1)
-  for (let k = 0; k <= K; k++) moving[k] = +(Math.hypot(dx(k), dy(k)) >= STILL * W * MOVE_STEPS * DT)
-  const starts = (k: number) => moving[k] && (!moving[k - 1] || dx(k) * dx(k - MOVE_STEPS) + dy(k) * dy(k - MOVE_STEPS) < 0)
-  const len = new Float64Array(K + 1)
+  const raw = new Uint8Array(K + 1)
+  for (let k = 0; k <= K; k++) raw[k] = +(Math.hypot(dx(k), dy(k)) >= STILL * W * MOVE_STEPS * DT)
+  const moving = raw.slice()
+  const ahead = (k: number) => Math.min(k + MOVE_STEPS, K)
+  for (let k = 1, rest = -1; k <= K; k++) {
+    if (!raw[k] && raw[k - 1]) rest = k
+    else if (raw[k] && !raw[k - 1] && rest > 0 && (k - rest) * DT < TRIP_PAUSE && dx(rest - 1) * dx(ahead(k)) + dy(rest - 1) * dy(ahead(k)) >= 0) moving.fill(1, rest, k)
+  }
+  const turns = (k: number) => raw[k] && raw[k - MOVE_STEPS] && dx(k) * dx(k - MOVE_STEPS) + dy(k) * dy(k - MOVE_STEPS) < 0
+  const starts = (k: number) => moving[k] && (!moving[k - 1] || turns(k))
   const from = new Int32Array(K + 1)
   const to = new Int32Array(K + 1)
-  for (let k = 1; k <= K; k++) (len[k] = len[k - 1] + (Math.hypot(X[k] - X[k - 1], Y[k] - Y[k - 1]) || 0)), (from[k] = starts(k) ? k - 1 : moving[k] ? from[k - 1] : k)
+  for (let k = 1; k <= K; k++) from[k] = starts(k) ? k - 1 : moving[k] ? from[k - 1] : k
   to[K] = K
   for (let k = K - 1; k >= 0; k--) to[k] = moving[k] && moving[k + 1] && !starts(k + 1) ? to[k + 1] : k
   let move = null as { a: number; p: number; from: Pt; to: Pt | null } | null // the cursor's move now, and where it takes the view
@@ -586,7 +605,7 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
   const target = [0, 0, 0] // what the springs chase
   const goal = [0, 0, 0] // the framing the camera was headed for at the last step
   const step = [0, 0, 0] // and how far it moved over that step
-  let glide: { t0: number; dur: number; off: number[]; from: number } | null = null
+  let glide: { t0: number; dur: number; off: number[]; from: number; v: number[] } | null = null
   let aim: Pt | null = null // where the follow camera wants its center
   let caught = false // the cursor has been in view since the camera began following it
   let prev: Seg | null = null
@@ -631,18 +650,28 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
       // Where the view centers p: against the screen's edge it cannot center a place there. Judged by p
       // alone, every move along a toolbar at the top of the screen looked far from a view clamped there,
       // and the view re-centered sideways on each one, swaying left and right as the cursor went along it.
-      const reach = (p: Pt) => clampCenter(p, bounds, s, vp)
-      // A move that ends past the dead zone carries the view to center its end, as far along as the cursor is.
+      const reach = (p: Pt) => clampCenter(p, bounds, s, vp, b0)
+      // A trip that ends past the dead zone carries the view to center its end, setting off and landing with
+      // the cursor on a hand's curve.
       const j = Math.min(K, Math.round(tl / DT))
       if (!cp || !moving[j]) move = null
       else {
         const a = from[j]
-        const L = len[to[j]] - len[a]
-        const p = L > 0 ? (len[j] - len[a]) / L : 1
-        const end = { x: X[to[j]], y: Y[to[j]] }
-        if (move?.a !== a) move = { a, p, from: c, to: outside(reach(end), c, DEAD_ZONE) ? reach(end) : null }
+        const p = to[j] > a ? (j - a) / (to[j] - a) : 1
+        // A trip to a click lands on the click's framing, with the places after it that fit: landed on the
+        // cursor instead, the view swung on to them as the click came. A trip shorter than the dead zone
+        // goes nowhere, however far from the view it ends: a cursor jittering beside a field that held the
+        // view swung the view to it and back on every leg.
+        if (move?.a !== a) {
+          const end = { x: X[to[j]], y: Y[to[j]] }
+          const t1 = to[j] * DT + TRIP_PAUSE
+          const i = frames.findIndex((f) => f.a + lead >= a * DT && f.a + lead <= t1 && !outside(f.p, end, FOCUS_ZONE))
+          const there = reach(seg && i >= 0 ? together(frames, i, seg.b, hw, hh) : end)
+          const goes = outside(end, { x: X[a], y: Y[a] }, DEAD_ZONE)
+          move = { a, p, from: c, to: goes && outside(there, c, DEAD_ZONE) ? there : null }
+        }
         const u = move.p < 1 ? (p - move.p) / (1 - move.p) : 1
-        if (move.to) c = { x: mix(move.from.x, move.to.x, u), y: mix(move.from.y, move.to.y, u) }
+        if (move.to) c = { x: mix(move.from.x, move.to.x, easeReach(u)), y: mix(move.from.y, move.to.y, easeReach(u)) }
       }
       // Click and typing places open their windows in order. One outside the focus zone, of the view or
       // of the run of places it frames, moves the action there: the view re-centers on it and the places
@@ -650,40 +679,56 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
       // edge, or left where it is because a view clamped at the screen's edge happens to reach it, a dialog
       // opened from a corner button stays at the frame's side.
       const far = (p: Pt) => outside(reach(p), c, FOCUS_ZONE) || (!!run && outside(p, run, FOCUS_ZONE))
+      // A re-frame by a sliver reads as the camera twitching before the click: the place shows well enough.
       for (let f; (f = frames[entered]) && f.a <= t; entered++) {
-        if (seg && far(f.p)) (c = run = together(frames, entered, seg.b, hw, hh)), (recenter = true), (move = null)
+        if (!seg || !far(f.p)) continue
+        run = together(frames, entered, seg.b, hw, hh)
+        if (outside(reach(run), c, REFRAME)) (c = run), (recenter = true), (move = null)
       }
       // The latest place open holds the view; a newer one releases it. Between places the cursor roams a
       // dead zone; while a place holds the view, or a move carries it, the cursor only has to stay in frame.
-      const spot = entered && frames[entered - 1].b >= tl ? frames[entered - 1].p : null
-      if (cp && !spot && !move?.to) c = keep(c, cp, DEAD_ZONE * hw, DEAD_ZONE * hh)
-      const focus = spot ? [spot, ...points] : points // targeted points, which the level makes room for, go last
-      for (const p of focus) c = keep(c, p, FOCUS_ZONE * hw, FOCUS_ZONE * hh)
+      // A place lets go over the last RELEASE of its window, so a trip it held back sets off smoothly: let
+      // go at once, the view jumped after the cursor.
+      const open = entered ? frames[entered - 1] : null
+      const held = open && open.b >= tl ? easeReach((open.b - tl) / RELEASE) : 0
+      const toward = (p: Pt, q: Pt, w: number) => ({ x: mix(p.x, q.x, w), y: mix(p.y, q.y, w) })
+      if (cp && !move?.to && held < 1) c = toward(keep(c, cp, DEAD_ZONE * hw, DEAD_ZONE * hh), c, held)
+      if (held) c = toward(c, keep(c, open!.p, FOCUS_ZONE * hw, FOCUS_ZONE * hh), held)
+      for (const p of points) c = keep(c, p, FOCUS_ZONE * hw, FOCUS_ZONE * hh) // which the level makes room for
       // The camera as it will sit once the view gets there (it steps back while zoomed in).
       const pip = pipCameraAt(layout, tl, magnified(s, b0))
       if (pip) {
         const m = CAMERA_CLEAR * (screen.scale || 1) * (r.w / screen.width) * Math.max(1, project.style.cursor.size) * s
-        for (const p of focus) c = clear(c, p, aim, pip, m, s, vp, bounds)
-        if (cp) c = clear(c, cp, aim, pip, m, s, vp, bounds)
+        for (const p of points) c = clear(c, p, aim, pip, m, s, vp, bounds, b0)
+        if (held) c = toward(c, clear(c, open!.p, aim, pip, m, s, vp, bounds, b0), held)
+        if (cp) c = clear(c, cp, aim, pip, m, s, vp, bounds, b0)
       }
       if (cp) c = keep(c, cp, EDGE_ZONE * hw, EDGE_ZONE * hh)
-      c = aim = clampCenter(c, bounds, s, vp)
+      c = aim = clampCenter(c, bounds, s, vp, b0)
     }
     while (entered < frames.length && frames[entered].a <= t) entered++ // not following, places pass unframed
-    c = clampCenter(c, bounds, s, vp)
+    c = clampCenter(c, bounds, s, vp, b0)
 
     const cut = k === 0 || (seg !== prev && cutsTo(prev?.zooms ?? [], zs))
     const next = [c.x, c.y, s]
     // A framing moved on from where the last one was headed: zooming in or out, one zoom into the next,
     // or re-centering on a new place. A zoom taking over the same framing carries on as one.
-    const moved = Math.hypot(c.x - goal[0] - step[0], c.y - goal[1] - step[1]) > 0.5 || Math.abs(s - goal[2] - step[2]) > 1e-4
-    for (let i = 0; i < 3; i++) (step[i] = cut ? 0 : next[i] - goal[i]), (goal[i] = next[i])
+    const off = Math.hypot(c.x - goal[0] - step[0], c.y - goal[1] - step[1])
+    const moved = off > 0.5 || Math.abs(s - goal[2] - step[2]) > 1e-4
+    // Any other jump, such as a clicked place letting go of the view mid trip, glides too: a spring given
+    // a step sets off at full pull in one frame.
+    const jumped = off > (SNAP * vp.w) / (2 * s)
+    const sets = !cut && (((seg !== prev || recenter) && moved) || jumped) // off on a glide, from the framing's own speed of 0
+    for (let i = 0; i < 3; i++) (step[i] = cut || sets ? 0 : next[i] - goal[i]), (goal[i] = next[i])
     if (cut) glide = null
-    else if ((seg !== prev || recenter) && moved) {
+    else if (sets) {
       // Move there from where the camera is. Its center keeps the offset, gliding away, so following
       // the cursor carries on throughout.
+      // A camera already moving carries its speed into the move, which bends toward the new framing: set
+      // off from rest, it stopped dead in one frame, then left again.
       const off = [pos[0] - c.x, pos[1] - c.y]
-      glide = { t0: t, dur: pace * glideTime(off, pos[2], s, vp), off, from: pos[2] }
+      const v = k > 1 ? [0, 1].map((i) => (data[3 * (k - 1) + i] - data[3 * (k - 2) + i]) / DT) : [0, 0]
+      glide = { t0: t, dur: pace * glideTime(off, pos[2], s, vp), off, from: pos[2], v }
     }
     const u = glide ? (t - glide.t0) / glide.dur : 1
     if (glide) {
@@ -695,7 +740,8 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
       const s0 = glide.from
       const v = s * (s0 / s) ** left
       const at = (a: number, b: number) => (Math.abs(s - s0) < 1e-4 ? b + (a - b) * left : ((b * s - a * s0) / (s - s0)) * (1 - s0 / v) + (a * s0) / v)
-      next.splice(0, 3, at(c.x + glide.off[0], c.x), at(c.y + glide.off[1], c.y), v)
+      const carry = glide.dur * u * (1 - u) ** 2 // the Hermite term: speed v at the start, gone by the end
+      next.splice(0, 3, at(c.x + glide.off[0], c.x) + glide.v[0] * carry, at(c.y + glide.off[1], c.y) + glide.v[1] * carry, v)
     }
     for (let i = 0; i < 3; i++) target[i] = next[i]
 
@@ -716,7 +762,7 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
       const ry = (WALL_ZONE * vp.h) / (2 * v)
       caught ||= Math.abs(now.x - pos[0]) <= rx && Math.abs(now.y - pos[1]) <= ry
       const p = caught ? keep({ x: pos[0], y: pos[1] }, now, rx, ry) : { x: pos[0], y: pos[1] }
-      const w = glide ? p : clampCenter(p, bounds, v, vp)
+      const w = glide ? p : clampCenter(p, bounds, v, vp, b0)
       pos[0] = w.x
       pos[1] = w.y
     } else caught = false
@@ -745,9 +791,10 @@ export function viewAt(z: ReturnType<typeof prepareZoom>, t: number): View {
   const at = (o: number) => mix(data[3 * i + o], data[3 * j + o], w)
   const scale = at(2)
   const vp = screenAt(z.layout, tc)?.viewport ?? { x: 0, y: 0, w: W, h: H }
-  // Never show past the viewport's edge, even mid-animation.
-  const x = clamp(at(0), vp.x + vp.w / (2 * scale), vp.x + vp.w - vp.w / (2 * scale))
-  const y = clamp(at(1), vp.y + vp.h / (2 * scale), vp.y + vp.h - vp.h / (2 * scale))
+  // Never further past the viewport's edge than a view may aim, even mid-animation.
+  const inside = (1 - EDGE_ROOM) / (2 * scale)
+  const x = clamp(at(0), vp.x + vp.w * inside, vp.x + vp.w - vp.w * inside)
+  const y = clamp(at(1), vp.y + vp.h * inside, vp.y + vp.h - vp.h * inside)
   // Viewport space -> output: the content at the viewport's center lands there, not at the output's.
   return { center: { x: x - (vp.x + vp.w / 2 - W / 2) / scale, y: y - (vp.y + vp.h / 2 - H / 2) / scale }, scale }
 }
@@ -874,16 +921,18 @@ export function generateAutoZooms(events: InputEvent[], sources: Sources, autoZo
       break
     }
     if (after && far(at, after)) {
-      // Out as the cursor sets off for the next action, far away: still in, the camera drags the view
-      // after the cursor across the screen, and shows that action out of frame.
-      // With no cursor moves to tell when it sets off, out by the action.
+      // Out LEAD before the cursor sets off for the next action, far away, as a zoom in sets off before its
+      // click: still in, the camera drags the view after the cursor across the screen, and shows that action
+      // out of frame. Out only as the cursor left, the first flick outran the view still zoomed in and
+      // dragged it along at several frames a second. With no cursor moves to tell when it sets off, out by
+      // the action.
       while (e < events.length && events[e].t <= done) e++
       let leave = next
       for (let x = e, moved = false; x < events.length && events[x].t < after.t0; x++) {
         const ev = events[x]
         if (ev.type !== 'move') continue
         if (!moved) (moved = true), (leave = done)
-        if (Math.hypot(ev.x - at.x, ev.y - at.y) < away) leave = ev.t
+        if (Math.hypot(ev.x - at.x, ev.y - at.y) < away) leave = Math.max(done, ev.t - LEAD)
       }
       if (end > leave) {
         if (leave - start < MIN_AUTO) continue
@@ -973,8 +1022,9 @@ export function zoomProblems(p: Project, m: TimeMap, layout: ReturnType<typeof p
     const at = screenAt(layout, t)
     if (!at) return null
     const bounds = inner(at.visible, at.screenRadius)
-    const f = framing(zs, at.screen, at.viewport, baseScale(at.viewport, at.visible, frameOf(layout, at), bounds), null)
-    return { c: clampCenter(f.mid!, bounds, f.s, at.viewport), s: f.s, vp: at.viewport }
+    const base = baseScale(at.viewport, at.visible, frameOf(layout, at), bounds)
+    const f = framing(zs, at.screen, at.viewport, base, null)
+    return { c: clampCenter(f.mid!, bounds, f.s, at.viewport, base), s: f.s, vp: at.viewport }
   }
   const segs = segments(on.filter((z) => z.mode !== 'loupe'), m)
   const glides = segs.flatMap((g, i) => {

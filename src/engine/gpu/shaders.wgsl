@@ -134,7 +134,8 @@ fn boxShadow(p: vec2f, half: vec2f, sigma: f32, r: f32) -> f32 {
 
 // ---- Zoomed layer: background, shadow, device, screen with masks ----
 
-fn background(u: vec2f) -> vec3f { return textureSampleLevel(bgTex, samp, u / F.a.xy, 0.0).rgb; }
+// Mirrored past the frame's edge, where a zoomed view may reach: clamped, the edge's pixels smear into streaks.
+fn background(u: vec2f) -> vec3f { return textureSampleLevel(bgTex, samp, 1.0 - abs(1.0 - abs(u / F.a.xy)), 0.0).rgb; }
 
 fn shadowAlpha(u: vec2f) -> f32 {
   let unit = F.a.z;
