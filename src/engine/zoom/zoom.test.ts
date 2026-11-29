@@ -555,6 +555,20 @@ test('generateAutoZooms: merges, leads, holds, covers typing, skips the erratic'
   assert.deepEqual([+last.start.toFixed(2), last.end], [43.12, 45], 'too close to the end to zoom out: it holds to the end')
 })
 
+test('generateAutoZooms: a jump more than a view away ends the zoom, and the camera stays out for an action too soon after', () => {
+  // Clicks at the top, a tab at the bottom, clicks at the top, a tab at the bottom, then a form in the
+  // middle, each a quick flick away. As one zoom, the camera whipped across the whole screen at every flick.
+  const sources = createProject('t', { duration: 20, screen: SCREEN }).sources
+  const click = (t: number, [x, y]: number[]): InputEvent => ({ t, type: 'down', x, y, button: 'left' })
+  const [top, tab, field] = [[1800, 150], [1400, 1700], [900, 1100]]
+  const path: Array<[number, number, number]> = [[0, 1800, 150], [4.2, 1800, 150], [4.4, 1400, 1700], [5.6, 1400, 1700], [5.8, 1900, 180], [8.3, 1900, 180], [8.5, 1400, 1700], [9.5, 1400, 1700], [12, 900, 1100], [20, 900, 1100]]
+  const clicks = [click(3, top), click(3.6, top), click(5, tab), click(7, [1900, 180]), click(7.5, [1950, 200]), click(8, [1900, 180]), click(9, tab), click(13, field), click(13.5, [950, 1150])]
+  const zs = generateAutoZooms([...moves(path), ...clicks].sort((a, b) => a.t - b.t), sources, { enabled: true, level: 2 }, {}, [])
+  // The top, the tab 1 s after it pulls out gets none, the top again until the cursor sets off at 8.3 s,
+  // the tab right after gets none, and the form, with the camera out 2 s first.
+  assert.deepEqual(zs.map((z) => [+z.start.toFixed(2), +z.end.toFixed(2)]), [[2.72, 4], [6.72, 8.31], [12.72, 14]])
+})
+
 test('generateAutoZooms: a cursor that sets off to point at something after a zoom keeps the camera in, following it there', () => {
   // Submit a form, wait for it to close, then point at what it added: the camera stays in, follows the
   // cursor to the new row, and holds on it a moment before it zooms out.
@@ -567,6 +581,7 @@ test('generateAutoZooms: a cursor that sets off to point at something after a zo
   const zs = generateAutoZooms(take(4.8, [1800, 700]), sources, on, {}, [])
   assert.deepEqual(spans(zs), [['zoom', 2.72, 6.6]], 'in until 1.3 s after the cursor rests')
   assert.deepEqual(spans(generateAutoZooms(take(4.8, [1440, 880]), sources, on, {}, [])), [['zoom', 2.72, 4]], 'a nudge points at nothing new')
+  assert.deepEqual(spans(generateAutoZooms(take(4.8, [2870, 900]), sources, on, {}, [])), [['zoom', 2.72, 4]], 'pointing more than a view away is seen whole')
   assert.deepEqual(spans(generateAutoZooms(take(6.5, [1800, 700]), sources, on, {}, [])), [['zoom', 2.72, 4]], 'setting off long after is not a follow-up')
   const next = (t: number) => [press(t, 'down', 1800, 700), press(t + 0.1, 'up', 1800, 700)]
   assert.deepEqual(spans(generateAutoZooms(take(5.9, [1800, 700], next(7.6)), sources, on, {}, [])), [['zoom', 2.72, 7.32], ['zoom', 7.32, 8.6]], 'in up to the next zoom, not out and back in')

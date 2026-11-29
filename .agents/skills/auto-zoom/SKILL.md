@@ -12,8 +12,12 @@ Turning clicks and typing into camera direction.
 - An auto zoom pulls out 0.4 s after its last click, keystroke, or release, once it has shown its framing for 1 s.
   Held 2 s, the view stays on the spot of a dialog its submit just closed, while what the submit did shows elsewhere.
   Clicks still join one zoom as if each held 2 s: pulling out and back in between clicks a few seconds apart looks erratic.
+- A click more than a view away from the one before ends the zoom: no view frames both, and getting there streams the whole screen past at the zoom level.
+  The zoom pulls out as the cursor sets off for it, and an action less than 2 s after a zoom elsewhere gets no zoom of its own.
+  Kept in one zoom, a take that went back and forth between tabs at the bottom of a page and controls at its top whipped the camera across the screen on every trip.
 - After an auto zoom, a cursor that sets off within 2 s and comes to rest elsewhere is pointing at what the action did: the camera stays in, follows it there, and holds 1.3 s once it rests.
   Close to the next zoom, it stays in up to it instead of pulling out and back in.
+  A cursor that comes to rest more than a view away is seen whole: the camera pulls out instead of following it there.
   A cursor that waits where it clicked, nudges a little, or wanders on keeps no zoom; a zoom after every move is noise.
   A lens never rides the cursor out: a glass lens on a moving cursor magnifies a blur on its way, so the loupe look gets no follow.
   An auto lens magnifies 2x at least, whatever the auto zoom level: at 1.5x a full zoom still frames a whole dialog, but a lens only bends the screen.
