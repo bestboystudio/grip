@@ -98,22 +98,23 @@ test('journey markers go once, after delivery, with cohort and days; days count 
   assert.equal(named('month').length, 0)
 })
 
-test('closing onboarding marks where it left, once, with how far the login switch begged; finishing marks nothing', async (t) => {
+test('closing onboarding marks where it left, once, with how far the login switch explained itself; finishing marks nothing', async (t) => {
   g.userData = scratch(t)
   g.settings = { usageCounts: true, onboarded: false }
   mock.timers.enable({ apis: ['Date'] })
   const usage = await launch('2026-11-12T09:00')
   usage.setupLeft() // no page yet: nothing to say
-  g.ipc['usage:setup']({}, 'shortcut', 'cpu')
   g.ipc['usage:setup']({}, 'shortcut', 'promise')
+  g.ipc['usage:setup']({}, 'shortcut', 'signed')
   mock.timers.setTime(Date.now() + 30e3)
   usage.setupLeft()
-  g.ipc['usage:setup']({}, 'welcome', 'begs for an @mail') // not a step it has: none
+  g.ipc['usage:setup']({}, 'welcome', 'explains to an @mail') // not a step it has: none
   usage.setupLeft() // once per install
   await settle()
-  assert.deepEqual(named('setup_left'), [{ cohort: '2026-11-12', days: 0, page: 'shortcut', begged: 'promise', setup_seconds: 30 }])
-  assert.equal(usage.begged('back_on'), 'back_on')
-  assert.equal(usage.begged({}), 'none')
+  assert.deepEqual(named('setup_left'), [{ cohort: '2026-11-12', days: 0, page: 'shortcut', explained: 'signed', setup_seconds: 30 }])
+  assert.equal(usage.explained('back_on'), 'back_on')
+  assert.equal(usage.explained('flinched'), 'none') // a step it no longer has
+  assert.equal(usage.explained({}), 'none')
 
   g.userData = scratch(t) // another install, which finishes
   const done = await launch('2026-11-12T10:00')

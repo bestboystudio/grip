@@ -1,35 +1,34 @@
-<!-- Onboarding's Open at login: a switch that begs to stay on, since a quarter of new users turned it off. It notices
-     a pointer aimed at it, leans away and flinches twice without leaving the pointer's reach, shrugs off two presses,
-     each with its proof (its CPU while it waits, then its promise), and lets go on the third, with a tear. A pointer
-     on its way to Continue, a few px away, goes by unnoticed. It begs once: turned back on it is glad, and off again
-     it goes without a word. Keys and screen readers get the same words and presses; reduced motion gets the words.
-     Springs move it, since the pointer redirects it mid-move, on one frame loop that sleeps once nothing moves. -->
+<!-- Onboarding's Open at login: a switch with a face that explains itself, since a quarter of new users turned it
+     off. Every press goes through at once: one that did not came across as a trick. Hovered or focused while on, it
+     shows its promise, each line ticking off before Grip signs it. The first time it goes off, the promise turns into
+     what that costs, with a way to keep it on; after that it just switches. Keys get the same presses and screen
+     readers the reason as its description; reduced motion gets no motion. Springs move it on one frame loop that
+     sleeps once nothing moves. -->
 <script lang="ts">
   import { onMount } from 'svelte'
   import { EASE_GLIDE, EASE_OUT, still } from '../../ui/motion.ts'
+  import { OPEN_DELAY } from '../../ui/tooltip.ts'
 
-  // `reached`: how far it begged, its furthest step, for onboarding's usage counts (electron/usage.ts, BEGGED).
+  // `reached`: how far it explained itself, its furthest step, for onboarding's usage counts (electron/usage.ts, EXPLAINED).
   let { checked = $bindable(true), keys, reached = $bindable('none') }: { checked?: boolean; keys: string; reached?: string } = $props()
-  const STEPS = ['none', 'noticed', 'flinched', 'cpu', 'promise', 'off', 'back_on']
-  const reach = (step: string) => STEPS.indexOf(step) > STEPS.indexOf(reached) && (reached = step)
+  const STEPS = ['none', 'promise', 'signed', 'off', 'back_on']
+  const reach = (step: string) => STEPS.indexOf(step) > STEPS.indexOf(reached) && !!(reached = step)
 
   // ponytail: measured once, 0.13 s of CPU in 120 s across all seven processes of a Grip waiting in the menu bar.
   // Measure again when what runs while Grip waits changes (a timer, a poll).
   const IDLE_CPU = '0.1%'
-  const NEAR = 150 // the switch notices a pointer aimed at it
-  const CLOSE = 58 // and flinches from it
-  const FLINCHES = 2
-  const RESISTS = 2 // presses it shrugs off before it lets go
-  const pledge = $derived(['No window at login', 'No Dock icon', `${IDLE_CPU} CPU while I wait`, keys ? `I open on ${keys}. Only then.` : 'I open when you call. Only then.'])
-  const waits = () => (keys ? `Fine. I’ll wait for ${keys}.` : 'Fine. I’ll wait in the menu bar.')
+  // The shortcut lives in Grip's process (electron/shell/recorder.ts): no Grip, no shortcut.
+  const pledge = $derived([keys ? `${keys} works after a restart` : 'In the menu bar after a restart', 'No window at login', 'No Dock icon', `${IDLE_CPU} CPU while I wait`])
+  const cost = $derived(keys ? `After a restart, ${keys} does nothing until you open Grip.` : 'After a restart, Grip is not in the menu bar until you open it.')
+  const reason = $props.id()
 
-  type Mood = 'plain' | 'calm' | 'alert' | 'nervous' | 'wince' | 'plead' | 'sad' | 'sleep' | 'happy'
-  let mood = $state<Mood>('plain') // plain: no face until the pointer first comes close
+  type Mood = 'plain' | 'calm' | 'alert' | 'sad' | 'sleep' | 'happy'
+  let mood = $state<Mood>('plain') // plain: no face until it is first hovered or focused
   let blinking = $state(false)
   let ticked = $state(0) // promises ticked off
 
-  let seat: HTMLElement, group: HTMLElement, wrap: HTMLElement, sw: HTMLButtonElement, knob: HTMLElement, face: HTMLElement
-  let say: HTMLElement, line: HTMLElement, bubble: HTMLElement, cpuPane: HTMLElement, pledgePane: HTMLElement, roll: HTMLElement, digits: HTMLElement, me: SVGPathElement, sig: SVGPathElement, heart: SVGPathElement, dot: SVGEllipseElement
+  let wrap: HTMLElement, sw: HTMLButtonElement, knob: HTMLElement, face: HTMLElement, say: HTMLElement, line: HTMLElement
+  let bubble: HTMLElement, pledgePane: HTMLElement, costPane: HTMLElement, roll: HTMLElement, digits: HTMLElement, sig: SVGPathElement, heart: SVGPathElement, dot: SVGEllipseElement
 
   type Spring = { x: number; to: number; v: number; k: number; c: number }
   const spring = (x: number, k: number, c: number): Spring => ({ x, to: x, v: 0, k, c })
@@ -38,32 +37,23 @@
     s.x += s.v * dt
   }
   const settled = (s: Spring) => Math.abs(s.x - s.to) < 0.004 && Math.abs(s.v) < 0.004
-  const ox = spring(0, 220, 19) // the group: lean and flinch
-  const oy = spring(0, 220, 19)
   const kt = spring(checked ? 1 : 0, 420, 22) // the knob: 1 on, 0 off
-  const sc = spring(1, 380, 20) // the switch puffs up as the pointer nears
+  const sc = spring(1, 380, 20) // a press squeezes it
   const lx = spring(0, 260, 24) // where its eyes look
   const ly = spring(0, 260, 24)
   const hop = spring(0, 520, 11)
-  const springs = [ox, oy, kt, sc, lx, ly, hop]
+  const springs = [kt, sc, lx, ly, hop]
 
-  type Point = { x: number; y: number }
-  let begged = false, awake = false, presses = 0, flinches = 0, visits = 0
-  let near = false, close = false, hovering = false, elsewhere = false, pressing = false, gone = false
-  let cursor: Point | null = null, prev: Point | null = null
-  const heading: Point = { x: 0, y: 0 } // where the pointer goes: its last moves, the latest weighing most
-  let shakeAt = -1e9, flinchAt = -1e9, transient: Mood | null = null, transientUntil = 0
-  let holdTimer: ReturnType<typeof setTimeout> | undefined
-  const begging = () => checked && !begged
+  let explained = false // it said what turning it off costs: once is enough
+  let awake = false, hovering = false, pressing = false, gone = false
+  let cursor: { x: number; y: number } | null = null
+  let transient: Mood | null = null, transientUntil = 0
+  let openTimer: ReturnType<typeof setTimeout> | undefined, closeTimer: ReturnType<typeof setTimeout> | undefined
+  const promising = () => checked && !explained // on, and never turned off: its promise still stands
   const later = (fn: () => void, ms: number) => setTimeout(() => !gone && fn(), ms)
 
-  function rest(): Point {
-    const r = seat.getBoundingClientRect()
-    return { x: r.right - 16, y: r.top + r.height / 2 }
-  }
-
   // What it says: one line beside the switch, crossfading through a 2px blur as the family's tooltips do.
-  let lineId = 0, lockUntil = 0
+  let lineId = 0
   let backTimer: ReturnType<typeof setTimeout> | undefined
   function swap(text: string) {
     if (line.textContent === text && !line.getAnimations().length) return
@@ -78,18 +68,11 @@
       line.animate([{ opacity: 0, filter: 'blur(2px)', translate: '0 4px' }, { opacity: 1, filter: 'blur(0px)', translate: '0 0' }], { duration: 220, easing: EASE_OUT })
     }
   }
-  /** Says it now and keeps it `hold` ms against idle chatter; `then` follows once it ends. */
-  function speak(text: string, hold = 1200, then?: string) {
+  /** Says it for `hold` ms, then goes back to its label. */
+  function speak(text: string, hold: number) {
     swap(text)
-    lockUntil = performance.now() + hold
     clearTimeout(backTimer)
-    if (then) backTimer = later(() => ((lockUntil = 0), swap(then)), hold)
-  }
-  /** Idle chatter: never talks over a line that still holds. */
-  function murmur(text: string) {
-    if (performance.now() < lockUntil) return
-    clearTimeout(backTimer)
-    swap(text)
+    backTimer = later(() => swap('Open at login'), hold)
   }
   function feel(m: Mood, ms: number) {
     transient = m
@@ -98,151 +81,91 @@
     kick()
   }
 
-  // The pointer: it notices one aimed at it, leans away, flinches, and gives up flinching. Continue sits 24px away,
-  // so nearness alone would startle everyone on their way there.
-  function move(e: PointerEvent) {
-    prev = cursor
-    cursor = { x: e.clientX, y: e.clientY }
-    if (prev) ((heading.x = heading.x / 2 + cursor.x - prev.x), (heading.y = heading.y / 2 + cursor.y - prev.y))
-    const on = e.target as Element
-    elsewhere = !group.contains(on) && !!on.closest?.('a, button, input, select, textarea')
-    if (!pressing) sense(cursor)
+  // The pointer on the switch or its card. The promise opens after the family's tooltip delay, so a pointer passing
+  // by opens nothing, and a card closes a beat after the pointer leaves; what turning it off costs stays up longer.
+  function enter() {
+    hovering = awake = true
+    clearTimeout(closeTimer)
+    clearTimeout(openTimer)
+    if (promising() && bubble.hidden) openTimer = later(() => hovering && promising() && show(pledgePane), OPEN_DELAY)
     kick()
   }
-  /** The pointer heads for the switch: the line it moves along passes it within a cone that narrows as it nears, so
-   *  a pointer bound for Continue goes by. (dx, dy): from the pointer to the switch. */
-  function aimed(dx: number, dy: number) {
-    const v = Math.hypot(heading.x, heading.y)
-    if (v < 1) return false
-    const along = (dx * heading.x + dy * heading.y) / v
-    return along > 0 && Math.abs(dx * heading.y - dy * heading.x) / v < 6 + 0.1 * along
+  function exit() {
+    hovering = false
+    clearTimeout(openTimer)
+    closeTimer = later(hide, pane === costPane ? 1400 : 250)
+    kick()
   }
-  function sense(p: Point) {
-    const r = rest()
-    const dx = r.x - p.x, dy = r.y - p.y, d = Math.hypot(dx, dy)
-    if (!begging()) {
-      if (near && d > NEAR + 24) ((near = false), hide())
-      return
-    }
-    if (elsewhere) return void (near && leave()) // on Continue: it is left alone, and glad of it
-    const aim = aimed(dx, dy)
-    if (!near && d < NEAR && (aim || hovering)) {
-      near = true
-      close = false
-      visits++
-      if (!awake) ((awake = true), feel('alert', 500), reach('noticed'))
-      murmur(['Hey… what are you doing?', 'You again?', 'Still thinking about it?'][Math.min(visits, 3) - 1])
-    }
-    if (!near) return
-    if (d > NEAR + 24) return leave()
-    if (!close && d < CLOSE) {
-      close = true
-      if (!presses && flinches < FLINCHES) murmur('Don’t. I just sit quietly in the menu bar.')
-    }
-    if (d < CLOSE && aim && flinches < FLINCHES && !still() && !hovering && performance.now() > flinchAt + 250) flinch(dx / d, dy / d)
+  // Keys: the promise opens at once, as a tooltip does on focus.
+  function focus() {
+    if (!sw.matches(':focus-visible')) return
+    awake = true
+    if (promising()) show(pledgePane)
+    kick()
   }
-  /** A jolt away from the pointer that springs back to its seat: it never leaves the pointer's reach. */
-  function flinch(ux: number, uy: number) {
-    ox.v += ux * 320
-    oy.v += uy * 320
-    flinchAt = performance.now()
-    flinches++
-    reach('flinched')
-    close = false
-    if (flinches < FLINCHES) speak('Eek!', 1300)
-    else speak('Okay, okay. Hear me out.', 1300) // and it stops flinching
-    feel('nervous', 900)
-  }
-  function leave() {
-    near = close = false
-    hide()
-    if (begging()) speak('Phew.', 1300, 'Open at login')
+  function blur() {
+    if (!hovering) hide()
   }
 
-  // Presses: it shrugs off two, then lets go with grace. A press on its words counts too, as on a label.
+  // Presses: each goes through at once. A press on its words counts too, as on a label.
   function down(e: PointerEvent) {
     if (e.button !== 0) return
     e.preventDefault()
     sw.focus({ focusVisible: false })
     ;(e.currentTarget as Element).setPointerCapture(e.pointerId) // a release off the switch still counts
-    grab()
+    pressing = true
+    kt.to = checked ? 0.82 : 0.18 // it gives under the press and goes on release
+    kick()
   }
   function cancel() {
     if (!pressing) return
     pressing = false
-    clearTimeout(holdTimer)
     kt.to = checked ? 1 : 0
-    kick()
-  }
-  // Space and Enter: the same press, held for a beat. A pointer's click already pressed on its way down.
-  function key(e: MouseEvent) {
-    if (e.detail !== 0) return
-    grab()
-    later(release, 160)
-  }
-  function focus() {
-    if (begging() && !near && sw.matches(':focus-visible')) ((awake = true), reach('noticed'), murmur('Hey… what are you doing?'), kick())
-  }
-
-  function grab() {
-    pressing = true
-    if (begging()) {
-      kt.to = presses === 0 ? 0.55 : 0.32 // it gives a little more each time
-      clearTimeout(holdTimer)
-      holdTimer = later(() => pressing && speak('Hey! Let go of me!', 1e9), 750)
-    } else kt.to = checked ? 0.82 : 0.18
     kick()
   }
   function release() {
     if (!pressing) return
     pressing = false
-    clearTimeout(holdTimer)
-    if (begging() && presses < RESISTS) {
-      presses++
-      kt.to = 1
-      shakeAt = performance.now() / 1000
-      feel('plead', 2600)
-      if (presses === 1) (speak(`I use ${IDLE_CPU} CPU. Look!`, 1e9), show(cpuPane), reach('cpu'))
-      else (speak('No window at login. Pinky promise.', 1e9), show(pledgePane), reach('promise'))
-    } else if (begging()) {
-      // It lets go: slides off slowly, sheds a tear, and says where to find it.
-      begged = true
-      reach('off')
-      set(false)
-      kt.k = 70
-      kt.c = 15
-      later(() => ((kt.k = 420), (kt.c = 22)), 1400)
-      feel('sad', 2600)
-      tear()
-      hide()
-      speak(waits(), 3200, 'Open at login')
-    } else if (!checked) {
-      reach('back_on')
-      set(true)
-      hop.v = -190
-      feel('happy', 1800)
-      hearts()
-      speak('Yay! You won’t regret it.', 2200, 'Open at login')
-    } else {
-      // It begs once. The second time, it goes without a word of protest.
-      set(false)
-      speak('Okay. Bye for real.', 1800, 'Open at login')
-    }
-    kick()
+    clearTimeout(openTimer)
+    flip()
   }
+  // Space and Enter. A pointer's click already went through on its way up.
+  function key(e: MouseEvent) {
+    if (e.detail === 0) flip()
+  }
+  const flip = () => (checked ? off() : keep())
   function set(on: boolean) {
     checked = on
     kt.to = on ? 1 : 0
+    kick()
+  }
+  /** Off. The first time, its promise turns into what that costs. */
+  function off() {
+    set(false)
+    if (explained) return quiet()
+    explained = true
+    reach('off')
+    feel('sad', 1600)
+    show(costPane)
+    speak('Okay, it’s off.', 2400)
+  }
+  /** On again, and glad of it the first time. */
+  function keep() {
+    set(true)
+    hide()
+    if (!reach('back_on')) return quiet()
+    hop.v = -190
+    feel('happy', 1800)
+    hearts()
+    speak('Yay! Thank you.', 2200)
+  }
+  /** After that, a switch like any other: whatever it felt or said last ends with the press. */
+  function quiet() {
+    transient = null
+    clearTimeout(backTimer)
+    swap('Open at login')
   }
 
-  // Flourishes: a tear as it lets go, hearts as it comes back on.
-  function tear() {
-    if (still()) return
-    const t = document.createElement('i')
-    t.className = 'tear'
-    knob.append(t)
-    t.animate([{ opacity: 0, translate: '0 -1px' }, { opacity: 1, translate: '0 0', offset: 0.2 }, { opacity: 0, translate: '0 7px' }], { duration: 1300, delay: 500, easing: 'ease-in', fill: 'both' }).onfinish = () => t.remove()
-  }
   function hearts() {
     if (still()) return
     for (let i = 0; i < 4; i++) {
@@ -255,11 +178,14 @@
     }
   }
 
-  // Its proof, in the family's tooltip shell. One already up morphs into the next: the old slides off and blurs,
-  // the new comes in from the other side, and the shell grows to fit.
+  // Its cards, in the family's tooltip shell. One already up morphs into the next: the old slides off and blurs,
+  // the new comes in from the other side, and the shell grows to fit. A card on its way out comes back as it was.
   let pane: HTMLElement | null = null
   let sceneId = 0
+  let closing: Animation | null = null
   function show(next: HTMLElement) {
+    closing?.cancel()
+    closing = null
     if (bubble.hidden) {
       use(next)
       bubble.hidden = false
@@ -281,21 +207,15 @@
   }
   function use(next: HTMLElement, leaving?: HTMLElement) {
     pane = next
-    for (const el of [cpuPane, pledgePane]) if (el !== leaving) el.hidden = el !== next
-    if (next === cpuPane) chart()
-    else void promise()
+    for (const el of [pledgePane, costPane]) if (el !== leaving) el.hidden = el !== next
+    if (next === pledgePane) (reach('promise'), void promise())
   }
   function hide() {
-    if (bubble.hidden) return
-    sceneId++
-    if (still()) return void (bubble.hidden = true)
-    bubble.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.935 }], { duration: 150, easing: EASE_OUT }).onfinish = () => (bubble.hidden = true)
-  }
-
-  // The CPU proof: its line drawn in under the 100% mark, to scale, so it lies flat on the floor.
-  function chart() {
-    sceneId++
-    if (!still()) me.animate([{ strokeDashoffset: 176 }, { strokeDashoffset: 0 }], { duration: 450, easing: EASE_OUT })
+    if (bubble.hidden || closing) return
+    const done = () => ((bubble.hidden = true), sceneId++, (closing = null))
+    if (still()) return done()
+    closing = bubble.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.935 }], { duration: 150, easing: EASE_OUT })
+    closing.onfinish = done
   }
 
   // The promise: each line ticks off before the last has settled, the count rolls along, and Grip signs as the
@@ -359,7 +279,7 @@
         roll.animate([{ scale: 1, filter: 'blur(0px)', easing: EASE_OUT }, { scale: 1.22, filter: 'blur(0.5px)', offset: 0.35, easing: EASE_OUT }, { scale: 1, filter: 'blur(0px)' }], { duration: KICK_MS, delay: LAND_MS - KICK_MS * 0.35 })
     }
     await wait(260)
-    if (alive()) sign()
+    if (alive()) (reach('signed'), sign()) // it stayed up long enough to read
   }
 
   // One frame loop that sleeps once nothing moves: the switch itself takes no CPU when left alone.
@@ -367,74 +287,41 @@
   function kick() {
     if (!raf && !gone) ((last = performance.now()), (raf = requestAnimationFrame(frame)))
   }
-  function moodAt(now: number, prox: number): Mood {
+  function moodAt(now: number): Mood {
     if (transient && now < transientUntil) return transient
-    if (pressing && begging()) return 'wince'
-    if (!checked) return begged || awake ? 'sleep' : 'plain'
+    if (!checked) return awake ? 'sleep' : 'plain'
     if (!awake) return 'plain'
-    if (!begging()) return 'calm'
-    if (hovering || prox > 0.62) return 'nervous'
-    return prox > 0 ? 'alert' : 'calm'
+    return hovering || pressing ? 'alert' : 'calm'
   }
   function frame(now: number) {
     raf = 0
     const dt = Math.min(0.033, (now - last) / 1000)
     last = now
-    const t = now / 1000
-    const calm = still()
-    const r = rest()
-    let prox = 0, tx = 0, ty = 0
-    if (cursor && near) {
-      const dx = r.x - cursor.x, dy = r.y - cursor.y, d = Math.hypot(dx, dy) || 1
-      prox = Math.max(0, 1 - d / NEAR)
-      if (begging() && awake && !calm && !hovering && !pressing) {
-        const lean = 8 * prox ** 1.5
-        tx += (dx / d) * lean
-        ty += (dy / d) * lean
-      }
-    }
-    const m = moodAt(now, prox)
-    ox.to = tx
-    oy.to = ty
-    sc.to = pressing ? 0.9 : begging() && awake ? 1 + 0.16 * prox : 1
+    const m = moodAt(now)
+    sc.to = pressing ? 0.9 : 1
     const kr = knob.getBoundingClientRect(), kx = kr.left + kr.width / 2, ky = kr.top + kr.height / 2
-    if (cursor && !['sleep', 'sad', 'happy', 'wince', 'plain'].includes(m)) {
+    if (cursor && (m === 'calm' || m === 'alert')) {
       const ex = cursor.x - kx, ey = cursor.y - ky, ed = Math.hypot(ex, ey) || 1, mag = 1.3 * Math.min(1, ed / 50)
       lx.to = (ex / ed) * mag
       ly.to = (ey / ed) * mag * 0.8
     } else lx.to = ly.to = 0
+    const calm = still()
     for (const s of springs) calm ? ((s.x = s.to), (s.v = 0)) : step(s, dt)
-
-    let sx = 0, sy = 0
-    const since = t - shakeAt
-    if (!calm && since < 0.7) sx += 4.5 * Math.exp(-since / 0.17) * Math.sin(2 * Math.PI * 10 * since)
-    const trembling = !calm && m === 'nervous' && begging()
-    if (trembling) {
-      sx += Math.sin(t * 57) * 0.45 + Math.sin(t * 23.3) * 0.25
-      sy += Math.cos(t * 49) * 0.3
-    }
-    group.style.translate = `${ox.x.toFixed(2)}px ${oy.x.toFixed(2)}px`
-    sw.style.transform = `translate(${sx.toFixed(2)}px, ${(sy + hop.x).toFixed(2)}px) scale(${sc.x.toFixed(3)})`
+    sw.style.transform = `translateY(${hop.x.toFixed(2)}px) scale(${sc.x.toFixed(3)})`
     knob.style.transform = `translateX(${(13 * kt.x).toFixed(2)}px)`
     sw.style.setProperty('--t', Math.min(1, Math.max(0, kt.x)).toFixed(3))
     face.style.transform = `translate(${lx.x.toFixed(2)}px, ${ly.x.toFixed(2)}px)`
     if (mood !== m) mood = m
-
-    if (springs.some((s) => !settled(s)) || trembling || since < 0.7) raf = requestAnimationFrame(frame)
+    if (springs.some((s) => !settled(s))) raf = requestAnimationFrame(frame)
   }
 
   onMount(() => {
-    const away = () => {
-      cursor = prev = null
-      if (near) leave()
-      kick()
-    }
-    const off: Array<() => void> = []
-    const listen = (el: EventTarget, type: string, fn: (e: any) => void) => (el.addEventListener(type, fn), off.push(() => el.removeEventListener(type, fn)))
-    listen(window, 'pointermove', move)
-    listen(document.documentElement, 'pointerleave', away)
-    listen(group, 'pointerenter', () => ((hovering = true), kick()))
-    listen(group, 'pointerleave', () => ((hovering = false), kick()))
+    const unlisten: Array<() => void> = []
+    const listen = (el: EventTarget, type: string, fn: (e: any) => void) => (el.addEventListener(type, fn), unlisten.push(() => el.removeEventListener(type, fn)))
+    listen(window, 'pointermove', (e: PointerEvent) => ((cursor = { x: e.clientX, y: e.clientY }), awake && kick()))
+    listen(document.documentElement, 'pointerleave', () => ((cursor = null), kick()))
+    listen(wrap, 'pointerenter', enter) // its card is inside it, so the pointer may move onto the card
+    listen(wrap, 'pointerleave', exit)
     for (const el of [sw, say]) {
       listen(el, 'pointerdown', down)
       listen(el, 'pointerup', release)
@@ -444,7 +331,7 @@
     let blinker: ReturnType<typeof setTimeout>
     const blink = () =>
       (blinker = later(() => {
-        if (['calm', 'alert', 'nervous', 'plead'].includes(mood) && !still()) {
+        if ((mood === 'calm' || mood === 'alert') && !still()) {
           blinking = true
           later(() => (blinking = false), 110)
           if (Math.random() < 0.3) later(() => ((blinking = true), later(() => (blinking = false), 100)), 240)
@@ -457,73 +344,68 @@
       gone = true
       cancelAnimationFrame(raf)
       clearTimeout(blinker)
-      for (const fn of off) fn()
+      for (const fn of unlisten) fn()
     }
   })
 </script>
 
-<div class="seat" bind:this={seat}>
-  <div class="login" bind:this={group}>
-    <span class="say" bind:this={say} aria-live="polite"><span bind:this={line}>Open at login</span></span>
-    <div class="wrap" bind:this={wrap}>
-      <button class="sw" bind:this={sw} role="switch" aria-checked={checked} aria-label="Open at login" data-mood={mood} onclick={key} onfocus={focus} onblur={() => begging() && !near && murmur('Open at login')}>
-        <span class="knob" bind:this={knob}><span class="face" class:blink={blinking} bind:this={face}><i class="eye l"></i><i class="eye r"></i></span></span>
-      </button>
-      <div class="bubble" bind:this={bubble} aria-hidden="true" hidden>
-        <div class="pane" bind:this={cpuPane}>
-          <div class="bhead"><span>My CPU while I wait</span><b>{IDLE_CPU}</b></div>
-          <svg class="chart" viewBox="0 0 176 34">
-            <line x1="0" y1="5" x2="146" y2="5" />
-            <text x="176" y="5.5">100%</text>
-            <path bind:this={me} d="M0.75 32H175.25" />
-          </svg>
-          <div class="bfoot">That flat line is me.</div>
+<div class="login">
+  <span class="say" bind:this={say} aria-live="polite"><span bind:this={line}>Open at login</span></span>
+  <div class="wrap" bind:this={wrap}>
+    <button class="sw" bind:this={sw} role="switch" aria-checked={checked} aria-label="Open at login" aria-describedby={reason} data-mood={mood} onclick={key} onfocus={focus} onblur={blur}>
+      <span class="knob" bind:this={knob}><span class="face" class:blink={blinking} bind:this={face}><i class="eye l"></i><i class="eye r"></i></span></span>
+    </button>
+    <!-- Its cards show what its description says. Keys reach "Keep it on" by pressing the switch itself. -->
+    <div class="bubble" bind:this={bubble} aria-hidden="true" hidden>
+      <div class="pane" bind:this={pledgePane}>
+        <div class="bhead">
+          <span>My promise</span>
+          <b class="count"
+            ><span class="roll" bind:this={roll}
+              ><span class="digits" bind:this={digits} style:translate="0 {-DIGIT_PX * ticked}px">{#each Array(pledge.length + 1) as _, n (n)}<span>{n}</span>{/each}</span></span
+            >/{pledge.length}</b
+          >
         </div>
-        <div class="pane" bind:this={pledgePane} hidden>
-          <div class="bhead">
-            <span>My promise</span>
-            <b class="count"
-              ><span class="roll" bind:this={roll}
-                ><span class="digits" bind:this={digits} style:translate="0 {-DIGIT_PX * ticked}px">{#each Array(pledge.length + 1) as _, n (n)}<span>{n}</span>{/each}</span></span
-              >/{pledge.length}</b
-            >
-          </div>
-          <ul class="pledge">
-            {#each pledge as words, i (i)}
-              <li class:done={i < ticked}>
-                <svg class="tick" viewBox="0 0 12 12"
-                  ><circle class="halo" cx="6" cy="6" r="6" /><circle class="ring" cx="6" cy="6" r="5.4" /><circle class="disc" cx="6" cy="6" r="6" /><path d="M3.6 6.2 5.3 7.8 8.5 4.4" /></svg
-                >{words}
-              </li>
-            {/each}
-          </ul>
-          <div class="sign">
-            <span>Signed,</span>
-            <!-- The hand is upright, slanted by its group; the heart and the dot sit where the slant puts the tail's end
-                 (50, 18.5) and the i's top (27.4, 7.6). -->
-            <svg class="sig" viewBox="-2 0 66 30"
-              ><g transform="translate(5 0) skewX(-14)"
-                ><path
-                  bind:this={sig}
-                  d="M15 5.5C13.5 2.8 9.5 1.8 6.6 3.6 3.2 5.8 1.8 11 2.6 15 3.4 19 6.8 21 10.2 20.2 13.4 19.4 15.2 16.4 15.5 13.4C15.7 11.6 13.5 11 11.2 12.6 13.5 12.4 16.5 12.4 18.6 12.2C19.6 12 20 10.6 21 10.6 22 10.6 22.6 11.6 22.6 13 22.6 15.6 22.2 18 22.6 19.4C23 20.6 25 19.6 26.8 12.2 26.2 14.6 25.8 17.4 26.1 19 26.4 20.6 28.4 20 29.6 17.8C30.3 16.4 30.9 14 31.3 12 31 17 30.6 23 30.2 28C30.4 24 30.8 18 31.2 15.4 32.2 12.2 36.6 11.2 37.6 13.8 38.6 16.6 35.6 20.4 31.6 19.2C37 20.4 45 20.4 50 18.5"
-                /></g
-              ><g transform="translate(50.39 18.5) rotate(-8)"
-                ><path class="heart" bind:this={heart} d="M0 0C-2.6-2-4-4-3.4-5.8-2.8-7.6-.4-7.6 0-5.4 .4-7.6 2.8-7.6 3.4-5.8 4-4 2.6-2 0 0Z" /></g
-              ><ellipse class="dot" bind:this={dot} cx="30.51" cy="7.6" rx="0.8" ry="0.8" /></svg
-            >
-          </div>
+        <ul class="pledge">
+          {#each pledge as words, i (i)}
+            <li class:done={i < ticked}>
+              <svg class="tick" viewBox="0 0 12 12"
+                ><circle class="halo" cx="6" cy="6" r="6" /><circle class="ring" cx="6" cy="6" r="5.4" /><circle class="disc" cx="6" cy="6" r="6" /><path d="M3.6 6.2 5.3 7.8 8.5 4.4" /></svg
+              >{words}
+            </li>
+          {/each}
+        </ul>
+        <div class="sign">
+          <span>Signed,</span>
+          <!-- The hand is upright, slanted by its group; the heart and the dot sit where the slant puts the tail's end
+               (50, 18.5) and the i's top (27.4, 7.6). -->
+          <svg class="sig" viewBox="-2 0 66 30"
+            ><g transform="translate(5 0) skewX(-14)"
+              ><path
+                bind:this={sig}
+                d="M15 5.5C13.5 2.8 9.5 1.8 6.6 3.6 3.2 5.8 1.8 11 2.6 15 3.4 19 6.8 21 10.2 20.2 13.4 19.4 15.2 16.4 15.5 13.4C15.7 11.6 13.5 11 11.2 12.6 13.5 12.4 16.5 12.4 18.6 12.2C19.6 12 20 10.6 21 10.6 22 10.6 22.6 11.6 22.6 13 22.6 15.6 22.2 18 22.6 19.4C23 20.6 25 19.6 26.8 12.2 26.2 14.6 25.8 17.4 26.1 19 26.4 20.6 28.4 20 29.6 17.8C30.3 16.4 30.9 14 31.3 12 31 17 30.6 23 30.2 28C30.4 24 30.8 18 31.2 15.4 32.2 12.2 36.6 11.2 37.6 13.8 38.6 16.6 35.6 20.4 31.6 19.2C37 20.4 45 20.4 50 18.5"
+              /></g
+            ><g transform="translate(50.39 18.5) rotate(-8)"
+              ><path class="heart" bind:this={heart} d="M0 0C-2.6-2-4-4-3.4-5.8-2.8-7.6-.4-7.6 0-5.4 .4-7.6 2.8-7.6 3.4-5.8 4-4 2.6-2 0 0Z" /></g
+            ><ellipse class="dot" bind:this={dot} cx="30.51" cy="7.6" rx="0.8" ry="0.8" /></svg
+          >
         </div>
+      </div>
+      <div class="pane" bind:this={costPane} hidden>
+        <div class="bhead"><span>Off at login</span></div>
+        <p class="why">{cost}</p>
+        <div class="bfoot">On, I wait in the menu bar at {IDLE_CPU} CPU.</div>
+        <button class="keep" tabindex="-1" onclick={keep}>Keep it on</button>
       </div>
     </div>
   </div>
+  <span class="reason" id={reason}>{checked ? `${pledge.join('. ')}.` : cost}</span>
 </div>
 
 <style>
-  /* Beside Continue, which sets it as onboarding ends. The seat holds the layout; the group in it runs. */
-  .seat {
-    margin: 0 24px 0 auto;
-  }
+  /* Beside Continue, which sets it as onboarding ends. */
   .login {
+    margin: 0 24px 0 auto;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -599,42 +481,11 @@
     width: 2.8px;
     height: 3.9px;
   }
-  .sw[data-mood='nervous'] .eye {
-    top: 4.8px;
-    width: 3px;
-    height: 4.3px;
-  }
-  .sw[data-mood='plead'] .eye {
-    top: 4.5px;
-    width: 3.3px;
-    height: 4.6px;
-  }
-  .sw[data-mood='plead'] .eye::after {
-    content: '';
-    position: absolute;
-    top: 0.7px;
-    left: 0.6px;
-    width: 1.1px;
-    height: 1.1px;
-    border-radius: 50%;
-    background: var(--color-white);
-  }
-  .sw:is([data-mood='wince'], [data-mood='sad']) .eye {
+  .sw[data-mood='sad'] .eye {
+    top: 6.4px;
     width: 3.4px;
     height: 1.3px;
     border-radius: 1px;
-  }
-  .sw[data-mood='wince'] .eye {
-    top: 6.6px;
-  }
-  .sw[data-mood='wince'] .eye.l {
-    rotate: 28deg;
-  }
-  .sw[data-mood='wince'] .eye.r {
-    rotate: -28deg;
-  }
-  .sw[data-mood='sad'] .eye {
-    top: 6.4px;
   }
   .sw[data-mood='sad'] .eye.l {
     rotate: -22deg;
@@ -658,16 +509,6 @@
     border-top-width: 1.2px;
     border-radius: 2px 2px 0 0;
   }
-  .knob :global(.tear) {
-    position: absolute;
-    top: 8px;
-    left: 4.4px;
-    width: 1.8px;
-    height: 2.6px;
-    border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;
-    background: var(--brand-text);
-    pointer-events: none;
-  }
   .wrap > :global(.heart) {
     position: absolute;
     top: -2px;
@@ -679,7 +520,7 @@
     pointer-events: none;
   }
 
-  /* Its proof, in the family's tooltip shell over the switch. */
+  /* Its cards, in the family's tooltip shell over the switch. The pointer may move onto one: it is part of the switch. */
   .bubble {
     position: absolute;
     right: -10px;
@@ -691,7 +532,6 @@
     background: var(--surface-150);
     box-shadow: var(--shadow-pop);
     transform-origin: calc(100% - 26px) 100%;
-    pointer-events: none;
   }
   .pane:global(.leaving) {
     position: absolute;
@@ -732,29 +572,33 @@
     color: var(--fg-secondary);
     font-size: 11.5px;
   }
-  .chart {
-    display: block;
-    width: 176px;
-    height: 34px;
-    margin: 6px 0 5px;
-    overflow: visible;
+  .why {
+    margin: 6px 0 3px;
+    color: var(--fg-default);
+    font-size: 12px;
+    line-height: 16px;
   }
-  .chart line {
-    stroke: var(--border-strong);
-    stroke-dasharray: 3 3;
+  .keep {
+    width: 100%;
+    height: 26px;
+    margin-top: 8px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--surface-inverse);
+    color: var(--fg-inverse);
+    font-size: 12px;
+    font-weight: 500;
   }
-  .chart text {
-    fill: var(--fg-muted);
-    font: 9.5px var(--mono);
-    text-anchor: end;
-    dominant-baseline: middle;
+  .keep:hover {
+    background: var(--surface-inverse-hover);
   }
-  .chart path {
-    fill: none;
-    stroke: var(--brand-text);
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-dasharray: 176;
+  .reason {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .pledge {
     margin: 8px 0 4px;

@@ -13,7 +13,7 @@
 // The journey (first open, each onboarding step, first recording, first export, coming back) is one marker each,
 // sent once: a marker waits in <userData>/usage.json until the platform takes it, and is retried at each launch.
 // Every marker carries `cohort` (the local day of the first open) and `days` since it, so only a fresh install has
-// a journey. Closing onboarding before its end marks `setup_left`, with its page and how far the login switch begged.
+// a journey. Closing onboarding before its end marks `setup_left`, with its page and how far the login switch explained itself.
 // `grip_day` counts each active local day, with whether Grip opens at login that day.
 import { app, ipcMain } from 'electron'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
@@ -27,10 +27,10 @@ type Props = Record<string, string | number | boolean>
 const SETUP = ['welcome', 'permissions', 'shortcut']
 /** Counts whose first one is a journey marker. */
 const FIRSTS: Record<string, string> = { recorded: 'first_recording', exported: 'first_export', onboarded: 'setup_finished' }
-/** How far onboarding's login switch begged (src/windows/onboarding/LoginSwitch.svelte), in order: noticed the
- *  pointer or the keys, flinched, showed its CPU, its promise, let go, was turned back on. */
-const BEGGED = ['none', 'noticed', 'flinched', 'cpu', 'promise', 'off', 'back_on']
-export const begged = (v: unknown) => (BEGGED.includes(v as string) ? (v as string) : 'none')
+/** How far onboarding's login switch explained itself (src/windows/onboarding/LoginSwitch.svelte), in order: showed
+ *  its promise, stayed up until Grip signed it, was turned off and said what that costs, was turned back on. */
+const EXPLAINED = ['none', 'promise', 'signed', 'off', 'back_on']
+export const explained = (v: unknown) => (EXPLAINED.includes(v as string) ? (v as string) : 'none')
 
 interface State {
   /** Local day of the first open; null for an install older than the journey, which then has none. */
@@ -47,7 +47,7 @@ interface State {
 }
 
 let state: State | null = null
-/** The onboarding page showing, and how far its login switch begged: what `setup_left` says if it closes now. */
+/** The onboarding page showing, and how far its login switch explained itself: what `setup_left` says if it closes now. */
 let setup: Props | null = null
 const file = () => join(app.getPath('userData'), 'usage.json')
 const on = () => settings().usageCounts !== false
@@ -65,7 +65,7 @@ export function registerUsage() {
   load()
   ipcMain.handle('usage:setup', (_e, page: unknown, stage: unknown) => {
     if (settings().onboarded || typeof page !== 'string' || !SETUP.includes(page)) return
-    setup = { page, begged: begged(stage) }
+    setup = { page, explained: explained(stage) }
     const s = load()
     if (s.setupAt === null) ((s.setupAt = Date.now()), save())
     journey(`setup_${page}`, setupSeconds())

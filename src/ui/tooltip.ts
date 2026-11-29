@@ -8,7 +8,7 @@ import type { Attachment } from 'svelte/attachments'
 type Side = 'bottom' | 'right'
 type Request = { text: string; shortcut?: string; side: Side }
 
-const OPEN_DELAY = 420
+export const OPEN_DELAY = 420 // also onboarding's login switch, whose card is a tooltip that ticks (LoginSwitch.svelte)
 const CLOSE_DELAY = 80 // bridges the gap between two adjacent controls
 const COOL_DELAY = 320 // after closing, the next hover opens without the delay
 const GAP = 6
