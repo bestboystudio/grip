@@ -27,7 +27,7 @@
   let blinking = $state(false)
   let ticked = $state(0) // promises ticked off
 
-  let wrap: HTMLElement, sw: HTMLButtonElement, knob: HTMLElement, face: HTMLElement, say: HTMLElement, line: HTMLElement
+  let login: HTMLElement, wrap: HTMLElement, sw: HTMLButtonElement, knob: HTMLElement, face: HTMLElement, say: HTMLElement, line: HTMLElement
   let bubble: HTMLElement, pledgePane: HTMLElement, costPane: HTMLElement, roll: HTMLElement, digits: HTMLElement, sig: SVGPathElement, heart: SVGPathElement, dot: SVGEllipseElement
 
   type Spring = { x: number; to: number; v: number; k: number; c: number }
@@ -81,14 +81,22 @@
     kick()
   }
 
-  // The pointer on the switch or its card. The promise opens after the family's tooltip delay, so a pointer passing
-  // by opens nothing, and a card closes a beat after the pointer leaves; what turning it off costs stays up longer.
+  // The pointer on the switch, its words, or its card. The promise opens once the pointer rests there, or the family's
+  // tooltip delay after it came, whichever is first: a pointer passing by keeps moving and opens nothing. A card closes
+  // a beat after the pointer leaves; what turning it off costs stays up longer.
+  const REST_MS = 100
+  let enteredAt = 0
   function enter() {
     hovering = awake = true
+    enteredAt = performance.now()
     clearTimeout(closeTimer)
-    clearTimeout(openTimer)
-    if (promising() && bubble.hidden) openTimer = later(() => hovering && promising() && show(pledgePane), OPEN_DELAY)
+    arm()
     kick()
+  }
+  function arm() {
+    clearTimeout(openTimer)
+    const wait = Math.min(REST_MS, enteredAt + OPEN_DELAY - performance.now())
+    if (promising() && (bubble.hidden || closing)) openTimer = later(() => hovering && promising() && show(pledgePane), wait) // back while it fades: it stays
   }
   function exit() {
     hovering = false
@@ -320,8 +328,9 @@
     const listen = (el: EventTarget, type: string, fn: (e: any) => void) => (el.addEventListener(type, fn), unlisten.push(() => el.removeEventListener(type, fn)))
     listen(window, 'pointermove', (e: PointerEvent) => ((cursor = { x: e.clientX, y: e.clientY }), awake && kick()))
     listen(document.documentElement, 'pointerleave', () => ((cursor = null), kick()))
-    listen(wrap, 'pointerenter', enter) // its card is inside it, so the pointer may move onto the card
-    listen(wrap, 'pointerleave', exit)
+    listen(login, 'pointerenter', enter) // its words, the switch, and its card, so the pointer may move onto the card
+    listen(login, 'pointerleave', exit)
+    listen(login, 'pointermove', () => hovering && arm())
     for (const el of [sw, say]) {
       listen(el, 'pointerdown', down)
       listen(el, 'pointerup', release)
@@ -349,7 +358,7 @@
   })
 </script>
 
-<div class="login">
+<div class="login" bind:this={login}>
   <span class="say" bind:this={say} aria-live="polite"><span bind:this={line}>Open at login</span></span>
   <div class="wrap" bind:this={wrap}>
     <button class="sw" bind:this={sw} role="switch" aria-checked={checked} aria-label="Open at login" aria-describedby={reason} data-mood={mood} onclick={key} onfocus={focus} onblur={blur}>
@@ -408,12 +417,14 @@
     margin: 0 24px 0 auto;
     display: flex;
     align-items: center;
-    gap: 10px;
     color: var(--fg-secondary);
     font-size: 13px;
   }
+  /* Its words press it, as a label does, up to the switch with no gap between. */
   .say {
+    padding-right: 10px;
     white-space: nowrap; /* its words grow to the left: the switch stays put */
+    cursor: pointer;
   }
   .say span {
     display: inline-block;
