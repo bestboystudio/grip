@@ -26,7 +26,7 @@
   let ticked = $state(0) // promises ticked off
 
   let seat: HTMLElement, group: HTMLElement, wrap: HTMLElement, sw: HTMLButtonElement, knob: HTMLElement, face: HTMLElement
-  let say: HTMLElement, line: HTMLElement, bubble: HTMLElement, cpuPane: HTMLElement, pledgePane: HTMLElement, roll: HTMLElement, digits: HTMLElement, me: SVGPathElement, sig: SVGPathElement
+  let say: HTMLElement, line: HTMLElement, bubble: HTMLElement, cpuPane: HTMLElement, pledgePane: HTMLElement, roll: HTMLElement, digits: HTMLElement, me: SVGPathElement, sig: SVGPathElement, heart: SVGPathElement, dot: SVGEllipseElement
 
   type Spring = { x: number; to: number; v: number; k: number; c: number }
   const spring = (x: number, k: number, c: number): Spring => ({ x, to: x, v: 0, k, c })
@@ -307,14 +307,32 @@
     }))
     digits.animate(frames, { duration: total, delay: LAND_MS, fill: 'both' })
   }
+  // The signature: "Grip" in one stroke that swings into a heart, then the pen comes back to dot the i, and the heart
+  // fills and beats. The pen keeps one pace, so each stroke's length sets its time.
+  const PEN_MS = 4.6 // per unit of stroke
+  function unsign() {
+    for (const e of [sig, heart, dot]) for (const a of e.getAnimations()) a.cancel()
+    for (const p of [sig, heart]) p.style.strokeDasharray = p.style.strokeDashoffset = `${p.getTotalLength()}`
+    dot.style.scale = heart.style.fillOpacity = still() ? '1' : '0'
+  }
+  function sign() {
+    if (still()) return void (sig.style.strokeDashoffset = heart.style.strokeDashoffset = '0')
+    const pen = (p: SVGPathElement, delay: number, easing: string) => {
+      const length = p.getTotalLength()
+      p.animate([{ strokeDashoffset: length }, { strokeDashoffset: 0 }], { duration: length * PEN_MS, delay, easing, fill: 'forwards' })
+      return delay + length * PEN_MS
+    }
+    const lift = pen(heart, pen(sig, 0, 'ease-in'), 'ease-out') + 140
+    dot.animate([{ scale: 0 }, { scale: 1 }], { duration: 90, delay: lift, easing: EASE_OUT, fill: 'forwards' })
+    const beat = lift + 170
+    heart.animate([{ fillOpacity: 0 }, { fillOpacity: 1 }], { duration: 240, delay: beat, easing: EASE_OUT, fill: 'forwards' })
+    heart.animate([{ scale: 1 }, { scale: 1.35, offset: 0.3 }, { scale: 0.95, offset: 0.6 }, { scale: 1.12, offset: 0.78 }, { scale: 1 }], { duration: 640, delay: beat, easing: EASE_OUT })
+  }
   async function promise() {
     const id = ++sceneId
     const alive = () => id === sceneId && pane === pledgePane && !bubble.hidden && !gone
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
-    for (const a of sig.getAnimations()) a.cancel()
-    const length = sig.getTotalLength()
-    sig.style.strokeDasharray = `${length}`
-    sig.style.strokeDashoffset = `${length}`
+    unsign()
     ticked = 0
     reel(pledge.length)
     for (let i = 0; i < pledge.length; i++) {
@@ -327,8 +345,7 @@
         roll.animate([{ scale: 1, filter: 'blur(0px)', easing: EASE_OUT }, { scale: 1.22, filter: 'blur(0.5px)', offset: 0.35, easing: EASE_OUT }, { scale: 1, filter: 'blur(0px)' }], { duration: KICK_MS, delay: LAND_MS - KICK_MS * 0.35 })
     }
     await wait(260)
-    if (!alive()) return
-    sig.animate([{ strokeDashoffset: length }, { strokeDashoffset: 0 }], { duration: still() ? 0 : 1100, easing: 'ease-in-out', fill: 'forwards' })
+    if (alive()) sign()
   }
 
   // One frame loop that sleeps once nothing moves: the switch itself takes no CPU when left alone.
@@ -471,11 +488,17 @@
           </ul>
           <div class="sign">
             <span>Signed,</span>
-            <svg class="sig" viewBox="0 0 78 26"
-              ><path
-                bind:this={sig}
-                d="M13 5.5C7 2 1.5 9 3.5 16 5.5 22.5 13 21.5 15 15.5 16 12.5 13.5 10.5 10.5 12.5L19.5 12.5C20.5 10.5 22.5 9 23.5 11.5 24.3 14 24 18 25 18.5 26.5 13 28.5 10 31.5 10.5M35.5 7.6 35.6 7.8M34.8 12C34.3 15.5 35 18.5 37 18.5 39.5 18.5 40.5 13.5 42.5 11 43.5 15 43.5 20.5 42.8 25.5M42.8 13.5C45.5 9.5 51.5 10 50.5 14.5 49.5 18.5 44.5 18.5 43.5 16.5 50 17.5 60 14 76 8"
-              /></svg
+            <!-- The hand is upright, slanted by its group; the heart and the dot sit where the slant puts the tail's end
+                 (50, 18.5) and the i's top (27.4, 7.6). -->
+            <svg class="sig" viewBox="-2 0 66 30"
+              ><g transform="translate(5 0) skewX(-14)"
+                ><path
+                  bind:this={sig}
+                  d="M15 5.5C13.5 2.8 9.5 1.8 6.6 3.6 3.2 5.8 1.8 11 2.6 15 3.4 19 6.8 21 10.2 20.2 13.4 19.4 15.2 16.4 15.5 13.4C15.7 11.6 13.5 11 11.2 12.6 13.5 12.4 16.5 12.4 18.6 12.2C19.6 12 20 10.6 21 10.6 22 10.6 22.6 11.6 22.6 13 22.6 15.6 22.2 18 22.6 19.4C23 20.6 25 19.6 26.8 12.2 26.2 14.6 25.8 17.4 26.1 19 26.4 20.6 28.4 20 29.6 17.8C30.3 16.4 30.9 14 31.3 12 31 17 30.6 23 30.2 28C30.4 24 30.8 18 31.2 15.4 32.2 12.2 36.6 11.2 37.6 13.8 38.6 16.6 35.6 20.4 31.6 19.2C37 20.4 45 20.4 50 18.5"
+                /></g
+              ><g transform="translate(50.39 18.5) rotate(-8)"
+                ><path class="heart" bind:this={heart} d="M0 0C-2.6-2-4-4-3.4-5.8-2.8-7.6-.4-7.6 0-5.4 .4-7.6 2.8-7.6 3.4-5.8 4-4 2.6-2 0 0Z" /></g
+              ><ellipse class="dot" bind:this={dot} cx="30.51" cy="7.6" rx="0.8" ry="0.8" /></svg
             >
           </div>
         </div>
@@ -634,7 +657,7 @@
     background: var(--brand-text);
     pointer-events: none;
   }
-  .wrap :global(.heart) {
+  .wrap > :global(.heart) {
     position: absolute;
     top: -2px;
     left: 19px;
@@ -844,17 +867,31 @@
     color: var(--fg-secondary);
     font-size: 11.5px;
   }
+  /* Its baseline sits on the text's; the G and the p's tail reach into the padding above and below. */
   .sig {
     display: block;
-    width: 78px;
-    height: 26px;
+    width: 66px;
+    height: 30px;
+    margin: -6px 0 -6.5px -2px;
     overflow: visible;
   }
   .sig path {
     fill: none;
     stroke: var(--brand-text);
-    stroke-width: 1.6;
+    stroke-width: 1.5;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+  .sig .heart {
+    fill: var(--brand-text);
+  }
+  .sig .heart,
+  .dot {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .dot {
+    fill: var(--brand-text);
+    rotate: -40deg;
   }
 </style>
