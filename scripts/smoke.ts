@@ -12,6 +12,9 @@
 //   controls  The recording controls closed mid-take come back when Grip opens again, as the record shortcut,
 //             the menu bar icon, and the Dock icon bring them.
 //   fail      A start that fails once the engine said starting (STUDIO_FAKE_FAIL): its alert, then the picker back.
+//   menu      A menu takes Esc while it is open and gives it back once picked; the recording controls' menu, still
+//             open when the take ends and destroys them, gives it back too, though nothing ever calls it back. A
+//             hidden menu draws nothing (electron/shell/recorder.ts, shell:popup).
 // Each quit is app.quit() through the main process's inspector, what ⌘Q calls: a signal quits only once.
 // Esc, displays coming and going, and drags need real input or hardware: electron/shell/shell.test.ts runs them
 // through the phase reducer, and src/windows/area/drag.test.ts the drag rule.
@@ -246,6 +249,43 @@ const scenarios: Record<string, [env: Record<string, string>, (g: Grip) => Promi
       await new Promise((r) => again.on('exit', r))
       check(await g.until(() => g.page('widget'), 5_000, 'the controls back').catch(() => false), 'the controls come back')
       check((await g.phase()) === 'recording', 'the recording goes on')
+      await g.quit()
+      const { code } = await g.exit()
+      check(code === 0, `Grip exits 0 (${code})`)
+      settled(g.lines())
+    },
+  ],
+  menu: [
+    { STUDIO_PROMPT_ANSWERS: 'Alpha' }, // the picker's menu; the controls' gets none and stays open
+    async (g) => {
+      await g.until(async () => (await g.phase()) === 'toolbar', 10_000, 'the toolbar')
+      await g.invoke('recorder', 'shell:pick', 'display')
+      const area = await g.until(() => g.page('area'), 10_000, 'the picker')
+      const esc = (from: number) => g.since(from).filter((l) => l.includes('[shell] Esc'))
+      check(await g.until(() => esc(0).at(-1)?.endsWith('Esc on'), 5_000, 'Esc while picking').catch(() => false), 'Esc is on while picking')
+      let mark = g.lines().length
+      const picked = await g.invoke('recorder', 'shell:popup', [{ id: 'a', label: 'Alpha' }, { separator: true }, { id: 'b', label: 'Beta' }], 10, 10)
+      check(picked === 'a', `the menu answers its pick (${picked})`)
+      check(esc(mark).map((l) => l.split('[shell] ')[1]).join(', ') === 'Esc off: a menu is open, Esc on', 'the menu holds Esc while open, then gives it back')
+      // D20: the take ends while the controls' menu is open, which destroys them with it.
+      const displayId = Number(new URLSearchParams(area.url.split('?')[1]).get('display'))
+      await g.invoke('recorder', 'shell:start', { target: { kind: 'display', displayId }, systemAudio: false, hideDesktopIcons: false })
+      await g.until(async () => (await g.phase()) === 'recording', 10_000, 'the recording')
+      const widget = await g.until(() => g.page('widget'), 10_000, 'the controls')
+      mark = g.lines().length
+      await evaluate(widget.webSocketDebuggerUrl, `void window.studio.invoke('shell:popup', [{ id: 'hide', label: 'Hide Recording Controls' }], 10, 10)`)
+      check(await g.until(() => g.since(mark).some((l) => l.includes('-> left open (hidden run)')), 5_000, 'the open menu').catch(() => false), 'the controls\' menu stays open')
+      await g.invoke('recorder', 'shell:command', 'stop')
+      await g.until(async () => !(await g.page('widget')), 10_000, 'the controls gone')
+      check(g.since(mark).some((l) => l.includes('[shell] a menu closed with its window')), 'their menu closes with them')
+      mark = g.lines().length
+      await g.until(async () => (await g.phase()) === 'idle', 20_000, 'the take saved')
+      // The next take, as the user opens Grip again for it: a second launch hands over, and the toolbar shows.
+      await new Promise((r) => spawn(electron as unknown as string, ['.'], { env: base, stdio: 'ignore' }).on('exit', r))
+      await g.until(async () => (await g.phase()) === 'toolbar', 10_000, 'the toolbar again')
+      await g.invoke('recorder', 'shell:pick', 'display')
+      await g.until(async () => (await g.phase()) === 'picking', 10_000, 'the picker again')
+      check(await g.until(() => esc(mark).at(-1)?.endsWith('Esc on'), 5_000, 'Esc back').catch(() => false), 'Esc is on again in the next picker')
       await g.quit()
       const { code } = await g.exit()
       check(code === 0, `Grip exits 0 (${code})`)

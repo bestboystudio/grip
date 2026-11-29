@@ -18,6 +18,8 @@ const editorWindow: BrowserWindowConstructorOptions = {
 /** STUDIO_HIDDEN=1: never show windows (agents and tests inspect them over CDP). */
 export const hidden = !!process.env.STUDIO_HIDDEN
 const answers = hidden ? (process.env.STUDIO_PROMPT_ANSWERS ?? '').split(',').filter(Boolean) : []
+/** A hidden run's next scripted answer to a prompt or a menu (STUDIO_PROMPT_ANSWERS), in the order they ask. */
+export const hiddenAnswer = () => answers.shift()
 
 /** Window kind = route name. Normal windows show the dock icon; the rest float over the screen. */
 const NORMAL = new Set(['editor', 'export', 'onboarding', 'recorder', 'dev'])
@@ -140,7 +142,7 @@ export function protect(win: BrowserWindow, level: number) {
  *  STUDIO_PROMPT_ANSWERS names (comma-separated labels; scripts/smoke.ts cancels a quit with it). */
 export async function prompt(opts: MessageBoxOptions, unattended = opts.cancelId ?? 0, parent?: BrowserWindow): Promise<number> {
   if (hidden) {
-    const asked = opts.buttons?.indexOf(answers.shift() ?? '') ?? -1
+    const asked = opts.buttons?.indexOf(hiddenAnswer() ?? '') ?? -1
     const response = asked >= 0 ? asked : unattended
     log(`[prompt] ${opts.message} ${opts.detail ?? ''} -> ${opts.buttons?.[response] ?? 'OK'} (hidden run)`)
     return response

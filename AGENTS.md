@@ -87,7 +87,7 @@ Grip's side is `electron/upload.ts` and `electron/account.ts`; `STUDIO_SHARE_URL
   `.github/workflows/site.yml` deploys it on merge, so a site-only change is a `chore(site)` or `docs(site)` and never ships an app release.
 - `npx electron scripts/run.ts scripts/upscale/make.ts <dir>` renders the UI-text upscaler's training pages, and `uv run scripts/upscale/train.py <dir> --scale 2`, then `--scale 4`, trains it into `src/engine/gpu/upscale.json` (ffmpeg with VideoToolbox, outside the sandbox).
 - `npx electron scripts/fixture/make.ts [out.grip]` generates a synthetic 24 s recording with events, camera, mic speech, and system audio, by default at `.context/fixtures/Demo #1 ✨ café.grip`.
-- `node scripts/smoke.ts [quit|hang|controls|fail]` runs the app hidden on the fake engine and checks the quit prompt, the quit, and the hard take states; each run's log is under `.context/smoke/`.
+- `node scripts/smoke.ts [quit|hang|controls|fail|menu]` runs the app hidden on the fake engine and checks the quit prompt, the quit, the hard take states, and Esc around menus; each run's log is under `.context/smoke/`.
 - `npx electron scripts/run.ts <script.ts> [args]` runs a scratch Electron script, such as a capture under `.context/`: any error, a syntax error included, prints and exits 1.
   Run bare, a failing script opens a modal dialog on the user's screen and hangs until they dismiss it.
 - `APPLE_KEYCHAIN_PROFILE=<notarytool profile> npm run package` builds, signs with the Developer ID, and notarizes `release/Grip-*.dmg`.

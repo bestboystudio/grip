@@ -79,7 +79,7 @@ import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import { addRecent, canonical, importImage, importVideo, liveRecording, projectsDir, recentProjects, recoveredAtLaunch } from '../projects.ts'
 import { CANCELLED, capture, engine, recordingEvents, recordingName, type StartRequest } from '../recording.ts'
 import { native } from '../native.ts'
-import { activeDisplay, hidden, openWindow, prompt, protect, reveal, sendAll, windowsOf, withDock } from '../windows.ts'
+import { activeDisplay, hidden, hiddenAnswer, openWindow, prompt, protect, reveal, sendAll, windowsOf, withDock } from '../windows.ts'
 export { protect }
 import { arrangement, inPlaceOf, place, reachable, spotOn, underCamera } from './bounds.ts'
 import { pngInfo, withScale } from './png.ts'
@@ -711,8 +711,12 @@ function showOverlay(w: BrowserWindow) {
 let fieldFocused = false
 /** Our menus open, per window: a window destroyed with its menu open takes its count with it (D20). */
 const menus = new Map<BrowserWindow, number>()
+let escOn = false // as last logged: hidden runs register no shortcut, so the log is what shows it
 function setEsc() {
-  if (!escWanted(st.phase) || menus.size || fieldFocused) return globalShortcut.unregister('Escape')
+  const on = escWanted(st.phase) && !menus.size && !fieldFocused
+  if (on !== escOn) log(`[shell] Esc ${on ? 'on' : `off${menus.size ? ': a menu is open' : fieldFocused ? ': a field has it' : ''}`}`)
+  escOn = on
+  if (!on) return globalShortcut.unregister('Escape')
   if (!globalShortcut.isRegistered('Escape')) shortcut('Escape', () => dispatch({ type: 'escape' }))
 }
 
@@ -1355,19 +1359,33 @@ export function registerRecorder() {
       menus.set(win, (menus.get(win) ?? 0) + 1)
       setEsc()
       // The click lands after the menu reports closed: settle on the next turn. Once per menu: its window
-      // destroyed while it is open counts as closed too, whether or not Electron calls back (D20).
+      // destroyed while it is open counts as closed too (D20). Electron calls back only once a menu still open
+      // is dismissed, and never when the window was gone before the menu showed (MenuMac::PopupOnUI returns
+      // early); Esc then stayed off for the process. scripts/smoke.ts menu proves it.
       let open = true
       const closed = () => {
         if (!open) return
         open = false
-        win.off('closed', closed)
+        win.off('closed', gone)
         const left = (menus.get(win) ?? 1) - 1
         if (left > 0) menus.set(win, left)
         else menus.delete(win)
         setEsc()
         setTimeout(() => done(picked), 0)
       }
-      win.once('closed', closed)
+      const gone = () => (open && log('[shell] a menu closed with its window'), closed())
+      win.once('closed', gone)
+      if (hidden) {
+        // Nothing drawn: AppKit puts a menu on a screen whatever its window, and its tracking takes the next
+        // click. The next STUDIO_PROMPT_ANSWERS label picks its item; with none it stays open, as one nobody
+        // touches, and never calls back, Electron's worst case: only its window closing ends it.
+        const flat = (l: PopupItem[]): PopupItem[] => l.flatMap((i) => [i, ...flat(i.submenu ?? [])])
+        const answer = hiddenAnswer()
+        const item = flat(items).find((i) => !i.separator && i.label === answer)
+        log(`[shell] menu ${flat(items).filter((i) => i.label).map((i) => i.label).join(', ')} -> ${item?.label ?? 'left open'} (hidden run)`)
+        if (item) setImmediate(() => ((picked = item.id ?? null), closed()))
+        return
+      }
       Menu.buildFromTemplate(build(items)).popup({ window: win, x: Math.round(x), y: Math.round(y), callback: closed })
     })
   })

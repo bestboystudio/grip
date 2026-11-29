@@ -77,6 +77,9 @@ Screen, window, area, and device recording.
   Esc has three meanings, one per phase group: it ends what the pointer is doing (a drag, or the pen), steps back from a pick (the countdown to the picker, the picker closed), or cancels a take that has not recorded yet.
   Once recording, Esc never stops or cancels: it is a common key in the apps being recorded.
   An overlay's field (an area's size, a screenshot's text) takes Esc first and only lets go of the field (`shell:typing`).
+  So does an open menu of ours (`shell:popup`), counted per window: a menu still open when the take ends and destroys the recording controls closes with them.
+  Electron calls a menu back only once the user dismisses it, and never when its window went first, so Esc stayed off for the process.
+  Each change of Esc writes one line (`[shell] Esc on`, `off: a menu is open`), since hidden runs register no shortcut.
 - The toolbar hides while a frame drag moves, for every drag kind (a new area, a move, any handle), once the pointer moved 2 pt (4 pt for a new area, so a click still picks the last one).
   A plain press never hides it, and it comes back where it was, unfocused, when the drag ends for any reason: `pointercancel`, `lostpointercapture`, and a move with no button held end a drag like a let go.
   The overlay says so with `shell:dragging(on)`; while on, the record shortcut and ↩ are ignored, and Esc sends `shell:end-drag`, which puts back the area from before the drag.
@@ -97,7 +100,7 @@ Screen, window, area, and device recording.
   A stop that could not finish its screen track keeps the bundle while `sources/screen.mp4` is there: the next launch repairs it, where deleting it lost the take.
 - The dev stand-in (`STUDIO_FAKE_RECORDING=<bundle>`, `electron/shell/fake-recording.ts`) replaces only `capture.*`, the native layer, so a fake run keeps every engine guard.
   Its knobs reproduce the hard states: `STUDIO_FAKE_FAIL`, `STUDIO_FAKE_FAIL_AFTER`, `STUDIO_FAKE_SLOW_START`, `STUDIO_FAKE_HANG=starting|stopping`, `STUDIO_FAKE_RESTART_FAIL`, `STUDIO_FAKE_WIDGET_FAIL`.
-  `node scripts/smoke.ts` drives them hidden: a hung start given up at 20 s and quit at once, the controls closed and brought back by a second launch, a failed start back at the picker.
+  `node scripts/smoke.ts` drives them hidden: a hung start given up at 20 s and quit at once, the controls closed and brought back by a second launch, a failed start back at the picker, and a menu open as the controls go (`menu`).
 - Check free disk space before and during recording, warn early, and finish cleanly when it runs out.
 - Each track is one file that grows by a movie fragment a second (`native/src/writer.rs`), crash-safe without a file per segment.
   A 3-hour recording kept as tens of thousands of segment files is slow to copy, back up, and upload.

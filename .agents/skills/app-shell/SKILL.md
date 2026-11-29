@@ -83,11 +83,12 @@ The native macOS app around everything else.
   Electron drops an `app.quit()` made while it still emits `before-quit` or `will-quit` once a listener prevented that quit, so each quit again waits one turn (`quitSoon`): Grip never exited after a ⌘Q with nothing in flight.
   The recorder updates the registry before any window call in a transition, and a window ref clears on `closed`: a stale toolbar threw during the quit, the save never ended, and the quit waited its full 30 s.
   A quit cut short by the timeout posts a notification, and a recording cut short is made whole at the next launch.
-  `node scripts/smoke.ts [quit|hang|controls|fail]` proves the quit and the hard take states in hidden fake runs: every kind named, Cancel aborting nothing, a confirmed quit out in about a second with the recording saved whole.
+  `node scripts/smoke.ts [quit|hang|controls|fail|menu]` proves the quit and the hard take states in hidden fake runs: every kind named, Cancel aborting nothing, a confirmed quit out in about a second with the recording saved whole.
   The away restart and the agent tools read the same registry (`busy`).
 - Every modal message box goes through `prompt()` (`electron/windows.ts`): it brings Grip forward with its dock icon and lowers our floating windows below the alert while it is open.
   An accessory app's alert stays behind the frontmost app, and the picker's shade or a recording's backdrop covered it: a quit or cancel prompt the user never saw left Grip hung.
   The safe answer is the default; hidden runs log the question and answer it unattended, or with the next label in `STUDIO_PROMPT_ANSWERS` (comma-separated).
+  A hidden run draws no menu either, since AppKit puts every menu on a screen and its tracking takes the next click: the next label picks an item, and with none the menu stays open, as one nobody touches, until its window closes.
 - Each transition and each quit decision writes one stamped line to `main.log` (`log()`, `electron/log.ts`), prefixed by its domain: a report of a stuck state starts there.
 - Universal binary, in-app auto-update, crash reports with diagnostics, and plain-language messages for system error codes (disk full, permission denied).
   A restart into an update, asked for or not, comes back to the menu bar and to the editors that were open, each where it was: updating is no reason to open the picker.
