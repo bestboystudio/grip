@@ -61,7 +61,8 @@ const PHRASES: Array<[RegExp, PlainError]> = [
   [/operation not permitted|permission denied/i, { message: DENIED }],
   [/no such file or directory/i, CODES.ENOENT],
   // Chromium's network errors (Electron's net module) and HTTP failures (updates, sharing).
-  [/net::ERR_(INTERNET_DISCONNECTED|NAME_NOT_RESOLVED|NAME_RESOLUTION_FAILED|ADDRESS_UNREACHABLE|NETWORK_CHANGED)\b/, CODES.ENOTFOUND],
+  // NETWORK_IO_SUSPENDED: a request made as the Mac sleeps or wakes, before its network is back.
+  [/net::ERR_(INTERNET_DISCONNECTED|NAME_NOT_RESOLVED|NAME_RESOLUTION_FAILED|ADDRESS_UNREACHABLE|NETWORK_CHANGED|NETWORK_IO_SUSPENDED)\b/, CODES.ENOTFOUND],
   [/net::ERR_(CONNECTION_TIMED_OUT|TIMED_OUT)\b/, CODES.ETIMEDOUT],
   [/net::ERR_(CONNECTION_REFUSED|CONNECTION_RESET|CONNECTION_CLOSED|EMPTY_RESPONSE)\b/, CODES.ECONNREFUSED],
   [/\bHttpError: [45]\d\d\b/, HTTP],
@@ -81,3 +82,6 @@ export function plainError(err: unknown): PlainError {
   const text = raw.replace(/^Error invoking remote method '[^']*':\s*/, '').replace(/^(\w*Error:\s*)+/, '').trim()
   return { message: text ? text.replace(/([^.!?])$/, '$1.') : 'Something went wrong. Try again.' }
 }
+
+/** Whether `err` says this Mac is offline: the request never reached the server. */
+export const offline = (err: unknown) => plainError(err) === CODES.ENOTFOUND

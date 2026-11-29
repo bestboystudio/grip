@@ -36,10 +36,15 @@
       output.addVideoTrack(video)
       await output.start()
       // Each frame at the source time main took it; a page paints only when it changes, as a screen does.
+      // A frame the encoder refuses fails the run: a video with holes is no demo.
+      let failed = false
       window.studio.onFrame(async (frame, t: number) => {
         const sample = new VideoSample(frame, { timestamp: t, duration: 1 / fps })
         try {
-          await video.add(sample)
+          if (!failed) await video.add(sample)
+        } catch (e) {
+          failed = true
+          await invoke('demo:fail', e instanceof Error ? e.message : String(e)).catch(() => {})
         } finally {
           sample.close()
         }

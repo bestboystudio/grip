@@ -19,7 +19,7 @@ The native macOS app around everything else.
   Dev and hidden runs never add a login item: the bare dev Electron would open at login instead.
 - One click on the menu bar icon (or the user's record shortcut) opens the area picker at once (the freeze lands under it, see capture), and while recording finishes; the menu is on right-click.
   It opens in the mode picked last, and in area before the first pick: an area's card offers Screenshot and Record both, so nobody chooses one before they see the other.
-  Esc closes the whole picker, toolbar included.
+  Esc closes the whole picker, toolbar included; what Esc means in each phase of a take is in the capture skill's phase table.
   Opening Grip (a launch, the Dock icon, opening it again from Finder or Spotlight) shows the toolbar alone, with nothing frozen.
   A frozen screen nobody asked for reads as a hung Mac to a new user.
   The end of onboarding opens the picker like the shortcut does: Continue asked for it, and a new user facing the toolbar alone does not know what comes next.
@@ -45,6 +45,10 @@ The native macOS app around everything else.
   AppKit's own window drag (`performWindowDragWithEvent`) put the arrow back as it started.
   A click on the toolbar leaves the focus where it was, as on any Mac button: with the keys borrowed, a stray ⇧ ringed the button clicked last, and ↩ pressed it.
   The recording controls open centered where the toolbar was, on its display, even when another display records: the user's eyes are there.
+  They show once drawn (`ready-to-show`, or after 1.5 s), and a page that fails to load is made again once: a widget that never showed left a recording with no Stop.
+  Hide Recording Controls hides them for the take; the record shortcut, a menu bar click, the Dock icon, or opening Grip again brings them back, and the menu bar menu says Show Recording Controls meanwhile.
+  A menu bar click does what the controls would: Finish while recording, Cancel before it records, nothing while it saves, never a second stop.
+  The lock screen hides every floating window of ours and the recording goes on; unlocked, what was shown comes back.
   Controls that opened on the recorded display, or where they were last dragged, made the user hunt for Stop on a second screen.
   The camera bubble and result card show on the display the recording was started on, never where the mouse went since.
 - Global shortcuts, a URL scheme for automation (Raycast), and drag-and-drop of project files onto the app or menu bar icon.
@@ -58,7 +62,33 @@ The native macOS app around everything else.
   A switch in Settings hands ⇧⌘5 to Grip (off leaves none); while the user types a shortcut, macOS's shortcuts reach the field, and the macOS one on the keys picked stays off while Grip runs: back on when the user picks other keys or quits Grip.
   macOS lets its shortcuts through only to the active app with Accessibility on, and Chromium still drops every key macOS reserves before the page sees it, so the field takes its keys from AppKit.
   Only real key presses prove this works: a page-level key event skips both layers.
-- Ask before quitting during a recording or export, and Cancel on any prompt really cancels.
+  The field's key capture ends when its window blurs, closes, or crashes, and main refuses it for any page but Settings or onboarding in front: a capture that outlived its field ate every shortcut on the Mac.
+  `recordShortcut` keeps the user's choice and `recordShortcutTaken` marks keys another app held at launch; every label (tray, app menu, widget, Settings) shows `workingShortcut()`, and Settings says which app took them.
+- `settings.json` is checked per key and has a `version`; pages set only their own keys, and the record shortcut, `onboarded`, and `updateLater` go through main.
+  A write goes to a temp file and is renamed over the old one, which stays as `settings.last.json`; a torn file reads that copy.
+  A torn file once read as no file, reset `onboarded`, and sent a long-time user back through onboarding.
+  The login item reads as on only when its status is `enabled`: `requires-approval` is off until the user allows it.
+- An editor closes only once it saved; edited again after it answered, it sends `editor:edited` and saves again before the quit goes on.
+  A hidden run's quit discards edits that cannot be saved and logs it (the bundle keeps its last save and `.bak`); outside a quit it keeps the window.
+- Quitting asks only about work it would cut short, and Cancel on any prompt really cancels: nothing changed, nothing aborted.
+  Every unit of that work registers in one place (`electron/work.ts`): a recording, its start, and its save, an export, a share upload, a voice pass or camera analysis, a voiceover take, a transcription, an agent's demo, and a playing preview.
+  Nothing else gates a quit: each domain had its own `before-quit` check, so the prompt named one kind of work while another was cut short, and side effects ran before the user answered.
+  The prompt names every kind running (`quitPrompt`); a save alone has the one button Quit After Saving, since nothing reads as keep.
+  After Restart to Update its buttons say Restart, never Quit (`quitPrompt(list, 'Restart')`).
+  A playing preview is quiet: the prompt never names it, but the away restart waits for it.
+  The quit is confirmed only after the prompt and after every editor saved; then each work ends its own way (`abort`): a start that recorded nothing yet is cancelled, a recording stops and saves, an export removes its partial file, an upload pauses for the next launch.
+  Work that begins after that is ended at once, so a voice pass a recording's save starts never holds the quit up.
+  `will-quit` waits for all of it under one timeout (30 s, `STUDIO_QUIT_WAIT`), then runs each domain's last step (`quitSettled`); there is no other `before-quit` or `will-quit` handler.
+  Electron calls every `will-quit` listener even after one called `preventDefault`, so a domain's own handler ran before the save it waited for.
+  Electron drops an `app.quit()` made while it still emits `before-quit` or `will-quit` once a listener prevented that quit, so each quit again waits one turn (`quitSoon`): Grip never exited after a ⌘Q with nothing in flight.
+  The recorder updates the registry before any window call in a transition, and a window ref clears on `closed`: a stale toolbar threw during the quit, the save never ended, and the quit waited its full 30 s.
+  A quit cut short by the timeout posts a notification, and a recording cut short is made whole at the next launch.
+  `node scripts/smoke.ts [quit|hang|controls|fail]` proves the quit and the hard take states in hidden fake runs: every kind named, Cancel aborting nothing, a confirmed quit out in about a second with the recording saved whole.
+  The away restart and the agent tools read the same registry (`busy`).
+- Every modal message box goes through `prompt()` (`electron/windows.ts`): it brings Grip forward with its dock icon and lowers our floating windows below the alert while it is open.
+  An accessory app's alert stays behind the frontmost app, and the picker's shade or a recording's backdrop covered it: a quit or cancel prompt the user never saw left Grip hung.
+  The safe answer is the default; hidden runs log the question and answer it unattended, or with the next label in `STUDIO_PROMPT_ANSWERS` (comma-separated).
+- Each transition and each quit decision writes one stamped line to `main.log` (`log()`, `electron/log.ts`), prefixed by its domain: a report of a stuck state starts there.
 - Universal binary, in-app auto-update, crash reports with diagnostics, and plain-language messages for system error codes (disk full, permission denied).
   A restart into an update, asked for or not, comes back to the menu bar and to the editors that were open, each where it was: updating is no reason to open the picker.
   An open editor never holds an update back, since it saves and comes back; only work a restart cuts short does (a recording, an export, a transcription, a playing preview).
@@ -67,5 +97,14 @@ The native macOS app around everything else.
   The question of moving Grip to Applications asks there too.
   A system dialog for each step read as cheap: one click on Check for Updates… took up to three modals to get through.
   A waiting update also shows on the recording toolbar, with Later and Restart to Update.
+  Later holds that version back for a day (`settings.updateLater`), on the card too; a newer version shows at once.
+  The away restart needs 15 min with no input, locked or not, and never comes in the 15 min after a wake: the lock screen alone quit Grip under a user who had stepped away for a minute.
+  It asks nobody, since under the lock screen nobody answers: an editor whose save fails keeps its edits and cancels it, and no new try comes until the user was back.
+  It may close editors, the update card, the toolbar, the camera bubble, and speaker notes; any other window, or overlays and recording controls on screen, hold it back.
+  The restart marker names the version it left (`from`): an install failed only if Grip comes back as that version, since Squirrel can install a newer release than the one named.
+  electron-updater's `update-downloaded` fires when the zip goes to Squirrel, not when Squirrel staged it; a download that stalls 5 min fails, and checks go on.
+  Checks run on one 60 s tick against wall-clock due times; after feed errors the wait doubles, a day at most, offline failures do not count, and no check runs in the first minute after a wake (`ERR_NETWORK_IO_SUSPENDED`).
+  A 404 from the feed means the feed is gone (the repository moved or went private) and says so.
+  `moveToApplicationsFolder`'s system dialog blurs the update card, which must not close it.
 
 Done when a new user goes from install, through permissions, to a first exported video without reading docs.

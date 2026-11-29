@@ -21,7 +21,7 @@ use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
 use std::ptr::NonNull;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
-use std::sync::{Arc, Mutex, MutexGuard, Once, mpsc};
+use std::sync::{Arc, Mutex, Once, mpsc};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
@@ -42,6 +42,7 @@ use objc2_foundation::NSDictionary;
 use serde::Serialize;
 
 use crate::clock;
+use crate::lock;
 
 /// Maps global display points (origin top-left of the main display) to screen.mp4 pixels.
 /// Shared and mutable: window capture follows a moving window.
@@ -62,10 +63,6 @@ fn to_pixels(g: &CaptureGeometry, x: f64, y: f64) -> (f64, f64) {
 
 fn round(v: f64, k: f64) -> f64 {
     (v * k).round() / k
-}
-
-fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
-    m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 // ---- Events: one JSON object per line, the shape of src/shared/events.ts InputEvent. ----
@@ -109,45 +106,72 @@ struct Line<'a> {
     ev: &'a Event<'a>,
 }
 
-/// Buffered JSONL. Writes only whole lines, so a crash tears at most the last one.
+/// Buffered JSONL. Writes only whole lines, so a crash tears at most the last one. Events go into
+/// `buf` under its own lock and only a flush touches the disk, under `disk`, so a slow write or
+/// fsync never holds up the tap (macOS turns off a tap that keeps it waiting).
 struct Writer {
+    buf: Mutex<Vec<u8>>,
+    disk: Mutex<Disk>,
+}
+
+struct Disk {
     file: File,
-    buf: Vec<u8>,
+    /// Lines taken from `buf` that the disk has not taken yet.
+    pending: Vec<u8>,
+    /// The last write that failed, cleared once everything is written: a disk that frees up loses nothing.
     err: Option<String>,
+    /// Something that is gone for good (dropped events, a cursor image), reported at the end.
+    lost: Option<String>,
 }
 
 /// A disk that stays full this long (about 10 minutes of fast mouse input) drops events instead of memory.
 const MAX_BUF: usize = 64 << 20;
 
 impl Writer {
-    fn push(&mut self, t: f64, ev: &Event) {
-        if serde_json::to_writer(&mut self.buf, &Line { t: round(t, 1e6), ev }).is_ok() {
-            self.buf.push(b'\n');
-        }
-        if self.buf.len() > MAX_BUF {
-            self.buf.clear();
-            self.err.get_or_insert("Some input events were lost: the disk stayed full.".into());
+    fn new(file: File) -> Self {
+        Self { buf: Mutex::new(Vec::with_capacity(64 << 10)), disk: Mutex::new(Disk { file, pending: vec![], err: None, lost: None }) }
+    }
+
+    fn push(&self, t: f64, ev: &Event) {
+        let mut buf = lock(&self.buf);
+        if serde_json::to_writer(&mut *buf, &Line { t: round(t, 1e6), ev }).is_ok() {
+            buf.push(b'\n');
         }
     }
 
-    fn flush(&mut self, sync: bool) {
-        while !self.buf.is_empty() {
-            match self.file.write(&self.buf) {
-                Ok(n) if n > 0 => {
-                    self.buf.drain(..n);
-                }
+    fn flush(&self, sync: bool) {
+        let mut d = lock(&self.disk);
+        let new = std::mem::take(&mut *lock(&self.buf));
+        d.pending.extend_from_slice(&new);
+        if d.pending.len() > MAX_BUF {
+            d.pending.clear();
+            d.lost.get_or_insert("Some input events were lost: the disk stayed full.".into());
+        }
+        d.err = d.write(sync).err().map(|e| format!("Could not write input events: {e}"));
+    }
+
+    /// Flush and sync; the first thing lost, else a write that still fails.
+    fn finish(&self) -> Result<(), String> {
+        self.flush(true);
+        let d = lock(&self.disk);
+        d.lost.clone().or_else(|| d.err.clone()).map_or(Ok(()), Err)
+    }
+}
+
+impl Disk {
+    /// Write all of `pending`. What the disk does not take stays for the next flush.
+    fn write(&mut self, sync: bool) -> Result<(), String> {
+        while !self.pending.is_empty() {
+            match self.file.write(&self.pending) {
+                Ok(n) if n > 0 => drop(self.pending.drain(..n)),
                 Err(e) if e.kind() == ErrorKind::Interrupted => {}
-                // Keep the buffer and retry on the next flush: the disk may free up.
-                r => {
-                    let why = r.err().map_or("disk full".into(), |e| e.to_string());
-                    self.err.get_or_insert(format!("Could not write input events: {why}"));
-                    return;
-                }
+                r => return Err(r.err().map_or("disk full".into(), |e| e.to_string())),
             }
         }
-        if sync && let Err(e) = self.file.sync_data() {
-            self.err.get_or_insert(format!("Could not write input events: {e}"));
+        if sync {
+            self.file.sync_data().map_err(|e| e.to_string())?;
         }
+        Ok(())
     }
 }
 
@@ -167,7 +191,7 @@ fn event_ns(ts: u64) -> u64 {
 }
 
 struct Shared {
-    writer: Mutex<Writer>,
+    writer: Writer,
     geometry: Arc<Mutex<CaptureGeometry>>,
     pos: Mutex<(f64, f64)>,    // last recorded pointer position, global points
     buttons: Mutex<[bool; 3]>, // last recorded state of left, right, middle
@@ -180,7 +204,7 @@ impl Shared {
     /// Write `ev` at host time `host_ns`. False while paused or before the session starts.
     fn emit(&self, host_ns: u64, ev: &Event) -> bool {
         let Some(t) = clock::SESSION.source_secs(host_ns) else { return false };
-        lock(&self.writer).push(t, ev);
+        self.writer.push(t, ev);
         true
     }
 
@@ -493,9 +517,11 @@ unsafe extern "C-unwind" fn tap_callback(_: CGEventTapProxy, ty: CGEventType, ev
     event.as_ptr()
 }
 
-/// Run the tap on its own thread. None when macOS refuses to create one.
-fn spawn_tap(s: Arc<Shared>) -> Option<JoinHandle<()>> {
-    let (tx, rx) = mpsc::channel();
+/// Run the tap on its own thread. Err with the warning when macOS refuses a tap or does not
+/// start one within camera::START_LIMIT.
+fn spawn_tap(s: Arc<Shared>) -> Result<JoinHandle<()>, &'static str> {
+    // Rendezvous: a tap that comes up after the wait gave up finds nobody and takes itself down.
+    let (tx, rx) = mpsc::sync_channel(0);
     let thread = std::thread::Builder::new().name("input-tap".into()).spawn(move || {
         let user = Arc::as_ptr(&s) as *mut c_void; // s outlives the tap: invalidated below
         let tap = unsafe { CGEvent::tap_create(CGEventTapLocation::SessionEventTap, CGEventTapPlacement::TailAppendEventTap, CGEventTapOptions::ListenOnly, TAP_MASK, Some(tap_callback), user) };
@@ -505,22 +531,28 @@ fn spawn_tap(s: Arc<Shared>) -> Option<JoinHandle<()>> {
         run_loop.add_source(Some(&source), unsafe { kCFRunLoopCommonModes });
         CGEvent::tap_enable(&tap, true);
         TAP.set(Some(tap.clone()));
-        let _ = tx.send(true);
-        while !s.stop.load(Relaxed) {
+        let late = tx.send(()).is_err();
+        while !late && !s.stop.load(Relaxed) {
             CFRunLoop::run_in_mode(unsafe { kCFRunLoopDefaultMode }, 0.25, false);
         }
         CGEvent::tap_enable(&tap, false);
         tap.invalidate();
         TAP.set(None);
     });
-    let thread = thread.ok()?;
-    if rx.recv().unwrap_or(false) {
-        Some(thread)
-    } else {
-        let _ = thread.join();
-        None
+    let thread = thread.map_err(|_| REFUSED)?;
+    match rx.recv_timeout(crate::camera::START_LIMIT) {
+        Ok(()) => Ok(thread),
+        Err(mpsc::RecvTimeoutError::Disconnected) => {
+            let _ = thread.join();
+            Err(REFUSED)
+        }
+        Err(mpsc::RecvTimeoutError::Timeout) => {
+            Err("Keystrokes and scrolling are not recorded: macOS did not start Grip's input listener in time.")
+        }
     }
 }
+
+const REFUSED: &str = "Keystrokes and scrolling are not recorded: allow Grip in System Settings > Privacy & Security > Accessibility.";
 
 // ---- Cursor images ----
 
@@ -612,7 +644,7 @@ impl Cursors {
         let id = format!("{:016x}", c.hash);
         if !self.saved.contains(&c.hash) {
             if let Err(e) = write_png(&c.best, &self.dir.join(format!("{id}.png"))) {
-                lock(&s.writer).err.get_or_insert(e);
+                lock(&s.writer.disk).lost.get_or_insert(e);
                 return; // no event without its image; retried on the next check
             }
             self.saved.insert(c.hash);
@@ -655,7 +687,7 @@ fn ticker(s: Arc<Shared>, mut cursors: Cursors) {
                 }
             }
             if tick % 30 == 29 {
-                lock(&s.writer).flush(tick % 240 == 239);
+                s.writer.flush(tick % 240 == 239);
             }
         });
         tick += 1;
@@ -684,7 +716,7 @@ impl InputRecorder {
         let path = dir.join("events.jsonl");
         let file = File::create(&path).map_err(|e| format!("Could not create {}: {e}", path.display()))?;
         let shared = Arc::new(Shared {
-            writer: Mutex::new(Writer { file, buf: Vec::with_capacity(64 << 10), err: None }),
+            writer: Writer::new(file),
             geometry,
             pos: Mutex::new((f64::NAN, f64::NAN)),
             buttons: Mutex::new([false; 3]),
@@ -693,11 +725,11 @@ impl InputRecorder {
             stop: AtomicBool::new(false),
         });
         watch_keymap();
-        let tap = if use_tap { spawn_tap(shared.clone()) } else { None };
-        let warning = match (tap.is_some(), keys_allowed()) {
-            (true, true) => None,
-            (true, false) => Some("Keystrokes are not recorded: allow Grip in System Settings > Privacy & Security > Accessibility."),
-            (false, _) => Some("Keystrokes and scrolling are not recorded: allow Grip in System Settings > Privacy & Security > Accessibility."),
+        let tap = if use_tap { spawn_tap(shared.clone()) } else { Err(REFUSED) };
+        let warning = match (&tap, keys_allowed()) {
+            (Ok(_), true) => None,
+            (Ok(_), false) => Some("Keystrokes are not recorded: allow Grip in System Settings > Privacy & Security > Accessibility."),
+            (Err(why), _) => Some(*why),
         };
         let cursors = Cursors { dir: cursors, saved: HashSet::new(), last: None, size: cursor_size(), standard: standard_cursors() };
         let s = shared.clone();
@@ -735,9 +767,7 @@ impl InputRecorder {
     fn finish(&mut self) -> Result<(), String> {
         self.shared.stop.store(true, Relaxed);
         self.threads.drain(..).for_each(|t| drop(t.join()));
-        let mut w = lock(&self.shared.writer);
-        w.flush(true);
-        w.err.take().map_or(Ok(()), Err)
+        self.shared.writer.finish()
     }
 }
 
@@ -860,7 +890,7 @@ mod tests {
     fn writer_writes_whole_json_lines() {
         let dir = tmp("writer");
         let path = dir.join("events.jsonl");
-        let mut w = Writer { file: File::create(&path).unwrap(), buf: Vec::new(), err: None };
+        let w = Writer::new(File::create(&path).unwrap());
         w.push(0.1234567891, &Event::Move { x: 1.5, y: 2.0 });
         w.push(1.0, &Event::Key { down: true, key: "\"", code: 39, mods: vec!["⇧"] });
         w.push(1.1, &Event::Key { down: false, key: "\\ é ✨", code: 42, mods: vec![] });
@@ -869,7 +899,7 @@ mod tests {
         w.push(3.0, &Event::Secure { on: true });
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "", "buffered until flushed");
         w.flush(true);
-        assert!(w.buf.is_empty() && w.err.is_none());
+        assert!(lock(&w.buf).is_empty() && lock(&w.disk).pending.is_empty() && lock(&w.disk).err.is_none());
         let ev = read_events(&dir);
         assert_eq!(ev.len(), 6);
         assert_eq!(ev[0], json!({ "t": 0.123457, "type": "move", "x": 1.5, "y": 2.0 }));
@@ -879,6 +909,14 @@ mod tests {
         assert_eq!(ev[3], json!({ "t": 2.0, "type": "cursor", "id": "00ff", "hotX": 10.0, "hotY": 10.0, "w": 280, "h": 400, "scale": 2.5 }));
         assert_eq!(ev[4]["kind"], "ibeam");
         assert_eq!(ev[5], json!({ "t": 3.0, "type": "secure", "on": true }));
+        // A write that fails keeps its lines; once the disk takes them, nothing is reported lost.
+        let w = Writer::new(File::open(&path).unwrap()); // read-only: every write fails
+        w.push(4.0, &Event::Secure { on: false });
+        w.flush(false);
+        assert!(lock(&w.disk).err.is_some());
+        lock(&w.disk).file = std::fs::OpenOptions::new().append(true).open(&path).unwrap();
+        assert_eq!(w.finish(), Ok(()));
+        assert_eq!(read_events(&dir).len(), 7);
         std::fs::remove_dir_all(dir).unwrap();
     }
 
@@ -887,7 +925,7 @@ mod tests {
         let _g = clock::serial();
         let dir = tmp("buttons");
         let s = Shared {
-            writer: Mutex::new(Writer { file: File::create(dir.join("events.jsonl")).unwrap(), buf: Vec::new(), err: None }),
+            writer: Writer::new(File::create(dir.join("events.jsonl")).unwrap()),
             geometry: Arc::new(Mutex::new(CaptureGeometry { x: 0.0, y: 0.0, w: 100.0, h: 100.0, scale: 2.0 })),
             pos: Mutex::new((f64::NAN, f64::NAN)),
             buttons: Mutex::new([false; 3]),
@@ -903,7 +941,7 @@ mod tests {
         s.button(now, 10.0, 5.0, 0, || false); // then the tap: already recorded
         s.button(now, 10.0, 5.0, 1, || false); // right never pressed: nothing
         s.button(now, 10.0, 5.0, 4, || true); // a side button only the tap sees
-        lock(&s.writer).flush(false);
+        s.writer.flush(false);
         let ev: Vec<_> = read_events(&dir).iter().map(|e| (e["type"].as_str().unwrap().to_owned(), e["button"].as_str().unwrap().to_owned(), e["x"].as_f64().unwrap())).collect();
         let e = |t: &str, b: &str| (t.to_owned(), b.to_owned(), 20.0);
         assert_eq!(ev, [e("down", "left"), e("up", "left"), e("down", "other")]);

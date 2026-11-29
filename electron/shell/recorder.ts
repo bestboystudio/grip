@@ -2,17 +2,26 @@
 // screenshot of it), countdown, recording widget, drawing on screen, camera bubble, speaker notes,
 // global shortcuts, and the result card once a recording or screenshot is done.
 //
-// The capture engine (electron/recording.ts) reports state and finished recordings on
-// `recordingEvents`; its controls are IPC only, so the recorder window is the session controller:
-// it runs the commands we send on "shell:do" over "recording:*". It lives from first use until quit,
-// hidden when not picking, so the tray, shortcuts, URLs, and the quit prompt reach the recording.
+// One state drives it all: the phase reducer (./phase.ts). Every input (IPC, shortcuts, the menu bar,
+// URLs, the engine's events, the lock screen, a quit) is an event to `dispatch`; `apply` derives the
+// windows, shortcuts, and Esc from the state, and the effects call the capture engine (electron/recording.ts
+// `engine`) from here, with no renderer in between. Each transition logs one "[shell] a -> b on event" line.
+// The toolbar lives from first use until quit, hidden when not picking.
 //
 // IPC (all windows of this flow):
-//   shell:state -> { status, mode, picking, counting, selection, area, drawing, inkDisplay, elapsed, at, update, toolbar }, pushed as
-//                                 "shell:state" on change (update: a downloaded version waiting for a restart, or '' also while put off;
-//                                 drawing: the pen is on, on display inkDisplay; toolbar: its global bounds while picking, else null)
-//   shell:command(cmd)            widget -> controller: stop, pause, resume, toggle-pause, cancel, restart
-//   shell:warn(message)           an engine warning (disk low, a device lost), shown as a notification
+//   shell:state -> { phase, status, mode, picking, counting, selection, area, drawing, inkDisplay, elapsed, at, update, toolbar },
+//                                 pushed as "shell:state" on change (phase: the reducer's PhaseView; status: the engine's
+//                                 state; update: a downloaded version waiting for a restart, or '' also while put off;
+//                                 drawing: the pen is on, on display inkDisplay; toolbar: its global bounds while the picker
+//                                 is open, also while a drag or a countdown hides it)
+//   shell:command(cmd)            widget: stop, pause, resume, toggle-pause, cancel, restart
+//   shell:hide-widget             widget: hide the recording controls for this take (the menu bar and the record
+//                                 shortcut bring them back)
+//   shell:dragging(on)            overlay: a frame drag moves the pointer (the toolbar hides meanwhile)
+//   shell:typing(on)              overlay: a field has the keyboard, so Esc is the page's
+//   shell:end-drag                main -> overlays: Esc ended the drag in flight
+//   shell:escape                  main -> all: countdowns stop and overlays let go of their target
+//   shell:warn(message)           a message for the user (a drop that failed), shown as a notification
 //   shell:pick(mode | null)       enter or leave a picking mode (opens overlays per display)
 //   shell:still(displayId) -> Still | null   overlay: its display frozen as it was when the picker opened (raw
 //                                 RGBA); a loaded overlay asks ahead and gets it when a pick opens
@@ -20,7 +29,7 @@
 //                                 to show past the screen's edges; null while recording, or if it fails
 //   shell:ready                   overlay: painted its still: it takes the mouse and keys (shown before that, out
 //                                 of the way, unless it was still loading: then it shows now)
-//   shell:painted                 toolbar: drawn with its settings and devices; it may show now, and takes commands
+//   shell:painted                 toolbar: drawn with its settings and devices; it may show now
 //   shell:draw(n) -> shell:drawn(n)   main -> toolbar: answered after the frame that draws everything sent before
 //                                 it, so a hidden toolbar shows with this pick's state
 //   shell:focus                   overlay: the pointer is on it, picking a display or window: it takes the keyboard
@@ -28,8 +37,8 @@
 //   shell:handle(rect | null)     toolbar: where its drag handle is ({ x, y, w, h } in the page): a press there drags it
 //   shell:select(area | null)     overlay: the area picked so far ({ display, rect, aspect }), also kept as the last area
 //   shell:close-picker            hide toolbar, overlays, and the idle camera bubble
-//   shell:countdown(on)           a countdown runs (Esc cancels it: "shell:escape")
-//   shell:start(opts)             overlay -> controller: start recording with these options
+//   shell:countdown(on, from?)    a countdown runs on an overlay, or on the toolbar (from 'toolbar'); Esc cancels it
+//   shell:start(request)          overlay or toolbar: start recording this target, once the countdown is over
 //   shell:draw(on?)               toggle (or set) drawing on screen while recording
 //   shell:shot(png, scale, marks?) overlay: a finished screenshot, copied to the clipboard; with shapes drawn on it,
 //                                 marks has the image without them and the shapes, for Edit to keep them editable
@@ -49,7 +58,8 @@
 //   shell:shortcut(keys | null) -> ok   Settings: the record shortcut becomes `keys` (an accelerator), false if
 //                                 macOS won't give it to Grip, 'macos' if it took the keys from a macOS
 //                                 shortcut until quit; null pauses it while the user types a new one, and
-//                                 pushes each press with ⌘ or ⌃ (or an F key) as "shell:typed" (press)
+//                                 pushes each press with ⌘ or ⌃ (or an F key) as "shell:typed" (press), until
+//                                 keys come or the window blurs, closes, or crashes (false if it is not in front)
 //   shell:display(id)             display geometry for an overlay
 //   shell:popup(items, x, y)      native menu at (x, y) in the sender window -> picked id | null (icon: PNG at 2x)
 //   shell:open-project(path?)     open a bundle in the editor (no path: Open dialog)
@@ -61,35 +71,33 @@
 //   notes:prompter                main -> speaker notes window: start or stop the prompter (⌥⌘.)
 //   shell:bubble-hover(over)      main -> camera bubble: the pointer is over its circle, so it fades
 // Editor windows: "editor:close" asks one to save and refresh its thumbnail; it answers
-// editor:closed(error), '' once saved.
-import { app, BrowserWindow, clipboard, ClipboardItem, dialog, globalShortcut, ipcMain, Menu, nativeImage, Notification, screen, shell, type BrowserWindowConstructorOptions, type Display, type MenuItemConstructorOptions, type Rectangle } from 'electron'
+// editor:closed(error), '' once saved; editor:edited when it changed after that.
+import { app, BrowserWindow, clipboard, ClipboardItem, dialog, globalShortcut, ipcMain, Menu, nativeImage, Notification, powerMonitor, screen, shell, type BrowserWindowConstructorOptions, type Display, type MenuItemConstructorOptions, type Rectangle } from 'electron'
 import { existsSync, statSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
-import { importImage, importVideo, projectsDir, recentProjects, recoveredAtLaunch } from '../projects.ts'
-import { capture, recordingEvents, recordingName } from '../recording.ts'
+import { addRecent, canonical, importImage, importVideo, liveRecording, projectsDir, recentProjects, recoveredAtLaunch } from '../projects.ts'
+import { CANCELLED, capture, engine, recordingEvents, recordingName, type StartRequest } from '../recording.ts'
 import { native } from '../native.ts'
-import { DRAW_FADE, DRAW_HOLD } from '../../src/engine/overlays/drawings.ts'
-import { activeDisplay, hidden, openWindow, reveal, sendAll, windowsOf, withDock } from '../windows.ts'
+import { activeDisplay, hidden, openWindow, prompt, protect, reveal, sendAll, windowsOf, withDock } from '../windows.ts'
+export { protect }
 import { arrangement, inPlaceOf, place, reachable, spotOn, underCamera } from './bounds.ts'
 import { pngInfo, withScale } from './png.ts'
-import { plainError, type Permission } from './errors.ts'
+import { plainError } from './errors.ts'
 import { editorCloser, type Choice } from './closing.ts'
-import { hold, release, type Held } from './session.ts'
-import { setSettings, settings, settingsListeners, type Settings } from './settings.ts'
+import { due, escWanted, helpersShown, initial, inTake, modeOf, overlaysFor, pickerOpen, reduce, takeKeys, takeOf, toolbarShown, view, widgetShown, type Call, type Command, type Effect, type Event as PhaseEvent, type Phase, type PhaseView, type State, type Take } from './phase.ts'
+import { begin, cancelQuit, quitSettled } from '../work.ts'
+import { claimRecordShortcut, setSettings, settings, settingsListeners, workingShortcut, type Settings } from './settings.ts'
+import { log } from '../log.ts'
 import { addCapture, captureRows, captures, linkProject, moveCapture, projectRows, shotsDir } from './captures.ts'
-import { toolbarUpdate, updateListeners } from './update.ts'
-import { setAppMenu } from './menu.ts'
+import { restartingWhileAway, toolbarUpdate, updateListeners } from './update.ts'
 import { count, explained, loginSet, setupLeft } from '../usage.ts'
 import { symbols } from '../../src/shared/shortcut.ts'
 import { STILL_FILE, type Shape } from '../../src/shared/project.ts'
 import { isShape } from '../../src/shared/migrate.ts'
 import { safeFileName, uniqueName } from '../../src/engine/export/options.ts'
 import type { Mode } from './url.ts'
-import type { Rect, StartOptions, Still } from '../../native/index.d.ts'
-
-export type Status = 'idle' | 'starting' | 'recording' | 'paused' | 'stopping'
-export type Command = 'start' | 'stop' | 'pause' | 'resume' | 'toggle-pause' | 'cancel' | 'restart'
+import type { RecState, Rect, Still } from '../../native/index.d.ts'
 
 /** Shortcuts while recording, and the prompter's. The record shortcut is the user's: settings.recordShortcut. */
 export const SHORTCUTS = { pause: 'Alt+Shift+Command+P', cancel: 'Alt+Shift+Command+Backspace', prompter: 'Alt+Command+.', draw: 'Alt+Shift+Command+D' }
@@ -107,8 +115,6 @@ let spot: Rectangle | null = null
 /** The toolbar on display `d`: where the user last dragged it there, else bottom center. Keyed by display id,
  *  never its name: two monitors of one model share a name. */
 const toolbarSpot = (d: Display) => (spot = spotOn(TOOLBAR, d, settings().windows[`recorder@${d.id}`], 20))
-/** The toolbar as it was when the recording started: the widget takes its place. */
-let startedAt: Rectangle | null = null
 /** Waiting for the toolbar to draw itself (shell:painted), null once it has: shown before that it is an
  *  empty panel, and its page may not listen for commands yet. */
 let unpainted: Array<() => void> | null = []
@@ -126,40 +132,181 @@ function whenDrawn(fn: () => void) {
   setImmediate(() => toolbar?.webContents.send('shell:draw', n)) // after the state this turn broadcasts
   setTimeout(once, 100)
 }
-let status: Status = 'idle'
-let mode: Mode | null = null
-let picking = false // toolbar on screen
-let counting = false
+/** The flow's one state (./phase.ts): only `dispatch` changes it. */
+let st: State = initial
 /** The area picked so far, on one display: the overlays draw it and the camera bubble sits in it. Each
  *  pick opens with none: windows move between recordings, so the last area (settings.area) only shows
  *  as an outline a click picks again. */
 let selection: Settings['area'] = null
-/** The area being recorded, from its start request until the recording ends: the overlays stay as
- *  a click-through backdrop that dims everything around it. Rect relative to its display. */
-let area: { display: number; rect: Rect } | null = null
-/** The display being recorded (null: an iPhone or iPad), where the pen draws. */
-let recDisplay: number | null = null
-/** The display the last recording was started on (its overlay, or the toolbar): its widget and
- *  result card show there, wherever the mouse went since. */
-let homeDisplay: number | null = null
+/** The last take, for its result card once it is saved: its display, wherever the mouse went since. */
+let lastTake: Take | null = null
 const displayOf = (id: number | null) => screen.getAllDisplays().find((d) => d.id === id) ?? activeDisplay()
-/** The pen is on: the recorded display's overlay takes the mouse and strokes go into the recording. */
-let drawing = false
-/** Until when (ms since epoch) strokes drawn before the pen went off still fade out on screen. */
-let inkUntil = 0
-let quitting = false
-let waiters: Array<(bundle: string | null) => void> = []
 /** Seconds recorded as of `at` (ms since epoch); `at` is 0 while not running. */
 let clock = { elapsed: 0, at: 0 }
-export const statusListeners: Array<(s: Status) => void> = []
+/** The take's end came from the engine (saved, cancelled, or nothing recorded): an idle engine has no
+ *  project.json left to write. */
+let ended = false
+/** Called on every change of the state: the menu bar icon. */
+export const statusListeners: Array<() => void> = []
 
-export const recordingStatus = () => status
-export const isQuitting = () => quitting
-export const setQuitting = (on: boolean) => (quitting = on)
+/** The phase as the renderers see it, and whether a take is on its way (the menu bar, the Dock). */
+export const phaseOf = (): PhaseView => view(st)
+export const taking = () => inTake(st.phase)
+/** The user hid the recording controls of this take. */
+export const controlsHidden = () => inTake(st.phase) && !widgetShown(st)
+export const isQuitting = () => st.quitting
+/** A quit is decided (true), or an editor kept it from happening (false). */
+export const setQuitting = (on: boolean) => dispatch({ type: 'quit', on })
 
-/** Recording UI floats over everything, on every Space and over fullscreen apps, and stays out
- *  of screenshots. ScreenCaptureKit ignores sharingType on recent macOS, so the capture engine
- *  also excludes this app from its content filter. */
+/** The toolbar is on screen, and nothing hides it. */
+const bar = (s: State) => toolbarShown(s.phase) && !s.locked
+const label = (s: State) => {
+  const v = view(s)
+  const p = s.phase
+  return [v.kind, p.kind === 'picking' && p.mode, v.drag && 'dragging', v.paused && 'paused', p.kind === 'recording' && p.drawing && 'drawing', v.slow && 'slow'].filter(Boolean).join(' ')
+}
+function named(e: PhaseEvent): string {
+  if (e.type === 'engine') return `engine ${e.state}${e.state === 'idle' && e.saving ? ' (saving)' : ''}`
+  if (e.type === 'command') return e.cmd
+  if (e.type === 'countdown') return `countdown ${e.on ? 'on' : 'off'} (${e.from})`
+  if (e.type === 'open' || e.type === 'record' || e.type === 'pick') return `${e.type} ${e.mode ?? 'toolbar'}`
+  if (e.type === 'drag' || e.type === 'lock' || e.type === 'quit') return `${e.type} ${e.on ? 'on' : 'off'}`
+  if (e.type === 'controls') return `controls ${e.shown === false ? 'hidden' : 'shown'}`
+  if (e.type === 'fail') return `fail: ${e.title} ${e.message}`
+  return e.type
+}
+/** Events the user (or a page) asked for: one that changes nothing says so in the log. */
+const ASKED = new Set<PhaseEvent['type']>(['open', 'record', 'pick', 'escape', 'countdown', 'start', 'command', 'draw'])
+
+let deadline: ReturnType<typeof setTimeout> | undefined
+/** The one way the state changes: reduce, log the transition, derive the world from it, then run the effects. */
+function dispatch(e: PhaseEvent) {
+  const prev = st
+  const { state, effects } = reduce(prev, e, Date.now())
+  st = state
+  if (label(prev) !== label(st) || widgetShown(prev) !== widgetShown(st) || prev.locked !== st.locked)
+    log(`[shell] ${label(prev)} -> ${label(st)} on ${named(e)} (engine ${st.engine}, toolbar ${bar(st) ? 'shown' : 'hidden'}${inTake(st.phase) ? `, controls ${widgetShown(st) && !st.locked ? 'shown' : 'hidden'}` : ''}${st.locked ? ', locked' : ''})`)
+  else if (state === prev && !effects.length && ASKED.has(e.type)) log(`[shell] ${e.type === 'start' ? 'error: a second start refused' : `${named(e)} changes nothing`} in ${label(prev)}`)
+  if (state !== prev) apply(prev)
+  for (const f of effects) run(f)
+  clearTimeout(deadline)
+  const at = due(st)
+  if (at !== null) deadline = setTimeout(() => dispatch({ type: 'tick' }), Math.max(0, at - Date.now()))
+}
+
+/** Everything on screen and every shortcut, from the state as it is now (`prev`: as it was). */
+function apply(prev: State) {
+  const p = st.phase
+  const was = prev.phase
+  if (st.engine !== prev.engine) tickClock(prev.engine, st.engine)
+  if (inTake(p)) lastTake = p.take
+  syncWork(was) // first: the quit waits on it, whatever a window call below does
+  // A countdown, or a take given up before it recorded: every window's countdown stops, and the overlays
+  // let go of their target (D9).
+  if ((was.kind === 'counting' || was.kind === 'launching' || was.kind === 'starting') && !inTake(p) && p.kind !== 'counting') sendAll('shell:escape')
+  if (p.kind === 'picking' && p.mode !== 'device' && p.mode !== settings().mode) setSettings({ mode: p.mode }) // the next picker opens in it
+  if (st.locked !== prev.locked) (st.locked ? sleep : wake)()
+  syncToolbar(prev)
+  syncOverlays(was)
+  if (!bar(st)) endBorrow()
+  setEsc()
+  if (takeKeys(p) !== takeKeys(was)) {
+    for (const k of [SHORTCUTS.pause, SHORTCUTS.cancel, SHORTCUTS.draw]) globalShortcut.unregister(k)
+    if (takeKeys(p)) {
+      shortcut(SHORTCUTS.pause, () => command('toggle-pause'))
+      shortcut(SHORTCUTS.cancel, cancelRecording)
+      shortcut(SHORTCUTS.draw, toggleDrawing)
+    }
+  }
+  if (inTake(p) && !inTake(was)) for (const w of windowsOf('result')) w.destroy() // a new take: the last card goes
+  updateWidget()
+  updateHelpers()
+  broadcast()
+  for (const f of statusListeners) f()
+}
+
+/** The engine's calls, from main alone (D5). A failure says so; a cancel that fails only logs. */
+const calls: Record<Call, () => Promise<unknown>> = {
+  stop: () => engine.stop(),
+  cancel: () => engine.cancel(),
+  pause: () => engine.pause(),
+  resume: () => engine.resume(),
+  restart: () => {
+    clock = { elapsed: 0, at: st.engine === 'recording' ? Date.now() : 0 }
+    broadcast()
+    return engine.restart()
+  },
+}
+const failure = (err: unknown, title = 'Grip couldn’t record.'): PhaseEvent => {
+  const plain = plainError(err)
+  return { type: 'fail', title, message: plain.message, permission: plain.permission }
+}
+function run(f: Effect) {
+  if ('call' in f) {
+    const call = f.call
+    if (call === 'start') ended = false
+    const done = call === 'start' ? engine.start(f.req as StartRequest).then((dir) => log(`[shell] recording into “${basename(dir)}”`)) : calls[call]()
+    // A cancel of a stuck start resolves only once the engine is idle, up to 30 s after the picker came
+    // back: a quit meanwhile waits for it, so the given-up take never comes back as a recovered one.
+    if (call === 'cancel') {
+      const w = begin('starting', basename(engine.bundle() ?? '', '.grip'), { says: 'Grip is cancelling a recording.' })
+      void done.then(() => w.end(), () => w.end())
+    }
+    // A start or restart that a cancel cut short rejects with CANCELLED: that is the cancel working, not a failure.
+    return void done.catch((err: unknown) =>
+      err instanceof Error && err.message === CANCELLED ? log(`[shell] the ${call} was cancelled`)
+      : call === 'cancel' ? log(`[shell] cancel failed: ${plainError(err).message}`)
+      : dispatch(failure(err, call === 'stop' ? 'Grip couldn’t save your recording.' : undefined)),
+    )
+  }
+  if ('send' in f) return void windowsOf('area').forEach((w) => w.webContents.send('shell:end-drag'))
+  if ('ask' in f) return void askDelete()
+  if ('alert' in f) return void alert(f.alert, f.detail).then(() => f.dismiss && dispatch({ type: 'dismissed' }))
+  openOnboarding(`page=permissions&need=${f.onboarding}`)
+}
+
+/** The recording as work in flight (electron/work.ts): the quit prompt names it, a quit stops and saves it
+ *  (or cancels it before the engine starts), and its bundle never opens in the editor until it is saved. */
+let recWork: ReturnType<typeof begin> | null = null
+function syncWork(was: Phase) {
+  const p = st.phase
+  if (p.kind === 'launching' && !inTake(was))
+    recWork = begin('starting', '', { abort: () => command(st.phase.kind === 'launching' || st.phase.kind === 'starting' ? 'cancel' : 'stop') }) // nothing recorded yet: a quit cancels it
+  if (!recWork) return
+  if (!inTake(p)) {
+    recWork.end(p.kind === 'failed' ? 'failed' : 'done')
+    recWork = null
+  } else if (p.kind === 'recording' && was.kind !== 'recording') recWork.update({ kind: 'recording' })
+  else if ((p.kind === 'stopping' || p.kind === 'finishing') && was.kind !== 'stopping' && was.kind !== 'finishing') recWork.update({ kind: 'saving' })
+}
+
+/** The recording clock as the engine moves `from` -> `to`. */
+function tickClock(from: RecState, to: RecState) {
+  const now = Date.now()
+  const sofar = clock.elapsed + (clock.at ? (now - clock.at) / 1000 : 0)
+  const fresh = from === 'idle' || from === 'starting'
+  clock = { elapsed: fresh ? 0 : sofar, at: to === 'recording' ? now : 0 }
+}
+
+// ---- The lock screen (D22): none of our floating windows shows over it; the recording goes on ----
+
+/** Windows hidden for the lock screen, shown again once the Mac is unlocked. */
+const asleep = new Set<BrowserWindow>()
+const FLOATING = ['area', 'camera', 'notes', 'result', 'update']
+/** Reveal a floating window, or once the Mac is unlocked. */
+function show(w: BrowserWindow, focus = true) {
+  if (st.locked) asleep.add(w)
+  else reveal(w, focus)
+}
+function sleep() {
+  for (const kind of FLOATING) for (const w of windowsOf(kind)) if (w.isVisible()) (asleep.add(w), w.hide())
+}
+function wake() {
+  for (const w of asleep) if (!w.isDestroyed()) reveal(w, false)
+  asleep.clear()
+}
+
+/** Recording UI: frameless panels, shown once ready. `protect` (electron/windows.ts) floats them. */
 export const floating: BrowserWindowConstructorOptions = {
   type: 'panel',
   frame: false,
@@ -169,17 +316,6 @@ export const floating: BrowserWindowConstructorOptions = {
   fullscreenable: false,
   show: false,
 }
-/** A panel floats over fullscreen apps without Electron hiding the dock icon for it (updateDock owns that
- *  icon), and stays when the user hides other apps: the recording controls must not go with them.
- *  A release keeps it out of other apps' captures and screen shares too. A dev run lets them in, so a
- *  released Grip (another app to the dev run's Electron) or any recorder can film the picker at work. */
-export function protect(win: BrowserWindow, level: number) {
-  win.setContentProtection(app.isPackaged)
-  win.setAlwaysOnTop(true, 'screen-saver', level)
-  win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true })
-  native.keepOnHide(win.getNativeWindowHandle())
-}
-
 /** Global shortcuts belong to the user's Mac: hidden runs (agents, tests) never take them. False when
  *  another app has it. */
 function shortcut(accelerator: string, fn: () => void): boolean {
@@ -188,53 +324,113 @@ function shortcut(accelerator: string, fn: () => void): boolean {
   return false
 }
 
-/** The record shortcut as registered; '' while paused, or when another app has it. */
+/** The record shortcut as registered; '' while a page types a new one, or when another app has it. */
 let recordKeys = ''
+/** Ends the key capture of the page typing a new record shortcut; null while none types. */
+let typing: (() => void) | null = null
 
-/** Make `keys` (an accelerator from src/shared/shortcut.ts) the record shortcut, none (''), or pause it (null)
- *  while the user types a new one, with macOS's own shortcuts let through and caught before Chromium
- *  drops them, so pressing the current one or ⇧⌘5 records it instead of opening the picker or the
- *  screenshot toolbar. A macOS shortcut on the same keys would fire instead of Grip's: it is off while
- *  Grip has them. False when `keys` isn't one, or another app has it: the one before stays. */
-function setRecordShortcut(keys: string | null): boolean {
+/** Make `keys` (an accelerator from src/shared/shortcut.ts) the record shortcut, or none (''): saved, and
+ *  shown in the menus and Settings, only once macOS gave Grip the keys (claimRecordShortcut). A macOS
+ *  shortcut on the same keys would fire instead of Grip's: it is off while Grip has them. False when
+ *  `keys` isn't one, or another app has it: the one before stays. A page typing new keys stops. */
+function setRecordShortcut(keys: string): boolean {
+  stopTyping()
+  if (keys === recordKeys && keys === settings().recordShortcut) return true // the field's blur and its window's both ask
+  return claimRecordShortcut(keys, (k) => {
+    releaseRecordKeys()
+    if (!k) return ''
+    const shown = symbols(k)
+    if (!shown) return 'not a shortcut'
+    if (!hidden) borrowShortcuts(native.systemShortcuts(shown))
+    if (!shortcut(k, record)) {
+      borrowShortcuts([])
+      return 'another app holds it'
+    }
+    if (!hidden) recordKeys = k
+    return ''
+  })
+}
+
+function releaseRecordKeys() {
   if (recordKeys) globalShortcut.unregister(recordKeys)
   recordKeys = ''
   borrowShortcuts([])
-  if (!hidden) native.catchShortcutKeys(keys === null ? (press) => windowsOf('onboarding')[0]?.webContents.send('shell:typed', press) : null)
-  if (keys === null) return true
-  const before = settings().recordShortcut
-  const shown = symbols(keys)
-  if (shown && !hidden) borrowShortcuts(native.systemShortcuts(shown))
-  if (keys && (!shown || !shortcut(keys, () => (status === 'idle' ? showPicker() : command('stop'))))) {
-    borrowShortcuts([])
-    if (keys !== before) setRecordShortcut(before)
+}
+
+/** Pause the record shortcut while `page` (onboarding or Settings) types a new one, with macOS's own
+ *  shortcuts let through and caught before Chromium drops them (each press goes to the page as
+ *  shell:typed), so pressing the current one or ⇧⌘5 records it instead of opening the picker or the
+ *  screenshot toolbar. Meanwhile every macOS shortcut is off system-wide (the addon's CGS mode), so the
+ *  capture ends the moment the window stops being the user's: it blurs, closes, or its page crashes, and
+ *  the record shortcut comes back. False for any other page, or a window not in front. */
+function startTyping(page: Electron.WebContents): boolean {
+  stopTyping()
+  const win = BrowserWindow.fromWebContents(page)
+  if (!win || !windowsOf('onboarding').includes(win) || (!hidden && !win.isFocused())) {
+    log('[shortcut] key capture refused: the page asking is not Settings in front')
     return false
   }
-  if (!hidden) recordKeys = keys
-  if (keys !== before) {
-    setSettings({ recordShortcut: keys })
-    setAppMenu() // its New Recording item shows the shortcut
+  releaseRecordKeys()
+  const end = () => setRecordShortcut(settings().recordShortcut)
+  win.once('blur', end)
+  page.once('destroyed', end)
+  page.once('render-process-gone', end)
+  if (!hidden) native.catchShortcutKeys((press) => page.isDestroyed() || page.send('shell:typed', press))
+  log('[shortcut] key capture on: macOS shortcuts go to the shortcut field')
+  typing = () => {
+    win.off('blur', end)
+    page.off('destroyed', end)
+    page.off('render-process-gone', end)
+    if (!hidden) native.catchShortcutKeys(null)
+    log('[shortcut] key capture off')
   }
   return true
+}
+
+function stopTyping() {
+  const end = typing
+  typing = null
+  end?.()
 }
 
 /** Turn off the macOS shortcuts `ids` (System Settings › Keyboard Shortcuts), and back on the ones
  *  Grip turned off before. Kept in settings, so a launch after a crash still gives them back. */
 function borrowShortcuts(ids: number[]) {
   const was = settings().borrowedShortcuts
+  if (!was.length && !ids.length) return
+  // Saved before any turns off: a crash in between still gives each one back at the next launch (O1).
+  setSettings({ borrowedShortcuts: [...new Set([...was, ...ids])] })
   for (const id of was) native.setSystemShortcut(id, true)
   for (const id of ids) native.setSystemShortcut(id, false)
-  if (was.length || ids.length) setSettings({ borrowedShortcuts: ids })
+  log(`[shortcut] macOS shortcuts ${was.length ? `${was.join(', ')} back on` : ''}${was.length && ids.length ? ', ' : ''}${ids.length ? `${ids.join(', ')} off while Grip has their keys` : ''}`)
+  setSettings({ borrowedShortcuts: ids })
 }
 
-/** A one-off message. Hidden runs log it instead of blocking on a modal. */
-function alert(message: string, detail: string) {
-  if (hidden) return console.error(`${message} ${detail}`)
-  return dialog.showMessageBox({ type: 'warning', message, detail })
-}
+/** A one-off message, in front of the floating windows (prompt). Hidden runs log it instead of blocking on a modal. */
+const alert = (message: string, detail: string) => prompt({ type: 'warning', message, detail, buttons: ['OK'] })
 
-const toolbarBounds = () => (picking && toolbar && !toolbar.isDestroyed() ? toolbar.getBounds() : null)
-const state = () => ({ status, mode, picking, counting, selection, area, drawing, inkDisplay: recDisplay, ...clock, update: toolbarUpdate(), toolbar: toolbarBounds() })
+/** The toolbar's bounds while the picker is open. Also while a drag or an overlay's countdown hides it, on
+ *  purpose (D23): the overlays keep their cards clear of where it comes back, and a take's controls take its place. */
+const toolbarBounds = () => (pickerOpen(st.phase) && toolbar && !toolbar.isDestroyed() ? toolbar.getBounds() : null)
+function state() {
+  const p = st.phase
+  const take = takeOf(p)
+  return {
+    phase: view(st),
+    status: st.engine,
+    mode: modeOf(p),
+    // Until the engine starts, the toolbar's devices and mic meter stay as they were, and the other overlays blank.
+    picking: pickerOpen(p) || p.kind === 'launching',
+    counting: p.kind === 'counting' || p.kind === 'launching',
+    selection,
+    area: take?.area ?? null,
+    drawing: p.kind === 'recording' && p.drawing,
+    inkDisplay: take?.display ?? null,
+    ...clock,
+    update: toolbarUpdate(),
+    toolbar: toolbarBounds(),
+  }
+}
 const broadcast = () => sendAll('shell:state', state())
 
 // ---- Toolbar (controller) ----
@@ -264,16 +460,19 @@ function controller(): BrowserWindow {
     }, 150)
   })
   win.on('close', (e) => {
-    if (quitting) return
+    if (st.quitting) return
     e.preventDefault()
     closePicker()
   })
+  // A quit closes it: the save that goes on must not call a destroyed window ("Object has been destroyed"
+  // failed the save, and the quit waited 30 s for a take whose work never ended).
+  win.on('closed', () => toolbar === win && (toolbar = null))
   win.webContents.on('render-process-gone', () => {
-    if (quitting) return
+    if (st.quitting) return
     toolbar = null
     setImmediate(() => {
       win.destroy()
-      controller() // keep a live controller for the recording in progress
+      controller() // the picker's next open finds a live one
     })
   })
   return (toolbar = win)
@@ -283,47 +482,56 @@ function controller(): BrowserWindow {
  *  the first pick: its card offers a screenshot and a recording both): the screen freezes, and in area
  *  mode the last area shows as an outline, a click away from recording (↩) or copying (⌘C) it again.
  *  Mode null is the toolbar alone, nothing frozen: whenever Grip is opened rather than asked to record.
- *  While recording, bring back the controls. */
+ *  During a take, it brings back the controls; before onboarding is done, onboarding (O9). */
 export function showPicker(m: Mode | null = settings().mode ?? 'area') {
-  if (status !== 'idle') return showWidget()
-  const win = controller()
-  win.setBounds(toolbarSpot(activeDisplay()))
-  picking = true
-  // Overlays bring the toolbar with them (openOverlays). Ones on screen already: it shows now, before
-  // pick() gives the keyboard back to the area overlay.
-  if (m === null || m === 'device' || windowsOf('area').some((w) => w.isVisible())) showToolbar()
-  pick(m)
-  updateHelpers()
+  if (!settings().onboarded && !inTake(st.phase)) return bringOnboarding()
+  dispatch({ type: 'open', mode: m })
 }
 
-/** The toolbar on screen once it has drawn itself with this pick's state, if the picker is still open
- *  then. `focus` false: out of the way while the screen freezes (openOverlays). */
+/** The record shortcut and the menu bar icon: the picker, or what the recording controls would do now
+ *  (Finish, Cancel before it records), or the controls themselves when they are hidden (O6, D21). */
+export function record() {
+  if (!settings().onboarded && !inTake(st.phase)) return bringOnboarding()
+  dispatch({ type: 'record', mode: settings().mode ?? 'area' })
+}
+
+/** grip://record: one take at a time. During one, the URL says so and brings its controls back. */
+export function recordFromUrl(m?: Mode) {
+  if (!inTake(st.phase)) return showPicker(m)
+  log('[shell] error: grip://record during a take refused')
+  notify('Grip is already recording. Finish this recording before you start another.')
+  dispatch({ type: 'open', mode: null })
+}
+
+function bringOnboarding() {
+  const open = windowsOf('onboarding')[0]
+  if (open) return reveal(open)
+  openOnboarding(settings().welcomed ? 'page=permissions' : '')
+}
+
+/** Where the toolbar shows, and whether, as the phase moves on from `prev`. */
+function syncToolbar(prev: State) {
+  if (pickerOpen(st.phase) && !pickerOpen(prev.phase)) controller().setBounds(toolbarSpot(activeDisplay()))
+  if (!bar(st)) return void toolbar?.hide()
+  if (bar(prev)) return // wanted already: it shows, or is on its way
+  // A picker on fresh overlays: they bring the toolbar once the screen is frozen (openOverlays, showOverlay).
+  if (overlaysFor(st.phase) === 'picker' && !overlaysOpen) return
+  // Back after a drag, or the lock screen: the keyboard stays where it is.
+  showToolbar(!((prev.phase.kind === 'picking' && prev.phase.drag) || prev.locked))
+}
+
+/** The toolbar on screen once it has drawn itself with this pick's state, if it is still wanted then
+ *  (the one guard: a drag, a countdown, a take, or the lock screen hides it). `focus` false: out of the way
+ *  while the screen freezes (openOverlays). */
 function showToolbar(focus = true) {
   const win = controller()
-  whenDrawn(() => picking && reveal(win, focus))
+  whenDrawn(() => bar(st) && show(win, focus))
 }
 
-export function closePicker() {
-  picking = false
-  counting = false
-  pick(null)
-  toolbar?.hide()
-  updateHelpers()
-}
+export const closePicker = () => dispatch({ type: 'close' })
 
-/** Stop or cancel asked for while the engine starts; sent once it records (setStatus). */
-let held: Held = null
-
-/** Send a command to the controller, which calls the capture engine. */
-export function command(cmd: Command, opts?: unknown) {
-  if ((cmd === 'stop' || cmd === 'cancel') && status === 'starting') return void (held = hold(held, cmd))
-  if (cmd === 'restart' && status !== 'idle') {
-    clock = { elapsed: 0, at: status === 'recording' ? Date.now() : 0 }
-    broadcast()
-  }
-  const win = controller()
-  whenPainted(() => win.webContents.send('shell:do', cmd, opts))
-}
+/** A command for the recording: from the controls, the shortcuts, the menu bar, URLs, a quit. */
+export const command = (cmd: Command) => dispatch({ type: 'command', cmd })
 
 /** Load the controller ahead of first use (tray menu, shortcuts), and the overlays once it has drawn
  *  itself (shell:painted): loading beside it, they would hold back its first paint. */
@@ -345,34 +553,14 @@ export function afterToolbar(fn: () => void) {
   setTimeout(once, 2000)
 }
 
-/** Ask, then delete the recording in progress. The shortcut held down or pressed again while the
- *  question is open asks once. */
-let confirming = false
-export async function cancelRecording() {
-  if (status === 'idle' || confirming) return
-  confirming = true
-  const { response } = await dialog
-    .showMessageBox({
-      type: 'warning',
-      message: 'Delete this recording?',
-      detail: 'You will lose everything you recorded so far.',
-      buttons: ['Keep Recording', 'Delete'],
-      defaultId: 0,
-      cancelId: 0,
-    })
-    .finally(() => (confirming = false))
-  if (response === 1 && recordingStatus() !== 'idle') command('cancel') // it may have ended meanwhile
-}
+/** Ask, then delete the recording in progress (before it records: cancel, no question). The shortcut held
+ *  down or pressed again while the question is open asks once. */
+export const cancelRecording = () => command('delete')
 
-/** Stop the recording and wait until it is saved (quit prompt). Null when it did not finish in
- *  time, or when nothing is recording. */
-export function stopAndWait(): Promise<string | null> {
-  if (status === 'idle') return Promise.resolve(null)
-  return new Promise((done) => {
-    waiters.push(done)
-    command('stop')
-    setTimeout(() => done(null), 30_000)
-  })
+/** The Delete question. Keep is the default, and what a hidden run answers. */
+async function askDelete() {
+  const r = await prompt({ type: 'warning', message: 'Delete this recording?', detail: 'You will lose everything you recorded so far.', buttons: ['Keep Recording', 'Delete'], defaultId: 0, cancelId: 0 })
+  dispatch({ type: 'answer', delete: r === 1 }) // it may have ended meanwhile: then nothing happens
 }
 
 // ---- Overlays: one per display, for display, window, and area picking and the countdown ----
@@ -382,26 +570,39 @@ export function stopAndWait(): Promise<string | null> {
 /** The overlays are in use: picking, or the backdrop of a recording. */
 let overlaysOpen = false
 
-function pick(m: Mode | null) {
-  mode = m
-  const overlays = m === 'display' || m === 'window' || m === 'area'
-  if (overlays && m !== settings().mode) setSettings({ mode: m }) // the next picker opens in it
-  // While recording: the backdrop around an area, the pen, and strokes still fading out.
-  const backdrop = status !== 'idle' && (!!area || drawing || Date.now() < inkUntil)
-  if (!overlays && !backdrop) {
+const displayIdOf = (w: BrowserWindow) => screen.getDisplayMatching(w.getBounds()).id
+
+/** The overlays as the phase wants them (overlaysFor): the picker, a recording's backdrop (the dim around
+ *  its area, the pen, strokes still fading out), or none. `was`: the phase before, null to rebuild. */
+function syncOverlays(was: Phase | null) {
+  const p = st.phase
+  const want = overlaysFor(p)
+  if (want === 'none') {
     if (overlaysOpen) closeOverlays()
-  } else if (!overlaysOpen) openOverlays()
-  else if (m === 'area') {
+  } else if (!overlaysOpen) openOverlays(want === 'picker')
+  else if (was && p.kind === 'picking' && p.mode === 'area' && modeOf(was) !== 'area') {
     // Switched to area mode: the overlay under the mouse takes the keyboard (showOverlay does it for new ones).
-    const here = windowsOf('area').find((w) => screen.getDisplayMatching(w.getBounds()).id === activeDisplay().id)
-    if (here?.isVisible() && !passive.has(here)) reveal(here)
+    const here = windowsOf('area').find((w) => displayIdOf(w) === activeDisplay().id)
+    if (here?.isVisible() && !passive.has(here)) show(here)
   }
-  // The backdrop never takes a click, except the pen's display while it is on; nor does an overlay
-  // waiting for its still.
-  for (const w of windowsOf('area')) w.setIgnoreMouseEvents(passive.has(w) || (backdrop && !(drawing && screen.getDisplayMatching(w.getBounds()).id === recDisplay)))
-  escape(overlays || drawing)
-  broadcast()
-  updateBubble()
+  clickThrough()
+}
+
+/** The backdrop never takes a click, except the pen's display while it is on; nor does an overlay
+ *  waiting for its still. */
+function clickThrough() {
+  const p = st.phase
+  const backdrop = overlaysFor(p) === 'backdrop'
+  const pen = p.kind === 'recording' && p.drawing ? p.take.display : undefined
+  for (const w of windowsOf('area')) w.setIgnoreMouseEvents(passive.has(w) || (backdrop && displayIdOf(w) !== pen))
+}
+
+/** Rebuild the overlays in use (a display change, a crashed page): fresh ones, the picker's or the backdrop. */
+function rebuildOverlays() {
+  if (!overlaysOpen) return
+  closeOverlays()
+  syncOverlays(null)
+  setEsc()
 }
 
 /** The display arrangement the picker was laid out for. macOS reports metrics changes in bursts
@@ -424,25 +625,25 @@ const passive = new Set<BrowserWindow>()
 /** Overlays that have drawn their page: they can show before their still. */
 const loaded = new WeakSet<BrowserWindow>()
 
-function openOverlays() {
+/** `picker`: frozen stills to pick on; else a recording's backdrop over the live screen. */
+function openOverlays(picker: boolean) {
   overlaysOpen = true
-  const idle = status === 'idle'
   if (windowsOf('area').some((w) => w.webContents.isCrashed())) for (const w of windowsOf('area')) w.destroy() // gone while waiting
   // Picking: the overlays and the toolbar show at once, out of the way, and only then every display
   // freezes: the capture leaves out only what of ours is on screen. Overlays still loading show with
   // their still (shell:ready), and so does the toolbar then: nothing of ours shows before the capture.
-  const early = idle ? windowsOf('area').filter((w) => loaded.has(w)) : []
+  const early = picker ? windowsOf('area').filter((w) => loaded.has(w)) : []
   for (const w of early) {
     passive.add(w)
     w.setIgnoreMouseEvents(true)
-    reveal(w, false)
+    show(w, false)
   }
-  if (early.length && picking && !counting) showToolbar(false)
+  if (early.length) showToolbar(false)
   const ours = hidden ? [] : early.map((w) => Number(w.getMediaSourceId().split(':')[1])) // "window:<CGWindowID>:0"
   frozen = Promise.all(
     screen.getAllDisplays().map(async (d) => {
       const { resolve } = stillOf(d.id) // this pick's: a capture done after it closed goes nowhere
-      resolve(idle ? await capture.still(d.id, ours).catch(() => null) : null)
+      resolve(picker ? await capture.still(d.id, ours).catch(() => null) : null)
     }),
   )
   if (!windowsOf('area').length) loadOverlays()
@@ -454,6 +655,7 @@ function openOverlays() {
 function closeOverlays() {
   overlaysOpen = false
   selection = null
+  fieldFocused = false // its field went with it
   passive.clear()
   for (const w of windowsOf('area')) w.destroy()
   stills.clear()
@@ -476,6 +678,15 @@ function loadOverlays() {
     w.setBounds(d.bounds) // over the menu bar too
     native.disableWindowAnimation(w.getNativeWindowHandle()) // the picker shows at once, without a zoom
     w.once('ready-to-show', () => loaded.add(w))
+    // A page that crashed in use takes its drag, its countdown, and its field with it, and comes back fresh:
+    // the picker, or the backdrop of the area being recorded (P28). One crashed while waiting goes at the next pick.
+    w.webContents.once('render-process-gone', (_e, d) => {
+      if (w.isDestroyed()) return
+      log(`[shell] an overlay's page is gone (${d.reason})`)
+      fieldFocused = false
+      dispatch({ type: 'gone' })
+      setImmediate(rebuildOverlays)
+    })
   }
 }
 
@@ -485,50 +696,103 @@ function loadOverlays() {
 function showOverlay(w: BrowserWindow) {
   if (w.isDestroyed()) return
   const early = passive.delete(w)
-  if (early && status === 'idle') w.setIgnoreMouseEvents(false)
+  if (early) clickThrough()
   if (!early && w.isVisible()) return
-  if (picking && !counting && toolbar && !toolbar.isVisible()) showToolbar()
-  reveal(w, screen.getDisplayMatching(w.getBounds()).id === activeDisplay().id)
+  if (toolbar && !toolbar.isVisible()) showToolbar()
+  // Only the picker takes the keyboard: a backdrop rebuilt mid-recording leaves it with the app recorded.
+  show(w, overlaysFor(st.phase) === 'picker' && displayIdOf(w) === activeDisplay().id)
 }
 
-/** Esc is a global shortcut while picking, counting down, or drawing, but not while one of our menus is
- *  open (shell:popup): then Esc closes the menu, and the next press the picker. As a shortcut it never
- *  reaches the menu, and macOS holds its presses until the menu closes; the first then unregisters Esc
- *  (closePicker), and the next one, for a shortcut Electron no longer has, aborts the app. */
-let escWanted = false
-let menus = 0
-function escape(on: boolean) {
-  escWanted = on
-  if (!on || menus) return globalShortcut.unregister('Escape')
-  if (globalShortcut.isRegistered('Escape')) return
-  shortcut('Escape', () => {
-    if (drawing) return setDrawing(false)
-    if (counting) {
-      counting = false
-      sendAll('shell:escape')
-      if (picking) showToolbar()
-      return broadcast()
-    }
-    closePicker() // the toolbar too: Esc leaves the picker in one press
-  })
+/** Esc is a global shortcut while the phase wants it (escWanted: picking, counting down, a take starting,
+ *  the pen), but not while one of our menus is open (shell:popup) or an overlay's field has the keyboard
+ *  (shell:typing): then Esc is theirs. As a shortcut it never reaches a menu, and macOS holds its presses
+ *  until the menu closes; the first then unregisters Esc, and the next one, for a shortcut Electron no
+ *  longer has, aborts the app. */
+let fieldFocused = false
+/** Our menus open, per window: a window destroyed with its menu open takes its count with it (D20). */
+const menus = new Map<BrowserWindow, number>()
+function setEsc() {
+  if (!escWanted(st.phase) || menus.size || fieldFocused) return globalShortcut.unregister('Escape')
+  if (!globalShortcut.isRegistered('Escape')) shortcut('Escape', () => dispatch({ type: 'escape' }))
+}
+
+// Chromium changes the cursor only in the key window: the toolbar's buttons showed the arrow while an overlay
+// had the keyboard. The toolbar borrows it while the pointer is on it (shell:hover), and gives it back once the
+// pointer is off it and no menu of ours is open. Polled: over the handle and the gaps (drag regions) the page
+// never hears the pointer leave. Not while a field has the keys: the borrow blurs it, which commits a half-typed
+// size. Never while the toolbar hides (a drag, a countdown): the borrow ends then.
+let lender: BrowserWindow | null = null
+let hoverPoll: ReturnType<typeof setInterval> | undefined
+function endBorrow() {
+  clearInterval(hoverPoll)
+  lender = null
 }
 
 // ---- Widget and camera bubble ----
 
-function showWidget() {
-  const open = windowsOf('widget')[0]
-  if (open) return reveal(open, false)
+/** The recording controls: on screen for a take unless the user hid them (widgetShown) or the Mac is locked;
+ *  hidden, they stay loaded for the way back; gone once the take is. */
+function updateWidget() {
+  const open = windowsOf('widget')
+  if (!inTake(st.phase)) {
+    widgetRetries = 1
+    return open.forEach((w) => w.destroy())
+  }
+  if (!widgetShown(st) || st.locked) return open.forEach((w) => w.hide())
+  if (open.length) return open.forEach((w) => w.isVisible() || !widgetUp.has(w) || reveal(w, false))
+  if (widgetRetries >= 0) openWidget() // below 0: they failed twice this take (D3)
+}
+
+/** Widgets past their first paint (or its 1.5 s wait): shown before, one is an empty panel. */
+const widgetUp = new WeakSet<BrowserWindow>()
+
+/** Controls that fail to load come up once more, then the menu bar and the shortcuts control the take (D3). */
+let widgetRetries = 1
+function openWidget() {
   // In the toolbar's place, on its display, wherever the recorded display is: the controls stay where the user
   // last looked. A recording started without the toolbar has them at the bottom center of its display.
-  const at = startedAt ? inPlaceOf(WIDGET, startedAt, screen.getDisplayMatching(startedAt).workArea) : place(WIDGET, displayOf(homeDisplay).workArea, 24)
-  const w = openWindow('widget', { ...floating, ...at, vibrancy: 'hud', visualEffectState: 'active' })
+  const take = takeOf(st.phase)
+  const at = take?.at ? inPlaceOf(WIDGET, take.at, screen.getDisplayMatching(take.at).workArea) : place(WIDGET, displayOf(take?.home ?? null).workArea, 24)
+  const w = openWindow(`widget${process.env.STUDIO_FAKE_WIDGET_FAIL ? '?fail' : ''}`, { ...floating, ...at, vibrancy: 'hud', visualEffectState: 'active' })
   protect(w, 2)
-  w.once('ready-to-show', () => reveal(w, false))
+  // Shown once it has painted, or after 1.5 s whatever it painted: a page that never says it is ready
+  // can't keep the controls away.
+  let up = false
+  const ready = () => {
+    if (up || w.isDestroyed()) return
+    up = true
+    widgetUp.add(w)
+    if (inTake(st.phase) && widgetShown(st) && !st.locked) reveal(w, false)
+  }
+  w.once('ready-to-show', ready)
+  setTimeout(ready, 1500)
+  const failed = (error: string) => {
+    if (w.isDestroyed()) return
+    const why = error.split('\n')[0] // a page error comes with its component stack: one line in the log
+    w.destroy()
+    if (!inTake(st.phase)) return
+    if (widgetRetries-- > 0) {
+      log(`[shell] the recording controls failed to load (${why}): loading them once more`)
+      return updateWidget()
+    }
+    log(`[shell] error: the recording controls failed to load again (${why}): the menu bar and the shortcuts control the recording`)
+  }
+  w.webContents.once('did-fail-load', (_e, _code, desc) => failed(desc))
+  w.webContents.once('preload-error', (_e, _path, err) => failed(err.message))
+  w.webContents.once('render-process-gone', (_e, d) => failed(d.reason))
+  // A page that throws as it mounts leaves an empty panel: no controls. One that throws later keeps its own.
+  w.webContents.on('console-message', (d) => {
+    if (d.level !== 'error' || !/^Uncaught/.test(d.message) || w.isDestroyed()) return
+    w.webContents.executeJavaScript('!document.querySelector(".widget")').then((empty) => empty && failed(d.message), () => {})
+  })
 }
 
 /** The display the camera bubble is on: the one being recorded, else the one the area is picked on,
  *  else the one under the mouse. */
-const bubbleDisplay = () => displayOf(status !== 'idle' ? homeDisplay : picking && mode === 'area' && selection ? selection.display : null)
+function bubbleDisplay() {
+  const p = st.phase
+  return displayOf(takeOf(p)?.home ?? (p.kind === 'picking' && p.mode === 'area' && selection ? selection.display : null))
+}
 
 /** Where the bubble sits on display `d`: where it was last dropped there, else under the camera. */
 function bubbleBounds(d: Display): Rectangle {
@@ -541,7 +805,7 @@ let placed: Rectangle | null = null
 let placedOn: number | null = null
 function updateBubble() {
   const s = settings()
-  const want = !!s.camera && s.showCamera && (picking || status !== 'idle')
+  const want = !!s.camera && s.showCamera && helpersShown(st.phase)
   const open = windowsOf('camera')[0]
   if (!want) return open?.destroy()
   const d = bubbleDisplay()
@@ -553,7 +817,7 @@ function updateBubble() {
   placedOn = d.id
   const w = openWindow('camera', { ...floating, ...(placed = bubbleBounds(d)), transparent: true, hasShadow: false, movable: true })
   protect(w, 1)
-  w.once('ready-to-show', () => frozen.then(() => w.isDestroyed() || reveal(w, false)))
+  w.once('ready-to-show', () => frozen.then(() => w.isDestroyed() || show(w, false)))
   // Dropped after a drag: it stays there, or settles under the camera when dropped near it, and that
   // display keeps the spot. Where the video puts the camera is an edit, not this.
   w.on('moved', () => {
@@ -583,24 +847,9 @@ function watchPointer(w: BrowserWindow) {
 
 // ---- Drawing on screen ----
 
-export const toggleDrawing = () => setDrawing(!drawing)
-
 /** The pen, while recording: strokes on the recorded display go into the recording (recording:draw)
- *  and fade out on screen as they will in the video. */
-function setDrawing(on: boolean) {
-  if (on && (status !== 'recording' || recDisplay === null)) return
-  if (on === drawing) return
-  drawing = on
-  if (!on) fadeInk()
-  pick(mode)
-}
-
-/** The pen went off: its strokes still fade out on screen, then the overlays may go. */
-function fadeInk() {
-  const fade = (DRAW_HOLD + DRAW_FADE) * 1000
-  inkUntil = Date.now() + fade
-  setTimeout(() => status !== 'idle' && pick(mode), fade + 50)
-}
+ *  and fade out on screen as they will in the video, then the backdrop may go (phase.ts). */
+export const toggleDrawing = () => dispatch({ type: 'draw' })
 
 // ---- Result card ----
 
@@ -619,7 +868,7 @@ function showResult(query: string, display: number | null = null) {
   })
   protect(w, 2)
   // It shows once it fits its content (shell:fit); a picture that never loads can't hold it back.
-  setTimeout(() => w.isDestroyed() || w.isVisible() || reveal(w, false), 1500)
+  setTimeout(() => w.isDestroyed() || w.isVisible() || show(w, false), 1500)
 }
 
 /** Screenshot files Grip wrote (its Screenshots folder and the Desktop), this session or listed in
@@ -662,8 +911,8 @@ async function finishShot(png: Uint8Array, scale: number, marks?: { raw: Uint8Ar
  *  everything: it closes first. */
 export function reopenCapture(path: string) {
   const c = captures().find((c) => c.path === path)
-  if (!c) return
-  if (picking) closePicker()
+  if (!c) return notify('That capture is gone. It was moved or deleted.')
+  closePicker()
   if (c.kind === 'recording') return showResult(`bundle=${encodeURIComponent(c.path)}&reopened`)
   shots.add(c.path)
   showResult(`shot=${encodeURIComponent(c.path)}${dirname(c.path) === shotsDir() ? '' : '&saved'}&reopened`)
@@ -671,7 +920,7 @@ export function reopenCapture(path: string) {
 
 /** Speaker notes: a prompter under the menu bar, near the camera, while picking and recording. */
 function updateNotes() {
-  const want = settings().speakerNotes && (picking || status !== 'idle')
+  const want = settings().speakerNotes && helpersShown(st.phase)
   const open = windowsOf('notes')[0]
   if (!want) {
     if (open) globalShortcut.unregister(SHORTCUTS.prompter)
@@ -691,7 +940,7 @@ function updateNotes() {
     visualEffectState: 'active',
   })
   protect(w, 1)
-  w.once('ready-to-show', () => frozen.then(() => w.isDestroyed() || reveal(w, false)))
+  w.once('ready-to-show', () => frozen.then(() => w.isDestroyed() || show(w, false)))
   // Start or stop the prompter from any app, the one being recorded included.
   shortcut(SHORTCUTS.prompter, () => w.isDestroyed() || w.webContents.send('notes:prompter'))
 }
@@ -702,52 +951,9 @@ function updateHelpers() {
   updateNotes()
 }
 
-// ---- Status from the engine ----
-
-function setStatus(next: Status) {
-  if (next === status) return
-  const now = Date.now()
-  const sofar = clock.elapsed + (clock.at ? (now - clock.at) / 1000 : 0)
-  const fresh = status === 'idle' || status === 'starting'
-  clock = { elapsed: fresh ? 0 : sofar, at: next === 'recording' ? now : 0 }
-  status = next
-  const active = next !== 'idle'
-  if (next !== 'recording' && drawing) {
-    // Paused or ending: the engine takes no strokes now.
-    drawing = false
-    fadeInk()
-  }
-  if (active) {
-    // Recording (or about to): clear the picker and the last result off the screen.
-    counting = false
-    pick(null)
-    picking = false
-    toolbar?.hide()
-    for (const w of windowsOf('result')) w.destroy()
-    if (settings().showWidget) showWidget()
-  } else {
-    for (const w of windowsOf('widget')) w.destroy()
-    area = null
-    recDisplay = null
-    inkUntil = 0
-    pick(null)
-  }
-  for (const k of [SHORTCUTS.pause, SHORTCUTS.cancel, SHORTCUTS.draw]) globalShortcut.unregister(k)
-  if (active) {
-    shortcut(SHORTCUTS.pause, () => command('toggle-pause'))
-    shortcut(SHORTCUTS.cancel, cancelRecording)
-    shortcut(SHORTCUTS.draw, toggleDrawing)
-  }
-  updateHelpers()
-  broadcast()
-  for (const f of statusListeners) f(next)
-  const [send, still] = release(held, next)
-  held = still
-  if (send) command(send)
-}
-
-/** A system notification; clicking it runs `then`. Never in hidden runs (agents, tests). */
+/** A system notification; clicking it runs `then`. Logged, and never shown in hidden runs (agents, tests). */
 function notify(body: string, then?: () => void) {
+  log(`[shell] notify: ${body}`)
   if (hidden || !Notification.isSupported()) return
   const n = new Notification({ title: 'Grip', body })
   if (then) n.on('click', then)
@@ -758,11 +964,16 @@ function notify(body: string, then?: () => void) {
 
 /** Editor routes as opened, for windows whose page has not loaded yet (their URL is still empty). */
 const routes = new WeakMap<BrowserWindow, string>()
-/** The editor window showing `path`, if one is open (its URL follows in-app renames). Either Unicode
- *  form of an accented name finds it: both name the same bundle on disk. */
+/** Editors opened offscreen that no one has shown yet: not in the recent lists. */
+const unseen = new WeakSet<BrowserWindow>()
+/** The editor window showing `path`, if one is open (its URL follows in-app renames). Any spelling the
+ *  disk takes for the same bundle finds it: either case, either Unicode form of an accented name. */
 export function editorFor(path: string): BrowserWindow | undefined {
-  const want = path.normalize('NFC')
-  return windowsOf('editor').find((w) => projectOf(w)?.normalize('NFC') === want)
+  const want = canonical(path)
+  return windowsOf('editor').find((w) => {
+    const p = projectOf(w)
+    return p !== undefined && canonical(p) === want
+  })
 }
 
 /** The bundle an editor window shows. */
@@ -774,24 +985,44 @@ export function projectOf(w: BrowserWindow): string | undefined {
 /** Open a bundle in the editor, or bring its editor forward. `recovered`: the editor says so.
  *  Like every window and dialog the user asks for, it closes the picker first, which floats above them.
  *  `focus: false` is for what nobody asked to see, such as an agent's frame: the frontmost app keeps the
- *  keyboard, and the picker stays. `at`: where a new window opens, in place of where editors last were. */
-export function openProject(path: string, { recovered = false, focus = true, at }: { recovered?: boolean; focus?: boolean; at?: Rectangle } = {}): BrowserWindow | undefined {
+ *  keyboard, and the picker stays. `at`: where a new window opens, in place of where editors last were.
+ *  `offscreen`, for an agent's frame: the window never shows and joins no recent list until a later
+ *  call shows it. The bundle a recording still writes never opens (projects.ts liveRecording). */
+export function openProject(path: string, { recovered = false, focus = true, at, offscreen = false }: { recovered?: boolean; focus?: boolean; at?: Rectangle; offscreen?: boolean } = {}): BrowserWindow | undefined {
+  if (offscreen) focus = false
   if (focus) closePicker()
   path = resolve(path).replace(/\/+$/, '')
   if (!path.endsWith('.grip') || !existsSync(path) || !statSync(path).isDirectory()) {
-    alert(`“${basename(path)}” can’t be opened.`, 'It is not a Grip project, or it was moved or deleted.')
+    const why = 'It is not a Grip project, or it was moved or deleted.'
+    if (offscreen) log(`[editor] not opened: “${basename(path)}”: ${why}`)
+    else alert(`“${basename(path)}” can’t be opened.`, why)
+    return
+  }
+  const live = liveRecording(path)
+  if (live) {
+    log(`[editor] not opened: ${live}`)
+    if (!offscreen) alert('Grip can’t open that yet.', live)
     return
   }
   const open = editorFor(path)
-  if (open) return (reveal(open, focus), open)
-  app.addRecentDocument(path)
-  const route = `editor?project=${encodeURIComponent(path)}${recovered ? '&recovered' : ''}`
-  const win = openWindow(route, { show: focus })
+  if (open) {
+    if (offscreen) return open
+    if (unseen.delete(open)) {
+      void addRecent(projectOf(open) ?? path)
+      count('project_opened', { recovered })
+    }
+    return (reveal(open, focus), open)
+  }
+  if (!offscreen) app.addRecentDocument(path)
+  const route = `editor?project=${encodeURIComponent(path)}${recovered ? '&recovered' : ''}${offscreen ? '&offscreen' : ''}`
+  // Offscreen still renders: get_frame reads its frames.
+  const win = openWindow(route, offscreen ? { show: false, webPreferences: { backgroundThrottling: false } } : { show: focus })
   if (at) win.setBounds(at)
-  if (!focus) reveal(win, false)
+  if (offscreen) unseen.add(win)
+  else if (!focus) reveal(win, false)
   routes.set(win, `#/${route}`)
   closeGracefully(win)
-  count('project_opened', { recovered })
+  if (!offscreen) count('project_opened', { recovered })
   return win
 }
 
@@ -847,15 +1078,19 @@ export const importDialog = () =>
   })
 
 // An editor saves and refreshes its thumbnail before it goes (closing.ts): "editor:close" to the
-// page, "editor:closed"(error) back.
+// page, "editor:closed"(error) back, and "editor:edited" when the page changed its project after that.
 const editors = editorCloser<BrowserWindow>({
+  name: (win) => basename(projectOf(win) ?? 'editor', '.grip'),
   ask: (win) => win.webContents.send('editor:close'),
   prompt: unsaved,
   close: (win) => win.close(),
   gone: (win) => win.isDestroyed() || win.webContents.isCrashed(),
-  quitting: () => quitting,
+  quitting: () => st.quitting,
   quit: () => app.quit(),
-  stay: () => (quitting = false),
+  stay: () => {
+    setQuitting(false)
+    cancelQuit('an editor kept its edits')
+  },
 })
 function closeGracefully(win: BrowserWindow) {
   win.on('close', (e) => {
@@ -863,45 +1098,50 @@ function closeGracefully(win: BrowserWindow) {
   })
   // A page that is gone has nothing left to save: a close or quit waiting for it goes ahead.
   win.webContents.on('render-process-gone', () => editors.answered(win, ''))
+  win.webContents.ipc.handle('editor:edited', () => editors.edited(win))
 }
 /** Quitting: whether every open editor is saved (or discarded) and may close. The rest are asked to
  *  save now; the quit resumes when they are done. */
 export const editorsDone = () => windowsOf('editor').filter((w) => !w.webContents.isCrashed() && !editors.closing(w)).length === 0
 
-/** An editor's save failed: Save Again, Discard Edits, or Cancel. Hidden runs (agents, tests) never
- *  block on a modal: they keep the window, and its edits. */
+/** An editor's save failed: Save Again, Discard Edits, or Cancel, as a sheet on the project's own
+ *  window (its title bar has the name). Hidden runs (agents, tests) never block on a modal: outside a
+ *  quit they keep the window and its edits; a quit goes on without them, logged, and the bundle keeps
+ *  its last save (and its .bak) to open again. */
 async function unsaved(win: BrowserWindow, error: string): Promise<Choice> {
-  if (hidden) {
-    console.error(`[editor] kept open, its edits are not saved: ${error}`)
+  // A restart into an update while the user is away asks nobody (under the lock screen nobody answers):
+  // the editor keeps its edits, and the restart is cancelled (electron/shell/update.ts). It is not a
+  // user quit, so the hidden-quit discard below never applies to it.
+  if (restartingWhileAway()) {
+    log(`[editor] kept open during the away restart, its edits are not saved: ${error}`)
     return 'cancel'
   }
-  const { response } = await dialog.showMessageBox(win, {
-    type: 'warning',
-    message: 'Grip couldn’t save your edits.', // a sheet on the project's own window: its title bar has the name
-    detail: error,
-    buttons: ['Save Again', 'Cancel', 'Discard Edits'],
-    defaultId: 0,
-    cancelId: 1,
-  })
-  return (['save', 'cancel', 'discard'] as const)[response]
+  const buttons = ['Save Again', 'Cancel', 'Discard Edits']
+  const r = await prompt({ type: 'warning', message: 'Grip couldn’t save your edits.', detail: error, buttons, defaultId: 0, cancelId: 1 }, st.quitting ? 2 : 1, win)
+  return (['save', 'cancel', 'discard'] as const)[r]
 }
 
 /** Open at login: Grip's login item (System Settings, Login Items), so it waits in the menu bar and opens
  *  at once. Onboarding turns it on unless its switch is off. Dev and hidden runs never add one: the bare
  *  dev Electron would open at login instead. */
 const loginItems = () => app.isPackaged && !hidden
-const loginItem = () => loginItems() && app.getLoginItemSettings().openAtLogin
+// Only an enabled item opens Grip at login: Electron's `openAtLogin` also reads true for one waiting for the
+// user's approval in System Settings (requires-approval).
+const loginItem = () => loginItems() && app.getLoginItemSettings().status === 'enabled'
 function setLoginItem(on: boolean) {
   if (!loginItems()) return false
   app.setLoginItemSettings({ openAtLogin: on })
+  const status = app.getLoginItemSettings().status
   // Turned off for Grip in System Settings: only the user can allow it again, there.
-  if (on && app.getLoginItemSettings().status === 'requires-approval') void shell.openExternal('x-apple.systempreferences:com.apple.LoginItems-Settings.extension')
+  if (on && status === 'requires-approval') void shell.openExternal('x-apple.systempreferences:com.apple.LoginItems-Settings.extension')
+  log(`[settings] open at login turned ${on ? 'on' : 'off'}: macOS says ${status}`)
   const now = loginItem()
   loginSet(now) // Grip's own change: no `where: 'system'` count (electron/usage.ts)
   return now
 }
 
 export function openOnboarding(query = '') {
+  log(`[onboarding] open ${query || 'page=welcome'}`)
   closePicker()
   const open = windowsOf('onboarding')[0]
   if (open) open.destroy()
@@ -915,7 +1155,7 @@ export function openOnboarding(query = '') {
     backgroundColor: '#111110', // var(--surface-frame): no flash of another gray while the page loads
   })
   // Continue destroys it, which fires no close; a quit is no leave (electron/usage.ts).
-  if (new URLSearchParams(query).get('page') !== 'settings') win.on('close', () => !quitting && setupLeft())
+  if (new URLSearchParams(query).get('page') !== 'settings') win.on('close', () => !st.quitting && setupLeft())
 }
 
 // ---- IPC ----
@@ -924,10 +1164,10 @@ type PopupItem = { id?: string; label?: string; checked?: boolean; enabled?: boo
 
 export function registerRecorder() {
   ipcMain.handle('shell:state', state)
-  ipcMain.handle('shell:pick', (_e, m: Mode | null) => pick(['display', 'window', 'area', 'device'].includes(m as string) ? m : null))
+  ipcMain.handle('shell:pick', (_e, m: unknown) => dispatch({ type: 'pick', mode: ['display', 'window', 'area', 'device'].includes(m as string) ? (m as Mode) : null }))
   ipcMain.handle('shell:close-picker', () => closePicker())
   ipcMain.handle('shell:still', (_e, id: unknown) => stillOf(Number(id)).promise)
-  ipcMain.handle('shell:wallpaper', (_e, id: unknown) => (status === 'idle' ? capture.wallpaper(Number(id)).catch(() => null) : null))
+  ipcMain.handle('shell:wallpaper', (_e, id: unknown) => (inTake(st.phase) ? null : capture.wallpaper(Number(id)).catch(() => null)))
   ipcMain.handle('shell:ready', (e) => {
     const w = BrowserWindow.fromWebContents(e.sender)
     if (w && windowsOf('area').includes(w)) showOverlay(w)
@@ -945,28 +1185,22 @@ export function registerRecorder() {
   })
   ipcMain.handle('shell:focus', (e) => {
     const w = BrowserWindow.fromWebContents(e.sender)
-    if (w?.isVisible() && !w.isFocused() && picking && !counting && windowsOf('area').includes(w)) reveal(w)
+    if (w?.isVisible() && !w.isFocused() && st.phase.kind === 'picking' && !st.phase.drag && windowsOf('area').includes(w)) show(w)
   })
-  // Chromium changes the cursor only in the key window: the toolbar's buttons showed the arrow while an overlay
-  // had the keyboard. The toolbar borrows it while the pointer is on it, and gives it back once the pointer is
-  // off it and no menu of ours is open. Polled: over the handle and the gaps (drag regions) the page never
-  // hears the pointer leave. Not while a field has the keys: the borrow blurs it, which commits a half-typed size.
-  let lender: BrowserWindow | null = null
   ipcMain.handle('shell:hover', async (e) => {
     const t = toolbar
     const k = BrowserWindow.getFocusedWindow()
-    if (lender || !t || e.sender !== t.webContents || !picking || counting || !k || !windowsOf('area').includes(k)) return
+    if (lender || !t || e.sender !== t.webContents || !bar(st) || !k || !windowsOf('area').includes(k)) return
     if (await k.webContents.executeJavaScript(`!!document.activeElement?.matches('input, textarea')`)) return
-    if (lender || !k.isFocused()) return
+    if (lender || !k.isFocused() || !bar(st)) return
     lender = k
-    reveal(t)
-    const poll = setInterval(() => {
+    show(t)
+    hoverPoll = setInterval(() => {
       const p = screen.getCursorScreenPoint()
       const b = t.isDestroyed() ? null : t.getBounds()
-      if (b && picking && t.isVisible() && (menus || (p.x >= b.x && p.x < b.x + b.width && p.y >= b.y && p.y < b.y + b.height))) return
-      clearInterval(poll)
-      if (b && picking && !counting && !k.isDestroyed() && k.isVisible() && t.isFocused()) reveal(k)
-      lender = null
+      if (b && bar(st) && t.isVisible() && (menus.size || (p.x >= b.x && p.x < b.x + b.width && p.y >= b.y && p.y < b.y + b.height))) return
+      if (b && st.phase.kind === 'picking' && !st.phase.drag && !k.isDestroyed() && k.isVisible() && t.isFocused()) show(k)
+      endBorrow()
     }, 100)
   })
   ipcMain.handle('shell:handle', (e, r: unknown) => {
@@ -987,8 +1221,17 @@ export function registerRecorder() {
     app.relaunch()
     app.quit()
   })
-  ipcMain.handle('shell:command', (_e, cmd: Command) => {
-    if (['stop', 'pause', 'resume', 'toggle-pause', 'cancel', 'restart'].includes(cmd)) return command(cmd)
+  ipcMain.handle('shell:command', (_e, cmd: unknown) => {
+    if (['stop', 'pause', 'resume', 'toggle-pause', 'cancel', 'restart'].includes(cmd as string)) command(cmd as Command)
+  })
+  ipcMain.handle('shell:hide-widget', () => dispatch({ type: 'controls', shown: false }))
+  ipcMain.handle('shell:dragging', (e, on: unknown) => {
+    const w = BrowserWindow.fromWebContents(e.sender)
+    if (w && windowsOf('area').includes(w)) dispatch({ type: 'drag', on: on === true })
+  })
+  ipcMain.handle('shell:typing', (_e, on: unknown) => {
+    fieldFocused = on === true
+    setEsc()
   })
   ipcMain.handle('shell:login-item', (_e, on: unknown) => {
     if (typeof on !== 'boolean') return loginItem()
@@ -998,31 +1241,25 @@ export function registerRecorder() {
     return now
   })
   ipcMain.handle('shell:finish-onboarding', (_e, atLogin: unknown, stage: unknown) => {
+    log(`[onboarding] finished, shortcut ${workingShortcut() || 'none'}: the picker opens`)
     if (typeof atLogin === 'boolean') setLoginItem(atLogin)
     setSettings({ onboarded: true })
     count('onboarded', { at_login: atLogin === true, explained: explained(stage) })
     for (const w of windowsOf('onboarding')) w.destroy()
     showPicker() // in area for a new user: Continue asked for it, and the toolbar alone leaves them guessing what comes next
   })
-  ipcMain.handle('shell:countdown', (_e, on: boolean) => {
-    counting = !!on
-    escape(counting || overlaysOpen)
-    if (counting) toolbar?.hide()
-    broadcast()
-  })
-  ipcMain.handle('shell:start', (e, opts: Partial<StartOptions>) => {
-    const t = opts?.target
+  ipcMain.handle('shell:countdown', (_e, on: unknown, from: unknown) => dispatch({ type: 'countdown', on: on === true, from: from === 'toolbar' ? 'toolbar' : 'overlay' }))
+  ipcMain.handle('shell:start', (e, req: Partial<StartRequest> | null) => {
+    const t = req?.target
+    if (!t || !['display', 'window', 'area', 'device'].includes(t.kind)) return log('[shell] error: a start with no target refused')
     const from = BrowserWindow.fromWebContents(e.sender)
-    const here = from ? screen.getDisplayMatching(from.getBounds()).id : activeDisplay().id
-    area = t?.kind === 'area' ? { display: t.displayId, rect: t.rect } : null
+    const here = from ? displayIdOf(from) : activeDisplay().id
     // A window records on the display it was picked on, not the one the mouse went to during the countdown.
-    recDisplay = t?.kind === 'area' || t?.kind === 'display' ? t.displayId : t?.kind === 'window' ? here : null
-    homeDisplay = recDisplay ?? here
-    startedAt = toolbarBounds()
-    broadcast()
-    return command('start', opts)
+    const display = t.kind === 'area' || t.kind === 'display' ? t.displayId : t.kind === 'window' ? here : null
+    const take: Take = { area: t.kind === 'area' ? { display: t.displayId, rect: t.rect } : null, display, home: display ?? here, at: toolbarBounds() }
+    dispatch({ type: 'start', take, req })
   })
-  ipcMain.handle('shell:draw', (_e, on?: unknown) => setDrawing(typeof on === 'boolean' ? on : !drawing))
+  ipcMain.handle('shell:draw', (_e, on?: unknown) => dispatch({ type: 'draw', on: typeof on === 'boolean' ? on : undefined }))
   ipcMain.handle('shell:shot', (_e, png: unknown, scale: unknown, marks: unknown) => {
     const image = (b: unknown): b is Uint8Array => b instanceof Uint8Array && b.byteLength < 512 << 20 && !!pngInfo(b)
     if (!image(png)) throw new Error('The screenshot is empty.')
@@ -1082,22 +1319,12 @@ export function registerRecorder() {
   ipcMain.handle('shell:captures', async () => (await captureRows()).map((r) => ({ id: r.path, label: r.label, icon: r.icon.toPNG({ scaleFactor: 2 }) })))
   ipcMain.handle('shell:projects', async () => projectRows((await recentProjects()).slice(0, 10)).map((r) => ({ id: r.path, label: r.label, icon: r.icon.toPNG({ scaleFactor: 2 }) })))
   ipcMain.handle('shell:reopen', (_e, path: unknown) => typeof path === 'string' && reopenCapture(path))
-  ipcMain.handle('shell:fail', async (_e, error: unknown, title?: unknown) => {
-    const plain = plainError(error)
-    counting = false
-    if (status === 'idle') area = null // it never started
-    sendAll('shell:escape') // reset countdowns
-    if (plain.permission) return openOnboarding(`page=permissions&need=${plain.permission satisfies Permission}`)
-    if (picking) showPicker(mode)
-    broadcast()
-    await alert(typeof title === 'string' ? title : 'Grip couldn’t record.', plain.message)
-  })
+  // A page's recording call (a screenshot) failed: the alert, then the picker back; a permission to fix opens
+  // onboarding, after the take when one records (O4).
+  ipcMain.handle('shell:fail', (_e, error: unknown, title?: unknown) => dispatch(failure(error, typeof title === 'string' ? title : undefined)))
   ipcMain.handle('shell:shortcut', (e, keys: unknown) => {
-    if (keys !== null) return typeof keys === 'string' && setRecordShortcut(keys) && (settings().borrowedShortcuts.length ? 'macos' : true)
-    setRecordShortcut(null)
-    // Settings closed while the user was typing one: the current one comes back.
-    e.sender.once('destroyed', () => recordKeys || setRecordShortcut(settings().recordShortcut))
-    return true
+    if (keys === null) return startTyping(e.sender)
+    return typeof keys === 'string' && setRecordShortcut(keys) && (settings().borrowedShortcuts.length ? 'macos' : true)
   })
   ipcMain.handle('shell:display', (_e, id: number) => {
     const d = screen.getAllDisplays().find((d) => d.id === Number(id)) ?? screen.getPrimaryDisplay()
@@ -1125,14 +1352,22 @@ export function registerRecorder() {
                 click: () => (picked = i.id ?? null),
               },
         )
-      menus++
-      escape(escWanted)
-      // The click lands after the menu reports closed: settle on the next turn.
+      menus.set(win, (menus.get(win) ?? 0) + 1)
+      setEsc()
+      // The click lands after the menu reports closed: settle on the next turn. Once per menu: its window
+      // destroyed while it is open counts as closed too, whether or not Electron calls back (D20).
+      let open = true
       const closed = () => {
-        menus--
-        escape(escWanted)
+        if (!open) return
+        open = false
+        win.off('closed', closed)
+        const left = (menus.get(win) ?? 1) - 1
+        if (left > 0) menus.set(win, left)
+        else menus.delete(win)
+        setEsc()
         setTimeout(() => done(picked), 0)
       }
+      win.once('closed', closed)
       Menu.buildFromTemplate(build(items)).popup({ window: win, x: Math.round(x), y: Math.round(y), callback: closed })
     })
   })
@@ -1144,34 +1379,56 @@ export function registerRecorder() {
     if (win) editors.answered(win, typeof error === 'string' ? error : '')
   })
 
-  settingsListeners.push(updateHelpers)
+  st = { ...st, showWidget: settings().showWidget }
+  settingsListeners.push((s, prev) => {
+    if (s.showWidget !== prev.showWidget) dispatch({ type: 'settings', showWidget: s.showWidget }) // D19: at once
+    updateHelpers()
+  })
   updateListeners.push(broadcast)
-  recordingEvents.on('state', setStatus)
+  // The engine's events (electron/recording.ts), in place of the toolbar's broadcasts.
+  recordingEvents.on('state', (s: RecState) => {
+    if (s === 'recording') ended = false
+    dispatch({ type: 'engine', state: s, saving: !ended })
+  })
+  recordingEvents.on('bundle', (dir: string) => recWork?.update({ path: dir, label: basename(dir, '.grip') }))
   recordingEvents.on('finished', (bundle: string, end?: { reason?: string; message?: string }) => {
-    for (const done of waiters.splice(0)) done(bundle)
+    ended = true
+    const home = lastTake?.home ?? null
+    dispatch({ type: 'finished' }) // the take, and its work, end first: the card's Edit opens it (D16)
     addCapture({ kind: 'recording', path: bundle, at: Date.now() })
-    if (quitting) return
-    showResult(`bundle=${encodeURIComponent(bundle)}`, homeDisplay)
+    if (st.quitting) return
+    showResult(`bundle=${encodeURIComponent(bundle)}`, home)
     // It stopped on its own (disk full, display unplugged, a write failed): say why.
     if (end?.reason && end.reason !== 'user') void alert('Grip had to stop recording.', end.message ?? 'Your recording is safe up to that point.')
   })
+  recordingEvents.on('cancelled', () => {
+    ended = true
+    if (st.engine === 'idle') dispatch({ type: 'engine', state: 'idle', saving: false }) // idle came first
+  })
+  recordingEvents.on('error', (message: string) => {
+    ended = true
+    dispatch({ type: 'fail', title: 'Grip couldn’t save your recording.', message })
+    if (st.engine === 'idle') dispatch({ type: 'engine', state: 'idle', saving: false })
+  })
+  // Disk low, a device lost or failing: the recording goes on, and the user hears why.
+  recordingEvents.on('warning', (w: { code?: string; message?: string }) => w?.message && notify(w.message))
+  // The lock screen: none of our floating windows over it, and no countdown starting under it (D22).
+  powerMonitor.on('lock-screen', () => dispatch({ type: 'lock', on: true }))
+  powerMonitor.on('unlock-screen', () => dispatch({ type: 'lock', on: false }))
   // Recordings cut off by a crash or power loss, made whole at launch (capture repairs its own
-  // files, projects rebuilds the rest): each opens in the editor, which says it was recovered.
-  recordingEvents.on('recovered', (bundle: string) => openProject(bundle, { recovered: true }))
+  // files, projects rebuilds the rest): each opens in the editor, once, which says it was recovered.
   recoveredAtLaunch.then((list) => list.forEach((r) => openProject(r.path, { recovered: true })))
+  if (!hidden) borrowShortcuts([]) // the ones a crash left off come back on (O1); hidden runs never touch them
   setRecordShortcut(settings().recordShortcut)
-  app.on('will-quit', () => borrowShortcuts([])) // quitting Grip gives macOS its shortcut back
+  quitSettled.push(() => borrowShortcuts([])) // quitting Grip gives macOS its shortcut back
   covered = displays()
   for (const e of ['display-added', 'display-removed', 'display-metrics-changed'] as const) {
     screen.on(e as 'display-added', () => {
       if (displays() === covered) return
       covered = displays()
-      if (picking && toolbar) toolbar.setBounds(toolbarSpot(activeDisplay()))
-      if (!counting) {
-        const was = overlaysOpen
-        closeOverlays() // fresh ones for the new arrangement
-        if (was) pick(mode) // the picker, or the backdrop of the area being recorded
-      }
+      if (pickerOpen(st.phase) && toolbar) toolbar.setBounds(toolbarSpot(activeDisplay()))
+      dispatch({ type: 'display' }) // a countdown on an overlay is over (D14), a drag too
+      rebuildOverlays() // fresh ones for the new arrangement: the picker, or the backdrop of the area being recorded
     })
   }
 }

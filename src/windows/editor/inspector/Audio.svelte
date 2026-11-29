@@ -7,25 +7,28 @@
 
   // "Enhance voice" plays the voice track the voice pass makes after recording (electron/audio.ts).
   // When it is missing (a project from before it, Enhance turned on for an import, a pass cut short
-  // or failed), the editor asks for it (the main process dedupes a run in progress). State is per
-  // window, so it survives switching inspector tabs.
+  // or failed), the editor asks for it (the main process dedupes a run in progress, and answers at once
+  // with the reason for one that failed before on the same file). State is per window, so it survives
+  // switching inspector tabs.
   const voice = $state({ progress: null as number | null, failed: '' })
   let tried = ''
   listen('audio:progress', (e: { bundle: string; progress: number }) => e.bundle === doc.path && (voice.progress = e.progress))
-  listen('audio:analyzed', (e: { bundle: string; error?: string }) => {
+  listen('audio:analyzed', (e: { bundle: string; error?: string; aborted?: boolean }) => {
     if (e.bundle !== doc.path) return
     voice.progress = null
     voice.failed = e.error ?? ''
+    if (e.aborted) tried = '' // stopped by a quit: the next ask runs it again
   })
 
-  /** Start the voice pass if an enhanced mic has no voice track. Once per project unless `retry`. */
+  /** Start the voice pass if an enhanced mic has no voice track. Once per project unless `retry`, which
+   *  also runs a pass that failed before. */
   export function ensureVoice(retry = false) {
     const p = doc.project
     if (!p?.sources.mic || !p.audio.mic.enhance || p.sources.mic.voice || (tried === doc.path && !retry)) return
     tried = doc.path
     voice.failed = ''
     voice.progress ??= 0
-    invoke('audio:analyze', doc.path).catch((e) => {
+    invoke('audio:analyze', doc.path, retry).catch((e) => {
       voice.progress = null
       voice.failed = reason(e)
     })

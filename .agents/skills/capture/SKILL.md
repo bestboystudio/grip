@@ -58,8 +58,46 @@ Screen, window, area, and device recording.
 - The camera preview is for the person recording, never a layout: it starts under the camera, at the top center of the display, so looking at yourself is looking into the lens.
   It drags anywhere, settles back under the camera when dropped near it, and fades while the pointer is over it.
   Each display keeps where it was dropped; where the video puts the camera is an edit.
+- The recording flow is one explicit state, `electron/shell/phase.ts`: a pure reducer where every event is legal in every phase, a change or a logged no-op.
+  `recorder.ts` only applies it (`apply`): the toolbar, overlays, recording controls, Esc, the take's shortcuts, click-through, the camera bubble and notes all derive from the phase, and each transition logs one line.
+  Free booleans for picking, counting, holding, and drawing drifted apart and left the toolbar, the overlays, and Esc each believing a different phase.
+
+  | Phase | On screen | Esc |
+  | --- | --- | --- |
+  | idle | nothing of the flow | not ours |
+  | toolbar | the toolbar alone, nothing frozen | not ours |
+  | picking | frozen overlays and the toolbar; the toolbar hides while a frame drag moves | ends a drag first, else closes the picker |
+  | counting | the countdown on the picked display | back to the picker |
+  | launching | the controls with a ring and Cancel only (start asked, the engine not starting yet) | cancels the take |
+  | starting | the same; over 10 s it says it takes long, at 20 s it fails plainly | cancels the take |
+  | recording | the controls, the area's dim backdrop, bubble and notes | turns the pen off, nothing else |
+  | stopping, finishing | the controls say Saving with no buttons, until project.json is written | not ours |
+  | failed | the alert; the picker comes back once it closes | the alert's |
+
+  Esc has three meanings, one per phase group: it ends what the pointer is doing (a drag, or the pen), steps back from a pick (the countdown to the picker, the picker closed), or cancels a take that has not recorded yet.
+  Once recording, Esc never stops or cancels: it is a common key in the apps being recorded.
+  An overlay's field (an area's size, a screenshot's text) takes Esc first and only lets go of the field (`shell:typing`).
+- The toolbar hides while a frame drag moves, for every drag kind (a new area, a move, any handle), once the pointer moved 2 pt (4 pt for a new area, so a click still picks the last one).
+  A plain press never hides it, and it comes back where it was, unfocused, when the drag ends for any reason: `pointercancel`, `lostpointercapture`, and a move with no button held end a drag like a let go.
+  The overlay says so with `shell:dragging(on)`; while on, the record shortcut and ↩ are ignored, and Esc sends `shell:end-drag`, which puts back the area from before the drag.
+  A toolbar that stayed up during a drag covered the edge being dragged, and a drag cut short by the system left it hidden for good.
 - One recording session exists at a time.
   Start, pause, resume, finish, cancel, and restart are idempotent and race-free under key spam and errors.
+  Main owns the engine (`engine` in `electron/recording.ts`): the shell calls it directly, never through the toolbar's page, which a hidden or crashed toolbar left without a way to start or stop.
+  A second start while one is in flight is refused with a reason and logged, never answered with the state as if it started.
+  `engine.stop()` resolves only once project.json is written: the save is part of the recording's work, and a quit waits for it.
+  A cancel while starting gives up between the parts of the start (stream, writer, mic, camera, input tap): the start rejects with `Cancelled`, which is no failure, and `cancelled` comes before `idle`.
+  A native start reaches Starting a moment after the JS call, so a cancel in that gap is held and sent on `starting`.
+  The engine drops its bundle on any Idle that does not follow Stopping, and a failed restart cancels the old take: a stale bundle made the next take write into the last one.
+  Every device start waits 10 s at most: a device that hangs fails the start naming it, one that refuses is left out with a warning.
+  A chosen camera or mic unplugged since it was picked records as none, with a warning that names it; one unplugged mid-recording warns at once.
+  A panic in the save or the monitor still ends as `Finished` with reason `error`, from the recovered files, never a stuck Stopping.
+  A ScreenCaptureKit stop that never answers keeps its stream alive: freed under late callbacks, it crashed.
+  One session clock holds the pause windows for every device, and pause and resume read it once.
+  A stop that could not finish its screen track keeps the bundle while `sources/screen.mp4` is there: the next launch repairs it, where deleting it lost the take.
+- The dev stand-in (`STUDIO_FAKE_RECORDING=<bundle>`, `electron/shell/fake-recording.ts`) replaces only `capture.*`, the native layer, so a fake run keeps every engine guard.
+  Its knobs reproduce the hard states: `STUDIO_FAKE_FAIL`, `STUDIO_FAKE_FAIL_AFTER`, `STUDIO_FAKE_SLOW_START`, `STUDIO_FAKE_HANG=starting|stopping`, `STUDIO_FAKE_RESTART_FAIL`, `STUDIO_FAKE_WIDGET_FAIL`.
+  `node scripts/smoke.ts` drives them hidden: a hung start given up at 20 s and quit at once, the controls closed and brought back by a second launch, a failed start back at the picker.
 - Check free disk space before and during recording, warn early, and finish cleanly when it runs out.
 - Each track is one file that grows by a movie fragment a second (`native/src/writer.rs`), crash-safe without a file per segment.
   A 3-hour recording kept as tens of thousands of segment files is slow to copy, back up, and upload.

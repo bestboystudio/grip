@@ -15,10 +15,11 @@ use objc2::{MainThreadMarker, msg_send};
 use objc2::rc::{Retained, Weak};
 use objc2::runtime::AnyObject;
 use objc2_app_kit::{
-    NSAppearanceCustomization, NSAppearanceNameAqua, NSAppearanceNameDarkAqua, NSApplication, NSCursor, NSEvent, NSEventMask,
-    NSEventModifierFlags, NSEventTrackingRunLoopMode, NSEventType, NSView, NSWindow, NSWindowAnimationBehavior,
+    NSAppearanceCustomization, NSAppearanceNameAqua, NSAppearanceNameDarkAqua, NSApplication, NSApplicationDidBecomeActiveNotification,
+    NSApplicationDidResignActiveNotification, NSCursor, NSEvent, NSEventMask, NSEventModifierFlags, NSEventTrackingRunLoopMode, NSEventType,
+    NSView, NSWindow, NSWindowAnimationBehavior,
 };
-use objc2_foundation::{NSArray, NSDate, NSPoint};
+use objc2_foundation::{NSArray, NSDate, NSNotification, NSNotificationCenter, NSPoint};
 
 /// Whether the menu bar draws its icons white. It follows the wallpaper as well as the system
 /// appearance, so it is read off the window of Grip's own menu bar icon, the app's appearance until
@@ -157,14 +158,25 @@ thread_local! {
 /// ⌘Space) included. macOS lets its shortcuts through only to the active app, and only with
 /// Accessibility on; accessibility shortcuts still fire. Chromium then drops the keys macOS reserves
 /// before the page sees them, so each press with ⌘ or ⌃, and each F key, goes to `onKey` instead.
+/// The mode holds macOS's shortcuts back from every app, so it lasts only while Grip is the active app:
+/// a field left listening (its page crashed, or the user went to another app) gives them back, and they
+/// are held again when the user comes back to it.
 #[napi]
 pub fn catch_shortcut_keys(
     #[napi(ts_arg_type = "((press: KeyPress) => void) | null")] on_key: Option<ThreadsafeFunction<KeyPress, (), KeyPress, Status, false, true>>,
 ) {
-    if MainThreadMarker::new().is_none() {
-        return;
-    }
-    unsafe { CGSSetGlobalHotKeyOperatingMode(CGSMainConnectionID(), if on_key.is_some() { 2 } else { 0 }) };
+    let Some(mtm) = MainThreadMarker::new() else { return };
+    static OBSERVE: std::sync::Once = std::sync::Once::new();
+    OBSERVE.call_once(|| {
+        let center = NSNotificationCenter::defaultCenter();
+        let names = unsafe { [(NSApplicationDidBecomeActiveNotification, true), (NSApplicationDidResignActiveNotification, false)] };
+        for (name, active) in names {
+            // Posted on the main thread, where MONITOR lives.
+            let block = RcBlock::new(move |_: NonNull<NSNotification>| hold_shortcuts(active && MONITOR.with_borrow(Option::is_some)));
+            std::mem::forget(unsafe { center.addObserverForName_object_queue_usingBlock(Some(name), None, None, &block) });
+        }
+    });
+    hold_shortcuts(on_key.is_some() && NSApplication::sharedApplication(mtm).isActive());
     MONITOR.with_borrow_mut(|monitor| {
         if let Some(m) = monitor.take() {
             unsafe { NSEvent::removeMonitor(&m) };
@@ -178,6 +190,10 @@ pub fn catch_shortcut_keys(
         });
         *monitor = unsafe { NSEvent::addLocalMonitorForEventsMatchingMask_handler(NSEventMask::KeyDown, &block) };
     });
+}
+
+fn hold_shortcuts(on: bool) {
+    unsafe { CGSSetGlobalHotKeyOperatingMode(CGSMainConnectionID(), if on { 2 } else { 0 }) };
 }
 
 /// The press a shortcut field gets from AppKit rather than the page: one with ⌘ or ⌃, or an F key.

@@ -13,9 +13,10 @@ pub mod sck;
 pub mod synthetic;
 
 use std::fs;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
@@ -33,6 +34,7 @@ use crate::clock::{self, SESSION};
 use crate::input::{CaptureGeometry, InputRecorder};
 use crate::mic::{self, MicRecorder};
 use crate::writer::{AudioWriter, VideoSpec, VideoWriter};
+use crate::lock;
 
 const GB: u64 = 1 << 30;
 /// Refuse to start below this much free space.
@@ -129,7 +131,7 @@ pub struct AudioSourceInfo {
 
 /// Matches Sources in src/shared/project.ts.
 #[napi(object)]
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct RecordingSources {
     pub duration: f64,
     pub screen: Option<VideoSourceInfo>,
@@ -147,7 +149,8 @@ pub enum RecordingEvent {
         state: RecState,
     },
     /// The recording goes on, but something needs the user's attention. Sent once per code.
-    /// Codes: camera, input, mic, mic-disconnected, mic-silent, disk-low, finish (a track failed to save).
+    /// Codes: camera, input, mic, mic-disconnected, mic-silent, system (an iPhone or iPad's sound),
+    /// disk-low, finish (a track failed to save).
     Warning {
         code: String,
         message: String,
@@ -159,13 +162,18 @@ pub enum RecordingEvent {
         message: Option<String>,
         sources: RecordingSources,
     },
-    /// cancel() deleted the recording; the bundle can go.
+    /// cancel() deleted the recording, or a restart could not open the new take; the bundle can go.
     Cancelled {
         bundle_dir: String,
     },
 }
 
 pub type Emit = Arc<dyn Fn(RecordingEvent) + Send + Sync>;
+
+/// The reason a start rejects with when cancelRecording() stopped it half-way.
+pub const CANCELLED: &str = "Cancelled";
+/// The reason for anything that panicked: a bug, said plainly, in place of a stuck state.
+const INTERNAL: &str = "Grip hit an internal error.";
 
 /// Free bytes on the volume of `dir`. "Important usage" counts purgeable space on APFS but
 /// reads 0 on some other volumes (HFS+, disk images), so take the larger of the two.
@@ -194,14 +202,14 @@ pub struct Tracks {
 impl Tracks {
     pub fn video(&self, pb: CFRetained<CVPixelBuffer>, host_ns: u64) {
         let t = SESSION.source_secs(host_ns);
-        if let Some(v) = self.video.lock().unwrap().as_mut() {
+        if let Some(v) = lock(&self.video).as_mut() {
             v.frame(pb, t);
         }
     }
 
     pub fn system_audio(&self, host_ns: u64, samples: &[f32], channels: usize, rate: f64) {
         let Some(t) = SESSION.source_secs(host_ns) else { return };
-        if let Some(a) = self.system.lock().unwrap().as_mut()
+        if let Some(a) = lock(&self.system).as_mut()
             && a.channels == channels
             && a.rate == rate
         {
@@ -211,7 +219,7 @@ impl Tracks {
 
     /// The source stopped on its own; the monitor finalizes the recording. First reason wins.
     pub fn lose(&self, why: String) {
-        self.lost.lock().unwrap().get_or_insert(why);
+        lock(&self.lost).get_or_insert(why);
     }
 }
 
@@ -252,7 +260,7 @@ struct Recording {
     scale: f64,
     source: Option<Source>,
     mic: Arc<Mutex<Option<MicRecorder>>>,
-    camera: Option<CameraRecorder>,
+    camera: Arc<Mutex<Option<CameraRecorder>>>,
     input: Option<InputRecorder>,
     monitor: Option<(Arc<AtomicBool>, JoinHandle<()>)>,
     paused_at: Option<f64>,
@@ -264,6 +272,7 @@ unsafe impl Send for Recording {}
 
 impl Recording {
     fn open(opts: StartOptions, emit: Emit) -> Result<Self, String> {
+        check("open")?;
         let bundle = PathBuf::from(&opts.bundle_dir);
         if !bundle.is_dir() {
             return Err(format!("The project folder does not exist: {}", bundle.display()));
@@ -293,6 +302,7 @@ impl Recording {
                 (plan, Some((filter, config)))
             }
         };
+        check("screen")?;
         let video = match opts.target {
             Target::Device { .. } => None,
             _ => {
@@ -318,7 +328,7 @@ impl Recording {
             tracks,
             source: None,
             mic: Arc::new(Mutex::new(None)),
-            camera: None,
+            camera: Arc::new(Mutex::new(None)),
             input: None,
             monitor: None,
             paused_at: None,
@@ -347,21 +357,28 @@ impl Recording {
             _ => None,
         };
         if self.opts.system_audio && device.is_none() {
-            *self.tracks.system.lock().unwrap() = Some(AudioWriter::new(&self.dir.join("system.m4a"), 48_000.0, 2)?);
+            *lock(&self.tracks.system) = Some(AudioWriter::new(&self.dir.join("system.m4a"), 48_000.0, 2)?);
         }
         // Mic, camera, and input start first (devices warm up); they stamp nothing until SESSION starts.
+        // Each waits camera::START_LIMIT at most, and a cancel is honored between them. A device that
+        // refuses leaves the recording without it; one that hangs fails the start (camera::hung).
+        check("mic")?;
         if let Some(id) = &self.opts.mic_id {
             match MicRecorder::start(Some(id), &self.dir.join("mic.m4a"), &SESSION, None) {
-                Ok(m) => *self.mic.lock().unwrap() = Some(m),
+                Ok(m) => *lock(&self.mic) = Some(m),
+                Err(e) if crate::camera::is_hung(&e) => return Err(e),
                 Err(e) => self.warn("mic", format!("Recording without the microphone. {e}")),
             }
         }
+        check("camera")?;
         if let Some(id) = &self.opts.camera_id {
             match CameraRecorder::start(id, &self.dir.join("camera.mp4")) {
-                Ok(c) => self.camera = Some(c),
+                Ok(c) => *lock(&self.camera) = Some(c),
+                Err(e) if crate::camera::is_hung(&e) => return Err(e),
                 Err(e) => self.warn("camera", format!("Recording without the camera: {e}")),
             }
         }
+        check("input")?;
         // The pointer and keys are the Mac's: an iPhone or iPad screen has none of them.
         if device.is_none() {
             match InputRecorder::start(&self.dir, self.tracks.geometry.clone()) {
@@ -374,6 +391,7 @@ impl Recording {
                 Err(e) => self.warn("input", format!("The cursor, clicks, and keys are not recorded: {e}")),
             }
         }
+        check("stream")?;
         self.source = Some(match (sck, device) {
             (Some((filter, config)), _) => {
                 Source::Sck(sck::Stream::start(&filter, &config, self.tracks.clone(), self.opts.system_audio)?)
@@ -399,38 +417,38 @@ impl Recording {
         (self.emit)(RecordingEvent::Warning { code: code.into(), message });
     }
 
+    /// The session clock alone pauses every track: what a source captures in the pause, also what
+    /// a device delivers late after the resume, maps to no source time and is dropped.
     fn pause(&mut self) {
         let now = clock::now_ns();
         self.paused_at = SESSION.source_secs(now);
         SESSION.pause(now);
-        if let Some(c) = &self.camera {
-            c.pause();
-        }
-        if let Some(Source::Device(d)) = &self.source {
-            d.pause();
-        }
     }
 
     fn resume(&mut self) {
-        SESSION.resume(clock::now_ns());
+        // One reading of the clock, so the held frame lands exactly where the pause began.
+        let now = clock::now_ns();
+        SESSION.resume(now);
         self.paused_at = None;
-        if let Some(c) = &self.camera {
-            c.resume();
-        }
-        if let Some(Source::Device(d)) = &self.source {
-            d.resume();
-        }
         // The screen may have changed while paused without sending a frame since: show it now.
-        if let (Some(t), Some(v)) = (SESSION.source_secs(clock::now_ns()), self.tracks.video.lock().unwrap().as_mut()) {
+        if let (Some(t), Some(v)) = (SESSION.source_secs(now), lock(&self.tracks.video).as_mut()) {
             v.append(t);
         }
     }
 
-    /// Heartbeat for still screens, plus everything that ends a recording on its own.
+    /// Heartbeat for still screens, plus everything that ends a recording on its own or needs a
+    /// warning. A panic in it stops and saves the recording.
     fn spawn_monitor(&self) -> (Arc<AtomicBool>, JoinHandle<()>) {
         let quit = Arc::new(AtomicBool::new(false));
-        let (s, tracks, mic, emit, dir) =
-            (quit.clone(), self.tracks.clone(), self.mic.clone(), self.emit.clone(), self.dir.clone());
+        let (q, tracks, mic, camera, emit, dir) =
+            (quit.clone(), self.tracks.clone(), self.mic.clone(), self.camera.clone(), self.emit.clone(), self.dir.clone());
+        // Keys recorded from the start: tell the user if Accessibility goes away mid-recording.
+        let mut keys = self.input.as_ref().is_some_and(|i| i.warning().is_none());
+        // An iPhone or iPad writes its own files, so its write errors are read from it.
+        let device = match &self.source {
+            Some(Source::Device(d)) => Some(d.errors()),
+            _ => None,
+        };
         let handle = thread::spawn(move || {
             let mut warned: Vec<&str> = vec![];
             let mut warn = |code: &'static str, message: String| {
@@ -439,67 +457,90 @@ impl Recording {
                     emit(RecordingEvent::Warning { code: code.into(), message });
                 }
             };
-            for tick in 0u64.. {
-                thread::sleep(Duration::from_millis(100));
-                if s.load(Ordering::SeqCst) {
-                    return;
-                }
-                if let Some(t) = SESSION.source_secs(clock::now_ns())
-                    && let Some(v) = tracks.video.lock().unwrap().as_mut()
-                {
-                    v.heartbeat(t);
-                }
-                if tick % 5 != 0 {
-                    continue;
-                }
-                if let Some(why) = sck::lost(&tracks.target) {
-                    tracks.lose(why.into());
-                }
-                let write_error = tracks
-                    .video
-                    .lock()
-                    .unwrap()
-                    .as_ref()
-                    .and_then(|v| v.error())
-                    .or_else(|| tracks.system.lock().unwrap().as_ref().and_then(|a| a.error()));
-                let free = free_bytes(&dir);
-                let end = if free.is_some_and(|f| f < STOP_FREE) {
-                    Some(("disk-full", "The disk is almost full, so the recording was stopped and saved.".to_string()))
-                } else if let Some(why) = tracks.lost.lock().unwrap().clone() {
-                    Some(("source-lost", format!("{why} Your recording is safe up to that point.")))
-                } else {
-                    write_error.map(|e| ("error", format!("Writing the recording failed: {e}")))
-                };
-                if let Some((reason, message)) = end {
-                    // Stop from another thread: stopping joins this one.
-                    thread::spawn(move || self::stop(reason, Some(message)));
-                    return;
-                }
-                if let Some(f) = free.filter(|f| *f < WARN_FREE) {
-                    warn(
-                        "disk-low",
-                        format!(
-                            "Disk space is low ({} free). The recording stops and saves itself before the disk is full.",
-                            gb(f)
-                        ),
-                    );
-                }
-                if let Some(m) = mic.lock().unwrap().as_ref() {
-                    if let Some(e) = m.error() {
-                        warn("mic", format!("The microphone track could not be written: {e}"));
-                    } else if !m.connected() {
+            let end = catch_unwind(AssertUnwindSafe(|| {
+                for tick in 0u64.. {
+                    thread::sleep(Duration::from_millis(100));
+                    if q.load(Ordering::SeqCst) {
+                        return None;
+                    }
+                    #[cfg(test)]
+                    hook("monitor");
+                    if let Some(t) = SESSION.source_secs(clock::now_ns())
+                        && let Some(v) = lock(&tracks.video).as_mut()
+                    {
+                        v.heartbeat(t);
+                    }
+                    // A stream that stops says so at once (stream:didStopWithError:); the rest is polled.
+                    if tick % 5 == 0
+                        && let Some(why) = sck::lost(&tracks.target)
+                    {
+                        tracks.lose(why.into());
+                    }
+                    if let Some(why) = lock(&tracks.lost).clone() {
+                        return Some(("source-lost", format!("{why} Your recording is safe up to that point.")));
+                    }
+                    if tick % 5 != 0 {
+                        continue;
+                    }
+                    let (device_video, device_audio) = device.as_ref().map_or((None, None), |errors| errors());
+                    let write_error = lock(&tracks.video)
+                        .as_ref()
+                        .and_then(|v| v.error())
+                        .or_else(|| lock(&tracks.system).as_ref().and_then(|a| a.error()))
+                        .or(device_video);
+                    if let Some(e) = device_audio {
+                        warn("system", format!("The sound of the iPhone or iPad is not recorded: {e}"));
+                    }
+                    let free = free_bytes(&dir);
+                    if free.is_some_and(|f| f < STOP_FREE) {
+                        return Some(("disk-full", "The disk is almost full, so the recording was stopped and saved.".into()));
+                    }
+                    if let Some(e) = write_error {
+                        return Some(("error", format!("Writing the recording failed: {e}")));
+                    }
+                    if let Some(f) = free.filter(|f| *f < WARN_FREE) {
                         warn(
-                            "mic-disconnected",
+                            "disk-low",
                             format!(
-                                "The microphone \"{}\" was disconnected. The recording goes on without it.",
-                                m.name
+                                "Disk space is low ({} free). The recording stops and saves itself before the disk is full.",
+                                gb(f)
                             ),
                         );
-                    } else if m.silent() {
-                        let why = if m.built_in { " Is the lid closed?" } else { " Is it muted?" };
-                        warn("mic-silent", format!("The microphone \"{}\" is sending no sound.{why}", m.name));
+                    }
+                    if let Some(m) = lock(&mic).as_ref() {
+                        if let Some(e) = m.error() {
+                            warn("mic", format!("The microphone track could not be written: {e}"));
+                        } else if !m.connected() {
+                            warn(
+                                "mic-disconnected",
+                                format!(
+                                    "The microphone \"{}\" was disconnected. The recording goes on without it.",
+                                    m.name
+                                ),
+                            );
+                        } else if m.silent() {
+                            let why = if m.built_in { " Is the lid closed?" } else { " Is it muted?" };
+                            warn("mic-silent", format!("The microphone \"{}\" is sending no sound.{why}", m.name));
+                        }
+                    }
+                    if let Some(why) = lock(&camera).as_ref().and_then(|c| c.problem()) {
+                        warn("camera", why);
+                    }
+                    if keys && !crate::input::keys_allowed() {
+                        keys = false;
+                        warn(
+                            "input",
+                            "Keystrokes are no longer recorded: allow Grip again in System Settings > Privacy & Security > Accessibility."
+                                .into(),
+                        );
                     }
                 }
+                None
+            }));
+            let end = end.unwrap_or_else(|_| Some(("error", format!("{INTERNAL} The recording was stopped and saved."))));
+            if let Some((reason, message)) = end {
+                // Stop from another thread: stopping joins this one.
+                thread::spawn(move || self::stop(reason, Some(message)));
             }
         });
         (quit, handle)
@@ -514,13 +555,15 @@ impl Recording {
 
     /// Stop everything and finalize the files. Returns the sources and the final reason/message.
     fn finish(mut self, reason: &str, message: Option<String>) -> (RecordingSources, String, Option<String>) {
+        #[cfg(test)]
+        hook("finish");
         // Freeze the clock first: every track drops what arrives from here on, so all end together.
         let now = clock::now_ns();
         let end = self.paused_at.or_else(|| SESSION.source_secs(now)).unwrap_or(0.0);
         SESSION.pause(now);
         // Stopped right after starting: give the source a moment to deliver its first frame.
         for _ in 0..50 {
-            if self.tracks.video.lock().unwrap().as_ref().is_none_or(|v| v.has_frame()) {
+            if lock(&self.tracks.video).as_ref().is_none_or(|v| v.has_frame()) {
                 break;
             }
             thread::sleep(Duration::from_millis(10));
@@ -529,15 +572,14 @@ impl Recording {
         let device = self.source.take().and_then(|s| s.stop(end));
         let rel = |f: &str| format!("sources/{f}");
         let mut problems: Vec<String> = vec![];
-        let events = match self.input.take().map(|i| i.stop()) {
-            Some(Ok(())) if self.dir.join("events.jsonl").exists() => Some(rel("events.jsonl")),
-            Some(Err(e)) => {
-                problems.push(format!("Input events: {e}"));
-                None
-            }
-            _ => None,
-        };
-        let camera = match self.camera.take().map(|c| c.stop(end)) {
+        // A write error loses some events at most: the file keeps everything else, so it stays.
+        let input = self.input.take().map(|i| i.stop());
+        if let Some(Err(e)) = &input {
+            problems.push(format!("Input events: {e}"));
+        }
+        let events = (input.is_some() && self.dir.join("events.jsonl").exists()).then(|| rel("events.jsonl"));
+        let taken = lock(&self.camera).take();
+        let camera = match taken.map(|c| c.stop(end)) {
             Some(Ok(v)) => Some(VideoSourceInfo {
                 file: rel("camera.mp4"),
                 width: v.width,
@@ -559,17 +601,17 @@ impl Recording {
                 None
             }
         };
-        let taken = self.mic.lock().unwrap().take();
+        let taken = lock(&self.mic).take();
         let mic = taken.and_then(|m| {
             let ch = m.channels;
             audio(m.finish(end).map(|_| ch), "mic.m4a", &mut problems)
         });
-        let taken = self.tracks.system.lock().unwrap().take();
+        let taken = lock(&self.tracks.system).take();
         let mut system = taken.and_then(|a| {
             let ch = a.channels;
             audio(a.finish(end).map(|_| ch), "system.m4a", &mut problems)
         });
-        let taken = self.tracks.video.lock().unwrap().take();
+        let taken = lock(&self.tracks.video).take();
         let (w, h) = self.tracks.size;
         let video = |width, height, fps, scale, rotations| VideoSourceInfo {
             file: rel("screen.mp4"),
@@ -581,8 +623,10 @@ impl Recording {
         };
         let (screen, duration) = match (device, taken.map(|v| v.finish(end))) {
             (Some(Ok(d)), _) => {
-                if d.audio {
-                    system = Some(AudioSourceInfo { file: rel("system.m4a"), channels: 2, sample_rate: mic::RATE });
+                match d.audio {
+                    Ok(true) => system = Some(AudioSourceInfo { file: rel("system.m4a"), channels: 2, sample_rate: mic::RATE }),
+                    Ok(false) => {}
+                    Err(e) => problems.push(format!("system.m4a: {e}")),
                 }
                 let v = d.video;
                 let rotations = (!d.rotations.is_empty()).then_some(d.rotations);
@@ -597,19 +641,17 @@ impl Recording {
         };
         SESSION.start(0);
         let sources = RecordingSources { duration, screen, camera, mic, system, events };
+        let said = |first: &str| [first.to_string(), problems.join(" ")].join(" ").trim_end().to_string();
         match (sources.screen.is_some(), problems.is_empty()) {
             (true, true) => (sources, reason.to_string(), message),
             (true, false) => {
-                self.warn("finish", format!("Some tracks could not be saved. {}", problems.join(" ")));
+                self.warn("finish", said("Some tracks could not be saved."));
                 (sources, reason.to_string(), message)
             }
             // A writer that failed mid-way (disk full) left its fragments: make them whole.
             (false, _) => match self.dir.parent().map(recover::recover) {
-                Some(Ok(s)) => {
-                    let why = format!("Writing the recording failed, so it ends early. {}", problems.join(" "));
-                    (s, "error".into(), Some(why))
-                }
-                _ => (sources, "error".into(), Some(format!("Nothing was recorded. {}", problems.join(" ")))),
+                Some(Ok(s)) => (s, "error".into(), Some(said("Writing the recording failed, so it ends early."))),
+                _ => (sources, "error".into(), Some(said(unsaved(&self.dir)))),
             },
         }
     }
@@ -621,23 +663,104 @@ impl Recording {
         if let Some(i) = self.input.take() {
             let _ = i.stop();
         }
-        if let Some(c) = self.camera.take() {
+        if let Some(c) = lock(&self.camera).take() {
             let _ = c.stop(0.0);
         }
-        if let Some(m) = self.mic.lock().unwrap().take() {
+        if let Some(m) = lock(&self.mic).take() {
             m.cancel();
         }
-        if let Some(a) = self.tracks.system.lock().unwrap().take() {
+        if let Some(a) = lock(&self.tracks.system).take() {
             a.cancel();
         }
-        if let Some(v) = self.tracks.video.lock().unwrap().take() {
+        if let Some(v) = lock(&self.tracks.video).take() {
             v.cancel();
         }
         SESSION.start(0);
-        for f in FILES {
-            let _ = fs::remove_file(self.dir.join(f));
+        remove(&self.dir);
+    }
+}
+
+/// A recording dropped half-way (a panic in open or finish) still stops its monitor and its source,
+/// so nothing goes on writing; the files stay for recovery.
+impl Drop for Recording {
+    fn drop(&mut self) {
+        self.stop_monitor();
+        if let Some(s) = self.source.take() {
+            let _ = s.stop(self.paused_at.or_else(|| SESSION.source_secs(clock::now_ns())).unwrap_or(0.0));
         }
-        let _ = fs::remove_dir_all(self.dir.join("cursors"));
+    }
+}
+
+/// Delete what a recording writes into `dir` (sources/).
+fn remove(dir: &Path) {
+    for f in FILES {
+        let _ = fs::remove_file(dir.join(f));
+    }
+    let _ = fs::remove_dir_all(dir.join("cursors"));
+}
+
+/// Why a recording has no screen track: Grip repairs a screen file it still has at its next launch.
+fn unsaved(dir: &Path) -> &'static str {
+    if dir.join("screen.mp4").exists() {
+        "The recording could not be saved yet. Grip tries again the next time it opens."
+    } else {
+        "Nothing was recorded."
+    }
+}
+
+/// Run `f`, a panic in it becoming the plain error INTERNAL, so no state is left half-way.
+fn guard<T>(f: impl FnOnce() -> Result<T, String>) -> Result<T, String> {
+    catch_unwind(AssertUnwindSafe(f)).unwrap_or_else(|_| Err(INTERNAL.into()))
+}
+
+/// Open a recording. A panic half-way fails the start like any error and leaves no files.
+fn open(opts: StartOptions, emit: Emit) -> Result<Recording, String> {
+    let dir = Path::new(&opts.bundle_dir).join("sources");
+    guard(|| Recording::open(opts, emit)).inspect_err(|e| {
+        if e == INTERNAL {
+            remove(&dir)
+        }
+    })
+}
+
+/// Stop a recording and delete its files, also when stopping panics.
+fn discard(rec: Recording) {
+    let dir = rec.dir.clone();
+    if guard(|| Ok(rec.cancel())).is_err() {
+        remove(&dir);
+    }
+}
+
+/// What a finish that panicked left on disk, made whole the way a relaunch recovers a crash.
+fn salvage(bundle: &Path) -> (RecordingSources, String, Option<String>) {
+    SESSION.start(0);
+    let why = format!("{INTERNAL} The recording");
+    match guard(|| recover::recover(bundle)) {
+        Ok(s) => (s, "error".into(), Some(format!("{why} was saved from what was written."))),
+        Err(_) => (Default::default(), "error".into(), Some(format!("{INTERNAL} {}", unsaved(&bundle.join("sources"))))),
+    }
+}
+
+/// Between the parts of a start: Err(CANCELLED) once cancel() asked it to give up.
+fn check(part: &str) -> Result<(), String> {
+    #[cfg(test)]
+    hook(part);
+    let _ = part;
+    if ABORT.load(Ordering::SeqCst) { Err(CANCELLED.into()) } else { Ok(()) }
+}
+
+/// Tests run code once at a named point: a check between the parts of a start ("open", "screen",
+/// "mic", "camera", "input", "stream"), "finish", or "monitor".
+#[cfg(test)]
+type Hook = Option<(&'static str, Box<dyn FnOnce() + Send>)>;
+#[cfg(test)]
+static HOOK: Mutex<Hook> = Mutex::new(None);
+
+#[cfg(test)]
+fn hook(at: &str) {
+    let f = lock(&HOOK).take_if(|(name, _)| *name == at);
+    if let Some((_, f)) = f {
+        f()
     }
 }
 
@@ -647,14 +770,25 @@ struct Slot {
 }
 
 static SLOT: Mutex<Slot> = Mutex::new(Slot { state: RecState::Idle, rec: None });
+/// Set by cancel() while Starting; the start checks it between its parts and gives up.
+static ABORT: AtomicBool = AtomicBool::new(false);
+/// Notified at every state change: a cancel waits on it for the start it aborted to end.
+static CHANGED: Condvar = Condvar::new();
+/// The longest a part of a start waits (10 s), then the teardown of what it opened (a stream stop,
+/// 10 s more), with room to spare: a cancel never waits on a stuck start for good.
+const CANCEL_WAIT: Duration = Duration::from_secs(30);
 
 fn slot() -> MutexGuard<'static, Slot> {
-    SLOT.lock().unwrap_or_else(|e| e.into_inner())
+    lock(&SLOT)
 }
 
 fn set(s: &mut Slot, state: RecState, emit: &Emit) -> RecState {
     s.state = state;
+    if state == RecState::Starting {
+        ABORT.store(false, Ordering::SeqCst);
+    }
     emit(RecordingEvent::State { state });
+    CHANGED.notify_all();
     state
 }
 
@@ -670,18 +804,35 @@ pub fn start(opts: StartOptions, emit: Emit) -> Result<RecState, String> {
         }
         set(&mut s, RecState::Starting, &emit);
     }
-    let r = Recording::open(opts, emit.clone());
+    let bundle_dir = opts.bundle_dir.clone();
+    settle(open(opts, emit.clone()), bundle_dir, &emit, false)
+}
+
+/// End a start or a restart: Recording with the opened take, else Idle. A start that cancel()
+/// aborted rejects with CANCELLED. It and a failed restart emit `cancelled` before Idle, so JS lets
+/// go of the bundle; a plain start's caller has the rejection.
+fn settle(r: Result<Recording, String>, bundle_dir: String, emit: &Emit, restart: bool) -> Result<RecState, String> {
     let mut s = slot();
-    match r {
-        Ok(rec) => {
+    let aborted = ABORT.load(Ordering::SeqCst);
+    let e = match r {
+        Ok(rec) if !aborted => {
             s.rec = Some(rec);
-            Ok(set(&mut s, RecState::Recording, &emit))
+            return Ok(set(&mut s, RecState::Recording, emit));
         }
-        Err(e) => {
-            set(&mut s, RecState::Idle, &emit);
-            Err(e)
+        Ok(rec) => {
+            drop(s); // stopping takes a while; the waiting cancel sees Starting until Idle
+            discard(rec);
+            s = slot();
+            CANCELLED.to_string()
         }
+        Err(_) if aborted => CANCELLED.to_string(),
+        Err(e) => e,
+    };
+    if aborted || restart {
+        emit(RecordingEvent::Cancelled { bundle_dir });
     }
+    set(&mut s, RecState::Idle, emit);
+    Err(e)
 }
 
 pub fn pause() -> RecState {
@@ -717,22 +868,33 @@ fn take(next: RecState) -> Result<Recording, RecState> {
     Ok(rec)
 }
 
-/// Finalize the recording. None when there was nothing to stop.
+/// Finalize the recording. None when there was nothing to stop. A panic half-way still ends in
+/// Finished (reason error) and Idle, with whatever the files hold.
 pub fn stop(reason: &str, message: Option<String>) -> Option<RecordingSources> {
     let rec = take(RecState::Stopping).ok()?;
     let (emit, bundle_dir) = (rec.emit.clone(), rec.opts.bundle_dir.clone());
-    let (sources, reason, message) = rec.finish(reason, message);
+    let (sources, reason, message) = catch_unwind(AssertUnwindSafe(|| rec.finish(reason, message)))
+        .unwrap_or_else(|_| salvage(Path::new(&bundle_dir)));
     emit(RecordingEvent::Finished { bundle_dir, reason, message, sources: sources.clone() });
     set(&mut slot(), RecState::Idle, &emit);
     Some(sources)
 }
 
-/// Discard the recording and its files.
+/// Discard the recording and its files. While Starting, the start gives up at its next part, and
+/// this returns once it has: Idle, or still Starting after CANCEL_WAIT, when the start gives up later.
 pub fn cancel() -> RecState {
+    {
+        let s = slot();
+        if s.state == RecState::Starting {
+            ABORT.store(true, Ordering::SeqCst);
+            let (s, _) = CHANGED.wait_timeout_while(s, CANCEL_WAIT, |s| s.state == RecState::Starting).unwrap_or_else(|e| e.into_inner());
+            return s.state;
+        }
+    }
     match take(RecState::Stopping) {
         Ok(rec) => {
             let (emit, bundle_dir) = (rec.emit.clone(), rec.opts.bundle_dir.clone());
-            rec.cancel();
+            discard(rec);
             emit(RecordingEvent::Cancelled { bundle_dir });
             set(&mut slot(), RecState::Idle, &emit)
         }
@@ -740,26 +902,17 @@ pub fn cancel() -> RecState {
     }
 }
 
-/// Discard the recording and start over with the same options.
+/// Discard the recording and start over with the same options. When the new take does not open,
+/// the old one is cancelled all the same.
 pub fn restart() -> Result<RecState, String> {
     let rec = match take(RecState::Starting) {
         Ok(rec) => rec,
         Err(state) => return Ok(state),
     };
     let (opts, emit) = (rec.opts.clone(), rec.emit.clone());
-    rec.cancel();
-    let r = Recording::open(opts, emit.clone());
-    let mut s = slot();
-    match r {
-        Ok(rec) => {
-            s.rec = Some(rec);
-            Ok(set(&mut s, RecState::Recording, &emit))
-        }
-        Err(e) => {
-            set(&mut s, RecState::Idle, &emit);
-            Err(e)
-        }
-    }
+    let bundle_dir = opts.bundle_dir.clone();
+    discard(rec);
+    settle(open(opts, emit.clone()), bundle_dir, &emit, true)
 }
 
 // ---- napi ----
@@ -773,7 +926,8 @@ pub fn recording_state() -> RecState {
     state()
 }
 
-/// Start recording. Resolves with the state once capture runs, rejects with a one-line reason.
+/// Start recording. Resolves with the state once capture runs, rejects with a one-line reason, or
+/// with exactly `Cancelled` when cancelRecording() stopped the start (after a `cancelled` event).
 /// `onEvent` receives state changes, warnings, and the finished recording (also when it ends on its own).
 #[napi]
 pub async fn start_recording(
@@ -803,11 +957,16 @@ pub async fn stop_recording() -> napi::Result<Option<RecordingSources>> {
     blocking(|| Ok(stop("user", None))).await
 }
 
+/// Discard the recording and its files; resolves with the state after. While starting, the start
+/// gives up at its next part and this resolves once it has (idle), or with starting after 30 s, when
+/// the start is stuck and gives up later (then `cancelled` and `idle` still come).
 #[napi]
 pub async fn cancel_recording() -> napi::Result<RecState> {
     blocking(|| Ok(cancel())).await
 }
 
+/// Discard the recording and start over with the same options. When the new take does not open,
+/// emits `cancelled` for the bundle and rejects with the reason.
 #[napi]
 pub async fn restart_recording() -> napi::Result<RecState> {
     blocking(restart).await
@@ -1211,6 +1370,120 @@ mod tests {
             let kept = finished.iter().any(|(f, _)| Path::new(f) == b);
             assert_eq!(kept, b.join("sources/screen.mp4").exists(), "{}", b.display());
         }
+    }
+
+    /// Run `f` once at the named point of the next recording (see `hook`).
+    fn at(point: &'static str, f: impl FnOnce() + Send + 'static) {
+        *lock(&HOOK) = Some((point, Box::new(f)));
+    }
+
+    /// The events in order, in short: "starting", "cancelled <bundle>", "finished <reason>", "warning <code>".
+    fn said(log: &Mutex<Vec<RecordingEvent>>) -> Vec<String> {
+        lock(log)
+            .iter()
+            .map(|e| match e {
+                RecordingEvent::State { state } => format!("{state:?}").to_lowercase(),
+                RecordingEvent::Cancelled { bundle_dir } => format!("cancelled {bundle_dir}"),
+                RecordingEvent::Finished { reason, .. } => format!("finished {reason}"),
+                RecordingEvent::Warning { code, .. } => format!("warning {code}"),
+            })
+            .filter(|e| !e.starts_with("warning input")) // Accessibility differs per machine
+            .collect()
+    }
+
+    fn finished(log: &Mutex<Vec<RecordingEvent>>) -> (String, Option<String>, RecordingSources) {
+        lock(log)
+            .iter()
+            .find_map(|e| match e {
+                RecordingEvent::Finished { reason, message, sources, .. } => {
+                    Some((reason.clone(), message.clone(), sources.clone()))
+                }
+                _ => None,
+            })
+            .expect("finished")
+    }
+
+    fn left(dir: &Path) -> usize {
+        fs::read_dir(dir.join("sources")).map_or(0, |d| d.count())
+    }
+
+    #[test]
+    fn a_cancel_while_starting_gives_up_between_parts() {
+        let _g = serial();
+        let dir = bundle("abort");
+        let (emit, log) = events();
+        let canceller = Arc::new(Mutex::new(None));
+        let c = canceller.clone();
+        at("input", move || {
+            *lock(&c) = Some(thread::spawn(cancel));
+            while !ABORT.load(Ordering::SeqCst) {
+                thread::sleep(Duration::from_millis(1));
+            }
+        });
+        assert_eq!(start(synthetic(&dir, true), emit), Err(CANCELLED.into()));
+        let cancelled = lock(&canceller).take().expect("cancel ran").join().unwrap();
+        assert_eq!(cancelled, RecState::Idle, "cancel returns once the start gave up");
+        assert_eq!(state(), RecState::Idle);
+        let bundle = dir.to_string_lossy();
+        assert_eq!(said(&log), ["starting".to_string(), format!("cancelled {bundle}"), "idle".into()]);
+        assert_eq!(left(&dir), 0, "nothing left behind");
+    }
+
+    #[test]
+    fn a_restart_that_cannot_open_cancels_the_old_take() {
+        let _g = serial();
+        let dir = bundle("restart");
+        let (emit, log) = events();
+        assert_eq!(start(synthetic(&dir, false), emit), Ok(RecState::Recording));
+        sleep(0.3);
+        at("screen", || panic!("test: the new take does not open"));
+        assert_eq!(restart(), Err(INTERNAL.into()));
+        assert_eq!(state(), RecState::Idle);
+        let bundle = dir.to_string_lossy();
+        let expected = ["starting", "recording", "starting"].map(String::from).into_iter().chain([format!("cancelled {bundle}"), "idle".into()]);
+        assert_eq!(said(&log), expected.collect::<Vec<_>>());
+        assert_eq!(left(&dir), 0, "nothing left behind");
+        // The next start works.
+        let (emit, _) = events();
+        assert_eq!(start(synthetic(&dir, false), emit), Ok(RecState::Recording));
+        assert!(stop("user", None).is_some_and(|s| s.screen.is_some()));
+    }
+
+    #[test]
+    fn a_panic_while_stopping_still_finishes_with_what_was_written() {
+        let _g = serial();
+        let dir = bundle("finish-panic");
+        let (emit, log) = events();
+        start(synthetic(&dir, true), emit).unwrap();
+        sleep(2.5); // a movie fragment a second
+        at("finish", || panic!("test: finishing fails"));
+        let s = stop("user", None).expect("stopped");
+        assert_eq!(state(), RecState::Idle);
+        assert!(s.screen.is_some() && s.duration >= 1.0, "{s:?}");
+        assert!(decodes(&dir.join("sources/screen.mp4")));
+        let (reason, message, _) = finished(&log);
+        assert_eq!(reason, "error");
+        assert!(message.as_deref().is_some_and(|m| m.starts_with(INTERNAL) && !m.contains('\n')), "{message:?}");
+        assert_eq!(said(&log).last().map(String::as_str), Some("idle"));
+    }
+
+    #[test]
+    fn a_panic_in_the_monitor_stops_and_saves_the_recording() {
+        let _g = serial();
+        let dir = bundle("monitor-panic");
+        let (emit, log) = events();
+        start(synthetic(&dir, false), emit).unwrap();
+        sleep(1.0);
+        at("monitor", || panic!("test: the monitor fails"));
+        let t0 = Instant::now();
+        while state() != RecState::Idle && t0.elapsed() < Duration::from_secs(10) {
+            sleep(0.05);
+        }
+        assert_eq!(state(), RecState::Idle);
+        let (reason, message, sources) = finished(&log);
+        assert_eq!(reason, "error");
+        assert!(message.as_deref().is_some_and(|m| m.starts_with(INTERNAL)), "{message:?}");
+        assert!(sources.screen.is_some() && decodes(&dir.join("sources/screen.mp4")));
     }
 
     #[test]

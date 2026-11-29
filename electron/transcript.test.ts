@@ -8,16 +8,25 @@ import { register } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-// transcript.ts runs in Electron's main process: stand in for the modules that need Electron.
+// transcript.ts runs in Electron's main process: stand in for the modules that need Electron, and for
+// the project files (a test sets globalThis.readProject).
 const stub = (code: string) => `data:text/javascript,${encodeURIComponent(code)}`
+const electron = `const h = globalThis.handlers = {}
+  export const app = { getLocale: () => 'en', getPath: () => '/nonexistent' }, BrowserWindow = { getAllWindows: () => [] }, dialog = {}
+  export const ipcMain = { handle: (c, f) => (h[c] = f) }; export default { app }`
+const projects = 'export const readProject = (b) => globalThis.readProject(b), updateProject = async () => {}'
 register(
   stub(`export async function resolve(specifier, context, next) {
-    if (specifier === 'electron') return { url: ${JSON.stringify(stub('export const app = {}, BrowserWindow = {}, dialog = {}, ipcMain = {}; export default { app }'))}, shortCircuit: true }
-    if (specifier === './native.ts') return { url: ${JSON.stringify(stub('export const native = {}'))}, shortCircuit: true }
-    return next(specifier, context)
+    const to = { electron: ${JSON.stringify(stub(electron))}, './native.ts': ${JSON.stringify(stub('export const native = {}'))}, './projects.ts': ${JSON.stringify(stub(projects))} }[specifier]
+    return to ? { url: to, shortCircuit: true } : next(specifier, context)
   }`),
 )
-const { download } = await import('./transcript.ts')
+const { download, registerTranscript, runTranscript } = await import('./transcript.ts')
+const { inFlight } = await import('./work.ts')
+const { setLogSink } = await import('./log.ts')
+setLogSink(() => {})
+registerTranscript()
+const g = globalThis as any
 
 test('model download resumes where it stopped and checks its checksum', async () => {
   const body = randomBytes(400_000)
@@ -55,4 +64,42 @@ test('model download resumes where it stopped and checks its checksum', async ()
     server.close()
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('a model download that stops sending gives up with a plain reason and keeps its bytes', async () => {
+  const body = randomBytes(200_000)
+  const server = createServer((_req, res) => {
+    res.writeHead(200, { 'Content-Length': body.length })
+    res.write(body.subarray(0, 50_000)) // then nothing, connection open
+  })
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/model`
+  const dir = mkdtempSync(join(tmpdir(), 'studio-model-'))
+  const path = join(dir, 'model.onnx')
+  const file = { name: 'model', size: body.length, sha256: createHash('sha256').update(body).digest('hex') }
+  try {
+    const t0 = Date.now()
+    await assert.rejects(download(url, file, path, new AbortController().signal, () => {}, 300), /stopped responding/)
+    assert.ok(Date.now() - t0 < 5000, 'gave up after the stall, not a total cap')
+    assert.equal(statSync(path + '.part').size, 50_000, 'what arrived stays, for the next try')
+  } finally {
+    server.closeAllConnections()
+    server.close()
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('cancelling a transcription that waits its turn settles it at once and ends its work', async () => {
+  let first!: (p: unknown) => void
+  g.readProject = (b: string) => (b.endsWith('first.grip') ? new Promise((r) => (first = r)) : Promise.resolve({ sources: {} }))
+  const a = runTranscript('/tmp/first.grip')
+  const b = runTranscript('/tmp/Demo #1 ✨ second.grip')
+  await new Promise((r) => setTimeout(r, 10))
+  assert.deepEqual(inFlight('transcription').map((w) => w.label), ['first', 'Demo #1 ✨ second'])
+  g.handlers['transcript:cancel']({}, '/tmp/Demo #1 ✨ second.grip')
+  assert.equal(await b, null, 'settled while the first still runs')
+  assert.deepEqual(inFlight('transcription').map((w) => w.label), ['first'], 'a quit no longer names it')
+  first({ sources: {} }) // no audio: the first run fails on its own
+  await assert.rejects(a, /no audio/)
+  assert.equal(inFlight('transcription').length, 0)
 })

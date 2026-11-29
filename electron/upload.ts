@@ -16,7 +16,13 @@
 //
 // An upload survives anything transient (network loss, server restart, app restart): every attempt asks the
 // server for its offset and continues from there. A part cut off midway is dropped whole by the server and sent
-// again. Only answers that retrying cannot fix end it.
+// again. Only answers that retrying cannot fix end it, and about an hour of failures in a row (`retry`): a server
+// that stays down, or a Mac that stays offline, ends it with the reason instead of retrying for ever.
+// Each call sends the token the account holds then, so a sign-out and sign-in while one is out carries on.
+//
+// STUDIO_FAKE_UPLOAD=5xx|offline|401 (dev and hidden runs only, set through electron/account.ts): every item call
+// answers as a server that is down, a network that is gone, or a revoked token would, without reaching the
+// server. 5xx and offline retry until the cap ends the upload; 401 ends it at once and signs out.
 import { createReadStream, openAsBlob } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { basename } from 'node:path'
@@ -99,8 +105,17 @@ export class RemoteError extends Error {
 }
 
 /** Sent with every call (electron/account.ts sets it): Node's own `node` reads as a script, whose calls the platform
- *  leaves out of its counts. */
-export const client = { userAgent: '' }
+ *  leaves out of its counts. `fake`: STUDIO_FAKE_UPLOAD, the answer every item call gets instead of the server's. */
+export const client = { userAgent: '', fake: '' as '' | '5xx' | 'offline' | '401' }
+
+/** How an upload retries what may pass: waits from `first` ms, doubling to `max`, and ends after `tries` failures
+ *  in a row. 125 is about an hour, counted in tries, so a Mac asleep (its timers stop) does not use it up. */
+export const retry = { first: 1000, max: 30_000, tries: 125 }
+
+function fakeAnswer(kind: string): Response {
+  if (kind === 'offline') throw new TypeError('fetch failed')
+  return Response.json({ error: `STUDIO_FAKE_UPLOAD=${kind} answered.` }, { status: kind === '401' ? 401 : 503 })
+}
 
 /** One API call. JSON in and out; a Readable is sent as bytes, a Buffer as a JPEG, a Blob as its type. */
 export async function api(server: string, token: string, method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<any> {
@@ -119,7 +134,7 @@ export async function api(server: string, token: string, method: string, path: s
     headers['content-type'] = body.type
   } else if (body !== undefined) init.body = JSON.stringify(body)
   if (method !== 'GET') headers['content-type'] ??= 'application/json'
-  const r = await fetch(server.replace(/\/+$/, '') + path, init)
+  const r = client.fake && path.startsWith('/api/items') ? fakeAnswer(client.fake) : await fetch(server.replace(/\/+$/, '') + path, init)
   const data = r.status === 204 ? null : await r.json().catch(() => null)
   if (r.ok) return data
   if (r.status === 401) throw new ShareError('Sign in to share links.', 401)
@@ -135,11 +150,13 @@ const sleep = (ms: number, signal?: AbortSignal) =>
   })
 
 /** Upload `job` to `server` until it is ready; returns the final item. Mutates job.remote, job.private (a version's is
- *  its link's), job.posterSent, and job.gifSent. */
-export async function upload(server: string, token: string, job: Upload, hooks: Hooks): Promise<RemoteItem> {
+ *  its link's), job.posterSent, and job.gifSent. `token` answers the account's token at each call. */
+export async function upload(server: string, token: () => string, job: Upload, hooks: Hooks): Promise<RemoteItem> {
   const { signal } = hooks
-  const call = (method: string, path: string, body?: unknown) => api(server, token, method, path, body, signal)
-  let delay = 1000
+  let used = '' // the token the last call sent
+  const call = (method: string, path: string, body?: unknown) => api(server, (used = token()), method, path, body, signal)
+  let delay = retry.first
+  let failures = 0
   let sent = 0
   let announced = false
   const report = (n: number, state: 'uploading' | 'processing' | 'waiting', note?: string) => hooks.progress((sent = n), state, note)
@@ -183,7 +200,8 @@ export async function upload(server: string, token: string, job: Upload, hooks: 
       )
       try {
         offset = (await call('PUT', `/api/items/${id}/data?offset=${offset}`, body)).offset
-        delay = 1000 // moving again: the next hiccup starts the backoff over
+        delay = retry.first // moving again: the next hiccup starts the backoff and the count over
+        failures = 0
       } catch (e) {
         body.destroy()
         if (!(e instanceof RemoteError && e.status === 409 && typeof e.data?.offset === 'number')) throw e
@@ -207,11 +225,15 @@ export async function upload(server: string, token: string, job: Upload, hooks: 
     try {
       return await attempt()
     } catch (e) {
-      if (e instanceof ShareError || signal?.aborted) throw e
+      if (signal?.aborted) throw e
+      // Signed out and in again while the call was out: the old token's 401 says nothing of the new one.
+      if (e instanceof ShareError && e.status === 401 && token() && token() !== used) continue
+      if (e instanceof ShareError) throw e
       const reason = e instanceof RemoteError ? e.message : `Can’t reach ${new URL(server).host}.`
+      if (++failures >= retry.tries) throw new ShareError(`${reason} Grip stopped retrying. Share it again.`)
       report(Math.min(sent, job.size), 'waiting', `${reason} Retrying in ${Math.round(delay / 1000)} s.`)
       await sleep(delay, signal)
-      delay = Math.min(delay * 2, 30_000)
+      delay = Math.min(delay * 2, retry.max)
     }
   }
 }

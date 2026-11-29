@@ -16,6 +16,12 @@ mod transcript; // transcript: Parakeet speech to text
 mod voice; // audio: the voice pass (DeepFilterNet3 and the voice chain)
 mod shell; // app-shell: the menu bar's appearance
 
+/// A lock that a panic on another thread does not poison: the data behind it stays usable, so one
+/// failed callback never takes a recording down with it.
+pub(crate) fn lock<T>(m: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
 #[napi_derive::napi]
 pub fn version() -> String {
     env!("CARGO_PKG_VERSION").to_string()

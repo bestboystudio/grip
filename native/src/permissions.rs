@@ -2,11 +2,10 @@
 //! pane for each, and the one-line reason shown when one is missing.
 #![cfg_attr(test, allow(dead_code))] // napi exports are only referenced from JS
 
-use std::sync::mpsc;
+use std::sync::Mutex;
 use std::time::Duration;
 
 use block2::RcBlock;
-use napi::bindgen_prelude::spawn_blocking;
 use napi_derive::napi;
 use objc2::runtime::Bool;
 use objc2_app_kit::{NSRunningApplication, NSWorkspace};
@@ -87,38 +86,51 @@ pub fn permission_status(kind: Permission) -> PermissionStatus {
     }
 }
 
+/// How long a request waits for the user to answer the camera or microphone dialog.
+const ANSWER: Duration = Duration::from_secs(60);
+
 /// Ask for `kind` (the system prompt appears only the first time) and return the new status.
-/// If it stays denied, send the user to `openPermissionSettings`.
+/// Screen Recording and Accessibility return at once; the camera and the microphone return with
+/// the user's answer, or after a minute still notDetermined, and a later answer shows in
+/// `permissionStatus`. No thread waits meanwhile. If it stays denied, send the user to
+/// `openPermissionSettings`.
 #[napi]
 pub async fn request_permission(kind: Permission) -> napi::Result<PermissionStatus> {
-    spawn_blocking(move || request(kind)).await.map_err(|e| napi::Error::from_reason(e.to_string()))
+    if let Some(answer) = request(kind) {
+        let _ = napi::tokio::time::timeout(ANSWER, answer).await;
+    }
+    Ok(permission_status(kind))
 }
 
-pub fn request(kind: Permission) -> PermissionStatus {
+/// Show the system prompt for `kind`. For the camera and the microphone, the receiver hears the answer.
+fn request(kind: Permission) -> Option<napi::tokio::sync::oneshot::Receiver<()>> {
     match kind {
         Permission::Screen => {
             CGRequestScreenCaptureAccess();
+            None
         }
         Permission::Accessibility => {
             let prompt = CFDictionary::from_slices(&[unsafe { kAXTrustedCheckOptionPrompt }], &[CFBoolean::new(true)]);
             unsafe { AXIsProcessTrustedWithOptions(prompt.as_ref()) };
+            None
         }
         Permission::Microphone | Permission::Camera => {
             let video = kind == Permission::Camera;
-            if av_status(video) == PermissionStatus::NotDetermined {
-                let media = unsafe { if video { AVMediaTypeVideo } else { AVMediaTypeAudio } };
-                if let Some(media) = media {
-                    let (tx, rx) = mpsc::channel();
-                    let done = RcBlock::new(move |_: Bool| {
-                        let _ = tx.send(());
-                    });
-                    unsafe { AVCaptureDevice::requestAccessForMediaType_completionHandler(media, &done) };
-                    let _ = rx.recv_timeout(Duration::from_secs(600)); // the user is reading the dialog
-                }
+            if av_status(video) != PermissionStatus::NotDetermined {
+                return None;
             }
+            let media = unsafe { if video { AVMediaTypeVideo } else { AVMediaTypeAudio } }?;
+            let (tx, rx) = napi::tokio::sync::oneshot::channel();
+            let tx = Mutex::new(Some(tx));
+            let done = RcBlock::new(move |_: Bool| {
+                if let Some(tx) = crate::lock(&tx).take() {
+                    let _ = tx.send(());
+                }
+            });
+            unsafe { AVCaptureDevice::requestAccessForMediaType_completionHandler(media, &done) };
+            Some(rx)
         }
     }
-    permission_status(kind)
 }
 
 /// Open the System Settings pane where the user turns `kind` on.

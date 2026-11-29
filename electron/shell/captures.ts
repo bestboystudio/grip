@@ -10,6 +10,7 @@ import { readFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import type { Project, Shape } from '../../src/shared/project.ts'
 import type { RecentProject } from '../projects.ts'
+import { log } from '../log.ts'
 
 export interface Capture {
   kind: 'shot' | 'recording'
@@ -56,7 +57,7 @@ function save(before: Capture[], after: Capture[]) {
     renameSync(tmp, file()) // atomic: a crash leaves the old list or the new one
     for (const f of dropped(before, after, shotsDir())) rmSync(f, { force: true })
   } catch (e) {
-    console.warn('[captures] not saved:', (e as Error).message)
+    log(`[captures] Recent Captures not saved: ${(e as Error).message}`)
   }
 }
 
@@ -82,6 +83,8 @@ export function linkProject(path: string, project: string) {
 
 const thumbs = new Map<string, NativeImage>() // by path: a capture's pictures never change
 const projectThumbs = new Map<string, { at: number; icon: NativeImage }>() // by path: a project's changes with each save
+/** Only the thumbnails of rows listed now stay: the lists hold a few, a session makes many. */
+const keep = <T>(cache: Map<string, T>, paths: string[]) => cache.forEach((_v, p) => paths.includes(p) || cache.delete(p))
 
 /** A 32×20 pt thumbnail (16:10, cropped to fill so every label lines up), drawn at 2×. */
 function thumbnail(img: NativeImage): NativeImage {
@@ -110,8 +113,10 @@ function when(at: number): string {
 
 /** One row per capture: "Screenshot, 10:27", "Recording (00:24), 10:27" (a renamed one by its name), and a thumbnail. */
 export async function captureRows(): Promise<Array<{ path: string; label: string; icon: NativeImage }>> {
+  const list = captures()
+  keep(thumbs, list.map((c) => c.path))
   return Promise.all(
-    captures().map(async (c) => {
+    list.map(async (c) => {
       if (c.kind === 'shot') {
         if (!thumbs.has(c.path)) thumbs.set(c.path, thumbnail(electron.nativeImage.createFromPath(c.path)))
         return { path: c.path, label: `Screenshot, ${when(c.at)}`, icon: thumbs.get(c.path)! }
@@ -132,6 +137,7 @@ export async function captureRows(): Promise<Array<{ path: string; label: string
 
 /** One row per recent project: its name and length, and its thumbnail (the frame at the saved playhead). */
 export function projectRows(recent: RecentProject[]): Array<{ path: string; label: string; icon: NativeImage }> {
+  keep(projectThumbs, recent.map((p) => p.path))
   return recent.map((p) => {
     let t = projectThumbs.get(p.path)
     if (!t || t.at !== p.modified) {

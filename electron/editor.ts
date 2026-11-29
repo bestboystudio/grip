@@ -2,7 +2,7 @@
 //   editor:importAsset(bundle, file, kind) -> "assets/<name>"
 //   editor:closed()  the window finished saving after "editor:close" (electron/shell/recorder.ts)
 //   editor:nativeEdit(action)  an Edit menu item the page left to the text field: undo, redo, cut, copy, paste, selectAll
-//   editor:playing(on)  the preview started or stopped playing
+//   editor:playing(on)  the preview started or stopped playing (playback work, electron/work.ts)
 // Main -> page: "editor:edit"(action), an Edit menu item for the focused editor (electron/shell/menu.ts).
 // Copies a user-picked file (background image, LUT, music) into the bundle, so projects stay portable
 // and sources stay immutable. The renderer is untrusted: both paths and the kind are validated here.
@@ -10,6 +10,7 @@ import electron, { type WebContents } from 'electron'
 import { constants } from 'node:fs'
 import { copyFile, mkdir, stat } from 'node:fs/promises'
 import { basename, extname, isAbsolute, join, relative } from 'node:path'
+import { begin } from './work.ts'
 
 const KINDS: Record<string, { ext: string[]; max: number; what: string }> = {
   image: { ext: ['.png', '.jpg', '.jpeg', '.webp'], max: 200e6, what: 'a PNG, JPEG, or WebP image' },
@@ -58,16 +59,20 @@ export async function importAsset(bundle: unknown, picked: unknown, kind: unknow
 
 const EDITS = ['undo', 'redo', 'cut', 'copy', 'paste', 'selectAll'] as const
 
-/** Editors whose preview plays (a voiceover take plays it too): the display stays awake, as it does
- *  for any video, and an update waiting to install waits for them (shell/update.ts). */
-const playing = new Set<WebContents>()
+/** Editors whose preview plays (a voiceover take plays it too), each as `playback` work: the display
+ *  stays awake, as it does for any video, and an update waiting to install waits for them (work.ts:
+ *  quiet, so a quit never asks about one). The page says when playing stops for any reason; a window
+ *  that closes or crashes first ends it here. */
+const playing = new Map<WebContents, ReturnType<typeof begin>>()
 const watched = new WeakSet<WebContents>()
 let awake = -1
-export const previewing = () => playing.size > 0
 
-function setPlaying(wc: WebContents, on: boolean) {
-  if (on) playing.add(wc)
-  else playing.delete(wc)
+function setPlaying(wc: WebContents, on: boolean, why = 'stopped') {
+  if (on && !playing.has(wc)) playing.set(wc, begin('playback', wc.getTitle(), { abort: () => setPlaying(wc, false, 'quit') }))
+  else if (!on) {
+    playing.get(wc)?.end(why)
+    playing.delete(wc)
+  }
   if (playing.size && awake < 0) awake = electron.powerSaveBlocker.start('prevent-display-sleep')
   else if (!playing.size && awake >= 0) (electron.powerSaveBlocker.stop(awake), (awake = -1))
 }
@@ -79,8 +84,8 @@ export function registerEditor() {
     const wc = e.sender
     if (!watched.has(wc)) {
       watched.add(wc)
-      wc.on('destroyed', () => setPlaying(wc, false))
-      wc.on('render-process-gone', () => setPlaying(wc, false))
+      wc.on('destroyed', () => setPlaying(wc, false, 'window closed'))
+      wc.on('render-process-gone', (_e, d) => setPlaying(wc, false, `page ${d.reason}`))
     }
     setPlaying(wc, on === true)
   })

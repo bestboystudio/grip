@@ -33,5 +33,10 @@ Gotchas:
 
 - A version still uploading is dropped when a newer one starts or after a week, and the link then reads as another version: a resumed upload checks the version number before it sends a byte.
 - A 409 when a version starts has no offset to resume from (the link's first version still uploads): it ends the share, where retrying would never end.
+- Each upload is `upload` work until its link exists; a quit pauses it for the next launch.
+  Retries back off from 1 s to 30 s and give up after 125 failures in a row, counted in tries so a Mac asleep does not use them up; a failure no window shows is a notification.
+- Each call reads the account's token at that moment, and a 401 signs out only while the refused token is still the account's: a sign-in during an upload stays.
+- A late `grip://auth` from this run still signs in; one from an earlier run asks to sign in again.
+- `STUDIO_FAKE_UPLOAD=5xx|offline|401` (dev or hidden runs) fakes every `/api/items` answer.
 
 Done when a link starts playing in under 2 s in a phone browser on 4G, and a private link stays private.

@@ -18,6 +18,7 @@ class Doc {
   rev = $state(0) // bumps on every change; derived data keys off it
   dirty = $state(false)
   saveError = $state('') // why the last save failed; cleared by the next one that lands
+  gone = false // moved to the Trash: nothing may write to the bundle any more
 }
 export const doc = new Doc()
 
@@ -76,21 +77,27 @@ export const trackPlayhead = (now: () => number) => (playheadNow = now)
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined
 let writing: Promise<unknown> = Promise.resolve() // the latest write
+const RETRY = 5000 // ms after a failed save before the next try: a full disk may have room again
+
+/** Save `ms` from now, unless something saves first. A failure shows as doc.saveError. */
+function saveIn(ms: number) {
+  clearTimeout(saveTimer)
+  saveTimer = setTimeout(() => save().catch(() => {}), ms)
+}
 
 function changed() {
   respeak()
   doc.rev++
   doc.dirty = true
-  clearTimeout(saveTimer)
-  saveTimer = setTimeout(() => save().catch(() => {}), 800) // a failure shows as doc.saveError
+  saveIn(800)
 }
 
-/** Write the project to disk. A failed save keeps the edits dirty (the next autosave or close retries)
- *  and sets doc.saveError; it still rejects, for callers that must know (close, Move to Trash). With
- *  nothing new to write, it settles with the write in flight, so close never goes before an autosave
- *  that may still fail. */
+/** Write the project to disk. A failed save keeps the edits dirty, sets doc.saveError, and tries again
+ *  in a few seconds (as does the next edit or a close); it still rejects, for callers that must know
+ *  (close, Move to Trash). With nothing new to write, it settles with the write in flight, so close never
+ *  goes before an autosave that may still fail. A project moved to the Trash (doc.gone) never writes. */
 export async function save() {
-  if (!doc.project || !doc.dirty) return writing
+  if (!doc.project || !doc.dirty || doc.gone) return writing
   clearTimeout(saveTimer)
   const snap = $state.snapshot(doc.project)
   doc.dirty = false
@@ -99,6 +106,7 @@ export async function save() {
     (e: Error) => {
       doc.dirty = true
       doc.saveError = e.message
+      if (!doc.gone) saveIn(RETRY)
       throw e
     },
   )

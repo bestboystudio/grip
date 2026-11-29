@@ -1,7 +1,11 @@
 <!-- Recording widget: timer, pen, pause/resume, restart, finish, delete. Floats over everything, drags
      anywhere, stays out of the recording. Restart and delete ask first: both throw the take away.
      The pen draws on the recorded display; what it draws is in the video and fades out after a moment.
-     #/widget?preview: a recording in progress that acts on nothing, for Settings to show. -->
+     Before the recording runs it turns and offers Cancel alone, and once it stops it says it saves, with
+     nothing to press; each says so when it takes long (the shell's `slow`).
+     #/widget?preview: a recording in progress that acts on nothing, for Settings to show.
+     #/widget?fail (STUDIO_FAKE_WIDGET_FAIL=1): the page fails as it mounts, for main's way back from
+     controls that never come up. -->
 <script lang="ts">
   import { onMount } from 'svelte'
   import { invoke } from '../../lib/ipc.ts'
@@ -17,9 +21,17 @@
   let now = $state(shown)
   let confirm = $state<'cancel' | 'restart' | null>(null)
 
-  const paused = $derived(!preview && shell.status === 'paused')
-  const saving = $derived(!preview && shell.status === 'stopping')
-  const finishKeys = $derived(symbols(shell.settings?.recordShortcut ?? ''))
+  // Run as the component is made, so mount() throws and nothing shows: controls that never come up.
+  $effect.pre(() => {
+    if (params.has('fail')) throw new Error('The recording controls failed as they mounted (STUDIO_FAKE_WIDGET_FAIL).')
+  })
+
+  const kind = $derived(preview ? 'recording' : shell.phase.kind)
+  const starting = $derived(kind === 'launching' || kind === 'starting')
+  const saving = $derived(kind === 'stopping' || kind === 'finishing')
+  const slow = $derived(!preview && !!shell.phase.slow)
+  const paused = $derived(!preview && (!!shell.phase.paused || shell.status === 'paused'))
+  const finishKeys = $derived(symbols(shell.settings?.recordShortcutTaken ? '' : (shell.settings?.recordShortcut ?? ''))) // only keys that work
   const seconds = $derived(preview ? (now - shown) / 1000 : shell.elapsed + (shell.at ? Math.max(0, now - shell.at) / 1000 : 0))
   const run = (cmd: string) => invoke('shell:command', cmd)
 
@@ -61,39 +73,44 @@
     confirm = null
   }
 
-  /** Right-click: hide the controls for this recording. The menu bar icon brings them back. */
+  /** Right-click: hide the controls for this recording. Main only hides them (shell:hide-widget), and the menu
+   *  bar brings them back. */
   async function menu(e: MouseEvent) {
     if (preview) return
     const items = [{ id: 'hide', label: 'Hide Recording Controls' }]
-    if ((await invoke('shell:popup', items, e.clientX, e.clientY)) === 'hide') window.close()
+    if ((await invoke('shell:popup', items, e.clientX, e.clientY)) === 'hide') invoke('shell:hide-widget')
   }
 </script>
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && (confirm = null)} oncontextmenu={menu} />
 
 <main class="widget hud">
-  {#if confirm}
-    <span class="ask">{confirm === 'cancel' ? 'Delete recording?' : 'Start over?'}</span>
+  {#if starting || saving}
+    <span class="spin" aria-hidden="true"></span>
+    <span class="say" role="status">{starting ? (slow ? 'Grip is taking long to start' : 'Starting…') : slow ? 'Still saving your recording…' : 'Saving…'}</span>
+    {#if starting}<button class="text" onclick={() => run('cancel')}>Cancel</button>{/if}
+  {:else if confirm}
+    <span class="say">{confirm === 'cancel' ? 'Delete recording?' : 'Start over?'}</span>
     <button class="text" onclick={() => (confirm = null)}>Keep</button>
     <button class="text danger" onclick={confirmed}>{confirm === 'cancel' ? 'Delete' : 'Restart'}</button>
   {:else}
-    <canvas class="dot" class:saving aria-hidden="true" {@attach glow}></canvas>
-    <span class="time" role="timer" aria-label="Recording time">{saving ? 'Saving…' : formatTime(seconds)}</span>
+    <canvas class="dot" aria-hidden="true" {@attach glow}></canvas>
+    <span class="time" role="timer" aria-label="Recording time">{formatTime(seconds)}</span>
     <span class="sep"></span>
     <button
       class:on={shell.drawing}
       aria-label="Draw on screen"
       aria-pressed={shell.drawing}
       title={shell.drawing ? 'Stop drawing (esc)' : 'Draw on screen (⌥⇧⌘D)'}
-      disabled={saving || paused || (!preview && shell.inkDisplay === null)}
+      disabled={paused || (!preview && shell.inkDisplay === null)}
       onclick={() => invoke('shell:draw')}><Icon name="pen" size={18} stroke={1.7} /></button
     >
-    <button aria-label={paused ? 'Resume' : 'Pause'} title={paused ? 'Resume (⌥⇧⌘P)' : 'Pause (⌥⇧⌘P)'} disabled={saving} onclick={() => run('toggle-pause')}>
+    <button aria-label={paused ? 'Resume' : 'Pause'} title={paused ? 'Resume (⌥⇧⌘P)' : 'Pause (⌥⇧⌘P)'} onclick={() => run('toggle-pause')}>
       <Icon name={paused ? 'play' : 'pause'} size={18} />
     </button>
-    <button aria-label="Restart" title="Restart" disabled={saving} onclick={() => (confirm = 'restart')}><Icon name="restart" size={18} stroke={1.8} /></button>
-    <button class="stop" aria-label="Finish recording" title={finishKeys ? `Finish (${finishKeys})` : 'Finish'} disabled={saving} onclick={() => run('stop')}><Icon name="stop" size={20} /></button>
-    <button aria-label="Delete recording" title="Delete (⌥⇧⌘⌫)" disabled={saving} onclick={() => (confirm = 'cancel')}><Icon name="trash" size={18} stroke={1.7} /></button>
+    <button aria-label="Restart" title="Restart" onclick={() => (confirm = 'restart')}><Icon name="restart" size={18} stroke={1.8} /></button>
+    <button class="stop" aria-label="Finish recording" title={finishKeys ? `Finish (${finishKeys})` : 'Finish'} onclick={() => run('stop')}><Icon name="stop" size={20} /></button>
+    <button aria-label="Delete recording" title="Delete (⌥⇧⌘⌫)" onclick={() => (confirm = 'cancel')}><Icon name="trash" size={18} stroke={1.7} /></button>
   {/if}
 </main>
 
@@ -111,16 +128,23 @@
     color: var(--fg-default);
     -webkit-app-region: drag;
   }
-  .dot {
+  .dot,
+  .spin {
     width: 12px;
     height: 12px;
     margin-right: 8px;
     border-radius: 50%;
-    transition: opacity 0.3s, filter 0.3s;
   }
-  .dot.saving {
-    opacity: 0.35;
-    filter: grayscale(1);
+  /* Starting or saving: a ring turns where the dot is; it holds still with Reduce Motion (theme.css). */
+  .spin {
+    border: 1.5px solid var(--surface-200);
+    border-top-color: var(--fg-default);
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      rotate: 1turn;
+    }
   }
   .time {
     flex: 1;
@@ -173,7 +197,7 @@
   .stop:hover:not(:disabled) {
     color: var(--record-hover);
   }
-  .ask {
+  .say {
     flex: 1;
     font-size: 13px;
     font-weight: 500;
