@@ -26,6 +26,12 @@ Encoding, muxing, and delivery of the final video.
 - A cached chunk must never show stale pixels.
   Its key holds every frame's scene and motion samples, numbers rounded to a millionth, plus the encoder settings and source files; a new app build starts an empty cache.
   Separate encoder sessions with one config write the same decoder config; a chunk whose config differs restarts the export without the cache.
+- A chunked export must encode what one pass would.
+  The encoder takes its frame rate from the track's `frameRate`; without it the hardware encoder guesses, and the first 4 s came out 3% bigger.
+  Hardware rate control remembers the whole pass, so a session started cold after an edit spent fewer bits: up to 4 dB worse for 14 s.
+  A session that starts mid-video warms on the 8 s before it, which brings it within 0.05 VMAF of one pass; only a warm-up from frame 0 gives the same bytes.
+  The hardware encoder opens each keyframe with an SEI of its own metadata that differs between sessions: compare coded pictures without it.
+  Any change to the encode path gets the old-against-new eval on every project at hand: decoded frames and audio compared, plus PSNR, SSIM, and VMAF against a studio export.
 - The background render yields to everything: recording, an export, preview playback, battery power, and a hot Mac stop it.
   The cache evicts least recently used chunks past its budget and refuses writes that would leave a recording less than 20 GB.
 - A cut off the 2 s grid shifts every chunk after it, so those encode again; the background render absorbs that before the click.

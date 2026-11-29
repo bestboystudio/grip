@@ -128,11 +128,18 @@
     })
     // Export before the click: chunks encoded once join the next export as bytes. A second export encodes nothing,
     // and one with the first 2 s cut encodes no video at all, its chunks the first file's from 2 s on.
-    await check('a cached export joins the chunks it has, and a cut reuses the chunks after it', async () => {
-      const cache = memoryCache()
+    await check('a cached export joins the chunks it has, a cut reuses the chunks after it, and an edit encodes as one pass would', async () => {
+      const shared = memoryCache()
       const base = createProject('t', { duration: 6, screen: { file: 'gop.mp4', width: 128, height: 128, fps: 30, scale: 1 }, mic: { file: 'click.m4a', channels: 1, sampleRate: 48000 } })
       base.audio.mic.enhance = false
-      const run = async (project: Project) => {
+      // A packet's coded picture: the hardware encoder opens each keyframe with an SEI of its own metadata (NAL type
+      // 6), and one byte of it differs between encoder sessions.
+      const picture = async (d: Uint8Array) => {
+        let i = 0
+        while (i + 4 < d.length && (d[i + 4] & 0x1f) === 6) i += 4 + new DataView(d.buffer, d.byteOffset + i).getUint32(0)
+        return [...new Uint8Array(await crypto.subtle.digest('SHA-256', d.slice(i)))].map((x) => x.toString(16).padStart(2, '0')).join('') + ':' + d.byteLength
+      }
+      const run = async (project: Project, cache = shared) => {
         const bytes = new Uint8Array(8 << 20)
         let end = 0
         const io = { write: async (at: number, d: Uint8Array) => (bytes.set(d, at), void (end = Math.max(end, at + d.length))), progress: () => {} }
@@ -142,7 +149,7 @@
         const input = new Input({ source: new BufferSource(bytes.slice(0, end)), formats: ALL_FORMATS })
         const packets = async (track: Awaited<ReturnType<typeof input.getPrimaryVideoTrack>>) => {
           const out: Array<{ t: number; key: boolean; data: string }> = []
-          for await (const p of new EncodedPacketSink(track!).packets()) out.push({ t: Math.round(p.timestamp * 1e4) / 1e4, key: p.type === 'key', data: Array.from(p.data.subarray(0, 64)).join(',') + ':' + p.byteLength })
+          for await (const p of new EncodedPacketSink(track!).packets()) out.push({ t: Math.round(p.timestamp * 1e4) / 1e4, key: p.type === 'key', data: await picture(p.data) })
           return out
         }
         const video = await input.getPrimaryVideoTrack()
@@ -162,7 +169,14 @@
       assert(cut.encoded.video === 0, `the cut export encoded ${cut.encoded.video} video chunks, want none`)
       const shifted = first.video.slice(60).map((p) => ({ ...p, t: Math.round((p.t - 2) * 1e4) / 1e4 }))
       assert(JSON.stringify(cut.video) === JSON.stringify(shifted) && cut.decoded, 'the cut export is not the first one from 2 s on')
-      return `180 frames; again: ${again.encoded.puts} chunks encoded; cut: ${cut.encoded.video} video, ${cut.encoded.audio} audio parts encoded`
+      // The encoder session after the edit starts at 2 s, warmed on the frames before: it encodes what one pass does.
+      const edited = { ...base, clips: [{ ...base.clips[0], end: 3 }, { ...base.clips[0], id: 'b', start: 3.5 }] }
+      const warm = await run(edited)
+      const fresh = await run(edited, memoryCache())
+      assert(warm.encoded.video === 2, `the edited export encoded ${warm.encoded.video} video chunks, want 2`)
+      const at = fresh.video.findIndex((p, i) => JSON.stringify(p) !== JSON.stringify(warm.video[i]))
+      assert(at < 0 && warm.video.length === fresh.video.length && warm.decoded, `the edited export differs from one pass with no cache from frame ${at} of ${fresh.video.length}`)
+      return `180 frames; again: ${again.encoded.puts} chunks encoded; cut: ${cut.encoded.video} video, ${cut.encoded.audio} audio parts encoded; edit: as one pass`
     })
     // A recording shown at twice its density: text drawn at 2x, averaged down to 1x as a screen at 1x draws it,
     // must come out of the compositor near the 2x drawing, well past what bilinear makes of it.

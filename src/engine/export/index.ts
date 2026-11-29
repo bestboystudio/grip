@@ -240,6 +240,8 @@ async function mp4Pass(job: JobSpec, input: Input, media: Media, io: ExportIO, p
   }
 }
 
+const WARM_SECONDS = 8
+
 /** The output's frames as chunks in order, each with its packets in output seconds and their decoder config:
  *  from `cache` when it has the chunk, else rendered and encoded now, one encoder session per run of missing
  *  chunks, and cached. `read` false (the background renderer) only checks the cache, and yields encoded chunks
@@ -274,21 +276,34 @@ async function* videoChunks(o: { p: Prepared; r: Renderer; media: Media; plan: P
       o.frame(to - from, false)
       continue
     }
-    session ??= await encoderSession(r, o.codec, plan)
-    const next = session.chunk(from, to, key ? (c) => watch(cache!.put(key, packChunk(c, from / fps)), 'render cache').catch((e) => (console.warn('[export] chunk not cached:', e), false)) : undefined)
-    let gpu = Promise.resolve()
-    for (let i = from; i < to; i++) {
-      const t = i / fps
-      prefetchCut(p, media, t)
-      await watch(renderFrame(r, p, media, t), 'renderer')
-      // add() takes the VideoFrame from the canvas synchronously, before anything else draws.
-      await watch(session.source.add(t, 1 / fps, i === from ? { keyFrame: true } : undefined), 'video encoder')
-      // GPU backpressure: at most two frames in flight, so a slow GPU never queues up memory.
+    const cold = !session
+    const s = (session ??= await encoderSession(r, o.codec, plan))
+    const feed = async (a: number, b: number, fresh: boolean) => {
+      let gpu = Promise.resolve()
+      for (let i = a; i < b; i++) {
+        const t = i / fps
+        prefetchCut(p, media, t)
+        await watch(renderFrame(r, p, media, t), 'renderer')
+        // add() takes the VideoFrame from the canvas synchronously, before anything else draws.
+        await watch(s.source.add(t, 1 / fps, i === a ? { keyFrame: true } : undefined), 'video encoder')
+        // GPU backpressure: at most two frames in flight, so a slow GPU never queues up memory.
+        await watch(gpu, 'GPU')
+        gpu = r.finished()
+        if (fresh) o.frame(1, true)
+      }
       await watch(gpu, 'GPU')
-      gpu = r.finished()
-      o.frame(1, true)
     }
-    await watch(gpu, 'GPU')
+    // The hardware encoder's rate control remembers the whole pass, and a session started cold spends fewer bits:
+    // the chunks after an edit came out up to 4 dB worse than one pass makes them. A session that starts mid-video
+    // first encodes the WARM_SECONDS before its first chunk and drops their packets. That brings what follows within
+    // 0.05 VMAF of one pass, and the same bytes when it covers the video from its start.
+    if (cold && from > 0) {
+      const warm = Math.max(0, from - WARM_SECONDS * fps)
+      s.drop(warm, from)
+      await feed(warm, from, false)
+    }
+    const next = s.chunk(from, to, key ? (c) => watch(cache!.put(key, packChunk(c, from / fps)), 'render cache').catch((e) => (console.warn('[export] chunk not cached:', e), false)) : undefined)
+    await feed(from, to, true)
     // The chunk before came out of the encoder while this one went in.
     const before = pending as ReturnType<Session['chunk']> | null
     pending = next
@@ -299,7 +314,7 @@ async function* videoChunks(o: { p: Prepared; r: Renderer; media: Media; plan: P
 
 /** One video encoder session for consecutive chunks, each starting on a keyframe. Its packets go to the chunk they
  *  belong to, in decode order; a chunk's result waits for its last packet (close() flushes them all). */
-async function encoderSession(r: Renderer, codec: 'avc' | 'hevc', { bitrate, hardware }: Plan) {
+async function encoderSession(r: Renderer, codec: 'avc' | 'hevc', { bitrate, hardware, fps }: Plan) {
   const chunks: Array<{ from: number; to: number; packets: EncodedPacket[]; full: () => void }> = []
   let config: VideoDecoderConfig | undefined
   // Fragmented: no sample table grows with the session; the bytes go nowhere.
@@ -321,11 +336,16 @@ async function encoderSession(r: Renderer, codec: 'avc' | 'hevc', { bitrate, har
       if (c.packets.length === c.to - c.from) c.full()
     },
   })
-  out.addVideoTrack(source)
+  out.addVideoTrack(source, { frameRate: fps }) // the encoder plans its rate control from it, from the first frame
   await out.start()
   return {
     source,
     close: () => watch(out.finalize(), 'video encoder'),
+    /** Frames from..to go in only to warm the encoder: their packets go nowhere. */
+    drop(from: number, to: number) {
+      const c = { from, to, packets: [] as EncodedPacket[], full: () => void chunks.splice(chunks.indexOf(c), 1) }
+      chunks.push(c)
+    },
     chunk(from: number, to: number, put?: (c: Chunk) => Promise<boolean>) {
       const full = Promise.withResolvers<void>()
       chunks.push({ from, to, packets: [], full: full.resolve })
