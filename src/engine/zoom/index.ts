@@ -627,6 +627,11 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
         move = null
       }
       c = aim ?? mid ?? { x: shown.x + shown.w / 2, y: shown.y + shown.h / 2 }
+      const outside = (p: Pt, q: Pt, zone: number) => Math.abs(p.x - q.x) > zone * hw || Math.abs(p.y - q.y) > zone * hh
+      // Where the view centers p: against the screen's edge it cannot center a place there. Judged by p
+      // alone, every move along a toolbar at the top of the screen looked far from a view clamped there,
+      // and the view re-centered sideways on each one, swaying left and right as the cursor went along it.
+      const reach = (p: Pt) => clampCenter(p, bounds, s, vp)
       // A move that ends past the dead zone carries the view to center its end, as far along as the cursor is.
       const j = Math.min(K, Math.round(tl / DT))
       if (!cp || !moving[j]) move = null
@@ -635,7 +640,7 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
         const L = len[to[j]] - len[a]
         const p = L > 0 ? (len[j] - len[a]) / L : 1
         const end = { x: X[to[j]], y: Y[to[j]] }
-        if (move?.a !== a) move = { a, p, from: c, to: Math.abs(end.x - c.x) > DEAD_ZONE * hw || Math.abs(end.y - c.y) > DEAD_ZONE * hh ? clampCenter(end, bounds, s, vp) : null }
+        if (move?.a !== a) move = { a, p, from: c, to: outside(reach(end), c, DEAD_ZONE) ? reach(end) : null }
         const u = move.p < 1 ? (p - move.p) / (1 - move.p) : 1
         if (move.to) c = { x: mix(move.from.x, move.to.x, u), y: mix(move.from.y, move.to.y, u) }
       }
@@ -644,7 +649,7 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
       // after it that fit, setting off as its window opens, LEAD before the click. Nudged only to the zone's
       // edge, or left where it is because a view clamped at the screen's edge happens to reach it, a dialog
       // opened from a corner button stays at the frame's side.
-      const far = (p: Pt) => [c, run].some((q) => q && (Math.abs(p.x - q.x) > FOCUS_ZONE * hw || Math.abs(p.y - q.y) > FOCUS_ZONE * hh))
+      const far = (p: Pt) => outside(reach(p), c, FOCUS_ZONE) || (!!run && outside(p, run, FOCUS_ZONE))
       for (let f; (f = frames[entered]) && f.a <= t; entered++) {
         if (seg && far(f.p)) (c = run = together(frames, entered, seg.b, hw, hh)), (recenter = true), (move = null)
       }

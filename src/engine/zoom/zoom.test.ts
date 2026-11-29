@@ -142,6 +142,18 @@ test('a move past the dead zone carries the view with the cursor, and it lands c
   for (const t of frames(5, 9)) near(view(t).center.x, x1, 0.5, `held at ${t}`)
 })
 
+test('along a toolbar at the top of the screen, clicks and moves within the dead zone leave the view still', () => {
+  // The view is clamped at the screen's top edge, so the toolbar sits past the dead zone vertically
+  // wherever the cursor goes along it. Only how far the view can move counts: it holds.
+  const click = (t: number, x: number): InputEvent => ({ t, type: 'down', x, y: 60, button: 'left' })
+  const stops = [1300, 1550, 1750, 1450, 1350]
+  const path: Array<[number, number, number]> = stops.flatMap((x, i): Array<[number, number, number]> => [[1.2 + i, x, 60], [1.75 + i, x, 60]])
+  const events = [...moves([[0, 1300, 60], ...path, [20, 1350, 60]]), ...stops.map((x, i) => click(1.5 + i, x))].sort((a, b) => a.t - b.t)
+  const { view } = setup([zoom({ start: 1, end: 8 })], events)
+  const x0 = view(2).center.x
+  for (const t of frames(2, 6.5)) near(view(t).center.x, x0, 0.5, `swayed at ${t}`)
+})
+
 test('clicked elements stay whole, but the cursor always stays in frame', () => {
   const click = (t: number, x: number, y: number): InputEvent => ({ t, type: 'down', x, y, button: 'left' })
   const path: Array<[number, number, number]> = [[0, 1440, 900], [3, 1440, 900], [4, 2100, 1250], [9.5, 2100, 1250], [9.9, 1440, 900], [10.1, 1440, 900], [10.4, 2700, 1700], [20, 2700, 1700]]

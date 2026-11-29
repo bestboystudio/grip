@@ -31,6 +31,8 @@ Turning clicks and typing into camera direction.
   A cursor move that ends past it carries the view to center where it ends, as far along as the cursor is: the camera sets off with the cursor and lands with it.
   A move runs one way, from where the cursor rests or turns back, so a fidget makes moves that end close by and pans nothing.
   Held still until the cursor reached the zone's edge, the camera set off half a second late from a view at the screen's edge, and stopped with the cursor a quarter frame off center.
+  Against the screen's edge, the dead zone and the focus zone count only how far the view can move.
+  Judged by the cursor alone, a toolbar at the top of the screen sat past the dead zone of a view clamped there, so every move and click along it re-centered the view sideways, and the camera swayed left and right.
 - The camera sets off for a click or typing 0.28 s before it, twice that at Smooth: an auto zoom starts then, and so does a glide to a new place.
   The cursor leads, and the move lands through the action.
   A camera that is there by the click moves together with the cursor, and then everything stands still for a beat before the click.
