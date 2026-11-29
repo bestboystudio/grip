@@ -19,7 +19,7 @@
 //   projects:presets:*                        see ./presets.ts
 // Event to all windows: projects:sources(path, sources) after a main-side updateProject().
 // Main-process events: projectEvents 'recovered' (path) for each bundle rebuilt at launch,
-// 'opened' (path, project) when an editor opens a bundle.
+// 'opened' (path, project) when an editor opens a bundle, 'saved' (path, project) after each write of project.json.
 //
 // Other main-process domains import the helpers below; keep their signatures.
 import electron from 'electron'
@@ -440,6 +440,7 @@ async function write(bundle: string, project: Project) {
   try {
     if (old && parses(old)) await writeFileAtomic(file + '.bak', old)
     await writeFileAtomic(file, JSON.stringify(project, null, 2))
+    projectEvents.emit('saved', bundle, project)
   } catch (e) {
     const name = `“${basename(bundle, '.grip')}”`
     if ((e as { code?: string }).code === 'ENOENT') throw new Error(`${name} was moved or deleted, so its edits can't be saved.`)

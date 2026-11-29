@@ -15,6 +15,7 @@
 // preparation lands the preview keeps the last frame rather than show the old timeline.
 
 import { doc, save, trackPlayhead } from './doc.svelte.ts'
+import { invoke } from './ipc.ts'
 import type { InputEvent } from '../shared/events.ts'
 import { isStill, type Clip, type Project, type Style, type Transcript } from '../shared/project.ts'
 import { mapRange, timeMap, toOutput, toSource } from '../shared/timemap.ts'
@@ -158,6 +159,7 @@ export function play() {
   if (player.time >= player.duration - 1e-3) player.time = 0
   player.hover = null
   player.playing = true
+  void invoke('prerender:hold', true).catch(() => {}) // background export waits: playback gets the GPU and media engine
   startRun(false)
   // Audio not running yet (still starting, or suspended by the system): switch to its clock once it is.
   if (!runAudio) void ensureAudio().then((ok) => ok && player.playing && !runAudio && startRun(false))
@@ -167,6 +169,7 @@ export function pause() {
   if (!player.playing) return
   player.time = Math.min(clock(), player.duration)
   player.playing = false
+  void invoke('prerender:hold', false).catch(() => {})
   run++
   if (ctx) post({ type: 'stop', at: Math.round(ctx.currentTime * SR) })
   keepPlayhead()

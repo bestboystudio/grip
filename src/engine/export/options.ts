@@ -11,6 +11,9 @@ export type Quality = 'studio' | 'social' | 'web' | 'small'
 export type Destination = 'file' | 'clipboard' | 'share' | 'temp'
 export const DESTINATIONS: Destination[] = ['file', 'clipboard', 'share', 'temp']
 
+/** Where the editor keeps the last export's options (localStorage), which the background renderer reads too. */
+export const OPTIONS_KEY = 'studio.export.options'
+
 export interface ExportOptions {
   format: Format
   /** Short side in px: 1080 exports a 16:9 project at 1920x1080 and a 9:16 one at 1080x1920. */

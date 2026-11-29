@@ -19,6 +19,17 @@ Encoding, muxing, and delivery of the final video.
 - No step of an export may hang: each one runs under a watchdog (`STALL_MS`), and a hardware encoder that stops answering restarts the export in software.
   An export that needs an app restart to come unstuck is what users name when they call a release buggy.
 - Files over 2 GB, 4K ultrawide sources, speeds above 2x, and hundreds of cuts all export.
+- Export is near instant because the work happens before the click.
+  An MP4 is cut into 2 s chunks on one grid, each a closed GOP keyed by what its frames show, never by when (`src/engine/export/chunks.ts`).
+  A chunk encoded once joins later exports as bytes, and a few seconds after each save or open a hidden window encodes the chunks the next export lacks (`electron/prerender.ts`).
+  More encoders in parallel buy nothing: the media engine is the ceiling, about 80 fps at 4K for one session or four.
+- A cached chunk must never show stale pixels.
+  Its key holds every frame's scene and motion samples, numbers rounded to a millionth, plus the encoder settings and source files; a new app build starts an empty cache.
+  Separate encoder sessions with one config write the same decoder config; a chunk whose config differs restarts the export without the cache.
+- The background render yields to everything: recording, an export, preview playback, battery power, and a hot Mac stop it.
+  The cache evicts least recently used chunks past its budget and refuses writes that would leave a recording less than 20 GB.
+- A cut off the 2 s grid shifts every chunk after it, so those encode again; the background render absorbs that before the click.
+  Size-limited exports and GIFs skip the cache: their bitrate or palette depends on the whole video.
 - Cancel stops at once and deletes the partial file.
 - Memory stays flat regardless of duration.
 - GIF export: per-scene palettes with dithering, loop count, and a size target.
