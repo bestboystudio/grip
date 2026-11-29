@@ -27,8 +27,11 @@ The native macOS app around everything else.
   The card leaves by itself 4 s after it shows or its copy is done, held while the pointer rests on it, an export runs, or a failure shows.
   A recording's card that stayed until closed sat over the user's work after every take.
   Its copy, GIF, and link use the project's style, which starts plain (see compositor).
-  Recent Captures (menu bar menu and the toolbar's gear) reopens the last five cards, across restarts; their screenshots stay in Grip's own folder, since `$TMPDIR` gets purged.
+  Recent Captures (menu bar menu and the toolbar's gear) reopens the last hundred cards, across restarts; their screenshots stay in Grip's own folder, since `$TMPDIR` gets purged.
   Recent Projects, with thumbnails, sit in both menus too: a closed editor is one click back, and the editor's title bar says its edits are saved.
+  Both lists sit under Finder's date headers for Recents (projects by their last open), and a list taller than the screen scrolls as any menu does.
+  Five captures and ten projects were too few: the morning's takes fell off by the afternoon.
+  Menu thumbnails come from Quick Look off the main thread, about 140 ms once for a hundred 5K screenshots; decoding them on the main thread would hold the menu up.
 - A launch shows the toolbar whole in its first frame: it shows once it has drawn itself with its settings and devices (shell:painted).
   A panel that fills in after it appears reads as a blink.
   The main thread stays free until then: device discovery runs on a worker (AVFoundation's first takes ~60 ms), and modules only some features use (the updater, mediabunny) load on first use, since every static import in `electron/` costs every launch.

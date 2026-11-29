@@ -1,6 +1,6 @@
 // Menu bar icon. A click starts a capture (the area picker: record it or copy a screenshot); while
 // recording a click finishes. Right-click opens the menu: new recording, recent captures (each
-// reopens its result card), recent projects, open, import, settings, account, updates, the GitHub
+// reopens its result card) and recent projects under date headers, open, import, settings, account, updates, the GitHub
 // star, quit; while recording finish, pause, draw, delete. Dropped .grip bundles open; dropped
 // videos import as new projects. While exports run the icon is a progress ring and the menu leads with them, Cancel
 // included. A blue dot marks an update waiting for a restart, and an outlined one a check or
@@ -16,7 +16,7 @@ import { recentProjects } from '../projects.ts'
 import { closeCard, readyVersion, updateActivity, updateListeners, updateMenuItems } from './update.ts'
 import { settings } from './settings.ts'
 import { REPO } from './menu.ts'
-import { captureRows, projectRows } from './captures.ts'
+import { captureRows, projectRows, type Row } from './captures.ts'
 import { cancelRecording, command, importDialog, openFilesOrAlert, openOnboarding, openProject, openProjectDialog, recordingStatus, reopenCapture, SHORTCUTS, showPicker, statusListeners, toggleDrawing } from './recorder.ts'
 
 let tray: Tray | null = null // module scope: a collected Tray disappears from the menu bar
@@ -39,19 +39,12 @@ function icon(name: string) {
 
 async function template(): Promise<MenuItemConstructorOptions[]> {
   const s = recordingStatus()
-  const recent = projectRows((await recentProjects().catch(() => [])).slice(0, 10)) // only bundles that still exist
-  const captures = await captureRows().catch(() => [])
+  const [captures, recent] = await Promise.all([captureRows().catch(() => []), recentProjects().then(projectRows).catch(() => [])]) // only files that still exist
+  const items = (rows: Row[], open: (path: string) => unknown): MenuItemConstructorOptions[] =>
+    rows.map((r) => (r.header ? { type: 'header', label: r.label } : { label: r.label, icon: r.icon, click: () => open(r.path) }))
   const common: MenuItemConstructorOptions[] = [
-    {
-      label: 'Recent Captures',
-      enabled: captures.length > 0,
-      submenu: captures.map((c) => ({ label: c.label, icon: c.icon, click: () => reopenCapture(c.path) })),
-    },
-    {
-      label: 'Recent Projects',
-      enabled: recent.length > 0,
-      submenu: recent.map((p) => ({ label: p.label, icon: p.icon, click: () => openProject(p.path) })),
-    },
+    { label: 'Recent Captures', enabled: captures.length > 0, submenu: items(captures, reopenCapture) },
+    { label: 'Recent Projects', enabled: recent.length > 0, submenu: items(recent, openProject) },
     { label: 'Open Project…', click: openProjectDialog },
     { label: 'Import Video…', click: importDialog },
     { type: 'separator' },

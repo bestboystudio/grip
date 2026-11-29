@@ -42,9 +42,9 @@
 //   shell:shot-edit(path)         the result card: a screenshot in the editor, as its still project (made once)
 //   shell:image-copy(png, scale)  a still's editor: its styled image onto the clipboard
 //   shell:image-save(png, scale, name) -> path   a still's editor: its styled image into a new file on the Desktop
-//   shell:captures -> [{ id, label, icon }]   Recent Captures as menu items (id: the path; icon: PNG at 2x)
+//   shell:captures -> [{ id, label, icon } | { header, label }]   Recent Captures as menu items under date headers (id: the path; icon: PNG at 2x)
 //   shell:reopen(path)            a recent capture's result card again (the picker closes first)
-//   shell:projects -> [{ id, label, icon }]   Recent Projects as menu items (id: the bundle; open with shell:open-project)
+//   shell:projects -> [{ id, label, icon } | { header, label }]   Recent Projects the same way (id: the bundle; open with shell:open-project)
 //   shell:fail(error, title?)     a recording (or screenshot) call failed: plain-language message or permission fix
 //   shell:shortcut(keys | null) -> ok   Settings: the record shortcut becomes `keys` (an accelerator), false if
 //                                 macOS won't give it to Grip, 'macos' if it took the keys from a macOS
@@ -77,7 +77,7 @@ import { plainError, type Permission } from './errors.ts'
 import { editorCloser, type Choice } from './closing.ts'
 import { hold, release, type Held } from './session.ts'
 import { setSettings, settings, settingsListeners, type Settings } from './settings.ts'
-import { addCapture, captureRows, captures, linkProject, moveCapture, projectRows, shotsDir } from './captures.ts'
+import { addCapture, captureRows, captures, linkProject, moveCapture, projectRows, shotsDir, type Row } from './captures.ts'
 import { toolbarUpdate, updateListeners } from './update.ts'
 import { setAppMenu } from './menu.ts'
 import { count, explained, loginSet, setupLeft } from '../usage.ts'
@@ -920,7 +920,7 @@ export function openOnboarding(query = '') {
 
 // ---- IPC ----
 
-type PopupItem = { id?: string; label?: string; checked?: boolean; enabled?: boolean; separator?: boolean; accelerator?: string; icon?: Uint8Array; submenu?: PopupItem[] }
+type PopupItem = { id?: string; label?: string; checked?: boolean; enabled?: boolean; separator?: boolean; header?: boolean; accelerator?: string; icon?: Uint8Array; submenu?: PopupItem[] }
 
 export function registerRecorder() {
   ipcMain.handle('shell:state', state)
@@ -1079,8 +1079,9 @@ export function registerRecorder() {
     await writeFile(file, styled(png, scale), { flag: 'wx' })
     return file
   })
-  ipcMain.handle('shell:captures', async () => (await captureRows()).map((r) => ({ id: r.path, label: r.label, icon: r.icon.toPNG({ scaleFactor: 2 }) })))
-  ipcMain.handle('shell:projects', async () => projectRows((await recentProjects()).slice(0, 10)).map((r) => ({ id: r.path, label: r.label, icon: r.icon.toPNG({ scaleFactor: 2 }) })))
+  const items = (rows: Row[]): PopupItem[] => rows.map((r) => (r.header ? { header: true, label: r.label } : { id: r.path, label: r.label, icon: r.icon?.toPNG({ scaleFactor: 2 }) }))
+  ipcMain.handle('shell:captures', async () => items(await captureRows()))
+  ipcMain.handle('shell:projects', async () => items(await projectRows(await recentProjects())))
   ipcMain.handle('shell:reopen', (_e, path: unknown) => typeof path === 'string' && reopenCapture(path))
   ipcMain.handle('shell:fail', async (_e, error: unknown, title?: unknown) => {
     const plain = plainError(error)
@@ -1113,6 +1114,8 @@ export function registerRecorder() {
         list.map((i) =>
           i.separator
             ? { type: 'separator' }
+            : i.header
+            ? { type: 'header', label: i.label }
             : {
                 label: i.label,
                 type: i.checked === undefined ? 'normal' : 'checkbox',

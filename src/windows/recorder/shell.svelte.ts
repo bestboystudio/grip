@@ -108,6 +108,7 @@ export interface MenuItem {
   checked?: boolean
   enabled?: boolean
   separator?: boolean
+  header?: boolean // a section title over the items after it
   accelerator?: string
   icon?: Uint8Array // PNG at 2x
   submenu?: MenuItem[]
