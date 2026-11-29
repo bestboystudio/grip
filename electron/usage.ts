@@ -13,7 +13,8 @@
 // The journey (first open, each onboarding step, first recording, first export, coming back) is one marker each,
 // sent once: a marker waits in <userData>/usage.json until the platform takes it, and is retried at each launch.
 // Every marker carries `cohort` (the local day of the first open) and `days` since it, so only a fresh install has
-// a journey. `grip_day` counts each active local day.
+// a journey. Closing onboarding before its end marks `setup_left`, with its page and how far the login switch begged.
+// `grip_day` counts each active local day, with whether Grip opens at login that day.
 import { app, ipcMain } from 'electron'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -26,6 +27,10 @@ type Props = Record<string, string | number | boolean>
 const SETUP = ['welcome', 'permissions', 'shortcut']
 /** Counts whose first one is a journey marker. */
 const FIRSTS: Record<string, string> = { recorded: 'first_recording', exported: 'first_export', onboarded: 'setup_finished' }
+/** How far onboarding's login switch begged (src/windows/onboarding/LoginSwitch.svelte), in order: noticed the
+ *  pointer or the keys, dodged, showed its CPU, its promise, let go, was turned back on. */
+const BEGGED = ['none', 'noticed', 'dodged', 'cpu', 'promise', 'off', 'back_on']
+export const begged = (v: unknown) => (BEGGED.includes(v as string) ? (v as string) : 'none')
 
 interface State {
   /** Local day of the first open; null for an install older than the journey, which then has none. */
@@ -42,6 +47,8 @@ interface State {
 }
 
 let state: State | null = null
+/** The onboarding page showing, and how far its login switch begged: what `setup_left` says if it closes now. */
+let setup: Props | null = null
 const file = () => join(app.getPath('userData'), 'usage.json')
 const on = () => settings().usageCounts !== false
 /** Atomic, and never throws: a full disk only means a marker is sent again. */
@@ -56,13 +63,23 @@ function save() {
 /** Load the journey before anything writes settings.json: a fresh install has none yet. Call once userData is set. */
 export function registerUsage() {
   load()
-  ipcMain.handle('usage:setup', (_e, page: unknown) => {
+  ipcMain.handle('usage:setup', (_e, page: unknown, stage: unknown) => {
     if (settings().onboarded || typeof page !== 'string' || !SETUP.includes(page)) return
+    setup = { page, begged: begged(stage) }
     const s = load()
     if (s.setupAt === null) ((s.setupAt = Date.now()), save())
     journey(`setup_${page}`, setupSeconds())
     daily()
   })
+}
+
+/** The user closed onboarding before its end. Once per install, like every marker: where people first leave.
+ *  A quit is no leave: macOS's own Quit & Reopen after a Screen Recording grant quits the same way, and a quit
+ *  for good shows as no `setup_finished`. */
+export function setupLeft() {
+  if (!setup || settings().onboarded) return
+  journey('setup_left', { ...setup, ...setupSeconds() })
+  daily()
 }
 
 function load(): State {
@@ -133,6 +150,7 @@ function daily() {
       month_first: !s.day || s.day.slice(0, 7) !== day.slice(0, 7) ? 'yes' : 'no',
       // ponytail: an install older than the journey has no first open and reads as later.
       age: s.first ? age(daysBetween(s.first, day)) : 'later',
+      at_login: app.getLoginItemSettings().openAtLogin, // turned off later, in Settings or System Settings
     }
     once('day', 'day', props, () => (s.day = day))
   }

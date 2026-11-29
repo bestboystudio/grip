@@ -9,7 +9,8 @@ import { join } from 'node:path'
 const g = globalThis as any
 const stub = (code: string) => `data:text/javascript,${encodeURIComponent(code)}`
 const modules = {
-  electron: stub(`export const app = { getPath: () => globalThis.userData, getAppPath: () => globalThis.appPath ?? globalThis.userData, isPackaged: true, getVersion: () => '1.0.0' }
+  electron: stub(`export const app = { getPath: () => globalThis.userData, getAppPath: () => globalThis.appPath ?? globalThis.userData, isPackaged: true, getVersion: () => '1.0.0',
+      getLoginItemSettings: () => ({ openAtLogin: globalThis.atLogin ?? true }) }
     export const ipcMain = { handle: (channel, fn) => (globalThis.ipc[channel] = fn) }`),
   './account.ts': stub(`export const SERVER = 'https://platform', USER_AGENT = 'Grip', accountToken = () => globalThis.token ?? ''`),
   './shell/settings.ts': stub(`export const settings = () => globalThis.settings, settingsListeners = []`),
@@ -64,7 +65,7 @@ test('journey markers go once, after delivery, with cohort and days; days count 
   up = true
   let usage = await launch('2026-11-09T11:00')
   assert.deepEqual(named('first_open'), [{ cohort: '2026-11-09', days: 0 }])
-  assert.deepEqual(named('day'), [{ week_first: 'yes', month_first: 'yes', age: 'day_1' }])
+  assert.deepEqual(named('day'), [{ week_first: 'yes', month_first: 'yes', age: 'day_1', at_login: true }])
 
   sent = []
   g.ipc['usage:setup']({}, 'welcome')
@@ -80,19 +81,47 @@ test('journey markers go once, after delivery, with cohort and days; days count 
   assert.equal(named('first_open').length + named('day').length + named('setup_settings').length, 0)
   g.settings.onboarded = true
 
+  g.atLogin = false // turned off in Settings
   await launch('2026-11-15T09:00') // Sunday, same ISO week
-  assert.deepEqual(named('day'), [{ week_first: 'no', month_first: 'no', age: 'week_1' }])
+  assert.deepEqual(named('day'), [{ week_first: 'no', month_first: 'no', age: 'week_1', at_login: false }])
+  delete g.atLogin
   assert.deepEqual(named('returned_week_1'), [{ cohort: '2026-11-09', days: 6 }])
   assert.equal(named('first_recording').length, 0)
 
   await launch('2026-11-16T09:00') // Monday: a new week
-  assert.deepEqual(named('day'), [{ week_first: 'yes', month_first: 'no', age: 'month_1' }]) // 7 days: past the first week
+  assert.deepEqual(named('day'), [{ week_first: 'yes', month_first: 'no', age: 'month_1', at_login: true }]) // 7 days: past the first week
   assert.equal(named('returned_week_1').length, 0)
 
   await launch('2026-12-01T09:00')
-  assert.deepEqual(named('day'), [{ week_first: 'yes', month_first: 'yes', age: 'month_1' }])
+  assert.deepEqual(named('day'), [{ week_first: 'yes', month_first: 'yes', age: 'month_1', at_login: true }])
   assert.deepEqual(named('returned_month_1'), [{ cohort: '2026-11-09', days: 22 }])
   assert.equal(named('month').length, 0)
+})
+
+test('closing onboarding marks where it left, once, with how far the login switch begged; finishing marks nothing', async (t) => {
+  g.userData = scratch(t)
+  g.settings = { usageCounts: true, onboarded: false }
+  mock.timers.enable({ apis: ['Date'] })
+  const usage = await launch('2026-11-12T09:00')
+  usage.setupLeft() // no page yet: nothing to say
+  g.ipc['usage:setup']({}, 'shortcut', 'cpu')
+  g.ipc['usage:setup']({}, 'shortcut', 'promise')
+  mock.timers.setTime(Date.now() + 30e3)
+  usage.setupLeft()
+  g.ipc['usage:setup']({}, 'welcome', 'begs for an @mail') // not a step it has: none
+  usage.setupLeft() // once per install
+  await settle()
+  assert.deepEqual(named('setup_left'), [{ cohort: '2026-11-12', days: 0, page: 'shortcut', begged: 'promise', setup_seconds: 30 }])
+  assert.equal(usage.begged('back_on'), 'back_on')
+  assert.equal(usage.begged({}), 'none')
+
+  g.userData = scratch(t) // another install, which finishes
+  const done = await launch('2026-11-12T10:00')
+  g.ipc['usage:setup']({}, 'shortcut', 'off')
+  g.settings.onboarded = true
+  done.setupLeft()
+  await settle()
+  assert.equal(named('setup_left').length, 0)
 })
 
 test('signed out, every count but the last carries one install ID until stats turn off', async (t) => {

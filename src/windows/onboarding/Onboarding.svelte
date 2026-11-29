@@ -47,8 +47,10 @@
   // The route is fixed for the window's life: read it once.
   const query = untrack(() => Object.fromEntries(params))
   let page = $state(query.page ?? 'welcome')
-  // Each onboarding page reached counts once (electron/usage.ts); Settings is no step.
-  $effect(() => void (page !== 'settings' && invoke('usage:setup', page)))
+  let begged = $state('none') // how far the login switch begged (LoginSwitch.svelte)
+  // Each onboarding page reached counts once (electron/usage.ts); Settings is no step. Each also says how far the
+  // switch begged, for a close before the end.
+  $effect(() => void (page !== 'settings' && invoke('usage:setup', page, begged)))
   const need = (query.need ?? null) as Permission | null
   // From the capture engine; rows it does not report are not shown.
   let status = $state<Partial<Record<Permission, PermissionStatus>> | null>(null)
@@ -93,7 +95,7 @@
     clearTimeout(uncopy)
     uncopy = setTimeout(() => (copied = ''), 1500)
   }
-  const finish = () => invoke('shell:finish-onboarding', atLogin)
+  const finish = () => invoke('shell:finish-onboarding', atLogin, begged)
 
   // The record shortcut is the user's, none until they pick one: click it, type a new one (Esc keeps the
   // old one, ⌫ removes it).
@@ -267,7 +269,7 @@
     </section>
     <footer>
       <span>{#if !recordKeys}<button class="link" onclick={finish}>Skip for now</button>{/if}</span>
-      <LoginSwitch bind:checked={atLogin} keys={recordKeys} />
+      <LoginSwitch bind:checked={atLogin} bind:reached={begged} keys={recordKeys} />
       <button class="button primary" disabled={!recordKeys} onclick={finish}>Continue</button>
     </footer>
   {:else}

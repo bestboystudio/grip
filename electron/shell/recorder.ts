@@ -55,7 +55,7 @@
 //   shell:open-project(path?)     open a bundle in the editor (no path: Open dialog)
 //   shell:open-files(paths)       dropped files: bundles open, videos import first; rejects with a reason
 //   shell:open-settings           the settings window (onboarding route, settings page)
-//   shell:finish-onboarding(atLogin)   onboarding is done: the login item as its switch says, then the picker
+//   shell:finish-onboarding(atLogin, begged)   onboarding is done: the login item as its switch says, then the picker
 //   shell:login-item(on?) -> on   Grip opens at login (macOS's login item; never in dev or hidden runs)
 //   shell:relaunch                macOS applies a new Screen Recording grant only after a relaunch
 //   notes:prompter                main -> speaker notes window: start or stop the prompter (⌥⌘.)
@@ -80,7 +80,7 @@ import { setSettings, settings, settingsListeners, type Settings } from './setti
 import { addCapture, captureRows, captures, linkProject, moveCapture, projectRows, shotsDir } from './captures.ts'
 import { toolbarUpdate, updateListeners } from './update.ts'
 import { setAppMenu } from './menu.ts'
-import { count } from '../usage.ts'
+import { begged, count, setupLeft } from '../usage.ts'
 import { symbols } from '../../src/shared/shortcut.ts'
 import { STILL_FILE, type Shape } from '../../src/shared/project.ts'
 import { isShape } from '../../src/shared/migrate.ts'
@@ -903,7 +903,7 @@ export function openOnboarding(query = '') {
   closePicker()
   const open = windowsOf('onboarding')[0]
   if (open) open.destroy()
-  openWindow(`onboarding${query ? `?${query}` : ''}`, {
+  const win = openWindow(`onboarding${query ? `?${query}` : ''}`, {
     width: 640,
     height: 600,
     resizable: false,
@@ -912,6 +912,8 @@ export function openOnboarding(query = '') {
     titleBarStyle: 'hiddenInset',
     backgroundColor: '#111110', // var(--surface-frame): no flash of another gray while the page loads
   })
+  // Continue destroys it, which fires no close; a quit is no leave (electron/usage.ts).
+  if (new URLSearchParams(query).get('page') !== 'settings') win.on('close', () => !quitting && setupLeft())
 }
 
 // ---- IPC ----
@@ -986,11 +988,17 @@ export function registerRecorder() {
   ipcMain.handle('shell:command', (_e, cmd: Command) => {
     if (['stop', 'pause', 'resume', 'toggle-pause', 'cancel', 'restart'].includes(cmd)) return command(cmd)
   })
-  ipcMain.handle('shell:login-item', (_e, on: unknown) => (typeof on === 'boolean' ? setLoginItem(on) : loginItem()))
-  ipcMain.handle('shell:finish-onboarding', (_e, atLogin: unknown) => {
+  ipcMain.handle('shell:login-item', (_e, on: unknown) => {
+    if (typeof on !== 'boolean') return loginItem()
+    // Settings' switch: whether people turn it off later, and whether macOS let it turn on.
+    const now = setLoginItem(on)
+    count('login_item', { on, applied: now === on })
+    return now
+  })
+  ipcMain.handle('shell:finish-onboarding', (_e, atLogin: unknown, stage: unknown) => {
     if (typeof atLogin === 'boolean') setLoginItem(atLogin)
     setSettings({ onboarded: true })
-    count('onboarded', { at_login: atLogin === true })
+    count('onboarded', { at_login: atLogin === true, begged: begged(stage) })
     for (const w of windowsOf('onboarding')) w.destroy()
     showPicker() // in area for a new user: Continue asked for it, and the toolbar alone leaves them guessing what comes next
   })

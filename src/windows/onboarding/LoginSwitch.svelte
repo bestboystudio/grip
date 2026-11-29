@@ -7,7 +7,10 @@
   import { onMount } from 'svelte'
   import { EASE_GLIDE, EASE_OUT, still } from '../../ui/motion.ts'
 
-  let { checked = $bindable(true), keys }: { checked?: boolean; keys: string } = $props()
+  // `reached`: how far it begged, its furthest step, for onboarding's usage counts (electron/usage.ts, BEGGED).
+  let { checked = $bindable(true), keys, reached = $bindable('none') }: { checked?: boolean; keys: string; reached?: string } = $props()
+  const STEPS = ['none', 'noticed', 'dodged', 'cpu', 'promise', 'off', 'back_on']
+  const reach = (step: string) => STEPS.indexOf(step) > STEPS.indexOf(reached) && (reached = step)
 
   // ponytail: measured once, 0.13 s of CPU in 120 s across all seven processes of a Grip waiting in the menu bar.
   // Measure again when what runs while Grip waits changes (a timer, a poll).
@@ -112,7 +115,7 @@
       near = true
       close = false
       visits++
-      if (!awake) ((awake = true), feel('alert', 500))
+      if (!awake) ((awake = true), feel('alert', 500), reach('noticed'))
       murmur(['Hey… what are you doing?', 'You again?', 'Still thinking about it?'][Math.min(visits, 3) - 1])
     }
     if (near && d > NEAR + 24) return leave()
@@ -134,6 +137,7 @@
     home = { x: best.x, y: best.y }
     zipUntil = performance.now() + 320
     dodges++
+    reach('dodged')
     close = false
     if (dodges < DODGES) speak('Nope!', 1300)
     else speak('Hehe, missed me.', 1300, 'Okay, okay. Hear me out.') // and it stops running
@@ -168,7 +172,7 @@
     later(release, 160)
   }
   function focus() {
-    if (begging() && !near && sw.matches(':focus-visible')) ((awake = true), murmur('Hey… what are you doing?'), kick())
+    if (begging() && !near && sw.matches(':focus-visible')) ((awake = true), reach('noticed'), murmur('Hey… what are you doing?'), kick())
   }
 
   function grab() {
@@ -189,11 +193,12 @@
       kt.to = 1
       shakeAt = performance.now() / 1000
       feel('plead', 2600)
-      if (presses === 1) (speak(`I use ${IDLE_CPU} CPU. Look!`, 1e9), show(cpuPane))
-      else (speak('No window at login. Pinky promise.', 1e9), show(pledgePane))
+      if (presses === 1) (speak(`I use ${IDLE_CPU} CPU. Look!`, 1e9), show(cpuPane), reach('cpu'))
+      else (speak('No window at login. Pinky promise.', 1e9), show(pledgePane), reach('promise'))
     } else if (begging()) {
       // It lets go: slides off slowly, sheds a tear, and says where to find it.
       begged = true
+      reach('off')
       set(false)
       kt.k = 70
       kt.c = 15
@@ -203,6 +208,7 @@
       hide()
       speak(waits(), 3200, 'Open at login')
     } else if (!checked) {
+      reach('back_on')
       set(true)
       hop.v = -190
       feel('happy', 1800)
