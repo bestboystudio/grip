@@ -5,12 +5,17 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { mkdtemp, mkdir, readFile, readdir, writeFile, rm, truncate, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { createProject, PROJECT_VERSION } from '../src/shared/project.ts'
 import { createBundle, followFile, importVideo, openBundle, readProject, recentProjects, recoverBundles, renameBundle, sanitizeName, saveProject, saveThumbnail, updateProject, updateRecent, writeNewRecording, writeProject } from './projects.ts'
 import { applyPreset, deletePreset, exportPreset, importPreset, listPresets, renamePreset, savePreset } from './presets.ts'
+import { begin } from './work.ts'
+import { setLogSink } from './log.ts'
+
+setLogSink(() => {})
 
 const root = await mkdtemp(join(tmpdir(), 'studio #1 ✨ café '))
 const ff = (...args: string[]) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args])
@@ -120,11 +125,15 @@ test('rename handles collisions, case-only changes, and later saves to the old p
   assert.equal(basename(c), 'beta ✨ 2.grip')
   assert.ok((await readdir(dir)).includes('beta ✨ 2.grip'))
   assert.equal(await renameBundle(c, 'beta ✨ 2'), c)
-  const again = await createBundle('Alpha', dir) // the old name is free again and must not follow the move
-  assert.equal(again, a)
-  await writeProject(again, { ...createProject('Alpha', sources), playhead: 2 })
-  assert.equal((await readProject(c)).playhead, 1)
-  assert.deepEqual((await readdir(dir)).sort(), ['Alpha.grip', 'Beta ✨.grip', 'beta ✨ 2.grip'])
+  // The old name stays taken this session, in any case: work begun before the rename still writes to
+  // it, and must reach the renamed bundle, never a new one that took the name.
+  assert.equal(basename(await createBundle('alpha', dir)), 'alpha 2.grip')
+  await writeProject(a, { ...createProject('x', sources), playhead: 2 })
+  assert.equal((await readProject(c)).playhead, 2)
+  assert.deepEqual((await readdir(dir)).sort(), ['Beta ✨.grip', 'alpha 2.grip', 'beta ✨ 2.grip'])
+  // Renamed back, it has its own name again.
+  assert.equal(await renameBundle(c, 'Alpha'), a)
+  assert.equal((await readProject(a)).playhead, 2)
 })
 
 test('an interrupted recording is rebuilt from the files on disk', async () => {
@@ -279,6 +288,26 @@ test('recent projects: most recent first, deduplicated, missing ones skipped, op
   const list = await recentProjects(file)
   assert.deepEqual(list.map((r) => [r.name, r.duration, r.opened, r.thumbnail && basename(r.thumbnail)]), [['A', 4, 3, null], ['B ✨', 7, 2, 'thumbnail.png']])
   assert.equal((await json(file)).length, 3) // the missing one is kept (unplugged drive), just not listed
+})
+
+test('the bundle a recording writes never opens and leaves the recent list until it is saved', async () => {
+  const dir = join(root, 'live')
+  const bundle = await createBundle('Live #1 ✨ café', dir)
+  execFileSync('cp', [join(media, 'screen.mp4'), join(bundle, 'sources')]) // fragments still being written
+  const file = join(root, 'userdata', 'live.json')
+  await updateRecent(() => [{ path: bundle, at: 0 }], file)
+  const rec = begin('recording', 'Live #1 ✨ café', { path: bundle })
+  // Another spelling of it, as an agent or grip://open may send: APFS finds the same bundle.
+  const spelled = join(dir, basename(bundle).toUpperCase().normalize('NFD'))
+  for (const p of [bundle, ...(existsSync(spelled) ? [spelled] : [])]) await assert.rejects(openBundle(p), /“.+” is still being recorded/)
+  assert.deepEqual(await recentProjects(file), [])
+  rec.update({ kind: 'saving' })
+  await assert.rejects(openBundle(bundle), /still being recorded/)
+  assert.equal(await stat(join(bundle, 'project.json')).catch(() => null), null, 'nothing was rebuilt over the files being written')
+  rec.end()
+  await writeProject(bundle, createProject('Live #1 ✨ café', sources))
+  assert.ok((await openBundle(bundle)).project)
+  assert.deepEqual((await recentProjects(file)).map((r) => r.path), [bundle])
 })
 
 test('presets bundle their assets, apply anywhere, and fall back to defaults for missing ones', async () => {

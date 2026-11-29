@@ -168,10 +168,8 @@ fn an_hour_with_pauses_has_no_drift() {
         // A 7 s pause every 20 minutes of recording.
         if k > 0 && period_ns(k) / minutes20 != period_ns(k - 1) / minutes20 {
             let wall = t0 + period_ns(k) + paused_ns;
-            sink.pause_at(wall);
             CLOCK.pause(wall);
             CLOCK.resume(wall + 7000 * MS);
-            sink.resume_at(wall + 7000 * MS);
             paused_ns += 7000 * MS;
         }
         sink.on_sample(&sample(&pb, t0 + period_ns(k) + paused_ns));
@@ -238,12 +236,10 @@ fn camera_frames_follow_the_session_clock_and_pauses() {
         at(t0 + 10 * MS + k * period, 20 + k as u8 * 3); // t = 0.010 .. 0.977
     }
     let paused = t0 + 1000 * MS;
-    sink.pause_at(paused);
     CLOCK.pause(paused);
     at(paused + 100 * MS, 250); // while paused: dropped
     let resumed = paused + 500 * MS;
     CLOCK.resume(resumed);
-    sink.resume_at(resumed);
     at(paused + 400 * MS, 250); // captured during the pause, delivered after it: dropped
     for k in 0..30 {
         at(resumed + 5 * MS + k * period, 110 + k as u8 * 3); // t = 1.005 .. 1.972
@@ -252,7 +248,7 @@ fn camera_frames_follow_the_session_clock_and_pauses() {
     assert_eq!(end, Some(2.0));
     let (info, audio, rotations) = sink.finish(end).unwrap();
     assert_eq!((info.width, info.height, info.frames, info.dropped), (320, 180, 60, 0));
-    assert!(!audio && rotations.is_empty());
+    assert!(audio == Ok(false) && rotations.is_empty());
 
     let frames = decode(&path);
     assert_eq!(frames.len(), 60);
@@ -298,7 +294,7 @@ fn device_rotation_is_undone_and_recorded_with_gapless_audio() {
         pos += if pos == 24 * chunk { chunk + 4800 } else { chunk };
     }
     let (info, has_audio, rotations) = sink.finish(Some(1.6)).unwrap();
-    assert!(has_audio);
+    assert_eq!(has_audio, Ok(true));
     assert_eq!((info.width, info.height, info.frames, info.duration), (180, 320, 90, 1.6));
     assert_eq!(rotations.len(), 2, "{rotations:?}");
     assert_eq!(rotations[0].deg, 90);
@@ -429,6 +425,24 @@ fn recording_fails_cleanly_without_a_camera() {
     assert!(!e.is_empty() && !e.contains('\n'), "one line: {e}");
     let e = CameraRecorder::start("x", Path::new("/no/such/dir/camera.mp4")).err().unwrap();
     assert!(!e.is_empty());
+}
+
+/// A device start that hangs gives up in time, and is stopped once it does come up.
+#[test]
+fn a_late_start_is_undone() {
+    use std::time::Duration;
+    let (tx, rx) = std::sync::mpsc::channel();
+    let slow = || {
+        std::thread::sleep(Duration::from_millis(200));
+        7
+    };
+    assert_eq!(within(Duration::from_millis(20), slow, move |v| tx.send(v).unwrap()), None);
+    assert_eq!(rx.recv_timeout(Duration::from_secs(5)), Ok(7), "the late start is stopped");
+    assert_eq!(within(Duration::from_secs(5), || 3, |_| panic!("answered in time")), Some(3));
+    // Only a hang fails a recording's start; a device that refuses leaves it out.
+    assert!(is_hung(&hung("camera", "FaceTime HD Camera")) && is_hung(&hung("microphone", "Shure MV7 #1 ✨")));
+    assert!(!is_hung("The camera “FaceTime HD Camera” did not start. Another app may be using it."));
+    assert!(!is_hung("The microphone “MV7” could not be opened."));
 }
 
 #[test]

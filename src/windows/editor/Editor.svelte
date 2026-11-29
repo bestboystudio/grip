@@ -40,12 +40,14 @@
   let cropOpen = $state(false)
   let notice = $state('')
   let marking = $state<{ tool: Tool; color: string }>({ tool: 'arrow', color: COLORS[0].value }) // drawing on a still
-  let gone = false // moved to the Trash: nothing may write to the bundle any more
   let opened: Promise<void> = Promise.resolve()
+  let early: { path: string; sources: Sources } | null = null // sources that changed while it loaded
+  let closedSaved = $state(false) // answered a close with its edits on disk: the next edit tells main
 
   async function load(requested: string) {
     if (!requested) throw new Error('No project was given to open.')
-    const opened = (await invoke('projects:open', requested)) as { project: Project; path: string; notice?: string } // path follows renames
+    // An editor an agent opened offscreen stays out of the recent lists (electron/shell/recorder.ts).
+    const opened = (await invoke('projects:open', requested, { recent: !params.has('offscreen') })) as { project: Project; path: string; notice?: string } // path follows renames
     const { project, path } = opened
     const [events, transcript, takes] = await Promise.all([
       project.sources.events
@@ -63,6 +65,8 @@
     const fresh = autoZoomOnce(project, events)
     doc.project = project // the player seeks to the saved playhead when the preview attaches
     hear({ mic: transcript, takes })
+    if (early?.path === path) void sourcesChanged(path, early.sources) // a camera matte or face track finished meanwhile
+    early = null
     if (fresh) {
       doc.dirty = true
       save().catch(() => {}) // a failure shows as doc.saveError
@@ -76,10 +80,20 @@
     opened = load(params.get('project') ?? '').catch((e) => void (error = reason(e)))
     // Closing: '' once the edits are on disk, or why not (the main process asks what to do then).
     return on('editor:close', async () => {
-      const failed = gone ? '' : await save().then(() => '', (e) => reason(e) || 'The project couldn’t be saved.')
-      if (!failed && !gone) await thumbnail()
+      const failed = doc.gone ? '' : await save().then(() => '', (e) => reason(e) || 'The project couldn’t be saved.')
+      if (!failed && !doc.gone) await thumbnail()
       invoke('editor:closed', failed)
+      closedSaved = !failed
     })
+  })
+
+  // A quit waits for every editor to save, so this window may stay open while another one asks what to do
+  // with edits it couldn't save. An edit here meanwhile makes the save it answered with out of date: main
+  // asks it to save again before the quit goes on (electron/shell/closing.ts).
+  $effect(() => {
+    if (!closedSaved || !doc.dirty) return
+    closedSaved = false
+    invoke('editor:edited')
   })
 
   // Edit menu items (clicked, or their shortcut when the page left it alone): the editor's command,
@@ -101,7 +115,7 @@
       let reply: { project?: Project; frame?: Uint8Array; error?: string }
       try {
         await opened
-        if (!doc.project || gone) throw new Error(error || 'The project is not open any more.')
+        if (!doc.project || doc.gone) throw new Error(error || 'The project is not open any more.')
         if (take.phase && (r.edits || r.time !== undefined)) throw new Error('A voiceover is recording in this project. Try again once it stops.')
         if (r.edits) {
           applyEdits($state.snapshot(doc.project) as Project, r.edits, zoomLook(), doc.transcript) // throws before anything changes
@@ -213,19 +227,20 @@
   }
 
   // Main-process domains (camera analysis, transcription) add sources; keep the open document current.
-  // A transcript made outside this window (an agent's transcribe_project) arrives as its source.
-  $effect(() =>
-    on('projects:sources', async (path: string, sources: Sources) => {
-      if (path !== doc.path || !doc.project) return
-      doc.project.sources = sources
-      doc.rev++
-      const [mic, takes] = await Promise.all([
-        sources.transcript && !doc.heard.mic ? (invoke('transcript:load', path).catch(() => null) as Promise<Transcript | null>) : doc.heard.mic,
-        takeWords(path, sources, doc.heard.takes),
-      ])
-      if (path === doc.path && (mic !== doc.heard.mic || takes !== doc.heard.takes)) hear({ mic, takes })
-    }),
-  )
+  // A transcript made outside this window (an agent's transcribe_project) arrives as its source. Sources
+  // that arrive while the project loads (its event stream can take seconds) wait for it.
+  $effect(() => on('projects:sources', (path: string, sources: Sources) => (doc.project ? void sourcesChanged(path, sources) : (early = { path, sources }))))
+
+  async function sourcesChanged(path: string, sources: Sources) {
+    if (path !== doc.path || !doc.project) return
+    doc.project.sources = sources
+    doc.rev++
+    const [mic, takes] = await Promise.all([
+      sources.transcript && !doc.heard.mic ? (invoke('transcript:load', path).catch(() => null) as Promise<Transcript | null>) : doc.heard.mic,
+      takeWords(path, sources, doc.heard.takes),
+    ])
+    if (path === doc.path && (mic !== doc.heard.mic || takes !== doc.heard.takes)) hear({ mic, takes })
+  }
 
   /** `have` with the words of each voiceover take in `sources` it lacks (sources.takes[].transcript). */
   async function takeWords(path: string, sources: Sources, have: Record<string, Transcript>): Promise<Record<string, Transcript>> {
@@ -242,7 +257,7 @@
   let thumbKey = ''
   async function thumbnail() {
     const key = `${doc.rev}:${doc.project?.playhead}`
-    if (!doc.project || gone || key === thumbKey) return
+    if (!doc.project || doc.gone || key === thumbKey) return
     thumbKey = key
     await sendThumbnail().catch((e) => console.warn('[editor] thumbnail not updated:', reason(e)))
   }
@@ -279,10 +294,14 @@
   async function trash() {
     try {
       await save() // the Trash keeps the latest edits
+      doc.gone = true // a save timer that fires from now on writes nothing: it would queue after the move
       await invoke('projects:remove', doc.path)
-      gone = true
       window.close()
     } catch (e) {
+      if (doc.gone) {
+        doc.gone = false // still here: what changed meanwhile saves
+        save().catch(() => {})
+      }
       flash(`Couldn’t move to the Trash: ${reason(e)}`)
     }
   }
@@ -296,8 +315,10 @@
   }
 </script>
 
+<!-- A reload's save: save() sends its write before its first await, so it leaves as the page unloads, and
+     the reloaded page's projects:open reads after it (electron/projects.ts queues both). -->
 <svelte:window
-  onbeforeunload={() => gone || save()}
+  onbeforeunload={() => void save().catch(() => {})}
   ondragover={(e) => e.preventDefault()}
   {ondrop}
   onkeydowncapture={takeKey}
@@ -348,7 +369,7 @@
       />
       <div class="actions">
         <!-- Says the edits are on disk, and where the project waits once this window closes. -->
-        <span class="saved" class:failed={!!doc.saveError} {@attach tooltip('Edits save as you go. Find this project again under Recent Projects in Grip’s menu.')}>
+        <span class="saved" class:failed={!!doc.saveError} {@attach tooltip('Edits save as you go. Find this project again under Recent Captures: right-click Grip’s menu bar icon.')}>
           {#if !doc.dirty && !doc.saveError}<Icon name="check" size={14} />{/if}{doc.saveError ? 'Not saved' : doc.dirty ? 'Edited' : 'Saved'}
         </span>
         {#if still}

@@ -1,27 +1,37 @@
-// Menu bar icon. A click starts a capture (the area picker: record it or copy a screenshot); while
-// recording a click finishes. Right-click opens the menu: new recording, recent captures (each
-// reopens its result card) and recent projects under date headers, open, import, settings, account, updates, the GitHub
-// star, quit; while recording finish, pause, draw, delete. Dropped .grip bundles open; dropped
-// videos import as new projects. While exports run the icon is a progress ring and the menu leads with them, Cancel
-// included. A blue dot marks an update waiting for a restart, and an outlined one a check or
-// download under way. The update card hangs under the icon (electron/shell/update.ts); a click on
-// the icon closes it, as it closes a menu.
-import { app, Menu, nativeImage, shell, Tray, type MenuItemConstructorOptions } from 'electron'
+// Menu bar icon. A click starts a capture (the area picker: record it or copy a screenshot); during a
+// take it does what the recording controls would (Finish, Cancel before it records), or brings them back
+// when they are hidden. Right-click (or ⌃-click) opens the recent panel (recent.ts): every recent capture
+// and project, New Recording, Open Project…, and More, the menu with the rest: running exports (Cancel
+// included), open, import, settings, account, updates, the GitHub star, quit. During a take it opens the
+// menu instead: finish, pause, draw, delete, and Show Recording Controls when they are hidden, then the
+// rest. Dropped .grip bundles open; dropped videos import as new projects. While exports run the icon is
+// a progress ring. A blue dot marks an update waiting for a restart, and an outlined one a check or
+// download under way. The update card and the recent panel hang under the icon (underIcon); a click on
+// the icon closes either, as it closes a menu.
+import { app, Menu, nativeImage, screen, shell, Tray, type MenuItemConstructorOptions, type Rectangle } from 'electron'
 import { join } from 'node:path'
 import { native } from '../native.ts'
 import { exportListeners, exportMenuItems, exportStatus } from '../export.ts'
 import { ring } from './png.ts'
 import { accountMenuItems } from '../account.ts'
-import { recentProjects } from '../projects.ts'
 import { closeCard, readyVersion, updateActivity, updateListeners, updateMenuItems } from './update.ts'
-import { settings } from './settings.ts'
+import { workingShortcut } from './settings.ts'
 import { REPO } from './menu.ts'
-import { captureRows, projectRows, type Row } from './captures.ts'
-import { cancelRecording, command, importDialog, openFilesOrAlert, openOnboarding, openProject, openProjectDialog, recordingStatus, reopenCapture, SHORTCUTS, showPicker, statusListeners, toggleDrawing } from './recorder.ts'
+import { closeRecent, showRecent } from './recent.ts'
+import { cancelRecording, command, controlsHidden, importDialog, openFilesOrAlert, openOnboarding, openProjectDialog, phaseOf, record, SHORTCUTS, showPicker, statusListeners, taking, toggleDrawing } from './recorder.ts'
 
 let tray: Tray | null = null // module scope: a collected Tray disappears from the menu bar
-/** Where the icon is on screen, for the update card under it; none in hidden runs. */
-export const trayBounds = () => tray?.getBounds()
+
+/** A window `width` × `height` under the menu bar icon, centered on it, where the click that asked for
+ *  it was; top right without one (hidden runs). Read as the window shows: a new icon sits at 0, 0 until
+ *  the menu bar places it, and the card that asks to move Grip comes up at launch. */
+export function underIcon(width: number, height: number): Rectangle {
+  const b = tray?.getBounds()
+  const icon = b && (b.x || b.y) ? b : undefined
+  const work = (icon ? screen.getDisplayMatching(icon) : screen.getPrimaryDisplay()).workArea
+  const center = icon ? icon.x + icon.width / 2 : work.x + work.width
+  return { x: Math.round(Math.max(work.x + 8, Math.min(center - width / 2, work.x + work.width - 8 - width))), y: work.y + 6, width, height }
+}
 
 /** The export ring at `pct` percent, drawn for both display scales. */
 function ringIcon(pct: number) {
@@ -37,53 +47,65 @@ function icon(name: string) {
   return img
 }
 
-async function template(): Promise<MenuItemConstructorOptions[]> {
-  const s = recordingStatus()
-  const [captures, recent] = await Promise.all([captureRows().catch(() => []), recentProjects().then(projectRows).catch(() => [])]) // only files that still exist
-  const items = (rows: Row[], open: (path: string) => unknown): MenuItemConstructorOptions[] =>
-    rows.map((r) => (r.header ? { type: 'header', label: r.label } : { label: r.label, icon: r.icon, click: () => open(r.path) }))
-  const common: MenuItemConstructorOptions[] = [
-    { label: 'Recent Captures', enabled: captures.length > 0, submenu: items(captures, reopenCapture) },
-    { label: 'Recent Projects', enabled: recent.length > 0, submenu: items(recent, openProject) },
-    { label: 'Open Project…', click: openProjectDialog },
-    { label: 'Import Video…', click: importDialog },
-    { type: 'separator' },
-    { label: 'Settings…', click: () => openOnboarding('page=settings') },
-    ...accountMenuItems(),
-    ...updateMenuItems(),
-    { label: 'Star Grip on GitHub', click: () => void shell.openExternal(REPO) },
-    { type: 'separator' },
-    { label: 'Quit Grip', accelerator: 'Command+Q', registerAccelerator: false, click: () => app.quit() },
-  ]
-  const record = settings().recordShortcut || undefined
-  if (s === 'idle') return [...exportMenuItems(), { label: 'New Recording', accelerator: record, registerAccelerator: false, click: () => showPicker() }, ...common]
+/** What the menu offers besides a take's controls. */
+const rest = (): MenuItemConstructorOptions[] => [
+  { label: 'Open Project…', click: openProjectDialog },
+  { label: 'Import Video…', click: importDialog },
+  { type: 'separator' },
+  { label: 'Settings…', click: () => openOnboarding('page=settings') },
+  ...accountMenuItems(),
+  ...updateMenuItems(),
+  { label: 'Star Grip on GitHub', click: () => void shell.openExternal(REPO) },
+  { type: 'separator' },
+  { label: 'Quit Grip', accelerator: 'Command+Q', registerAccelerator: false, click: () => app.quit() },
+]
+
+/** The recent panel's More: running exports, then the rest. */
+export const moreMenu = (): MenuItemConstructorOptions[] => [...exportMenuItems(), ...rest()]
+
+/** The menu during a take: what the take can do now, as its controls offer it (O6): Cancel before it
+ *  records, nothing while it saves. */
+function takeMenu(): MenuItemConstructorOptions[] {
+  const p = phaseOf()
+  const key = workingShortcut() || undefined // none while another app holds its keys
+  const take: MenuItemConstructorOptions[] =
+    p.kind === 'recording'
+      ? [
+          { label: 'Finish Recording', accelerator: key, registerAccelerator: false, click: () => command('stop') },
+          { label: p.paused ? 'Resume Recording' : 'Pause Recording', accelerator: SHORTCUTS.pause, registerAccelerator: false, click: () => command('toggle-pause') },
+          { label: 'Draw on Screen', accelerator: SHORTCUTS.draw, registerAccelerator: false, enabled: !p.paused, click: () => toggleDrawing() },
+          { label: 'Delete Recording…', accelerator: SHORTCUTS.cancel, registerAccelerator: false, click: cancelRecording },
+        ]
+      : p.kind === 'launching' || p.kind === 'starting'
+        ? [{ label: 'Cancel Recording', accelerator: SHORTCUTS.cancel, registerAccelerator: false, click: () => command('cancel') }]
+        : [{ label: 'Saving Recording…', enabled: false }]
   return [
     ...exportMenuItems(),
-    { label: 'Finish Recording', accelerator: record, registerAccelerator: false, click: () => command('stop') },
-    { label: s === 'paused' ? 'Resume Recording' : 'Pause Recording', accelerator: SHORTCUTS.pause, registerAccelerator: false, click: () => command('toggle-pause') },
-    { label: 'Draw on Screen', accelerator: SHORTCUTS.draw, registerAccelerator: false, enabled: s === 'recording', click: () => toggleDrawing() },
-    { label: 'Delete Recording…', accelerator: SHORTCUTS.cancel, registerAccelerator: false, click: cancelRecording },
-    { label: 'Show Recording Controls', click: () => showPicker() },
+    ...take,
+    ...(controlsHidden() ? [{ label: 'Show Recording Controls', click: () => showPicker(null) }] : []), // D21
     { type: 'separator' },
-    ...common,
+    ...rest(),
   ]
 }
 
 export function createTray() {
   tray = new Tray(icon('trayTemplate.png'))
   tray.setToolTip('Record or take a screenshot')
-  const pop = async () => tray?.popUpContextMenu(Menu.buildFromTemplate(await template()))
-  const running = () => ['recording', 'paused'].includes(recordingStatus())
-  // One click to capture: the picker, or while recording a stop button, with no menu to land in the
-  // recording. Right-click (or ⌃-click) opens the menu.
-  tray.on('click', (e) => (closeCard() ? undefined : e.ctrlKey ? pop() : running() ? command('stop') : showPicker()))
-  tray.on('right-click', pop)
+  // Right-click (or ⌃-click): the recent panel, or a second one closes it; during a take, the menu.
+  const menu = () => (taking() ? tray?.popUpContextMenu(Menu.buildFromTemplate(takeMenu())) : closeRecent() || showRecent())
+  // One click to capture: the picker, or during a take what its controls would do (Finish, Cancel before it
+  // records, nothing while it saves), or the controls when they are hidden, with no menu to land in the
+  // recording. It closes the update card or the recent panel instead, as a click closes a menu.
+  tray.on('click', (e) => (closeCard() || closeRecent() ? undefined : e.ctrlKey ? menu() : record()))
+  tray.on('right-click', () => (closeCard(), menu()))
   tray.on('drop-files', (_e, files) => openFilesOrAlert(files))
   let shown = 'trayTemplate.png'
   let tipShown = ''
   let done: ReturnType<typeof setTimeout> | undefined // a moment of full ring once the last export is done
   const paint = () => {
-    const idle = recordingStatus() === 'idle'
+    const idle = !taking()
+    const k = phaseOf().kind
+    const action = controlsHidden() ? 'Show recording controls' : k === 'recording' ? 'Finish recording' : k === 'launching' || k === 'starting' ? 'Cancel recording' : 'Saving recording…'
     const update = readyVersion()
     const activity = updateActivity()
     const busy = exportStatus()
@@ -93,7 +115,7 @@ export function createTray() {
     // blue dot rules out a template image: the update icon matches the menu bar's appearance itself.
     const name = !idle ? 'trayRecordingTemplate.png' : exporting ? `ring ${pct}` : update ? (native.menuBarDark() ? 'trayUpdateDark.png' : 'trayUpdateLight.png') : activity ? 'trayCheckingTemplate.png' : 'trayTemplate.png'
     if (name !== shown) tray?.setImage((shown = name).startsWith('ring') ? ringIcon(pct!) : icon(name))
-    const tip = !idle ? 'Finish recording' : exporting && !busy ? 'Export finished' : exporting ? `Exporting “${exporting.name}” · ${pct}%${exporting.waiting ? `, ${exporting.waiting} more waiting` : ''}` : 'Record or take a screenshot'
+    const tip = !idle ? action : exporting && !busy ? 'Export finished' : exporting ? `Exporting “${exporting.name}” · ${pct}%${exporting.waiting ? `, ${exporting.waiting} more waiting` : ''}` : 'Record or take a screenshot'
     const note = !idle ? '' : update ? `Grip ${update} is ready to install` : activity
     const full = note ? `${tip}\n${note}` : tip
     if (full !== tipShown) tray?.setToolTip((tipShown = full)) // progress repaints often; set only changes

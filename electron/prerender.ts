@@ -19,7 +19,8 @@ import { join } from 'node:path'
 import { kindOf, openWindow } from './windows.ts'
 import { projectEvents, readProject } from './projects.ts'
 import { recordingEvents } from './recording.ts'
-import { activeExports, exportListeners } from './export.ts'
+import { exportListeners } from './export.ts'
+import { busy, quitConfirmed } from './work.ts'
 import { owesVoice } from './audio.ts'
 import type { Project } from '../src/shared/project.ts'
 
@@ -136,7 +137,7 @@ let hot = false
 let quitting = false
 
 function held() {
-  return quitting || recording || hot || playing.size > 0 || activeExports() > 0 || powerMonitor.isOnBatteryPower()
+  return quitting || recording || hot || playing.size > 0 || busy('export') || powerMonitor.isOnBatteryPower()
 }
 
 /** Start the most recently saved project once it has been quiet for QUIET_MS, or stop the run when held. */
@@ -213,8 +214,8 @@ export function registerPrerender() {
     hot = state === 'serious' || state === 'critical'
     kick()
   })
-  app.on('before-quit', () => {
-    quitting = true
+  quitConfirmed.push(() => {
+    quitting = true // only a confirmed quit: a canceled one changes nothing (electron/work.ts)
     stop()
   })
 }

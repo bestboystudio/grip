@@ -5,8 +5,9 @@
 import { invoke, listen } from '../../lib/ipc.ts'
 import type { Settings } from '../../../electron/shell/settings.ts'
 import type { Permission } from '../../../electron/shell/errors.ts'
+import type { PhaseView } from '../../../electron/shell/phase.ts'
 
-export type { Settings, Permission }
+export type { Settings, Permission, PhaseView }
 export type Mode = 'display' | 'window' | 'area' | 'device'
 export type Status = 'idle' | 'starting' | 'recording' | 'paused' | 'stopping'
 export type PermissionStatus = 'granted' | 'denied' | 'notDetermined' | 'restricted'
@@ -53,6 +54,7 @@ export interface StartRequest {
 
 export const shell = $state({
   settings: null as Settings | null,
+  phase: { kind: 'idle' } as PhaseView, // where the take is (electron/shell/phase.ts): what the windows show
   status: 'idle' as Status,
   mode: null as Mode | null,
   picking: false,
@@ -108,7 +110,6 @@ export interface MenuItem {
   checked?: boolean
   enabled?: boolean
   separator?: boolean
-  header?: boolean // a section title over the items after it
   accelerator?: string
   icon?: Uint8Array // PNG at 2x
   submenu?: MenuItem[]

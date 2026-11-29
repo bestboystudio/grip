@@ -4,8 +4,8 @@
 //! - Webcam: `CameraRecorder::start(id, "<bundle>/sources/camera.mp4")` (or `start_with(.., height)`
 //!   for 720/1080/2160) BEFORE `clock::SESSION.start()`, so the camera warms up during the countdown;
 //!   frames before the session start are dropped and the first kept frame opens the file at t = 0.
-//!   Call `pause()`/`resume()` next to `SESSION.pause()`/`resume()`, then `stop(end)` and put the
-//!   returned `VideoInfo` into `sources.camera`. The camera keeps running through pauses.
+//!   Pauses need nothing here: the session clock drops what is captured in one. `stop(end)` and put
+//!   the returned `VideoInfo` into `sources.camera`. The camera keeps running through pauses.
 //! - iPhone/iPad screen as the recording target: `DeviceRecorder::start(id, ".../screen.mp4",
 //!   Some(".../system.m4a"))` with the same lifecycle. `stop(end)` returns `DeviceInfo`: `video` goes
 //!   into `sources.screen` (scale from `device_scale`), `audio` into `sources.system`, and `rotations` into
@@ -20,7 +20,7 @@ use std::ffi::c_void;
 use std::path::{Path, PathBuf};
 use std::ptr::NonNull;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, Once};
+use std::sync::{Arc, Mutex, Once};
 
 use block2::RcBlock;
 use dispatch2::{DispatchQueue, DispatchRetained};
@@ -41,6 +41,7 @@ use objc2_core_video::{CVPixelBuffer, CVPixelBufferGetHeight, CVPixelBufferGetWi
 use objc2_foundation::{NSArray, NSNotification, NSNotificationCenter, NSObject, NSObjectProtocol, NSString};
 
 use crate::clock::{self, SessionClock};
+use crate::lock;
 use crate::permissions::{Permission, missing};
 use crate::writer::{self, AudioWriter, VideoSpec, VideoWriter, interleaved_f32, ns_error};
 
@@ -92,8 +93,8 @@ pub fn device_scale(width: u32, height: u32) -> f64 {
 
 pub struct DeviceInfo {
     pub video: VideoInfo,
-    /// Device audio was recorded (48 kHz stereo AAC).
-    pub audio: bool,
+    /// Device audio was recorded (48 kHz stereo AAC); Err when it could not be saved.
+    pub audio: Result<bool, String>,
     pub rotations: Vec<Rotation>,
 }
 
@@ -205,6 +206,54 @@ pub fn is_connected(id: &str) -> bool {
     find_device(id).is_ok()
 }
 
+/// How long a device may take to start, as long as ScreenCaptureKit's start may.
+pub(crate) const START_LIMIT: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// Run `f` on its own thread and wait `limit` at most for its answer. None when it did not answer in
+/// time: `late` then gets the answer whenever it comes, to undo it.
+pub(crate) fn within<T: Send + 'static>(
+    limit: std::time::Duration,
+    f: impl FnOnce() -> T + Send + 'static,
+    late: impl FnOnce(T) + Send + 'static,
+) -> Option<T> {
+    // A rendezvous: the answer is taken only while someone waits for it, so a late one always reaches `late`.
+    let (tx, rx) = std::sync::mpsc::sync_channel(0);
+    std::thread::spawn(move || {
+        if let Err(std::sync::mpsc::SendError(v)) = tx.send(f()) {
+            late(v)
+        }
+    });
+    rx.recv_timeout(limit).ok()
+}
+
+/// `session.startRunning()`, waited for START_LIMIT at most: it blocks, and AVFoundation can block in
+/// it for good when a device hangs. Some(running) when it returned in time. None when it did not: the
+/// session is then stopped as soon as the start returns, and stopping it before that would block too.
+pub(crate) fn start_running(session: &Retained<AVCaptureSession>) -> Option<bool> {
+    struct Session(Retained<AVCaptureSession>);
+    // SAFETY: AVCaptureSession may be started and stopped from any thread.
+    unsafe impl Send for Session {}
+    let s = Session(session.clone());
+    let start = move || {
+        let s = s;
+        unsafe { s.0.startRunning() };
+        let running = unsafe { s.0.isRunning() };
+        (s, running)
+    };
+    within(START_LIMIT, start, |(s, _)| unsafe { s.0.stopRunning() }).map(|(_, running)| running)
+}
+
+/// The reason of a device whose start did not return within START_LIMIT. It fails the start of a
+/// recording, where a device that refuses only leaves the recording without it: a hung device is
+/// what kept a start waiting, and the user picked it to be in the video.
+pub(crate) fn hung(what: &str, name: &str) -> String {
+    format!("The {what} “{name}” did not start.")
+}
+
+pub(crate) fn is_hung(why: &str) -> bool {
+    why.ends_with("” did not start.")
+}
+
 /// Frame rate to run a format at: 30 when supported, else the closest below, else the lowest above.
 fn format_fps(ranges: &[(f64, f64)]) -> f64 {
     if ranges.iter().any(|&(lo, hi)| lo <= TARGET_FPS + 0.01 && hi >= TARGET_FPS - 0.01) {
@@ -313,10 +362,6 @@ pub fn watch_cameras(on_change: ThreadsafeFunction<(), (), (), Status, false, tr
     });
 }
 
-fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
-    m.lock().unwrap_or_else(|e| e.into_inner())
-}
-
 fn check_access() -> Result<(), String> {
     let status = unsafe { AVCaptureDevice::authorizationStatusForMediaType(AVMediaTypeVideo.expect("AVMediaTypeVideo")) };
     match status {
@@ -357,8 +402,6 @@ struct State {
     video: Option<VideoWriter>,
     audio: Option<AudioWriter>,
     audio_error: Option<String>,
-    /// Host-time window [from, to) whose samples are dropped: the current or last pause.
-    pause: (u64, u64),
     rotator: Option<Rotator>,
     deg: u32,
     rotations: Vec<Rotation>,
@@ -386,29 +429,14 @@ impl Sink {
         }
     }
 
-    fn pause_at(&self, host_ns: u64) {
-        lock(&self.state).pause = (host_ns, u64::MAX);
-    }
-
-    fn resume_at(&self, host_ns: u64) {
-        let mut st = lock(&self.state);
-        if st.pause.1 == u64::MAX {
-            st.pause.1 = host_ns;
-        }
-    }
-
     /// Source time of a sample captured at `pts` (on the sync clock), or None when it is dropped:
-    /// before the session started, while paused, or captured during a pause but delivered late.
+    /// before the session started, or captured in a pause (also when delivered after it).
     fn source_time(&self, st: &State, pts: CMTime) -> Option<f64> {
         let host = match &st.sync {
             Some(clock) => unsafe { CMSyncConvertTime(pts, clock, &CMClock::host_time_clock()) },
             None => pts,
         };
-        let ns = clock::cm_ns(host)?;
-        if ns >= st.pause.0 && ns < st.pause.1 {
-            return None;
-        }
-        self.clock.source_secs(ns)
+        self.clock.source_secs(clock::cm_ns(host)?)
     }
 
     fn on_sample(&self, sb: &CMSampleBuffer) {
@@ -476,7 +504,7 @@ impl Sink {
     }
 
     /// Finalize the files. `end` = source time the recording stopped at.
-    fn finish(&self, end: Option<f64>) -> Result<(VideoInfo, bool, Vec<Rotation>), String> {
+    fn finish(&self, end: Option<f64>) -> Result<(VideoInfo, Result<bool, String>, Vec<Rotation>), String> {
         let mut st = lock(&self.state);
         let audio = st.audio.take();
         let Some(video) = st.video.take() else {
@@ -491,14 +519,10 @@ impl Sink {
         let (width, height, frames) = (video.spec.width as u32, video.spec.height as u32, video.frames);
         let dropped = video.dropped + self.capture_drops.load(Ordering::Relaxed);
         let info = VideoInfo { width, height, fps: self.fps, duration: video.finish(end)?, frames, dropped };
-        let audio = match audio {
-            Some(a) => a.finish(end).inspect_err(|e| eprintln!("device audio: {e}")).is_ok(),
-            None => {
-                if let Some(e) = st.audio_error.take() {
-                    eprintln!("device audio: {e}");
-                }
-                false
-            }
+        let audio = match (audio, st.audio_error.take()) {
+            (Some(a), _) => a.finish(end).map(|_| true),
+            (None, Some(e)) => Err(e),
+            (None, None) => Ok(false),
         };
         Ok((info, audio, std::mem::take(&mut st.rotations)))
     }
@@ -650,11 +674,24 @@ impl Capture {
         }
         let configured = configure(&session, &delegate, &queue);
         unsafe { session.commitConfiguration() };
-        let capture = Capture { session, device, locked, halted: false, _delegate: delegate, queue, sink };
+        let name = unsafe { device.localizedName() };
+        let mut capture = Capture { session, device, locked, halted: false, _delegate: delegate, queue, sink };
         configured?;
-        unsafe { capture.session.startRunning() };
-        if !unsafe { capture.session.isRunning() } {
-            return Err("The camera did not start. Another app may be using it.".into());
+        let running = start_running(&capture.session);
+        if running != Some(true) {
+            // Not running, or still starting on its own thread, which stops it: nothing to stop here.
+            capture.halted = true;
+            if capture.locked {
+                unsafe { capture.device.unlockForConfiguration() };
+            }
+            // A start that comes in late writes nothing.
+            let mut st = lock(&capture.sink.state);
+            (st.error, st.audio_error) = (Some("Stopped".into()), Some("Stopped".into()));
+            let what = if capture.sink.rotate { "iPhone or iPad" } else { "camera" };
+            return Err(match running {
+                None => hung(what, &name.to_string()),
+                _ => format!("The {what} “{name}” did not start. Another app may be using it."),
+            });
         }
         // Known once running, before SESSION starts and frames start counting.
         lock(&capture.sink.state).sync = unsafe { capture.session.synchronizationClock() };
@@ -676,7 +713,7 @@ impl Capture {
     }
 
     /// Stop and finalize the files, the last frame held until source time `end`.
-    fn finish(mut self, end: f64) -> Result<(VideoInfo, bool, Vec<Rotation>), String> {
+    fn finish(mut self, end: f64) -> Result<(VideoInfo, Result<bool, String>, Vec<Rotation>), String> {
         self.halt();
         self.sink.finish(Some(end))
     }
@@ -705,6 +742,7 @@ fn add_video_output(session: &AVCaptureSession, delegate: &Delegate, queue: &Dis
 
 pub struct CameraRecorder {
     capture: Capture,
+    pub name: String,
 }
 
 impl CameraRecorder {
@@ -723,17 +761,23 @@ impl CameraRecorder {
         }
         let f = resolve_format(&device, height).ok_or("That camera reports no video formats.")?;
         let size = (f.width as usize, f.height as usize);
+        let name = unsafe { device.localizedName() }.to_string();
         let sink = Sink::new(&clock::SESSION, path, f.fps, 0.15, Some(size), false);
         let capture = Capture::start(device, sink, Some(&f), |s, d, q| add_video_output(s, d, q, Some(size)))?;
-        Ok(Self { capture })
+        Ok(Self { capture, name })
     }
 
-    pub fn pause(&self) {
-        self.capture.sink.pause_at(clock::now_ns());
-    }
-
-    pub fn resume(&self) {
-        self.capture.sink.resume_at(clock::now_ns());
+    /// Why the camera stopped sending frames mid-recording, if it did, in one plain line: the file
+    /// holds its last frame from then on.
+    pub fn problem(&self) -> Option<String> {
+        let c = &self.capture;
+        if !unsafe { c.device.isConnected() } {
+            Some(format!("The camera “{}” was disconnected. The recording goes on without it.", self.name))
+        } else if !unsafe { c.session.isRunning() } {
+            Some(format!("The camera “{}” stopped. The recording goes on without it.", self.name))
+        } else {
+            None
+        }
     }
 
     /// Stop and finalize the file, ending at source time `end` with the rest of the recording.
@@ -781,12 +825,14 @@ impl DeviceRecorder {
         Ok(Self { capture })
     }
 
-    pub fn pause(&self) {
-        self.capture.sink.pause_at(clock::now_ns());
-    }
-
-    pub fn resume(&self) {
-        self.capture.sink.resume_at(clock::now_ns());
+    /// What has failed so far, read from any thread while it records: the screen file, then the sound.
+    pub fn errors(&self) -> impl Fn() -> (Option<String>, Option<String>) + Send + 'static {
+        let sink = self.capture.sink.clone();
+        move || {
+            let st = lock(&sink.state);
+            let video = st.video.as_ref().and_then(|v| v.error()).or_else(|| st.error.clone());
+            (video, st.audio.as_ref().and_then(|a| a.error()).or_else(|| st.audio_error.clone()))
+        }
     }
 
     pub fn stop(self, end: f64) -> Result<DeviceInfo, String> {

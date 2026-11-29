@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { dated, dropped, KEEP, period, remember, type Capture } from './captures.ts'
+import { dropped, KEEP, period, recents, remember, type Capture } from './captures.ts'
+import type { RecentProject } from '../projects.ts'
 
 test('recent captures: newest first, once per path, KEEP at most, and only Grip’s own files go', () => {
   const own = '/Users/me/Library/Application Support/Grip/Screenshots'
@@ -39,7 +40,7 @@ test('a drawn screenshot’s image as taken goes with it, and stays while it mov
   assert.deepEqual(dropped([shot], [], own), [shot.path, raw])
 })
 
-test('recent rows go under Finder’s date headers, each once, even where an older entry has no open time', () => {
+test('the recent panel: Finder’s date headers, one tile per capture or project, newest first', () => {
   const now = new Date(2026, 10, 29, 9) // Sun Nov 29, 09:00
   const at = (m: number, d: number, h = 12, y = 2026) => new Date(y, m, d, h).getTime()
   assert.equal(period(at(10, 29, 0), now), 'Today')
@@ -52,12 +53,30 @@ test('recent rows go under Finder’s date headers, each once, even where an old
   // A spring day lasts 23 hours (Mar 29, 2026 in Europe, Mar 8 in the US): it is still a whole day.
   for (const d of [29, 8]) assert.equal(period(at(2, d, 0), new Date(2026, 2, d + 1, 0)), 'Yesterday')
 
-  const row = (label: string, t: number) => ({ path: `/p/${label} #1 ✨.grip`, label, at: t })
-  const rows = dated([row('a', at(10, 29)), row('b', at(10, 29, 8)), row('c', at(10, 28)), row('legacy, saved today', at(10, 29, 7)), row('d', at(9, 1))], now)
-  assert.deepEqual(rows.map((r) => (r.header ? `# ${r.label}` : r.label)), [
-    '# Today', 'a', 'b',
-    '# Yesterday', 'c', 'legacy, saved today', // no newer than the row above it, so Today shows once
-    `# ${new Date(at(9, 1)).toLocaleDateString([], { month: 'long' })}`, 'd',
+  const dir = '/Users/me/Movies/Grip'
+  const project = (name: string, duration: number, opened: number, modified = 0): RecentProject => ({ path: `${dir}/${name}.grip`, name, duration, opened, modified, thumbnail: null })
+  const caps: Array<Capture & { duration?: number }> = [
+    { kind: 'shot', path: '/Users/me/Desktop/Screenshot 2026-11-29 at 08.10.00.png', at: at(10, 29, 8) },
+    { kind: 'recording', path: `${dir}/Recording 2026-11-28 at 10.00.00.grip`, at: at(10, 28, 10), duration: 24 },
+    { kind: 'recording', path: `${dir}/Recording 2026-11-29 at 07.00.00.grip`, at: at(10, 29, 7), duration: 5 }, // since opened: its project
+    { kind: 'shot', path: '/Users/me/Desktop/Screenshot 2026-11-20 at 09.00.00.png', at: at(10, 20), project: `${dir}/Screenshot 2026-11-20 at 09.00.00.grip` }, // Edit made its project
+  ]
+  const projects = [
+    project('Recording 2026-11-29 at 07.00.00', 5, at(10, 28, 9)), // the later of its capture and its last open sorts it
+    project('Demo #1 ✨ café', 62, at(10, 29, 6)),
+    project('Screenshot 2026-11-20 at 09.00.00', 0, at(10, 21)),
+    project('Old talk', 600, 0, at(9, 1)), // opened before Grip kept open times: its last save
+  ]
+  const items = recents(caps, projects, now)
+  assert.deepEqual(items.map((r) => [r.name, r.card, r.kind, r.duration, r.group]), [
+    ['Screenshot', true, 'shot', 0, 'Today'],
+    ['Recording', false, 'recording', 5, 'Today'],
+    ['Demo #1 ✨ café', false, 'recording', 62, 'Today'],
+    ['Recording', true, 'recording', 24, 'Yesterday'],
+    ['Screenshot', false, 'shot', 0, 'Previous 30 Days'],
+    ['Old talk', false, 'recording', 600, new Date(at(9, 1)).toLocaleDateString([], { month: 'long' })],
   ])
-  assert.ok(rows.every((r) => !('at' in r)))
+  assert.equal(new Set(items.map((r) => r.path)).size, items.length)
+  assert.equal(items[0].when, new Date(at(10, 29, 8)).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))
+  assert.match(items.at(-1)!.when, /, /) // "Oct 1, 12:00" under the older headers
 })

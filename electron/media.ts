@@ -1,5 +1,7 @@
 // `media://local/<encodeURIComponent(absolute path)>` serves local files to renderers with HTTP
 // Range support, so decoders can seek inside multi-GB sources without loading them.
+// `media://thumb/<encodeURIComponent(absolute path)>` serves a recent item's thumbnail as a JPEG
+// (shell/captures.ts thumbnail); a query (`?v=`) only tells one picture from the next.
 // Renderers (pages and workers, whose origin differs from media:) fetch with CORS.
 // PUT writes derived data into a bundle's cache/ folder (waveforms, loudness); nothing else is writable.
 import { protocol } from 'electron'
@@ -8,6 +10,7 @@ import { mkdir, rename, stat, writeFile } from 'node:fs/promises'
 import { Readable } from 'node:stream'
 import { dirname, extname, normalize } from 'node:path'
 import { followFile } from './projects.ts'
+import { thumbnail } from './shell/captures.ts'
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true, bypassCSP: true } },
@@ -30,8 +33,15 @@ const isCacheFile = (path: string) => path === normalize(path) && /\.grip\/cache
 
 export function registerMediaProtocol() {
   protocol.handle('media', async (req) => {
-    const path = followFile(decodeURIComponent(new URL(req.url).pathname.slice(1)))
+    const url = new URL(req.url)
+    const path = followFile(decodeURIComponent(url.pathname.slice(1)))
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS })
+    if (url.hostname === 'thumb') {
+      return thumbnail(path).then(
+        (jpeg) => new Response(new Uint8Array(jpeg), { headers: { ...CORS, 'Content-Type': 'image/jpeg' } }),
+        () => new Response('no thumbnail', { status: 404, headers: CORS }),
+      )
+    }
     if (req.method === 'PUT') {
       if (!isCacheFile(path)) return new Response('only bundle cache files are writable', { status: 403, headers: CORS })
       try {

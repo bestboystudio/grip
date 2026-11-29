@@ -21,7 +21,8 @@
   import UiIcon from '../../ui/Icon.svelte'
   import { paintStroke, visibleStrokes, type Stroke } from '../../engine/overlays/drawings.ts'
   import { fromEngine, shell, startRequest, toEngine, windowList, type Rect, type Settings, type StartRequest, type WindowSource } from '../recorder/shell.svelte.ts'
-  import { ASPECTS, clamp, constrainIn, formAt, presetFrame, presetSize, PRESETS, resizeIn, toolsAt, type Handle } from './geometry.ts'
+  import { ASPECTS, clamp, constrainIn, formAt, inside, presetFrame, presetSize, PRESETS, resizeIn, toolsAt, type Handle } from './geometry.ts'
+  import { ended, moved, picks, type Drag } from './drag.ts'
   import { COLORS, P3, paintShapes, TOOLS, type P, type Shape, type Tool } from '../../engine/overlays/annotate.ts'
   import Marks from './Marks.svelte'
   import Tools from './Tools.svelte'
@@ -49,7 +50,7 @@
   let choice = $state({ id: 0, preset: 'current' }) // preset size picked for window `id`
   let target = $state<Rect | null>(null) // region being counted down, local points
   let count = $state(0)
-  let drag = $state<{ kind: 'new' | 'move' | Handle; x: number; y: number; orig: Rect; moved?: boolean } | null>(null)
+  let drag = $state<Drag | null>(null)
   let formW = $state(0)
   let formH = $state(0)
 
@@ -68,7 +69,6 @@
   const px = (pt: number) => Math.round(pt * scale)
   const toLocal = (r: Rect): Rect => ({ ...r, x: r.x - (display?.bounds.x ?? 0), y: r.y - (display?.bounds.y ?? 0) })
   const toGlobal = (r: Rect): Rect => ({ ...r, x: r.x + (display?.bounds.x ?? 0), y: r.y + (display?.bounds.y ?? 0) })
-  const inside = (r: Rect, p: { x: number; y: number }) => p.x >= r.x && p.x < r.x + r.width && p.y >= r.y && p.y < r.y + r.height
 
   /** The display as it was when the picker opened, shown under everything while picking; screenshots
    *  are cut from it. Raw pixels: nothing to decode. */
@@ -107,6 +107,7 @@
         target = null
         count = 0
       }),
+      on('shell:end-drag', () => end(true)), // Esc mid-drag: the next one closes the picker
     ]
     return () => offs.forEach((off) => off())
   })
@@ -183,19 +184,28 @@
   const stick = (q: P): P => ({ x: q.x >= W - 1 ? W : q.x, y: q.y >= H - 1 ? H : q.y })
   let samples: { t: number; x: number; y: number }[] = [] // the pointer's last moves, for its speed
 
-  function down(e: PointerEvent, kind: 'new' | 'move' | Handle) {
+  function down(e: PointerEvent, kind: Drag['kind']) {
+    // No drag passed: a press replaces a drag whose let go never came.
+    if (e.button !== 0 || !picks(target, shell.counting, shell.phase.kind, null)) return
     // Window mode: a click picks the window under it (recording waits for Start or ↩); off any window, it lets go.
-    if (shell.mode === 'window' && !target && e.button === 0) picked = windowAt({ x: e.clientX, y: e.clientY })
-    if (shell.mode !== 'area' || target || shot || e.button !== 0) return
+    if (shell.mode === 'window') picked = windowAt({ x: e.clientX, y: e.clientY })
+    if (shell.mode !== 'area' || shot) return
     e.stopPropagation()
     ;(document.body as Element).setPointerCapture(e.pointerId)
     track(e)
     const p = toWorld(stick(client))
-    drag = { kind, x: p.x, y: p.y, orig: kind === 'new' ? { ...p, width: 0, height: 0 } : sel! }
+    drag = { kind, x: p.x, y: p.y, from: client, orig: kind === 'new' ? { ...p, width: 0, height: 0 } : sel!, before: sel }
     samples = [{ t: e.timeStamp, x: e.clientX, y: e.clientY }]
   }
   /** A drag (new area, move, or resize) on its way: a new area only once the pointer moves. */
   const dragging = $derived(!!drag && (drag.kind !== 'new' || !!drag.moved))
+  /** The frame moves with the pointer: the toolbar hides meanwhile (shell:dragging), so the user sees the frame
+   *  alone. Only once the pointer moved, so a click on the area or a handle never blinks it. */
+  const moving = $derived(!!drag?.moved)
+  let movingSent = false
+  $effect(() => {
+    if (moving !== movingSent) invoke('shell:dragging', (movingSent = moving))
+  })
   // The body holds the pointer while it drags, and the cursor turns into the body's arrow: the drag's own
   // goes on every element instead. Sizing the area, a crosshair, its center on the pixel the lens magnifies.
   $effect(() => {
@@ -209,6 +219,7 @@
     track(e)
     shifted = e.shiftKey
     if (!drag) return
+    if (!(e.buttons & 1)) return up() // let go where no pointerup reached the page (a modal, another app)
     for (const c of e.getCoalescedEvents?.() ?? [e]) samples.push({ t: c.timeStamp, x: c.clientX, y: c.clientY })
     if (press) shove += Math.max(0, e.movementX * press.x + e.movementY * press.y) // the cursor stopped, the hand did not
     applyDrag()
@@ -217,10 +228,8 @@
     if (!drag) return
     const { kind, orig } = drag
     const p = toWorld(stick(client))
-    if (kind === 'new' && !drag.moved) {
-      if (Math.hypot(p.x - drag.x, p.y - drag.y) * z.current < 4) return // a click so far
-      drag.moved = true
-    }
+    drag.moved ||= moved(drag, client)
+    if (kind === 'new' && !drag.moved) return // a click so far
     const r = roomRect
     if (kind === 'move') sel = { ...orig, x: clamp(orig.x + p.x - drag.x, r.x, r.x + r.width - orig.width), y: clamp(orig.y + p.y - drag.y, r.y, r.y + r.height - orig.height) }
     else if (shifted && !ASPECTS[aspect]) sel = evenOut(resizeIn(orig, kind, p.x, p.y, null, r), kind)
@@ -529,16 +538,17 @@
   /** Picking a display or window, the keys (↩, ⌘C) go to the display the pointer is on. An area keeps
    *  the keyboard on its own display. */
   const takeKeys = () => (shell.mode === 'display' || shell.mode === 'window') && !target && invoke('shell:focus')
-  function up() {
+  /** The drag ends (drag.ts `ended`): let go, cut short by the system the same way, or Esc (`esc`). Its end
+   *  brings the toolbar back however it came. */
+  function end(esc: boolean) {
     if (!drag) return
-    const { kind, x, y, moved } = drag
+    const d = drag
     drag = null
-    // A click lets go of the area, or picks the last one again on its outline. A tiny new area is a click too.
-    if (kind === 'new' && !moved) sel = !sel && last && inside(last, { x, y }) ? last : null
-    else if (kind === 'new' && sel && (sel.width < 32 || sel.height < 32)) sel = null
+    sel = ended(d, sel, last, esc)
     if (!outside(sel)) stepBack(false) // back to true size once the area is all on the screen
     save()
   }
+  const up = () => end(false)
 
   function setSize(axis: 'width' | 'height', input: HTMLInputElement) {
     if (!sel) return
@@ -714,6 +724,7 @@
     repaint()
   }
   function penMove(e: PointerEvent) {
+    if (stroke && !(e.buttons & 1)) return penUp(e) // let go where no pointerup reached the page
     if (stroke) for (const c of e.getCoalescedEvents?.() ?? [e]) inkPoint('move', c)
   }
   function penUp(e: PointerEvent) {
@@ -730,7 +741,7 @@
 
   let takes = 0 // countdowns started; a newer one (Esc, then start again) ends the older loop
   async function begin(req: StartRequest, region: Rect) {
-    if (target) return
+    if (!picks(target, shell.counting, shell.phase.kind, drag)) return
     const take = ++takes
     target = region
     invoke('shell:countdown', true)
@@ -756,11 +767,21 @@
     // edges, it is a screenshot only: a recording stays on the screen, and the editor adds room around it.
     if (sel && display && !outside(sel)) begin(startRequest({ kind: 'area', displayId: display.id, rect: toEngine(sel) }), sel)
   }
-  const typing = (e: KeyboardEvent) => ['INPUT', 'TEXTAREA'].includes((e.target as Element).tagName)
+  const field = (t: EventTarget | null) => t instanceof HTMLElement && ['INPUT', 'TEXTAREA'].includes(t.tagName)
+  const typing = (e: KeyboardEvent) => field(e.target)
+  /** A field with the keyboard (an area's size, a screenshot's text) keeps Esc, which lets go of the field with
+   *  what was typed in it: main leaves Esc to the page meanwhile (shell:typing). Closing the picker lost it.
+   *  A field removed while it has the keyboard sends focusout too. */
+  let typingSent = false
+  function keepEsc(e: FocusEvent) {
+    const on = field(e.type === 'focusin' ? e.target : e.relatedTarget)
+    if (on !== typingSent) invoke('shell:typing', (typingSent = on))
+  }
   /** Shortcuts by letter, on any layout: the typed Latin letter, else the key's place (QWERTY). */
   const letter = (e: KeyboardEvent) => (/^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.code.replace(/^Key/, '').toLowerCase())
   function key(e: KeyboardEvent) {
-    if (target || typing(e)) return
+    if (typing(e)) return void (e.key === 'Escape' && (e.target as HTMLElement).blur()) // its blur keeps the value
+    if (!picks(target, shell.counting, shell.phase.kind, drag)) return
     const k = letter(e)
     const cmd = e.metaKey && !e.ctrlKey && !e.altKey
     if (shell.mode === 'area' && sel) {
@@ -789,6 +810,8 @@
   onkeydown={(e) => (shift(e), hold(e), key(e))}
   onkeyup={(e) => (shift(e), hold(e))}
   onblur={() => (held = false)}
+  onfocusin={keepEsc}
+  onfocusout={keepEsc}
   onstorage={(e) => e.key === LEARNED && (learned = true)}
 />
 
@@ -812,7 +835,8 @@
     <canvas class="still" width={still.width} height={still.height} {@attach paint}></canvas>
   </div>
 {/if}
-<svelte:body onpointerenter={takeKeys} onpointermove={move} onpointerup={up} onpointerleave={() => drag || (mouse = null)} />
+<!-- A drag the system cuts short (a Mission Control swipe, a modal, a display change) ends like a let go. -->
+<svelte:body onpointerenter={takeKeys} onpointermove={move} onpointerup={up} onpointercancel={up} onlostpointercapture={up} onpointerleave={() => drag || (mouse = null)} />
 
 <!-- The dim around a region: four solid layers, edges on device pixels so they meet without seams.
      The GPU draws a solid layer at any size without rasterizing it, so a resize repaints only the
@@ -999,7 +1023,7 @@
     </div>
   {/if}
   {#if pen && display}
-    <canvas class="ink" class:live={shell.drawing} bind:this={inkCanvas} onpointerdown={penDown} onpointermove={penMove} onpointerup={penUp}></canvas>
+    <canvas class="ink" class:live={shell.drawing} bind:this={inkCanvas} onpointerdown={penDown} onpointermove={penMove} onpointerup={penUp} onpointercancel={penUp} onlostpointercapture={penUp}></canvas>
     {#if shell.drawing}
       <div class="pen-hint" role="status" style:top="{display.workArea.y - display.bounds.y + 10}px"><UiIcon name="pen" size={16} />Drawing on screen<kbd>esc</kbd></div>
     {/if}

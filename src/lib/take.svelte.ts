@@ -12,7 +12,7 @@
 
 import { doc, edit, save, selection } from './doc.svelte.ts'
 import { invoke, listen } from './ipc.ts'
-import { ensureAudio, heardAt, pause, play, player, recordingTake, seek } from './player.svelte.ts'
+import { atEnd, ensureAudio, heardAt, pause, play, player, recordingTake, seek } from './player.svelte.ts'
 import { uid } from '../shared/project.ts'
 import { mapRange, timeMap, toOutput } from '../shared/timemap.ts'
 import { MIN_TAKE, land, place, trim, type Span } from '../shared/voiceover.ts'
@@ -37,6 +37,8 @@ interface Run {
 }
 let cur: Run | null = null
 let idle: Promise<unknown> = Promise.resolve() // the last take's cancel: the next one opens the mic after it
+/** How long past the 3-2-1 a take waits for its mic: opening one takes well under a second. */
+const MIC_WAIT = 10_000
 
 /** Record a take from the playhead (from the start when it is at the end), or over item `again`. */
 export async function startTake(again?: string) {
@@ -45,7 +47,7 @@ export async function startTake(again?: string) {
   pause()
   const old = again ? p.voiceovers.find((v) => v.id === again) : undefined
   const map = timeMap(p.clips)
-  const from = old ? (toOutput(map, old.start) ?? mapRange(map, old.start, old.end)[0]?.[0] ?? 0) : player.time > player.duration - 0.3 ? 0 : player.time
+  const from = old ? (toOutput(map, old.start) ?? mapRange(map, old.start, old.end)[0]?.[0] ?? 0) : atEnd(player.time + 0.3) ? 0 : player.time
   const takes = p.sources.takes ?? []
   const n = (old && takes.find((t) => t.id === old.take)?.n) || Math.max(0, ...takes.map((t) => t.n)) + 1
   const id = uid()
@@ -62,7 +64,14 @@ export async function startTake(again?: string) {
     await new Promise((r) => setTimeout(r, 1000))
     if (cur !== me) return
   }
-  const [, offset] = await ready.catch(() => [])
+  // The mic is usually open by now. macOS may still be asking for microphone access, which waits for
+  // the user as long as they take: the countdown gives up instead of holding at 1.
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<'late'>((r) => (timer = setTimeout(() => r('late'), MIC_WAIT)))
+  const got = await Promise.race([ready.catch(() => []), late])
+  clearTimeout(timer)
+  if (got === 'late') return fail(me, new Error('The microphone did not open. If macOS asks for microphone access, allow it, then record again.'))
+  const [, offset] = got
   if (cur !== me || offset === undefined || !doc.project) return
   take.phase = 'recording'
   recordingTake(from)

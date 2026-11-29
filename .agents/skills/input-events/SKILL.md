@@ -15,5 +15,7 @@ Cursor, click, scroll, and keystroke telemetry recorded beside the screen.
 - Secure input (password fields) emits no keystrokes, and the overlay degrades gracefully.
 - Pen strokes drawn on screen while recording are draw events in the same stream; the mouse presses that drew them are not clicks (no click effect, no auto-zoom).
 - Derive editor segments: typing (to speed up), idle cursor (to hide), and synthetic jitter from accessibility tools (to remove).
+- The event buffer and its disk write take different locks: a flush or fsync never makes the tap wait, since macOS turns off a tap that is slow to answer.
+  Accessibility revoked mid-recording is seen by the monitor, and each start checks it again.
 
 Done when replaying the event stream over the raw capture reproduces exactly what the user saw, cursor shape included.

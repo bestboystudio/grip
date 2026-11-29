@@ -50,6 +50,11 @@ export interface CameraFormat {
   fps: number
 }
 
+/**
+ * Discard the recording and its files; resolves with the state after. While starting, the start
+ * gives up at its next part and this resolves once it has (idle), or with starting after 30 s, when
+ * the start is stuck and gives up later (then `cancelled` and `idle` still come).
+ */
 export declare function cancelRecording(): Promise<RecState>
 
 /** Stop the take and remove its file. */
@@ -81,6 +86,9 @@ export declare function captureWindowScreenshot(windowId: number, frame?: Rect |
  * ⌘Space) included. macOS lets its shortcuts through only to the active app, and only with
  * Accessibility on; accessibility shortcuts still fire. Chromium then drops the keys macOS reserves
  * before the page sees them, so each press with ⌘ or ⌃, and each F key, goes to `onKey` instead.
+ * The mode holds macOS's shortcuts back from every app, so it lasts only while Grip is the active app:
+ * a field left listening (its page crashed, or the user went to another app) gives them back, and they
+ * are held again when the user comes back to it.
  */
 export declare function catchShortcutKeys(onKey?: ((press: KeyPress) => void) | null): void
 
@@ -238,10 +246,17 @@ export declare function repairTake(path: string): Promise<void>
 
 /**
  * Ask for `kind` (the system prompt appears only the first time) and return the new status.
- * If it stays denied, send the user to `openPermissionSettings`.
+ * Screen Recording and Accessibility return at once; the camera and the microphone return with
+ * the user's answer, or after a minute still notDetermined, and a later answer shows in
+ * `permissionStatus`. No thread waits meanwhile. If it stays denied, send the user to
+ * `openPermissionSettings`.
  */
 export declare function requestPermission(kind: Permission): Promise<PermissionStatus>
 
+/**
+ * Discard the recording and start over with the same options. When the new take does not open,
+ * emits `cancelled` for the bundle and rejects with the reason.
+ */
 export declare function restartRecording(): Promise<RecState>
 
 export declare function resumeRecording(): RecState
@@ -275,8 +290,12 @@ export interface SettingsWindow {
   covered: boolean
 }
 
-/** Meter `micId` (default mic when absent) at ~30 Hz until `stopMicMonitor`. Replaces a running meter. */
-export declare function startMicMonitor(micId: string | undefined | null, onLevel: ((arg: MicLevel) => void)): Promise<void>
+/**
+ * Meter `micId` (default mic when absent) at ~30 Hz until `stopMicMonitor`. Replaces a running meter.
+ * Resolves true once it meters, false when a later start or stop came first; rejects with a
+ * one-line reason when the mic does not open.
+ */
+export declare function startMicMonitor(micId: string | undefined | null, onLevel: ((arg: MicLevel) => void)): Promise<boolean>
 
 export interface StartOptions {
   /** The `.grip` bundle; files go to `<bundleDir>/sources/`. */
@@ -292,7 +311,8 @@ export interface StartOptions {
 }
 
 /**
- * Start recording. Resolves with the state once capture runs, rejects with a one-line reason.
+ * Start recording. Resolves with the state once capture runs, rejects with a one-line reason, or
+ * with exactly `Cancelled` when cancelRecording() stopped the start (after a `cancelled` event).
  * `onEvent` receives state changes, warnings, and the finished recording (also when it ends on its own).
  */
 export declare function startRecording(options: StartOptions, onEvent: ((arg: RecordingEvent) => void)): Promise<RecState>

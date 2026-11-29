@@ -1,48 +1,51 @@
-// Dev only: `STUDIO_FAKE_RECORDING=<bundle.grip>` swaps in a stand-in for the capture engine
-// (electron/recording.ts) and the camera list (electron/camera.ts), so the whole recording flow
-// (picker, countdown, widget, editor) runs without screen, camera, or mic access, and never
-// shows a system prompt. Each take becomes a new project with the stand-in bundle's sources.
-// `STUDIO_FAKE_FAIL=<error text>` makes start fail with that error.
-// It follows their IPC contracts; the shell uses nothing else:
+// Dev only: `STUDIO_FAKE_RECORDING=<bundle.grip>` swaps in a stand-in for the native capture engine
+// under electron/recording.ts (its `capture` calls) and the camera list (electron/camera.ts), so the
+// whole recording flow (picker, countdown, widget, editor) runs without screen, camera, or mic access,
+// and never shows a system prompt. Everything above `capture` (the engine's bundles, device checks,
+// saving, events, and log) runs as it does for a real take; each take records the stand-in's sources.
+// Knobs, for what real hardware does now and then:
+//   STUDIO_FAKE_FAIL=<text>        a start fails with that error once the engine said starting, as a real one does
+//   STUDIO_FAKE_FAIL_AFTER=<ms>    with it, the start succeeds and the take ends by itself that long after it
+//                                  began, with reason error and STUDIO_FAKE_FAIL's text; its sources are saved
+//   STUDIO_FAKE_SLOW_START=<ms>    the gap before the engine says starting; a cancel in it finds the engine
+//                                  idle, as in the real one, so only the JS engine's own hold can catch it
+//   STUDIO_FAKE_HANG=starting      a start stays starting until a cancel aborts it
+//   STUDIO_FAKE_HANG=stopping      a stop stays stopping for ever
+//   STUDIO_FAKE_RESTART_FAIL=1     a restart says starting, then idle, and rejects, with no cancelled event:
+//                                  the JS engine must let go of the bundle by itself
+// It follows the contracts of what it replaces; the shell uses nothing else:
+//   capture.startRecording(options, onEvent) | stopRecording | cancelRecording | restartRecording |
+//     pauseRecording | resumeRecording | recordingState | listCameras | listMicrophones   native/index.d.ts:
+//     state events, then finished (with the take's sources) or cancelled, as native/src/capture/mod.rs
 //   recording:permissions | requestPermission(kind) | openPermissionSettings(kind)
 //   recording:windows -> [{ id, title, app, bundleId, frame: { x, y, w, h } }]   global points
-//   recording:microphones -> [{ id, name, isDefault, isBuiltIn }]
-//   recording:micMonitor(micId) | micMonitorStop; broadcasts recording:micLevel({ peak, rms })
-//   recording:start({ target, cameraId?, micId?, systemAudio }) -> RecState; rejects with a reason
-//   recording:pause | resume | cancel | restart -> RecState; recording:stop -> sources | null
+//   recording:micMonitor(micId) -> true | micMonitorStop; broadcasts recording:micLevel({ peak, rms })
 //   capture.screenshot(displayId, rect) -> PNG (the stand-in's thumbnail, at the rect's pixel size)
 //   capture.windowScreenshot(windowId, frame?) -> PNG (the same, at the window's pixel size)
 //   capture.still(displayId, ours) -> { width, height, data: RGBA } (the same, of the whole display)
 //   capture.wallpaper(displayId) -> the same, of the bundle's wallpaper.png if it has one: the desktop picture alone
 //   recording:draw(phase, x, y, color?, width?): pen strokes land in the take's events.jsonl
-//   broadcasts recording:state(state), recording:finished(bundle, { reason }); recordingEvents too
-//   camera:list -> [{ id, name, kind: 'built-in' | 'external' | 'continuity' | 'ios', formats }]
+//   camera:list -> the cameras capture.listCameras gives
 //   voiceover takes (electron/voiceover.ts `takes`): the stand-in's mic, said again for as long as the take ran
 import { ipcMain, nativeImage, screen, systemPreferences } from 'electron'
 import { constants, existsSync } from 'node:fs'
 import { appendFile, cp, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import type { RecState, RecordingEvent, RecordingSources, StartOptions } from '../../native/index.d.ts'
 import type { Project } from '../../src/shared/project.ts'
+import { log } from '../log.ts'
 import { sendAll } from '../windows.ts'
-import { capture, recordingEvents, recordingName } from '../recording.ts'
-import { createBundle, projectsDir, writeNewRecording } from '../projects.ts'
+import { capture } from '../recording.ts'
 import { takes } from '../voiceover.ts'
-import { settings } from './settings.ts'
-import { count } from '../usage.ts'
 
 export function registerFakeRecording(bundle: string) {
-  let state = 'idle'
-  const set = (s: string) => {
-    state = s
-    sendAll('recording:state', s)
-    recordingEvents.emit('state', s)
-    return s
-  }
+  const env = process.env
+  const knobs = Object.entries(env).filter(([k]) => /^STUDIO_FAKE_(FAIL|FAIL_AFTER|SLOW_START|HANG|RESTART_FAIL)$/.test(k))
+  if (knobs.length) log(`[fake recording] ${knobs.map(([k, v]) => `${k}=${v}`).join(' ')}`)
   const handle = (channel: string, fn: (...args: any[]) => unknown) => {
     ipcMain.removeHandler(channel)
     ipcMain.handle(channel, (_e, ...args) => fn(...args))
   }
-  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
   const media = (t: 'microphone' | 'camera' | 'screen') => {
     const s = systemPreferences.getMediaAccessStatus(t)
     return s === 'not-determined' ? 'notDetermined' : s === 'granted' ? 'granted' : 'denied'
@@ -54,7 +57,6 @@ export function registerFakeRecording(bundle: string) {
     camera: media('camera'),
   })
 
-  handle('recording:state', () => state)
   handle('recording:permissions', permissions)
   handle('recording:requestPermission', (kind: keyof ReturnType<typeof permissions>) => permissions()[kind]) // no prompts in dev
   handle('recording:openPermissionSettings', (kind: string) => console.log('[fake recording] open settings for', kind))
@@ -66,14 +68,15 @@ export function registerFakeRecording(bundle: string) {
     ]
   }
   handle('recording:windows', windows)
-  handle('recording:microphones', () => [
+  capture.listMicrophones = async () => [
     { id: 'fake-mic', name: 'MacBook Pro Microphone', isDefault: true, isBuiltIn: true },
     { id: 'fake-usb', name: 'Shure MV7+ USB Microphone', isDefault: false, isBuiltIn: false },
-  ])
-  handle('camera:list', () => [
+  ]
+  capture.listCameras = async () => [
     { id: 'fake-camera', name: 'FaceTime HD Camera', kind: 'built-in', formats: [{ width: 1920, height: 1080, fps: 30 }] },
     { id: 'fake-iphone', name: 'iPhone 17 Pro', kind: 'ios', formats: [{ width: 1206, height: 2622, fps: 60 }] },
-  ])
+  ]
+  handle('camera:list', () => capture.listCameras())
   let meter: ReturnType<typeof setInterval> | undefined
   handle('recording:micMonitor', () => {
     clearInterval(meter)
@@ -81,6 +84,7 @@ export function registerFakeRecording(bundle: string) {
       const peak = Math.max(0, Math.sin(Date.now() / 260)) * 0.5 * (0.5 + 0.5 * Math.random())
       sendAll('recording:micLevel', { peak, rms: peak * 0.6 })
     }, 33)
+    return true
   })
   handle('recording:micMonitorStop', () => clearInterval(meter))
   /** The stand-in bundle's picture `file` at `w` by `h` points of display `id`. A bundle never opened in the
@@ -107,15 +111,110 @@ export function registerFakeRecording(bundle: string) {
   }
   capture.still = (id) => whole(id, 'thumbnail.png')
   capture.wallpaper = (id) => whole(id, existsSync(join(bundle, 'wallpaper.png')) ? 'wallpaper.png' : 'thumbnail.png')
+
+  // The engine: its states and events as native/src/capture/mod.rs sends them, over the take running now.
+  let state: RecState = 'idle'
+  let emit: (e: RecordingEvent) => void = () => {}
+  let rec: { dir: string; opts: StartOptions; t0: number; ink: string[]; width: number; timer?: NodeJS.Timeout } | null = null
+  let opening: Promise<unknown> = Promise.resolve()
+  let aborted = false
+  let wake = () => {}
+  const set = (s: RecState) => {
+    state = s
+    emit({ type: 'state', state: s })
+    return s
+  }
+  /** `ms` (for ever when Infinity), cut short by a cancel. */
+  const part = (ms: number) =>
+    new Promise<void>((r) => {
+      wake = r
+      if (ms < Infinity) setTimeout(r, ms)
+    })
+  const standIn = async () => (JSON.parse(await readFile(join(bundle, 'project.json'), 'utf8')) as Project).sources
+  const roll = (dir: string, opts: StartOptions, width: number) => {
+    rec = { dir, opts, t0: Date.now(), ink: [], width }
+    const after = Number(env.STUDIO_FAKE_FAIL_AFTER)
+    if (after > 0) rec.timer = setTimeout(() => void end('error', env.STUDIO_FAKE_FAIL || 'The stand-in engine failed.'), after)
+  }
+  /** Finalize the take, on a stop or by itself: its sources into its bundle, finished, then idle. */
+  const end = async (reason: string, message?: string) => {
+    const r = rec!
+    rec = null
+    clearTimeout(r.timer)
+    set('stopping')
+    if (env.STUDIO_FAKE_HANG === 'stopping') await part(Infinity)
+    // The stand-in's sources, cloned (instant on APFS), minus the inputs this take had off. The
+    // stand-in is never written to.
+    const sources = await standIn()
+    if (!r.opts.cameraId) delete sources.camera
+    if (!r.opts.micId) delete sources.mic
+    if (!r.opts.systemAudio) delete sources.system
+    await cp(join(bundle, 'sources'), join(r.dir, 'sources'), { recursive: true, mode: constants.COPYFILE_FICLONE })
+    if (r.ink.length && sources.events) await appendFile(join(r.dir, sources.events), r.ink.join('\n') + '\n')
+    emit({ type: 'finished', bundleDir: r.dir, reason, message, sources: sources as RecordingSources })
+    set('idle')
+    return sources as RecordingSources
+  }
+  const open = async (opts: StartOptions, onEvent: (e: RecordingEvent) => void) => {
+    if (state !== 'idle') return state
+    emit = onEvent
+    const width = (await standIn()).screen?.width ?? 1920
+    await part(Number(env.STUDIO_FAKE_SLOW_START) || 0) // nothing to cancel yet, as in the real engine
+    aborted = false
+    set('starting')
+    await part(env.STUDIO_FAKE_HANG === 'starting' ? Infinity : 300)
+    if (aborted) {
+      emit({ type: 'cancelled', bundleDir: opts.bundleDir })
+      set('idle')
+      throw new Error('Cancelled')
+    }
+    if (env.STUDIO_FAKE_FAIL && !env.STUDIO_FAKE_FAIL_AFTER) {
+      set('idle')
+      throw new Error(env.STUDIO_FAKE_FAIL)
+    }
+    roll(opts.bundleDir, opts, width)
+    return set('recording')
+  }
+  capture.recordingState = () => state
+  capture.startRecording = (opts, onEvent) => (opening = open(opts, onEvent))
+  capture.stopRecording = async () => (state === 'recording' || state === 'paused' ? end('user') : null)
+  capture.pauseRecording = () => (state === 'recording' ? set('paused') : state)
+  capture.resumeRecording = () => (state === 'paused' ? set('recording') : state)
+  capture.cancelRecording = async () => {
+    if (state === 'starting') {
+      // The start gives up at its next part; the cancel returns once it has.
+      aborted = true
+      wake()
+      await opening.catch(() => {})
+      return state
+    }
+    if (state !== 'recording' && state !== 'paused') return state
+    const r = rec!
+    rec = null
+    clearTimeout(r.timer)
+    set('stopping')
+    emit({ type: 'cancelled', bundleDir: r.dir })
+    return set('idle')
+  }
+  capture.restartRecording = async () => {
+    if (state !== 'recording' && state !== 'paused') return state
+    const r = rec!
+    clearTimeout(r.timer)
+    set('starting')
+    if (env.STUDIO_FAKE_RESTART_FAIL) {
+      rec = null
+      set('idle')
+      throw new Error('The recording could not start again.')
+    }
+    roll(r.dir, r.opts, r.width) // a new take in the same bundle
+    return set('recording')
+  }
   // Pen strokes in the stand-in's screen pixels, as if the primary display were the screen source.
-  let t0 = 0
-  let ink: string[] = []
-  let screenWidth = 1920
   handle('recording:draw', (phase: string, x: number, y: number, color?: string, width?: number) => {
-    if (state !== 'recording') return false
+    if (state !== 'recording' || !rec) return false
     const d = screen.getPrimaryDisplay().bounds
-    const k = screenWidth / d.width
-    ink.push(JSON.stringify({ t: (Date.now() - t0) / 1000, type: 'draw', phase, x: (x - d.x) * k, y: (y - d.y) * k, ...(phase === 'start' && { color, width: (width ?? 4) * k }) }))
+    const k = rec.width / d.width
+    rec.ink.push(JSON.stringify({ t: (Date.now() - rec.t0) / 1000, type: 'draw', phase, x: (x - d.x) * k, y: (y - d.y) * k, ...(phase === 'start' && { color, width: (width ?? 4) * k }) }))
     return true
   })
   let take = { path: '', at: 0, level: (_: { t: number; peak: number }) => {}, timer: undefined as NodeJS.Timeout | undefined }
@@ -143,41 +242,4 @@ export function registerFakeRecording(bundle: string) {
   }
   takes.cancel = () => clearInterval(take.timer)
   takes.repair = async () => {}
-  let inputs = { cameraId: '', micId: '', systemAudio: true }
-  handle('recording:start', async (req: typeof inputs) => {
-    console.log('[fake recording] start', JSON.stringify(req))
-    if (state !== 'idle') return state
-    if (process.env.STUDIO_FAKE_FAIL) throw new Error(process.env.STUDIO_FAKE_FAIL)
-    inputs = req
-    set('starting')
-    await wait(300)
-    t0 = Date.now()
-    ink = []
-    screenWidth = (JSON.parse(await readFile(join(bundle, 'project.json'), 'utf8')) as Project).sources.screen?.width ?? 1920
-    return set('recording')
-  })
-  handle('recording:pause', () => (state === 'recording' ? set('paused') : state))
-  handle('recording:resume', () => (state === 'paused' ? set('recording') : state))
-  handle('recording:restart', () => (state === 'idle' ? state : set('recording')))
-  handle('recording:cancel', () => (state === 'idle' ? state : set('idle')))
-  handle('recording:stop', async () => {
-    if (state !== 'recording' && state !== 'paused') return null
-    set('stopping')
-    // A new project per take, like a real recording: the stand-in's sources, cloned (instant on
-    // APFS), with fresh edits, minus the inputs this take had off. The stand-in is never written to.
-    const { sources } = JSON.parse(await readFile(join(bundle, 'project.json'), 'utf8')) as Project
-    if (!inputs.cameraId) delete sources.camera
-    if (!inputs.micId) delete sources.mic
-    if (!inputs.systemAudio) delete sources.system
-    const dir = await createBundle(recordingName(new Date(), (n) => existsSync(join(projectsDir(), `${n}.grip`))))
-    await cp(join(bundle, 'sources'), join(dir, 'sources'), { recursive: true, mode: constants.COPYFILE_FICLONE })
-    if (ink.length && sources.events) await appendFile(join(dir, sources.events), ink.join('\n') + '\n')
-    await writeNewRecording(dir, sources, { preset: settings().preset, autoZoom: settings().autoZoom, zoomLook: settings().zoomLook })
-    // Counted like a real take (electron/recording.ts), so a dev run shows the usage counts a recording sends.
-    count('recorded', { seconds: Math.round((Date.now() - t0) / 1000), mode: settings().mode ?? 'display', screen: !!sources.screen, camera: !!sources.camera, mic: !!sources.mic, system_audio: !!sources.system, stopped: 'user' })
-    set('idle')
-    sendAll('recording:finished', dir, { reason: 'user' })
-    recordingEvents.emit('finished', dir, { reason: 'user' })
-    return sources
-  })
 }

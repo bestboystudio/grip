@@ -19,7 +19,8 @@ const electron = `import { EventEmitter } from 'node:events'
   const display = { id: 1, workArea: { x: 0, y: 39, width: 2056, height: 1290 } }
   export const screen = { getDisplayMatching: () => display, getDisplayNearestPoint: () => display, getCursorScreenPoint: () => ({ x: 0, y: 0 }) }
   const log = (what) => () => globalThis.dockLog?.push(what)
-  export const app = { dock: { show: log('dock.show'), hide: log('dock.hide') }, setActivationPolicy: (p) => globalThis.dockLog?.push(p) }`
+  export const app = { dock: { show: log('dock.show'), hide: log('dock.hide') }, setActivationPolicy: (p) => globalThis.dockLog?.push(p) }
+  export const dialog = {}`
 register(
   stub(`export async function resolve(specifier, context, next) {
     const to = { electron: ${JSON.stringify(stub(electron))}, './native.ts': ${JSON.stringify(stub('export const native = {}'))},

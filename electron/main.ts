@@ -1,14 +1,16 @@
 // Main process entry. Domains register their IPC in electron/<domain>.ts. The app shell (menu bar,
 // dock, windows, shortcuts, URL scheme, quit prompts, crash reports, updates) lives in electron/shell/.
-import { app, BrowserWindow, crashReporter, dialog, nativeTheme, shell } from 'electron'
+import { app, BrowserWindow, crashReporter, dialog, nativeTheme, Notification, session, shell } from 'electron'
 import { appendFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { release } from 'node:os'
 import { registerMediaProtocol } from './media.ts'
-import { hidden, openWindow, updateDock, watchDisplays } from './windows.ts'
+import { hidden, openWindow, prompt, updateDock, watchDisplays } from './windows.ts'
+import { log, setLogSink } from './log.ts'
+import { cancelQuit, confirmQuit, inFlight, quitPrompt, quitSettled, settle } from './work.ts'
 import { registerRecording } from './recording.ts'
 import { registerProjects } from './projects.ts'
-import { activeExports, registerExport } from './export.ts'
+import { registerExport } from './export.ts'
 import { registerPrerender } from './prerender.ts'
 import { completeSignIn, registerAccount } from './account.ts'
 import { openSharedLink, registerShare } from './share.ts'
@@ -19,12 +21,13 @@ import { registerVoiceover } from './voiceover.ts'
 import { registerEditor } from './editor.ts'
 import { registerWallpapers } from './wallpapers.ts'
 import { registerSettings, settings } from './shell/settings.ts'
-import { afterToolbar, command, editorsDone, isQuitting, openFilesOrAlert, openOnboarding, openProject, recordingStatus, registerRecorder, setQuitting, showPicker, stopAndWait, warmUp } from './shell/recorder.ts'
+import { afterToolbar, command, editorsDone, isQuitting, openFilesOrAlert, openOnboarding, openProject, recordFromUrl, registerRecorder, setQuitting, showPicker, taking, warmUp } from './shell/recorder.ts'
 import { setAppMenu } from './shell/menu.ts'
 import { createTray } from './shell/tray.ts'
+import { registerRecent } from './shell/recent.ts'
 import { registerGrant } from './shell/grant.ts'
 import { registerAgents } from './agents.ts'
-import { restartedToUpdate, startUpdates } from './shell/update.ts'
+import { restartAsked, restartedToUpdate, startUpdates } from './shell/update.ts'
 import { inTurn, parseLaunch, parseGripUrl } from './shell/url.ts'
 import { plainError } from './shell/errors.ts'
 import { registerFakeRecording } from './shell/fake-recording.ts'
@@ -32,6 +35,7 @@ import { count, registerUsage } from './usage.ts'
 
 // Dev: per-worktree user data, so parallel checkouts do not share locks, settings, or projects.
 if (!app.isPackaged) app.setPath('userData', join(import.meta.dirname, '../.context/userdata'))
+if (!app.isPackaged) app.setAppLogsPath(join(import.meta.dirname, '../.context/logs')) // and its main.log, not the installed Grip's
 // Dev: safeStorage uses a fixed key, not the "Grip Safe Storage" keychain item. The ad-hoc signed dev Electron would
 // otherwise own that item, and the signed app would ask for the login password to read it.
 if (!app.isPackaged) app.commandLine.appendSwitch('use-mock-keychain')
@@ -48,11 +52,13 @@ if (!primary) app.exit(0)
 
 // Crash reports stay on this Mac (~/Library/Application Support/Grip/Crashpad) until a server exists.
 crashReporter.start({ uploadToServer: false, globalExtra: { macOS: release(), arch: process.arch } })
-function logError(err: unknown) {
+setLogSink((line) => {
+  if (hidden || !app.isPackaged) console.log(line)
   const dir = app.getPath('logs')
   mkdirSync(dir, { recursive: true })
-  appendFileSync(join(dir, 'main.log'), `${new Date().toISOString()} ${(err as Error)?.stack ?? err}\n`)
-}
+  appendFileSync(join(dir, 'main.log'), `${line}\n`)
+})
+const logError = (err: unknown) => log(String((err as Error)?.stack ?? err))
 process.on('uncaughtException', (err) => {
   logError(err)
   if (hidden) console.error(err) // agents and tests: never block on a modal
@@ -81,8 +87,8 @@ app.on('second-instance', (_e, argv, cwd) => {
 
 function openUrl(url: string) {
   const a = parseGripUrl(url)
-  if (a?.kind === 'record') showPicker(a.mode)
-  else if (a?.kind === 'stop' && recordingStatus() !== 'idle') command('stop')
+  if (a?.kind === 'record') recordFromUrl(a.mode) // one take at a time: during one it says so
+  else if (a?.kind === 'stop') command('stop') // a no-op unless it records
   else if (a?.kind === 'open') openProject(a.path)
   else if (a?.kind === 'import') openSharedLink(a.url)
   else if (a?.kind === 'auth') completeSignIn(a.code, a.state)
@@ -123,6 +129,7 @@ app.whenReady().then(() => {
   if (!app.isPackaged && process.env.STUDIO_FAKE_RECORDING) registerFakeRecording(process.env.STUDIO_FAKE_RECORDING)
   registerSettings()
   registerRecorder()
+  registerRecent()
   registerGrant()
   registerAgents()
   watchDisplays()
@@ -135,60 +142,88 @@ app.whenReady().then(() => {
   for (const item of queued) /^grip:/i.test(item) ? openUrl(item) : openFilesOrAlert([item])
   // Restarted into an update, opened at login, or started in the background (grip-mcp, for an agent):
   // back in the menu bar only, its dock icon gone too (no window hides it). The picker waits for the user to ask.
-  if (updated || atLogin || parseLaunch(process.argv, '/').background) updateDock()
-  else if (!acted && !queued.length) settings().onboarded ? showPicker(null) : openOnboarding(settings().welcomed ? 'page=permissions' : '')
+  // Onboarding that is not done yet comes first, also at login (O9): only a menu bar icon would leave a new
+  // user guessing.
+  const background = parseLaunch(process.argv, '/').background
+  const asked = acted || queued.length > 0
+  if (hidden) updateDock() // a hidden run (agents, tests) shows no window: no Dock icon either
+  if (!settings().onboarded && !updated && !background && !asked) openOnboarding(settings().welcomed ? 'page=permissions' : '')
+  else if (updated || atLogin || background) updateDock()
+  else if (!asked) showPicker(null)
   afterToolbar(() => {
     if (!hidden) createTray() // agent runs, one per worktree, stay out of the menu bar
-    startUpdates(logError)
+    startUpdates()
     count('launched', { at_login: atLogin, update: updated })
   })
 })
 
 // Menu bar app: closing the last window keeps Grip running.
 app.on('window-all-closed', () => {})
-// Dock icon click with nothing open: the toolbar.
+// Dock icon click with nothing open: the toolbar. During a take: its controls, when they were hidden.
 app.on('activate', () => {
-  if (!BrowserWindow.getAllWindows().some((w) => w.isVisible())) showPicker(null)
+  if (taking() || !BrowserWindow.getAllWindows().some((w) => w.isVisible())) showPicker(null)
 })
 
-// Quit prompts. Cancel always means: keep running, nothing changed. ⌘Q again while one is open
-// does not stack a second prompt.
+/** Electron takes a quit asked for while it still emits before-quit or will-quit as part of that one, and
+ *  then drops it once a listener prevented it: Grip never exited after a ⌘Q with nothing in flight. */
+const quitSoon = () => setImmediate(() => app.quit())
+
+// Quit prompts, from the work in flight (electron/work.ts): every kind running is named, and Cancel always
+// means keep running, nothing changed, nothing aborted. ⌘Q again while one is open does not stack a second
+// prompt. Confirmed, and every editor saved: each work ends its own way, the windows close, and will-quit
+// waits for all of it under one timeout.
 let asking = false
 app.on('before-quit', async (e) => {
   if (!isQuitting()) {
-    const recording = recordingStatus() !== 'idle'
-    const exports = activeExports()
-    if (recording || exports) {
+    const p = quitPrompt(inFlight(), restartAsked() ? 'Restart' : 'Quit')
+    if (p) {
       e.preventDefault()
       if (asking) return
       asking = true
       // Hidden runs (agents, tests) never block on a modal: they save and quit.
-      const { response } = await (hidden
-        ? Promise.resolve({ response: 1 })
-        : dialog.showMessageBox({
-            type: 'warning',
-            message: recording ? 'You are still recording.' : exports === 1 ? 'An export is in progress.' : `${exports} exports are in progress.`,
-            detail: recording ? 'Grip can save your recording first, then quit.' : 'Quitting now stops it. Your project is safe.',
-            buttons: ['Cancel', recording ? 'Save Recording and Quit' : 'Stop and Quit'],
-            defaultId: 0,
-            cancelId: 0,
-          })
-      ).finally(() => (asking = false))
-      if (response !== 1) return
+      const response = await prompt({ type: 'warning', message: p.message, detail: p.detail, buttons: p.buttons, defaultId: p.defaultId, cancelId: p.cancelId }, p.quit).finally(() => (asking = false))
+      if (response !== p.quit) return cancelQuit(`the prompt: ${p.message}`)
       setQuitting(true)
-      await stopAndWait() // returns at once when the recording ended while the prompt was open
-      return app.quit()
+      return quitSoon()
     }
+    log('[quit] nothing in flight asks')
     setQuitting(true)
   }
   // Before any window closes, open editors save (or ask, and Cancel cancels the quit); the quit
   // resumes once each one is done.
-  if (!editorsDone()) e.preventDefault()
+  if (!editorsDone()) {
+    log('[quit] waiting for editors to save')
+    return e.preventDefault()
+  }
+  confirmQuit()
+})
+
+/** How long a confirmed quit waits for its work: a recording's save, an export's cleanup, a take's last write. */
+const QUIT_WAIT = Number(process.env.STUDIO_QUIT_WAIT) || 30_000
+let settled = false
+app.on('will-quit', (e) => {
+  if (settled) return
+  e.preventDefault()
+  void settle(QUIT_WAIT).then(async (left) => {
+    await new Promise(setImmediate) // nothing left resolves at once: still inside this emit, see quitSoon
+    settled = true
+    // Cut short: a recording is made whole at the next launch (electron/projects.ts recovers it).
+    if (left.length && !hidden && Notification.isSupported()) {
+      new Notification({ title: 'Grip', body: left.some((w) => w.kind === 'recording' || w.kind === 'saving') ? 'Grip quit before your recording was saved. It will be recovered the next time Grip opens.' : 'Grip quit before everything finished.' }).show()
+      await new Promise((r) => setTimeout(r, 300)) // posted before the process goes
+    }
+    // Each domain's last step (partial exports removed, the agents' socket, macOS shortcuts given back);
+    // one may take the quit over (the updater installs, then relaunches).
+    let over = false
+    for (const f of quitSettled) over = !!f() || over
+    if (!over) app.quit()
+  })
 })
 app.on('web-contents-created', (_e, wc) => {
   // A file dropped where no page handles it, or a stray link, must never replace a window's page.
   // The page reloading itself (Vite after a source edit, the dev labs) is the same URL and goes through.
-  wc.on('will-navigate', (e) => e.url !== wc.getURL() && e.preventDefault())
+  // The demo page (electron/demo.ts) follows its links as a hand clicking them would.
+  wc.on('will-navigate', (e) => e.url !== wc.getURL() && wc.session !== session.fromPartition('demo') && e.preventDefault())
   wc.setWindowOpenHandler(({ url }) => {
     if (/^https?:/.test(url)) void shell.openExternal(url)
     return { action: 'deny' }

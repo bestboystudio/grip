@@ -10,11 +10,16 @@
 
   let error = $state('')
   let faded = $state(false)
+  let attempt = $state(0)
   $effect(() => on('shell:bubble-hover', (over: boolean) => (faded = over)))
+  // A camera plugged in or out: a bubble showing why it has no picture tries again.
+  $effect(() => on('camera:devices', () => void (error && attempt++)))
 
-  /** Attachment: streams the chosen camera into the video; reruns when the choice changes. */
+  /** Attachment: streams the chosen camera into the video; reruns when the choice changes or a camera
+   *  comes back. A camera unplugged mid-preview says so instead of freezing on its last frame. */
   function preview(video: HTMLVideoElement) {
     const id = shell.settings?.camera
+    void attempt
     if (!id) return
     let stream: MediaStream | null = null
     let gone = false
@@ -24,8 +29,9 @@
         stream = s
         error = ''
         video.srcObject = s
+        s.getVideoTracks()[0]?.addEventListener('ended', () => void (gone || (error = 'Camera disconnected')))
       },
-      (e: DOMException) => (error = e?.name === 'NotAllowedError' ? 'Allow camera access in System Settings' : 'Camera unavailable'),
+      (e: DOMException) => (error = e?.name === 'NotAllowedError' ? 'Allow camera access in System Settings' : e?.name === 'NotFoundError' ? 'Camera not connected' : 'Camera unavailable'),
     )
     return () => {
       gone = true
@@ -33,9 +39,11 @@
     }
   }
 
-  /** Capture devices are named alike in AVFoundation and Chromium, but their ids differ. */
+  /** Capture devices are named alike in AVFoundation and Chromium, but their ids differ. One no longer
+   *  connected is not swapped for the default camera: that is not what records. */
   async function open(id: string) {
     const name = (await inputs()).cameras.find((c) => c.id === id)?.name
+    if (!name) throw new DOMException('The chosen camera is not connected.', 'NotFoundError')
     const match = (await navigator.mediaDevices.enumerateDevices()).find((d) => d.kind === 'videoinput' && d.label === name)
     return navigator.mediaDevices.getUserMedia({
       audio: false,

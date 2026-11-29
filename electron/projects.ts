@@ -3,10 +3,12 @@
 // editor, electron/voiceover.ts), project.json (the edit document), project.json.bak (the previous
 // save), thumbnail.png, and assets/ (preset images, LUTs).
 //
-//   projects:open(path) -> { project, path, notice? }  migrated + validated; path follows in-app
-//                                             renames; an interrupted recording or a damaged
+//   projects:open(path, { recent? }) -> { project, path, notice? }  migrated + validated; path follows
+//                                             in-app renames; an interrupted recording or a damaged
 //                                             project.json is rebuilt first, and an interrupted
-//                                             voiceover placed (notice says so)
+//                                             voiceover placed (notice says so); `recent: false` (an
+//                                             editor nobody asked to see) leaves the recent lists;
+//                                             the bundle a recording writes is refused
 //   projects:save(path, project)              validated, atomic, keeps project.json.bak; `sources`
 //                                             already on disk win (main-side domains own them)
 //   projects:recovered() -> Recovered[]       interrupted recordings rebuilt at launch
@@ -25,7 +27,7 @@
 import electron from 'electron'
 import { execFile, spawn } from 'node:child_process'
 import { EventEmitter } from 'node:events'
-import { constants, existsSync } from 'node:fs'
+import { constants, existsSync, realpathSync } from 'node:fs'
 import { access, copyFile, mkdir, open, readFile, readdir, rename, rm, rmdir, stat } from 'node:fs/promises'
 import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path'
 import { createProject, isStill, STILL_DURATION, type Project, type Shape, type Sources, type ZoomLook } from '../src/shared/project.ts'
@@ -37,6 +39,7 @@ import { applyPreset, registerPresets } from './presets.ts'
 import { plainError } from './shell/errors.ts'
 import { moveCapture } from './shell/captures.ts'
 import { pngInfo } from './shell/png.ts'
+import { inFlight } from './work.ts'
 
 export interface Recovered {
   path: string
@@ -217,13 +220,18 @@ export async function recoverBundles(dir = projectsDir()): Promise<Recovered[]> 
 
 /** The project the editor opens. Without project.json (a recording cut off by a crash) or with one
  *  damaged beyond its backup (set aside as project.json.damaged, never deleted), it is rebuilt from
- *  the recording, and `notice` says so. A newer version or a disk error is never rebuilt over. */
+ *  the recording, and `notice` says so. A newer version or a disk error is never rebuilt over. The
+ *  bundle a recording is writing is refused (liveRecording). */
 export async function openBundle(bundle: string): Promise<{ project: Project | null; notice?: string }> {
+  const live = liveRecording(bundle)
+  if (live) throw new Error(live)
   const file = join(bundle, 'project.json')
   if (await exists(file)) {
     let project: Project
     try {
-      project = await readProject(bundle)
+      // In the write queue: an agent's edit, or the save a reloading editor sent as it unloaded, lands
+      // first, so the editor never holds the project from before it and autosaves over it.
+      project = await locked(() => readProject(bundle))
     } catch (e) {
       if ((e as { code?: string }).code) throw e
       console.warn(`[projects] ${file} is damaged (${(e as Error).message}), rebuilding from the recording`)
@@ -235,6 +243,28 @@ export async function openBundle(bundle: string): Promise<{ project: Project | n
     return project.sources.takes?.some((t) => t.pending) ? (await import('./voiceover.ts')).recoverTakes(bundle, project) : { project }
   }
   return { project: await rebuildProject(bundle), notice: 'This recording was recovered after Grip quit unexpectedly.' }
+}
+
+/** Why `bundle` can't open now, or '': a recording is still writing it (its `recording` or `saving` work
+ *  in electron/work.ts). Opening it would repair files mid-write and save a project of its first seconds,
+ *  which the recording's own project.json then replaces. Every open goes through this: Finder, grip://open,
+ *  a Dock drop, the agents' open_project, the recent lists. */
+export function liveRecording(bundle: string): string {
+  const live = inFlight('starting', 'recording', 'saving').filter((w) => w.path)
+  if (!live.length) return ''
+  const me = canonical(bundle)
+  return live.some((w) => canonical(w.path!) === me) ? `“${basename(bundle, '.grip')}” is still being recorded. It opens once Grip has saved the recording.` : ''
+}
+
+/** A path as the disk spells it, for comparing two: APFS finds a name in any case and either Unicode
+ *  form, so `demo.grip` from an agent and `Demo.grip` from Finder are one bundle. Symlinks resolve too.
+ *  A path that is not there compares in NFC. */
+export function canonical(path: string): string {
+  try {
+    return realpathSync.native(path)
+  } catch {
+    return path.normalize('NFC')
+  }
 }
 
 /** project.json from what is on disk: the backup if it is readable, else probed sources. Null when
@@ -425,9 +455,17 @@ export function updateRecent(fn: (list: Recent[]) => Recent[], file = recentFile
   })
 }
 
-/** Recent projects that still exist. A missing one (unplugged drive) is skipped, not forgotten. */
+/** A bundle the user opened, first in the recent lists: macOS's and Grip's. */
+export function addRecent(path: string, file = recentFile()): Promise<void> {
+  electron.app?.addRecentDocument(path)
+  return updateRecent((l) => [{ path, at: Date.now() }, ...l.filter((r) => r.path !== path)], file)
+}
+
+/** Recent projects that still exist. A missing one (unplugged drive) is skipped, not forgotten, and so
+ *  is one a recording is writing (liveRecording). */
 export async function recentProjects(file = recentFile()): Promise<RecentProject[]> {
   const read = async ({ path, at }: Recent): Promise<RecentProject[]> => {
+    if (liveRecording(path)) return []
     try {
       const json = join(path, 'project.json')
       const [p, s, thumb] = await Promise.all([readFile(json, 'utf8').then(JSON.parse), stat(json), exists(join(path, 'thumbnail.png'))])
@@ -482,11 +520,15 @@ export function followFile(path: string): string {
 
 /** mkdir `<dir>/<base>.grip`, or `<base> 2.grip`, `<base> 3.grip`... when taken. mkdir is
  *  atomic, so concurrent callers never share a name. `self` (a rename) may keep its own name,
- *  including a case- or normalization-only change. */
+ *  including a case- or normalization-only change. A new bundle never takes a name renamed away
+ *  this session, in any case: work begun before the rename (a transcription, a voice pass) still
+ *  writes to the old path and follows the move, and would land in the new bundle instead.
+ *  ponytail: a rename (`self`) may take such a name; key `moved` by inode if that ever bites. */
 async function claim(dir: string, base: string, self?: string): Promise<[path: string, made: boolean]> {
   for (let i = 1; ; i++) {
     const path = join(dir, `${i === 1 ? base : `${base} ${i}`}.grip`)
     if (path === self) return [path, false]
+    if (!self && [...moved.keys()].some((k) => fold(k) === fold(path))) continue
     try {
       await mkdir(path)
       return [path, true]
@@ -523,6 +565,8 @@ export async function probe(file: string): Promise<Probe | null> {
 }
 
 const exists = (path: string) => access(path).then(() => true, () => false)
+/** A name as APFS compares it: in any case, either Unicode form. */
+const fold = (path: string) => path.normalize('NFC').toLowerCase()
 /** Only folders and our own temporary files: what a take or an import leaves when cut off before
  *  its first media file landed. Nothing in it is worth a project; anything else is kept. */
 const holdsNothing = async (bundle: string) =>
@@ -547,22 +591,18 @@ export function bundleArg(path: unknown): string {
 export let recoveredAtLaunch: Promise<Recovered[]> = Promise.resolve([])
 
 export function registerProjects() {
-  const { app, ipcMain, dialog, shell, BrowserWindow } = electron
+  const { ipcMain, dialog, shell, BrowserWindow } = electron
   // Snapshot interrupted recordings now, before anything can start a new one.
   const recovered = (recoveredAtLaunch = recoverBundles().catch((e) => (console.error('[projects] recovery failed:', e), [] as Recovered[])))
   recovered.then((list) => list.forEach((r) => projectEvents.emit('recovered', r.path)))
-  const opened = (path: string) => {
-    app.addRecentDocument(path)
-    return updateRecent((l) => [{ path, at: Date.now() }, ...l.filter((r) => r.path !== path)])
-  }
 
-  ipcMain.handle('projects:open', async (_e, path: unknown) => {
+  ipcMain.handle('projects:open', async (_e, path: unknown, o?: { recent?: boolean }) => {
     const bundle = bundleArg(path)
     const name = `“${basename(bundle, '.grip')}”`
     if (!(await exists(bundle))) throw new Error(`${name} was not found. It may have been moved or deleted.`)
     const { project, notice } = await openBundle(bundle)
     if (!project) throw new Error(`${name} has no project file and no recording to recover.`)
-    await opened(bundle)
+    if (o?.recent !== false) await addRecent(bundle)
     projectEvents.emit('opened', bundle, project)
     return { project, path: bundle, notice }
   })

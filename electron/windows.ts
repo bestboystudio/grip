@@ -1,11 +1,12 @@
 // Owner: app-shell. Window factory and routes. Every window loads the same renderer bundle with a
 // hash route: #/editor?project=<path>, #/recorder, #/widget, #/area, #/camera, #/notes, #/onboarding, #/export,
-// #/result, #/grant, #/demo, #/update.
+// #/result, #/grant, #/demo, #/update, #/recent.
 // Windows remember their position per display, come back on screen when a display goes away, and
 // drive the dock icon: it shows while a normal window is open, and hides during a recording.
-import { app, BrowserWindow, screen, type BrowserWindowConstructorOptions } from 'electron'
+import { app, BrowserWindow, dialog, screen, type BrowserWindowConstructorOptions, type MessageBoxOptions } from 'electron'
 import { join } from 'node:path'
 import { native } from './native.ts'
+import { log } from './log.ts'
 import { fit, place, reachable, type Rect } from './shell/bounds.ts'
 import { setSettings, settings } from './shell/settings.ts'
 
@@ -16,6 +17,9 @@ const editorWindow: BrowserWindowConstructorOptions = {
 }
 /** STUDIO_HIDDEN=1: never show windows (agents and tests inspect them over CDP). */
 export const hidden = !!process.env.STUDIO_HIDDEN
+const answers = hidden ? (process.env.STUDIO_PROMPT_ANSWERS ?? '').split(',').filter(Boolean) : []
+/** A hidden run's next scripted answer to a prompt or a menu (STUDIO_PROMPT_ANSWERS), in the order they ask. */
+export const hiddenAnswer = () => answers.shift()
 
 /** Window kind = route name. Normal windows show the dock icon; the rest float over the screen. */
 const NORMAL = new Set(['editor', 'export', 'onboarding', 'recorder', 'dev'])
@@ -110,6 +114,51 @@ const dockFor = (kind: string) => !hidden && NORMAL.has(kind) && dock(true)
 
 export function updateDock() {
   dock(dialogs > 0 || BrowserWindow.getAllWindows().some((w) => !w.isDestroyed() && w.isVisible() && NORMAL.has(kinds.get(w) ?? '')))
+}
+
+// ---- Floating windows and prompts ----
+
+/** Each floating window's level within `screen-saver`, so a prompt can lower them and put them back. */
+const levels = new WeakMap<BrowserWindow, number>()
+
+/** Recording UI floats over everything, on every Space and over fullscreen apps, and stays out of
+ *  screenshots. A panel floats over fullscreen apps without Electron hiding the dock icon for it (updateDock
+ *  owns that icon), and stays when the user hides other apps: the recording controls must not go with them.
+ *  A release keeps it out of other apps' captures and screen shares too. A dev run lets them in, so a
+ *  released Grip (another app to the dev run's Electron) or any recorder can film the picker at work.
+ *  ScreenCaptureKit ignores sharingType on recent macOS, so the capture engine also excludes this app. */
+export function protect(win: BrowserWindow, level: number) {
+  levels.set(win, level)
+  win.setContentProtection(app.isPackaged)
+  win.setAlwaysOnTop(true, 'screen-saver', level)
+  win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true })
+  native.keepOnHide(win.getNativeWindowHandle())
+}
+
+/** A modal the user cannot miss: Grip comes forward with its dock icon (an accessory app's alert stays
+ *  behind the frontmost app), and every floating window of ours drops below the modal panel level while it
+ *  is open, so the picker's shade or a recording's dim backdrop never covers it. The answer is
+ *  the button's index. Hidden runs (agents, tests) log it and answer `unattended`, or the next button
+ *  STUDIO_PROMPT_ANSWERS names (comma-separated labels; scripts/smoke.ts cancels a quit with it). */
+export async function prompt(opts: MessageBoxOptions, unattended = opts.cancelId ?? 0, parent?: BrowserWindow): Promise<number> {
+  if (hidden) {
+    const asked = opts.buttons?.indexOf(hiddenAnswer() ?? '') ?? -1
+    const response = asked >= 0 ? asked : unattended
+    log(`[prompt] ${opts.message} ${opts.detail ?? ''} -> ${opts.buttons?.[response] ?? 'OK'} (hidden run)`)
+    return response
+  }
+  const lowered = BrowserWindow.getAllWindows().filter((w) => !w.isDestroyed() && levels.has(w))
+  for (const w of lowered) w.setAlwaysOnTop(true, 'floating')
+  try {
+    const { response } = await withDock(() => {
+      app.focus({ steal: true })
+      return parent && !parent.isDestroyed() ? dialog.showMessageBox(parent, opts) : dialog.showMessageBox(opts)
+    })
+    log(`[prompt] ${opts.message} -> ${opts.buttons?.[response] ?? 'OK'}`)
+    return response
+  } finally {
+    for (const w of lowered) if (!w.isDestroyed()) w.setAlwaysOnTop(true, 'screen-saver', levels.get(w))
+  }
 }
 
 /** A dialog the user asked for keeps the dock icon, and with it the menu bar, from before Grip comes

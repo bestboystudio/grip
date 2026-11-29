@@ -66,7 +66,8 @@ Every recording ends in a small result card:
 - **Edit** to open the full editor.
 
 Drag the preview straight into another app to drop the file.
-**Recent Captures** in the menu bar reopens your last hundred screenshots and recordings, grouped by date.
+Right-click the menu bar icon for **Recent Captures**: your last hundred screenshots and recordings, and your recent projects, as thumbnails under date headers.
+Search them by name or time, or show only recordings or screenshots.
 
 A screenshot's card has **Edit** too, to dress it up for a post.
 It opens the screenshot in the editor with the look new recordings start with.

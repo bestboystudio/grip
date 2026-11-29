@@ -35,5 +35,9 @@ Microphone, system, device, and music audio, from capture to mix.
   The take recorder reports its peak about every 33 ms in take seconds, so the timeline draws the take as it records.
 - Waveforms load lazily and render hours-long tracks without stalling.
   A waveform draws the track as it plays: an enhanced mic as its voice track, raw when enhance is off.
+- napi-rs 3 never hears an abort that came before the native call: check `signal.aborted` right before each native call that takes a signal.
+- A voice pass is `analysis` work a quit aborts; a failure is remembered in the bundle's cache by source size, mtime, and app version, so it does not re-run on every open, and the panel's toggle runs it again.
+- A voiceover take stays live until its file is finished; a finish that fails is repaired from its fragments at once, and a quit keeps the take.
+- A take waits at most 10 s past its 3-2-1 for the mic, then says how to allow it.
 
 Done when after hundreds of cuts and speed changes, the export sounds identical to the preview and stays in sync to the frame.

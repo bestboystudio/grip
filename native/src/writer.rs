@@ -160,13 +160,15 @@ fn failed(w: &AVAssetWriter) -> bool {
     (unsafe { w.status() }) == AVAssetWriterStatus::Failed
 }
 
-/// Wait until the encoder takes more: up to 100 ms when `bounded` (live capture), else as long as it takes.
+/// Wait until the encoder takes more: up to 100 ms when `bounded` (live capture), else up to a
+/// minute, so an encoder that stopped taking samples drops one instead of hanging its caller for
+/// good. A busy encoder (an export alongside) can keep offline writing waiting for seconds.
 fn ready(w: &AVAssetWriter, input: &AVAssetWriterInput, bounded: bool) -> bool {
-    for waited in 0.. {
+    for _ in 0..=if bounded { 100 } else { 60_000 } {
         if unsafe { input.isReadyForMoreMediaData() } {
             return true;
         }
-        if (bounded && waited >= 100) || failed(w) {
+        if failed(w) {
             return false;
         }
         std::thread::sleep(Duration::from_millis(1));

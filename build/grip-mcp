@@ -23,8 +23,10 @@ fi
 up() { /usr/bin/nc -U "$sock" </dev/null >/dev/null 2>&1; }
 if ! up; then
   start >/dev/null 2>&1
+  # 20 s in 0.2 s steps; STUDIO_MCP_WAIT=<seconds> sets it for tests (agent apps pass a bare environment).
   i=0
-  while [ $i -lt 100 ] && ! up; do
+  n=$((${STUDIO_MCP_WAIT:-20} * 5))
+  while [ $i -lt $n ] && ! up; do
     /bin/sleep 0.2
     i=$((i + 1))
   done
@@ -33,10 +35,16 @@ fi
 # reconnect. Riding out a restart needs a check for the end of stdin that sh cannot make without eating input.
 up && exec /usr/bin/nc -U "$sock"
 
-# No Grip to talk to: every request gets an error that says why, so the agent app can tell the user.
+# No Grip to talk to yet. Each request looks again first, so a Grip that starts late (a first dev build)
+# takes the session over with that request; read takes a pipe a byte at a time, so cat finds the rest of
+# stdin. Until then each request gets an error that says why, so the agent app can tell the user.
 # ponytail: the id is the last "id" on the line, where clients put it, and no "id" inside params goes
 # after it; a full JSON parser in sh is not worth it for one error.
 while IFS= read -r line; do
+  if up; then
+    { printf '%s\n' "$line"; /bin/cat; } | /usr/bin/nc -U "$sock"
+    exit
+  fi
   id=$(printf '%s\n' "$line" | /usr/bin/sed -nE 's/.*"id"[[:space:]]*:[[:space:]]*(-?[0-9]+|"([^"\\]|\\.)*").*/\1/p')
   [ -n "$id" ] && printf '{"jsonrpc":"2.0","id":%s,"error":{"code":-32000,"message":"%s"}}\n' "$id" "$why"
 done

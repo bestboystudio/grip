@@ -1,8 +1,7 @@
 <!-- Recording toolbar, bottom center of the active display or where it was dragged there: a handle, close,
      Display / Window / Area / Device, camera, microphone with a live level, system audio, settings. A downloaded update veils it until
      the user restarts or puts it off (Later, Esc) for a day.
-     It is also the session controller (electron/shell/recorder.ts): it runs the shell's commands
-     against the capture engine and reports the engine's errors and warnings to the shell. -->
+     It only asks: the shell (electron/shell/recorder.ts) starts, stops, and reports the recording. -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
   import { blur, fade } from 'svelte/transition'
@@ -23,7 +22,6 @@
     type MenuItem,
     type Mode,
     type Settings,
-    type StartRequest,
     type Target,
     type WindowSource,
   } from './shell.svelte.ts'
@@ -229,9 +227,15 @@
   $effect(() => {
     level = 0
     if (!(shell.picking || params.has('preview')) || !micId) return
-    invoke('recording:micMonitor', micId).catch(() => {})
+    // A mic that does not open says why, once per mic; false (a later start or stop came first) is no news.
+    invoke('recording:micMonitor', micId).catch((e: Error) => {
+      if (silent.has(micId)) return
+      silent.add(micId)
+      invoke('shell:warn', e.message)
+    })
     return () => invoke('recording:micMonitorStop').catch(() => {})
   })
+  const silent = new Set<string>()
 
   onMount(() => {
     refresh()
@@ -239,30 +243,12 @@
     const offs = [
       on('recording:micLevel', (l: { peak?: number }) => (level = meterLevel(Number(l?.peak) || 0))),
       on('camera:devices', refresh),
-      on('recording:error', (message: string) => invoke('shell:fail', message)),
-      on('recording:warning', (w: { message?: string }) => w?.message && invoke('shell:warn', w.message)),
-      on('shell:do', run),
-      on('shell:escape', () => (countdown = null)),
+      on('shell:escape', () => (countdown = null)), // the shell ended the countdown already
       // Hidden, it shows once it has drawn what came before (this pick's state): never a frame of the last one.
       on('shell:draw', (n: number) => requestAnimationFrame(() => setTimeout(() => invoke('shell:drawn', n)))),
     ]
     return () => offs.forEach((off) => off())
   })
-
-  /** Commands from the shell (overlays, widget, shortcuts, tray, URLs, quit prompt). */
-  async function run(cmd: string, req?: StartRequest) {
-    try {
-      if (cmd === 'start' && req) {
-        // A device unplugged since it was picked records as "none", not as an error.
-        const present = (list: Device[], id?: string) => (id && list.some((d) => d.id === id) ? id : undefined)
-        await refresh()
-        await invoke('recording:start', { ...req, cameraId: present(lists.cameras, req.cameraId), micId: present(lists.mics, req.micId) })
-      } else if (cmd === 'toggle-pause') await invoke(shell.status === 'paused' ? 'recording:resume' : 'recording:pause')
-      else if (cmd !== 'start') await invoke(`recording:${cmd}`)
-    } catch (e) {
-      invoke('shell:fail', e instanceof Error ? e.message : String(e))
-    }
-  }
 
   function choose(m: Mode, el: HTMLElement) {
     if (m === 'device') return pickDevice(el)
@@ -299,6 +285,7 @@
     if (s?.countdown) {
       hover.to(null) // its button goes with the countdown
       countdown = { n: 3, name, zoom: target.kind !== 'device' } // an iPhone has no cursor to zoom on
+      invoke('shell:countdown', true, 'toolbar') // Esc, a lock, or a quit ends it from the shell (shell:escape)
       const mine = countdown // canceled, or replaced by a newer countdown: this one stops
       while (countdown === mine && mine.n > 0) {
         await new Promise((r) => setTimeout(r, 1000))
@@ -309,6 +296,7 @@
     }
     invoke('shell:start', startRequest(target)) // the shell keeps the target (the pen's display)
   }
+  const stopCountdown = () => ((countdown = null), invoke('shell:countdown', false, 'toolbar'))
 
   async function pickInput(kind: 'camera' | 'mic', el: HTMLElement) {
     const list = kind === 'camera' ? lists.cameras : lists.mics
@@ -339,20 +327,17 @@
       ['hideDesktopIcons', 'Hide Desktop Icons'],
       ['autoZoom', 'Auto Zoom'],
     ]
-    const [captures, projects]: MenuItem[][] = await Promise.all([invoke('shell:captures').catch(() => []), invoke('shell:projects').catch(() => [])])
     const id = await popup(
       [
         ...toggles.map(([id, label]) => ({ id, label, checked: !!s[id] })),
         { separator: true },
-        { label: 'Recent Captures', enabled: captures.length > 0, submenu: captures },
-        { label: 'Recent Projects', enabled: projects.length > 0, submenu: projects },
+        { id: 'recent', label: 'Recent Captures…' },
         { id: 'open', label: 'Open Project…' },
         { id: 'settings', label: 'Settings…' },
       ],
       el,
     )
-    if (captures.some((c) => c.id === id)) invoke('shell:reopen', id)
-    else if (projects.some((p) => p.id === id)) invoke('shell:open-project', id)
+    if (id === 'recent') invoke('recent:show')
     else if (id === 'open') invoke('shell:open-project')
     else if (id === 'settings') invoke('shell:open-settings')
     else if (id) setSettings({ [id]: !s[id as keyof Settings] })
@@ -362,7 +347,7 @@
 <svelte:window
   onkeydown={(e) => {
     if (e.key !== 'Escape') return
-    if (countdown) countdown = null
+    if (countdown) stopCountdown()
     else if (shell.update) invoke('update:later')
     else invoke('shell:close-picker')
   }}
@@ -390,7 +375,7 @@
       <span class="n">{countdown.n}</span>
       <span>Recording {countdown.name}…</span>
       {#if countdown.zoom}<ZoomHint />{/if}
-      <button class="action" onclick={() => (countdown = null)}>Cancel</button>
+      <button class="action" onclick={stopCountdown}>Cancel</button>
     </div>
   {:else}
     {@const c = chosen.box}

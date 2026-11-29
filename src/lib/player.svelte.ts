@@ -127,7 +127,7 @@ export function attach(c: HTMLCanvasElement): () => void {
     })
     .catch(fail)
   raf = requestAnimationFrame(frame)
-  pump = setInterval(feed, 50) // audio keeps flowing even when rAF is throttled
+  pump = setInterval(() => stopAtEnd() || feed(), 50) // audio keeps flowing, and ends, even when rAF is throttled
   void ensureAudio() // ready before the first play, so it starts as fast as every later one
   const detach = () => {
     if (detachCurrent !== detach) return
@@ -153,10 +153,23 @@ export function attach(c: HTMLCanvasElement): () => void {
   return (detachCurrent = detach)
 }
 
+/** Whether output time `t` is the end of the video: playing stops there, and play from there starts over. */
+export const atEnd = (t = player.time) => t >= player.duration - 1e-3
+
+/** Playing reached the end: it pauses with the playhead on the end. The frame loop and the audio pump
+ *  both check, since a minimized editor gets no frames while its timers still run. */
+function stopAtEnd(): boolean {
+  if (!player.playing || !atEnd(clock())) return false
+  pause()
+  player.time = player.duration
+  keepPlayhead()
+  return true
+}
+
 export function play() {
   if (player.playing || !prepared) return
   catchUp()
-  if (player.time >= player.duration - 1e-3) player.time = 0
+  if (atEnd()) player.time = 0
   player.hover = null
   player.playing = true
   void invoke('prerender:hold', true).catch(() => {}) // background export waits: playback gets the GPU and media engine
@@ -263,13 +276,7 @@ function frame(ts: number) {
   // Debounced re-prepare, one at a time: after 40 ms of quiet, or every 150 ms during a continuous drag. A
   // still prepares in no time, so it follows each edit at once: a shape drawn on it follows the pointer.
   if (stale && !preparing && (isStill(project.sources) || ts - staleAt > 40 || ts - preparedAt > 150)) rebuild(project, w, h)
-  if (player.playing) {
-    const t = clock()
-    if (t >= player.duration) {
-      pause()
-      player.time = player.duration
-    } else player.time = t
-  }
+  if (player.playing && !stopAtEnd()) player.time = clock()
   if (!prepared || !renderer) return
   if (player.playing) prefetchCut(prepared, media, player.time)
   if (inFlight) {

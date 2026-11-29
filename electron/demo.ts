@@ -11,6 +11,11 @@
 //   target as a hand would (src/shared/demo.ts), logged as the recorder logs it, in video px.
 //   A run that fails leaves nothing: until its last step the bundle holds only .part files, which a
 //   crash leaves to recoverBundles, and a failed step removes the bundle.
+//   Every wait on the page, the debugger, and the encoder has a limit, and so has the recording as a
+//   whole: a page whose main thread spins fails its step instead of holding the one demo slot. The slot
+//   covers the recording only; the exports, frames, and upload after it let the next demo record.
+//   Each run is `demo` work (electron/work.ts): a quit asks about it and stops it, and the away restart
+//   waits for it. Its id and answer are kept in <userData>/agents.json (electron/mcp.ts).
 //
 //   Encoder window: demo:ready(codec)   demo:write(position, bytes)   demo:done()   demo:fail(message)
 //   event demo:finish()   to it: the last frame is in, so it closes the file
@@ -23,7 +28,10 @@ import { createBundle, probe, projectsDir, readProject, updateProject, writeNewR
 import { recordingName } from './recording.ts'
 import { exportListeners, exportWithoutAsking, SIGNED_OUT } from './export.ts'
 import { accountToken } from './account.ts'
-import { shareFile } from './share.ts'
+import { shareFile, shareFor } from './share.ts'
+import { begin } from './work.ts'
+import { log } from './log.ts'
+import { ledger } from './mcp.ts'
 import { parseLink } from './feedback.ts'
 import { ShareError } from './upload.ts'
 import { openWindow } from './windows.ts'
@@ -41,7 +49,23 @@ type Progress = (percent: number, message: string) => void
 /** get_frame: a project's frame, rendered as the export renders it. */
 type Frame = (a: Args) => Promise<{ image?: Image }>
 type Done = { index: number; label: string; say?: string; ok: boolean; start: number; end: number; error?: string }
-type Run = { id: string; name: string; phase: string; percent: number; tell: Set<() => void>; result?: Promise<Result> }
+type Run = {
+  id: string
+  name: string
+  phase: string
+  percent: number
+  tell: Set<() => void>
+  result?: Promise<Result>
+  ended?: boolean
+  project?: string // the bundle, once recorded
+  upload?: string // the MP4 being shared
+  /** Why the run was stopped (a quit, the watchdog); `stopped` then rejects with it. */
+  why?: string
+  stopped: Promise<never>
+  stop(why: string): void
+}
+/** A run as agents.json keeps it: its answer without the images, which are too big to keep. */
+type Kept = { name: string; project?: string; upload?: string; result?: { text: string; data: Record<string, unknown>; failed?: boolean }; images?: number }
 
 const SCALE = 2 // video px per CSS px, as on a Retina screen
 const FPS = 30 // the recorder's default
@@ -51,6 +75,10 @@ const LOAD_MS = 30_000
 const LEAD_MS = 800 // the page before the first step
 const TAIL_MS = 1500 // and after the last
 const MAX_SECONDS = 600
+const RECORD_MS = (MAX_SECONDS + 120) * 1000 // the whole recording, load and save included: the watchdog
+const ANSWER_MS = 5000 // the page, its debugger, or the encoder takes one command by then
+const MAX_DROPS = 10 // frames the encoder may miss before the video is too choppy to keep
+const FRAMES_MS = 60_000 // the step images, all of them
 const CPS = 12 // typing, characters a second
 const FRAME_HEIGHT = 540
 const WORLD = 1024 // the isolated world Grip reads the page from: page scripts never see it
@@ -63,14 +91,40 @@ function within<T>(p: Promise<T>, ms: number, late: string): Promise<T> {
   p.catch(() => {}) // settled after the race too: never unhandled
   return Promise.race([p, new Promise<never>((_, no) => (timer = setTimeout(() => no(new Error(late)), ms)))]).finally(() => clearTimeout(timer))
 }
+/** `p`, or the run's Stop once it is stopped. */
+const unless = <T>(run: Run, p: Promise<T>) => Promise.race([p, run.stopped])
 const sec = (t: number) => Math.round(t * 100) / 100
 const quote = (s: Selector) => ('css' in s ? s.css : s.exact ? `text="${s.text}"` : `text=${s.text}`)
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 /** A step that could not go on: why, in plain language. */
 class Stop extends Error {}
 
-const runs = new Map<string, Run>() // the last 20, so export_status answers for a finished one too
-let busy: Run | undefined
+const runs = new Map<string, Run>() // this run's, with their images: every live one, and the last 20 ended
+const kept = ledger<Kept>('demos', 50, (k) => !k.result)
+let busy: Run | undefined // the run recording now: one at a time, for the one encoder and the demo session
+
+const keep = (run: Run, r?: Result) =>
+  kept.set(run.id, { name: run.name, project: run.project, upload: run.upload, ...(r && { result: { text: r.text, data: r.data, failed: r.failed }, images: r.images?.length }) })
+
+function newRun(name: string): Run {
+  const { promise, reject } = Promise.withResolvers<never>()
+  promise.catch(() => {}) // every wait of the run races it, and none may be waiting when it rejects
+  const run: Run = {
+    id: randomUUID(),
+    name,
+    phase: 'Loading the page',
+    percent: 0,
+    tell: new Set(),
+    stopped: promise,
+    stop(why) {
+      if (run.why || run.ended) return
+      run.why = why
+      log(`[demo] ${run.id} stopping: ${why}`)
+      reject(new Stop(why))
+    },
+  }
+  return run
+}
 
 /** record_demo: waits up to 45 s, then answers with the run's id for export_status. */
 export function recordDemo(a: Args, progress: Progress, frame: Frame): Promise<Result> {
@@ -79,24 +133,66 @@ export function recordDemo(a: Args, progress: Progress, frame: Frame): Promise<R
   const versionOf = a.link === undefined ? undefined : parseLink(a.link).id
   if (versionOf) demo.share = true
   if (demo.share && !accountToken()) throw new Error(SIGNED_OUT)
-  if (busy) throw new Error(`Grip records one demo at a time, and “${busy.name}” is still going: export_status with the id ${busy.id} waits for it.`)
+  if (busy) throw new Error(`Grip records one demo at a time, and “${busy.name}” is still recording: export_status with the id ${busy.id} waits for it.`)
   const name = demo.title ?? recordingName(new Date(), (n) => existsSync(join(projectsDir(), `${n}.grip`)), 'Demo')
-  const run: Run = (busy = { id: randomUUID(), name, phase: 'Loading the page', percent: 0, tell: new Set() })
-  run.result = make(run, demo, frame, versionOf)
+  const run = (busy = newRun(name))
+  const free = () => {
+    clearTimeout(watchdog)
+    if (busy === run) busy = undefined
+  }
+  // Whatever hangs, the slot is free again by RECORD_MS, and the run stops.
+  const watchdog = setTimeout(() => {
+    run.stop(`the recording took over ${RECORD_MS / 60_000} minutes`)
+    free()
+  }, RECORD_MS)
+  const work = begin('demo', name, { abort: () => run.stop('Grip quit before the demo finished') })
+  log(`[demo] ${run.id} “${name}”: ${demo.url}, ${count(demo.steps.length, 'step')}${demo.share ? ', shared' : ''}`)
+  run.result = make(run, demo, frame, versionOf, free)
     .catch((e): Result => {
-      const text = plainError(e).message
-      return { text, data: { message: text, id: run.id, state: 'failed' }, failed: true }
+      const text = `${plainError(e).message}${run.project ? ` Its project is at ${run.project}: export_project exports it.` : ''}`
+      return { text, data: { message: text, id: run.id, state: 'failed', ...(run.project && { project: run.project }) }, failed: true }
     })
-    .finally(() => (busy = undefined))
+    .then((r) => {
+      free()
+      run.ended = true
+      keep(run, r)
+      log(`[demo] ${run.id} ${r.failed ? `failed: ${r.text.split('\n')[0]}` : 'done'}`)
+      work.end(r.failed ? 'failed' : 'done')
+      return r
+    })
   runs.set(run.id, run)
-  if (runs.size > 20) runs.delete(runs.keys().next().value!)
+  keep(run)
+  const old = [...runs.values()].filter((r) => r.ended)
+  for (const r of old.slice(0, Math.max(0, old.length - 20))) runs.delete(r.id) // agents.json still answers for them
   return settle(run, progress)
 }
 
 /** export_status for a record_demo id; null for any other id. */
 export function demoStatus(id: unknown, progress: Progress): Promise<Result> | null {
   const run = typeof id === 'string' ? runs.get(id) : undefined
-  return run ? settle(run, progress) : null
+  if (run) return settle(run, progress)
+  const k = typeof id === 'string' ? kept.get(id) : undefined
+  return k ? Promise.resolve(restored(id as string, k)) : null
+}
+
+/** A run this process no longer holds: an earlier Grip's, or one of this Grip's past the last 20. A quit
+ *  stopped one that had not ended, but an upload it began goes on (electron/share.ts) and makes its link. */
+function restored(id: string, k: Kept): Result {
+  const share = k.upload && !k.result?.data.link ? shareFor(k.upload) : undefined
+  if (share?.link) {
+    const text = `Recorded “${k.name}”, and its link works now: ${share.link}\nProject: ${k.project}\nMP4: ${k.upload}`
+    return { text, data: { message: text, id, state: 'done', project: k.project, mp4: k.upload, link: share.link } }
+  }
+  if (share && share.state !== 'failed' && share.state !== 'canceled') {
+    const text = `The upload of “${k.name}” goes on, and its link is not made yet. export_status with the id ${id} answers again.`
+    return { text, data: { message: text, id, state: 'running', project: k.project } }
+  }
+  if (k.result) {
+    const text = `${k.result.text}${k.images ? '\nThe step images are no longer kept: get_frame renders each step at its time.' : ''}`
+    return { ...k.result, text, data: { ...k.result.data, message: text } }
+  }
+  const text = `Grip quit before the demo “${k.name}” finished.${k.project ? ` Its project is at ${k.project}: export_project exports it.` : ' It kept no project.'}`
+  return { text, data: { message: text, id, state: 'failed', ...(k.project && { project: k.project }) }, failed: true }
 }
 
 function settle(run: Run, progress: Progress): Promise<Result> {
@@ -136,10 +232,14 @@ function ended(id: string, progress: (p: number) => void): Promise<JobInfo> {
   )
 }
 
-async function make(run: Run, demo: Demo, frame: Frame, versionOf?: string): Promise<Result> {
-  const r = await record(run, demo)
+/** The run, from the page to its link. `recorded` frees the demo slot once the page and encoder are gone. */
+async function make(run: Run, demo: Demo, frame: Frame, versionOf: string | undefined, recorded: () => void): Promise<Result> {
+  const r = await record(run, demo).finally(recorded)
   if (!('bundle' in r)) return r
   const { bundle, done } = r
+  run.project = bundle
+  keep(run)
+  log(`[demo] ${run.id} recorded ${bundle}`)
   const map = timeMap((await readProject(bundle)).clips)
   const out = (t: number) => sec(toOutput(map, t) ?? t)
   const steps = done.map((s) => ({ index: s.index, label: s.label, ok: true, time: out(s.start), end: out(s.end) }))
@@ -157,29 +257,38 @@ async function make(run: Run, demo: Demo, frame: Frame, versionOf?: string): Pro
   )
   const images: Image[] = []
   let missing = ''
+  const until = Date.now() + FRAMES_MS
   for (const s of steps) {
+    if (Date.now() > until) {
+      missing = ` No frames from step ${s.index} on: they took over ${FRAMES_MS / 1000} s. get_frame renders each step at its time.`
+      break
+    }
     try {
-      const { image } = await frame({ project: bundle, time: s.end, size: FRAME_HEIGHT })
+      const { image } = await unless(run, frame({ project: bundle, time: s.end, size: FRAME_HEIGHT }))
       if (image) images.push(image)
     } catch (e) {
+      if (run.why) throw e
       missing = ` No frames from step ${s.index} on: ${plainError(e).message}`
       break
     }
   }
-  const [mp4, gif] = await Promise.all(exports)
+  const [mp4, gif] = await unless(run, Promise.all(exports))
 
   let link: string | undefined
   let version: number | undefined
   let shared = ''
   if (demo.share && mp4.state === 'done') {
     stage(run, 'Uploading', 95)
+    run.upload = mp4.path
+    keep(run) // a quit now leaves the upload to the next launch, which makes the link export_status finds
     try {
-      const job = await shareFile(mp4.path, { title: demo.title ?? run.name, project: bundle, private: demo.private, chapters: marks, versionOf, ...(gif.state === 'done' && { gif: gif.path }), copy: false })
+      const job = await unless(run, shareFile(mp4.path, { title: demo.title ?? run.name, project: bundle, private: demo.private, chapters: marks, versionOf, ...(gif.state === 'done' && { gif: gif.path }), copy: false }))
       link = job?.link
       version = versionOf ? job?.remote?.version : undefined
       const as = version ? `, version ${version}: wherever the link was posted, it plays once uploaded` : ''
       shared = link ? `\nLink: ${link}${as} (the video keeps uploading in the background)` : '\nThe upload was canceled in Grip.'
     } catch (e) {
+      if (run.why) throw e
       shared = `\n${e instanceof ShareError && e.status === 402 ? e.message : `The video was saved, but the upload failed: ${plainError(e).message}`}`
     }
   }
@@ -263,8 +372,8 @@ async function demoSession() {
     ses.setPermissionCheckHandler(() => false)
     ses.on('will-download', (e) => e.preventDefault())
   }
-  await ses.clearStorageData()
-  await ses.clearCache()
+  await within(ses.clearStorageData(), 10_000, 'Grip could not clear the demo page’s storage within 10 s.')
+  await within(ses.clearCache(), 10_000, 'Grip could not clear the demo page’s cache within 10 s.')
   return ses
 }
 
@@ -307,6 +416,8 @@ async function record(run: Run, demo: Demo): Promise<Result | { bundle: string; 
   let broken = '' // why the page or the encoder stopped
   const done: Done[] = []
   let current: Done | undefined
+  /** Every wait on the page, its debugger, or the encoder: `late` once `ms` pass, a Stop once the run stops. */
+  const bound = <T>(p: Promise<T>, ms: number, late: string) => within(unless(run, p), ms, late)
   try {
     wc.setFrameRate(FPS)
     wc.setWindowOpenHandler(() => ({ action: 'deny' }))
@@ -316,9 +427,9 @@ async function record(run: Run, demo: Demo): Promise<Result | { bundle: string; 
     wc.on('render-process-gone', (_e, d) => (broken = `the page stopped (${d.reason})`))
     // A hidden page has no focus: emulated, typing lands, and :focus styles show as they would on screen.
     // The debugger answers only once the page has a renderer, so a blank page comes first.
-    await within(wc.loadURL('about:blank'), LOAD_MS, 'Grip could not open a page.')
+    await bound(wc.loadURL('about:blank'), LOAD_MS, 'Grip could not open a page.')
     wc.debugger.attach('1.3')
-    await within(wc.debugger.sendCommand('Emulation.setFocusEmulationEnabled', { enabled: true }), 5000, 'Grip could not focus the page.')
+    await bound(wc.debugger.sendCommand('Emulation.setFocusEmulationEnabled', { enabled: true }), ANSWER_MS, 'Grip could not focus the page.')
 
     // Frames: a page paints only when it changes, and invalidate() paints no texture, so the latest paint is
     // held: it opens the video and closes it. A paint waits while one is on its way, so the encoder sets
@@ -329,17 +440,22 @@ async function record(run: Run, demo: Demo): Promise<Result | { bundle: string; 
     const first = new Promise<void>((r) => (painted = r))
     let sending = false
     let next: { shot: Shot; ms: number } | undefined
+    let drops = 0 // a dropped paint shows the one before it until the next: a few stutter, more fail the run
     const send = async (shot: Shot, ms: number) => {
       sending = true
       const imported = sharedTexture.importSharedTexture({ textureInfo: shot.texture.textureInfo, allReferencesReleased: () => drop(shot) })
       try {
-        await sharedTexture.sendSharedTexture({ frame: enc!.webContents.mainFrame, importedSharedTexture: imported }, t0 === undefined ? 0 : (ms - t0) / 1000)
+        await within(sharedTexture.sendSharedTexture({ frame: enc!.webContents.mainFrame, importedSharedTexture: imported }, t0 === undefined ? 0 : (ms - t0) / 1000), ANSWER_MS, `took no frame for ${ANSWER_MS / 1000} s`)
         if (t0 === undefined) {
           t0 = ms
           painted()
         }
       } catch (e) {
-        console.warn('[demo] a frame did not reach the encoder:', e)
+        if (!drops++) log(`[demo] ${run.id} a frame did not reach the encoder: ${plainError(e).message}`)
+        if (drops > MAX_DROPS && !broken) {
+          broken = `${drops} frames did not reach Grip’s encoder, so the video would stutter`
+          log(`[demo] ${run.id} ${broken}`)
+        }
       } finally {
         imported.release()
       }
@@ -361,8 +477,8 @@ async function record(run: Run, demo: Demo): Promise<Result | { bundle: string; 
       if (live) queue(held)
     })
 
-    await within(wc.loadURL(demo.url), LOAD_MS, `it did not finish loading within ${LOAD_MS / 1000} s`).catch((e) => {
-      throw new Error(`Grip could not load ${demo.url}: ${broken || plainError(e).message}`)
+    await bound(wc.loadURL(demo.url), LOAD_MS, `it did not finish loading within ${LOAD_MS / 1000} s`).catch((e) => {
+      throw e instanceof Stop ? e : new Error(`Grip could not load ${demo.url}: ${broken || plainError(e).message}`)
     })
     if (broken) throw new Error(`Grip could not load ${demo.url}: ${broken}.`)
 
@@ -394,18 +510,18 @@ async function record(run: Run, demo: Demo): Promise<Result | { bundle: string; 
       },
     }
     enc.webContents.on('render-process-gone', (_e, d) => encoder?.wc === encWin.webContents && encoder.fail(`its window stopped (${d.reason})`))
-    await within(started, 20_000, 'Grip’s encoder did not start within 20 s.')
+    await bound(started, 20_000, 'Grip’s encoder did not start within 20 s.')
 
     // Recording from the first frame on.
     const events: InputEvent[] = []
     const now = () => (performance.now() - t0!) / 1000
-    const log = (e: Record<string, unknown>) => events.push({ t: Math.round(now() * 1e4) / 1e4, ...e } as InputEvent)
+    const event = (e: Record<string, unknown>) => events.push({ t: Math.round(now() * 1e4) / 1e4, ...e } as InputEvent)
     live = true
     if (held) queue(held)
-    await within(first, 5000, `${demo.url} painted nothing within 5 s.`)
+    await bound(first, 5000, `${demo.url} painted nothing within 5 s.`)
 
     let kind: 'arrow' | 'pointer' | 'ibeam' = 'arrow'
-    const shown = () => log({ type: 'cursor', id: kind, hotX: 8, hotY: 8, w: 64, h: 64, scale: SCALE, kind }) // the built-in set draws it
+    const shown = () => event({ type: 'cursor', id: kind, hotX: 8, hotY: 8, w: 64, h: 64, scale: SCALE, kind }) // the built-in set draws it
     // Chromium's names: 'pointer' is the arrow, 'hand' the pointing hand.
     wc.on('cursor-changed', (_e, type) => {
       const k = type === 'hand' ? 'pointer' : type === 'text' || type === 'vertical-text' ? 'ibeam' : 'arrow'
@@ -415,14 +531,23 @@ async function record(run: Run, demo: Demo): Promise<Result | { bundle: string; 
     })
     shown()
     let pointer: Pt = [demo.width / 2, demo.height / 2]
-    const check = () => {
-      if (broken) throw new Stop(broken)
+    const alive = () => {
+      if (run.why || broken) throw new Stop(run.why || broken)
     }
-    const look = async (sel: Selector, reveal = false): Promise<Look> =>
-      wc.executeJavaScriptInIsolatedWorld(WORLD, [{ code: `(${lookup.toString()})(${JSON.stringify(sel)}, ${reveal})` }]).catch(() => ({ state: 'missing' })) // mid-navigation
+    const check = () => {
+      alive()
+      if (now() > MAX_SECONDS) throw new Stop(`the demo ran past ${MAX_SECONDS / 60} minutes`)
+    }
+    // A page whose main thread spins never answers: the step fails instead of waiting for ever.
+    const look = (sel: Selector, reveal = false): Promise<Look> =>
+      bound(
+        wc.executeJavaScriptInIsolatedWorld(WORLD, [{ code: `(${lookup.toString()})(${JSON.stringify(sel)}, ${reveal})` }]).catch((): Look => ({ state: 'missing' })), // mid-navigation
+        STEP_MS,
+        `the page stopped answering for ${STEP_MS / 1000} s`,
+      )
     const moveTo = ([x, y]: Pt) => {
       wc.sendInputEvent({ type: 'mouseMove', x: Math.round(x), y: Math.round(y) })
-      log({ type: 'move', x: x * SCALE, y: y * SCALE })
+      event({ type: 'move', x: x * SCALE, y: y * SCALE })
       pointer = [x, y]
     }
     const travelTo = async (to: Pt) => {
@@ -436,28 +561,29 @@ async function record(run: Run, demo: Demo): Promise<Result | { bundle: string; 
     }
     const click = async ([x, y]: Pt) => {
       const [cx, cy] = [Math.round(x), Math.round(y)]
-      log({ type: 'down', x: x * SCALE, y: y * SCALE, button: 'left' })
+      event({ type: 'down', x: x * SCALE, y: y * SCALE, button: 'left' })
       wc.sendInputEvent({ type: 'mouseDown', x: cx, y: cy, button: 'left', clickCount: 1 })
       await sleep(90)
       wc.sendInputEvent({ type: 'mouseUp', x: cx, y: cy, button: 'left', clickCount: 1 })
-      log({ type: 'up', x: x * SCALE, y: y * SCALE, button: 'left' })
+      event({ type: 'up', x: x * SCALE, y: y * SCALE, button: 'left' })
     }
     const press = async (k: Key) => {
-      log({ type: 'key', down: true, key: k.label, code: 0, mods: k.mods })
+      event({ type: 'key', down: true, key: k.label, code: 0, mods: k.mods })
       if (k.edit) {
         // ⌘A, ⌘Z, ⌘←: the editing command goes with the key, and runs unless the page takes the key itself.
         const { command, key, code, vk } = k.edit
         const e = { key, code, windowsVirtualKeyCode: vk, modifiers: k.modifiers.reduce((b, m) => b | { alt: 1, control: 2, meta: 4, shift: 8 }[m], 0) }
-        await wc.debugger.sendCommand('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...e, commands: [command] })
+        const late = `the page did not take ${k.label} within ${ANSWER_MS / 1000} s`
+        await bound(wc.debugger.sendCommand('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...e, commands: [command] }), ANSWER_MS, late)
         await sleep(60)
-        await wc.debugger.sendCommand('Input.dispatchKeyEvent', { type: 'keyUp', ...e })
+        await bound(wc.debugger.sendCommand('Input.dispatchKeyEvent', { type: 'keyUp', ...e }), ANSWER_MS, late)
       } else {
         wc.sendInputEvent({ type: 'keyDown', keyCode: k.code, modifiers: k.modifiers })
         if (k.char) wc.sendInputEvent({ type: 'char', keyCode: k.char, modifiers: k.modifiers })
         await sleep(60)
         wc.sendInputEvent({ type: 'keyUp', keyCode: k.code, modifiers: k.modifiers })
       }
-      log({ type: 'key', down: false, key: k.label, code: 0, mods: k.mods })
+      event({ type: 'key', down: false, key: k.label, code: 0, mods: k.mods })
     }
     const typeText = async (text: string) => {
       const from = performance.now() / 1000
@@ -470,14 +596,14 @@ async function record(run: Run, demo: Demo): Promise<Result | { bundle: string; 
         }
         const key = ch === ' ' ? 'Space' : ch
         const mods: Modifier[] = /[A-Z]/.test(ch) ? ['⇧'] : []
-        log({ type: 'key', down: true, key, code: 0, mods })
+        event({ type: 'key', down: true, key, code: 0, mods })
         if (/^[\x20-\x7e]$/.test(ch)) {
           wc.sendInputEvent({ type: 'keyDown', keyCode: ch })
           wc.sendInputEvent({ type: 'char', keyCode: ch })
           await sleep(40)
           wc.sendInputEvent({ type: 'keyUp', keyCode: ch })
-        } else await wc.insertText(ch) // accents, emoji: no key on a US layout types them
-        log({ type: 'key', down: false, key, code: 0, mods })
+        } else await bound(wc.insertText(ch), ANSWER_MS, `the page did not take “${ch}” within ${ANSWER_MS / 1000} s`) // accents, emoji: no key on a US layout types them
+        event({ type: 'key', down: false, key, code: 0, mods })
       }
     }
     /** Wheel the page under the pointer until (x, y) is in the middle of the view, as a hand scrolls. */
@@ -493,7 +619,7 @@ async function record(run: Run, demo: Demo): Promise<Result | { bundle: string; 
         const [px, py] = pointer.map(Math.round)
         if (wx || wy) {
           wc.sendInputEvent({ type: 'mouseWheel', x: px, y: py, deltaX: wx, deltaY: wy, canScroll: true, hasPreciseScrollingDeltas: true })
-          log({ type: 'scroll', x: pointer[0] * SCALE, y: pointer[1] * SCALE, dx: wx * SCALE, dy: wy * SCALE })
+          event({ type: 'scroll', x: pointer[0] * SCALE, y: pointer[1] * SCALE, dx: wx * SCALE, dy: wy * SCALE })
         }
         if (p >= 1) break
       }
@@ -537,8 +663,11 @@ async function record(run: Run, demo: Demo): Promise<Result | { bundle: string; 
     }
     /** Let the page answer: `ms`, then any load a step started. */
     const calm = async (ms: number) => {
-      await sleep(ms)
-      for (const until = performance.now() + LOAD_MS; wc.isLoading(); await sleep(50)) if (performance.now() > until) throw new Stop(`the page did not finish loading within ${LOAD_MS / 1000} s`)
+      await unless(run, sleep(ms)) // a quit or the watchdog stops a long wait step at once
+      for (const until = performance.now() + LOAD_MS; wc.isLoading(); await sleep(50)) {
+        check()
+        if (performance.now() > until) throw new Stop(`the page did not finish loading within ${LOAD_MS / 1000} s`)
+      }
       check()
     }
     const act = async (s: Step) => {
@@ -579,7 +708,6 @@ async function record(run: Run, demo: Demo): Promise<Result | { bundle: string; 
       check()
       done.push({ ...current, ok: true, end: now() })
       current = undefined
-      if (now() > MAX_SECONDS) throw new Stop(`the demo ran past ${MAX_SECONDS / 60} minutes`)
     }
     await sleep(TAIL_MS)
 
@@ -587,9 +715,10 @@ async function record(run: Run, demo: Demo): Promise<Result | { bundle: string; 
     stage(run, 'Saving the recording', 50)
     queue(held!)
     live = false
-    while (sending) await sleep(10)
+    while (sending) await sleep(10) // each send gives up after ANSWER_MS
+    alive() // frames the encoder missed at the end fail the run too
     enc.webContents.send('demo:finish')
-    await within(finished, 30_000, 'Grip’s encoder did not finish the file within 30 s.')
+    await bound(finished, 30_000, 'Grip’s encoder did not finish the file within 30 s.')
     await fh.close()
     fh = undefined
     await writeFile(join(bundle, 'sources', 'events.jsonl'), events.map((e) => JSON.stringify(e)).join('\n') + '\n')
@@ -605,8 +734,9 @@ async function record(run: Run, demo: Demo): Promise<Result | { bundle: string; 
     return { bundle, done }
   } catch (e) {
     if (!bundle || !(e instanceof Stop || current)) throw e
-    // A step failed: say which and why, show the page as it gave up, and keep nothing.
-    const shot = await wc.capturePage().catch(() => null)
+    // A step failed: say which and why, show the page as it gave up, and keep nothing. A stopped run
+    // (a quit) does not wait for the picture.
+    const shot = run.why || wc.isDestroyed() ? null : await within(wc.capturePage(), ANSWER_MS, 'no picture').catch(() => null)
     const image = shot && !shot.isEmpty() ? shot.resize({ height: FRAME_HEIGHT, quality: 'good' }).toJPEG(80) : null
     const failedStep = current ?? done.at(-1)
     const reason = e instanceof Stop ? e.message : plainError(e).message
@@ -617,9 +747,10 @@ async function record(run: Run, demo: Demo): Promise<Result | { bundle: string; 
   } finally {
     if (encoder?.wc === enc?.webContents) encoder = undefined
     if (held) drop(held)
-    if (wc.debugger.isAttached()) wc.debugger.detach()
-    page.destroy()
-    enc?.destroy()
+    // A quit may have closed the windows first.
+    if (!wc.isDestroyed() && wc.debugger.isAttached()) wc.debugger.detach()
+    if (!page.isDestroyed()) page.destroy()
+    if (enc && !enc.isDestroyed()) enc.destroy()
     await fh?.close().catch(() => {})
     if (bundle && !existsSync(join(bundle, 'project.json'))) await rm(bundle, { recursive: true, force: true })
   }

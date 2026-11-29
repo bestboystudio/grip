@@ -44,5 +44,8 @@ Encoding, muxing, and delivery of the final video.
   Batch export asks for every destination first, then runs unattended in the background while the user keeps editing.
 - Export is one click: it repeats the last export, settings and destination alike (a file lands in the same folder unasked), and the ▾ menu beside it changes them, each setting in a submenu like any macOS menu.
   An export never holds the user: the menu closes as it starts, the button and the menu bar icon carry the progress ring, and a notification says when it is done.
+- A queued or running job is `export` work: a quit cancels it and removes its partial file; for a link, the share's `upload` work takes over once the file is complete.
+- A job canceled while its file opens never starts; an export window silent for 60 s plus 20 ms per recorded second fails its job, so nothing sits at Starting 0%.
+- The Share button's temp export belongs to its editor and goes with it; `export:list` keeps the last 100 ended jobs.
 
 Done when a 2-hour 4K project exports without a stall, matches the preview frame for frame, and opens everywhere.

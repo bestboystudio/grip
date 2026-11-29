@@ -69,7 +69,9 @@
   // saved, a recording once it shows (unless reopened) or its copy or link is done. The pointer on it,
   // an export under way, or a failure to read holds it. A recording's card that stayed until closed
   // sat over the user's work after every take.
-  const settled = $derived(shot ? !!did : job ? ['done', 'canceled'].includes(job.state) : !query.has('reopened'))
+  // A link's sign-in in the browser holds it too: the job it starts reports here, not as a notification.
+  let asking = $state(false)
+  const settled = $derived(!asking && (shot ? !!did : job ? ['done', 'canceled'].includes(job.state) : !query.has('reopened')))
   $effect(() => {
     if (!settled || hovered) return
     const t = setTimeout(close, 4000)
@@ -77,7 +79,8 @@
   })
 
   async function run(dest: 'clipboard' | 'share', options: ExportOptions) {
-    if (active) return
+    if (active || asking) return
+    asking = true
     try {
       // null: canceled, such as a link's sign-in left unfinished in the browser
       const queued: JobInfo[] | null = await invoke('export:enqueue', [{ bundle, options, dest, quiet: true }])
@@ -85,6 +88,8 @@
       job = seen.get(queued[0].id) ?? queued[0]
     } catch (e) {
       job = { state: 'failed', error: (e as Error).message } as JobInfo
+    } finally {
+      asking = false
     }
   }
 
@@ -153,9 +158,9 @@
       ></video>
       <!-- A recording's actions sit over its picture, shown while the pointer is on the card. -->
       <div class="overlay">
-        <button class="btn primary" disabled={active} onclick={() => run('clipboard', PRESETS.mp4)} title="Copy an MP4 under 20 MB, to paste anywhere"><Icon name="copy" size={16} />Copy</button>
-        <button class="btn" disabled={active} onclick={() => run('clipboard', PRESETS.gif)} title="Copy a GIF under 10 MB"><Icon name="image" size={16} />GIF</button>
-        <button class="btn" disabled={active} onclick={() => run('share', defaultOptions())} title="Upload and copy a link"><Icon name="link" size={16} />Link</button>
+        <button class="btn primary" disabled={active || asking} onclick={() => run('clipboard', PRESETS.mp4)} title="Copy an MP4 under 20 MB, to paste anywhere"><Icon name="copy" size={16} />Copy</button>
+        <button class="btn" disabled={active || asking} onclick={() => run('clipboard', PRESETS.gif)} title="Copy a GIF under 10 MB"><Icon name="image" size={16} />GIF</button>
+        <button class="btn" disabled={active || asking} onclick={() => run('share', defaultOptions())} title="Upload and copy a link"><Icon name="link" size={16} />Link</button>
         <button class="btn" onclick={edit} title="Open in the editor"><Icon name="edit" size={16} />Edit</button>
       </div>
     {/if}

@@ -34,6 +34,7 @@ use objc2_screen_capture_kit::{
 };
 
 use super::{Rect, Target, Tracks};
+use crate::lock;
 use crate::input::CaptureGeometry;
 use crate::permissions::{Permission, PermissionStatus, missing, permission_status};
 use crate::writer::{fit_encoder, interleaved_f32, ns_error};
@@ -508,7 +509,7 @@ fn follow_window(t: &Tracks, info: &NSDictionary<NSString, AnyObject>) {
     if cs <= 0.0 || sf <= 0.0 {
         return;
     }
-    let mut g = t.geometry.lock().unwrap();
+    let mut g = lock(&t.geometry);
     let scale = cs * sf;
     g.x = screen.origin.x - content.origin.x / cs;
     g.y = screen.origin.y - content.origin.y / cs;
@@ -527,9 +528,11 @@ fn wait(start: impl FnOnce(&block2::DynBlock<dyn Fn(*mut NSError)>)) -> Result<(
     match rx.recv_timeout(Duration::from_secs(10)) {
         Ok(None) => Ok(()),
         Ok(Some(e)) => Err(e),
-        Err(_) => Err("Timed out waiting for screen capture".into()),
+        Err(_) => Err(TIMED_OUT.into()),
     }
 }
+
+const TIMED_OUT: &str = "Timed out waiting for screen capture";
 
 /// A running SCStream feeding `Tracks`.
 pub struct Stream {
@@ -564,14 +567,27 @@ impl Stream {
             }
             .map_err(|e| ns_error(&e))?;
         }
-        wait(|done| unsafe { stream.startCaptureWithCompletionHandler(Some(done)) })
-            .map_err(|e| format!("Screen capture did not start: {e}"))?;
-        Ok(Self { stream, _output: output, _queues: queues })
+        let started = wait(|done| unsafe { stream.startCaptureWithCompletionHandler(Some(done)) });
+        let this = Self { stream, _output: output, _queues: queues };
+        match started {
+            Ok(()) => Ok(this),
+            Err(e) => {
+                if e == TIMED_OUT {
+                    this.stop(); // it may start late
+                }
+                Err(format!("Screen capture did not start: {e}"))
+            }
+        }
     }
 
     pub fn stop(self) {
-        // Errors here mean it already stopped (display gone, window closed): nothing to undo.
-        let _ = wait(|done| unsafe { self.stream.stopCaptureWithCompletionHandler(Some(done)) });
+        // Errors here mean it already stopped (display gone, window closed): nothing to undo. A
+        // stop that never answers may leave the stream running: keep it and its output alive, so
+        // a late frame reaches an output whose writers are gone instead of freed memory.
+        // ponytail: leaks one stream per stop ScreenCaptureKit never answers; rare, and gone at quit.
+        if wait(|done| unsafe { self.stream.stopCaptureWithCompletionHandler(Some(done)) }).is_err_and(|e| e == TIMED_OUT) {
+            std::mem::forget(self);
+        }
     }
 }
 

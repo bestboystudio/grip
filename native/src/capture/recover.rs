@@ -8,7 +8,7 @@ use std::fs::File;
 use std::os::unix::fs::FileExt;
 use std::path::Path;
 use std::sync::mpsc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use block2::RcBlock;
 use napi::bindgen_prelude::spawn_blocking;
@@ -261,8 +261,19 @@ fn remux(path: &Path) -> Result<(), String> {
         let _ = tx.send(());
     });
     unsafe { export.exportAsynchronouslyWithCompletionHandler(&done) };
-    // Passthrough copies at disk speed; hours of 4K take minutes.
-    rx.recv_timeout(Duration::from_secs(3600)).map_err(|_| "Timed out recovering the recording".to_string())?;
+    // Passthrough copies at disk speed and hours of 4K take minutes, so give up only on a copy
+    // that stopped moving, not on one that is long.
+    let (mut progress, mut moved) = (0.0, Instant::now());
+    while rx.recv_timeout(Duration::from_secs(1)).is_err() {
+        let now = unsafe { export.progress() };
+        if now > progress {
+            (progress, moved) = (now, Instant::now());
+        } else if moved.elapsed() > Duration::from_secs(60) {
+            unsafe { export.cancelExport() };
+            let _ = std::fs::remove_file(&tmp);
+            return Err("Recovering the recording stopped making progress".into());
+        }
+    }
     if unsafe { export.status() } != AVAssetExportSessionStatus::Completed {
         let _ = std::fs::remove_file(&tmp);
         return Err(unsafe { export.error() }.map_or("Recovery failed".into(), |e| ns_error(&e)));
@@ -447,6 +458,7 @@ mod tests {
 
     #[test]
     fn repairs_files_torn_at_any_byte() {
+        let _g = crate::clock::serial(); // one encoder at a time
         let root = std::env::temp_dir().join("studio-recover-tests");
         let _ = fs::remove_dir_all(&root);
         let mut files = vec![];

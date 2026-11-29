@@ -24,6 +24,7 @@ use objc2_av_foundation::{
 use objc2_core_media::{CMAudioFormatDescriptionGetStreamBasicDescription, CMSampleBuffer};
 use objc2_foundation::{NSArray, NSString};
 
+use crate::lock;
 use crate::writer::{AudioWriter, interleaved_f32, ns_error, pcm_settings};
 use crate::clock::{SessionClock, now_ns};
 use crate::permissions::{Permission, PermissionStatus, missing, permission_status};
@@ -156,10 +157,12 @@ impl Capture {
             }
             session.addInput(&input);
             session.addOutput(&output);
-            session.startRunning();
         }
-        if !unsafe { session.isRunning() } {
-            return Err("The microphone did not start.".into());
+        let name = unsafe { device.localizedName() }.to_string();
+        match crate::camera::start_running(&session) {
+            Some(true) => {}
+            Some(false) => return Err(format!("The microphone “{name}” could not be opened.")),
+            None => return Err(crate::camera::hung("microphone", &name)),
         }
         Ok(Self { session, device, _output: output, _delegate: delegate, _queue: queue })
     }
@@ -201,11 +204,11 @@ impl MicRecorder {
                 z.store(0, Ordering::Relaxed);
             }
             let Some(t) = clock.source_secs(host_ns) else { return };
-            if let Some(w) = w.lock().unwrap().as_mut() {
+            if let Some(w) = lock(&w).as_mut() {
                 w.push(t, samples);
             }
             if let Some((f, acc)) = &level {
-                let mut a = acc.lock().unwrap();
+                let mut a = lock(&acc);
                 if a.1.is_nan() {
                     a.1 = t;
                 }
@@ -222,7 +225,7 @@ impl MicRecorder {
         let capture = match Capture::start(device, ch, on_pcm) {
             Ok(c) => c,
             Err(e) => {
-                if let Some(w) = writer.lock().unwrap().take() {
+                if let Some(w) = lock(&writer).take() {
                     w.cancel();
                 }
                 let _ = std::fs::remove_file(path);
@@ -242,19 +245,19 @@ impl MicRecorder {
     }
 
     pub fn error(&self) -> Option<String> {
-        self.writer.lock().unwrap().as_ref().and_then(|w| w.error())
+        lock(&self.writer).as_ref().and_then(|w| w.error())
     }
 
     /// Stop and finalize, padded to `end`. Returns the duration.
     pub fn finish(self, end: f64) -> Result<f64, String> {
         drop(self.capture);
-        let w = self.writer.lock().unwrap().take().ok_or("Microphone already stopped")?;
+        let w = lock(&self.writer).take().ok_or("Microphone already stopped")?;
         w.finish(end)
     }
 
     pub fn cancel(self) {
         drop(self.capture);
-        if let Some(w) = self.writer.lock().unwrap().take() {
+        if let Some(w) = lock(&self.writer).take() {
             w.cancel();
         }
     }
@@ -276,16 +279,18 @@ static MONITOR: Mutex<Option<Capture>> = Mutex::new(None);
 static MONITOR_GEN: AtomicU64 = AtomicU64::new(0);
 
 /// Meter `micId` (default mic when absent) at ~30 Hz until `stopMicMonitor`. Replaces a running meter.
-#[napi(ts_return_type = "Promise<void>")]
+/// Resolves true once it meters, false when a later start or stop came first; rejects with a
+/// one-line reason when the mic does not open.
+#[napi(ts_return_type = "Promise<boolean>")]
 pub fn start_mic_monitor<'env>(
     env: &'env Env,
     mic_id: Option<String>,
     on_level: ThreadsafeFunction<MicLevel, (), MicLevel, napi::Status, false>,
-) -> napi::Result<PromiseRaw<'env, ()>> {
+) -> napi::Result<PromiseRaw<'env, bool>> {
     let generation = MONITOR_GEN.fetch_add(1, Ordering::SeqCst) + 1;
     let acc = Mutex::new((0f32, 0f64, 0usize, 0u64)); // peak, sum of squares, samples, window start
     let on_pcm: OnPcm = Box::new(move |host_ns, samples| {
-        let mut a = acc.lock().unwrap();
+        let mut a = lock(&acc);
         if a.3 == 0 {
             a.3 = host_ns;
         }
@@ -308,26 +313,27 @@ pub fn start_mic_monitor<'env>(
     })
 }
 
-/// The meter for start `generation`, unless a later start or stop superseded it.
-fn open_monitor(generation: u64, id: Option<&str>, on_pcm: OnPcm) -> Result<(), String> {
+/// The meter for start `generation`, unless a later start or stop superseded it: then false.
+fn open_monitor(generation: u64, id: Option<&str>, on_pcm: OnPcm) -> Result<bool, String> {
     let current = || MONITOR_GEN.load(Ordering::SeqCst) == generation;
     if !current() {
-        return Ok(());
+        return Ok(false);
     }
     let device = device(id)?;
     let ch = channels(&device);
     let capture = Capture::start(device, ch, on_pcm)?;
-    let mut slot = MONITOR.lock().unwrap();
-    let old = if current() { slot.replace(capture) } else { Some(capture) };
+    let mut slot = lock(&MONITOR);
+    let kept = current();
+    let old = if kept { slot.replace(capture) } else { Some(capture) };
     drop(slot);
     drop(old); // stops the session outside the lock
-    Ok(())
+    Ok(kept)
 }
 
 #[napi]
 pub fn stop_mic_monitor() {
     let old = {
-        let mut slot = MONITOR.lock().unwrap();
+        let mut slot = lock(&MONITOR);
         MONITOR_GEN.fetch_add(1, Ordering::SeqCst);
         slot.take()
     };
@@ -385,7 +391,7 @@ pub fn open_take<'env>(
 fn open(generation: u64, id: Option<&str>, path: &Path, level: OnLevel) -> Result<TakeMic, String> {
     let rec = MicRecorder::start(id, path, &TAKE_CLOCK, Some(level))?;
     let mic = TakeMic { name: rec.name.clone(), channels: rec.channels as u32 };
-    let mut slot = TAKE.lock().unwrap();
+    let mut slot = lock(&TAKE);
     let (old, err) = if TAKE_GEN.load(Ordering::SeqCst) == generation { (slot.replace(rec), None) } else { (Some(rec), Some("Voiceover cancelled")) };
     drop(slot);
     if let Some(old) = old {
@@ -426,7 +432,7 @@ pub fn cancel_take() {
 }
 
 fn take_take() -> Option<MicRecorder> {
-    let mut slot = TAKE.lock().unwrap();
+    let mut slot = lock(&TAKE);
     TAKE_GEN.fetch_add(1, Ordering::SeqCst);
     slot.take()
 }
@@ -457,7 +463,7 @@ mod tests {
     fn a_stop_while_the_meter_opens_keeps_the_mic_off() {
         let generation = MONITOR_GEN.fetch_add(1, Ordering::SeqCst) + 1; // start_mic_monitor on the JS thread
         stop_mic_monitor();
-        open_monitor(generation, None, Box::new(|_, _| {})).unwrap();
-        assert!(MONITOR.lock().unwrap().is_none());
+        assert_eq!(open_monitor(generation, None, Box::new(|_, _| {})), Ok(false), "superseded, not started");
+        assert!(lock(&MONITOR).is_none());
     }
 }

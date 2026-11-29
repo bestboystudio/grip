@@ -11,7 +11,8 @@
 // an install (scripts/update-e2e.ts).
 //
 // The journey (first open, each onboarding step, first recording, first export, coming back) is one marker each,
-// sent once: a marker waits in <userData>/usage.json until the platform takes it, and is retried at each launch.
+// sent once: a marker waits in <userData>/usage.json until the platform takes it, and is retried at each launch
+// and with later counts, offline no sooner than a backoff of a minute that doubles to an hour.
 // Every marker carries `cohort` (the local day of the first open) and `days` since it, so only a fresh install has
 // a journey. Closing onboarding before its end marks `setup_left`, with its page and how far the login switch explained itself.
 // `grip_day` counts each active local day, with whether Grip opens at login that day.
@@ -131,12 +132,19 @@ function setupSeconds(): Props {
 }
 
 const sending = new Set<string>()
+/** Offline (or the platform down), what waits goes again only after this (ms): a minute after the first
+ *  failed round, doubling to an hour, instead of with every count. A fresh launch tries at once. */
+let retryAt = 0
+let failures = 0
 /** Send once: `done` runs only after the platform took it, and a send in flight is never doubled. */
 function once(key: string, name: string, props: Props, done: () => void) {
-  if (sending.has(key)) return
+  if (sending.has(key) || Date.now() < retryAt) return
   sending.add(key)
   void send(name, props, accountToken())
-    .then((ok) => ok && (done(), save()))
+    .then((ok) => {
+      if (ok) return (retryAt = failures = 0), done(), save()
+      if (Date.now() >= retryAt) retryAt = Date.now() + 60e3 * 2 ** Math.min(failures++, 6) // one step per round of sends
+    })
     .finally(() => sending.delete(key))
 }
 
@@ -146,10 +154,14 @@ export function loginSet(on: boolean) {
   save()
 }
 
+/** Whether Grip opens at login: only an enabled item does. Electron's `openAtLogin` also reads true for one
+ *  waiting for the user's approval in System Settings (requires-approval). */
+const atLogin = () => app.getLoginItemSettings().status === 'enabled'
+
 /** Count a login item change Grip did not make, once the platform takes it; offline, the next look tries again. */
 function loginWatch() {
   const s = load()
-  const now = app.getLoginItemSettings().openAtLogin
+  const now = atLogin()
   if (s.login === now) return
   if (s.login === undefined || !on()) return loginSet(now) // a first look has nothing to compare with
   once('login', 'login_item', { on: now, where: 'system' }, () => (s.login = now))
@@ -173,7 +185,7 @@ function daily() {
       month_first: !s.day || s.day.slice(0, 7) !== day.slice(0, 7) ? 'yes' : 'no',
       // ponytail: an install older than the journey has no first open and reads as later.
       age: s.first ? age(daysBetween(s.first, day)) : 'later',
-      at_login: app.getLoginItemSettings().openAtLogin, // turned off later, in Settings or System Settings
+      at_login: atLogin(), // turned off later, in Settings or System Settings
     }
     once('day', 'day', props, () => (s.day = day))
   }
