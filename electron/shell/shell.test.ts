@@ -218,7 +218,7 @@ test('the menu bar export ring fills clockwise from 12 o\'clock', () => {
 
 test('what is new in an update, from GitHub release notes', () => {
   const li = (title: string, n: number) =>
-    `<li>${title} by <a class="user-mention notranslate" href="https://github.com/szymeo">@szymeo</a> in <a class="issue-link js-issue-link" href="https://github.com/bestboyhq/grip/pull/${n}">#${n}</a></li>`
+    `<li>${title} by <a class="user-mention notranslate" href="https://github.com/szymeo">@szymeo</a> in <a class="issue-link js-issue-link" href="https://github.com/bestboystudio/grip/pull/${n}">#${n}</a></li>`
   const note = (...items: string[]) => `<h2>What&#39;s Changed</h2>\n<ul>\n${items.join('\n')}\n</ul>\n<p><strong>Full Changelog</strong>: <a href="x"><tt>v0.36.0...v0.36.1</tt></a></p>`
   // Newest release first, as electron-updater lists them; chores and docs are no news to a user.
   const notes = [

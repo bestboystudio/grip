@@ -316,7 +316,7 @@ The stack: Electron and Svelte 5 for the app, a Rust addon (napi-rs, objc2) for 
 You need macOS 15 or later on Apple silicon, Node 24, Rust, and the Xcode command line tools.
 
 ```sh
-git clone https://github.com/bestboyhq/grip && cd grip
+git clone https://github.com/bestboystudio/grip && cd grip
 npm ci
 npm run build:native   # the Rust addon
 npm run dev            # the app, with hot reload

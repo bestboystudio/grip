@@ -38,7 +38,7 @@ export type Guide = Readonly<{
 }>;
 
 // Spelled out, not taken from links.ts, so the tests can read this file without SvelteKit.
-const GITHUB_URL = 'https://github.com/bestboyhq/grip';
+const GITHUB_URL = 'https://github.com/bestboystudio/grip';
 const README: Source = { href: `${GITHUB_URL}#readme`, label: 'Grip’s README' };
 const LICENSE: Source = { href: `${GITHUB_URL}/blob/main/LICENSE`, label: 'Grip’s license' };
 

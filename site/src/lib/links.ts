@@ -3,17 +3,17 @@ import { asset, resolve } from '$app/paths';
 export const SITE_URL = 'https://bestboy.dev/grip';
 export const SITE_DESCRIPTION =
 	'Grip is a free, open source screen recorder and screenshot tool for the Mac, with no account or watermark. It zooms where you click and captions your voice.';
-export const LICENSE_URL = 'https://github.com/bestboyhq/grip/blob/main/LICENSE';
+export const LICENSE_URL = 'https://github.com/bestboystudio/grip/blob/main/LICENSE';
 
 // The DMG's name carries its version, so bestboy.dev looks up the latest release's and redirects to it.
 export const DOWNLOAD_URL = 'https://bestboy.dev/download/grip';
-export const GITHUB_URL = 'https://github.com/bestboyhq/grip';
+export const GITHUB_URL = 'https://github.com/bestboystudio/grip';
 export const BESTBOY_URL = 'https://bestboy.dev';
 
 // Grip's docs are its guide, one file beside the README.
 const GUIDE = `${GITHUB_URL}/blob/main/docs/guide.md`;
 export const docHref = (section?: string): string => (section ? `${GUIDE}#${section}` : GUIDE);
-const GUIDE_MD = 'https://raw.githubusercontent.com/bestboyhq/grip/main/docs/guide.md';
+const GUIDE_MD = 'https://raw.githubusercontent.com/bestboystudio/grip/main/docs/guide.md';
 
 export const HOME = resolve('/(site)').replace(/\/$/u, '');
 export const CHANGELOG = resolve('/(site)/changelog');

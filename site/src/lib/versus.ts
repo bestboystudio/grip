@@ -25,7 +25,7 @@ export type Versus = Readonly<{
 	faqs: readonly Readonly<{ question: string; answer: string; guide?: true }>[];
 }>;
 
-const GITHUB_URL = 'https://github.com/bestboyhq/grip';
+const GITHUB_URL = 'https://github.com/bestboystudio/grip';
 const README = `${GITHUB_URL}#readme`;
 const LICENSE = `${GITHUB_URL}/blob/main/LICENSE`;
 
