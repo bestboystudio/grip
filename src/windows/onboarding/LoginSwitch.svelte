@@ -11,7 +11,7 @@
 
   // `reached`: how far it explained itself, its furthest step, for onboarding's usage counts (electron/usage.ts, EXPLAINED).
   let { checked = $bindable(true), keys, reached = $bindable('none') }: { checked?: boolean; keys: string; reached?: string } = $props()
-  const STEPS = ['none', 'promise', 'signed', 'off', 'back_on']
+  const STEPS = ['none', 'promise', 'signed', 'off', 'back_on', 'kept'] // on again with the switch, or with Keep it on
   const reach = (step: string) => STEPS.indexOf(step) > STEPS.indexOf(reached) && !!(reached = step)
 
   // ponytail: measured once, 0.13 s of CPU in 120 s across all seven processes of a Grip waiting in the menu bar.
@@ -150,10 +150,10 @@
     speak('Okay, it’s off.', 2400)
   }
   /** On again, and glad of it the first time. */
-  function keep() {
+  function keep(step = 'back_on') {
     set(true)
     hide()
-    if (!reach('back_on')) return quiet()
+    if (!reach(step)) return quiet()
     hop.v = -190
     feel('happy', 1800)
     hearts()
@@ -395,7 +395,7 @@
         <div class="bhead"><span>Off at login</span></div>
         <p class="why">{cost}</p>
         <div class="bfoot">On, I wait in the menu bar at {IDLE_CPU} CPU.</div>
-        <button class="keep" tabindex="-1" onclick={keep}>Keep it on</button>
+        <button class="keep" tabindex="-1" onclick={() => keep('kept')}>Keep it on</button>
       </div>
     </div>
   </div>

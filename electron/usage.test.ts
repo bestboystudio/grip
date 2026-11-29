@@ -81,7 +81,7 @@ test('journey markers go once, after delivery, with cohort and days; days count 
   assert.equal(named('first_open').length + named('day').length + named('setup_settings').length, 0)
   g.settings.onboarded = true
 
-  g.atLogin = false // turned off in Settings
+  g.atLogin = false // turned off in System Settings
   await launch('2026-11-15T09:00') // Sunday, same ISO week
   assert.deepEqual(named('day'), [{ week_first: 'no', month_first: 'no', age: 'week_1', at_login: false }])
   delete g.atLogin
@@ -112,7 +112,7 @@ test('closing onboarding marks where it left, once, with how far the login switc
   usage.setupLeft() // once per install
   await settle()
   assert.deepEqual(named('setup_left'), [{ cohort: '2026-11-12', days: 0, page: 'shortcut', explained: 'signed', setup_seconds: 30 }])
-  assert.equal(usage.explained('back_on'), 'back_on')
+  assert.equal(usage.explained('kept'), 'kept')
   assert.equal(usage.explained('flinched'), 'none') // a step it no longer has
   assert.equal(usage.explained({}), 'none')
 
@@ -123,6 +123,30 @@ test('closing onboarding marks where it left, once, with how far the login switc
   done.setupLeft()
   await settle()
   assert.equal(named('setup_left').length, 0)
+})
+
+test('a login item change Grip did not make counts once, after delivery; its own changes and a first look do not', async (t) => {
+  g.userData = scratch(t)
+  g.settings = { usageCounts: true, onboarded: true }
+  mock.timers.enable({ apis: ['Date'] })
+  t.after(() => delete g.atLogin)
+  g.atLogin = true
+  let usage = await launch('2026-11-12T09:00') // an install from before the watch: no last look
+  g.atLogin = false
+  usage.loginSet(false) // Settings' switch
+  usage.count('recorded')
+  await settle()
+  assert.equal(named('login_item').length, 0)
+
+  g.atLogin = true // turned on in System Settings, while offline
+  up = false
+  usage.count('recorded')
+  await settle()
+  up = true
+  usage = await launch('2026-11-12T10:00')
+  usage.count('recorded')
+  await settle()
+  assert.deepEqual(named('login_item'), [{ on: true, where: 'system' }])
 })
 
 test('signed out, every count but the last carries one install ID until stats turn off', async (t) => {

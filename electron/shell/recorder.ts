@@ -80,7 +80,7 @@ import { setSettings, settings, settingsListeners, type Settings } from './setti
 import { addCapture, captureRows, captures, linkProject, moveCapture, projectRows, shotsDir } from './captures.ts'
 import { toolbarUpdate, updateListeners } from './update.ts'
 import { setAppMenu } from './menu.ts'
-import { count, explained, setupLeft } from '../usage.ts'
+import { count, explained, loginSet, setupLeft } from '../usage.ts'
 import { symbols } from '../../src/shared/shortcut.ts'
 import { STILL_FILE, type Shape } from '../../src/shared/project.ts'
 import { isShape } from '../../src/shared/migrate.ts'
@@ -896,7 +896,9 @@ function setLoginItem(on: boolean) {
   app.setLoginItemSettings({ openAtLogin: on })
   // Turned off for Grip in System Settings: only the user can allow it again, there.
   if (on && app.getLoginItemSettings().status === 'requires-approval') void shell.openExternal('x-apple.systempreferences:com.apple.LoginItems-Settings.extension')
-  return loginItem()
+  const now = loginItem()
+  loginSet(now) // Grip's own change: no `where: 'system'` count (electron/usage.ts)
+  return now
 }
 
 export function openOnboarding(query = '') {
@@ -990,9 +992,9 @@ export function registerRecorder() {
   })
   ipcMain.handle('shell:login-item', (_e, on: unknown) => {
     if (typeof on !== 'boolean') return loginItem()
-    // Settings' switch: whether people turn it off later, and whether macOS let it turn on.
+    // Settings' switch: whether people turn it off later, and whether macOS let it turn on. System Settings counts too.
     const now = setLoginItem(on)
-    count('login_item', { on, applied: now === on })
+    count('login_item', { on, applied: now === on, where: 'settings' })
     return now
   })
   ipcMain.handle('shell:finish-onboarding', (_e, atLogin: unknown, stage: unknown) => {
