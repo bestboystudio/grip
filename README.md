@@ -11,11 +11,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/bestboyhq/grip/releases/latest"><img src="https://img.shields.io/badge/Download_for_macOS-000?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS" height="40"></a>
+  <a href="https://github.com/bestboystudio/grip/releases/latest"><img src="https://img.shields.io/badge/Download_for_macOS-000?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS" height="40"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/bestboyhq/grip/releases/latest"><img src="https://img.shields.io/github/v/release/bestboyhq/grip?label=release&color=5e5ce6" alt="Latest release"></a>
+  <a href="https://github.com/bestboystudio/grip/releases/latest"><img src="https://img.shields.io/github/v/release/bestboystudio/grip?label=release&color=5e5ce6" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/macOS-15%2B-1c1c1e?logo=apple" alt="macOS 15 or later">
   <img src="https://img.shields.io/badge/Apple_silicon-native-1c1c1e" alt="Native on Apple silicon">
   <img src="https://img.shields.io/badge/signed-notarized-1c1c1e" alt="Signed and notarized by Apple">
@@ -37,7 +37,7 @@
 </p>
 
 <p align="center">
-  If Grip saves you an edit, <a href="https://github.com/bestboyhq/grip">a star</a> helps other people find it.
+  If Grip saves you an edit, <a href="https://github.com/bestboystudio/grip">a star</a> helps other people find it.
 </p>
 
 ---
@@ -287,7 +287,7 @@ The [guide](docs/guide.md) explains each one.
 
 # Install
 
-[Download the latest release](https://github.com/bestboyhq/grip/releases/latest), open the disk image, and drag Grip to Applications.
+[Download the latest release](https://github.com/bestboystudio/grip/releases/latest), open the disk image, and drag Grip to Applications.
 Grip is signed and notarized by Apple, and it updates itself.
 It needs macOS 15 or later on Apple silicon.
 
@@ -364,7 +364,7 @@ The stack: Electron and Svelte 5 for the app, a Rust addon for ScreenCaptureKit,
 You need macOS 15 or later on Apple silicon, Node 24, Rust, and the Xcode command line tools.
 
 ```sh
-git clone https://github.com/bestboyhq/grip && cd grip
+git clone https://github.com/bestboystudio/grip && cd grip
 npm ci
 npm run build:native   # the Rust addon
 npm run dev            # the app, with hot reload

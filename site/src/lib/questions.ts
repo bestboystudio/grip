@@ -28,7 +28,7 @@ export type Question = Readonly<{
 	faqs: readonly Faq[];
 }>;
 
-const GITHUB_URL = 'https://github.com/bestboyhq/grip';
+const GITHUB_URL = 'https://github.com/bestboystudio/grip';
 const README = `${GITHUB_URL}#readme`;
 const LICENSE = `${GITHUB_URL}/blob/main/LICENSE`;
 
