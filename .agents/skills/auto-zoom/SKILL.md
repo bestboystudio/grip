@@ -108,8 +108,10 @@ Turning clicks and typing into camera direction.
   Flat glass left on the screen once its magnification is gone shows only its rim: a ring with nothing in it.
   Its shadow darkens with the square of its lift, so it lands last, and drops away from under the rim as it softens.
   A shadow at full strength around glass that is still flat reads as a dark ring that pops in.
-  Motion blur smears the lens, and what it shows blurs while it glides or magnifies like the rest of the frame.
   A lens that swells out of a dot, or shows up at full size and full magnification, reads as a glitch, not glass.
+- What a lens shows never gets motion blur, so its text reads while it glides along the cursor or magnifies.
+  Only the glass smears: its edge, its light, and the cursor moving in it.
+  Blurred like the rest of the frame, a lens riding a slow sweep smeared the very tooltip it was there to show, 7 px at 400 px/s.
 - A loupe keeps its round shape by default; Liquid, which stretches the glass along its motion, is the user's pick.
 - New zooms, manual and automatic, take the type, loupe size, and Liquid the user last picked on any zoom, in every project.
   A size or Liquid picked on a lens in a full zoom look, such as on an auto lens, leaves the look a full zoom.

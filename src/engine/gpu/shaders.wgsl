@@ -529,14 +529,25 @@ fn dimAt(u: vec2f, aa: f32) -> f32 {
 const LENSES = 4u;
 const LENS_SAMPLES = 9u; // per lens in F.loupeS (renderer.ts LOUPE_SAMPLES)
 
-// Everything the lens shows at unzoomed point um: the zoomed layer, the cursor (sample cs), the highlight dim.
-fn underLens(um: vec2f, aa: f32, vs: f32, cs: vec4f) -> vec3f {
-  var col = zoomed(um, aa).rgb;
-  if (F.cur.w > 0.5) {
-    let k = cursorAt(um, cs, vs) * F.cur.y;
-    col = k.rgb + col * (1.0 - k.a);
+// What the lens shows at unzoomed point um, but the cursor: the zoomed layer under the highlight dim.
+fn underLens(um: vec2f, aa: f32) -> vec3f { return zoomed(um, aa).rgb * (1.0 - dimAt(um, aa)); }
+
+// What lens L shows at unzoomed point u (aa unzoomed px per output px), bent and split into colors at
+// the rim, but the cursor; and the highlight dim there, which falls on the cursor too.
+fn lensView(L: Lens, u: vec2f, aa: f32) -> vec4f {
+  let c = L.a.xy;
+  let q = u - c;
+  let rho = min(length(drop(q, L.b.zw)) / L.a.z, 1.0);
+  let m = lensMap(rho, L.a.w);
+  let shown = m.x / max(rho, 1e-4);
+  let foot = aa * max(abs(m.y), shown); // unzoomed px per output px
+  let dim = dimAt(c + q * shown, foot);
+  var col = zoomed(c + q * shown, foot).rgb * (1.0 - dim);
+  if (rho > 1.0 - BEVEL) { // dispersion
+    let rb = dispersed(rho, L.a.w, m.x);
+    col = vec3f(underLens(c + q * rb.x, foot).r, col.g, underLens(c + q * rb.y, foot).b);
   }
-  return col * (1.0 - dimAt(um, aa));
+  return vec4f(col, dim);
 }
 
 struct Lens { a: vec4f, b: vec4f } // two slots of F.loupes
@@ -553,8 +564,8 @@ fn lensOf(i: u32, f: f32) -> Lens {
 }
 
 // Lens L at unzoomed point u (vt the view, aa unzoomed px per output px, cs the cursor sample) as
-// one of count shutter samples: premultiplied color, coverage.
-fn lensAt(L: Lens, u: vec2f, vt: vec3f, aa: f32, cs: vec4f, count: i32) -> vec4f {
+// one of count shutter samples, over view, what it shows there at t (lensView): premultiplied color, coverage.
+fn lensAt(L: Lens, u: vec2f, vt: vec3f, aa: f32, cs: vec4f, count: i32, view: vec4f) -> vec4f {
   let c = L.a.xy;
   let R = L.a.z;
   let mag = L.a.w;
@@ -573,11 +584,18 @@ fn lensAt(L: Lens, u: vec2f, vt: vec3f, aa: f32, cs: vec4f, count: i32) -> vec4f
   let shown = m.x / max(rho, 1e-4); // 1 / mag on the flat top: the magnification stays round when stretched
   let s = clamp((rho - (1.0 - BEVEL)) / BEVEL, 0.0, 1.0); // 0 on the flat top, 1 at the rim
   let foot = aa * max(abs(m.y), shown); // unzoomed px per output px
-  let vs = vt.z / foot * aa;
-  var col = underLens(c + q * shown, foot, vs, cs);
-  if (s > 0.0 && count <= 4) { // dispersion
-    let rb = dispersed(rho, mag, m.x);
-    col = vec3f(underLens(c + q * rb.x, foot, vs, cs).r, col.g, underLens(c + q * rb.y, foot, vs, cs).b);
+  var col = view.rgb;
+  if (F.cur.w > 0.5) {
+    let vs = vt.z / foot * aa;
+    let k = cursorAt(c + q * shown, cs, vs) * F.cur.y;
+    var kr = k;
+    var kb = k;
+    if (s > 0.0 && count <= 4) { // dispersion: smeared further than a few px, the cursor's fringes are gone in the blur
+      let rb = dispersed(rho, mag, m.x);
+      kr = cursorAt(c + q * rb.x, cs, vs) * F.cur.y;
+      kb = cursorAt(c + q * rb.y, cs, vs) * F.cur.y;
+    }
+    col = vec3f(kr.r, k.g, kb.b) * (1.0 - view.a) + col * (1.0 - vec3f(kr.a, k.a, kb.a));
   }
 
   // Appearing, the magnification grows from 1, where the lens shows exactly what lies under it, so
@@ -589,7 +607,8 @@ fn lensAt(L: Lens, u: vec2f, vt: vec3f, aa: f32, cs: vec4f, count: i32) -> vec4f
 }
 
 // Every lens over output pixel p as one of count shutter samples, at shutter time f (< 0: at t).
-fn lensesAt(p: vec2f, f: f32, count: i32) -> vec4f {
+// views holds what each lens shows at p at t, read the first time a sample needs it (alpha < 0 until then).
+fn lensesAt(p: vec2f, f: f32, count: i32, views: ptr<function, array<vec4f, LENSES>>) -> vec4f {
   let vt = select(viewAt(f), F.viewT.xyz, f < 0.0);
   let u = unview(p, vt);
   let aa = 1.0 / vt.z;
@@ -597,7 +616,10 @@ fn lensesAt(p: vec2f, f: f32, count: i32) -> vec4f {
   var out = vec4f(0.0);
   for (var j = 0u; j < LENSES; j++) {
     if (F.loupes[2u * j].z <= 0.0) { continue; }
-    let l = lensAt(lensOf(j, f), u, vt, aa, cs, count);
+    let L = lensOf(j, f);
+    if (length(drop(u - L.a.xy, L.b.zw)) - L.a.z >= aa) { continue; } // off the glass: lensAt covers nothing
+    if ((*views)[j].a < 0.0) { (*views)[j] = lensView(lensOf(j, -1.0), unview(p, F.viewT.xyz), 1.0 / F.viewT.z); }
+    let l = lensAt(L, u, vt, aa, cs, count, (*views)[j]);
     out = l + out * (1.0 - l.a);
   }
   return out;
@@ -635,14 +657,13 @@ fn lensesAt(p: vec2f, f: f32, count: i32) -> vec4f {
   return vec4f(vec3f(1.0 - sh), min(sh * 510.0, 1.0));
 }
 
-// Output px the content under p travels across the shutter through a lens: the lens gliding, its
-// magnification changing, the view moving under it (read off the flat top, which shows the most),
-// and the cursor it magnifies moving inside it.
+// Output px the glass over p travels across the shutter: the lens gliding or growing, the view moving
+// under it, and the cursor it magnifies moving inside it. What the glass shows holds still (fs_loupe).
 fn lensTravel(p: vec2f) -> f32 {
   var moving = F.a.w > 1.5 || F.cur.z > 1.5;
   for (var i = 0u; i < LENSES; i++) { moving = moving || (F.loupes[2u * i].z > 0.0 && F.loupes[2u * i + 1u].y > 1.5); }
   if (!moving) { return 0.0; }
-  var was: array<vec4f, 4>; // per lens: what its flat top shows at p, its center
+  var was: array<vec3f, 4>; // per lens: p from its center, its radius
   var wasCur: array<vec2f, 4>; // per lens: where it shows the cursor
   var travel = 0.0;
   for (var k = 0; k <= 8; k++) {
@@ -655,10 +676,10 @@ fn lensTravel(p: vec2f) -> f32 {
     for (var i = 0u; i < LENSES; i++) {
       if (F.loupes[2u * i].z <= 0.0) { continue; }
       let L = lensOf(i, f);
-      let now = vec4f(L.a.xy + (u - L.a.xy) / L.a.w, L.a.xy);
+      let now = vec3f(u - L.a.xy, L.a.z);
       let cur = L.a.xy + (cs.xy - L.a.xy) * L.a.w;
-      if (k > 0 && length(u - L.a.xy) < 1.5 * L.a.z) {
-        step = max(step, max(length(now.xy - was[i].xy) * L.a.w, length(now.zw - was[i].zw)) * vt.z);
+      if (k > 0 && length(now.xy) < 1.5 * L.a.z) {
+        step = max(step, (length(now.xy - was[i].xy) + abs(now.z - was[i].z)) * vt.z);
         if (F.cur.w > 0.5 && length(u - cur) < reach * L.a.w + length(cur - wasCur[i])) { step = max(step, length(cur - wasCur[i]) * vt.z); }
       }
       was[i] = now;
@@ -669,16 +690,19 @@ fn lensTravel(p: vec2f) -> f32 {
   return travel;
 }
 
-// Like the zoomed layer's motion blur, but the lens bends what it shows, so no reprojection of one
-// frame reaches it: average whole lens renders across the shutter, as many as the content travels.
-// Smeared further than a few px, the color fringes are gone in the blur: those samples skip them.
+// A lens is there to be read, so what it shows holds still across the shutter: the screen through
+// it at t, read once per lens. Only the glass smears, its edge and light, and the cursor moving in it:
+// whole lens renders averaged across the shutter, as many as the glass travels. Blurred like the rest
+// of the frame, a lens riding the cursor smeared the very text it magnified, 7 px at 400 px/s.
 @fragment fn fs_loupe(v: VO) -> @location(0) vec4f {
   let p = v.pos.xy;
   let count = clamp(i32(ceil(lensTravel(p) / 1.5)), 1, 32);
-  if (count == 1) { return lensesAt(p, -1.0, 1); }
+  var views: array<vec4f, LENSES>;
+  for (var i = 0u; i < LENSES; i++) { views[i] = vec4f(-1.0); }
+  if (count == 1) { return lensesAt(p, -1.0, 1, &views); }
   let j = ign(p);
   var acc = vec4f(0.0);
-  for (var i = 0; i < count; i++) { acc += lensesAt(p, (f32(i) + j) / f32(count), count); }
+  for (var i = 0; i < count; i++) { acc += lensesAt(p, (f32(i) + j) / f32(count), count, &views); }
   return acc / f32(count);
 }
 

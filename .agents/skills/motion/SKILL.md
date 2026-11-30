@@ -33,6 +33,7 @@ The animation engine behind cursor, zoom, layout, and overlay movement.
 - A press shrinks the cursor to 0.8 in 0.15 s, and the release brings it back in 0.2 s from wherever the press got to.
   A double click presses again from where the first release was, so the cursor never jumps.
 - Motion blur follows the actual per-frame motion of the cursor, the zoom camera, and the loupe lenses.
+  What a lens shows is the one thing that holds still: it is there to be read (the `auto-zoom` skill).
 - An animation interrupted by a cut blends into the next state.
 
 Done when rendering any frame in isolation matches rendering it in sequence, pixel for pixel.
