@@ -75,10 +75,10 @@ export default {
     ...press(0.35, 'D', ['⌥', '⇧', '⌘']),
     ...STROKES.flatMap((s) => stroke(s.t0, s.t1, s.pts)),
   ],
-  // The GIF's edits: the frame on Kelp, a push in on the headline while drawing, a pan over to the
+  // The GIF's edits: the frame on Painting, a push in on the headline while drawing, a pan over to the
   // price, and a zoom back out to the whole page as the ink fades.
   edit(p) {
-    Object.assign(p.style, { background: { kind: 'wallpaper', id: 'spring-kelp' }, padding: 64, radius: 22, shadow: 0.4 })
+    Object.assign(p.style, { background: { kind: 'wallpaper', id: 'midnight-painting' }, padding: 64, radius: 22, shadow: 0.4 })
     Object.assign(p.style.cursor, { size: 1.6, hideIdle: false })
     p.zooms = [
       { id: 'headline', start: 0.15, end: 3.75, level: 1.9, target: { kind: 'point', x: 0.3, y: 0.472 }, enabled: true },
