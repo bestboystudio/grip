@@ -674,7 +674,7 @@ test('generateAutoZooms: a lens follows the cursor, magnifies 2x at least, and k
   assert.deepEqual(p.zooms.map((z) => z.level), [1.25, 2])
 })
 
-test('generateAutoZooms: a lens follows a slow sweep, never a trip, a resting hand, or a drag; lenses close together join', () => {
+test('generateAutoZooms: a lens follows a slow sweep, never a trip, a glide to work, a resting hand, or a drag; lenses close together join', () => {
   const sources = createProject('t', { duration: 30, screen: SCREEN }).sources
   const press = (t: number, x: number, y: number, type: 'down' | 'up' = 'down'): InputEvent => ({ t, type, x, y, button: 'left' })
   const spans = (zs: Zoom[]) => zs.map((z) => [+z.start.toFixed(2), +z.end.toFixed(2), z.mode ?? 'zoom'])
@@ -686,6 +686,13 @@ test('generateAutoZooms: a lens follows a slow sweep, never a trip, a resting ha
   const [sweep] = generateAutoZooms(events, sources, auto(), {}, [])
   assert.deepEqual(spans([sweep]), [[1.66, 5.4, 'loupe']], 'up as the sweep sets off, gone 0.4 s after it ends')
   assert.equal(generateAutoZooms(events, sources, auto(), {}, []).length, 1)
+  // The same glide is a slow trip when the cursor stays where it stopped until work starts there, or the take ends.
+  const glide: Array<[number, number, number]> = [[0, 500, 900], [2, 500, 900], [5, 1500, 900], [8, 1500, 900], [8.5, 2700, 1700], [30, 2700, 1700]]
+  const plan = (path: Array<[number, number, number]>, ...more: InputEvent[]) => spans(generateAutoZooms([...moves(path), ...more].sort((a, b) => a.t - b.t), sources, auto(), {}, []))
+  assert.deepEqual(plan(glide, press(7, 1500 + 40, 900)), [[6.06, 7.4, 'loupe']], 'only the click gets the glass')
+  assert.deepEqual(plan(glide, { t: 7, type: 'scroll', x: 1500, y: 900, dx: 0, dy: 40 }), [])
+  assert.deepEqual(plan(glide.slice(0, 3).concat([[30, 1500, 900]])), [])
+  assert.deepEqual(plan(glide), [[1.66, 5.4, 'loupe']], 'left where it stopped: a sweep')
   // Lone clicks less than 2 s apart share one lens, which follows the cursor from one to the next.
   const at = (...ts: Array<[number, number, number]>) => spans(generateAutoZooms(ts.map(([t, x, y]) => press(t, x, y)), sources, auto(), {}, []))
   assert.deepEqual(at([3, 500, 500], [5.5, 2400, 1400]), [[2.06, 5.9, 'loupe']])

@@ -20,6 +20,9 @@ Turning clicks and typing into camera direction.
   A lens is up 0.28 s before the first action, holds 1 s once up, and goes 0.4 s after the last, so it never covers what a click opens.
   A hover sweep is the cursor gliding along a chart or a line of text: slower than 0.4 screen widths a second for 1 s or more, across a tenth of the screen, with no button held and no rest of 0.5 s.
   Counted by the length of its path, a hand jittering on the mouse read as a sweep.
+  A glide is a sweep only once the cursor leaves the spot it stopped at, by 3% of the screen's width.
+  A click, typing, or a scroll that starts there first shows a slow trip to that work, and so does the end of the take.
+  By speed alone, a slow glide to a field, to a list to scroll, or to the menu bar to stop the take read as a sweep, the same as a glide along a chart.
   A lens stays 2 s clear of the camera's moves, twice that at Smooth, or plays wide; lenses less than that apart join into one that follows the cursor.
   A loupe look takes the glass everywhere: every place the work happens is a lens.
 - A shot holds still: the camera moves to zoom in, to zoom out, and from one shot into the next, never after the cursor inside a shot.

@@ -106,11 +106,14 @@ const NEAR = 1 // of the half view: shots whose centers are this close glide fro
 /** Auto lenses: what no held shot frames gets the glass, which magnifies in place and never moves the frame. A
  *  hover sweep is the cursor gliding slowly along a chart or a line of text, with no button held, so the viewer
  *  sees what it points at. Read over SWEEP_STEP, a cursor faster than SWEEP is on its way somewhere; a sweep
- *  moves for SWEEP_TIME at least and spans SWEEP_SPAN across or down: a hand resting on the mouse jitters in place. */
+ *  moves for SWEEP_TIME at least and spans SWEEP_SPAN across or down: a hand resting on the mouse jitters in place.
+ *  A glide is a sweep once the cursor leaves the spot it stopped at by ARRIVE: work that starts there first (a
+ *  click, typing, a scroll) is what a slow trip went to, and so is the end of the take, where it went to stop it. */
 const SWEEP = 0.4 // screen widths/s
 const SWEEP_STEP = 0.1 // s
 const SWEEP_TIME = 1 // s
 const SWEEP_SPAN = 0.1 // screen widths
+const ARRIVE = 0.03 // screen widths: the small corrections of a hand homing in on a button stay within it
 /** An auto lens magnifies at least this much, whatever the auto zoom level: a full zoom at 1.5x shows a
  *  whole dialog, but a lens at 1.5x bends the screen without making anything easier to read. */
 const LENS_MIN = 2
@@ -1031,27 +1034,44 @@ export function generateAutoZooms(events: InputEvent[], sources: Sources, style:
    *  TRIP_PAUSE or more, with no button held down for a drag and no ink drawn. */
   function sweeps() {
     const out: Array<{ first: number; done: number }> = []
-    const drags = acts.filter((f) => f.up !== undefined && f.up - f.t0 >= WORK)
+    const work: Array<[number, number]> = [] // the acts' spans, from the press or first key to the release or last key, joined
+    for (const f of acts) {
+      const [a, b] = [f.t0, Math.max(f.t1, f.up ?? f.t0)]
+      const w = work.at(-1)
+      if (w && a <= w[1]) w[1] = Math.max(w[1], b)
+      else work.push([a, b])
+    }
     let run: { first: number; done: number; moving: number; box: Box } | null = null
+    let held = null as { first: number; done: number; at: Pt } | null // a glide that stopped at `at`, until the cursor leaves
     let [rest, i, j] = [0, 0, 0]
-    const close = () => {
-      if (run && run.moving >= SWEEP_TIME && Math.max(run.box.x1 - run.box.x0, run.box.y1 - run.box.y0) >= SWEEP_SPAN * W) out.push({ first: run.first, done: run.done })
+    const close = (at: Pt) => {
+      if (run && run.moving >= SWEEP_TIME && Math.max(run.box.x1 - run.box.x0, run.box.y1 - run.box.y0) >= SWEEP_SPAN * W) held = { first: run.first, done: run.done, at }
       run = null
     }
     const t0 = moves[0]?.t ?? 0
     for (let k = 1; t0 + k * SWEEP_STEP <= (moves.at(-1)?.t ?? 0); k++) {
       const t = t0 + k * SWEEP_STEP
       const from = moves[i]
-      let ink = false
-      for (; i + 1 < moves.length && moves[i + 1].t <= t; i++) ink ||= moves[i + 1].type === 'draw'
+      let [ink, scroll] = [false, false]
+      for (; i + 1 < moves.length && moves[i + 1].t <= t; i++) {
+        ink ||= moves[i + 1].type === 'draw'
+        scroll ||= moves[i + 1].type === 'scroll'
+      }
       const p = moves[i]
-      while (j < drags.length && drags[j].up! < t - SWEEP_STEP) j++
+      if (held && Math.hypot(p.x - held.at.x, p.y - held.at.y) > ARRIVE * W) {
+        out.push({ first: held.first, done: held.done })
+        held = null
+      }
+      while (j < work.length && work[j][1] < t - SWEEP_STEP) j++
       const v = Math.hypot(p.x - from.x, p.y - from.y) / SWEEP_STEP / W
-      if (ink || (drags[j] && drags[j].t0 < t) || !within({ x0: 0, x1: W, y0: 0, y1: H }, p) || v > SWEEP) {
-        close()
+      if (scroll || (j < work.length && work[j][0] <= t)) { // the glide going or stopped here led to this work
+        run = held = null
+        rest = 0
+      } else if (ink || !within({ x0: 0, x1: W, y0: 0, y1: H }, p) || v > SWEEP) {
+        close(from)
         rest = 0
       } else if (v < STILL) {
-        if (run && (rest += SWEEP_STEP) >= TRIP_PAUSE - 1e-9) close()
+        if (run && (rest += SWEEP_STEP) >= TRIP_PAUSE - 1e-9) close(p)
       } else {
         rest = 0
         run ??= { first: t - SWEEP_STEP, done: t, moving: 0, box: { x0: from.x, x1: from.x, y0: from.y, y1: from.y } }
@@ -1059,8 +1079,7 @@ export function generateAutoZooms(events: InputEvent[], sources: Sources, style:
         Object.assign(run, { done: t, moving: run.moving + SWEEP_STEP, box: { x0: Math.min(b.x0, p.x), x1: Math.max(b.x1, p.x), y0: Math.min(b.y0, p.y), y1: Math.max(b.y1, p.y) } })
       }
     }
-    close()
-    return out
+    return out // a glide still going or stopped at the end went to stop the take
   }
 }
 
