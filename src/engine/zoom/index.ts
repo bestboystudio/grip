@@ -106,13 +106,15 @@ const NEAR = 1 // of the half view: shots whose centers are this close glide fro
 /** Auto lenses: what no held shot frames gets the glass, which magnifies in place and never moves the frame. A
  *  hover sweep is the cursor gliding slowly along a chart or a line of text, with no button held, so the viewer
  *  sees what it points at. Read over SWEEP_STEP, a cursor faster than SWEEP is on its way somewhere; a sweep
- *  moves for SWEEP_TIME at least and spans SWEEP_SPAN across or down: a hand resting on the mouse jitters in place.
+ *  moves for SWEEP_TIME at least and spans SWEEP_SPAN across or down, and SWEEP_PACE more for each second it moves:
+ *  a hand resting on the mouse jitters in place, and one fidgeting with it wanders in circles.
  *  A glide is a sweep once the cursor leaves the spot it stopped at by ARRIVE: work that starts there first (a
  *  click, typing, a scroll) is what a slow trip went to, and so is the end of the take, where it went to stop it. */
 const SWEEP = 0.4 // screen widths/s
 const SWEEP_STEP = 0.1 // s
 const SWEEP_TIME = 1 // s
 const SWEEP_SPAN = 0.1 // screen widths
+const SWEEP_PACE = 0.02 // screen widths/s: a glide along a chart or a line gets on; a fidget over one row stays there
 const ARRIVE = 0.03 // screen widths: the small corrections of a hand homing in on a button stay within it
 /** An auto lens magnifies at least this much, whatever the auto zoom level: a full zoom at 1.5x shows a
  *  whole dialog, but a lens at 1.5x bends the screen without making anything easier to read. */
@@ -871,7 +873,7 @@ function lensAt(lens: ReturnType<typeof prepareZoom>['loupes'][number], t: numbe
  *  the most action in which every two in a row glide from one to the next (near each other, the cursor
  *  going straight across) or have SPACE between them, a shot ending early to make that room where it
  *  can: weighted interval scheduling, so a lone burst never crowds out the stretch of work after it.
- *  What no shot frames gets a lens that follows the cursor (see below); a loupe look makes every shot one.
+ *  What no shot frames gets a lens (see below); a loupe look makes every shot one.
  *  `typing` defaults to the input domain's detector. */
 // ponytail: an action joins a shot when the cursor stayed in the view the shot has with it since the last
 // action; the stretches before were checked against a view up to FOCUS_ZONE off. Recheck them all if that shows.
@@ -981,24 +983,8 @@ export function generateAutoZooms(events: InputEvent[], sources: Sources, style:
     if (Math.abs(a.c.x - b.c.x) <= NEAR * hw && Math.abs(a.c.y - b.c.y) <= NEAR * hh && b.start >= a.min && leaves(both, a.done, b.first) === null) return b.start
     return b.start - space >= a.min ? b.start - space : null
   }
-  // best[i]: the most action a set of shots ending with shot i holds, and the shot before it there. Shots
-  // that all end SPACE before shot i starts never clash with it: the best of them is a running maximum.
-  const best: Array<{ w: number; prev: number }> = []
-  const top: number[] = [] // the index of the best set ending at or before i
-  const latest: number[] = [] // the latest end of shots 0..i
-  for (let i = 0; i < plans.length; i++) {
-    const b = { w: plans[i].w, prev: -1 }
-    let j = i - 1
-    for (; j >= 0 && latest[j] > plans[i].start - space; j--) if (best[j].w + plans[i].w > b.w && until(plans[j], plans[i]) !== null) Object.assign(b, { w: best[j].w + plans[i].w, prev: j })
-    if (j >= 0 && best[top[j]].w + plans[i].w > b.w) Object.assign(b, { w: best[top[j]].w + plans[i].w, prev: top[j] })
-    best.push(b)
-    latest.push(Math.max(latest[i - 1] ?? -Infinity, plans[i].end))
-    top.push(i && best[top[i - 1]].w >= b.w ? top[i - 1] : i)
-  }
   // A loupe look takes the glass everywhere: every place the work happens is a lens moment below.
-  const kept: Plan[] = []
-  if (shape.mode !== 'loupe') for (let i = plans.length ? top.at(-1)! : -1; i >= 0; i = best[i].prev) kept.unshift(plans[i])
-  const ends = kept.map((p, i) => (kept[i + 1] ? until(p, kept[i + 1])! : p.end))
+  const [kept, ends] = shape.mode === 'loupe' ? [[], []] : schedule(plans, until)
   const zooms: Zoom[] = kept.map((p, i) => {
     const target: ZoomTarget = { kind: 'point', x: (p.box.x0 + p.box.x1) / (2 * W), y: (p.box.y0 + p.box.y1) / (2 * H) }
     return { id: uid(), start: p.start, end: ends[i], level, target, auto: true, enabled: true }
@@ -1007,28 +993,41 @@ export function generateAutoZooms(events: InputEvent[], sources: Sources, style:
   // Lenses on what the shots leave wide: work too short or too brief to hold a shot, and hover sweeps. A lens is up
   // LEAD before the first action, holds MIN_HOLD once up, and goes OUT after the last, so it never covers what a
   // click opens. One that comes within `space` of a shot's moves plays wide: the frame stays still around the camera's
-  // moves. Lenses less than `space` apart join into one that follows the cursor from one to the next.
+  // moves. Work gets a lens that holds still on the middle of it, as a shot does, and a sweep one that follows the
+  // cursor: a lens on the cursor rode the trip to the click across the screen, panning what it shows as fast, a whip
+  // pan in the glass. Lenses are kept the way shots are: one less than `space` before the next glides into it when the
+  // cursor stays near (NEAR, at the lens's level) between them, once it has held MIN_HOLD; two on the cursor are one.
   const lensLevel = autoLevel(level, 'loupe')
   const [up, down] = [lensIn(lensLevel), lensOut(lensLevel)]
   const busy = kept.map((p, i) => [p.start - (lead - LEAD) - space, ends[i] + zoomIn(p.c) + space])
   const shot = new Set(kept.map((p) => p.first))
-  const moments = [...shots.filter((s) => !s.wide && !shot.has(s.first)).map((s) => ({ ...s, lead: LEAD })), ...sweeps().map((s) => ({ ...s, lead: 0 }))]
+  const moments = [
+    ...shots.filter((s) => !s.wide && !shot.has(s.first)).map((s) => ({ ...s, lead: LEAD, target: { kind: 'point' as const, x: (s.box.x0 + s.box.x1) / (2 * W), y: (s.box.y0 + s.box.y1) / (2 * H) } })),
+    ...sweeps().map((s) => ({ ...s, lead: 0, target: { kind: 'cursor' as const } })),
+  ]
   const spans = moments.flatMap((m) => {
     const start = Math.max(0, Math.min(m.first - m.lead - up, m.done + OUT - MIN_HOLD - up))
     const min = start + (start < AT_START ? 0 : up) + MIN_HOLD
     let end = Math.max(min, m.done + OUT)
     if (end + down > D) end = D - down // gone by the end, as the cursor sets off to stop the recording
     if (end < min || busy.some(([a, b]) => start < b && end + down > a)) return []
-    return [{ start, end }]
+    return [{ start, end, min, first: m.first, done: m.done, w: 1 + m.done - m.first, target: m.target }]
   })
-  const lenses: Array<{ start: number; end: number }> = []
-  for (const s of spans.sort((a, b) => a.start - b.start)) {
-    const l = lenses.at(-1)
-    if (l && s.start - l.end < space) l.end = Math.max(l.end, s.end)
-    else lenses.push({ ...s })
-  }
+  const [lw, lh] = [NEAR * W / (2 * lensLevel), NEAR * H / (2 * lensLevel)]
+  const [glassy, lensEnds] = schedule(spans.sort((a, b) => a.start - b.start), (a, b) => {
+    const at = moves[Math.max(after(a.done) - 1, 0)]
+    const one = a.target.kind === 'cursor' && b.target.kind === 'cursor'
+    if (b.start - a.end < space && (one || b.start >= a.min) && leaves({ x0: at.x - lw, x1: at.x + lw, y0: at.y - lh, y1: at.y + lh }, a.done, b.first) === null) return b.start
+    return b.start - a.end >= space ? a.end : b.start - space >= a.min ? b.start - space : null
+  })
   const glass = { ...shape, mode: 'loupe' as const }
-  return [...zooms, ...lenses.map((l) => ({ id: uid(), ...l, level: lensLevel, target: { kind: 'cursor' as const }, auto: true, enabled: true, ...glass }))].sort((a, b) => a.start - b.start)
+  const lenses: Zoom[] = []
+  glassy.forEach((s, i) => {
+    const l = lenses.at(-1)
+    if (l && lensEnds[i - 1] === s.start && l.target.kind === 'cursor' && s.target.kind === 'cursor') l.end = lensEnds[i]
+    else lenses.push({ id: uid(), start: s.start, end: lensEnds[i], level: lensLevel, target: s.target, auto: true, enabled: true, ...glass })
+  })
+  return [...zooms, ...lenses].sort((a, b) => a.start - b.start)
 
   /** Hover sweeps: stretches over which the cursor moves on the screen slower than SWEEP, never resting
    *  TRIP_PAUSE or more, with no button held down for a drag and no ink drawn. */
@@ -1045,7 +1044,7 @@ export function generateAutoZooms(events: InputEvent[], sources: Sources, style:
     let held = null as { first: number; done: number; at: Pt } | null // a glide that stopped at `at`, until the cursor leaves
     let [rest, i, j] = [0, 0, 0]
     const close = (at: Pt) => {
-      if (run && run.moving >= SWEEP_TIME && Math.max(run.box.x1 - run.box.x0, run.box.y1 - run.box.y0) >= SWEEP_SPAN * W) held = { first: run.first, done: run.done, at }
+      if (run && run.moving >= SWEEP_TIME && Math.max(run.box.x1 - run.box.x0, run.box.y1 - run.box.y0) >= Math.max(SWEEP_SPAN, SWEEP_PACE * run.moving) * W) held = { first: run.first, done: run.done, at }
       run = null
     }
     const t0 = moves[0]?.t ?? 0
@@ -1080,6 +1079,27 @@ export function generateAutoZooms(events: InputEvent[], sources: Sources, style:
       }
     }
     return out // a glide still going or stopped at the end went to stop the take
+  }
+
+  /** Of `items` (by start), the set with the most weight in which `until` gives each a place to end before the
+   *  next (null: they clash), and those ends. Items that all end `space` before item i starts never clash with
+   *  it: the best of them is a running maximum. */
+  function schedule<T extends { start: number; end: number; w: number }>(items: T[], until: (a: T, b: T) => number | null): [T[], number[]] {
+    const best: Array<{ w: number; prev: number }> = [] // the most weight a set ending with item i holds, and the item before it there
+    const top: number[] = [] // the index of the best set ending at or before i
+    const latest: number[] = [] // the latest end of items 0..i
+    for (let i = 0; i < items.length; i++) {
+      const b = { w: items[i].w, prev: -1 }
+      let j = i - 1
+      for (; j >= 0 && latest[j] > items[i].start - space; j--) if (best[j].w + items[i].w > b.w && until(items[j], items[i]) !== null) Object.assign(b, { w: best[j].w + items[i].w, prev: j })
+      if (j >= 0 && best[top[j]].w + items[i].w > b.w) Object.assign(b, { w: best[top[j]].w + items[i].w, prev: top[j] })
+      best.push(b)
+      latest.push(Math.max(latest[i - 1] ?? -Infinity, items[i].end))
+      top.push(i && best[top[i - 1]].w >= b.w ? top[i - 1] : i)
+    }
+    const kept: T[] = []
+    for (let i = items.length ? top.at(-1)! : -1; i >= 0; i = best[i].prev) kept.unshift(items[i])
+    return [kept, kept.map((p, i) => (kept[i + 1] ? until(p, kept[i + 1])! : p.end))]
   }
 }
 

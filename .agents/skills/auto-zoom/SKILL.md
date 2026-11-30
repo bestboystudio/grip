@@ -18,12 +18,18 @@ Turning clicks and typing into camera direction.
   The glass magnifies in place and never moves the frame.
   Played wide, a click on a small control left the viewer unable to tell what was clicked.
   A lens is up 0.28 s before the first action, holds 1 s once up, and goes 0.4 s after the last, so it never covers what a click opens.
-  A hover sweep is the cursor gliding along a chart or a line of text: slower than 0.4 screen widths a second for 1 s or more, across a tenth of the screen, with no button held and no rest of 0.5 s.
+  A lens on work holds still on the middle of it, as a shot does, and the cursor comes and goes through it; a lens on a sweep follows the cursor.
+  On the cursor, a lens on a click rode the trip there across the screen, and what it showed whipped past at twice the speed.
+  A hover sweep is the cursor gliding along a chart or a line of text: slower than 0.4 screen widths a second for 1 s or more, across a tenth of the screen and 2% more for each second it moves, with no button held and no rest of 0.5 s.
   Counted by the length of its path, a hand jittering on the mouse read as a sweep.
+  Counted by its span alone, a hand fidgeting over one row for 10 s read as a sweep.
   A glide is a sweep only once the cursor leaves the spot it stopped at, by 3% of the screen's width.
   A click, typing, or a scroll that starts there first shows a slow trip to that work, and so does the end of the take.
   By speed alone, a slow glide to a field, to a list to scroll, or to the menu bar to stop the take read as a sweep, the same as a glide along a chart.
-  A lens stays 2 s clear of the camera's moves, twice that at Smooth, or plays wide; lenses less than that apart join into one that follows the cursor.
+  A lens stays 2 s clear of the camera's moves, twice that at Smooth, or plays wide.
+  Lenses are kept the way shots are: one less than 2 s before the next glides into it once it has held 1 s, when the cursor stays within half a view (at the lens's level) between them, and two sweeps are one lens.
+  Otherwise a lens ends early to make the 2 s of room, or the two clash, and the plan keeps the set with the most action.
+  Joined by time alone, a burst of clicks across the screen made one lens for 21 s, which flew between the clicks.
   A loupe look takes the glass everywhere: every place the work happens is a lens.
 - A shot holds still: the camera moves to zoom in, to zoom out, and from one shot into the next, never after the cursor inside a shot.
   Following the cursor inside a zoom swayed the view along a toolbar and whipped it after the hand.
@@ -44,7 +50,7 @@ Turning clicks and typing into camera direction.
   Planned at Focused, shots at Smooth held their framing under a second and read as flinches.
 - The plan reads the cursor where the cursor path does: every event with a place, clicks included.
   Read from moves alone, a click with no move before it looked like the cursor was elsewhere, and its shot was dropped.
-- An auto lens follows the cursor through its shot instead of holding a point, and magnifies 2x at least, whatever the auto zoom level.
+- An auto lens magnifies 2x at least, whatever the auto zoom level.
   At 1.5x a full zoom still frames a whole dialog, but a lens only bends the screen.
 - An auto zoom goes as deep as the recording's text needs: body text, 13 pt, at 26 px in a 1080p export (`readableLevel` in `scene.ts`), within 1.25x to 4x.
   It counts the recording's pixels per point and where the layout puts the screen, so the display's points decide, not its pixels.
