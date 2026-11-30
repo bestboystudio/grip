@@ -93,9 +93,10 @@
       showLook(null)
       const { style } = (await invoke('projects:presets:apply', p.id, doc.path)) as { style: Style }
       edit((pr) => {
-        pr.style = lookOn(style, pr.style)
+        const look = lookOn(style, pr.style)
+        setAutoZoom(pr, doc.events, look, zoomLook()) // the auto zooms follow the preset's auto zoom and pace, from the style they had
+        pr.style = look
         pr.preset = p.id
-        setAutoZoom(pr, doc.events, pr.style.autoZoom, zoomLook()) // the auto zooms follow the preset's auto zoom
       })
     })
 

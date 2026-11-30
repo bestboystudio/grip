@@ -87,7 +87,7 @@ export async function writeNewRecording(bundle: string, sources: Sources, o: { c
   p.style.autoZoom.level = readableLevel(p)
   if (sources.events) {
     const events = parseEvents(await readFile(join(bundle, sources.events), 'utf8').catch(() => ''))
-    p.zooms = generateAutoZooms(events, sources, p.style.autoZoom, o.zoomLook)
+    p.zooms = generateAutoZooms(events, sources, p.style, o.zoomLook)
   }
   await writeProject(bundle, p)
   return p

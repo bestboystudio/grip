@@ -3,6 +3,7 @@
 <script lang="ts">
   import { doc, edit } from '../../../lib/doc.svelte.ts'
   import { defaultStyle, type Style } from '../../../shared/project.ts'
+  import { setAutoZoom } from '../../../engine/zoom/index.ts'
   import Section from '../../../ui/Section.svelte'
   import Segmented from '../../../ui/Segmented.svelte'
   import Slider from '../../../ui/Slider.svelte'
@@ -27,7 +28,7 @@
   <Segmented
     ariaLabel="Screen animation"
     value={st.screenAnimation}
-    onchange={(v) => edit((p) => (p.style.screenAnimation = v))}
+    onchange={(v) => edit((p) => setAutoZoom(p, doc.events, { ...p.style, screenAnimation: v }))}
     options={[
       { value: 'focused', label: 'Focused' },
       { value: 'smooth', label: 'Smooth' },

@@ -7,21 +7,31 @@ description: Turning clicks and typing into zoom ranges and cursor follow. Use w
 
 Turning clicks and typing into camera direction.
 
-- Generate zoom ranges from clicks and typing as ordinary timeline items the user edits or disables.
-  A press holds its zoom until it is released, so a drag stays zoomed in from the press to the drop.
-- An auto zoom pulls out 0.4 s after its last click, keystroke, or release, once it has shown its framing for 1 s.
+- Generate auto zooms from clicks and typing as ordinary timeline items the user edits or disables.
+  They are planned as shots: a shot is one held framing on a fixed point, the middle of the actions (clicks, typing, drags) that one view shows together.
+  Actions join a shot when they fit in the middle of one view, come less than 4 s apart, and the cursor never stays out of that view 0.4 s or more.
+  A press holds its shot until it is released; a drag that leaves the view is seen whole, at rest.
+  Rules that each judged one click on its own gave the same toolbar a zoom once and none the next time, and a viewer could not tell why.
+- A lone click plays wide: a shot zooms in only when its actions span 0.5 s, such as two clicks, a click and its typing, or a drag.
+  A zoom in and out around every click was the camera's busiest and least useful motion, and on a click that swaps the whole screen it hid the swap.
+- A shot holds still: the camera moves to zoom in, to zoom out, and from one shot into the next, never after the cursor inside a shot.
+  Following the cursor inside a zoom swayed the view along a toolbar and whipped it after the hand.
+- A shot starts 0.28 s before its first action and zooms out 0.4 s after its last, once it has held its framing for 1 s.
   Held 2 s, the view stays on the spot of a dialog its submit just closed, while what the submit did shows elsewhere.
-  Clicks still join one zoom as if each held 2 s: pulling out and back in between clicks a few seconds apart looks erratic.
-- A click more than a view away from the one before ends the zoom: no view frames both, and getting there streams the whole screen past at the zoom level.
-  The zoom pulls out 0.28 s before the cursor sets off for it, and an action less than 2 s after a zoom elsewhere gets no zoom of its own.
-  Out only as the cursor left, the first flick outran the view still zoomed in and dragged it along at several frames a second.
-  Kept in one zoom, a take that went back and forth between tabs at the bottom of a page and controls at its top whipped the camera across the screen on every trip.
-- After an auto zoom, a cursor that sets off within 2 s and comes to rest elsewhere is pointing at what the action did: the camera stays in, follows it there, and holds 1.3 s once it rests.
-  Close to the next zoom, it stays in up to it instead of pulling out and back in.
-  A cursor that comes to rest more than a view away is seen whole: the camera pulls out instead of following it there.
-  A cursor that waits where it clicked, nudges a little, or wanders on keeps no zoom; a zoom after every move is noise.
-  A lens never rides the cursor out: a glass lens on a moving cursor magnifies a blur on its way, so the loupe look gets no follow.
-  An auto lens magnifies 2x at least, whatever the auto zoom level: at 1.5x a full zoom still frames a whole dialog, but a lens only bends the screen.
+  It zooms out 0.28 s before the cursor sets off out of its view, twice that at Smooth.
+  A shot that cannot hold 1 s by then starts earlier, as early as the cursor came into its view, or plays wide.
+  Out only as the cursor left, the first flick outran the view still zoomed in, and the cursor left the frame.
+  Started only before its first action, a burst of clicks the cursor left a moment too soon flipped between a zoom and none.
+- Two shots in a row glide from one to the next when their middles are within half a view and the cursor goes straight across.
+  Otherwise the camera stays out 2 s between them, twice that at Smooth, and a shot ends early to make that room where it still holds 1 s.
+  Zoomed out and straight back in, or panned across the screen at the zoom level, the camera reads as erratic.
+  Of the shots that clash, the plan keeps the set with the most action in it (weighted interval scheduling), so a lone burst never crowds out the stretch of work after it.
+- The plan is timed at the project's animation style, the way the renderer moves the camera: Smooth sets off earlier and moves twice as long.
+  Planned at Focused, shots at Smooth held their framing under a second and read as flinches.
+- The plan reads the cursor where the cursor path does: every event with a place, clicks included.
+  Read from moves alone, a click with no move before it looked like the cursor was elsewhere, and its shot was dropped.
+- An auto lens follows the cursor through its shot instead of holding a point, and magnifies 2x at least, whatever the auto zoom level.
+  At 1.5x a full zoom still frames a whole dialog, but a lens only bends the screen.
 - An auto zoom goes as deep as the recording's text needs: body text, 13 pt, at 26 px in a 1080p export (`readableLevel` in `scene.ts`), within 1.25x to 4x.
   It counts the recording's pixels per point and where the layout puts the screen, so the display's points decide, not its pixels.
   A 27" display at its default scale takes 2.65x, a 14" laptop 1.8x, and a window 800 pt tall 1.5x.

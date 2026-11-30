@@ -34,7 +34,7 @@
 // cursor, the cursor too. When those do not fit at that level it backs out just enough, never past
 // the shallowest zoom on. Loupes on at once are separate lenses, but loupes on one target share one.
 
-import { uid, type Project, type Rect, type Sources, type Style, type Zoom, type ZoomLook } from '../../shared/project.ts'
+import { uid, type Project, type Rect, type Sources, type Style, type Zoom, type ZoomLook, type ZoomTarget } from '../../shared/project.ts'
 import type { InputEvent } from '../../shared/events.ts'
 import type { Edit } from '../../shared/edits.ts'
 import { mapRange, toOutput, type TimeMap } from '../../shared/timemap.ts'
@@ -42,7 +42,7 @@ import type { Loupe, SceneInput, View } from '../scene.ts'
 import { frameOf, pipCameraAt, screenAt, type prepareLayout, type ScreenPlace } from '../layout.ts'
 import { cursorPoint, type prepareCursor } from '../motion/index.ts'
 import { easeCamera, easeGlide, easeOut, easeReach, springProgress, mix, type SpringConfig } from '../motion/spring.ts'
-import { idleSegments, typingSegments, type Segment } from '../input/index.ts'
+import { typingSegments, type Segment } from '../input/index.ts'
 
 const DT = 1 / 120 // s between camera samples
 /** Camera springs per screen animation style, all critical (no overshoot), for following the cursor
@@ -87,21 +87,26 @@ const CAMERA_CLEAR = 28 // screen points x cursor size (about a cursor's height,
  *  still for a beat before the click. */
 const LEAD = 0.28
 const KEEP = 1 // s: a clicked element stays framed this long after the click
-const HOLD = 2 // s: auto zooms group as if each held this long after its last click or keystroke, or a press's release
-/** s: ...but one zooms out this soon after it, once it has shown its framing for MIN_HOLD. Held longer,
+/** Auto zoom shots (generateAutoZooms). A shot is one held framing of the actions (clicks, typing, drags)
+ *  that one view shows together, with the cursor in it throughout. */
+const JOIN = 4 // s: actions further apart in time than this are separate shots
+/** s: the cursor outside a shot's view this long has gone elsewhere: the shot ends as it sets off. A shorter
+ *  flick out and back is part of the shot. */
+const AWAY = 0.4
+/** s: a shot zooms out this soon after its last action, once it has held its framing MIN_HOLD. Held longer,
  *  the view stays on a dialog the click just closed, while what the click did shows elsewhere. */
 const OUT = 0.4
-/** After an auto zoom, a cursor that sets off within HOLD to point at something keeps the camera in, and
- *  it follows the cursor there: it rests (still this long, s) at least `away` screen points from the last
- *  action, within HOLD of setting off. The camera holds `hold` s once the cursor rests, then zooms out. */
-const POINT = { rest: 1, away: 60, hold: 1.3 }
+/** s: a shot zooms in when its actions span this long: two clicks, a click and its typing, a drag. A lone
+ *  click plays wide: a zoom in and out around every click was the camera's busiest, least useful motion. */
+const WORK = 0.5
+/** s: the camera stays out at least this long between shots that are not near (NEAR) each other: zooming
+ *  out and straight back in, or panning across the screen at the zoom level, reads as erratic. */
+const SPACE = 2
+const NEAR = 1 // of the half view: shots whose centers are this close glide from one to the next
 /** An auto lens magnifies at least this much, whatever the auto zoom level: a full zoom at 1.5x shows a
  *  whole dialog, but a lens at 1.5x bends the screen without making anything easier to read. */
 const LENS_MIN = 2
 const autoLevel = (level: number, mode: Zoom['mode']) => (mode === 'loupe' ? Math.max(LENS_MIN, level) : level)
-const MERGE_GAP = 2 // s: auto zooms closer than this merge; zooming out and back in that fast looks erratic
-const MIN_AUTO = 1.2 // s: shorter auto zooms (clipped by the recording's ends) are dropped
-const FAR_JUMPS_PER_S = 0.5 // an auto zoom panning a half view more often than this is erratic: skipped
 /** s a move on ease-out takes to be as far along (9/10) as the camera curve is after `s`. Loupes run on
  *  ease-out and the glide curve, timed by what the camera took on ease-out. */
 const easeOutTime = (s: number) => 0.75 * s
@@ -845,117 +850,174 @@ function lensAt(lens: ReturnType<typeof prepareZoom>['loupes'][number], t: numbe
   return { x: at(0), y: at(1), radius: radius * mix(LOUPE_FLAT, 1, p), scale: at(4) ** p, opacity: glass, lift: p, stretch }
 }
 
-/** Auto zooms (source time) from clicks and typing: merge activity close in time, start LEAD before
- *  it, hold HOLD after it (after a press's release, so a drag stays zoomed, and to the end when that
- *  leaves too little to zoom out), and skip stretches that would pan erratically. A jump to a place
- *  more than a view away ends the zoom, and the camera stays out for an action too soon after a zoom
- *  elsewhere. Each zoom follows the cursor with `look`; viewAt frames its clicks and typing, and a
- *  camera stays in while the cursor goes on to point at what the action did (POINT).
- *  `typing` defaults to the input domain's detector. */
-export function generateAutoZooms(events: InputEvent[], sources: Sources, autoZoom: Style['autoZoom'], look: ZoomLook = {}, typing: Segment[] = typingSegments(events)): Zoom[] {
+/** Auto zooms (source time) from clicks and typing, planned as shots. Actions that one view frames
+ *  together (within FOCUS_ZONE), less than JOIN apart, with the cursor staying in that view (no stay
+ *  outside of AWAY or more), make one shot: a zoom on a fixed point, the middle of its actions, at the
+ *  auto level. It starts LEAD before its first action and zooms out OUT after its last, or as the camera sets
+ *  off for a click before the cursor leaves its view, once it has held its framing MIN_HOLD; one that cannot is
+ *  dropped. All of it is timed at `style`'s animation pace, the way simulate moves the camera. A shot whose
+ *  actions span less than WORK (a lone click) plays wide. Of the shots left, the camera takes the set with
+ *  the most action in which every two in a row glide from one to the next (near each other, the cursor
+ *  going straight across) or have SPACE between them, a shot ending early to make that room where it
+ *  can: weighted interval scheduling, so a lone burst never crowds out the stretch of work after it.
+ *  A lens follows the cursor instead of holding a point. `typing` defaults to the input domain's detector. */
+// ponytail: an action joins a shot when the cursor stayed in the view the shot has with it since the last
+// action; the stretches before were checked against a view up to FOCUS_ZONE off. Recheck them all if that shows.
+export function generateAutoZooms(events: InputEvent[], sources: Sources, style: Pick<Style, 'autoZoom' | 'screenAnimation'>, look: ZoomLook = {}, typing: Segment[] = typingSegments(events)): Zoom[] {
+  const { autoZoom } = style
   const screen = sources.screen
   if (!autoZoom.enabled || !screen) return []
   const level = Math.max(1, autoZoom.level)
-  const groups: Array<{ start: number; end: number; points: Focus[] }> = []
-  for (const f of focuses(events, typing, screen)) {
-    const g = groups.at(-1)
-    const end = (f.up ?? f.t1) + HOLD
-    if (g && f.t0 - LEAD - g.end < MERGE_GAP) {
-      g.end = Math.max(g.end, end)
-      g.points.push(f)
-    } else groups.push({ start: f.t0 - LEAD, end, points: [f] })
-  }
-  const erratic = (g: (typeof groups)[number]) => {
-    // A jump to a place outside the half view means a big pan; many of them read as shaky.
-    let far = 0
-    for (let i = 1; i < g.points.length; i++) {
-      const dx = Math.abs(g.points[i].x - g.points[i - 1].x)
-      const dy = Math.abs(g.points[i].y - g.points[i - 1].y)
-      if (dx > screen.width / (2 * level) || dy > screen.height / (2 * level)) far++
-    }
-    return far >= 2 && far / (g.end - g.start) > FAR_JUMPS_PER_S
-  }
-  // Places more than a view apart: no view frames both, and a pan from one to the other streams the
-  // whole screen past at the zoom level. A jump that far ends the zoom. Kept in one zoom, the action
-  // going back and forth between the top and the bottom of the screen whipped the camera after it.
-  const far = (p: Pt, q: Pt) => Math.abs(p.x - q.x) > screen.width / level || Math.abs(p.y - q.y) > screen.height / level
-  const parts = groups
-    .filter((g) => !erratic(g))
-    .flatMap((g) => g.points.reduce<Focus[][]>((ps, f) => (ps.length && !far(ps.at(-1)!.at(-1)!, f) ? ps.at(-1)!.push(f) : ps.push([f]), ps), []))
+  const { width: W, height: H } = screen
   const D = sources.duration
   const shape = lookOf(look)
-  const out = zoomTime(level, PACE.smooth) // an auto zoom ending closer than this to the recording's end holds to it, so the video never ends mid-move
-  const clip = (t: number) => (t > D - out ? D : t)
-  const rests = idleSegments(events, POINT.rest, D)
-  const away = POINT.away * (screen.scale || 1)
-  const zooms: Zoom[] = []
-  let prev: { end: number; at: Pt } | null = null // the last zoom kept, and where it leaves the view
-  let j = 0 // rests that end before a zoom's last action matter to no later zoom either, nor do events
-  let e = 0
-  for (let i = 0; i < parts.length; i++) {
-    // An action less than MERGE_GAP after a zoom on a far place gets none: the camera pulls out for it
-    // and stays out, since pulling out and straight back in reads as erratic too.
-    const points = prev && far(prev.at, parts[i][0]) ? parts[i].filter((f) => f.t0 - LEAD >= prev!.end + MERGE_GAP) : parts[i]
-    if (!points.length) continue
-    const start = Math.max(0, points[0].t0 - LEAD)
-    const done = Math.max(...points.map((f) => f.up ?? f.t1))
-    if (clip(done + HOLD) - start < MIN_AUTO) continue
-    const last = points.at(-1)!
-    const after = parts[i + 1]?.[0] // the next action in another zoom
-    const next = after ? Math.max(0, after.t0 - LEAD) : D
-    while (j < rests.length && rests[j].end <= done) j++
-    // The cursor waits where the last action left it, then sets off: it points at the first place it
-    // rests away from there, and the camera stays in and follows it. A lens never rides the cursor out,
-    // and the camera rides it no further than a view: pointing that far away is better seen whole.
-    let off = done, end = clip(Math.max(done + OUT, points[0].t0 + MIN_HOLD)), at: Pt = last
-    for (let k = j; shape.mode !== 'loupe' && k < rests.length && rests[k].start < next && off <= end + HOLD; k++) {
-      const { start: s, end: still, at: rest } = rests[k]
-      if (s <= done || !rest || Math.hypot(rest.x - last.x, rest.y - last.y) < away) {
-        off = Math.max(off, still)
+  type Box = { x0: number; x1: number; y0: number; y1: number }
+  // The view at the auto level, in screen px, its center held as far inside the screen as the renderer holds it.
+  const [hw, hh] = [W / (2 * level), H / (2 * level)]
+  const inside = 1 - EDGE_ROOM * magnified(level, 1)
+  const center = (b: Box): Pt => ({ x: clamp((b.x0 + b.x1) / 2, inside * hw, W - inside * hw), y: clamp((b.y0 + b.y1) / 2, inside * hh, H - inside * hh) })
+  const view = (c: Pt): Box => ({ x0: c.x - EDGE_ZONE * hw, x1: c.x + EDGE_ZONE * hw, y0: c.y - EDGE_ZONE * hh, y1: c.y + EDGE_ZONE * hh })
+  const fits = (b: Box) => b.x1 - b.x0 <= 2 * FOCUS_ZONE * hw && b.y1 - b.y0 <= 2 * FOCUS_ZONE * hh
+  // Where the cursor is, read as the cursor path reads it: every event with a place, clicks too.
+  const moves = events.filter((e): e is Extract<InputEvent, Pt> => 'x' in e).sort((a, b) => a.t - b.t)
+  const within = (v: Box, { x, y }: Pt) => x >= v.x0 && x <= v.x1 && y >= v.y0 && y <= v.y1
+  /** The index of the first move after t. */
+  const after = (t: number) => {
+    let [lo, hi] = [0, moves.length]
+    while (lo < hi) {
+      const m = (lo + hi) >> 1
+      if (moves[m].t <= t) lo = m + 1
+      else hi = m
+    }
+    return lo
+  }
+  /** When the cursor last came into box v before t, at most JOIN before. */
+  const enters = (v: Box, t: number) => {
+    for (let i = after(t) - 1; i >= 0 && moves[i].t > t - JOIN; i--) if (!within(v, moves[i])) return moves[i + 1]?.t ?? t
+    return t - JOIN
+  }
+  /** When the cursor sets out on a stay of AWAY or more outside box v, setting out in [t0, t1]; null if never. */
+  const leaves = (v: Box, t0: number, t1: number): number | null => {
+    let since: number | null = null
+    for (let i = Math.max(after(t0) - 1, 0); i < moves.length; i++) {
+      const t = Math.max(moves[i].t, t0)
+      if (within(v, moves[i])) since = null
+      else since ??= t
+      if (since === null || since > t1) {
+        if (t > t1) return null
         continue
       }
-      const b = s + POINT.hold
-      const shown = rest.x >= 0 && rest.y >= 0 && rest.x <= screen.width && rest.y <= screen.height
-      // Close to the next zoom, it stays in up to it: out and back in that fast looks erratic.
-      if (s - off <= HOLD && shown && !far(rest, last)) (end = Math.max(end, after && !far(rest, after) && next - b < MERGE_GAP ? next : b)), (at = rest)
-      break
+      if ((moves[i + 1]?.t ?? Infinity) - since >= AWAY) return since
     }
-    if (after && far(at, after)) {
-      // Out LEAD before the cursor sets off for the next action, far away, as a zoom in sets off before its
-      // click: still in, the camera drags the view after the cursor across the screen, and shows that action
-      // out of frame. Out only as the cursor left, the first flick outran the view still zoomed in and
-      // dragged it along at several frames a second. With no cursor moves to tell when it sets off, out by
-      // the action.
-      while (e < events.length && events[e].t <= done) e++
-      let leave = next
-      for (let x = e, moved = false; x < events.length && events[x].t < after.t0; x++) {
-        const ev = events[x]
-        if (ev.type !== 'move') continue
-        if (!moved) (moved = true), (leave = done)
-        if (Math.hypot(ev.x - at.x, ev.y - at.y) < away) leave = Math.max(done, ev.t - LEAD)
-      }
-      if (end > leave) {
-        if (leave - start < MIN_AUTO) continue
-        end = leave
-      }
-    }
-    zooms.push({ id: uid(), start, end: clip(end), level: autoLevel(level, shape.mode), target: { kind: 'cursor' }, auto: true, enabled: true, ...shape })
-    prev = { end: clip(end), at }
+    return null
   }
-  return zooms
+
+  const shots: Array<{ box: Box; c: Pt; first: number; done: number; wide: boolean }> = []
+  for (const f of focuses(events, typing, screen)) {
+    const done = f.up ?? f.t1
+    const s = shots.at(-1)
+    if (s && f.t0 - s.done < JOIN) {
+      const box = { x0: Math.min(s.box.x0, f.x), x1: Math.max(s.box.x1, f.x), y0: Math.min(s.box.y0, f.y), y1: Math.max(s.box.y1, f.y) }
+      const c = center(box)
+      if (fits(box) && leaves(view(c), s.done, done) === null) {
+        Object.assign(s, { box, c, done: Math.max(s.done, done) })
+        continue
+      }
+    }
+    const box = { x0: f.x, x1: f.x, y0: f.y, y1: f.y }
+    const c = center(box)
+    // A drag that leaves the view is seen whole.
+    shots.push({ box, c, first: f.t0, done, wide: leaves(view(c), f.t0, done) !== null })
+  }
+
+  // The style's pace, timed the way simulate times it: the camera sets off `lead` before the action, lead - LEAD
+  // before a zoom's start, and moves pace times as long. Planned at Focused, Smooth shots held under a second.
+  const pace = PACE[style.screenAnimation] ?? PACE.focused
+  const lead = pace * LEAD
+  const space = pace * SPACE
+  // s the camera takes to zoom in on c from rest, as glideTime counts it: the pan seen at the scale half way,
+  // or the zoom. A shot in a corner pans further on the way in.
+  const zoomIn = (c: Pt) => pace * moveTime(Math.max(Math.hypot(c.x / W - 0.5, c.y / H - 0.5) * ((1 + level) / 2), Math.log2(level) / 2))
+  /** When a zoom starting at `start` that takes `into` to zoom in has held its framing MIN_HOLD. */
+  const held = (start: number, into: number) => (start < AT_START ? start : start - (lead - LEAD) + into) + MIN_HOLD
+  const out = zoomTime(level, PACE.smooth) // a shot ending closer than this to the recording's end holds to it, so the video never ends mid-move
+  const plans = shots.flatMap((s) => {
+    const [v, into, latest] = [view(s.c), zoomIn(s.c), Math.max(0, s.first - LEAD)]
+    const gone = leaves(v, s.done, Math.max(held(latest, into), s.done + OUT) + lead)
+    // A cursor that leaves before the shot has held its framing: the camera zooms in earlier, as early as
+    // the cursor came into its view. Started LEAD before the first action only, a burst of clicks the
+    // cursor left a moment too soon flipped between a zoom and none.
+    const start = gone === null ? latest : Math.max(0, Math.min(latest, Math.max(enters(v, s.first), gone - LEAD - MIN_HOLD - into)))
+    const min = held(start, into)
+    if (s.wide || s.done - s.first < WORK || start >= D || (gone !== null && gone < min)) return []
+    const end = Math.max(min, Math.min(s.done + OUT, gone === null ? Infinity : gone - lead))
+    return [{ ...s, start, min, end, w: 1 + s.done - s.first }]
+  })
+  type Plan = (typeof plans)[number]
+  /** Where shot a ends when shot b is the next one on: gliding into it, or out SPACE before it; null when they clash. */
+  const until = (a: Plan, b: Plan): number | null => {
+    if (b.start - a.end >= space) return a.end
+    const both = { x0: Math.min(a.c.x, b.c.x) - EDGE_ZONE * hw, x1: Math.max(a.c.x, b.c.x) + EDGE_ZONE * hw, y0: Math.min(a.c.y, b.c.y) - EDGE_ZONE * hh, y1: Math.max(a.c.y, b.c.y) + EDGE_ZONE * hh }
+    if (Math.abs(a.c.x - b.c.x) <= NEAR * hw && Math.abs(a.c.y - b.c.y) <= NEAR * hh && b.start >= a.min && leaves(both, a.done, b.first) === null) return b.start
+    return b.start - space >= a.min ? b.start - space : null
+  }
+  // best[i]: the most action a set of shots ending with shot i holds, and the shot before it there. Shots
+  // that all end SPACE before shot i starts never clash with it: the best of them is a running maximum.
+  const best: Array<{ w: number; prev: number }> = []
+  const top: number[] = [] // the index of the best set ending at or before i
+  const latest: number[] = [] // the latest end of shots 0..i
+  for (let i = 0; i < plans.length; i++) {
+    const b = { w: plans[i].w, prev: -1 }
+    let j = i - 1
+    for (; j >= 0 && latest[j] > plans[i].start - space; j--) if (best[j].w + plans[i].w > b.w && until(plans[j], plans[i]) !== null) Object.assign(b, { w: best[j].w + plans[i].w, prev: j })
+    if (j >= 0 && best[top[j]].w + plans[i].w > b.w) Object.assign(b, { w: best[top[j]].w + plans[i].w, prev: top[j] })
+    best.push(b)
+    latest.push(Math.max(latest[i - 1] ?? -Infinity, plans[i].end))
+    top.push(i && best[top[i - 1]].w >= b.w ? top[i - 1] : i)
+  }
+  const kept: Plan[] = []
+  for (let i = plans.length ? top.at(-1)! : -1; i >= 0; i = best[i].prev) kept.unshift(plans[i])
+  return kept.map((p, i) => {
+    const end = kept[i + 1] ? until(p, kept[i + 1])! : p.end
+    const target: ZoomTarget = shape.mode === 'loupe' ? { kind: 'cursor' } : { kind: 'point', x: (p.box.x0 + p.box.x1) / (2 * W), y: (p.box.y0 + p.box.y1) / (2 * H) }
+    return { id: uid(), start: p.start, end: end > D - out ? D : end, level: autoLevel(level, shape.mode), target, auto: true, enabled: true, ...shape }
+  })
 }
 
-/** Set the auto zoom defaults (the inspector, a preset) and bring the auto zooms along: turned on or
- *  off (generated with `look` when turned on with none), and moved to a new level. Mutates `p`. */
-export function setAutoZoom(p: Project, events: InputEvent[], autoZoom: Style['autoZoom'], look: ZoomLook = {}) {
-  const was = p.style.autoZoom
+/** Set the auto zoom defaults and the animation style they are planned at (the inspector, a preset), and
+ *  bring the auto zooms along: turned on or off (generated with `look` when turned on with none). Auto zooms
+ *  still as planned are planned again at a new level or pace: which actions one view frames, and how long the
+ *  camera takes, change with both. Ones the user changed keep their timing and take the new level. Mutates `p`. */
+export function setAutoZoom(p: Project, events: InputEvent[], style: Pick<Style, 'autoZoom' | 'screenAnimation'>, look: ZoomLook = {}) {
+  const { autoZoom } = style
+  const was = { autoZoom: p.style.autoZoom, screenAnimation: p.style.screenAnimation }
   p.style.autoZoom = { ...autoZoom }
+  p.style.screenAnimation = style.screenAnimation
   const autos = p.zooms.filter((z) => z.auto)
-  if (autoZoom.enabled && !was.enabled && !autos.length) p.zooms.push(...generateAutoZooms(events, p.sources, autoZoom, look))
-  for (const z of autos) {
-    if (autoZoom.enabled !== was.enabled) z.enabled = autoZoom.enabled
-    if (autoZoom.level !== was.level) z.level = autoLevel(autoZoom.level, z.mode)
+  if (autos.length && (autoZoom.level !== was.autoZoom.level || style.screenAnimation !== was.screenAnimation)) {
+    const shape = lookOf(autos[0])
+    const plain = (zs: readonly Zoom[]) => JSON.stringify(zs.map(({ id, enabled, ...z }) => z))
+    if (plain(autos) === plain(planOf(events, p.sources, was, shape))) {
+      const again = planOf(events, p.sources, style, shape).map((z) => ({ ...z, id: uid(), target: { ...z.target }, enabled: autoZoom.enabled }))
+      p.zooms = [...p.zooms.filter((z) => !z.auto), ...again]
+      return
+    }
   }
+  if (autoZoom.enabled && !was.autoZoom.enabled && !autos.length) p.zooms.push(...generateAutoZooms(events, p.sources, style, look))
+  for (const z of autos) {
+    if (autoZoom.enabled !== was.autoZoom.enabled) z.enabled = autoZoom.enabled
+    if (autoZoom.level !== was.autoZoom.level) z.level = autoLevel(autoZoom.level, z.mode)
+  }
+}
+
+// ponytail: one plan kept (~35 ms for 2 hours of input), enough for a level slider, which asks for the plan it
+// just made as the next step's old one. Key on more if two projects' sliders interleave.
+let planned: { events: InputEvent[]; key: string; zooms: Zoom[] } | null = null
+/** The auto zooms planned at `style` with auto zoom on, in look `shape`. Shared: copy before changing one. */
+function planOf(events: InputEvent[], sources: Sources, style: Pick<Style, 'autoZoom' | 'screenAnimation'>, shape: ZoomLook): readonly Zoom[] {
+  const key = JSON.stringify([sources, style.autoZoom.level, style.screenAnimation, shape])
+  if (planned?.events !== events || planned.key !== key) planned = { events, key, zooms: generateAutoZooms(events, sources, { ...style, autoZoom: { ...style.autoZoom, enabled: true } }, shape) }
+  return planned.zooms
 }
 
 /** The first open after recording or import: generate the auto zooms once (when auto zoom is on
@@ -963,7 +1025,7 @@ export function setAutoZoom(p: Project, events: InputEvent[], autoZoom: Style['a
  *  back. Mutates `p`; returns whether it changed. */
 export function autoZoomOnce(p: Project, events: InputEvent[]): boolean {
   if (p.autoZoomed) return false
-  if (!p.zooms.length) p.zooms = generateAutoZooms(events, p.sources, p.style.autoZoom)
+  if (!p.zooms.length) p.zooms = generateAutoZooms(events, p.sources, p.style)
   p.autoZoomed = true
   return true
 }

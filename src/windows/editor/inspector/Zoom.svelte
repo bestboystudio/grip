@@ -18,8 +18,8 @@
   const crop = $derived(screenCrop(project)) // the picker shows the part of the screen the video does
   const readable = $derived(readableLevel(project)) // where Default level resets to: body text 26 px at 1080p
 
-  const setAuto = (enabled: boolean) => edit((p) => setAutoZoom(p, doc.events, { ...p.style.autoZoom, enabled }, zoomLook()))
-  const setAutoLevel = (level: number, merge?: string) => edit((p) => setAutoZoom(p, doc.events, { ...p.style.autoZoom, level }), merge)
+  const setAuto = (enabled: boolean) => edit((p) => setAutoZoom(p, doc.events, { ...p.style, autoZoom: { ...p.style.autoZoom, enabled } }, zoomLook()))
+  const setAutoLevel = (level: number, merge?: string) => edit((p) => setAutoZoom(p, doc.events, { ...p.style, autoZoom: { ...p.style.autoZoom, level } }), merge)
 
   /** Apply a change to every selected zoom. */
   function each(fn: (x: Zoom) => void, merge?: string) {
