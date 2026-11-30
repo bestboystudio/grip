@@ -22,6 +22,9 @@ Turning clicks and typing into camera direction.
   A shot that cannot hold 1 s by then starts earlier, as early as the cursor came into its view, or plays wide.
   Out only as the cursor left, the first flick outran the view still zoomed in, and the cursor left the frame.
   Started only before its first action, a burst of clicks the cursor left a moment too soon flipped between a zoom and none.
+- A shot too close to the recording's end to zoom out holds to the end, unless the cursor leaves its view first, off to stop the recording.
+  Then it zooms out in time, or plays wide when it cannot hold 1 s until then.
+  Held to the end, the last seconds showed a zoomed frame the cursor had left.
 - Two shots in a row glide from one to the next when their middles are within half a view and the cursor goes straight across.
   Otherwise the camera stays out 2 s between them, twice that at Smooth, and a shot ends early to make that room where it still holds 1 s.
   Zoomed out and straight back in, or panned across the screen at the zoom level, the camera reads as erratic.

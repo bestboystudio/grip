@@ -940,7 +940,6 @@ export function generateAutoZooms(events: InputEvent[], sources: Sources, style:
   const zoomIn = (c: Pt) => pace * moveTime(Math.max(Math.hypot(c.x / W - 0.5, c.y / H - 0.5) * ((1 + level) / 2), Math.log2(level) / 2))
   /** When a zoom starting at `start` that takes `into` to zoom in has held its framing MIN_HOLD. */
   const held = (start: number, into: number) => (start < AT_START ? start : start - (lead - LEAD) + into) + MIN_HOLD
-  const out = zoomTime(level, PACE.smooth) // a shot ending closer than this to the recording's end holds to it, so the video never ends mid-move
   const plans = shots.flatMap((s) => {
     const [v, into, latest] = [view(s.c), zoomIn(s.c), Math.max(0, s.first - LEAD)]
     const gone = leaves(v, s.done, Math.max(held(latest, into), s.done + OUT) + lead)
@@ -949,8 +948,16 @@ export function generateAutoZooms(events: InputEvent[], sources: Sources, style:
     // cursor left a moment too soon flipped between a zoom and none.
     const start = gone === null ? latest : Math.max(0, Math.min(latest, Math.max(enters(v, s.first), gone - LEAD - MIN_HOLD - into)))
     const min = held(start, into)
-    if (s.wide || s.done - s.first < WORK || start >= D || (gone !== null && gone < min)) return []
-    const end = Math.max(min, Math.min(s.done + OUT, gone === null ? Infinity : gone - lead))
+    if (s.wide || s.done - s.first < WORK || min > D || (gone !== null && gone < min)) return []
+    let end = Math.max(min, Math.min(s.done + OUT, gone === null ? Infinity : gone - lead))
+    // Too close to the recording's end to zoom out (it takes as long as the zoom in): the shot holds to the end,
+    // so the video never ends mid-move. A cursor that leaves first, off to stop the recording, is not followed
+    // out of the frame: the shot zooms out in time, or plays wide when it cannot hold its framing until then.
+    if (end + into > D) {
+      if (leaves(v, s.done, D) === null) end = D
+      else if (D - into >= min) end = D - into
+      else return []
+    }
     return [{ ...s, start, min, end, w: 1 + s.done - s.first }]
   })
   type Plan = (typeof plans)[number]
@@ -980,7 +987,7 @@ export function generateAutoZooms(events: InputEvent[], sources: Sources, style:
   return kept.map((p, i) => {
     const end = kept[i + 1] ? until(p, kept[i + 1])! : p.end
     const target: ZoomTarget = shape.mode === 'loupe' ? { kind: 'cursor' } : { kind: 'point', x: (p.box.x0 + p.box.x1) / (2 * W), y: (p.box.y0 + p.box.y1) / (2 * H) }
-    return { id: uid(), start: p.start, end: end > D - out ? D : end, level: autoLevel(level, shape.mode), target, auto: true, enabled: true, ...shape }
+    return { id: uid(), start: p.start, end, level: autoLevel(level, shape.mode), target, auto: true, enabled: true, ...shape }
   })
 }
 

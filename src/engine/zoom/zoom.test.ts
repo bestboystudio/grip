@@ -584,6 +584,12 @@ test('generateAutoZooms: holds a shot on each place the work happens, a lone cli
   assert.deepEqual(drag, [], 'a drag across the screen is seen whole')
   const [last] = generateAutoZooms([click(43.4), click(44)], sources, on, {}, [])
   assert.deepEqual([+last.start.toFixed(2), last.end], [43.12, 45], 'too close to the end to zoom out: it holds to the end')
+  // The cursor sets off to stop the recording first: the shot zooms out in time, or plays wide when it cannot hold
+  // until then. Held to the end, the video's last moments showed a zoomed frame with the cursor gone from it.
+  const stop = (...ev: InputEvent[]) =>
+    generateAutoZooms([...moves([[0, 1400, 900], [44.6, 1400, 900], [45, 2800, 1700]]), ...ev].sort((a, b) => a.t - b.t), sources, on, {}, []).map((z) => [+z.start.toFixed(2), +z.end.toFixed(2)])
+  assert.deepEqual(stop(click(42.5), up(44.3)), [[42.22, 44.4]])
+  assert.deepEqual(stop(click(43.2), click(43.8)), [])
 })
 
 test('generateAutoZooms: a shot ends as the cursor leaves its view, and one that cannot hold until then plays wide', () => {
