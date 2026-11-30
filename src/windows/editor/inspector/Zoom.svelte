@@ -27,9 +27,9 @@
     edit((p) => p.zooms.filter((x) => ids.includes(x.id)).forEach(fn), merge)
   }
   /** A change to the look (type, size, Liquid): new zooms take it too. */
-  function eachLook(fn: (x: Zoom) => void, merge?: string) {
+  function eachLook(fn: (x: Zoom) => void, merge?: string, type = false) {
     each(fn, merge)
-    pickLook(z)
+    pickLook(z, type)
   }
 
   // Target picker: a frame of the screen from the middle of the zoom, with the target dot on top.
@@ -66,7 +66,7 @@
     <Segmented
       label="Type"
       value={z.mode ?? 'zoom'}
-      onchange={(v) => eachLook((s) => (s.mode = v))}
+      onchange={(v) => eachLook((s) => (s.mode = v), undefined, true)}
       options={[
         { value: 'zoom', label: 'Zoom' },
         { value: 'loupe', label: 'Loupe' },

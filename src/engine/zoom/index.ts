@@ -97,12 +97,20 @@ const AWAY = 0.4
  *  the view stays on a dialog the click just closed, while what the click did shows elsewhere. */
 const OUT = 0.4
 /** s: a shot zooms in when its actions span this long: two clicks, a click and its typing, a drag. A lone
- *  click plays wide: a zoom in and out around every click was the camera's busiest, least useful motion. */
+ *  click gets a lens instead: a zoom in and out around every click was the camera's busiest, least useful motion. */
 const WORK = 0.5
 /** s: the camera stays out at least this long between shots that are not near (NEAR) each other: zooming
  *  out and straight back in, or panning across the screen at the zoom level, reads as erratic. */
 const SPACE = 2
 const NEAR = 1 // of the half view: shots whose centers are this close glide from one to the next
+/** Auto lenses: what no held shot frames gets the glass, which magnifies in place and never moves the frame. A
+ *  hover sweep is the cursor gliding slowly along a chart or a line of text, with no button held, so the viewer
+ *  sees what it points at. Read over SWEEP_STEP, a cursor faster than SWEEP is on its way somewhere; a sweep
+ *  moves for SWEEP_TIME at least and spans SWEEP_SPAN across or down: a hand resting on the mouse jitters in place. */
+const SWEEP = 0.4 // screen widths/s
+const SWEEP_STEP = 0.1 // s
+const SWEEP_TIME = 1 // s
+const SWEEP_SPAN = 0.1 // screen widths
 /** An auto lens magnifies at least this much, whatever the auto zoom level: a full zoom at 1.5x shows a
  *  whole dialog, but a lens at 1.5x bends the screen without making anything easier to read. */
 const LENS_MIN = 2
@@ -850,17 +858,18 @@ function lensAt(lens: ReturnType<typeof prepareZoom>['loupes'][number], t: numbe
   return { x: at(0), y: at(1), radius: radius * mix(LOUPE_FLAT, 1, p), scale: at(4) ** p, opacity: glass, lift: p, stretch }
 }
 
-/** Auto zooms (source time) from clicks and typing, planned as shots. Actions that one view frames
+/** Auto zooms (source time) from clicks, typing, and hover sweeps, planned as shots and lenses. Actions that one view frames
  *  together (within FOCUS_ZONE), less than JOIN apart, with the cursor staying in that view (no stay
  *  outside of AWAY or more), make one shot: a zoom on a fixed point, the middle of its actions, at the
  *  auto level. It starts LEAD before its first action and zooms out OUT after its last, or as the camera sets
  *  off for a click before the cursor leaves its view, once it has held its framing MIN_HOLD; one that cannot is
  *  dropped. All of it is timed at `style`'s animation pace, the way simulate moves the camera. A shot whose
- *  actions span less than WORK (a lone click) plays wide. Of the shots left, the camera takes the set with
+ *  actions span less than WORK (a lone click) is not one. Of the shots left, the camera takes the set with
  *  the most action in which every two in a row glide from one to the next (near each other, the cursor
  *  going straight across) or have SPACE between them, a shot ending early to make that room where it
  *  can: weighted interval scheduling, so a lone burst never crowds out the stretch of work after it.
- *  A lens follows the cursor instead of holding a point. `typing` defaults to the input domain's detector. */
+ *  What no shot frames gets a lens that follows the cursor (see below); a loupe look makes every shot one.
+ *  `typing` defaults to the input domain's detector. */
 // ponytail: an action joins a shot when the cursor stayed in the view the shot has with it since the last
 // action; the stretches before were checked against a view up to FOCUS_ZONE off. Recheck them all if that shows.
 export function generateAutoZooms(events: InputEvent[], sources: Sources, style: Pick<Style, 'autoZoom' | 'screenAnimation'>, look: ZoomLook = {}, typing: Segment[] = typingSegments(events)): Zoom[] {
@@ -912,8 +921,9 @@ export function generateAutoZooms(events: InputEvent[], sources: Sources, style:
     return null
   }
 
+  const acts = focuses(events, typing, screen)
   const shots: Array<{ box: Box; c: Pt; first: number; done: number; wide: boolean }> = []
-  for (const f of focuses(events, typing, screen)) {
+  for (const f of acts) {
     const done = f.up ?? f.t1
     const s = shots.at(-1)
     if (s && f.t0 - s.done < JOIN) {
@@ -982,13 +992,76 @@ export function generateAutoZooms(events: InputEvent[], sources: Sources, style:
     latest.push(Math.max(latest[i - 1] ?? -Infinity, plans[i].end))
     top.push(i && best[top[i - 1]].w >= b.w ? top[i - 1] : i)
   }
+  // A loupe look takes the glass everywhere: every place the work happens is a lens moment below.
   const kept: Plan[] = []
-  for (let i = plans.length ? top.at(-1)! : -1; i >= 0; i = best[i].prev) kept.unshift(plans[i])
-  return kept.map((p, i) => {
-    const end = kept[i + 1] ? until(p, kept[i + 1])! : p.end
-    const target: ZoomTarget = shape.mode === 'loupe' ? { kind: 'cursor' } : { kind: 'point', x: (p.box.x0 + p.box.x1) / (2 * W), y: (p.box.y0 + p.box.y1) / (2 * H) }
-    return { id: uid(), start: p.start, end, level: autoLevel(level, shape.mode), target, auto: true, enabled: true, ...shape }
+  if (shape.mode !== 'loupe') for (let i = plans.length ? top.at(-1)! : -1; i >= 0; i = best[i].prev) kept.unshift(plans[i])
+  const ends = kept.map((p, i) => (kept[i + 1] ? until(p, kept[i + 1])! : p.end))
+  const zooms: Zoom[] = kept.map((p, i) => {
+    const target: ZoomTarget = { kind: 'point', x: (p.box.x0 + p.box.x1) / (2 * W), y: (p.box.y0 + p.box.y1) / (2 * H) }
+    return { id: uid(), start: p.start, end: ends[i], level, target, auto: true, enabled: true }
   })
+
+  // Lenses on what the shots leave wide: work too short or too brief to hold a shot, and hover sweeps. A lens is up
+  // LEAD before the first action, holds MIN_HOLD once up, and goes OUT after the last, so it never covers what a
+  // click opens. One that comes within `space` of a shot's moves plays wide: the frame stays still around the camera's
+  // moves. Lenses less than `space` apart join into one that follows the cursor from one to the next.
+  const lensLevel = autoLevel(level, 'loupe')
+  const [up, down] = [lensIn(lensLevel), lensOut(lensLevel)]
+  const busy = kept.map((p, i) => [p.start - (lead - LEAD) - space, ends[i] + zoomIn(p.c) + space])
+  const shot = new Set(kept.map((p) => p.first))
+  const moments = [...shots.filter((s) => !s.wide && !shot.has(s.first)).map((s) => ({ ...s, lead: LEAD })), ...sweeps().map((s) => ({ ...s, lead: 0 }))]
+  const spans = moments.flatMap((m) => {
+    const start = Math.max(0, Math.min(m.first - m.lead - up, m.done + OUT - MIN_HOLD - up))
+    const min = start + (start < AT_START ? 0 : up) + MIN_HOLD
+    let end = Math.max(min, m.done + OUT)
+    if (end + down > D) end = D - down // gone by the end, as the cursor sets off to stop the recording
+    if (end < min || busy.some(([a, b]) => start < b && end + down > a)) return []
+    return [{ start, end }]
+  })
+  const lenses: Array<{ start: number; end: number }> = []
+  for (const s of spans.sort((a, b) => a.start - b.start)) {
+    const l = lenses.at(-1)
+    if (l && s.start - l.end < space) l.end = Math.max(l.end, s.end)
+    else lenses.push({ ...s })
+  }
+  const glass = { ...shape, mode: 'loupe' as const }
+  return [...zooms, ...lenses.map((l) => ({ id: uid(), ...l, level: lensLevel, target: { kind: 'cursor' as const }, auto: true, enabled: true, ...glass }))].sort((a, b) => a.start - b.start)
+
+  /** Hover sweeps: stretches over which the cursor moves on the screen slower than SWEEP, never resting
+   *  TRIP_PAUSE or more, with no button held down for a drag and no ink drawn. */
+  function sweeps() {
+    const out: Array<{ first: number; done: number }> = []
+    const drags = acts.filter((f) => f.up !== undefined && f.up - f.t0 >= WORK)
+    let run: { first: number; done: number; moving: number; box: Box } | null = null
+    let [rest, i, j] = [0, 0, 0]
+    const close = () => {
+      if (run && run.moving >= SWEEP_TIME && Math.max(run.box.x1 - run.box.x0, run.box.y1 - run.box.y0) >= SWEEP_SPAN * W) out.push({ first: run.first, done: run.done })
+      run = null
+    }
+    const t0 = moves[0]?.t ?? 0
+    for (let k = 1; t0 + k * SWEEP_STEP <= (moves.at(-1)?.t ?? 0); k++) {
+      const t = t0 + k * SWEEP_STEP
+      const from = moves[i]
+      let ink = false
+      for (; i + 1 < moves.length && moves[i + 1].t <= t; i++) ink ||= moves[i + 1].type === 'draw'
+      const p = moves[i]
+      while (j < drags.length && drags[j].up! < t - SWEEP_STEP) j++
+      const v = Math.hypot(p.x - from.x, p.y - from.y) / SWEEP_STEP / W
+      if (ink || (drags[j] && drags[j].t0 < t) || !within({ x0: 0, x1: W, y0: 0, y1: H }, p) || v > SWEEP) {
+        close()
+        rest = 0
+      } else if (v < STILL) {
+        if (run && (rest += SWEEP_STEP) >= TRIP_PAUSE - 1e-9) close()
+      } else {
+        rest = 0
+        run ??= { first: t - SWEEP_STEP, done: t, moving: 0, box: { x0: from.x, x1: from.x, y0: from.y, y1: from.y } }
+        const b = run.box
+        Object.assign(run, { done: t, moving: run.moving + SWEEP_STEP, box: { x0: Math.min(b.x0, p.x), x1: Math.max(b.x1, p.x), y0: Math.min(b.y0, p.y), y1: Math.max(b.y1, p.y) } })
+      }
+    }
+    close()
+    return out
+  }
 }
 
 /** Set the auto zoom defaults and the animation style they are planned at (the inspector, a preset), and
@@ -1002,9 +1075,10 @@ export function setAutoZoom(p: Project, events: InputEvent[], style: Pick<Style,
   p.style.screenAnimation = style.screenAnimation
   const autos = p.zooms.filter((z) => z.auto)
   if (autos.length && (autoZoom.level !== was.autoZoom.level || style.screenAnimation !== was.screenAnimation)) {
-    const shape = lookOf(autos[0])
+    // Planned in a full zoom look, auto zooms are held shots with lenses between them; in a loupe look, all lenses.
     const plain = (zs: readonly Zoom[]) => JSON.stringify(zs.map(({ id, enabled, ...z }) => z))
-    if (plain(autos) === plain(planOf(events, p.sources, was, shape))) {
+    const shape = [{}, lookOf(autos.find((z) => z.mode === 'loupe') ?? {})].find((s) => plain(autos) === plain(planOf(events, p.sources, was, s)))
+    if (shape) {
       const again = planOf(events, p.sources, style, shape).map((z) => ({ ...z, id: uid(), target: { ...z.target }, enabled: autoZoom.enabled }))
       p.zooms = [...p.zooms.filter((z) => !z.auto), ...again]
       return

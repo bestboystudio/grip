@@ -197,7 +197,7 @@ export function toggleInstant() {
 export function toggleLoupe() {
   const mode = selected('zooms').every((z) => z.mode === 'loupe') ? 'zoom' : 'loupe'
   each('zooms', ids('zooms'), (z) => ({ ...z, mode }))
-  pickLook(selected('zooms')[0])
+  pickLook(selected('zooms')[0], true)
 }
 export function toggleLiquid() {
   const liquid = !selected('zooms').filter((z) => z.mode === 'loupe').every((z) => z.liquid)

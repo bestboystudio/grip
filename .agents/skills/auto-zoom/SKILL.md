@@ -12,8 +12,16 @@ Turning clicks and typing into camera direction.
   Actions join a shot when they fit in the middle of one view, come less than 4 s apart, and the cursor never stays out of that view 0.4 s or more.
   A press holds its shot until it is released; a drag that leaves the view is seen whole, at rest.
   Rules that each judged one click on its own gave the same toolbar a zoom once and none the next time, and a viewer could not tell why.
-- A lone click plays wide: a shot zooms in only when its actions span 0.5 s, such as two clicks, a click and its typing, or a drag.
+- A lone click plays wide for the camera: a shot zooms in only when its actions span 0.5 s, such as two clicks, a click and its typing, or a drag.
   A zoom in and out around every click was the camera's busiest and least useful motion, and on a click that swaps the whole screen it hid the swap.
+- What no shot frames gets a lens: a lone click, work the cursor leaves before a shot holds 1 s, and a hover sweep.
+  The glass magnifies in place and never moves the frame.
+  Played wide, a click on a small control left the viewer unable to tell what was clicked.
+  A lens is up 0.28 s before the first action, holds 1 s once up, and goes 0.4 s after the last, so it never covers what a click opens.
+  A hover sweep is the cursor gliding along a chart or a line of text: slower than 0.4 screen widths a second for 1 s or more, across a tenth of the screen, with no button held and no rest of 0.5 s.
+  Counted by the length of its path, a hand jittering on the mouse read as a sweep.
+  A lens stays 2 s clear of the camera's moves, twice that at Smooth, or plays wide; lenses less than that apart join into one that follows the cursor.
+  A loupe look takes the glass everywhere: every place the work happens is a lens.
 - A shot holds still: the camera moves to zoom in, to zoom out, and from one shot into the next, never after the cursor inside a shot.
   Following the cursor inside a zoom swayed the view along a toolbar and whipped it after the hand.
 - A shot starts 0.28 s before its first action and zooms out 0.4 s after its last, once it has held its framing for 1 s.
@@ -104,6 +112,8 @@ Turning clicks and typing into camera direction.
   A lens that swells out of a dot, or shows up at full size and full magnification, reads as a glitch, not glass.
 - A loupe keeps its round shape by default; Liquid, which stretches the glass along its motion, is the user's pick.
 - New zooms, manual and automatic, take the type, loupe size, and Liquid the user last picked on any zoom, in every project.
+  A size or Liquid picked on a lens in a full zoom look, such as on an auto lens, leaves the look a full zoom.
+  Taken as a pick of the loupe type, resizing one auto lens turned every later shot into a lens.
 - A loupe appears by growing its magnification from 1 with its content opaque; fading its content in shows the screen twice, magnified over unmagnified.
 - Zooms may overlap, and none of them wins: overlapping zooms combine.
   The camera takes the deepest level on and keeps every targeted point, and the followed cursor, in frame; it backs out to fit them, never past the shallowest zoom on.
