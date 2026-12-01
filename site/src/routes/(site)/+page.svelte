@@ -291,12 +291,6 @@
 			Star on GitHub
 		</a>
 	</div>
-	<p class="fine">
-		<span>macOS 15 or later on Apple silicon</span>
-		<span>No subscription</span>
-		<span>No account</span>
-		<span>No watermark</span>
-	</p>
 </Hero>
 
 <SectionHeading

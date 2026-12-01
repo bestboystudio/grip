@@ -19,6 +19,7 @@ try {
 }
 app.setPath('userData', join(tmpdir(), `grip-og-${process.pid}`))
 app.commandLine.appendSwitch('force-color-profile', 'srgb') // the same colors whatever display the Mac has
+app.dock?.hide() // offscreen work: no icon in the Dock while it runs
 
 // Waits until the card is whole: every font and image in, and the glow, the one part a script draws, drawn.
 const settled = `(async () => {
