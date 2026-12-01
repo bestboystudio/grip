@@ -11,13 +11,14 @@ export type Release = Readonly<{
 	// `static/media/changelog-<version>.mp4`, its still beside it.
 	Readonly<{ version: Shown; clip: string } | { version: string; clip?: undefined }>;
 
-export type Shown = '0.46' | '0.33' | '0.29' | '0.22' | '0.11' | '0.3';
+export type Shown = '0.51' | '0.46' | '0.42' | '0.33' | '0.29' | '0.22' | '0.11' | '0.3';
 
 export const RELEASES: readonly Release[] = [
 	{
 		version: '0.51',
 		date: '2026-12-01',
 		title: 'Calmer auto zooms and faster exports',
+		clip: 'A new event is dragged out in a week calendar, named Design review, given a guest and a color, and saved. The view zooms in and holds still while the event is named, moves once to the guests and colors, then zooms back out to the whole week.',
 		notes: [
 			['Calmer zooms.', 'In new recordings, auto zooms stay still while you work.'],
 			['A loupe for single clicks.', 'One click gets a loupe instead of a full zoom.'],
@@ -111,6 +112,7 @@ export const RELEASES: readonly Release[] = [
 		version: '0.42',
 		date: '2026-11-17',
 		title: 'Edit your screenshots',
+		clip: 'A screenshot of a week calendar is open in the editor. The pointer moves over the wallpapers, and each one shows behind the screenshot until a click picks one. The corners are rounded, a shadow is added, and the pointer stops on Copy.',
 		notes: [
 			['Edit screenshots.', 'Click Edit on a screenshot to add a background, then copy it.'],
 			['Smoother motion.', 'Zooms, the cursor, and captions all move the same smooth way.'],
