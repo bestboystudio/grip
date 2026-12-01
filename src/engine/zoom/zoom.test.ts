@@ -217,11 +217,12 @@ test('a click away from the framing re-centers the view on it and the clicks aft
 test('a trip that sets off right after a click carries the view in one move, never past the screen', () => {
   // A link low on the left is clicked, and the cursor sets off at once across the screen to a reply box. Held
   // on the link, the view stopped, the frame's edge dragged it after the cursor in jerks, and the drag's
-  // speed carried it past the screen's edge, most of all on 9:16.
-  const click = (t: number, x: number, y: number): InputEvent => ({ t, type: 'down', x, y, button: 'left' })
+  // speed carried it past the screen's edge, most of all on 9:16. The reply box's click opens its place mid
+  // trip: re-framed there, the view set off again from where the trip had got to, at the trip's speed.
+  const click = (t: number, x: number, y: number): InputEvent[] => [{ t, type: 'down', x, y, button: 'left' }, { t: t + 0.1, type: 'up', x, y, button: 'left' }]
   const at = glide([[0, 1000, 1380], [0.55, 1000, 1380], [1.2, 860, 1508], [1.65, 860, 1508], [2.1, 2660, 1578], [9, 2660, 1578]])
   const hand = Array.from({ length: 9 * 120 }, (_, i): InputEvent => ({ t: i / 120, type: 'move', x: at(i / 120)[0], y: at(i / 120)[1] }))
-  const events = [...hand, click(1.35, 860, 1508), click(2.2, 2660, 1578)].sort((a, b) => a.t - b.t)
+  const events = [...hand, ...click(1.35, 860, 1508), ...click(2.2, 2660, 1578)].sort((a, b) => a.t - b.t)
   for (const [W, H] of [[1920, 1080], [1080, 1080], [1080, 1920]]) {
     const project = createProject('t', { duration: 9, screen: SCREEN, events: 'sources/events.jsonl' })
     project.style.padding = 64
