@@ -1,17 +1,14 @@
-<!-- The hero: the eyebrow, the headline with its quiet second sentence, what Grip does in two lines under it, and
-     Grip's editor on its lit plate, playing a take a visitor can scrub, pause, and give another wallpaper
-     (Editor.svelte). The landing page adds its buttons and fine print beside the headline. As a card it is the Open
+<!-- The hero: the headline with its quiet second sentence, what Grip does in two lines under it, and Grip's editor on
+     its lit plate, playing a take a visitor can scrub, pause, and give another wallpaper (Editor.svelte). The landing
+     page adds its buttons beside the headline, under a pill with what Grip costs and needs. As a card it is the Open
      Graph image's source (`/og`): settled, the editor's still, tighter around the headline alone. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import Arrow from './Arrow.svelte';
 	import Editor, { still } from './Editor.svelte';
 	import editor from './editor.json';
-	import GitHubIcon from './GitHubIcon.svelte';
 	import Glow, { type Layer } from './Glow.svelte';
 	import Media from './Media.svelte';
 	import { HEADLINES, shown } from './headline.ts';
-	import { GITHUB_URL } from './links.ts';
 
 	type Props = { card?: boolean; children?: Snippet };
 
@@ -28,11 +25,6 @@
 <section class={['hero', { card }]} aria-labelledby="hero-title" data-place="hero">
 	<div class="wrap intro">
 		<div class="title">
-			<a class="eyebrow" href={GITHUB_URL}>
-				<GitHubIcon size={14} />
-				<span>Free and open source macOS app</span>
-				<Arrow class="ahead" />
-			</a>
 			<h1 id="hero-title">
 				<span>{loud}</span>
 				<span class="quiet">{quiet}</span>
@@ -45,7 +37,11 @@
 			{/if}
 		</div>
 		{#if children}
-			<div class="pitch">{@render children()}</div>
+			<div class="pitch">
+				<!-- Every Apple silicon Mac runs macOS 15, so the chip is the one requirement to name. -->
+				<p class="eyebrow">Free and open source, for Apple silicon</p>
+				{@render children()}
+			</div>
 		{/if}
 	</div>
 	<div class="plate beat" data-seam>
@@ -69,23 +65,13 @@
 
 <style>
 	/* The headline beside its pitch, both settled on the line under them, so the editor starts on the first screen. The
-	   pitch is as wide as its buttons, which end where the editor does, and its text wraps to them. */
+	   pitch is as wide as its buttons, which end where the editor does. */
 	.intro {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
 		column-gap: 56px;
 		align-items: end;
 		padding-block: 40px;
-	}
-
-	.pitch > :global(p) {
-		contain: inline-size;
-	}
-
-	.title {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
 	}
 
 	.title > *,
@@ -103,24 +89,18 @@
 		--blur: 8px;
 		--duration: 1200ms;
 		--delay: 250ms;
-		display: inline-flex;
+		display: flex;
 		align-items: center;
-		gap: 6px;
+		width: fit-content;
 		height: 30px;
-		padding: 0 11px 0 10px;
+		margin-bottom: 16px;
+		padding: 0 11px;
 		white-space: nowrap;
 		border-radius: 999px;
 		box-shadow: inset 0 0 0 1px var(--border-subtle);
 		color: var(--fg-secondary);
 		font-size: 13px;
 		font-weight: 500;
-		text-decoration: none;
-	}
-
-	.eyebrow :global(.ahead) {
-		width: 11px;
-		height: 11px;
-		color: var(--fg-faint);
 	}
 
 	h1 {
@@ -128,7 +108,6 @@
 		--blur: 12px;
 		--duration: 1400ms;
 		--delay: 0ms;
-		margin-top: 20px;
 		font-size: clamp(34px, 3.2vw, 46px); /* two lines in its column from 1024 px up */
 		font-weight: 550;
 		line-height: 1.02;
@@ -254,17 +233,6 @@
 	.card .gl,
 	.card .plate::before {
 		animation: none;
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		.eyebrow:hover {
-			box-shadow: inset 0 0 0 1px var(--border-default);
-			color: var(--fg-default);
-		}
-
-		.eyebrow:hover :global(.ahead) {
-			translate: 2px 0;
-		}
 	}
 
 	/* The split needs the column at its full width; narrower, the pitch goes under the headline. */
