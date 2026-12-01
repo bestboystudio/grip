@@ -15,7 +15,8 @@
 // and with later counts, offline no sooner than a backoff of a minute that doubles to an hour.
 // Every marker carries `cohort` (the local day of the first open) and `days` since it, so only a fresh install has
 // a journey. Closing onboarding before its end marks `setup_left`, with its page and how far the login switch explained itself.
-// `grip_day` counts each active local day, with whether Grip opens at login that day.
+// `grip_day` counts each active local day, with whether Grip opens at login that day and what kind of shortcut
+// opens it (`shortcutKind`), as `grip_onboarded` does at the end of setup: never the keys.
 // A login item change Grip did not make (System Settings, or another tool) counts `grip_login_item` with
 // `where: 'system'` once Grip sees it: at each count and every minute while it runs. A person who turns it off
 // there and never opens Grip again still counts, since Grip was running when they did.
@@ -158,6 +159,11 @@ export function loginSet(on: boolean) {
  *  waiting for the user's approval in System Settings (requires-approval). */
 const atLogin = () => app.getLoginItemSettings().status === 'enabled'
 
+/** What kind of shortcut opens Grip, never which keys: `none`, `taken` while another app holds the keys picked,
+ *  `macos` on macOS's own screenshot keys (⇧⌘3, ⇧⌘4, ⇧⌘5), `own` on any other. */
+export const shortcutKind = (s = settings()) =>
+  !s.recordShortcut ? 'none' : s.recordShortcutTaken ? 'taken' : /^Shift\+Command\+[345]$/.test(s.recordShortcut) ? 'macos' : 'own'
+
 /** Count a login item change Grip did not make, once the platform takes it; offline, the next look tries again. */
 function loginWatch() {
   const s = load()
@@ -186,6 +192,7 @@ function daily() {
       // ponytail: an install older than the journey has no first open and reads as later.
       age: s.first ? age(daysBetween(s.first, day)) : 'later',
       at_login: atLogin(), // turned off later, in Settings or System Settings
+      shortcut: shortcutKind(), // set, changed, or lost to another app after setup
     }
     once('day', 'day', props, () => (s.day = day))
   }

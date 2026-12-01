@@ -91,7 +91,7 @@ import { claimRecordShortcut, setSettings, settings, settingsListeners, workingS
 import { log } from '../log.ts'
 import { addCapture, captures, linkProject, moveCapture, recentRows, shotsDir } from './captures.ts'
 import { restartingWhileAway, toolbarUpdate, updateListeners } from './update.ts'
-import { count, explained, loginSet, setupLeft } from '../usage.ts'
+import { count, explained, loginSet, setupLeft, shortcutKind } from '../usage.ts'
 import { symbols } from '../../src/shared/shortcut.ts'
 import { STILL_FILE, type Shape } from '../../src/shared/project.ts'
 import { isShape } from '../../src/shared/migrate.ts'
@@ -1249,7 +1249,7 @@ export function registerRecorder() {
     log(`[onboarding] finished, shortcut ${workingShortcut() || 'none'}: the picker opens`)
     if (typeof atLogin === 'boolean') setLoginItem(atLogin)
     setSettings({ onboarded: true })
-    count('onboarded', { at_login: atLogin === true, explained: explained(stage) })
+    count('onboarded', { at_login: atLogin === true, explained: explained(stage), shortcut: shortcutKind() })
     for (const w of windowsOf('onboarding')) w.destroy()
     showPicker() // in area for a new user: Continue asked for it, and the toolbar alone leaves them guessing what comes next
   })
