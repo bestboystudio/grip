@@ -68,6 +68,7 @@ Every domain obeys these invariants:
   Its look is the Bestboy family's, from the platform's `docs/design.md`, and its claims and numbers come from the README.
   `site/seo.ts` runs after `vite build`: it writes `sitemap.xml` and `llms.txt` from each built page's own title, description, and canonical link, skipping `noindex` pages, and `benchmark.md` from `benchmark.ts`.
   A new page needs no registry: `site/tests/site.test.ts` checks every built page's H1, title, description, canonical link, and JSON-LD.
+  The hero's headline is under test: `site/src/lib/headline.ts` holds its lines, the worker gives each visitor one with no cookie, and every Logdash event names it as `headline`.
 
 Share links, accounts, and teams are hosted by the Bestboy platform at bestboy.dev (the private `bestboystudio/platform` repo, whose `docs/api.md` is the contract).
 Grip's side is `electron/upload.ts` and `electron/account.ts`; `STUDIO_SHARE_URL=http://localhost:8787` points a dev run at a local platform.

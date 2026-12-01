@@ -68,7 +68,7 @@ test('journey markers go once, after delivery, with cohort and days; days count 
   up = true
   let usage = await launch('2026-11-09T11:00')
   assert.deepEqual(named('first_open'), [{ cohort: '2026-11-09', days: 0 }])
-  assert.deepEqual(named('day'), [{ week_first: 'yes', month_first: 'yes', age: 'day_1', at_login: true }])
+  assert.deepEqual(named('day'), [{ week_first: 'yes', month_first: 'yes', age: 'day_1', at_login: true, shortcut: 'none' }])
 
   sent = []
   g.ipc['usage:setup']({}, 'welcome')
@@ -85,18 +85,21 @@ test('journey markers go once, after delivery, with cohort and days; days count 
   g.settings.onboarded = true
 
   g.atLogin = false // turned off in System Settings
+  g.settings.recordShortcut = 'Shift+Command+5' // the day says what kind of shortcut opens Grip, never its keys
   await launch('2026-11-15T09:00') // Sunday, same ISO week
-  assert.deepEqual(named('day'), [{ week_first: 'no', month_first: 'no', age: 'week_1', at_login: false }])
+  assert.deepEqual(named('day'), [{ week_first: 'no', month_first: 'no', age: 'week_1', at_login: false, shortcut: 'macos' }])
   delete g.atLogin
   assert.deepEqual(named('returned_week_1'), [{ cohort: '2026-11-09', days: 6 }])
   assert.equal(named('first_recording').length, 0)
 
+  g.settings.recordShortcut = 'Alt+Command+R'
   await launch('2026-11-16T09:00') // Monday: a new week
-  assert.deepEqual(named('day'), [{ week_first: 'yes', month_first: 'no', age: 'month_1', at_login: true }]) // 7 days: past the first week
+  assert.deepEqual(named('day'), [{ week_first: 'yes', month_first: 'no', age: 'month_1', at_login: true, shortcut: 'own' }]) // 7 days: past the first week
   assert.equal(named('returned_week_1').length, 0)
 
+  g.settings.recordShortcutTaken = true // another app holds the keys: they open nothing
   await launch('2026-12-01T09:00')
-  assert.deepEqual(named('day'), [{ week_first: 'yes', month_first: 'yes', age: 'month_1', at_login: true }])
+  assert.deepEqual(named('day'), [{ week_first: 'yes', month_first: 'yes', age: 'month_1', at_login: true, shortcut: 'taken' }])
   assert.deepEqual(named('returned_month_1'), [{ cohort: '2026-11-09', days: 22 }])
   assert.equal(named('month').length, 0)
 })

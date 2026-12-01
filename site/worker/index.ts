@@ -1,3 +1,4 @@
+import { HEADLINES, NAMES, type Headline } from '../src/lib/headline.ts';
 import { LOGDASH_SITE } from '../src/lib/logdash.ts';
 
 export type Env = Readonly<{ ASSETS: Readonly<{ fetch(request: Request): Promise<Response> }> }>;
@@ -6,6 +7,9 @@ const CANONICAL_HOST = 'bestboy.dev';
 const IMMUTABLE_PREFIX = '/grip/_app/immutable/';
 const IMMUTABLE = 'public, max-age=31536000, immutable';
 const PAGE = 'public, max-age=0, stale-while-revalidate=86400';
+// The landing page, which differs per visitor while its headline is under test, so no shared cache keeps it.
+const HOME = '/grip';
+const VISITOR = 'private, max-age=0, stale-while-revalidate=86400';
 const LOGDASH_SCRIPT = '/grip/_ld/script.js';
 const LOGDASH_EVENTS = '/grip/_ld/events';
 const MEDIA_PREFIX = '/grip/media/';
@@ -99,6 +103,7 @@ const extension = (pathname: string): string | undefined => /\.(\w+)$/u.exec(pat
 
 function cacheControl(pathname: string): string | null {
 	if (pathname.startsWith(IMMUTABLE_PREFIX)) return IMMUTABLE;
+	if (pathname === HOME) return VISITOR;
 	const file = pathname.slice(pathname.lastIndexOf('/') + 1);
 	return file === '__data.json' || !file.includes('.') || TEXT[extension(file) ?? ''] ? PAGE : null;
 }
@@ -143,6 +148,28 @@ async function ranged(request: Request, response: Response): Promise<Response> {
 	return new Response(body.slice(start, end + 1), { status: 206, headers });
 }
 
+// A visitor's headline, from what every request of theirs carries. Nothing is stored on their device, so the line
+// stays theirs for as long as their network and browser do.
+async function headline(request: Request): Promise<Headline> {
+	const visitor = `${request.headers.get('CF-Connecting-IP')} ${request.headers.get('User-Agent')}`;
+	const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(visitor));
+	return NAMES[new DataView(digest).getUint32(0) % NAMES.length] ?? 'current';
+}
+
+// The landing page with the visitor's headline in place of the one it was built with, and the line's name on the
+// root for the hero and the events (`headline.ts`). The text is swapped where the build wrote it, a line of the
+// hero's H1 each, so the browser never shows another one first.
+async function headlined(request: Request, response: Response): Promise<Response> {
+	if (response.status !== 200) return response;
+	const name = await headline(request);
+	let html = (await response.text()).replace('<html ', `<html data-headline="${name}" `);
+	for (const [index, line] of HEADLINES.current.entries())
+		html = html.replace(`>${line}</span>`, `>${HEADLINES[name][index]}</span>`);
+	const headers = new Headers(response.headers);
+	headers.delete('Content-Length');
+	return new Response(html, { headers });
+}
+
 export default {
 	async fetch(request: Request, env: Env): Promise<Response> {
 		const url = new URL(request.url);
@@ -157,6 +184,7 @@ export default {
 			);
 		}
 		const response = await env.ASSETS.fetch(request);
+		if (url.pathname === HOME) return withPolicy(await headlined(request, response), url);
 		return withPolicy(
 			url.pathname.startsWith(MEDIA_PREFIX) ? await ranged(request, response) : response,
 			url,

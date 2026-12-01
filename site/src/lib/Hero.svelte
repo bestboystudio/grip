@@ -1,7 +1,7 @@
-<!-- The hero: the eyebrow, the headline with its quiet second sentence, and Grip's editor on its lit plate, playing a
-     take a visitor can scrub, pause, and give another wallpaper (Editor.svelte). The landing page adds its buttons
-     and fine print beside the headline. As a card it is the Open Graph image's source (`/og`): settled, the
-     editor's still, tighter around the headline. -->
+<!-- The hero: the eyebrow, the headline with its quiet second sentence, what Grip does in two lines under it, and
+     Grip's editor on its lit plate, playing a take a visitor can scrub, pause, and give another wallpaper
+     (Editor.svelte). The landing page adds its buttons and fine print beside the headline. As a card it is the Open
+     Graph image's source (`/og`): settled, the editor's still, tighter around the headline alone. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Arrow from './Arrow.svelte';
@@ -10,6 +10,7 @@
 	import GitHubIcon from './GitHubIcon.svelte';
 	import Glow, { type Layer } from './Glow.svelte';
 	import Media from './Media.svelte';
+	import { HEADLINES, shown } from './headline.ts';
 	import { GITHUB_URL } from './links.ts';
 
 	type Props = { card?: boolean; children?: Snippet };
@@ -20,6 +21,8 @@
 	const ALT =
 		'Grip’s editor playing a 5-second take of a deployments dashboard: the view zooms in as the cursor glides to Deploy, the click swells and starts a build, and the view follows the cursor back to the build’s status as it turns Ready. The timeline under it holds the zooms Grip made.';
 	let lit = $state(false);
+	// The card is the Open Graph image, the same for every visitor.
+	const [loud, quiet] = $derived(HEADLINES[card ? 'current' : shown()]);
 </script>
 
 <section class={['hero', { card }]} aria-labelledby="hero-title" data-place="hero">
@@ -31,9 +34,15 @@
 				<Arrow class="ahead" />
 			</a>
 			<h1 id="hero-title">
-				<span>Professional recordings</span>
-				<span class="quiet">and screenshots within seconds.</span>
+				<span>{loud}</span>
+				<span class="quiet">{quiet}</span>
 			</h1>
+			{#if !card}
+				<p class="sub">
+					The keys you already press. Now with markup for screenshots, and auto-zoom and captions for
+					recordings. For you and your agents.
+				</p>
+			{/if}
 		</div>
 		{#if children}
 			<div class="pitch">{@render children()}</div>
@@ -133,6 +142,20 @@
 
 	.quiet {
 		color: var(--fg-faint);
+	}
+
+	/* A section's paragraph (SectionHeading.svelte), a little wider so that it holds two lines beside the pitch. */
+	.sub {
+		--rise: 3px;
+		--blur: 8px;
+		--duration: 1300ms;
+		--delay: 150ms;
+		max-width: 600px;
+		margin-top: 20px;
+		color: var(--fg-muted);
+		font-size: 18px;
+		line-height: 1.55;
+		text-wrap: balance;
 	}
 
 	.plate {
@@ -256,6 +279,12 @@
 
 		.pitch {
 			margin-top: 32px;
+		}
+	}
+
+	@media (max-width: 859px) {
+		.sub {
+			font-size: 17px;
 		}
 	}
 

@@ -8,6 +8,7 @@ import { pages, text } from '../seo.ts';
 import editor from '../src/lib/editor.json' with { type: 'json' };
 import { CHECKED, compare, compared, FACTS, RECORDERS, SHOWN } from '../src/lib/benchmark.ts';
 import { RELEASES } from '../src/lib/changelog.ts';
+import { HEADLINES, NAMES } from '../src/lib/headline.ts';
 import { LOGDASH_SITE } from '../src/lib/logdash.ts';
 import worker, { type Env } from '../worker/index.ts';
 
@@ -275,6 +276,35 @@ test('the worker marks every host but bestboy.dev noindex and never sets cookies
 	assert.equal(preview.headers.get('X-Robots-Tag'), 'noindex');
 });
 
+test('the worker gives each visitor one headline, the same on every visit, and names it for the hero and the events', async () => {
+	const home: Env = {
+		ASSETS: { fetch: () => Promise.resolve(new Response(page, { headers: { 'Content-Type': 'text/html' } })) },
+	};
+	const h1 = (html: string): string => text(/<h1\b[^>]*>([\s\S]*?)<\/h1>/u.exec(html)?.[1] ?? '');
+	const visit = async (ip: string): Promise<[string, string]> => {
+		const request = new Request(SITE, { headers: { 'CF-Connecting-IP': ip, 'User-Agent': 'Safari' } });
+		const response = await worker.fetch(request, home);
+		assert.equal(response.headers.get('Cache-Control'), 'private, max-age=0, stale-while-revalidate=86400');
+		const html = await response.text();
+		assert.equal(html.match(/<h1\b/gu)?.length, 1);
+		return [/<html data-headline="([^"]+)"/u.exec(html)?.[1] ?? '', h1(html)];
+	};
+	// The worker swaps the lines the build wrote, each of them once in the page, for text that needs no escaping.
+	assert.equal(h1(page), HEADLINES.current.join(' '));
+	for (const line of HEADLINES.current) assert.equal(page.split(`>${line}</span>`).length, 2, line);
+	for (const line of Object.values(HEADLINES).flat()) assert.doesNotMatch(line, /[&<>"]/u, line);
+	const given = new Set<string>();
+	for (let visitor = 0; visitor < 64; visitor++) {
+		const [name, shown] = await visit(`203.0.113.${visitor}`);
+		const headline = NAMES.find((known) => known === name);
+		assert.ok(headline, `visitor ${visitor} got “${name}”`);
+		assert.equal(shown, HEADLINES[headline].join(' '));
+		assert.deepEqual(await visit(`203.0.113.${visitor}`), [name, shown]);
+		given.add(name);
+	}
+	assert.deepEqual([...given].sort(), [...NAMES].sort());
+});
+
 test('the worker serves the files for search engines and agents as typed text that revalidates', async () => {
 	for (const [path, type] of [
 		['/sitemap.xml', 'application/xml; charset=utf-8'],
@@ -305,7 +335,7 @@ test('the worker caches immutable assets for a year and lets the page revalidate
 	const asset = await get(`${SITE}/_app/immutable/assets/0.abc.css`);
 	assert.equal(asset.headers.get('Cache-Control'), 'public, max-age=31536000, immutable');
 	const swr = 'public, max-age=0, stale-while-revalidate=86400';
-	for (const path of ['', '/__data.json'])
+	for (const path of ['/changelog', '/__data.json'])
 		assert.equal((await get(`${SITE}${path}`)).headers.get('Cache-Control'), swr, path);
 	assert.equal((await get(`${SITE}/media/hero.mp4`)).headers.get('Cache-Control'), null);
 });
