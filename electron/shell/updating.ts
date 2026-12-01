@@ -6,9 +6,9 @@ import { plainError } from './errors.ts'
 const DAY = 24 * 60 * 60 * 1000
 
 /** Windows the away restart may close, of any visibility: editors come back as they were, the update card
- *  offers this restart, and the picker's toolbar, camera bubble, and speaker notes, shown with nothing
- *  frozen, hold nothing their settings do not. */
-const ANY = ['editor', 'update', 'recorder', 'camera', 'notes']
+ *  offers this restart, the picker's toolbar, camera bubble, and speaker notes, shown with nothing
+ *  frozen, hold nothing their settings do not, and the export prerender keeps every chunk it encoded. */
+const ANY = ['editor', 'update', 'recorder', 'camera', 'notes', 'prerender']
 /** And these only hidden, loaded ahead: a shown overlay is a pick in progress, maybe a still being drawn
  *  on, and shown recording controls are a recording. Any other window, shown or hidden, is the user's:
  *  Settings and onboarding, a result card, the grant helper, an export or demo window, a dev lab. */

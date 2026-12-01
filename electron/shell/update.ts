@@ -35,6 +35,7 @@ import type { AppUpdater } from 'electron-updater'
 import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { hidden, kindOf, openWindow, protect, reveal, windowsOf } from '../windows.ts'
+import { prerendering } from '../prerender.ts'
 import { floating, isQuitting, openProject, projectOf } from './recorder.ts'
 import { setAppMenu } from './menu.ts'
 import { offline, plainError } from './errors.ts'
@@ -266,7 +267,7 @@ function restartWhileAway() {
       awake: woke ? (Date.now() - woke) / 1000 : Infinity,
       held,
       work: inFlight(),
-      windows: BrowserWindow.getAllWindows().map((w) => ({ kind: kindOf(w) ?? '', visible: w.isVisible() })),
+      windows: BrowserWindow.getAllWindows().map((w) => ({ kind: prerendering(w) ? 'prerender' : (kindOf(w) ?? ''), visible: w.isVisible() })),
     },
     AWAY,
   )

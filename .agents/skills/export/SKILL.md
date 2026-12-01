@@ -22,6 +22,8 @@ Encoding, muxing, and delivery of the final video.
 - Export is near instant because the work happens before the click.
   An MP4 is cut into 2 s chunks on one grid, each a closed GOP keyed by what its frames show, never by when (`src/engine/export/chunks.ts`).
   A chunk encoded once joins later exports as bytes, and a few seconds after each save or open a hidden window encodes the chunks the next export lacks (`electron/prerender.ts`).
+  It waits for a camera or voice analysis, whose save would restart it, and it never holds up the away restart into an update.
+  Run beside a camera analysis on a CI runner, that analysis did not end in 3 min, and a waiting update never installed while away.
   More encoders in parallel buy nothing: the media engine is the ceiling, about 80 fps at 4K for one session or four.
 - A cached chunk must never show stale pixels.
   Its key holds every frame's scene and motion samples, numbers rounded to a millionth, plus the encoder settings and source files; a new app build starts an empty cache.

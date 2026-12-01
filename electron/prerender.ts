@@ -1,7 +1,8 @@
 // Owner: export. Export before the click: a few seconds after a project is saved or opened, a hidden window
 // (#/export?prerender=1) encodes the MP4 chunks its next export needs (src/engine/export/chunks.ts), so that
 // export only joins them. It runs only while nothing else wants the Mac: no recording, export, or preview
-// playing, on power, and not hot. A hold or a newer save stops the run; what it encoded stays.
+// playing, no camera or voice analysis (its save would restart the run), on power, and not hot. A hold or a
+// newer save stops the run; what it encoded stays. The away restart closes it like an editor (shell/updating.ts).
 // The chunk cache: one file per chunk in the Caches folder, least recently used out first past BUDGET, never
 // past what the run in progress just made, and never filling the disk past RESERVE, which recordings need.
 // Another app build renders other pixels, so each build has its own folder and the others go at launch.
@@ -137,13 +138,21 @@ let hot = false
 let quitting = false
 
 function held() {
-  return quitting || recording || hot || playing.size > 0 || busy('export') || powerMonitor.isOnBatteryPower()
+  return quitting || recording || hot || playing.size > 0 || busy('export', 'analysis') || powerMonitor.isOnBatteryPower()
 }
+
+/** Whether `w` is the prerender's hidden window, not an export the user started. */
+export const prerendering = (w: BrowserWindow) => run?.win === w
 
 /** Start the most recently saved project once it has been quiet for QUIET_MS, or stop the run when held. */
 function kick() {
   clearTimeout(timer)
-  if (held()) return stop()
+  if (held()) {
+    stop()
+    // ponytail: an analysis ends with no event, so a held bundle checks again every QUIET_MS; a work-ended hook in work.ts if more waits need it.
+    if (dirty.size && busy('analysis')) timer = setTimeout(kick, QUIET_MS)
+    return
+  }
   if (run) return
   const [bundle, at] = [...dirty].sort((a, b) => b[1] - a[1])[0] ?? []
   if (!bundle) return
