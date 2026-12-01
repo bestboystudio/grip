@@ -10,6 +10,7 @@
 	import GitHubIcon from './GitHubIcon.svelte';
 	import Glow, { type Layer } from './Glow.svelte';
 	import Media from './Media.svelte';
+	import { HEADLINES, shown } from './headline.ts';
 	import { GITHUB_URL } from './links.ts';
 
 	type Props = { card?: boolean; children?: Snippet };
@@ -20,6 +21,8 @@
 	const ALT =
 		'Grip’s editor playing a 5-second take of a deployments dashboard: the view zooms in as the cursor glides to Deploy, the click swells and starts a build, and the view follows the cursor back to the build’s status as it turns Ready. The timeline under it holds the zooms Grip made.';
 	let lit = $state(false);
+	// The card is the Open Graph image, the same for every visitor.
+	const [loud, quiet] = $derived(HEADLINES[card ? 'current' : shown()]);
 </script>
 
 <section class={['hero', { card }]} aria-labelledby="hero-title" data-place="hero">
@@ -31,8 +34,8 @@
 				<Arrow class="ahead" />
 			</a>
 			<h1 id="hero-title">
-				<span>Professional recordings</span>
-				<span class="quiet">and screenshots within seconds.</span>
+				<span>{loud}</span>
+				<span class="quiet">{quiet}</span>
 			</h1>
 		</div>
 		{#if children}

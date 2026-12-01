@@ -7,11 +7,13 @@ type Props = Record<string, string | number | boolean | undefined>;
 
 // Logdash's script is deferred, so the page can start before it runs; a browser it does not count (an automated one)
 // never gets it, and the event is dropped.
+// Every event names the hero headline the worker gave this visitor (`headline.ts`), where it gave one.
 export function track(name: string, props: Props): void {
-	if (window.logdash) return window.logdash.track(name, props);
+	const event = { ...props, headline: document.documentElement.dataset.headline };
+	if (window.logdash) return window.logdash.track(name, event);
 	document
 		.querySelector('script[data-site]')
-		?.addEventListener('load', () => window.logdash?.track(name, props), { once: true });
+		?.addEventListener('load', () => window.logdash?.track(name, event), { once: true });
 }
 
 // The part of the page an element sits in: the bar, the hero, a section by its id, or the footer.
