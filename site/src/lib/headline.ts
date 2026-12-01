@@ -5,7 +5,7 @@
 // To end the test, write the winner into `current` and delete the others.
 export const HEADLINES = {
 	current: ['Professional recordings', 'and screenshots within seconds.'],
-	alternative: ['The overpowered alternative', 'to your Mac’s recording shortcut.'],
+	superpowers: ['Your Mac’s recording shortcut,', 'with superpowers.'],
 	adjectives: ['Fast, beautiful, overpowered.', 'Your Mac’s new recording shortcut.'],
 	// Its hyphens are non-breaking ones, so a narrow screen never breaks the name of the keys.
 	replace: ['Replace Shift\u2011Command\u20115', 'with something overpowered.'],
