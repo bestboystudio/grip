@@ -85,4 +85,7 @@ app.whenReady().then(async () => {
   writeFileSync(join(out, 'project.json'), JSON.stringify(project, null, 2))
   console.log(out)
   app.quit()
+}).catch((e) => {
+  console.error(e)
+  app.exit(1) // a failed render must not leave Electron waiting
 })

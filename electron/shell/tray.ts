@@ -1,7 +1,7 @@
 // Menu bar icon. A click starts a capture (the area picker: record it or copy a screenshot); during a
 // take it does what the recording controls would (Finish, Cancel before it records), or brings them back
-// when they are hidden. Right-click opens the menu: new recording, recent captures (each reopens its
-// result card), recent projects, open, import, settings, account, updates, the GitHub star, quit; while
+// when they are hidden. Right-click opens the menu: new recording, Recent (every capture, which reopens its
+// result card, and recent project, under date headers), open, import, settings, account, updates, the GitHub star, quit; while
 // recording finish, pause, draw, delete, and Show Recording Controls when they are hidden. Dropped .grip bundles open; dropped
 // videos import as new projects. While exports run the icon is a progress ring and the menu leads with them, Cancel
 // included. A blue dot marks an update waiting for a restart, and an outlined one a check or
@@ -13,11 +13,10 @@ import { native } from '../native.ts'
 import { exportListeners, exportMenuItems, exportStatus } from '../export.ts'
 import { ring } from './png.ts'
 import { accountMenuItems } from '../account.ts'
-import { recentProjects } from '../projects.ts'
 import { closeCard, readyVersion, updateActivity, updateListeners, updateMenuItems } from './update.ts'
 import { workingShortcut } from './settings.ts'
 import { REPO } from './menu.ts'
-import { captureRows, projectRows } from './captures.ts'
+import { recentRows } from './captures.ts'
 import { cancelRecording, command, controlsHidden, importDialog, openFilesOrAlert, openOnboarding, openProject, openProjectDialog, phaseOf, record, reopenCapture, SHORTCUTS, showPicker, statusListeners, taking, toggleDrawing } from './recorder.ts'
 
 let tray: Tray | null = null // module scope: a collected Tray disappears from the menu bar
@@ -40,18 +39,12 @@ function icon(name: string) {
 
 async function template(): Promise<MenuItemConstructorOptions[]> {
   const p = phaseOf()
-  const recent = projectRows((await recentProjects().catch(() => [])).slice(0, 10)) // only bundles that still exist
-  const captures = await captureRows().catch(() => [])
+  const rows = await recentRows().catch(() => [])
   const common: MenuItemConstructorOptions[] = [
     {
-      label: 'Recent Captures',
-      enabled: captures.length > 0,
-      submenu: captures.map((c) => ({ label: c.label, icon: c.icon, click: () => reopenCapture(c.path) })),
-    },
-    {
-      label: 'Recent Projects',
-      enabled: recent.length > 0,
-      submenu: recent.map((p) => ({ label: p.label, icon: p.icon, click: () => openProject(p.path) })),
+      label: 'Recent',
+      enabled: rows.length > 0,
+      submenu: rows.map((r) => ('header' in r ? { type: 'header', label: r.header } : { label: r.label, icon: r.icon, click: () => (r.card ? reopenCapture(r.path) : openProject(r.path)) })),
     },
     { label: 'Open Project…', click: openProjectDialog },
     { label: 'Import Video…', click: importDialog },
@@ -90,6 +83,7 @@ export function createTray() {
   tray = new Tray(icon('trayTemplate.png'))
   tray.setToolTip('Record or take a screenshot')
   const pop = async () => tray?.popUpContextMenu(Menu.buildFromTemplate(await template()))
+  void recentRows().catch(() => {}) // makes Recent's thumbnails now, so the first right-click opens at once
   // One click to capture: the picker, or during a take what its controls would do (Finish, Cancel before it
   // records, nothing while it saves), or the controls when they are hidden, with no menu to land in the
   // recording. Right-click (or ⌃-click) opens the menu.

@@ -18,8 +18,8 @@
   const crop = $derived(screenCrop(project)) // the picker shows the part of the screen the video does
   const readable = $derived(readableLevel(project)) // where Default level resets to: body text 26 px at 1080p
 
-  const setAuto = (enabled: boolean) => edit((p) => setAutoZoom(p, doc.events, { ...p.style.autoZoom, enabled }, zoomLook()))
-  const setAutoLevel = (level: number, merge?: string) => edit((p) => setAutoZoom(p, doc.events, { ...p.style.autoZoom, level }), merge)
+  const setAuto = (enabled: boolean) => edit((p) => setAutoZoom(p, doc.events, { ...p.style, autoZoom: { ...p.style.autoZoom, enabled } }, zoomLook()))
+  const setAutoLevel = (level: number, merge?: string) => edit((p) => setAutoZoom(p, doc.events, { ...p.style, autoZoom: { ...p.style.autoZoom, level } }), merge)
 
   /** Apply a change to every selected zoom. */
   function each(fn: (x: Zoom) => void, merge?: string) {
@@ -27,9 +27,9 @@
     edit((p) => p.zooms.filter((x) => ids.includes(x.id)).forEach(fn), merge)
   }
   /** A change to the look (type, size, Liquid): new zooms take it too. */
-  function eachLook(fn: (x: Zoom) => void, merge?: string) {
+  function eachLook(fn: (x: Zoom) => void, merge?: string, type = false) {
     each(fn, merge)
-    pickLook(z)
+    pickLook(z, type)
   }
 
   // Target picker: a frame of the screen from the middle of the zoom, with the target dot on top.
@@ -66,7 +66,7 @@
     <Segmented
       label="Type"
       value={z.mode ?? 'zoom'}
-      onchange={(v) => eachLook((s) => (s.mode = v))}
+      onchange={(v) => eachLook((s) => (s.mode = v), undefined, true)}
       options={[
         { value: 'zoom', label: 'Zoom' },
         { value: 'loupe', label: 'Loupe' },

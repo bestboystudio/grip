@@ -110,8 +110,10 @@ export interface MenuItem {
   checked?: boolean
   enabled?: boolean
   separator?: boolean
+  header?: boolean // a date header over the rows after it
   accelerator?: string
   icon?: Uint8Array // PNG at 2x
+  card?: boolean // a Recent row: reopens its result card, else opens in the editor
   submenu?: MenuItem[]
 }
 

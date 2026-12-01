@@ -8,10 +8,9 @@
 <script module lang="ts">
   import { doc } from '../../../lib/doc.svelte.ts'
   import { invoke, on } from '../../../lib/ipc.ts'
-  import { cleanOptions, type JobInfo } from '../../../engine/export/options.ts'
+  import { OPTIONS_KEY, cleanOptions, type JobInfo } from '../../../engine/export/options.ts'
 
-  const KEY = 'studio.export.options'
-  const saved = () => cleanOptions(JSON.parse(localStorage.getItem(KEY) ?? 'null'))
+  const saved = () => cleanOptions(JSON.parse(localStorage.getItem(OPTIONS_KEY) ?? 'null'))
   const LAST = 'studio.export.last'
   /** Where the last export from the menu went, which Export repeats, and the last folder a file
    *  went to, which the menu keeps one click away whatever the destination. */
@@ -130,7 +129,7 @@
   const again = $derived(!last ? 'Export' : `${last.dest === 'file' ? 'Save' : 'Copy'} ${p(o.size)} ${o.format.toUpperCase()} to ${last.dest === 'file' ? folder : 'the Clipboard'}`)
 
   $effect(() => {
-    localStorage.setItem(KEY, JSON.stringify(o))
+    localStorage.setItem(OPTIONS_KEY, JSON.stringify(o))
   })
 
   $effect(() => {

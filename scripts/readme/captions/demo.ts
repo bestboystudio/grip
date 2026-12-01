@@ -56,7 +56,7 @@ export default {
   // The GIF's edits: a dark frame, big bold word-by-word captions, and one zoom onto the checklist
   // while it gets ticked off. Captions show once the voice is transcribed in the app.
   edit(p) {
-    Object.assign(p.style, { background: { kind: 'wallpaper', id: 'midnight-obsidian' }, padding: 32, radius: 18, shadow: 0.4 })
+    Object.assign(p.style, { background: { kind: 'wallpaper', id: 'midnight-painting' }, padding: 32, radius: 18, shadow: 0.4 })
     p.style.cursor.size = 2
     Object.assign(p.style.captions, { visible: true, mode: 'word', size: 84, animation: 'slide' })
     p.zooms = [{ id: 'checklist', start: 2.3, end: 10.2, level: 1.6, target: { kind: 'point', x: 0.53, y: 0.617 }, enabled: true }]

@@ -39,7 +39,7 @@ register(
   stub(`export async function resolve(specifier, context, next) {
     const to = { electron: ${JSON.stringify(stub(electron))}, './native.ts': ${JSON.stringify(stub(native))},
       './projects.ts': ${JSON.stringify(stub(projects))}, './camera.ts': ${JSON.stringify(stub('export const analyzeCamera = async () => {}'))},
-      './audio.ts': ${JSON.stringify(stub('export const analyzeVoice = async () => {}'))}, './usage.ts': ${JSON.stringify(stub('export const count = () => {}'))} }[specifier]
+      './audio.ts': ${JSON.stringify(stub('export const analyzeVoice = async () => {}'))}, './usage.ts': ${JSON.stringify(stub('export const count = (name, props) => (globalThis.counts ??= []).push({ name, ...props })'))} }[specifier]
     return to ? { url: to, shortCircuit: true } : next(specifier, context)
   }`),
 )
@@ -209,6 +209,25 @@ test('a take that saved nothing keeps its bundle while a screen file is left to 
     assert.deepEqual(heard('error'), [[message]])
     assert.equal(existsSync(dir), repairable, 'launch recovery gets the screen file')
   }
+})
+
+test('a recording that lost its source counts why it stopped, and only then', settles, async () => {
+  // As the native engine ends a take on its own: stopping, the finished event, idle.
+  const end = async (reason: string, message?: string) => {
+    const n = nativeEngine()
+    const dir = await engine.start(req)
+    const done = new Promise((ok) => recordingEvents.once('finished', ok))
+    n.set('stopping')
+    n.send({ type: 'finished', bundleDir: dir, reason, message, sources: n.sources })
+    n.set('idle')
+    await done
+    return g.counts.at(-1)
+  }
+  assert.equal((await end('user')).why, undefined)
+  assert.equal((await end('disk-full', 'The disk is almost full, so the recording was stopped and saved.')).why, undefined, 'only a lost source says why')
+  assert.equal((await end('source-lost', 'The window was closed. Your recording is safe up to that point.')).why, 'The window was closed.')
+  const sck = await end('source-lost', 'Screen capture stopped: The stream was stopped by the system. Your recording is safe up to that point.')
+  assert.deepEqual([sck.name, sck.stopped, sck.why], ['recorded', 'source-lost', 'Screen capture stopped: The stream was stopped by the system.'])
 })
 
 test('a cancel the native engine answers with starting resolves only at the idle after it', settles, async () => {

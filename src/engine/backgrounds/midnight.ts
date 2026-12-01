@@ -8,7 +8,8 @@ const sheet = (a: string, b: string, angle: number, line: number, height: number
 /** A dark hill that hides what lies behind it: only its crest takes the light. */
 const hill = (a: string, b: string, angle: number, line: number, height: number, scale: number, ph: number, o: Partial<Dune> = {}) =>
   dune(a, b, '#000000', angle, line, height, scale, ph, { depth: 0.12, rim: 1, shade: 0, threads: 36, thread: 0.4, light: 0.8, ...o })
-const NIGHT: SkyPoint[] = [[-0.7, -0.5, '#050506'], [0.6, -0.5, '#0b0c0e'], [0.6, 0.3, '#030304'], [-0.6, 0.3, '#070709']]
+// Flat: a sky from level 3 to 14 across the frame stepped every 150 px or more in every export (see the banding skill).
+const NIGHT: SkyPoint[] = [[-0.7, -0.5, '#070708'], [0.6, -0.5, '#070708'], [0.6, 0.3, '#070708'], [-0.6, 0.3, '#070708']]
 
 // Midnight: black and gray. Sheets of silk threads, lit at the crest and clear below it, and glossy dark
 // shapes under a silver light. The threads show at full size and melt into smooth silk on a small tile.
@@ -16,6 +17,10 @@ export const MIDNIGHT: Wallpaper[] = [
   midnight('obsidian', 'Obsidian', { sky: NIGHT, dunes: [
     sheet('#2a2b2f', '#f0f2f5', -0.3, 0.12, 0.06, 2.8, 1.0, { depth: 0.35 }),
     sheet('#a4a6ac', '#3a3b40', 0.08, 0.3, 0.05, 3.4, 4.0, { depth: 0.22, light: -0.6 })] }),
+  // Obsidian's silk with the Bestboy painting as its light: blue to orange along the front crest, violet behind it.
+  midnight('painting', 'Painting', { sky: NIGHT, dunes: [
+    sheet('#1957fa', '#fb8400', -0.3, 0.12, 0.06, 2.8, 1.0, { depth: 0.35 }),
+    sheet('#9e6594', '#2a2b2f', 0.08, 0.3, 0.05, 3.4, 4.0, { depth: 0.22, light: -0.6 })] }),
   midnight('noir', 'Noir', { sky: NIGHT, dunes: [
     sheet('#f0f2f5', '#74777e', 0.05, -0.14, 0.05, 3.2, 0.5, { depth: 0.2, pinch: 0.85, threads: 50, thread: 0.7, top: 0.8 }),
     sheet('#55575c', '#d0d3d8', -0.08, -0.02, 0.07, 2.8, 2.6, { depth: 0.24, pinch: 0.8, threads: 56, thread: 0.7, top: 0.7 })] }),

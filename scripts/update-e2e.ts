@@ -99,6 +99,12 @@ const base = JSON.parse(readFileSync(join(import.meta.dirname, '../package.json'
 const { CFBundleDocumentTypes, UTExportedTypeDeclarations, ...info } = base.mac.extendInfo
 run('npm', ['run', 'build'])
 if (!existsSync(project)) run('npx', ['electron', 'scripts/fixture/make.ts', project])
+// No camera: the away restart rightly waits for its analysis, which Vision without a Neural Engine (CI's
+// virtual Macs) runs for minutes. The voice pass still holds the open project's first seconds.
+const json = join(project, 'project.json')
+const fixture = JSON.parse(readFileSync(json, 'utf8'))
+delete fixture.sources.camera
+writeFileSync(json, JSON.stringify(fixture, null, 2))
 for (const v of ['0.0.1', '0.0.2', '0.0.3', '0.0.4']) {
   const config = {
     ...base,

@@ -1,15 +1,15 @@
 // Recent Captures: the last screenshots and recordings, newest first, in <userData>/captures.json.
-// The menu bar menu and the toolbar's gear menu list them; each reopens its result card. Both menus
-// list Recent Projects beside them, with the same thumbnails, so a closed editor is one click back.
+// The Recent submenu (menu bar icon and toolbar gear) lists them with the recent projects, under
+// Finder's date headers: a capture reopens its result card, a project its editor.
 // A screenshot that went to the clipboard lives in <userData>/Screenshots ($TMPDIR gets purged)
 // while the list points at it. One on the Desktop is the user's: never deleted.
-import electron from 'electron'
-import type { NativeImage } from 'electron'
+import electron, { type NativeImage } from 'electron'
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
+import { open, readFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import type { Project, Shape } from '../../src/shared/project.ts'
-import type { RecentProject } from '../projects.ts'
+import { recentProjects, type RecentProject } from '../projects.ts'
+import { pngInfo } from './png.ts'
 import { log } from '../log.ts'
 
 export interface Capture {
@@ -20,7 +20,7 @@ export interface Capture {
   marks?: { raw: string; shapes: Shape[] } // a shot drawn on: the image as taken (Grip's), and the shapes
 }
 
-export const KEEP = 5
+export const KEEP = 100
 
 /** `list` with `c` on top: once per path, KEEP at most. */
 export const remember = (list: Capture[], c: Capture): Capture[] => [c, ...list.filter((x) => x.path !== c.path)].slice(0, KEEP)
@@ -79,21 +79,25 @@ export function linkProject(path: string, project: string) {
   save(list, list.map((c) => (c.path === path ? { ...c, project } : c)))
 }
 
-// ---- Menu rows ----
+// ---- The Recent submenu ----
 
-const thumbs = new Map<string, NativeImage>() // by path: a capture's pictures never change
-const projectThumbs = new Map<string, { at: number; icon: NativeImage }>() // by path: a project's changes with each save
-/** Only the thumbnails of rows listed now stay: the lists hold a few, a session makes many. */
-const keep = <T>(cache: Map<string, T>, paths: string[]) => cache.forEach((_v, p) => paths.includes(p) || cache.delete(p))
+/** Finder's groups for Recents: "Today", "Yesterday", "Previous 7 Days", "Previous 30 Days", then the
+ *  month for this year ("October") and the year before it ("2025"). */
+export function period(at: number, now = new Date()): string {
+  const d = new Date(at)
+  const days = (Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5
+  if (days < 1) return 'Today'
+  if (days < 2) return 'Yesterday'
+  if (days < 7) return 'Previous 7 Days'
+  if (days < 30) return 'Previous 30 Days'
+  return d.getFullYear() === now.getFullYear() ? d.toLocaleDateString([], { month: 'long' }) : String(d.getFullYear())
+}
 
-/** A 32×20 pt thumbnail (16:10, cropped to fill so every label lines up), drawn at 2×. */
-function thumbnail(img: NativeImage): NativeImage {
-  const { width: w, height: h } = img.getSize()
-  if (!w || !h) return img
-  const cw = Math.min(w, Math.round((h * 16) / 10))
-  const ch = Math.min(h, Math.round((w * 10) / 16))
-  const small = img.crop({ x: Math.round((w - cw) / 2), y: Math.round((h - ch) / 2), width: cw, height: ch }).resize({ width: 64, height: 40, quality: 'best' })
-  return electron.nativeImage.createFromBuffer(small.toPNG(), { scaleFactor: 2 })
+/** "10:27" under Today and Yesterday, "Oct 6, 10:27" under the rest. */
+function when(at: number, now: Date): string {
+  const d = new Date(at)
+  const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  return /^(Today|Yesterday)$/.test(period(at, now)) ? time : `${d.toLocaleDateString([], { month: 'short', day: 'numeric' })}, ${time}`
 }
 
 /** "00:24", "1:02:03", as the result card shows a duration. */
@@ -104,46 +108,98 @@ function clock(t: number): string {
   return s >= 3600 ? `${Math.floor(s / 3600)}:${mm}:${ss}` : `${mm}:${ss}`
 }
 
-/** "10:27" today, "Oct 6, 10:27" before. */
-function when(at: number): string {
-  const d = new Date(at)
-  const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-  return d.toDateString() === new Date().toDateString() ? time : `${d.toLocaleDateString([], { month: 'short', day: 'numeric' })}, ${time}`
+/** A file's name as a row shows it: "Recording" or "Screenshot" for the name Grip gave it, whose date
+ *  the row's time and header already say. */
+const named = (file: string) => /^(Recording|Screenshot) \d{4}-\d\d-\d\d at /.exec(file)?.[1] ?? file
+
+export interface Recent {
+  path: string // the screenshot or the .grip bundle
+  card: boolean // a click reopens its result card; else it opens in the editor
+  label: string // "Screenshot, 10:27", "Demo (00:24), Oct 6, 10:27"
+  at: number // its capture, or the project's last open
+  version: number // changes when its picture may have
+  group: string // its date header
 }
 
-/** One row per capture: "Screenshot, 10:27", "Recording (00:24), 10:27" (a renamed one by its name), and a thumbnail. */
-export async function captureRows(): Promise<Array<{ path: string; label: string; icon: NativeImage }>> {
-  const list = captures()
-  keep(thumbs, list.map((c) => c.path))
-  return Promise.all(
-    list.map(async (c) => {
-      if (c.kind === 'shot') {
-        if (!thumbs.has(c.path)) thumbs.set(c.path, thumbnail(electron.nativeImage.createFromPath(c.path)))
-        return { path: c.path, label: `Screenshot, ${when(c.at)}`, icon: thumbs.get(c.path)! }
-      }
-      const sources = await readFile(join(c.path, 'project.json'), 'utf8').then((s) => (JSON.parse(s) as Project).sources, () => null)
-      const name = basename(c.path, '.grip')
-      const label = `${/^Recording \d{4}-\d\d-\d\d at /.test(name) ? 'Recording' : name}${sources?.duration ? ` (${clock(sources.duration)})` : ''}, ${when(c.at)}`
-      // Quick Look's frame of the video, asked for at the video's own aspect (it stretches to the size asked).
-      const v = sources?.screen ?? sources?.camera
-      if (!thumbs.has(c.path) && v?.width && v.height) {
-        const frame = await electron.nativeImage.createThumbnailFromPath(join(c.path, v.file), { width: 160, height: Math.round((160 * v.height) / v.width) }).catch(() => null)
-        if (frame) thumbs.set(c.path, thumbnail(frame))
-      }
-      return { path: c.path, label, icon: thumbs.get(c.path) ?? electron.nativeImage.createEmpty() }
+/** Every capture and recent project, newest first, once each. A recording or a screenshot that became a
+ *  project (opened in the editor, or Edit) is that project: it opens there. A project opened before
+ *  Grip kept open times goes by its last save. */
+export function recents(caps: Array<Capture & { duration?: number }>, projects: RecentProject[], now = new Date()): Recent[] {
+  const opened = new Set(projects.map((p) => p.path))
+  const items = [
+    ...caps
+      .filter((c) => !opened.has(c.path) && !(c.project && opened.has(c.project)))
+      .map((c) => ({ path: c.path, card: true, name: named(basename(c.path).replace(/\.(png|grip)$/, '')), duration: c.duration ?? 0, at: c.at, version: c.at })),
+    ...projects.map((p) => {
+      const c = caps.find((c) => c.path === p.path || c.project === p.path)
+      return { path: p.path, card: false, name: named(p.name), duration: p.duration, at: Math.max(p.opened || p.modified, c?.at ?? 0), version: p.modified }
     }),
-  )
+  ].sort((a, b) => b.at - a.at)
+  return items.map(({ name, duration, ...i }) => ({ ...i, label: `${name}${duration ? ` (${clock(duration)})` : ''}, ${when(i.at, now)}`, group: period(i.at, now) }))
 }
 
-/** One row per recent project: its name and length, and its thumbnail (the frame at the saved playhead). */
-export function projectRows(recent: RecentProject[]): Array<{ path: string; label: string; icon: NativeImage }> {
-  keep(projectThumbs, recent.map((p) => p.path))
-  return recent.map((p) => {
-    let t = projectThumbs.get(p.path)
-    if (!t || t.at !== p.modified) {
-      t = { at: p.modified, icon: p.thumbnail ? thumbnail(electron.nativeImage.createFromPath(p.thumbnail)) : electron.nativeImage.createEmpty() }
-      projectThumbs.set(p.path, t)
-    }
-    return { path: p.path, label: p.duration ? `${p.name} (${clock(p.duration)})` : p.name, icon: t.icon }
+/** What a row shows: a screenshot itself, and a bundle's thumbnail.png (the frame at the saved playhead,
+ *  written when its editor closes), else its screen or camera video, as a fresh recording has. */
+async function picture(path: string): Promise<{ file: string; width: number; height: number }> {
+  const png = async (file: string) => {
+    const f = await open(file)
+    const { buffer } = await f.read(Buffer.alloc(33), 0, 33, 0).finally(() => f.close())
+    const size = pngInfo(buffer)
+    if (!size) throw new Error(`not a PNG: ${file}`)
+    return { file, ...size }
+  }
+  if (!path.endsWith('.grip')) return png(path)
+  const t = await png(join(path, 'thumbnail.png')).catch(() => null)
+  if (t) return t
+  const { sources } = JSON.parse(await readFile(join(path, 'project.json'), 'utf8')) as Project
+  const v = sources.screen ?? sources.camera
+  if (!v) throw new Error(`no picture in ${path}`)
+  return { file: join(path, v.file), width: v.width, height: v.height }
+}
+
+const thumbs = new Map<string, { version: number; icon: NativeImage }>() // by path
+
+/** A row's 32×20 pt thumbnail at 2×, cropped to 16:10 so every label lines up. Quick Look makes it off the
+ *  main thread, asked at the picture's own aspect since it stretches to the size asked: a hundred 5K
+ *  screenshots decoded on the main thread would hold the menu up. Made once per version; a failed one
+ *  shows clear and is tried again next time. */
+async function thumbnail(r: Recent): Promise<NativeImage> {
+  const hit = thumbs.get(r.path)
+  if (hit?.version === r.version) return hit.icon
+  try {
+    const { file, width: w, height: h } = await picture(r.path)
+    if (!w || !h) throw new Error(`no size for ${file}`)
+    const img = await electron.nativeImage.createThumbnailFromPath(file, { width: 160, height: Math.round((160 * h) / w) })
+    const { width, height } = img.getSize()
+    const cw = Math.min(width, Math.round((height * 16) / 10))
+    const ch = Math.min(height, Math.round((width * 10) / 16))
+    const small = img.crop({ x: Math.round((width - cw) / 2), y: Math.round((height - ch) / 2), width: cw, height: ch }).resize({ width: 64, height: 40, quality: 'best' })
+    const icon = electron.nativeImage.createFromBuffer(small.toPNG(), { scaleFactor: 2 })
+    thumbs.set(r.path, { version: r.version, icon })
+    return icon
+  } catch {
+    return blank()
+  }
+}
+let clear: NativeImage | undefined // a row without a picture keeps its label in line with the rest
+const blank = () => (clear ??= electron.nativeImage.createFromBitmap(Buffer.alloc(64 * 40 * 4), { width: 64, height: 40, scaleFactor: 2 }))
+
+/** A Recent row, or the date header over the rows after it. */
+export type Row = (Pick<Recent, 'path' | 'card' | 'label'> & { icon: NativeImage }) | { header: string }
+
+/** The Recent submenu: every capture and recent project that still exists, newest first, under Finder's
+ *  date headers, each with its thumbnail. */
+export async function recentRows(now = new Date()): Promise<Row[]> {
+  const length = (bundle: string) => readFile(join(bundle, 'project.json'), 'utf8').then((s) => (JSON.parse(s) as Project).sources.duration || 0, () => 0)
+  const [caps, projects] = await Promise.all([
+    Promise.all(captures().map(async (c) => (c.kind === 'recording' ? { ...c, duration: await length(c.path) } : c))),
+    recentProjects().catch(() => []),
+  ])
+  const items = recents(caps, projects, now)
+  const icons = await Promise.all(items.map(thumbnail))
+  let shown = ''
+  return items.flatMap(({ path, card, label, group }, i) => {
+    const row = { path, card, label, icon: icons[i] }
+    return group === shown ? [row] : [{ header: (shown = group) }, row]
   })
 }

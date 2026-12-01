@@ -51,9 +51,9 @@
 //   shell:shot-edit(path)         the result card: a screenshot in the editor, as its still project (made once)
 //   shell:image-copy(png, scale)  a still's editor: its styled image onto the clipboard
 //   shell:image-save(png, scale, name) -> path   a still's editor: its styled image into a new file on the Desktop
-//   shell:captures -> [{ id, label, icon }]   Recent Captures as menu items (id: the path; icon: PNG at 2x)
+//   shell:recent -> [{ id, label, icon, card } | { header, label }]   the gear's Recent submenu under date headers
+//                                 (id: the path; card: reopen it with shell:reopen, else shell:open-project; icon: PNG at 2x)
 //   shell:reopen(path)            a recent capture's result card again (the picker closes first)
-//   shell:projects -> [{ id, label, icon }]   Recent Projects as menu items (id: the bundle; open with shell:open-project)
 //   shell:fail(error, title?)     a recording (or screenshot) call failed: plain-language message or permission fix
 //   shell:shortcut(keys | null) -> ok   Settings: the record shortcut becomes `keys` (an accelerator), false if
 //                                 macOS won't give it to Grip, 'macos' if it took the keys from a macOS
@@ -76,7 +76,7 @@ import { app, BrowserWindow, clipboard, ClipboardItem, dialog, globalShortcut, i
 import { existsSync, statSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
-import { addRecent, canonical, importImage, importVideo, liveRecording, projectsDir, recentProjects, recoveredAtLaunch } from '../projects.ts'
+import { addRecent, canonical, importImage, importVideo, liveRecording, projectsDir, recoveredAtLaunch } from '../projects.ts'
 import { CANCELLED, capture, engine, recordingEvents, recordingName, type StartRequest } from '../recording.ts'
 import { native } from '../native.ts'
 import { activeDisplay, hidden, hiddenAnswer, openWindow, prompt, protect, reveal, sendAll, windowsOf, withDock } from '../windows.ts'
@@ -89,7 +89,7 @@ import { due, escWanted, helpersShown, initial, inTake, modeOf, overlaysFor, pic
 import { begin, cancelQuit, quitSettled } from '../work.ts'
 import { claimRecordShortcut, setSettings, settings, settingsListeners, workingShortcut, type Settings } from './settings.ts'
 import { log } from '../log.ts'
-import { addCapture, captureRows, captures, linkProject, moveCapture, projectRows, shotsDir } from './captures.ts'
+import { addCapture, captures, linkProject, moveCapture, recentRows, shotsDir } from './captures.ts'
 import { restartingWhileAway, toolbarUpdate, updateListeners } from './update.ts'
 import { count, explained, loginSet, setupLeft } from '../usage.ts'
 import { symbols } from '../../src/shared/shortcut.ts'
@@ -875,12 +875,14 @@ function showResult(query: string, display: number | null = null) {
   setTimeout(() => w.isDestroyed() || w.isVisible() || show(w, false), 1500)
 }
 
-/** Screenshot files Grip wrote (its Screenshots folder and the Desktop), this session or listed in
- *  Recent Captures. The result card may copy, save, reveal, or drag these, and exports in Grip's
- *  temp folder. */
+/** Screenshot files Grip wrote this session (its Screenshots folder and the Desktop). */
 const shots = new Set<string>()
+/** One of those, or one Recent Captures lists. */
+const isShot = (path: string) => shots.has(path) || captures().some((c) => c.kind === 'shot' && c.path === path)
+/** The result card and the recent panel may copy, save, reveal, or drag screenshots, and exports in
+ *  Grip's temp folder. */
 const ours = (path: unknown): path is string =>
-  typeof path === 'string' && isAbsolute(path) && existsSync(path) && (shots.has(path) || resolve(path).startsWith(join(app.getPath('temp'), 'Grip ')))
+  typeof path === 'string' && isAbsolute(path) && existsSync(path) && (isShot(path) || resolve(path).startsWith(join(app.getPath('temp'), 'Grip ')))
 
 /** A new screenshot file in `dir`, named like macOS names them. */
 async function writeShot(dir: string, png: Uint8Array): Promise<string> {
@@ -910,7 +912,7 @@ async function finishShot(png: Uint8Array, scale: number, marks?: { raw: Uint8Ar
   showResult(`shot=${encodeURIComponent(file)}`)
 }
 
-/** A recent capture's card again (menu bar and gear menus), saying nothing was copied or saved yet,
+/** A recent capture's card again (the recent panel), saying nothing was copied or saved yet,
  *  and staying until used or closed: the user asked for it. The picker's overlays float above
  *  everything: it closes first. */
 export function reopenCapture(path: string) {
@@ -918,7 +920,6 @@ export function reopenCapture(path: string) {
   if (!c) return notify('That capture is gone. It was moved or deleted.')
   closePicker()
   if (c.kind === 'recording') return showResult(`bundle=${encodeURIComponent(c.path)}&reopened`)
-  shots.add(c.path)
   showResult(`shot=${encodeURIComponent(c.path)}${dirname(c.path) === shotsDir() ? '' : '&saved'}&reopened`)
 }
 
@@ -1164,7 +1165,7 @@ export function openOnboarding(query = '') {
 
 // ---- IPC ----
 
-type PopupItem = { id?: string; label?: string; checked?: boolean; enabled?: boolean; separator?: boolean; accelerator?: string; icon?: Uint8Array; submenu?: PopupItem[] }
+type PopupItem = { id?: string; label?: string; checked?: boolean; enabled?: boolean; separator?: boolean; header?: boolean; accelerator?: string; icon?: Uint8Array; submenu?: PopupItem[] }
 
 export function registerRecorder() {
   ipcMain.handle('shell:state', state)
@@ -1287,10 +1288,10 @@ export function registerRecorder() {
   })
   ipcMain.handle('shell:reveal', (_e, path: unknown) => ours(path) && shell.showItemInFolder(path))
   ipcMain.handle('shell:shot-copy', async (_e, path: unknown) => {
-    if (ours(path) && shots.has(path)) await copyImage(await readFile(path))
+    if (ours(path) && isShot(path)) await copyImage(await readFile(path))
   })
   ipcMain.handle('shell:shot-save', async (_e, path: unknown) => {
-    if (!ours(path) || !shots.has(path)) return null
+    if (!ours(path) || !isShot(path)) return null
     const file = await writeShot(app.getPath('desktop'), await readFile(path))
     moveCapture(path, file) // Recent Captures follows it to the Desktop; Grip's copy goes
     return file
@@ -1299,7 +1300,7 @@ export function registerRecorder() {
   let finderIcon: Promise<string> | undefined
   ipcMain.handle('shell:finder-icon', () => (finderIcon ??= nativeImage.createThumbnailFromPath('/System/Library/CoreServices/Finder.app', { width: 32, height: 32 }).then((i) => i.toDataURL(), () => '')))
   ipcMain.handle('shell:shot-edit', async (_e, path: unknown) => {
-    if (!ours(path) || !shots.has(path)) return
+    if (!ours(path) || !isShot(path)) return
     const c = captures().find((c) => c.path === path)
     if (c?.project && existsSync(c.project)) return void openProject(c.project)
     // Drawn on: the image as taken, and its shapes on it as the still's own, to move, bend, and remove.
@@ -1320,8 +1321,9 @@ export function registerRecorder() {
     await writeFile(file, styled(png, scale), { flag: 'wx' })
     return file
   })
-  ipcMain.handle('shell:captures', async () => (await captureRows()).map((r) => ({ id: r.path, label: r.label, icon: r.icon.toPNG({ scaleFactor: 2 }) })))
-  ipcMain.handle('shell:projects', async () => projectRows((await recentProjects()).slice(0, 10)).map((r) => ({ id: r.path, label: r.label, icon: r.icon.toPNG({ scaleFactor: 2 }) })))
+  ipcMain.handle('shell:recent', async () =>
+    (await recentRows()).map((r) => ('header' in r ? { header: true, label: r.header } : { id: r.path, label: r.label, icon: r.icon.toPNG({ scaleFactor: 2 }), card: r.card })),
+  )
   ipcMain.handle('shell:reopen', (_e, path: unknown) => typeof path === 'string' && reopenCapture(path))
   // A page's recording call (a screenshot) failed: the alert, then the picker back; a permission to fix opens
   // onboarding, after the take when one records (O4).
@@ -1344,17 +1346,19 @@ export function registerRecorder() {
         list.map((i) =>
           i.separator
             ? { type: 'separator' }
-            : {
-                label: i.label,
-                type: i.checked === undefined ? 'normal' : 'checkbox',
-                checked: i.checked,
-                enabled: i.enabled ?? true,
-                accelerator: i.accelerator,
-                registerAccelerator: false,
-                icon: i.icon instanceof Uint8Array ? nativeImage.createFromBuffer(Buffer.from(i.icon), { scaleFactor: 2 }) : undefined,
-                submenu: i.submenu && build(i.submenu),
-                click: () => (picked = i.id ?? null),
-              },
+            : i.header
+              ? { type: 'header', label: i.label }
+              : {
+                  label: i.label,
+                  type: i.checked === undefined ? 'normal' : 'checkbox',
+                  checked: i.checked,
+                  enabled: i.enabled ?? true,
+                  accelerator: i.accelerator,
+                  registerAccelerator: false,
+                  icon: i.icon instanceof Uint8Array ? nativeImage.createFromBuffer(Buffer.from(i.icon), { scaleFactor: 2 }) : undefined,
+                  submenu: i.submenu && build(i.submenu),
+                  click: () => (picked = i.id ?? null),
+                },
         )
       menus.set(win, (menus.get(win) ?? 0) + 1)
       setEsc()

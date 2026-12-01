@@ -25,7 +25,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset=".github/readme/hero-light.avif">
-    <img src=".github/readme/hero.avif" width="100%" alt="A deployments dashboard polished by Grip on a pastel iridescent wallpaper, in a seamless loop: the view zooms in as the cursor glides to the Deploy button. The click swells through the screen and the build turns Building. The view stays in and follows the cursor back to the build's status, holds as the build turns Ready, and zooms out.">
+    <img src=".github/readme/hero.avif" width="100%" alt="A deployments dashboard polished by Grip on a wallpaper of black silk lit from blue to orange, in a seamless loop: the view zooms in as the cursor glides to the Deploy button. The click swells through the screen and the build turns Building. The view stays in and follows the cursor back to the build's status, holds as the build turns Ready, and zooms out.">
   </picture>
 </p>
 
@@ -87,7 +87,7 @@ The cursor is redrawn from your real clicks: smooth, with motion blur and a clic
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset=".github/readme/loupe-light.avif">
-    <img src=".github/readme/loupe.avif" width="100%" alt="A revenue dashboard on a wallpaper that runs from deep blue to teal: a glass loupe follows the cursor along the MRR growth chart, magnifying each day's tooltip, glides up to the Net new MRR and MRR figures, then magnifies the Export CSV button as it turns to Exported.">
+    <img src=".github/readme/loupe.avif" width="100%" alt="A revenue dashboard on a wallpaper of black silk lit from blue to orange: a glass loupe follows the cursor along the MRR growth chart, magnifying each day's tooltip, glides up to the Net new MRR and MRR figures, then magnifies the Export CSV button as it turns to Exported.">
   </picture>
 </p>
 
@@ -123,20 +123,20 @@ A camera bubble sits right under your camera so you look into the lens, and spea
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset=".github/readme/ink-light.avif">
-    <img src=".github/readme/ink.avif" width="100%" alt="A landing page draft on a wallpaper of green, yellow, and pink dunes: after ⌥⇧⌘D appears as keycaps, red ink circles the headline 'Get paid in days, not weeks.', an arrow sweeps down to the Start free trial button, and a line underlines the $24 price. The view zooms out to the whole page and the ink fades away.">
+    <img src=".github/readme/ink.avif" width="100%" alt="A landing page draft on a wallpaper of black silk lit from blue to orange: after ⌥⇧⌘D appears as keycaps, red ink circles the headline 'Get paid in days, not weeks.', an arrow sweeps down to the Start free trial button, and a line underlines the $24 price. The view zooms out to the whole page and the ink fades away.">
   </picture>
 </p>
 
 ## Frame it after the take
 
 A new recording shows the screen edge to edge.
-Add a MacBook, iPhone, or iPad frame and one of 165 wallpapers later, and take them back with one undo.
+Add a MacBook, iPhone, or iPad frame and one of 166 wallpapers later, and take them back with one undo.
 Every wallpaper is drawn live on the GPU, so it stays sharp at any size.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset=".github/readme/macbook-light.avif">
-    <img src=".github/readme/macbook.avif" width="100%" alt="A calendar app inside a MacBook frame on a wallpaper of pale, warm dunes: the view pushes in as the user drags out a new event, types 'Design review', adds Maya Chen as a guest, picks a sage color, and saves, then pulls back to the whole laptop with the new event in the week.">
+    <img src=".github/readme/macbook.avif" width="100%" alt="A calendar app inside a MacBook frame on a wallpaper of black silk lit from blue to orange: the view pushes in as the user drags out a new event, types 'Design review', adds Maya Chen as a guest, picks a sage color, and saves, then pulls back to the whole laptop with the new event in the week.">
   </picture>
 </p>
 
@@ -185,7 +185,7 @@ claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/gr
 - Exact sizes, locked ratios, and window size presets
 - **⌘C** copies, and **⌘S** saves to the Desktop
 - Display P3 colors
-- Recent Captures in the menu bar reopens the last five
+- Recent in the menu bar reopens your last hundred captures and your projects, with thumbnails, grouped by date
 
 ### Recording
 
@@ -253,7 +253,7 @@ claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/gr
 
 ### Look
 
-- 165 wallpapers in 7 collections, drawn live on the GPU
+- 166 wallpapers in 7 collections, drawn live on the GPU
 - Your macOS wallpapers, a gradient, a color, or any image, with optional blur
 - Padding, rounded corners, and a soft shadow
 - MacBook, iPhone, and iPad frames

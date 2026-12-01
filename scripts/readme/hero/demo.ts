@@ -33,7 +33,7 @@ export default {
   // 0.28 s before the click, stays in as the cursor goes on to point at the build, following it there,
   // holds 1.3 s once it rests, and is out before the take loops.
   edit(p) {
-    Object.assign(p.style, { background: { kind: 'wallpaper', id: 'iridescent-nacre' }, padding: 56, radius: 14, shadow: 0.4, screenAnimation: 'focused' })
+    Object.assign(p.style, { background: { kind: 'wallpaper', id: 'midnight-painting' }, padding: 56, radius: 14, shadow: 0.4, screenAnimation: 'focused' })
     Object.assign(p.style.cursor, { size: 2, hideIdle: false })
     p.zooms = [{ id: 'deploy', start: T.click - 0.28, end: T.sweep[1] + 1.3, level: readableLevel(p), target: { kind: 'cursor' }, enabled: true, auto: true }]
     p.autoZoomed = true

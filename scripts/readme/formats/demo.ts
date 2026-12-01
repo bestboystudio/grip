@@ -69,9 +69,9 @@ export default {
     ...press(T.send, '↩', ['⌘']),
     ...press(T.esc, '⎋'),
   ],
-  // The GIF's edits: a desert wallpaper, and one zoom that follows the cursor from the link to esc.
+  // The GIF's edits: the Painting wallpaper, and one zoom that follows the cursor from the link to esc.
   edit(p) {
-    Object.assign(p.style, { background: { kind: 'wallpaper', id: 'sunset-sahara' }, padding: 64, radius: 14, shadow: 0.4 })
+    Object.assign(p.style, { background: { kind: 'wallpaper', id: 'midnight-painting' }, padding: 64, radius: 14, shadow: 0.4 })
     Object.assign(p.style.cursor, { size: 1.6, loop: true })
     p.zooms = [{ id: 'thread', start: 0.45, end: 7.8, level: 2, target: { kind: 'cursor' }, enabled: true }]
     p.autoZoomed = true

@@ -53,9 +53,10 @@ let lookTimer: ReturnType<typeof setTimeout> | undefined
 invoke('settings:get').then((s) => (look = lookOf(s.zoomLook ?? {})))
 listen('settings:changed', (s) => (look = lookOf(s.zoomLook ?? {})))
 export const zoomLook = () => look
-/** The user just picked `z`'s type, size, or shape: new zooms look like it from now on. */
-export function pickLook(z: Zoom | undefined) {
-  if (!z) return
+/** The user just picked `z`'s type (`type`), or its size or shape: new zooms look like it from now on. A size or
+ *  shape picked in a full zoom look, such as on an auto lens, leaves the look a full zoom. */
+export function pickLook(z: Zoom | undefined, type = false) {
+  if (!z || (!type && look.mode !== 'loupe')) return
   const next = (look = lookOf(z))
   clearTimeout(lookTimer)
   lookTimer = setTimeout(() => invoke('settings:set', { zoomLook: next }), 300) // one write per slider drag

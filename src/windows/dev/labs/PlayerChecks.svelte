@@ -4,7 +4,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { createProject, type Project } from '../../../shared/project.ts'
-  import { prepare, sceneAt } from '../../../engine/scene.ts'
+  import { outputSize, prepare, sceneAt } from '../../../engine/scene.ts'
   import { fileUrl, openVideo } from '../../../engine/media/index.ts'
   import { mix, peaks, planOf, renderAudio } from '../../../engine/audio/index.ts'
   import { parseEvents } from '../../../shared/events.ts'
@@ -12,9 +12,10 @@
   import { doc, edit } from '../../../lib/doc.svelte.ts'
   import { attach, pathsOffThread, player } from '../../../lib/player.svelte.ts'
   import { stressProject } from '../../editor/timeline/stress.ts'
-  import { exportProject } from '../../../engine/export/index.ts'
+  import { exportProject, fitEncoder } from '../../../engine/export/index.ts'
+  import { memoryCache } from '../../../engine/export/chunks.ts'
   import { defaultOptions } from '../../../engine/export/options.ts'
-  import { ALL_FORMATS, BufferSource, Input, VideoSampleSink } from 'mediabunny'
+  import { ALL_FORMATS, BufferSource, EncodedPacketSink, Input, VideoSampleSink } from 'mediabunny'
   import { Renderer } from '../../../engine/gpu/renderer.ts'
 
   let { params }: { params: URLSearchParams } = $props()
@@ -124,6 +125,64 @@
         got.push(`${trc} -> ${g}`)
       }
       return got.join(', ')
+    })
+    // Export before the click: chunks encoded once join the next export as bytes. A second export encodes nothing,
+    // and one with the first 2 s cut encodes no video at all, its chunks the first file's from 2 s on.
+    await check('a cached export joins the chunks it has, a cut reuses the chunks after it, and an edit encodes as one pass would', async () => {
+      const shared = memoryCache()
+      const base = createProject('t', { duration: 6, screen: { file: 'gop.mp4', width: 128, height: 128, fps: 30, scale: 1 }, mic: { file: 'click.m4a', channels: 1, sampleRate: 48000 } })
+      base.audio.mic.enhance = false
+      // A packet's coded picture: the hardware encoder opens each keyframe with an SEI of its own metadata (NAL type
+      // 6), and one byte of it differs between encoder sessions.
+      const picture = async (d: Uint8Array) => {
+        let i = 0
+        while (i + 4 < d.length && (d[i + 4] & 0x1f) === 6) i += 4 + new DataView(d.buffer, d.byteOffset + i).getUint32(0)
+        return [...new Uint8Array(await crypto.subtle.digest('SHA-256', d.slice(i)))].map((x) => x.toString(16).padStart(2, '0')).join('') + ':' + d.byteLength
+      }
+      const run = async (project: Project, cache = shared) => {
+        const bytes = new Uint8Array(8 << 20)
+        let end = 0
+        const io = { write: async (at: number, d: Uint8Array) => (bytes.set(d, at), void (end = Math.max(end, at + d.length))), progress: () => {} }
+        const options = { ...defaultOptions(), size: 720, fps: 30, maxMB: 0 }
+        const before = { video: [...cache.map.keys()].filter((k) => !k.startsWith('aac:')).length, audio: [...cache.map.keys()].filter((k) => k.startsWith('aac:')).length, puts: cache.puts }
+        await exportProject({ id: 'c', name: 't', bundle: dir, options, dest: 'file', path: '', state: 'running', progress: 0, phase: '', project }, io, cache)
+        const input = new Input({ source: new BufferSource(bytes.slice(0, end)), formats: ALL_FORMATS })
+        const packets = async (track: Awaited<ReturnType<typeof input.getPrimaryVideoTrack>>) => {
+          const out: Array<{ t: number; key: boolean; data: string }> = []
+          for await (const p of new EncodedPacketSink(track!).packets()) out.push({ t: Math.round(p.timestamp * 1e4) / 1e4, key: p.type === 'key', data: await picture(p.data) })
+          return out
+        }
+        const video = await input.getPrimaryVideoTrack()
+        const last = (await new VideoSampleSink(video!).getSample(project.clips.reduce((s, c) => s + c.end - c.start, 0) - 0.01))!
+        const decoded = !!last
+        last?.close()
+        return { video: await packets(video), audio: await packets((await input.getPrimaryAudioTrack()) as never), decoded, encoded: { video: [...cache.map.keys()].filter((k) => !k.startsWith('aac:')).length - before.video, audio: [...cache.map.keys()].filter((k) => k.startsWith('aac:')).length - before.audio, puts: cache.puts - before.puts } }
+      }
+      const first = await run(base)
+      assert(first.video.length === 180 && first.decoded, `the first export has ${first.video.length} frames of 180, last decoded ${first.decoded}`)
+      assert(first.encoded.video === 3 && first.encoded.audio === 3, `the first export cached ${first.encoded.video} video and ${first.encoded.audio} audio chunks, want 3 and 3`)
+      assert(first.video.filter((p) => p.key).map((p) => p.t).join() === '0,2,4', `keyframes at ${first.video.filter((p) => p.key).map((p) => p.t)}, want 0,2,4`)
+      const again = await run(base)
+      assert(again.encoded.puts === 0, `the second export encoded ${again.encoded.puts} chunks, want none`)
+      assert(JSON.stringify(again.video) === JSON.stringify(first.video) && JSON.stringify(again.audio) === JSON.stringify(first.audio), 'the second export differs from the first')
+      const cut = await run({ ...base, clips: [{ ...base.clips[0], start: 2 }] })
+      assert(cut.encoded.video === 0, `the cut export encoded ${cut.encoded.video} video chunks, want none`)
+      const shifted = first.video.slice(60).map((p) => ({ ...p, t: Math.round((p.t - 2) * 1e4) / 1e4 }))
+      assert(JSON.stringify(cut.video) === JSON.stringify(shifted) && cut.decoded, 'the cut export is not the first one from 2 s on')
+      // The encoder session after the edit starts at 2 s, warmed on the frames before: it encodes what one pass does.
+      const edited = { ...base, clips: [{ ...base.clips[0], end: 3 }, { ...base.clips[0], id: 'b', start: 3.5 }] }
+      const warm = await run(edited)
+      const fresh = await run(edited, memoryCache())
+      assert(warm.encoded.video === 2, `the edited export encoded ${warm.encoded.video} video chunks, want 2`)
+      assert(JSON.stringify(warm.video.slice(0, 60)) === JSON.stringify(first.video.slice(0, 60)), 'the edited export did not join the first export\'s chunk before the edit')
+      // Only the hardware encoder repeats itself: two software sessions on the same frames part within a few frames
+      // (a VM, like the CI runner, has no other). There the pictures cannot match, so their timing and keyframes must.
+      const { width, height } = outputSize(base, 720)
+      const { hardware } = await fitEncoder({ ...defaultOptions(), fps: 30 }, width, height)
+      const same = (p: (typeof fresh.video)[number], q?: (typeof fresh.video)[number]) => (hardware ? JSON.stringify(p) === JSON.stringify(q) : p.t === q?.t && p.key === q?.key)
+      const at = fresh.video.findIndex((p, i) => !same(p, warm.video[i]))
+      assert(at < 0 && warm.video.length === fresh.video.length && warm.decoded, `the edited export differs from one pass with no cache from frame ${at} of ${fresh.video.length}`)
+      return `180 frames; again: ${again.encoded.puts} chunks encoded; cut: ${cut.encoded.video} video, ${cut.encoded.audio} audio parts encoded; edit: as one pass${hardware ? '' : ' in timing (software encoder)'}`
     })
     // A recording shown at twice its density: text drawn at 2x, averaged down to 1x as a screen at 1x draws it,
     // must come out of the compositor near the 2x drawing, well past what bilinear makes of it.

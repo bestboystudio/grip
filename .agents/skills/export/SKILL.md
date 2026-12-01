@@ -19,6 +19,26 @@ Encoding, muxing, and delivery of the final video.
 - No step of an export may hang: each one runs under a watchdog (`STALL_MS`), and a hardware encoder that stops answering restarts the export in software.
   An export that needs an app restart to come unstuck is what users name when they call a release buggy.
 - Files over 2 GB, 4K ultrawide sources, speeds above 2x, and hundreds of cuts all export.
+- Export is near instant because the work happens before the click.
+  An MP4 is cut into 2 s chunks on one grid, each a closed GOP keyed by what its frames show, never by when (`src/engine/export/chunks.ts`).
+  A chunk encoded once joins later exports as bytes, and a few seconds after each save or open a hidden window encodes the chunks the next export lacks (`electron/prerender.ts`).
+  It waits for a camera or voice analysis, whose save would restart it, and it never holds up the away restart into an update.
+  Run beside a camera analysis on a CI runner, that analysis did not end in 3 min, and a waiting update never installed while away.
+  More encoders in parallel buy nothing: the media engine is the ceiling, about 80 fps at 4K for one session or four.
+- A cached chunk must never show stale pixels.
+  Its key holds every frame's scene and motion samples, numbers rounded to a millionth, plus the encoder settings and source files; a new app build starts an empty cache.
+  Separate encoder sessions with one config write the same decoder config; a chunk whose config differs restarts the export without the cache.
+- A chunked export must encode what one pass would.
+  The encoder takes its frame rate from the track's `frameRate`; without it the hardware encoder guesses, and the first 4 s came out 3% bigger.
+  Hardware rate control remembers the whole pass, so a session started cold after an edit spent fewer bits: up to 4 dB worse for 14 s.
+  A session that starts mid-video warms on the 8 s before it, which brings it within 0.05 VMAF of one pass; only a warm-up from frame 0 gives the same bytes.
+  The hardware encoder opens each keyframe with an SEI of its own metadata that differs between sessions: compare coded pictures without it.
+  The software encoder never repeats its bytes: two sessions on the same frames part within a few frames, so byte checks hold on hardware only, and a VM such as the CI runner has no hardware encoder.
+  Any change to the encode path runs `node scripts/export-eval/eval.ts` before it lands: every project at hand exports through the old engine and the new, and it fails on other frames or audio, or on PSNR or VMAF worse than the old by more than 0.5.
+- The background render yields to everything: recording, an export, preview playback, battery power, and a hot Mac stop it.
+  The cache evicts least recently used chunks past its budget and refuses writes that would leave a recording less than 20 GB.
+- A cut off the 2 s grid shifts every chunk after it, so those encode again; the background render absorbs that before the click.
+  Size-limited exports and GIFs skip the cache: their bitrate or palette depends on the whole video.
 - Cancel stops at once and deletes the partial file.
 - Memory stays flat regardless of duration.
 - GIF export: per-scene palettes with dithering, loop count, and a size target.

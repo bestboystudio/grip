@@ -98,6 +98,8 @@ Grip's side is `electron/upload.ts` and `electron/account.ts`; `STUDIO_SHARE_URL
 - `node scripts/update-e2e.ts` proves a signed build still updates itself; CI runs it before every release (locally the terminal needs Accessibility).
 - `npx electron build/icons.ts` renders `build/icon.png` from `build/Grip.icon` (needs Xcode 26+) and the menu bar icons from SVG.
   `build/Grip.icon` (Icon Composer) is the one source of the app icon; electron-builder compiles it, legacy `.icns` included.
+- `node scripts/export-eval/eval.ts [--base <rev>] [bundle.grip ...]` exports every project at hand, or the ones named, through the base revision's export engine and this checkout's, and fails where the new files show other frames, play other audio, or look worse.
+  Run it after any change to the encode path.
 - `npm test` runs node:test on pure modules, `npm run check` type-checks, `cd native && cargo test` tests the addon.
 - `node scripts/notice.ts` rewrites `NOTICE`, every third-party component the app ships with its license and notices; `npm test` fails after a dependency change until it runs.
   The app ships `NOTICE`, `LICENSE`, and Chromium's notices, and its About panel points to them.

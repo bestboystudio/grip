@@ -14,14 +14,14 @@
 //   projects:recovered() -> Recovered[]       interrupted recordings rebuilt at launch
 //   projects:import(file?) -> path | null     .mp4/.mov into a new bundle (no file: open dialog)
 //   projects:thumbnail(path, png)             thumbnail.png + Finder icon (editor sends PNG bytes)
-//   projects:recent() -> RecentProject[]      most recent first
+//   projects:recent() -> RecentProject[]      most recently opened first
 //   projects:rename(path, name) -> { path, name }   unique within the folder
 //   projects:remove(path)                     moves the bundle to the Trash
 //   projects:reveal(path)                     selects the bundle in Finder
 //   projects:presets:*                        see ./presets.ts
 // Event to all windows: projects:sources(path, sources) after a main-side updateProject().
 // Main-process events: projectEvents 'recovered' (path) for each bundle rebuilt at launch,
-// 'opened' (path, project) when an editor opens a bundle.
+// 'opened' (path, project) when an editor opens a bundle, 'saved' (path, project) after each write of project.json.
 //
 // Other main-process domains import the helpers below; keep their signatures.
 import electron from 'electron'
@@ -54,6 +54,7 @@ export interface RecentProject {
   name: string
   duration: number // source seconds; 0 for a still, which has no length
   modified: number // ms since epoch, last save
+  opened: number // ms since epoch, last open; 0 when opened before Grip kept it
   thumbnail: string | null // absolute path to thumbnail.png
 }
 
@@ -86,7 +87,7 @@ export async function writeNewRecording(bundle: string, sources: Sources, o: { c
   p.style.autoZoom.level = readableLevel(p)
   if (sources.events) {
     const events = parseEvents(await readFile(join(bundle, sources.events), 'utf8').catch(() => ''))
-    p.zooms = generateAutoZooms(events, sources, p.style.autoZoom, o.zoomLook)
+    p.zooms = generateAutoZooms(events, sources, p.style, o.zoomLook)
   }
   await writeProject(bundle, p)
   return p
@@ -431,41 +432,49 @@ function run([dir, png]) {
 }`
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
 
-// ---- Recent projects: <userData>/recent.json, absolute bundle paths, most recent first. ----
+// ---- Recent projects: <userData>/recent.json, absolute bundle paths with their last open, most recent first. ----
 
-const recentFile = () => join(electron.app.getPath('userData'), 'recent.json')
-
-async function readRecent(file: string): Promise<string[]> {
-  const list = await readFile(file, 'utf8').then(JSON.parse, () => [])
-  return Array.isArray(list) ? list.filter((p) => typeof p === 'string') : []
+export interface Recent {
+  path: string
+  at: number // ms since epoch; 0 when opened before Grip kept it (the list was bare paths)
 }
 
-export function updateRecent(fn: (list: string[]) => string[], file = recentFile()): Promise<void> {
+const RECENT = 100 // the menus scroll; this only bounds the file
+const recentFile = () => join(electron.app.getPath('userData'), 'recent.json')
+
+async function readRecent(file: string): Promise<Recent[]> {
+  const list = await readFile(file, 'utf8').then(JSON.parse, () => [])
+  if (!Array.isArray(list)) return []
+  return list.flatMap((r) => (typeof r === 'string' ? [{ path: r, at: 0 }] : typeof r?.path === 'string' ? [{ path: r.path, at: Number(r.at) || 0 }] : []))
+}
+
+export function updateRecent(fn: (list: Recent[]) => Recent[], file = recentFile()): Promise<void> {
   return locked(async () => {
     await mkdir(dirname(file), { recursive: true })
-    await writeFileAtomic(file, JSON.stringify(fn(await readRecent(file)).slice(0, 30)))
+    await writeFileAtomic(file, JSON.stringify(fn(await readRecent(file)).slice(0, RECENT)))
   })
 }
 
 /** A bundle the user opened, first in the recent lists: macOS's and Grip's. */
 export function addRecent(path: string, file = recentFile()): Promise<void> {
   electron.app?.addRecentDocument(path)
-  return updateRecent((l) => [path, ...l.filter((p) => p !== path)], file)
+  return updateRecent((l) => [{ path, at: Date.now() }, ...l.filter((r) => r.path !== path)], file)
 }
 
 /** Recent projects that still exist. A missing one (unplugged drive) is skipped, not forgotten, and so
  *  is one a recording is writing (liveRecording). */
 export async function recentProjects(file = recentFile()): Promise<RecentProject[]> {
-  const out: RecentProject[] = []
-  for (const path of await readRecent(file)) {
-    if (liveRecording(path)) continue
+  const read = async ({ path, at }: Recent): Promise<RecentProject[]> => {
+    if (liveRecording(path)) return []
     try {
       const json = join(path, 'project.json')
       const [p, s, thumb] = await Promise.all([readFile(json, 'utf8').then(JSON.parse), stat(json), exists(join(path, 'thumbnail.png'))])
-      out.push({ path, name: basename(path, '.grip'), duration: isStill(p.sources) ? 0 : p.sources.duration, modified: s.mtimeMs, thumbnail: thumb ? join(path, 'thumbnail.png') : null })
-    } catch {}
+      return [{ path, name: basename(path, '.grip'), duration: isStill(p.sources) ? 0 : p.sources.duration, modified: s.mtimeMs, opened: at, thumbnail: thumb ? join(path, 'thumbnail.png') : null }]
+    } catch {
+      return []
+    }
   }
-  return out
+  return (await Promise.all((await readRecent(file)).map(read))).flat()
 }
 
 // ---- Internals ----
@@ -478,6 +487,7 @@ async function write(bundle: string, project: Project) {
   try {
     if (old && parses(old)) await writeFileAtomic(file + '.bak', old)
     await writeFileAtomic(file, JSON.stringify(project, null, 2))
+    projectEvents.emit('saved', bundle, project)
   } catch (e) {
     const name = `“${basename(bundle, '.grip')}”`
     if ((e as { code?: string }).code === 'ENOENT') throw new Error(`${name} was moved or deleted, so its edits can't be saved.`)
@@ -618,7 +628,7 @@ export function registerProjects() {
     const from = bundleArg(path)
     const to = await renameBundle(from, name)
     if (to !== from) {
-      await updateRecent((l) => l.map((p) => (p === from ? to : p)))
+      await updateRecent((l) => l.map((r) => (r.path === from ? { ...r, path: to } : r)))
       moveCapture(from, to)
     }
     return { path: to, name: basename(to, '.grip') }
@@ -628,7 +638,7 @@ export function registerProjects() {
     const bundle = bundleArg(path)
     if (!(await stat(bundle).catch(() => null))?.isDirectory()) throw new Error(`“${basename(bundle, '.grip')}” was not found.`)
     await locked(() => shell.trashItem(bundle))
-    await updateRecent((l) => l.filter((p) => p !== bundle))
+    await updateRecent((l) => l.filter((r) => r.path !== bundle))
   })
   registerPresets()
 }

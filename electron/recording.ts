@@ -173,6 +173,8 @@ function finish(dir: string, sources: RecordingSources, reason = 'user', message
       mic: !!sources.mic,
       system_audio: !!sources.system,
       stopped: reason,
+      // Which source went away, or ScreenCaptureKit's own error text: fixed system wording, never content.
+      ...(reason === 'source-lost' && message ? { why: message.replace(/\s*Your recording is safe up to that point\.$/, '').slice(0, 100) } : {}),
     })
     // The dev stand-in's takes can come analyzed already.
     if (sources.camera && !('matte' in sources.camera)) analyzeCamera(dir).catch((err) => log(`[engine] camera analysis of ${title(dir)}: ${why(err)}`))

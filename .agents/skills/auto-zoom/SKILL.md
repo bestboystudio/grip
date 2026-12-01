@@ -7,16 +7,51 @@ description: Turning clicks and typing into zoom ranges and cursor follow. Use w
 
 Turning clicks and typing into camera direction.
 
-- Generate zoom ranges from clicks and typing as ordinary timeline items the user edits or disables.
-  A press holds its zoom until it is released, so a drag stays zoomed in from the press to the drop.
-- An auto zoom pulls out 0.4 s after its last click, keystroke, or release, once it has shown its framing for 1 s.
+- Generate auto zooms from clicks and typing as ordinary timeline items the user edits or disables.
+  They are planned as shots: a shot is one held framing on a fixed point, the middle of the actions (clicks, typing, drags) that one view shows together.
+  Actions join a shot when they fit in the middle of one view, come less than 4 s apart, and the cursor never stays out of that view 0.4 s or more.
+  A press holds its shot until it is released; a drag that leaves the view is seen whole, at rest.
+  Rules that each judged one click on its own gave the same toolbar a zoom once and none the next time, and a viewer could not tell why.
+- A lone click plays wide for the camera: a shot zooms in only when its actions span 0.5 s, such as two clicks, a click and its typing, or a drag.
+  A zoom in and out around every click was the camera's busiest and least useful motion, and on a click that swaps the whole screen it hid the swap.
+- What no shot frames gets a lens: a lone click, work the cursor leaves before a shot holds 1 s, and a hover sweep.
+  The glass magnifies in place and never moves the frame.
+  Played wide, a click on a small control left the viewer unable to tell what was clicked.
+  A lens is up 0.28 s before the first action, holds 1 s once up, and goes 0.4 s after the last, so it never covers what a click opens.
+  A lens on work holds still on the middle of it, as a shot does, and the cursor comes and goes through it; a lens on a sweep follows the cursor.
+  On the cursor, a lens on a click rode the trip there across the screen, and what it showed whipped past at twice the speed.
+  A hover sweep is the cursor gliding along a chart or a line of text: slower than 0.4 screen widths a second for 1 s or more, across a tenth of the screen and 2% more for each second it moves, with no button held and no rest of 0.5 s.
+  Counted by the length of its path, a hand jittering on the mouse read as a sweep.
+  Counted by its span alone, a hand fidgeting over one row for 10 s read as a sweep.
+  A glide is a sweep only once the cursor leaves the spot it stopped at, by 3% of the screen's width.
+  A click, typing, or a scroll that starts there first shows a slow trip to that work, and so does the end of the take.
+  By speed alone, a slow glide to a field, to a list to scroll, or to the menu bar to stop the take read as a sweep, the same as a glide along a chart.
+  A lens stays 2 s clear of the camera's moves, twice that at Smooth, or plays wide.
+  Lenses are kept the way shots are: one less than 2 s before the next glides into it once it has held 1 s, when the cursor stays within half a view (at the lens's level) between them, and two sweeps are one lens.
+  Otherwise a lens ends early to make the 2 s of room, or the two clash, and the plan keeps the set with the most action.
+  Joined by time alone, a burst of clicks across the screen made one lens for 21 s, which flew between the clicks.
+  A loupe look takes the glass everywhere: every place the work happens is a lens.
+- A shot holds still: the camera moves to zoom in, to zoom out, and from one shot into the next, never after the cursor inside a shot.
+  Following the cursor inside a zoom swayed the view along a toolbar and whipped it after the hand.
+- A shot starts 0.28 s before its first action and zooms out 0.4 s after its last, once it has held its framing for 1 s.
   Held 2 s, the view stays on the spot of a dialog its submit just closed, while what the submit did shows elsewhere.
-  Clicks still join one zoom as if each held 2 s: pulling out and back in between clicks a few seconds apart looks erratic.
-- After an auto zoom, a cursor that sets off within 2 s and comes to rest elsewhere is pointing at what the action did: the camera stays in, follows it there, and holds 1.3 s once it rests.
-  Close to the next zoom, it stays in up to it instead of pulling out and back in.
-  A cursor that waits where it clicked, nudges a little, or wanders on keeps no zoom; a zoom after every move is noise.
-  A lens never rides the cursor out: a glass lens on a moving cursor magnifies a blur on its way, so the loupe look gets no follow.
-  An auto lens magnifies 2x at least, whatever the auto zoom level: at 1.5x a full zoom still frames a whole dialog, but a lens only bends the screen.
+  It zooms out 0.28 s before the cursor sets off out of its view, twice that at Smooth.
+  A shot that cannot hold 1 s by then starts earlier, as early as the cursor came into its view, or plays wide.
+  Out only as the cursor left, the first flick outran the view still zoomed in, and the cursor left the frame.
+  Started only before its first action, a burst of clicks the cursor left a moment too soon flipped between a zoom and none.
+- A shot too close to the recording's end to zoom out holds to the end, unless the cursor leaves its view first, off to stop the recording.
+  Then it zooms out in time, or plays wide when it cannot hold 1 s until then.
+  Held to the end, the last seconds showed a zoomed frame the cursor had left.
+- Two shots in a row glide from one to the next when their middles are within half a view and the cursor goes straight across.
+  Otherwise the camera stays out 2 s between them, twice that at Smooth, and a shot ends early to make that room where it still holds 1 s.
+  Zoomed out and straight back in, or panned across the screen at the zoom level, the camera reads as erratic.
+  Of the shots that clash, the plan keeps the set with the most action in it (weighted interval scheduling), so a lone burst never crowds out the stretch of work after it.
+- The plan is timed at the project's animation style, the way the renderer moves the camera: Smooth sets off earlier and moves twice as long.
+  Planned at Focused, shots at Smooth held their framing under a second and read as flinches.
+- The plan reads the cursor where the cursor path does: every event with a place, clicks included.
+  Read from moves alone, a click with no move before it looked like the cursor was elsewhere, and its shot was dropped.
+- An auto lens magnifies 2x at least, whatever the auto zoom level.
+  At 1.5x a full zoom still frames a whole dialog, but a lens only bends the screen.
 - An auto zoom goes as deep as the recording's text needs: body text, 13 pt, at 26 px in a 1080p export (`readableLevel` in `scene.ts`), within 1.25x to 4x.
   It counts the recording's pixels per point and where the layout puts the screen, so the display's points decide, not its pixels.
   A 27" display at its default scale takes 2.65x, a 14" laptop 1.8x, and a window 800 pt tall 1.5x.
@@ -24,15 +59,27 @@ Turning clicks and typing into camera direction.
   The level belongs to the recording, not the look: a preset neither carries nor sets it, and Default level resets to it.
   An iPhone or iPad records its panel's own pixels, so its scale is its pixels per point (the `capture` skill), and a phone's text reads large.
 - A zoomed view holds still while the cursor moves about in a dead zone, half the half view.
-  A cursor move that ends past it carries the view to center where it ends, as far along as the cursor is: the camera sets off with the cursor and lands with it.
-  A move runs one way, from where the cursor rests or turns back, so a fidget makes moves that end close by and pans nothing.
+  A cursor trip that ends past it carries the view to center where it ends, on a hand's reach (the `motion` skill): the camera sets off with the cursor and lands with it.
+  Moved as far along as the cursor was, every slowing of the hand on the way showed as a stutter of the whole picture.
+  A trip runs one way, from where the cursor rests or turns back, and a pause under 0.5 s that carries on the same way is part of it.
+  Split at that pause, the camera stopped and set off again with the hand, a stutter on every trip down a page and across it.
+  A trip shorter than the dead zone goes nowhere, however far from the view it ends: a cursor jittering beside a field that held the view swung the view to it and back on every leg.
+  A trip that ends at a click lands on the click's framing, with the places after it that fit; landed on the cursor, the view swung on again as the click came.
   Held still until the cursor reached the zone's edge, the camera set off half a second late from a view at the screen's edge, and stopped with the cursor a quarter frame off center.
+  Against the screen's edge, the dead zone and the focus zone count only how far the view can move.
+  Judged by the cursor alone, a toolbar at the top of the screen sat past the dead zone of a view clamped there, so every move and click along it re-centered the view sideways, and the camera swayed left and right.
+- A view zoomed in to twice its rest scale may show up to a quarter of its frame past the screen's edge, less the shallower it is, and none at rest.
+  Past the edge it shows the project's background, mirrored at the frame's edge: clamped, the edge's pixels smeared into streaks.
+  Held inside the screen, a menu bar, a toolbar, or a corner button sat on the frame's edge and was never framed.
+  Room enough to center a corner filled three quarters of the frame with background, which read as a broken export.
 - The camera sets off for a click or typing 0.28 s before it, twice that at Smooth: an auto zoom starts then, and so does a glide to a new place.
   The cursor leads, and the move lands through the action.
   A camera that is there by the click moves together with the cursor, and then everything stands still for a beat before the click.
 - A click or typing place outside the middle of the view, or away from the places the view frames now, moves the action there: the view glides to center it, together with the places after it that fit in one view.
   A view clamped at the screen's edge can reach a place at the side of its frame; judged from the view alone, that place counts as framed.
+  A place that is already framed within a fifth of the half view keeps the view still: a re-frame by a sliver reads as the camera twitching before the click.
   While a place holds the view, the cursor on its way there only has to stay in frame.
+  A place lets go of the view over the last 0.5 s of its hold; let go at once, the view jumped after a cursor that had gone on.
   Nudged only far enough to bring it in, a dialog opened from a corner button stays at the side of the frame and cut, and the camera reads as lagging.
   Centering each click on its own pans at every field of a form.
 - Manual zooms set target, level, and duration, animated or instant.
@@ -70,15 +117,20 @@ Turning clicks and typing into camera direction.
   Flat glass left on the screen once its magnification is gone shows only its rim: a ring with nothing in it.
   Its shadow darkens with the square of its lift, so it lands last, and drops away from under the rim as it softens.
   A shadow at full strength around glass that is still flat reads as a dark ring that pops in.
-  Motion blur smears the lens, and what it shows blurs while it glides or magnifies like the rest of the frame.
   A lens that swells out of a dot, or shows up at full size and full magnification, reads as a glitch, not glass.
+- What a lens shows never gets motion blur, so its text reads while it glides along the cursor or magnifies.
+  Only the glass smears: its edge, its light, and the cursor moving in it.
+  Blurred like the rest of the frame, a lens riding a slow sweep smeared the very tooltip it was there to show, 7 px at 400 px/s.
 - A loupe keeps its round shape by default; Liquid, which stretches the glass along its motion, is the user's pick.
 - New zooms, manual and automatic, take the type, loupe size, and Liquid the user last picked on any zoom, in every project.
+  A size or Liquid picked on a lens in a full zoom look, such as on an auto lens, leaves the look a full zoom.
+  Taken as a pick of the loupe type, resizing one auto lens turned every later shot into a lens.
 - A loupe appears by growing its magnification from 1 with its content opaque; fading its content in shows the screen twice, magnified over unmagnified.
 - Zooms may overlap, and none of them wins: overlapping zooms combine.
   The camera takes the deepest level on and keeps every targeted point, and the followed cursor, in frame; it backs out to fit them, never past the shallowest zoom on.
 - Every camera move, in, out, or to a new framing, runs on the camera curve (the `motion` skill), longer the further the framing moves: 0.6 s for a 2x zoom in or out at Focused, 90% there by 0.33 s, and twice that at Smooth.
   It sets off from rest; on ease-out the whole picture jumps to full speed in the first frame, which reads as a jolt.
+  Any other jump of the framing, more than a twentieth of the half view in one step, glides there too: a spring given a step sets off at full pull in one frame.
   Slower still, the move is under way well after the click it serves, and the video reads as slow.
   A spring as stiff as a snappy zoom in, given a change of framing as one step, whips a pan across the zoomed screen half way in a tenth of a second, which reads as a jump.
 - A camera move is one zoom about the point that stays put on screen, in log scale, so the screen flows under the camera.

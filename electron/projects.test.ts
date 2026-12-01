@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdtemp, mkdir, readFile, readdir, writeFile, rm, truncate, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { basename, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { createProject, PROJECT_VERSION } from '../src/shared/project.ts'
 import { createBundle, followFile, importVideo, openBundle, readProject, recentProjects, recoverBundles, renameBundle, sanitizeName, saveProject, saveThumbnail, updateProject, updateRecent, writeNewRecording, writeProject } from './projects.ts'
 import { applyPreset, deletePreset, exportPreset, importPreset, listPresets, renamePreset, savePreset } from './presets.ts'
@@ -273,16 +273,20 @@ test('thumbnail is saved and becomes the Finder icon of a package', async () => 
   await assert.rejects(saveThumbnail(bundle, new TextEncoder().encode('GIF89a')), /PNG/)
 })
 
-test('recent projects: most recent first, deduplicated, missing ones skipped', async () => {
+test('recent projects: most recent first, deduplicated, missing ones skipped, open times kept', async () => {
   const dir = join(root, 'recent')
   const file = join(root, 'userdata', 'recent.json')
   const [a, b] = [await createBundle('A', dir), await createBundle('B ✨', dir)]
   await writeProject(a, createProject('A', sources))
   await writeProject(b, createProject('B ✨', { ...sources, duration: 7 }))
   await saveThumbnail(b, await readFile(join(media, 'thumb.png')))
-  for (const p of [a, b, a, join(dir, 'Gone.grip')]) await updateRecent((l) => [p, ...l.filter((x) => x !== p)], file)
+  // A list from before Grip kept open times: bare paths, read as opened at an unknown time.
+  await mkdir(dirname(file), { recursive: true })
+  await writeFile(file, JSON.stringify([b]))
+  assert.deepEqual((await recentProjects(file)).map((r) => [r.name, r.opened]), [['B ✨', 0]])
+  for (const [at, p] of [[1, a], [2, b], [3, a], [4, join(dir, 'Gone.grip')]] as const) await updateRecent((l) => [{ path: p, at }, ...l.filter((r) => r.path !== p)], file)
   const list = await recentProjects(file)
-  assert.deepEqual(list.map((r) => [r.name, r.duration, r.thumbnail && basename(r.thumbnail)]), [['A', 4, null], ['B ✨', 7, 'thumbnail.png']])
+  assert.deepEqual(list.map((r) => [r.name, r.duration, r.opened, r.thumbnail && basename(r.thumbnail)]), [['A', 4, 3, null], ['B ✨', 7, 2, 'thumbnail.png']])
   assert.equal((await json(file)).length, 3) // the missing one is kept (unplugged drive), just not listed
 })
 
@@ -291,7 +295,7 @@ test('the bundle a recording writes never opens and leaves the recent list until
   const bundle = await createBundle('Live #1 ✨ café', dir)
   execFileSync('cp', [join(media, 'screen.mp4'), join(bundle, 'sources')]) // fragments still being written
   const file = join(root, 'userdata', 'live.json')
-  await updateRecent(() => [bundle], file)
+  await updateRecent(() => [{ path: bundle, at: 0 }], file)
   const rec = begin('recording', 'Live #1 ✨ café', { path: bundle })
   // Another spelling of it, as an agent or grip://open may send: APFS finds the same bundle.
   const spelled = join(dir, basename(bundle).toUpperCase().normalize('NFD'))

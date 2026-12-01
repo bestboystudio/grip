@@ -36,7 +36,7 @@ That is 12 times faster than the quickest blink (about 100 ms), 2 times faster t
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="../.github/readme/ink-light.avif">
-    <img src="../.github/readme/ink.avif" width="100%" alt="A landing page draft on a wallpaper of green, yellow, and pink dunes: after ⌥⇧⌘D appears as keycaps, red ink circles the headline 'Get paid in days, not weeks.', an arrow sweeps down to the Start free trial button, and a line underlines the $24 price. The view zooms out to the whole page and the ink fades away.">
+    <img src="../.github/readme/ink.avif" width="100%" alt="A landing page draft on a wallpaper of black silk lit from blue to orange: after ⌥⇧⌘D appears as keycaps, red ink circles the headline 'Get paid in days, not weeks.', an arrow sweeps down to the Start free trial button, and a line underlines the $24 price. The view zooms out to the whole page and the ink fades away.">
   </picture>
 </p>
 
@@ -66,7 +66,7 @@ Every recording ends in a small result card:
 - **Edit** to open the full editor.
 
 Drag the preview straight into another app to drop the file.
-**Recent Captures** in the menu bar reopens your last five screenshots and recordings.
+**Recent** in the menu bar reopens your last hundred screenshots and recordings, and your recent projects, with thumbnails under date headers.
 
 A screenshot's card has **Edit** too, to dress it up for a post.
 It opens the screenshot in the editor with the look new recordings start with.
@@ -79,7 +79,7 @@ Drop any PNG on Grip to do the same.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="../.github/readme/loupe-light.avif">
-    <img src="../.github/readme/loupe.avif" width="100%" alt="A revenue dashboard on a wallpaper that runs from deep blue to teal: a glass loupe follows the cursor along the MRR growth chart, magnifying each day's tooltip, glides up to the Net new MRR and MRR figures, then magnifies the Export CSV button as it turns to Exported.">
+    <img src="../.github/readme/loupe.avif" width="100%" alt="A revenue dashboard on a wallpaper of black silk lit from blue to orange: a glass loupe follows the cursor along the MRR growth chart, magnifying each day's tooltip, glides up to the Net new MRR and MRR figures, then magnifies the Export CSV button as it turns to Exported.">
   </picture>
 </p>
 
@@ -149,7 +149,7 @@ Drop any PNG on Grip to do the same.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="../.github/readme/macbook-light.avif">
-    <img src="../.github/readme/macbook.avif" width="100%" alt="A calendar app inside a MacBook frame on a wallpaper of pale, warm dunes: the view pushes in as the user drags out a new event, types 'Design review', adds Maya Chen as a guest, picks a sage color, and saves, then pulls back to the whole laptop with the new event in the week.">
+    <img src="../.github/readme/macbook.avif" width="100%" alt="A calendar app inside a MacBook frame on a wallpaper of black silk lit from blue to orange: the view pushes in as the user drags out a new event, types 'Design review', adds Maya Chen as a guest, picks a sage color, and saves, then pulls back to the whole laptop with the new event in the week.">
   </picture>
 </p>
 
@@ -161,7 +161,7 @@ Drop any PNG on Grip to do the same.
   <img src="../.github/readme/wallpapers.webp" width="100%" alt="A grid of 28 Grip wallpapers: bright spring dunes, warm sunset dunes, pink and violet folds, hot colors on navy, pearl folds, gray silk on black, and neon glows, streaks, and rings.">
 </p>
 
-- **165 wallpapers** in 7 collections: Spring, Sunset, Radiant, Energy, Iridescent, Midnight, and Neon.
+- **166 wallpapers** in 7 collections: Spring, Sunset, Radiant, Energy, Iridescent, Midnight, and Neon.
   Each one is drawn live on the GPU, so it stays sharp at any size and in any format.
   Or use your macOS wallpapers, a gradient, a color, or any image, with optional blur.
 - **Device frames** for MacBook, iPhone, and iPad.

@@ -11,6 +11,7 @@ import { cancelQuit, confirmQuit, inFlight, quitPrompt, quitSettled, settle } fr
 import { registerRecording } from './recording.ts'
 import { registerProjects } from './projects.ts'
 import { registerExport } from './export.ts'
+import { registerPrerender } from './prerender.ts'
 import { completeSignIn, registerAccount } from './account.ts'
 import { openSharedLink, registerShare } from './share.ts'
 import { registerTranscript } from './transcript.ts'
@@ -116,6 +117,7 @@ app.whenReady().then(() => {
   registerRecording()
   registerProjects()
   registerExport()
+  registerPrerender()
   registerAccount()
   registerShare()
   registerTranscript()
