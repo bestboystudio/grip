@@ -14,6 +14,60 @@ export type Shown = '0.46' | '0.33' | '0.29' | '0.22' | '0.11' | '0.3';
 
 export const RELEASES: readonly Release[] = [
 	{
+		version: '0.51',
+		date: '2026-12-01',
+		title: 'Auto zooms hold the shot, and exports start before you click',
+		notes: [
+			['Held shots.', 'In new recordings, auto zooms hold one framing over a stretch of work, at your Focused or Smooth pace.'],
+			['A lens for the rest.', 'Lone clicks and slow sweeps along a chart or a line of text get the glass lens.'],
+			['Room at the edge.', 'Zooms near the screen’s edge frame menu bars and corners too.'],
+			['Faster exports.', 'After you save, Grip renders in the background, so an MP4 at your last settings is mostly done when you click.'],
+			['One Recent menu.', 'Your last 100 captures and your projects, newest first, under date headers.'],
+			['Painting.', 'A new Midnight wallpaper, and Midnight skies export without bands.'],
+		],
+	},
+	{
+		version: '0.50',
+		date: '2026-11-29',
+		title: 'Always know what Grip is doing',
+		notes: [
+			['Open at login, explained.', 'During setup, its switch shows what it promises: no window, no Dock icon, and 0.1% CPU while it waits.'],
+			['Clear states.', 'The controls say Starting… or Saving…, and the menu bar icon finishes a take or cancels one that hasn’t started.'],
+			['An honest quit.', 'The prompt names everything still running, and Cancel stops nothing.'],
+			['Esc that behaves.', 'It puts an area back mid-drag, just leaves a field, and works after a menu closes.'],
+			['Fixes:', 'Prompts no longer hide behind the picker, a damaged settings file no longer restarts setup, and updates wait for 15 minutes away.'],
+		],
+	},
+	{
+		version: '0.49',
+		date: '2026-11-29',
+		title: 'Hold Z for a closer look',
+		notes: 'The lens no longer covers the area you frame. Hold `Z` while you size an area to bring it up.',
+	},
+	{
+		version: '0.48',
+		date: '2026-11-28',
+		title: 'Bend arrows, and mark up screenshots in the editor',
+		notes: [
+			['Curved arrows.', 'Drag the dot in the middle of an arrow to bend it.'],
+			['A cleaner arrow.', 'An even line with an open head that grows with the arrow.'],
+			['Draw in the editor.', 'Arrow, box, pen, text, and pixelate work on screenshots in the editor, and your earlier marks stay editable.'],
+			['Copy first.', 'Every screenshot copies. Save puts it on the Desktop from the result card.'],
+			['Fixes:', 'The first editor after an update no longer starts black, and toolbar buttons keep no focus ring after a click.'],
+		],
+	},
+	{
+		version: '0.47',
+		date: '2026-11-28',
+		title: 'The camera stays on your cursor',
+		notes: [
+			['Follow the cursor.', 'After a zoom, point at the next thing, and the camera follows instead of zooming out.'],
+			['Smoother moves.', 'The camera starts from rest and pans with your cursor, not after it.'],
+			['Zoom to your text.', 'New recordings zoom just deep enough to read your text: deeper on a big display, less on a laptop.'],
+			['Fixes:', 'iPhone and iPad recordings no longer zoom in far too deep, and a locked device tells you to unlock it.'],
+		],
+	},
+	{
 		version: '0.46',
 		date: '2026-11-28',
 		title: 'Frame a screenshot to the pixel, even past the screen’s edge',
@@ -28,6 +82,123 @@ export const RELEASES: readonly Release[] = [
 		],
 	},
 	{
+		version: '0.45',
+		date: '2026-11-26',
+		title: 'Zoomed-in text stays sharp',
+		notes: [
+			['Sharp text.', 'Zooms and loupes redraw small text crisply instead of smearing it.'],
+			['Small areas too.', 'Record an area smaller than your export, and its text stays sharp as it scales up.'],
+			['Same everywhere.', 'Preview and export match, with nothing to turn on.'],
+		],
+	},
+	{
+		version: '0.44',
+		date: '2026-11-19',
+		title: 'Your loupe lifts off the screen, and Social exports get sharper',
+		notes: [
+			['Lift-off.', 'The loupe rises off the screen as it grows, and its shadow lands last.'],
+			['Sharper Social.', 'The default Social export gets half again the bitrate.'],
+			['Fixes:', 'Sites that read the file’s color tag no longer crush your shadows to black.'],
+		],
+	},
+	{
+		version: '0.43',
+		date: '2026-11-18',
+		title: 'Cut one track, and leave the rest',
+		notes: [
+			['Cut what you pick.', '`⌘B` or `C` cuts only the selected tracks, so a voiceover can lose a line on its own.'],
+			['Delete in one track.', 'With items selected, `Q` and `W` delete only their part before or after the playhead.'],
+			['Split anything.', 'The split tool also cuts zooms, layouts, masks, and voiceovers.'],
+		],
+	},
+	{
+		version: '0.42',
+		date: '2026-11-17',
+		title: 'Edit a screenshot like a video, and every move eases out',
+		notes: [
+			['Screenshot editor.', 'Click Edit on a screenshot to add a preset or a background. `⌘C` copies every pixel.'],
+			['One curve.', 'The camera, lenses, cursor, and captions all ease out the same way, and the cursor presses on each click.'],
+			['A quicker camera.', 'Moves are a quarter shorter, start just before each click, and zoom out sooner.'],
+			['A lens that follows.', 'Point somewhere new after a zoom, and a lens meets you there.'],
+			['Fixes:', 'A click away from the framing re-centers on it, wide recordings stay whole at 16:9, and result cards close 4 seconds after you finish with them.'],
+		],
+	},
+	{
+		version: '0.41',
+		date: '2026-11-16',
+		title: 'Open the guide from the Help menu',
+		notes: [
+			['Help menu.', 'Open the Grip Guide, or star Grip on GitHub.'],
+			['Fixes:', 'A lens over a dark page casts a short shadow, without rings in your export.'],
+		],
+	},
+	{
+		version: '0.40',
+		date: '2026-11-16',
+		title: 'Updates talk to you from the menu bar',
+		notes: [
+			['Update card.', 'Check for Updates opens a card under the menu bar icon, with what’s new since your version.'],
+			['Updates while away.', 'An open editor no longer holds back an update, and your editors reopen as you left them.'],
+			['Fixes:', 'GIF shadows and gradients come out smooth, without rings, and your screen stays awake while a preview plays.'],
+		],
+	},
+	{
+		version: '0.39',
+		date: '2026-11-16',
+		title: 'A bigger loupe by default',
+		notes: 'Loupes start at size 350, up from 260, and the Size slider reaches 600.',
+	},
+	{
+		version: '0.38',
+		date: '2026-11-15',
+		title: 'Your loupe turns to clear glass',
+		notes: [
+			['Clear glass.', 'A crisp rim, where lines curl the way they do through a real lens.'],
+			['A deeper shadow.', 'Wider and darker, so the lens floats above your screen.'],
+			['No dimming.', 'The rest of the screen stays bright while a lens shows.'],
+		],
+	},
+	{
+		version: '0.37',
+		date: '2026-11-15',
+		title: 'Corners curve like the Mac’s own',
+		notes: 'Every window and panel rounds on the macOS continuous curve. On macOS 26, the recording panels get its rounder corners.',
+	},
+	{
+		version: '0.36',
+		date: '2026-11-14',
+		title: 'Try a wallpaper by pointing at it',
+		notes: [
+			['Redrawn wallpapers.', 'All 165, in seven collections. Soft is gone, and its projects move to Meadow.'],
+			['Preview on hover.', 'Point at a wallpaper, gradient, or color, and the player shows it. Click to keep it.'],
+			['Shorter shortcuts.', '`⌘` or `⌃` and one key is enough now, and an F key works alone.'],
+			['Setup that finishes.', 'It asks for Screen Recording, then opens the picker on Area, ready to record.'],
+			['Fixes:', 'The shortcut field shows each key as you press it.'],
+		],
+	},
+	{
+		version: '0.35',
+		date: '2026-11-14',
+		title: 'Keep your own backgrounds, and let agents film their changes',
+		notes: [
+			['Custom backgrounds.', 'Add an image once, or drop it on the tray, and every project can use it.'],
+			['A steadier panel.', 'Background tabs keep one height and slide as you switch, and Color gets a grid of swatches.'],
+			['Agent demos.', 'Your agent films a web page as it runs its steps, and hands back an MP4, a GIF, or a link.'],
+			['Feedback, answered.', 'Your agent reads the comments on your link, fixes what they ask, and replies.'],
+			['Usage stats.', 'They now carry a random install ID, never tied to your account. Turn them off, and it’s deleted.'],
+		],
+	},
+	{
+		version: '0.34',
+		date: '2026-11-13',
+		title: 'Fit the whole recording into any shape',
+		notes: [
+			['Cover or Fit.', 'Pick a shape in Crop, then fill it with the recording or fit all of it over your background.'],
+			['Inset color.', 'Pick the color and opacity of the band around your recording.'],
+			['Fixes:', 'Corners stay round inside an inset, Auto pads every side evenly, and the Dock icon stays while you record with the editor open.'],
+		],
+	},
+	{
 		version: '0.33',
 		date: '2026-11-12',
 		title: 'See inside every clip, and drag it into place',
@@ -36,6 +207,12 @@ export const RELEASES: readonly Release[] = [
 			['Frames in every clip.', 'See what a clip holds without playing it.'],
 			['Drag to reorder.', 'Drag a clip to a new place, and its zooms and captions go with it. `Esc` puts it back.'],
 		],
+	},
+	{
+		version: '0.32',
+		date: '2026-11-12',
+		title: 'Finder lets go of the Dock',
+		notes: 'Finder no longer stays highlighted in the Dock after a take, and Grip keeps its Dock icon while you pick a file to open.',
 	},
 	{
 		version: '0.31',
