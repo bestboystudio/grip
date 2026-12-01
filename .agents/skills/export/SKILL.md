@@ -31,6 +31,7 @@ Encoding, muxing, and delivery of the final video.
   Hardware rate control remembers the whole pass, so a session started cold after an edit spent fewer bits: up to 4 dB worse for 14 s.
   A session that starts mid-video warms on the 8 s before it, which brings it within 0.05 VMAF of one pass; only a warm-up from frame 0 gives the same bytes.
   The hardware encoder opens each keyframe with an SEI of its own metadata that differs between sessions: compare coded pictures without it.
+  The software encoder never repeats its bytes: two sessions on the same frames part within a few frames, so byte checks hold on hardware only, and a VM such as the CI runner has no hardware encoder.
   Any change to the encode path runs `node scripts/export-eval/eval.ts` before it lands: every project at hand exports through the old engine and the new, and it fails on other frames or audio, or on PSNR or VMAF worse than the old by more than 0.5.
 - The background render yields to everything: recording, an export, preview playback, battery power, and a hot Mac stop it.
   The cache evicts least recently used chunks past its budget and refuses writes that would leave a recording less than 20 GB.

@@ -4,7 +4,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { createProject, type Project } from '../../../shared/project.ts'
-  import { prepare, sceneAt } from '../../../engine/scene.ts'
+  import { outputSize, prepare, sceneAt } from '../../../engine/scene.ts'
   import { fileUrl, openVideo } from '../../../engine/media/index.ts'
   import { mix, peaks, planOf, renderAudio } from '../../../engine/audio/index.ts'
   import { parseEvents } from '../../../shared/events.ts'
@@ -12,7 +12,7 @@
   import { doc, edit } from '../../../lib/doc.svelte.ts'
   import { attach, pathsOffThread, player } from '../../../lib/player.svelte.ts'
   import { stressProject } from '../../editor/timeline/stress.ts'
-  import { exportProject } from '../../../engine/export/index.ts'
+  import { exportProject, fitEncoder } from '../../../engine/export/index.ts'
   import { memoryCache } from '../../../engine/export/chunks.ts'
   import { defaultOptions } from '../../../engine/export/options.ts'
   import { ALL_FORMATS, BufferSource, EncodedPacketSink, Input, VideoSampleSink } from 'mediabunny'
@@ -174,9 +174,15 @@
       const warm = await run(edited)
       const fresh = await run(edited, memoryCache())
       assert(warm.encoded.video === 2, `the edited export encoded ${warm.encoded.video} video chunks, want 2`)
-      const at = fresh.video.findIndex((p, i) => JSON.stringify(p) !== JSON.stringify(warm.video[i]))
+      assert(JSON.stringify(warm.video.slice(0, 60)) === JSON.stringify(first.video.slice(0, 60)), 'the edited export did not join the first export\'s chunk before the edit')
+      // Only the hardware encoder repeats itself: two software sessions on the same frames part within a few frames
+      // (a VM, like the CI runner, has no other). There the pictures cannot match, so their timing and keyframes must.
+      const { width, height } = outputSize(base, 720)
+      const { hardware } = await fitEncoder({ ...defaultOptions(), fps: 30 }, width, height)
+      const same = (p: (typeof fresh.video)[number], q?: (typeof fresh.video)[number]) => (hardware ? JSON.stringify(p) === JSON.stringify(q) : p.t === q?.t && p.key === q?.key)
+      const at = fresh.video.findIndex((p, i) => !same(p, warm.video[i]))
       assert(at < 0 && warm.video.length === fresh.video.length && warm.decoded, `the edited export differs from one pass with no cache from frame ${at} of ${fresh.video.length}`)
-      return `180 frames; again: ${again.encoded.puts} chunks encoded; cut: ${cut.encoded.video} video, ${cut.encoded.audio} audio parts encoded; edit: as one pass`
+      return `180 frames; again: ${again.encoded.puts} chunks encoded; cut: ${cut.encoded.video} video, ${cut.encoded.audio} audio parts encoded; edit: as one pass${hardware ? '' : ' in timing (software encoder)'}`
     })
     // A recording shown at twice its density: text drawn at 2x, averaged down to 1x as a screen at 1x draws it,
     // must come out of the compositor near the 2x drawing, well past what bilinear makes of it.
