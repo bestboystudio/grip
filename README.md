@@ -381,6 +381,17 @@ Pull request titles follow [Conventional Commits](https://www.conventionalcommit
 Before your first pull request is merged, you sign the [Contributor License Agreement](CLA.md) by commenting on the pull request as the CLA bot asks.
 You keep the copyright in your work, and the agreement lets the maintainer also use it under other licenses.
 
+# Star history
+
+<p align="center">
+  <a href="https://www.star-history.com/#bestboystudio/grip&Date">
+    <picture>
+      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=bestboystudio/grip&type=Date">
+      <img src="https://api.star-history.com/svg?repos=bestboystudio/grip&type=Date&theme=dark" width="100%" alt="Grip's GitHub stars over time">
+    </picture>
+  </a>
+</p>
+
 # License
 
 Copyright (C) 2026 Szymon Grącki and Grip contributors
