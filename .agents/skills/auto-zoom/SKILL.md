@@ -65,6 +65,7 @@ Turning clicks and typing into camera direction.
   Split at that pause, the camera stopped and set off again with the hand, a stutter on every trip down a page and across it.
   A trip shorter than the dead zone goes nowhere, however far from the view it ends: a cursor jittering beside a field that held the view swung the view to it and back on every leg.
   A trip that ends at a click lands on the click's framing, with the places after it that fit; landed on the cursor, the view swung on again as the click came.
+  That click's place neither holds the view nor re-frames it while the trip carries the view there: either one jumped the view ahead mid trip, and its speed then ran the view past the screen.
   Held still until the cursor reached the zone's edge, the camera set off half a second late from a view at the screen's edge, and stopped with the cursor a quarter frame off center.
   Against the screen's edge, the dead zone and the focus zone count only how far the view can move.
   Judged by the cursor alone, a toolbar at the top of the screen sat past the dead zone of a view clamped there, so every move and click along it re-centered the view sideways, and the camera swayed left and right.
@@ -80,6 +81,9 @@ Turning clicks and typing into camera direction.
   A place that is already framed within a fifth of the half view keeps the view still: a re-frame by a sliver reads as the camera twitching before the click.
   While a place holds the view, the cursor on its way there only has to stay in frame.
   A place lets go of the view over the last 0.5 s of its hold; let go at once, the view jumped after a cursor that had gone on.
+  A trip out of the frame after a click, or after the typing there ends, lets go of that place as it sets off, and the view rides the trip.
+  Held, the view stopped while the cursor left, then the frame's edge dragged it after the cursor in jerks of 100 px a frame.
+  A trip that stays in frame keeps the hold: a clicked corner button shows for its second while the cursor heads for the dialog it opened.
   Nudged only far enough to bring it in, a dialog opened from a corner button stays at the side of the frame and cut, and the camera reads as lagging.
   Centering each click on its own pans at every field of a form.
 - Manual zooms set target, level, and duration, animated or instant.
@@ -131,6 +135,9 @@ Turning clicks and typing into camera direction.
 - Every camera move, in, out, or to a new framing, runs on the camera curve (the `motion` skill), longer the further the framing moves: 0.6 s for a 2x zoom in or out at Focused, 90% there by 0.33 s, and twice that at Smooth.
   It sets off from rest; on ease-out the whole picture jumps to full speed in the first frame, which reads as a jolt.
   Any other jump of the framing, more than a twentieth of the half view in one step, glides there too: a spring given a step sets off at full pull in one frame.
+  A move that sets off while the camera moves carries its speed, which dies out short of the screen's edge, the faster the less room is left.
+  Carried on, a pan into a framing at the edge ran 15% of the view past the screen and came back; clamped at the edge, it stopped dead.
+  Keeping the cursor in frame never drags a moving view further past the screen than the move itself takes it.
   Slower still, the move is under way well after the click it serves, and the video reads as slow.
   A spring as stiff as a snappy zoom in, given a change of framing as one step, whips a pan across the zoomed screen half way in a tenth of a second, which reads as a jump.
 - A camera move is one zoom about the point that stays put on screen, in log scale, so the screen flows under the camera.

@@ -24,6 +24,7 @@ The animation engine behind cursor, zoom, layout, and overlay movement.
   Moved at the cursor's own pace instead, every slowing of the hand on the way showed as a stutter of the whole picture.
 - A camera move that starts while the camera still moves carries that speed into the move, which then bends toward its new framing.
   Set off from rest instead, the picture stopped dead in one frame and left again.
+  Toward the screen's edge that speed dies out in the room left (the `auto-zoom` skill).
 - Springs move only followers, which have no start or end: the camera tracking the cursor, a loupe riding it, and the cursor's tilt.
   A follower that takes over from a timed move starts at the move's speed, so the hand-off never kinks.
   Springs are physically based (mass, stiffness, damping) and evaluated in closed form at time t.

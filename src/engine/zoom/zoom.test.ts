@@ -8,6 +8,7 @@ import { layoutOf, outputSize, prepare, sceneAt, type View } from '../scene.ts'
 import { coverRatio, layoutAt } from '../layout.ts'
 import { cursorPoint as cursorAt } from '../motion/index.ts'
 import { applyEdits } from '../../shared/edits.ts'
+import { glide } from '../../shared/demo.ts'
 import { timeMap } from '../../shared/timemap.ts'
 import { autoZoomOnce, generateAutoZooms, lookOf, loupesAcross, loupesAt, setAutoZoom, viewAt, zoomProblems } from './index.ts'
 import { easeCamera, easeGlide } from '../motion/spring.ts'
@@ -211,6 +212,56 @@ test('a click away from the framing re-centers the view on it and the clicks aft
   // that went on once the cursor rested swung the view on as the click came.
   assert.ok(when(0.001) > 2 && when(0.001) < 2.3, `the pan sets off at ${when(0.001)} s`)
   assert.ok(when(0.99) > 2.7 && when(0.99) <= 3, `the pan lands at ${when(0.99)} s, the cursor at 2.8 s`)
+})
+
+test('a trip that sets off right after a click carries the view in one move, never past the screen', () => {
+  // A link low on the left is clicked, and the cursor sets off at once across the screen to a reply box. Held
+  // on the link, the view stopped, the frame's edge dragged it after the cursor in jerks, and the drag's
+  // speed carried it past the screen's edge, most of all on 9:16.
+  const click = (t: number, x: number, y: number): InputEvent => ({ t, type: 'down', x, y, button: 'left' })
+  const at = glide([[0, 1000, 1380], [0.55, 1000, 1380], [1.2, 860, 1508], [1.65, 860, 1508], [2.1, 2660, 1578], [9, 2660, 1578]])
+  const hand = Array.from({ length: 9 * 120 }, (_, i): InputEvent => ({ t: i / 120, type: 'move', x: at(i / 120)[0], y: at(i / 120)[1] }))
+  const events = [...hand, click(1.35, 860, 1508), click(2.2, 2660, 1578)].sort((a, b) => a.t - b.t)
+  for (const [W, H] of [[1920, 1080], [1080, 1080], [1080, 1920]]) {
+    const project = createProject('t', { duration: 9, screen: SCREEN, events: 'sources/events.jsonl' })
+    project.style.padding = 64
+    const { p, view, past } = setup([zoom({ start: 0.45, end: 7.8 })], events, { width: W, height: H, project })
+    const base = view(0).scale
+    let speed = 0
+    for (const t of frames(1.2, 3.5, 60).slice(1)) {
+      const v = shift(view(t - 1 / 60), view(t), W, H)
+      assert.ok(Math.abs(v - speed) < 15, `${W}x${H}: the view jolts from ${speed.toFixed(1)} to ${v.toFixed(1)} px a frame at t=${t.toFixed(3)}`)
+      speed = v
+      const room = 0.25 * Math.min(Math.max(Math.log2(view(t).scale / base), 0), 1)
+      assert.ok(past(t, W, H) <= room + 1e-3, `${W}x${H}: ${past(t, W, H).toFixed(3)} of the view past the screen at t=${t.toFixed(3)}`)
+      const f = visible(view(t), W, H)
+      const c = cursorAt(p.cursor, t)!
+      assert.ok(c.x >= f.x0 && c.x <= f.x1 && c.y >= f.y0 && c.y <= f.y1, `${W}x${H}: cursor out of frame at t=${t.toFixed(3)}`)
+    }
+  }
+})
+
+test('a gliding view never runs past the screen: it brakes into the edge, and a cursor at the edge does not drag it out', () => {
+  const W = 1080
+  const H = 1920
+  const room = (v: View, base: number) => 0.25 * Math.min(Math.max(Math.log2(v.scale / base), 0), 1)
+  // A zoom on the cursor hands over to one on the screen's right edge mid flick. Carried on, the flick's
+  // speed ran the view 15% of its width past the screen; clamped there, it stopped dead.
+  const flick = moves([[0, 1200, 900], [3.6, 1200, 900], [4.05, 2800, 900], [9, 2800, 900]])
+  let o = setup([zoom({ start: 1, end: 4 }), zoom({ start: 4, end: 8, target: point(1, 0.5) })], flick, { width: W, height: H, duration: 9 })
+  let base = o.view(0).scale
+  let speed = 0
+  for (const t of frames(3.5, 5, 60).slice(1)) {
+    const v = shift(o.view(t - 1 / 60), o.view(t), W, H)
+    assert.ok(Math.abs(v - speed) < 20, `the view jolts from ${speed.toFixed(1)} to ${v.toFixed(1)} px a frame at t=${t.toFixed(3)}`)
+    speed = v
+    assert.ok(o.past(t, W, H) <= room(o.view(t), base) + 1e-3, `${o.past(t, W, H).toFixed(3)} of the view past the screen at t=${t.toFixed(3)}`)
+  }
+  // A cursor resting at the screen's edge as a deep zoom ends: keeping it in frame dragged the view out
+  // past the screen on the way out.
+  o = setup([zoom({ start: 1, end: 4, level: 4 })], moves([[0, 2879, 900], [9, 2879, 900]]), { width: W, height: H, duration: 9 })
+  base = o.view(0).scale
+  for (const t of frames(1, 6, 60)) assert.ok(o.past(t, W, H) <= room(o.view(t), base) + 1e-3, `${o.past(t, W, H).toFixed(3)} of the view past the screen at t=${t.toFixed(3)}`)
 })
 
 test('at the screen edge, a view zoomed in shows a quarter of its frame past it at most, less the shallower it is', () => {

@@ -299,6 +299,14 @@ function clampCenter(c: Pt, r: Rect, s: number, vp: Rect, base: number): Pt {
   return { x: axis(c.x, r.x, r.w, vp.w / s, vp.x, vp.w), y: axis(c.y, r.y, r.h, vp.h / s, vp.y, vp.h) }
 }
 
+/** clampCenter(p), but where `from` lies past the screen's edge, as a move on its way in or out may, no further
+ *  past it than `from`: what pushes the move on from there may not take it further out. */
+function clampPast(p: Pt, from: Pt, r: Rect, s: number, vp: Rect, base: number): Pt {
+  const q = clampCenter(p, r, s, vp, base)
+  const axis = (p: number, q: number, f: number) => (p > q ? Math.max(q, Math.min(p, f)) : Math.min(q, Math.max(p, f)))
+  return { x: axis(p.x, q.x, from.x), y: axis(p.y, q.y, from.y) }
+}
+
 /** What zooms zs frame on screen rect r of viewport vp: the points they target, the deepest level on
  *  backed out until those and the followed cursor cp fit (never past the shallowest zoom, nor under
  *  the rest scale b0), and the middle of the points. */
@@ -601,6 +609,7 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
   to[K] = K
   for (let k = K - 1; k >= 0; k--) to[k] = moving[k] && moving[k + 1] && !starts(k + 1) ? to[k + 1] : k
   let move = null as { a: number; p: number; from: Pt; to: Pt | null } | null // the cursor's move now, and where it takes the view
+  let departed = -Infinity // output s the cursor last set off on a trip out of the view: places done with before it let go
 
   // Output-time windows during which a click or typing place must stay framed.
   const frames: Array<{ a: number; b: number; p: Pt }> = []
@@ -687,6 +696,7 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
           const there = reach(seg && i >= 0 ? together(frames, i, seg.b, hw, hh) : end)
           const goes = outside(end, { x: X[a], y: Y[a] }, DEAD_ZONE)
           move = { a, p, from: c, to: goes && outside(there, c, DEAD_ZONE) ? there : null }
+          if (move.to && outside(end, c, EDGE_ZONE)) departed = a * DT
         }
         const u = move.p < 1 ? (p - move.p) / (1 - move.p) : 1
         if (move.to) c = { x: mix(move.from.x, move.to.x, easeReach(u)), y: mix(move.from.y, move.to.y, easeReach(u)) }
@@ -698,17 +708,21 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
       // opened from a corner button stays at the frame's side.
       const far = (p: Pt) => outside(reach(p), c, FOCUS_ZONE) || (!!run && outside(p, run, FOCUS_ZONE))
       // A re-frame by a sliver reads as the camera twitching before the click: the place shows well enough.
+      // A trip on its way there lands on it: re-framed mid trip, the view set off again at the trip's speed.
       for (let f; (f = frames[entered]) && f.a <= t; entered++) {
         if (!seg || !far(f.p)) continue
         run = together(frames, entered, seg.b, hw, hh)
-        if (outside(reach(run), c, REFRAME)) (c = run), (recenter = true), (move = null)
+        if (outside(reach(run), move?.to ?? c, REFRAME)) (c = run), (recenter = true), (move = null)
       }
       // The latest place open holds the view; a newer one releases it. Between places the cursor roams a
       // dead zone; while a place holds the view, or a move carries it, the cursor only has to stay in frame.
       // A place lets go over the last RELEASE of its window, so a trip it held back sets off smoothly: let
-      // go at once, the view jumped after the cursor.
+      // go at once, the view jumped after the cursor. A trip out of the frame after its click, or after the
+      // typing there ends, lets go of it as it sets off: held, the view stopped while the cursor left, then
+      // the frame's edge dragged it after the cursor in jerks. A trip on its way to a click carries the view
+      // there, and lands on it.
       const open = entered ? frames[entered - 1] : null
-      const held = open && open.b >= tl ? easeReach((open.b - tl) / RELEASE) : 0
+      const held = open && open.b >= tl && open.b - KEEP > departed && !(move?.to && open.a + lead >= move.a * DT) ? easeReach((open.b - tl) / RELEASE) : 0
       const toward = (p: Pt, q: Pt, w: number) => ({ x: mix(p.x, q.x, w), y: mix(p.y, q.y, w) })
       if (cp && !move?.to && held < 1) c = toward(keep(c, cp, DEAD_ZONE * hw, DEAD_ZONE * hh), c, held)
       if (held) c = toward(c, keep(c, open!.p, FOCUS_ZONE * hw, FOCUS_ZONE * hh), held)
@@ -759,7 +773,16 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
       const v = s * (s0 / s) ** left
       const at = (a: number, b: number) => (Math.abs(s - s0) < 1e-4 ? b + (a - b) * left : ((b * s - a * s0) / (s - s0)) * (1 - s0 / v) + (a * s0) / v)
       const carry = glide.dur * u * (1 - u) ** 2 // the Hermite term: speed v at the start, gone by the end
-      next.splice(0, 3, at(c.x + glide.off[0], c.x) + glide.v[0] * carry, at(c.y + glide.off[1], c.y) + glide.v[1] * carry, v)
+      // The speed it carries bends the move, and dies out short of the screen's edge, all the faster the less
+      // room is left: carried on, a pan into a framing at the edge ran past the screen and came back, and
+      // clamped at the edge, it stopped dead.
+      const lo = clampCenter({ x: -Infinity, y: -Infinity }, bounds, v, vp, b0)
+      const hi = clampCenter({ x: Infinity, y: Infinity }, bounds, v, vp, b0)
+      const brake = (on: number, d: number, lo: number, hi: number) => {
+        const room = Math.max(d > 0 ? hi - on : on - lo, 0)
+        return on + (room && room * Math.tanh(d / room))
+      }
+      next.splice(0, 3, brake(at(c.x + glide.off[0], c.x), glide.v[0] * carry, lo.x, hi.x), brake(at(c.y + glide.off[1], c.y), glide.v[1] * carry, lo.y, hi.y), v)
     }
     for (let i = 0; i < 3; i++) target[i] = next[i]
 
@@ -774,13 +797,13 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
     if (now) {
       // Never let the cursor out of view once it is in: a fast flick drags the view along. A view that
       // starts following from a framing elsewhere glides to the cursor instead of snapping to it. Mid
-      // move the view may still show past the screen's edge, on its way in or out.
+      // move the view may still show past the screen's edge, on its way in or out, but no further.
       const v = pos[2]
       const rx = (WALL_ZONE * vp.w) / (2 * v)
       const ry = (WALL_ZONE * vp.h) / (2 * v)
       caught ||= Math.abs(now.x - pos[0]) <= rx && Math.abs(now.y - pos[1]) <= ry
       const p = caught ? keep({ x: pos[0], y: pos[1] }, now, rx, ry) : { x: pos[0], y: pos[1] }
-      const w = glide ? p : clampCenter(p, bounds, v, vp, b0)
+      const w = glide ? clampPast(p, { x: pos[0], y: pos[1] }, bounds, v, vp, b0) : clampCenter(p, bounds, v, vp, b0)
       pos[0] = w.x
       pos[1] = w.y
     } else caught = false
