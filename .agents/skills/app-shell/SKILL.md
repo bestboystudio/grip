@@ -12,6 +12,9 @@ The native macOS app around everything else.
   The icon follows the activation policy (`updateDock`), never Electron's `app.dock.show()`: with Grip active, that brings the Dock forward first, and Finder stayed highlighted in it after every recording that ended in the editor.
   The policy turns regular before a normal window shows: once the window has activated Grip, macOS keeps the other app's menu bar.
   Floating panels skip Electron's dock change in `setVisibleOnAllWorkspaces` (`skipTransformProcessType`) and keep `canHide` off themselves, so hiding other apps never takes the recording controls.
+  A floating panel that holds the keyboard keeps every window of ours on another Space from taking it while it does (`guardKey`).
+  When the key window goes, AppKit hands the key to the next window of the active app, and the window server switches to the Space of its key window: Grip active in its editor, the user swiped to another desktop and took a screenshot, and the picker closing pulled them back to the editor, a fullscreen one filling the screen.
+  A window on the current Space gets the key back as before, and one the user asks for (`reveal` with focus) takes it wherever it is.
   It opens at login unless the user turns that off (onboarding's last page proposes it, Settings has the switch): waiting in the menu bar, Grip opens within a frame or two, while a cold launch takes ~350 ms.
   Onboarding's switch explains itself, since a quarter of new users turned it off there: hovered or focused, it shows a signed promise (the shortcut after a restart, no window, no Dock icon, its idle CPU), and turned off the first time, what that costs, with Keep it on.
   Every press goes through at once: testers called a switch that dodged the pointer or shrugged off presses a trick, and it angered them.

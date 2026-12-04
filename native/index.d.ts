@@ -178,6 +178,12 @@ export interface Microphone {
   isBuiltIn: boolean
 }
 
+/**
+ * Whether the window is on the Space the user is looking at. A window on another desktop is not,
+ * nor one that went fullscreen into a Space of its own.
+ */
+export declare function onActiveSpace(handle: Buffer): boolean
+
 /** Open the System Settings pane where the user turns `kind` on. */
 export declare function openPermissionSettings(kind: Permission): void
 

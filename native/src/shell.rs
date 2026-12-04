@@ -58,6 +58,13 @@ pub fn keep_on_hide(handle: Buffer) {
     }
 }
 
+/// Whether the window is on the Space the user is looking at. A window on another desktop is not,
+/// nor one that went fullscreen into a Space of its own.
+#[napi]
+pub fn on_active_space(handle: Buffer) -> bool {
+    window_of(&handle).is_some_and(|w| w.isOnActiveSpace())
+}
+
 /// What the main thread changed so far (a window just shown) goes to the window server now. AppKit sends it
 /// only when the main thread's turn ends, and work after a show in the same turn (more windows to make)
 /// held the window back: the toolbar showed 50 ms late at launch.

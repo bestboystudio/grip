@@ -92,6 +92,7 @@ export function sendAll(channel: string, ...args: unknown[]) {
 export function reveal(win: BrowserWindow, focus = true) {
   if (hidden) return
   dockFor(kinds.get(win) ?? '')
+  if (focus && !levels.has(win)) release() // asked for: it takes the key, wherever it is
   if (focus) win.show()
   else win.showInactive()
   native.commitWindows()
@@ -133,6 +134,35 @@ export function protect(win: BrowserWindow, level: number) {
   win.setAlwaysOnTop(true, 'screen-saver', level)
   win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true })
   native.keepOnHide(win.getNativeWindowHandle())
+  win.on('focus', guardKey)
+  win.on('blur', () => setImmediate(unguardKey)) // after AppKit picked the next key window
+}
+
+/** Windows kept from taking the key while a floating panel holds it (guardKey). */
+const guarded = new Set<BrowserWindow>()
+
+/** A floating panel of ours took the keyboard. When it goes, AppKit hands the key to the next window of
+ *  the active app, and the window server switches to the Space of its key window: Grip active in its
+ *  editor, the user swiped to another desktop and took a screenshot, and the picker closing pulled them
+ *  back to the editor, a fullscreen one filling the screen. So while a panel holds the key, no window of
+ *  ours on another Space can take it; one on this Space gets it back, as before the pick. */
+function guardKey() {
+  for (const w of BrowserWindow.getAllWindows()) {
+    if (w.isDestroyed() || levels.has(w) || !w.isFocusable() || native.onActiveSpace(w.getNativeWindowHandle())) continue
+    w.setFocusable(false)
+    guarded.add(w)
+  }
+}
+/** The panel let go of the key, to another app's window or to none: the windows are themselves again,
+ *  unless another panel of ours holds it now (the toolbar borrowing it from an overlay). */
+function unguardKey() {
+  const k = BrowserWindow.getFocusedWindow()
+  if (k && !k.isDestroyed() && levels.has(k)) return
+  release()
+}
+function release() {
+  for (const w of guarded) if (!w.isDestroyed()) w.setFocusable(true)
+  guarded.clear()
 }
 
 /** A modal the user cannot miss: Grip comes forward with its dock icon (an accessory app's alert stays
