@@ -179,6 +179,14 @@ export interface Microphone {
 }
 
 /**
+ * Put a window that is on every Space on the one the user is looking at, where showing it again would
+ * miss it: the window server keeps it on the Spaces it had when it last showed, and a desktop made since
+ * is not one of them. Pulled there as a window that moves to the active Space (AppKit takes one of the
+ * two), it joins every Space again once shown.
+ */
+export declare function moveToActiveSpace(handle: Buffer): void
+
+/**
  * Whether the window is on the Space the user is looking at. A window on another desktop is not,
  * nor one that went fullscreen into a Space of its own.
  */

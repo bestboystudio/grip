@@ -93,6 +93,12 @@ export function reveal(win: BrowserWindow, focus = true) {
   if (hidden) return
   dockFor(kinds.get(win) ?? '')
   if (focus && !levels.has(win)) release() // asked for: it takes the key, wherever it is
+  // A floating panel is on every Space, but only on the Spaces there were when it last showed: on a desktop
+  // made since, the toolbar showed on the others, and the shortcut seemed to do nothing.
+  if (levels.has(win) && !native.onActiveSpace(win.getNativeWindowHandle())) {
+    log(`[shell] the ${kinds.get(win)} window was off this Space; moved onto it`)
+    native.moveToActiveSpace(win.getNativeWindowHandle())
+  }
   if (focus) win.show()
   else win.showInactive()
   native.commitWindows()

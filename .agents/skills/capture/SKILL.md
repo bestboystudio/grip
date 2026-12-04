@@ -21,6 +21,8 @@ Screen, window, area, and device recording.
   Its overlays and toolbar show first, click-through and never key, so menus and hover states stay for the capture, and they take the mouse once the frozen frame is in.
   ScreenCaptureKit takes about 100 ms to shoot a display: waiting for that before showing anything made every open take 200 ms, and 450 ms the first time after launch.
   The capture leaves out only what of ours is on screen when it lists the content, so the overlays show before it starts.
+  The overlays load ahead, one per display at its bounds, and a pick uses them only while they still are (`onePer`): a display change while the picker is closed rebuilds them, and any other set goes at the pick.
+  Overlays macOS had moved showed the still they got offset under the live screen, each with its own hint: frozen screens stacked on one display.
 - Area picking opens with nothing selected: windows move between recordings, and a restored area followed by a quick ↩ records the wrong place.
   The last area shows outlined and tagged: a click picks it again, a drag inside it draws a new one, and its aspect lock carries over.
 - Screenshots come from the same area picker and are cut from that frozen frame: ⌘C copies the area, a drawing tool annotates it first, and drawn shapes drag to another place.
