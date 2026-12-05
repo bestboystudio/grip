@@ -96,6 +96,7 @@ The native macOS app around everything else.
   The recorder updates the registry before any window call in a transition, and a window ref clears on `closed`: a stale toolbar threw during the quit, the save never ended, and the quit waited its full 30 s.
   A quit cut short by the timeout posts a notification, and a recording cut short is made whole at the next launch.
   `node scripts/smoke.ts [quit|hang|controls|fail|menu]` proves the quit and the hard take states in hidden fake runs: every kind named, Cancel aborting nothing, a confirmed quit out in about a second with the recording saved whole.
+  `node scripts/smoke.ts spaces` runs on screen, since a hidden window never shows and `reveal` never asks where it is: the picker opened twice, the second time as the shortcut opens it, moves no panel onto the user's Space.
   The away restart and the agent tools read the same registry (`busy`).
 - Every modal message box goes through `prompt()` (`electron/windows.ts`): it brings Grip forward with its dock icon and lowers our floating windows below the alert while it is open.
   An accessory app's alert stays behind the frontmost app, and the picker's shade or a recording's backdrop covered it: a quit or cancel prompt the user never saw left Grip hung.

@@ -15,6 +15,10 @@
 //   menu      A menu takes Esc while it is open and gives it back once picked; the recording controls' menu, still
 //             open when the take ends and destroys them, gives it back too, though nothing ever calls it back. A
 //             hidden menu draws nothing (electron/shell/recorder.ts, shell:popup).
+//   spaces    On screen, run only when named: a hidden run never shows a window, so `reveal` never asks where
+//             one is. The picker opened twice, the second time as the shortcut opens it, shows the toolbar and
+//             every overlay on this Space, none moved onto it (electron/windows.ts, reveal). It takes the
+//             keyboard and covers every display for a moment each time.
 // Each quit is app.quit() through the main process's inspector, what ⌘Q calls: a signal quits only once.
 // Esc, displays coming and going, and drags need real input or hardware: electron/shell/shell.test.ts runs them
 // through the phase reducer, and src/windows/area/drag.test.ts the drag rule.
@@ -292,6 +296,32 @@ const scenarios: Record<string, [env: Record<string, string>, (g: Grip) => Promi
       settled(g.lines())
     },
   ],
+  spaces: [
+    { STUDIO_HIDDEN: '' },
+    async (g) => {
+      /** Every window of `route` is on screen, and there is one. Asked of the window: a page with background
+       *  throttling off, as the overlays have, says it is visible while hidden. */
+      const shown = async (route: string) => {
+        const all: [string, boolean][] = await evaluate((await targets(INSPECT))[0].webSocketDebuggerUrl, `process._linkedBinding('electron_browser_base_window').BaseWindow.getAllWindows().map((w) => [w.webContents.getURL(), w.isVisible()])`)
+        const of = all.filter(([url]) => url.includes(`#/${route}`))
+        return of.length > 0 && of.every(([, on]) => on)
+      }
+      for (const n of [1, 2]) {
+        await g.until(async () => (await g.phase()) === 'toolbar' && (await shown('recorder')), 10_000, `the toolbar (${n})`)
+        await g.invoke('recorder', 'shell:pick', 'display')
+        check(await g.until(() => shown('area'), 5_000, 'the overlays').catch(() => false), `every overlay shows (${n})`)
+        await g.invoke('recorder', 'shell:close-picker')
+        await g.until(async () => (await g.phase()) === 'idle', 5_000, 'the picker closed')
+        // The next pick, as the shortcut opens one: a second launch hands over, and the toolbar shows.
+        if (n === 1) await new Promise((r) => spawn(electron as unknown as string, ['.'], { env: base, stdio: 'ignore' }).on('exit', r))
+      }
+      await g.quit()
+      const { code } = await g.exit()
+      check(code === 0, `Grip exits 0 (${code})`)
+      const moved = g.lines().filter((l) => l.includes('off this Space; moved onto it'))
+      check(!moved.length, `no panel moved onto this Space${moved.length ? `: ${moved.join(' | ')}` : ''}`)
+    },
+  ],
   fail: [
     { STUDIO_FAKE_FAIL: 'The display went to sleep.' },
     async (g) => {
@@ -312,7 +342,7 @@ const scenarios: Record<string, [env: Record<string, string>, (g: Grip) => Promi
 const only = process.argv[2]
 if (only && !scenarios[only]) throw new Error(`no scenario ${only}: ${Object.keys(scenarios).join(', ')}`)
 for (const [name, [env, test]] of Object.entries(scenarios)) {
-  if (only && name !== only) continue
+  if (only ? name !== only : name === 'spaces') continue // spaces is on screen: only when asked for
   console.log(`\n${name}`)
   let g: Grip | undefined
   try {
