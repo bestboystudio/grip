@@ -2,7 +2,7 @@
 // A Reader holds a few seconds at most, so multi-hour tracks never sit in memory. Also the analysis
 // of a source: waveform peaks, computed once and cached.
 
-import { ALL_FORMATS, AudioSampleSink, Input, type AudioSample, type Source } from 'mediabunny'
+import { ALL_FORMATS, AudioSampleSink, Input, type AudioSample, type InputAudioTrack, type Source } from 'mediabunny'
 import { SR, interpolate, sincTable } from './dsp.ts'
 import { readError } from '../media/index.ts'
 
@@ -23,13 +23,26 @@ export async function openAudio(source: Source, label: string): Promise<AudioFil
     const track = await input.getPrimaryAudioTrack()
     if (!track) throw new Error(`${label} has no audio track`)
     if (!(await track.canDecode())) throw new Error(`${label} uses ${(await track.getCodec()) ?? 'an unknown'} audio, which this Mac cannot decode`)
-    const [rate, channels, duration, size] = await Promise.all([track.getSampleRate(), track.getNumberOfChannels(), track.computeDuration(), source.getSize()])
-    return { label, rate, channels, duration, size, sink: new AudioSampleSink(track), input }
+    const [rate, channels, decoded, size] = await Promise.all([track.getSampleRate(), track.getNumberOfChannels(), track.computeDuration(), source.getSize()])
+    return { label, rate, channels, duration: Math.min(decoded, presented(track) ?? Infinity), size, sink: new AudioSampleSink(track), input }
   } catch (e) {
     input.dispose()
     if (e instanceof Error && e.message.startsWith(label)) throw e
     throw readError(`Could not read ${label}`, label, e)
   }
+}
+
+/** Where an MP4 or MOV track ends as its container presents it (its track header, the length of its
+ *  edit list): an AAC encoder pads the last packet, and the edit list cuts that padding off. Played
+ *  to the last packet instead, a looped music file goes silent for up to 23 ms at each seam.
+ *  ponytail: reads mediabunny's parsed track header, which it keeps private and whose edit list end it
+ *  ignores (up to 1.66.5); drop this once it trims there. Apple's iTunSMPB gapless info, the only trim
+ *  in some Apple-made m4a files, is not read. */
+function presented(track: InputAudioTrack): number | null {
+  const t = (track as unknown as { _backing?: { internalTrack?: { durationInMovieTimescale?: number; demuxer?: { movieTimescale?: number } } } })._backing?.internalTrack
+  const d = t?.durationInMovieTimescale ?? 0
+  const scale = t?.demuxer?.movieTimescale ?? 0
+  return d > 0 && scale > 0 ? d / scale : null
 }
 
 const HALF = 16 // resampler taps per side

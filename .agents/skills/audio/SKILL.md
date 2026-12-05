@@ -23,6 +23,7 @@ Microphone, system, device, and music audio, from capture to mix.
   De-ess with a dynamic shelf, which only cuts: subtracting a filtered band adds energy back near the split and sharpens S sounds instead.
   Give each DeepFilterNet3 chunk a fresh model: one reused after init() keeps stale delay lines and comes out a frame off for good.
 - Mixer: volume and mute per track and per clip, background music synced to the timeline, click sounds.
+  An AAC file ends where its edit list ends, not at its last packet: the encoder pads that packet, and a loop that plays the padding dips at every seam.
 - Voiceover takes are the mic recorded in the editor while the video plays, placed as timeline items in source time (src/lib/take.svelte.ts, electron/voiceover.ts, src/shared/voiceover.ts).
   The mic opens during the 3-2-1 and writes nothing until the video rolls, so a take has no lead-in to trim.
   Take second 0 is the host time the video rolled at, placed at the output time heard then on the audio clock, after output latency, not where play() was called.

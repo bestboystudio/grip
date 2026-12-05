@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { inTurn, parseLaunch, parseGripUrl } from './url.ts'
 import { plainError } from './errors.ts'
-import { areaOf, arrangement, fit, inPlaceOf, place, reachable, spotOn, under, underCamera } from './bounds.ts'
+import { areaOf, arrangement, fit, inPlaceOf, onePer, place, reachable, spotOn, under, underCamera } from './bounds.ts'
 import { due, escWanted, GIVE_UP, helpersShown, initial, inTake, modeOf, overlaysFor, pickerOpen, reduce, SLOW, takeKeys, toolbarShown, view, widgetShown, type Command, type Effect, type Event, type Phase, type State, type Take } from './phase.ts'
 import type { Mode } from './url.ts'
 import type { RecState } from '../../native/index.d.ts'
@@ -532,6 +532,17 @@ test('display arrangement: only real changes rebuild the picker', () => {
   assert.notEqual(arrangement([{ ...display, scaleFactor: 1 }]), now)
   assert.notEqual(arrangement([{ ...display, bounds: { x: 0, y: 0, width: 1728, height: 1117 } }]), now)
   assert.notEqual(arrangement([display, { ...display, id: 2 }]), now)
+})
+
+test('overlays loaded ahead serve only as one per display, each at its bounds', () => {
+  const a = { id: 1, bounds: { x: 0, y: 0, width: 1512, height: 982 } }
+  const b = { id: 2, bounds: { x: 1512, y: -200, width: 2560, height: 1440 } }
+  assert.ok(onePer([b, a], [a, b]))
+  assert.ok(!onePer([a], [a, b]), 'a monitor plugged in since has none')
+  assert.ok(!onePer([a, b], [a]), 'one unplugged since, its overlay parked on the display left')
+  assert.ok(!onePer([a, { ...b, bounds: { ...b.bounds, x: 200, y: 100 } }], [a, b]), 'moved')
+  assert.ok(!onePer([a, { ...a, id: 2 }], [a, b]), 'two for one display')
+  assert.ok(!onePer([a, a], [a, b]), 'twice for one display')
 })
 
 test('launches that start together take turns at the single-instance lock', async () => {

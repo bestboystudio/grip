@@ -65,6 +65,12 @@ export function arrangement(displays: Array<{ id: number; bounds: Rect; scaleFac
   return JSON.stringify(displays.map((d) => [d.id, d.bounds, d.scaleFactor, d.rotation]))
 }
 
+/** Whether `windows`, made one per display, are still one per display, each at its display's bounds. */
+export function onePer(windows: Array<{ id: number; bounds: Rect }>, displays: Array<{ id: number; bounds: Rect }>): boolean {
+  const keys = (xs: Array<{ id: number; bounds: Rect }>) => xs.map(({ id, bounds: b }) => JSON.stringify([id, b.x, b.y, b.width, b.height])).sort().join()
+  return keys(windows) === keys(displays)
+}
+
 /** Index of the area holding most of `b` (where a window "is"), -1 when it is on none. */
 export function areaOf(b: Rect, areas: Rect[]): number {
   let best = -1

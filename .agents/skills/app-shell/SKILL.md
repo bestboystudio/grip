@@ -12,6 +12,9 @@ The native macOS app around everything else.
   The icon follows the activation policy (`updateDock`), never Electron's `app.dock.show()`: with Grip active, that brings the Dock forward first, and Finder stayed highlighted in it after every recording that ended in the editor.
   The policy turns regular before a normal window shows: once the window has activated Grip, macOS keeps the other app's menu bar.
   Floating panels skip Electron's dock change in `setVisibleOnAllWorkspaces` (`skipTransformProcessType`) and keep `canHide` off themselves, so hiding other apps never takes the recording controls.
+  A floating panel that holds the keyboard keeps every window of ours on another Space from taking it while it does (`guardKey`).
+  When the key window goes, AppKit hands the key to the next window of the active app, and the window server switches to the Space of its key window: Grip active in its editor, the user swiped to another desktop and took a screenshot, and the picker closing pulled them back to the editor, a fullscreen one filling the screen.
+  A window on the current Space gets the key back as before, and one the user asks for (`reveal` with focus) takes it wherever it is.
   It opens at login unless the user turns that off (onboarding's last page proposes it, Settings has the switch): waiting in the menu bar, Grip opens within a frame or two, while a cold launch takes ~350 ms.
   Onboarding's switch explains itself, since a quarter of new users turned it off there: hovered or focused, it shows a signed promise (the shortcut after a restart, no window, no Dock icon, its idle CPU), and turned off the first time, what that costs, with Keep it on.
   Every press goes through at once: testers called a switch that dodged the pointer or shrugged off presses a trick, and it angered them.
@@ -41,6 +44,9 @@ The native macOS app around everything else.
   Chromium loads the toolbar's page only once the launch turn ends, so launch work the toolbar does not need (the menu bar icon, the first update check) waits until it has painted (`afterToolbar`).
   A window is on screen once `reveal` shows it: AppKit hands window changes to the window server only when the main thread's turn ends, so `reveal` commits them at once (`commitWindows`); the toolbar's turn went on to make the overlays, and it showed 50 ms late.
   Shown again, the toolbar waits for a frame drawn with that pick's state (`whenDrawn`), never showing the last one's.
+  A floating panel is on every Space, but the window server keeps it only on the Spaces there were when it last showed: on a desktop made since, the toolbar showed on the others, and the shortcut seemed to do nothing.
+  `reveal` asks, once the panel is shown, whether it is on this Space (`onActiveSpace`) and otherwise pulls it here (`moveToActiveSpace`), as a window that moves to the active Space, then on every Space again.
+  Asked while hidden, a window answers for the Spaces it would join, which is what the window server gets wrong; shown, it answers for where it is.
 - Windows remember positions per display and return on-screen after a display disconnects.
   Fixed-size windows keep their size: the first screen capture in a process re-sets every window's style mask, which turns a frameless one resizable and a title bar taller (`keepFixed` puts it back).
   The toolbar drags by the handle at its left end, and each display keeps where it was left there, by display id: two monitors of one model share a name.
@@ -90,6 +96,7 @@ The native macOS app around everything else.
   The recorder updates the registry before any window call in a transition, and a window ref clears on `closed`: a stale toolbar threw during the quit, the save never ended, and the quit waited its full 30 s.
   A quit cut short by the timeout posts a notification, and a recording cut short is made whole at the next launch.
   `node scripts/smoke.ts [quit|hang|controls|fail|menu]` proves the quit and the hard take states in hidden fake runs: every kind named, Cancel aborting nothing, a confirmed quit out in about a second with the recording saved whole.
+  `node scripts/smoke.ts spaces` runs on screen, since a hidden window never shows and `reveal` never asks where it is: the picker opened twice, the second time as the shortcut opens it, moves no panel onto the user's Space.
   The away restart and the agent tools read the same registry (`busy`).
 - Every modal message box goes through `prompt()` (`electron/windows.ts`): it brings Grip forward with its dock icon and lowers our floating windows below the alert while it is open.
   An accessory app's alert stays behind the frontmost app, and the picker's shade or a recording's backdrop covered it: a quit or cancel prompt the user never saw left Grip hung.

@@ -81,7 +81,7 @@ import { CANCELLED, capture, engine, recordingEvents, recordingName, type StartR
 import { native } from '../native.ts'
 import { activeDisplay, hidden, hiddenAnswer, openWindow, prompt, protect, reveal, sendAll, windowsOf, withDock } from '../windows.ts'
 export { protect }
-import { arrangement, inPlaceOf, place, reachable, spotOn, underCamera } from './bounds.ts'
+import { arrangement, inPlaceOf, onePer, place, reachable, spotOn, underCamera } from './bounds.ts'
 import { pngInfo, withScale } from './png.ts'
 import { plainError } from './errors.ts'
 import { editorCloser, type Choice } from './closing.ts'
@@ -597,12 +597,17 @@ function clickThrough() {
   for (const w of windowsOf('area')) w.setIgnoreMouseEvents(passive.has(w) || (backdrop && displayIdOf(w) !== pen))
 }
 
-/** Rebuild the overlays in use (a display change, a crashed page): fresh ones, the picker's or the backdrop. */
+/** Rebuild the overlays (a display change, a crashed page): fresh ones, the picker's or the backdrop in
+ *  use, or the ones waiting for the next pick. */
 function rebuildOverlays() {
-  if (!overlaysOpen) return
+  if (!overlaysOpen) return reloadOverlays()
   closeOverlays()
   syncOverlays(null)
   setEsc()
+}
+function reloadOverlays() {
+  for (const w of windowsOf('area')) w.destroy()
+  loadOverlays()
 }
 
 /** The display arrangement the picker was laid out for. macOS reports metrics changes in bursts
@@ -624,11 +629,18 @@ let frozen: Promise<unknown> = Promise.resolve()
 const passive = new Set<BrowserWindow>()
 /** Overlays that have drawn their page: they can show before their still. */
 const loaded = new WeakSet<BrowserWindow>()
+/** The display each overlay was made for. */
+const madeFor = new WeakMap<BrowserWindow, number>()
 
 /** `picker`: frozen stills to pick on; else a recording's backdrop over the live screen. */
 function openOverlays(picker: boolean) {
   overlaysOpen = true
-  if (windowsOf('area').some((w) => w.webContents.isCrashed())) for (const w of windowsOf('area')) w.destroy() // gone while waiting
+  // The overlays loaded ahead serve only as one per display, each at its display's bounds, its page alive.
+  // Any other set goes: one whose page crashed while it waited, or one macOS moved, which showed the still
+  // it got offset under the live screen, a frozen screen stacked on another.
+  const waiting = windowsOf('area')
+  const ready = waiting.every((w) => !w.webContents.isCrashed()) && onePer(waiting.map((w) => ({ id: madeFor.get(w) ?? -1, bounds: w.getBounds() })), screen.getAllDisplays())
+  if (!ready) reloadOverlays()
   // Picking: the overlays and the toolbar show at once, out of the way, and only then every display
   // freezes: the capture leaves out only what of ours is on screen. Overlays still loading show with
   // their still (shell:ready), and so does the toolbar then: nothing of ours shows before the capture.
@@ -646,7 +658,6 @@ function openOverlays(picker: boolean) {
       resolve(picker ? await capture.still(d.id, ours).catch(() => null) : null)
     }),
   )
-  if (!windowsOf('area').length) loadOverlays()
   // Each takes over once it has painted its still (shell:ready); one that never does can't hold the picker back.
   for (const w of windowsOf('area')) setTimeout(() => showOverlay(w), 2000)
 }
@@ -675,6 +686,7 @@ function loadOverlays() {
       webPreferences: { backgroundThrottling: false },
     })
     protect(w, 0)
+    madeFor.set(w, d.id)
     w.setBounds(d.bounds) // over the menu bar too
     native.disableWindowAnimation(w.getNativeWindowHandle()) // the picker shows at once, without a zoom
     w.once('ready-to-show', () => loaded.add(w))
