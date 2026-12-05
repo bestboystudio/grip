@@ -45,7 +45,8 @@ The native macOS app around everything else.
   A window is on screen once `reveal` shows it: AppKit hands window changes to the window server only when the main thread's turn ends, so `reveal` commits them at once (`commitWindows`); the toolbar's turn went on to make the overlays, and it showed 50 ms late.
   Shown again, the toolbar waits for a frame drawn with that pick's state (`whenDrawn`), never showing the last one's.
   A floating panel is on every Space, but the window server keeps it only on the Spaces there were when it last showed: on a desktop made since, the toolbar showed on the others, and the shortcut seemed to do nothing.
-  `reveal` asks whether showing the panel would put it on this Space (`onActiveSpace`) and otherwise pulls it here first (`moveToActiveSpace`), as a window that moves to the active Space, then on every Space again.
+  `reveal` asks, once the panel is shown, whether it is on this Space (`onActiveSpace`) and otherwise pulls it here (`moveToActiveSpace`), as a window that moves to the active Space, then on every Space again.
+  Asked while hidden, a window answers for the Spaces it would join, which is what the window server gets wrong; shown, it answers for where it is.
 - Windows remember positions per display and return on-screen after a display disconnects.
   Fixed-size windows keep their size: the first screen capture in a process re-sets every window's style mask, which turns a frameless one resizable and a title bar taller (`keepFixed` puts it back).
   The toolbar drags by the handle at its left end, and each display keeps where it was left there, by display id: two monitors of one model share a name.
