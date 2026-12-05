@@ -18,7 +18,8 @@ import { setLogSink } from './log.ts'
 setLogSink(() => {})
 
 const root = await mkdtemp(join(tmpdir(), 'studio #1 ✨ café '))
-const ff = (...args: string[]) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args])
+// A stuck encoder is killed, not waited on: a synchronous call keeps the test's timeout from firing.
+const ff = (...args: string[]) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { timeout: 60_000, killSignal: 'SIGKILL' })
 const media = join(root, 'media')
 await mkdir(media)
 ff('-f', 'lavfi', '-i', 'testsrc2=s=320x200:r=30:d=2', '-f', 'lavfi', '-i', 'sine=f=440:d=2:sample_rate=48000', '-shortest', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', join(media, 'Clip #2 ✨ é.mov'))

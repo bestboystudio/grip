@@ -40,7 +40,9 @@ if (process.versions.electron) {
 } else {
   const { createServer } = await import('vite')
 
-  const ff = (dir: string, args: string[]) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { cwd: dir })
+  // Synchronous, so the test's own timeout can't fire while one runs: a stuck encoder is killed instead
+  // (SIGKILL: one stuck in its encode loop ignores SIGTERM).
+  const ff = (dir: string, args: string[]) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { cwd: dir, timeout: 60_000, killSignal: 'SIGKILL' })
 
   function makeMedia(dir: string) {
     // 24 frames at t_i = 0.04 i + 0.002 i^2 (variable frame rate), gray level 16 + 8 i, B-frames on.
@@ -56,9 +58,10 @@ if (process.versions.electron) {
     ff(dir, ['-f', 'lavfi', '-i', 'testsrc2=s=128x128:r=30:d=6', '-c:v', 'libx265', '-tag:v', 'hvc1', '-x265-params', 'keyint=30:log-level=error', '-pix_fmt', 'yuv420p', 'gop.mp4'])
     // 6 s of noise, 56 MB: a file bigger than a read cache should keep.
     ff(dir, ['-f', 'lavfi', '-i', "nullsrc=s=640x360:r=30:d=6,format=yuv420p,geq=lum='random(1)*255':cb=128:cr=128", '-c:v', 'libx264', '-preset', 'ultrafast', '-qp', '6', '-g', '30', '-pix_fmt', 'yuv420p', 'big.mp4'])
-    // AAC with 2 ms clicks at exactly 1.0 s and 2.5 s.
+    // AAC with 2 ms clicks at exactly 1.0 s and 2.5 s. Apple's encoder, as recordings are, with its
+    // 2112 samples of priming; ffmpeg 9.1's own AAC encoder never finishes this signal at 192 kb/s.
     const clicks = "aevalsrc='0.8*(between(t,1,1.002)+between(t,2.5,2.502))':s=48000:d=4"
-    ff(dir, ['-f', 'lavfi', '-i', clicks, '-c:a', 'aac', '-b:a', '192k', 'click.m4a'])
+    ff(dir, ['-f', 'lavfi', '-i', clicks, '-c:a', 'aac_at', '-b:a', '192k', 'click.m4a'])
     // 2 s of a 44.1 kHz sine, for music loops.
     ff(dir, ['-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=44100:duration=2', '-af', 'volume=4', '-c:a', 'aac', '-b:a', '192k', 'tone44.m4a'])
     // A screen of sRGB gray 128 (limited-range Y 126), tagged BT.709 like older recordings and sRGB like newer ones.
@@ -67,7 +70,7 @@ if (process.versions.electron) {
         '-c:v', 'libx265', '-tag:v', 'hvc1', '-crf', '4', '-x265-params', 'log-level=error', '-pix_fmt', 'yuv420p', `gray-${trc}.mp4`])
     // An "imported" video with its own audio track.
     ff(dir, ['-f', 'lavfi', '-i', 'testsrc2=s=128x128:r=30:d=3', '-f', 'lavfi', '-i', clicks.replace('d=4', 'd=3'),
-      '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', 'av.mp4'])
+      '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac_at', '-b:a', '192k', '-shortest', 'av.mp4'])
   }
 
   test('decoding and mixing in Electron (WebCodecs)', { timeout: 240_000 }, async (t) => {
