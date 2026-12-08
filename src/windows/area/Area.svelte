@@ -820,7 +820,7 @@
 
 {#if shell.present}
   {#if opened && display && shell.present.display === display.id}
-    <Present width={W} height={H} top={display.workArea.y - display.bounds.y} first={still} start={shell.present.start} freeze={() => invoke('shell:freeze').then(pixels, () => null)} />
+    <Present display={display.id} width={W} height={H} top={display.workArea.y - display.bounds.y} first={still} start={shell.present.start} freeze={() => invoke('shell:freeze').then(pixels, () => null)} />
   {/if}
 {:else if still}
   <!-- The frozen screen and, once an area presses past its edge, what lies past it (a checkerboard where

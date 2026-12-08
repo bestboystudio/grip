@@ -25,7 +25,8 @@ Screen, window, area, and device recording.
   Overlays macOS had moved showed the still they got offset under the live screen, each with its own hint: frozen screens stacked on one display.
 - Area picking opens with nothing selected: windows move between recordings, and a restored area followed by a quick ↩ records the wrong place.
   The last area shows outlined and tagged: a click picks it again, a drag inside it draws a new one, and its aspect lock carries over.
-- Screenshots come from the same area picker and are cut from that frozen frame: ⌘C copies the area, a drawing tool annotates it first, and drawn shapes drag to another place.
+- Screenshots come from the same area picker and are cut from that frozen frame: ⌘C copies the area, a drawing tool annotates it first, and a drawn rectangle, text, or pixelated box drags to another place.
+  A pen stroke never moves: strokes cross, and a press on one that dragged it away took the next stroke from the user.
   An arrow is one smooth curve through its points, and only they move it: a press on its line selects it, so a grab that misses a handle never shifts it off what it points at.
   Its handles are its points and a faint dot in the middle of each stretch; a drag on a dot adds a point there, so each half bends again.
   The dots show only while the pointer is on the arrow: shown on every selected arrow, they crowded it.
@@ -90,6 +91,9 @@ Screen, window, area, and device recording.
 - Presenting is the picker's overlay on one display, the one under the mouse, with a bar under the menu bar (`src/windows/area/Present.svelte`).
   The bar picks what lies under the drawing: Frozen (the screen as it was), Blank (a board), or Live (the screen as it is), on 1, 2, and 3.
   Each keeps its own shapes and undo, drawn with the screenshot's tools; pixelating needs pixels, so only Frozen has it.
+  Off, the tool keeps its place: a bar whose width followed the backdrop jumped under the pointer at each switch.
+  The eraser (E) takes away each shape it passes over, whole, one undo step per press; Clear all is one step too.
+  The bar drags by the handle at its left end, and each display keeps where it was left; dropped near its home, it goes home.
   Frozen from Live takes a new frame with nothing on it; from Blank it is the frame held, as drawn on.
   Live's shapes leave together 3 s after the last change, like the pen's in a recording: ink left on a screen that moved on points at nothing.
   Live with no tool lets the mouse and the keys through to the app under it (`through`), and Esc is that app's then.

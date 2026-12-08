@@ -1,6 +1,6 @@
 <!-- The drawing tools and colors for a screenshot: a column beside the picker's frozen area (with its own
      undo), a row in the editor's toolbar over a still, and a row in the presentation's bar, which adds the
-     pointer (no tool) and Clear. The parent holds the strip. -->
+     pointer (no tool), the eraser, and Clear all. The parent holds the strip. -->
 <script lang="ts">
   import UiIcon from '../../ui/Icon.svelte'
   import { tooltip } from '../../ui/tooltip.ts'
@@ -11,6 +11,7 @@
     color,
     vertical = false,
     tools = TOOLS,
+    off = [],
     onpick,
     onpointer,
     oncolor,
@@ -22,7 +23,8 @@
     tool: Tool | null
     color: string
     vertical?: boolean
-    tools?: typeof TOOLS // the ones that work on what lies under them
+    tools?: typeof TOOLS
+    off?: Tool[] // the ones that cannot work on what lies under them now: they keep their place
     onpick: (t: Tool) => void
     onpointer?: () => void // no tool: the pointer is the screen's
     oncolor: (c: string) => void
@@ -32,7 +34,7 @@
     clearable?: boolean
   } = $props()
 
-  const ICONS = { arrow: 'arrow', rect: 'rect', pen: 'pen', text: 'text', blur: 'pixelate' } as const
+  const ICONS = { arrow: 'arrow', rect: 'rect', pen: 'pen', text: 'text', blur: 'pixelate', erase: 'eraser' } as const
   const side = $derived(vertical ? 'right' : 'bottom')
 </script>
 
@@ -40,7 +42,7 @@
   <button class="tool" class:row={!vertical} class:on={!tool} aria-pressed={!tool} aria-label="Pointer" onclick={onpointer} {@attach tooltip('Pointer', 'V', side)}><UiIcon name="cursor" /></button>
 {/if}
 {#each tools as t (t.id)}
-  <button class="tool" class:row={!vertical} class:on={tool === t.id} aria-pressed={tool === t.id} aria-label={t.label} onclick={() => onpick(t.id)} {@attach tooltip(t.label, t.key.toUpperCase(), side)}><UiIcon name={ICONS[t.id]} /></button>
+  <button class="tool" class:row={!vertical} class:on={tool === t.id} aria-pressed={tool === t.id} aria-label={t.label} disabled={off.includes(t.id)} onclick={() => onpick(t.id)} {@attach tooltip(t.label, t.key.toUpperCase(), side)}><UiIcon name={ICONS[t.id]} /></button>
 {/each}
 <span class="rule" class:row={!vertical}></span>
 <div class="swatches" class:row={!vertical} role="radiogroup" aria-label="Color">
@@ -53,7 +55,7 @@
   <button class="tool" class:row={!vertical} aria-label="Undo" disabled={!undoable} onclick={onundo} {@attach tooltip('Undo', '⌘Z', side)}><UiIcon name="undo" /></button>
 {/if}
 {#if onclear}
-  <button class="tool" class:row={!vertical} aria-label="Clear" disabled={!clearable} onclick={onclear} {@attach tooltip('Clear', undefined, side)}><UiIcon name="trash" /></button>
+  <button class="tool" class:row={!vertical} aria-label="Clear all" disabled={!clearable} onclick={onclear} {@attach tooltip('Clear all', undefined, side)}><UiIcon name="trash" /></button>
 {/if}
 
 <style>
