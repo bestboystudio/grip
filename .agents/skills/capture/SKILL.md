@@ -95,6 +95,10 @@ Screen, window, area, and device recording.
   The eraser (E) takes away each shape it passes over, whole, one undo step per press; Clear all is one step too.
   The bar drags by the handle at its left end, and each display keeps where it was left; dropped near its home, it goes home.
   Frozen from Live takes a new frame with nothing on it; from Blank it is the frame held, as drawn on.
+  One backdrop dissolves into the next over 320 ms: each stays a layer of its own with its ink, and only two opacities change, which the compositor does with no repaint.
+  The next one comes in over the last, which stays whole until it is in: two layers both half there let the live screen flash through.
+  A backdrop mounted at each switch showed the live screen for a frame while its pixels went to the GPU, and a blur of a 5K layer costs the GPU every frame.
+  An ink canvas holds no pixels until its backdrop has a shape: three the size of a 5K display are 130 MB.
   Live's shapes leave together 3 s after the last change, like the pen's in a recording: ink left on a screen that moved on points at nothing.
   Live with no tool lets the mouse and the keys through to the app under it (`through`), and Esc is that app's then.
   The pointer on the bar gives the bar the mouse, never the keys, and is not in the phase: a hover that took the keys stole them from the app being shown.

@@ -1,6 +1,8 @@
 <!-- Presenting: the overlay of one display while its screen is shown to other people. A slim bar under the menu
      bar picks what lies under the drawing: the screen as it was (Frozen), an empty board (Blank), or the screen
-     as it is (Live). Each keeps its own drawing. Live's leaves by itself, like the pen's in a recording, and
+     as it is (Live). Each keeps its own drawing, and one dissolves into the next: every backdrop stays a layer
+     of its own with its ink, so a switch only changes two opacities, which the compositor does without a
+     repaint. Live's drawing leaves by itself, like the pen's in a recording, and
      with no tool there the overlay lets the mouse and the keys through to the screen (shell:through): only
      the bar takes the mouse, while the pointer is on it. Capture goes to the recorder's toolbar.
      The bar drags by the handle at its left end, and each display keeps where it was left. Its width never
@@ -67,13 +69,16 @@
   function rest() {
     clearTimeout(hold)
     fading = false
-    if (backdrop === 'live' && !drawing && ink.live.length) hold = window.setTimeout(() => (fading = true), DRAW_HOLD * 1000)
+    if (backdrop === 'live' && !drawing && ink.live.length) hold = window.setTimeout(fade, DRAW_HOLD * 1000)
   }
-  function faded() {
-    if (!fading) return
-    fading = false
-    ink.live = []
-    past = { ...past, live: [] }
+  /** On a timer, not the transition's end: with reduced motion there is no transition to end. */
+  function fade() {
+    fading = true
+    hold = window.setTimeout(() => {
+      fading = false
+      ink.live = []
+      past = { ...past, live: [] }
+    }, DRAW_FADE * 1000)
   }
   $effect(() => () => clearTimeout(hold))
 
@@ -172,27 +177,34 @@
     ;[canvas.width, canvas.height] = [frame.width, frame.height]
     canvas.getContext('2d', P3)!.putImageData(frame, 0, 0)
   }
-  /** The backdrop's shapes, painted with the code that paints a screenshot's. Repaints whenever one changes. */
-  function paintInk(canvas: HTMLCanvasElement) {
+  /** A backdrop's shapes, painted with the code that paints a screenshot's. Repaints whenever one of them changes.
+   *  A backdrop nobody drew on holds no pixels: three canvases the size of a 5K display are 130 MB. */
+  const paintInk = (b: Backdrop) => (canvas: HTMLCanvasElement) => {
+    const shapes = ink[b]
     const k = devicePixelRatio
-    const w = Math.round(width * k)
-    const h = Math.round(height * k)
-    if (canvas.width !== w || canvas.height !== h) [canvas.width, canvas.height] = [w, h] // a resize reallocates: only once
+    const [w, h] = shapes.length ? [Math.round(width * k), Math.round(height * k)] : [1, 1]
+    if (canvas.width !== w || canvas.height !== h) [canvas.width, canvas.height] = [w, h] // a resize reallocates: only at the first shape
     const ctx = canvas.getContext('2d', P3)!
     ctx.clearRect(0, 0, w, h)
-    paintShapes(ctx, ink[backdrop], (backdrop === 'frozen' && frame && frameCanvas) || canvas, k)
+    paintShapes(ctx, shapes, (b === 'frozen' && frameCanvas) || canvas, k)
   }
 </script>
 
 <svelte:window onkeydown={key} />
 
 <div class="present">
-  {#if backdrop === 'frozen' && frame}
-    <canvas bind:this={frameCanvas} class="layer" {@attach paintFrame}></canvas>
-  {:else if backdrop === 'blank'}
-    <div class="layer board"></div>
-  {/if}
-  <canvas class="layer" class:fading style:--fade="{DRAW_FADE}s" ontransitionend={faded} {@attach paintInk}></canvas>
+  <div class="layer stages" class:live={backdrop === 'live'}>
+    {#each BACKDROPS as b (b.value)}
+      <div class="layer stage" class:on={backdrop === b.value}>
+        {#if b.value === 'frozen'}
+          <canvas bind:this={frameCanvas} class="layer" {@attach paintFrame}></canvas>
+        {:else if b.value === 'blank'}
+          <div class="layer board"></div>
+        {/if}
+        <canvas class="layer" class:fading={b.value === 'live' && fading} style:--fade="{DRAW_FADE}s" {@attach paintInk(b.value)}></canvas>
+      </div>
+    {/each}
+  </div>
   {#if !through}
     <div
       class="layer"
@@ -229,8 +241,25 @@
     width: 100%;
     height: 100%;
   }
-  canvas {
+  /* A backdrop and its ink, one dissolving into the next. Only opacity moves: no layer repaints.
+     The next one comes in over the last, which stays whole under it until it is in: two layers both half
+     there let the live screen flash through. To the live screen nothing comes in, so the last one fades. */
+  .stages {
+    --dissolve: 320ms; /* a whole screen changing: longer than a control, and the curve spends most of it settling */
+    isolation: isolate;
     pointer-events: none;
+  }
+  .stage {
+    opacity: 0;
+    transition: opacity 0s linear var(--dissolve);
+  }
+  .stages.live .stage {
+    transition: opacity var(--dissolve) var(--ease-out);
+  }
+  .stages .stage.on {
+    z-index: 1;
+    opacity: 1;
+    transition: opacity var(--dissolve) var(--ease-out);
   }
   /* The board: the theme's ground, with a faint grid of dots to draw along. */
   .board {
