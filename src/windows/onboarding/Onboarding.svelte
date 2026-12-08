@@ -12,6 +12,8 @@
   import { ensurePermission, setSettings, shell, type Permission, type PermissionStatus, type Settings } from '../recorder/shell.svelte.ts'
   import appIcon from '../../../build/icon.png'
   import { acceleratorOf, modifiersOf, pressed, symbols, takesAppKeys, type Press } from '../../shared/shortcut.ts'
+  import type { AutoStrength, AutoStyle } from '../../shared/project.ts'
+  import Segmented from '../../ui/Segmented.svelte'
   import LoginSwitch from './LoginSwitch.svelte'
   import SettingPreview from './SettingPreview.svelte'
 
@@ -35,9 +37,22 @@
     ['showCamera', 'Camera preview', 'Your camera in a bubble while you record.'],
     ['speakerNotes', 'Speaker notes', 'A prompter only you can see while you record.'],
     ['hideDesktopIcons', 'Hide desktop icons', 'Keeps a busy desktop out of your recordings.'],
-    ['autoZoom', 'Auto zoom', 'New recordings zoom in where you click and type.'],
   ]
   let previewed = $state(0) // the recording option the preview plays: the last one pointed at or focused
+  // Auto zoom: how it zooms and how far, each with what the preview's caption says of it.
+  const STYLES: Array<{ value: AutoStyle; label: string; title?: string; says: string }> = [
+    { value: 'camera', label: 'Camera', says: 'The picture moves in on your work.' },
+    { value: 'glass', label: 'Glass', says: 'A lens magnifies your work, and the picture stays still.' },
+    { value: 'both', label: 'Both', title: 'Camera and glass', says: 'The picture moves in on your work, and a lens shows single clicks.' },
+  ]
+  const STRENGTHS: Array<{ value: AutoStrength; label: string; says: string }> = [
+    { value: 'subtle', label: 'Subtle', says: 'It goes in a little.' },
+    { value: 'balanced', label: 'Balanced', says: 'It goes in enough to read small labels.' },
+    { value: 'close', label: 'Close', says: 'It goes in close, for fine print.' },
+  ]
+  const zooms = $derived(!!shell.settings?.autoZoom)
+  const zoomStyle = $derived(STYLES.find((o) => o.value === shell.settings?.autoZoomStyle) ?? STYLES[0])
+  const zoomStrength = $derived(STRENGTHS.find((o) => o.value === shell.settings?.autoZoomStrength) ?? STRENGTHS[0])
   const SHORTCUTS = [
     ['Pause or resume', '⌥⇧⌘P'],
     ['Delete recording', '⌥⇧⌘⌫'],
@@ -321,6 +336,36 @@
           <figcaption>
             <div class="title">{TOGGLES[previewed][1]}</div>
             <div class="reason">{TOGGLES[previewed][2]}</div>
+          </figcaption>
+        </figure>
+      </div>
+      <h3>Auto zoom</h3>
+      <div class="zoom">
+        <ul class="rows compact">
+          <li>
+            <label class="switch">
+              <span class="text">
+                <span class="title">Auto zoom</span>
+                <span class="reason">Grip moves in where you click and type.</span>
+              </span>
+              <input type="checkbox" role="switch" checked={zooms} onchange={(e) => setSettings({ autoZoom: e.currentTarget.checked })} />
+            </label>
+          </li>
+          <li class="pick" class:waits={!zooms}>
+            <span>Style</span>
+            <Segmented ariaLabel="Style" options={STYLES} value={zoomStyle.value} disabled={!zooms} onchange={(autoZoomStyle) => setSettings({ autoZoomStyle })} />
+          </li>
+          <li class="pick" class:waits={!zooms}>
+            <span>Strength</span>
+            <Segmented ariaLabel="Strength" options={STRENGTHS} value={zoomStrength.value} disabled={!zooms} onchange={(autoZoomStrength) => setSettings({ autoZoomStrength })} />
+          </li>
+        </ul>
+        <!-- The caption alone says what a style and a strength do, so it is read out when a choice changes it. -->
+        <figure class="preview">
+          <SettingPreview kind="autoZoom" on={zooms} style={zoomStyle.value} strength={zoomStrength.value} />
+          <figcaption aria-live="polite">
+            <div class="title">{zooms ? (zoomStyle.title ?? zoomStyle.label) : 'Off'}</div>
+            <div class="reason">{zooms ? `${zoomStyle.says} ${zoomStrength.says}` : 'New recordings play as you recorded them.'}</div>
           </figcaption>
         </figure>
       </div>
@@ -611,15 +656,41 @@
   .rows.compact li {
     min-height: 44px;
   }
-  /* Recording: short rows, and beside them a preview of the one pointed at. The row is its label. */
-  .recording {
+  /* Recording: short rows, and beside them a preview of the one pointed at. The row is its label.
+     The rows share the preview's height, and its caption keeps room for its longest text, so pointing
+     at a row never moves the page. */
+  .recording,
+  .zoom {
     display: grid;
     grid-template-columns: 1fr 264px;
     gap: 12px;
     margin: 0 -16px;
   }
-  .recording .rows {
+  :is(.recording, .zoom) .rows {
+    display: flex;
+    flex-direction: column;
     margin: 0;
+  }
+  :is(.recording, .zoom) li {
+    flex: 1;
+  }
+  .recording figcaption .reason {
+    min-height: 2lh;
+  }
+  /* Auto zoom: its switch, then how it zooms and how far, which wait while it is off. */
+  .zoom .pick {
+    display: grid;
+    grid-template-columns: 62px 1fr;
+  }
+  .pick > span {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .pick.waits > span {
+    opacity: 0.4; /* as its disabled control */
+  }
+  .zoom figcaption .reason {
+    min-height: 3lh;
   }
   .recording li {
     padding: 0;

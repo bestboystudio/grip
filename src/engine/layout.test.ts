@@ -205,6 +205,9 @@ test('auto zooms go as deep as body text needs: 13 pt at 16 px in a 1080p export
   assert.equal(readableLevel(screen(402, 874, 3)), 1, 'iPhone: its text is large for a frame its own shape')
   assert.equal(readableLevel(screen(1206, 2622, 1)), 1.35, 'the same iPhone counted as one pixel per point zooms')
   assert.equal(readableLevel(screen(1512, 982, 2, (p) => (p.style.padding = 120))), 1.45, 'padding shrinks the text, so the laptop that played wide zooms')
+  // Settings' strengths aim at larger text: a laptop that plays wide at Subtle zooms at Balanced and Close.
+  assert.deepEqual([20, 26].map((px) => readableLevel(screen(2560, 1440, 2), px)), [2.05, 2.65], '27" display, Balanced and Close')
+  assert.deepEqual([20, 26].map((px) => readableLevel(screen(1512, 982, 2), px)), [1.4, 1.8], '14" laptop, Balanced and Close')
 })
 
 test('auto hugs the framed recording with even padding; a cover crop fills a fixed shape up to its padding', () => {

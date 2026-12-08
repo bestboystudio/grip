@@ -15,13 +15,22 @@ Turning clicks and typing into camera direction.
   Rules that each judged one click on its own gave the same toolbar a zoom once and none the next time, and a viewer could not tell why.
 - A lone click plays wide: a shot zooms in only when its actions span 0.5 s, such as two clicks, a click and its typing, or a drag.
   A zoom in and out around every click was the camera's busiest and least useful motion, and on a click that swaps the whole screen it hid the swap.
-- A full zoom look plans no lens: what no shot frames plays wide.
+- Auto zoom is off for new recordings until the user turns it on in Settings: a take plays as it was recorded.
+  Settings then has two choices with names, Style (Camera, Glass, Both) and Strength (Subtle, Balanced, Close), and starts on the least motion: Camera, at Subtle.
+  On for everyone, auto zoom was turned off in more than half of the takes it directed.
+  Settings saved before this keep auto zoom as they had it, and a user whose last picked type was the loupe starts on Glass: their auto zooms were lenses.
+  A recording that just finished, a recovered one, and a demo an agent records all take the three from Settings (`forRecording` in `electron/shell/settings.ts`).
+  In the editor, turning auto zoom on or changing Default level plans in Settings' style, and Default level resets to Settings' strength.
+- The camera style plans no lens: what no shot frames plays wide.
   A lens on every lone click, on work the cursor left too soon for a shot, and on every hover sweep was up 1.5 s or less nine times in ten.
   Between the shots it read as a second effect flashing on the screen, and auto zoom was turned off.
-- A loupe look takes the glass everywhere: every place the work happens is a lens, a lone click too, and so is a hover sweep.
+- The glass style takes the glass everywhere: every place the work happens is a lens, a lone click too, and so is a hover sweep.
   The glass magnifies in place and never moves the frame.
   A lens is up 0.28 s before the first action, holds 1 s once up, and goes 0.4 s after the last, so it never covers what a click opens.
   Lenses keep that pace, and work less than 4 s apart is one lens, while shots hold longer: a lens up for 8 s covers what a click opened.
+- With both, the shots are the camera style's, and a lens takes what they leave wide: a lone click, work the cursor left too soon for a shot, a hover sweep.
+  A lens stays 2 s clear of every shot, its moves in and out included: glass that rises while the frame moves reads as two effects at once.
+  It is the user's pick and never the default, for the reason the camera style plans no lens.
   A lens on work holds still on the middle of it, as a shot does, and the cursor comes and goes through it; a lens on a sweep follows the cursor.
   On the cursor, a lens on a click rode the trip there across the screen, and what it showed whipped past at twice the speed.
   A hover sweep is the cursor gliding along a chart or a line of text: slower than 0.4 screen widths a second for 1 s or more, across a tenth of the screen and 2% more for each second it moves, with no button held and no rest of 0.5 s.
@@ -54,19 +63,22 @@ Turning clicks and typing into camera direction.
   Planned at Focused, shots at Smooth held their framing under a second and read as flinches.
 - The plan reads the cursor where the cursor path does: every event with a place, clicks included.
   Read from moves alone, a click with no move before it looked like the cursor was elsewhere, and its shot was dropped.
-- An auto lens, in a loupe look, magnifies 2x at least, whatever the auto zoom level.
+- An auto lens magnifies 2x at least, whatever the auto zoom level.
   At 1.5x a full zoom still frames a whole dialog, but a lens only bends the screen.
 - An auto zoom goes as deep as the recording's text needs and no deeper: body text, 13 pt, at 16 px in a 1080p export (`readableLevel` in `scene.ts`), up to 4x.
+  Settings' strength picks that size by name: Subtle is 16 px, Balanced 20 px, and Close 26 px (`AUTO_STRENGTH` in `project.ts`).
+  A slider of pixel sizes asked a question nobody can answer: which of 16 px and 20 px is better.
   It counts the recording's pixels per point and where the layout puts the screen, so the display's points decide, not its pixels.
   A 27" display at its default scale takes 1.65x, a 16" laptop 1.25x, and a 4K display at one pixel per point 2.45x.
   A fixed 2x pushed a window's form past the frame and zoomed a laptop's text, which read well before the zoom.
   A target of 26 px took a 27" display to 2.65x: a view that deep shows so little of the screen that the cursor leaves it in seconds, so the camera never stays.
+  That is why Close is a choice and never the default.
   Depth costs hold time: one 31 s stretch of work stays zoomed for 27 s at 16 px and for 7 s at 26 px.
-- A recording whose text needs less than 1.25x (`MIN_LEVEL`) plays wide: its level is 1, and the plan is empty in every look.
+- A recording whose text needs less than 1.25x (`MIN_LEVEL`) plays wide: its level is 1, and the plan is empty in every style.
   A 14" laptop, a 1080p display, a window, and an iPhone all read at rest.
   Given the shallowest level anyway, a third of recordings moved the camera for text that was already large enough.
   Auto zoom stays on there, and the level says None: off is the user's choice, and a preset carries it.
-  Raising Default level from 1 plans the zooms, in the look the user last picked, and a zoom added by hand takes 1.25x.
+  Raising Default level from 1 plans the zooms, in Settings' style, and a zoom added by hand takes 1.25x.
   The level belongs to the recording, not the look: a preset neither carries nor sets it, and Default level resets to it.
   An iPhone or iPad records its panel's own pixels, so its scale is its pixels per point (the `capture` skill), and a phone's text reads large.
 - A zoomed view holds still while the cursor moves about in a dead zone, half the half view.
@@ -137,8 +149,9 @@ Turning clicks and typing into camera direction.
   Only the glass smears: its edge, its light, and the cursor moving in it.
   Blurred like the rest of the frame, a lens riding a slow sweep smeared the very tooltip it was there to show, 7 px at 400 px/s.
 - A loupe keeps its round shape by default; Liquid, which stretches the glass along its motion, is the user's pick.
-- New zooms, manual and automatic, take the type, loupe size, and Liquid the user last picked on any zoom, in every project.
-  A size or Liquid picked on a lens in a full zoom look, such as on an auto lens, leaves the look a full zoom.
+- A zoom added by hand takes the type, loupe size, and Liquid the user last picked on any zoom, in every project.
+  Auto zooms take their type from Settings' style, and their lenses the size and Liquid last picked.
+  A size or Liquid picked on a lens while the last type picked is a full zoom, such as on an auto lens, leaves it a full zoom.
   Taken as a pick of the loupe type, resizing one auto lens turned every later shot into a lens.
 - A loupe appears by growing its magnification from 1 with its content opaque; fading its content in shows the screen twice, magnified over unmagnified.
 - Zooms may overlap, and none of them wins: overlapping zooms combine.

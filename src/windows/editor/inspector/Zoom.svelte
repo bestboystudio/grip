@@ -1,6 +1,6 @@
 <!-- Auto zoom defaults, and the zooms selected on the timeline (edits apply to every selected zoom). -->
 <script lang="ts">
-  import { doc, edit, pickLook, selection, zoomLook } from '../../../lib/doc.svelte.ts'
+  import { autoZoomLook, doc, edit, pickLook, readablePx, selection } from '../../../lib/doc.svelte.ts'
   import { screenCrop, type Zoom } from '../../../shared/project.ts'
   import { fileUrl } from '../../../engine/media/index.ts'
   import { LOUPE_SIZE, setAutoZoom } from '../../../engine/zoom/index.ts'
@@ -16,10 +16,10 @@
   const z = $derived(selected[0])
   const screen = $derived(project.sources.screen)
   const crop = $derived(screenCrop(project)) // the picker shows the part of the screen the video does
-  const readable = $derived(readableLevel(project)) // where Default level resets to: body text 16 px at 1080p, or 1, no zoom, where it is that large
+  const readable = $derived(readableLevel(project, readablePx())) // where Default level resets to: body text as large as Settings asks (16 px at 1080p unless it asks for more), or 1, no zoom, where it is that large
 
-  const setAuto = (enabled: boolean) => edit((p) => setAutoZoom(p, doc.events, { ...p.style, autoZoom: { ...p.style.autoZoom, enabled } }, zoomLook()))
-  const setAutoLevel = (level: number, merge?: string) => edit((p) => setAutoZoom(p, doc.events, { ...p.style, autoZoom: { ...p.style.autoZoom, level } }, zoomLook()), merge)
+  const setAuto = (enabled: boolean) => edit((p) => setAutoZoom(p, doc.events, { ...p.style, autoZoom: { ...p.style.autoZoom, enabled } }, autoZoomLook()))
+  const setAutoLevel = (level: number, merge?: string) => edit((p) => setAutoZoom(p, doc.events, { ...p.style, autoZoom: { ...p.style.autoZoom, level } }, autoZoomLook()), merge)
 
   /** Apply a change to every selected zoom. */
   function each(fn: (x: Zoom) => void, merge?: string) {
@@ -120,7 +120,7 @@
 <Section title="Auto zoom">
   <Toggle
     label="Zoom on clicks and typing"
-    hint={auto.level > 1 ? 'Automatic zooms are ordinary timeline items you can edit or turn off one by one. Turn it off for new recordings in Settings.' : 'The text in this recording is large enough to read, so it plays without zooms. Raise the default level to zoom in.'}
+    hint={auto.level > 1 ? 'Automatic zooms are ordinary timeline items you can edit or turn off one by one. Settings has how new recordings zoom.' : 'The text in this recording is large enough to read, so it plays without zooms. Raise the default level to zoom in.'}
     checked={auto.enabled}
     onchange={setAuto}
   />

@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { createProject, type CameraPosition, type Clip, type Project, type Zoom } from '../../shared/project.ts'
+import { autoLook, createProject, type CameraPosition, type Clip, type Project, type Zoom } from '../../shared/project.ts'
 import { parseEvents, type InputEvent } from '../../shared/events.ts'
 import { layoutOf, outputSize, prepare, sceneAt, type View } from '../scene.ts'
 import { coverRatio, layoutAt } from '../layout.ts'
@@ -785,6 +785,38 @@ test('generateAutoZooms: in a loupe look, a lens follows a slow sweep, never a t
   p.zooms = []
   setAutoZoom(p, work, auto(2))
   assert.deepEqual(p.zooms, [])
+})
+
+test('generateAutoZooms: with the camera and the glass, shots hold the work and a lens takes what they leave wide', () => {
+  assert.deepEqual(autoLook('camera', { mode: 'loupe', size: 180 }), {}, 'the style decides the type, not the zoom picked last')
+  assert.deepEqual(autoLook('glass'), { mode: 'loupe' })
+  assert.deepEqual(autoLook('both', { mode: 'loupe', size: 180, liquid: true }), { mode: 'loupe', size: 180, liquid: true, camera: true })
+
+  const click = (t: number, x = 1400, y = 900): InputEvent => ({ t, type: 'down', x, y, button: 'left' })
+  const sources = createProject('t', { duration: 45, screen: SCREEN }).sources
+  const events = [click(0.2), click(3), click(4, 1500, 1000), click(14), click(24.5, 600, 400), click(37, 100, 100), click(37.7, 2800, 1700), click(38.4, 100, 1700), click(39.1, 2800, 100), click(44.9)]
+  const typing = [{ start: 25, end: 28 }]
+  const spans = (zs: Zoom[]) => zs.map((z) => [+z.start.toFixed(2), +z.end.toFixed(2), z.mode ?? 'zoom', z.level])
+  const both = generateAutoZooms(events, sources, auto(1.45), autoLook('both', { mode: 'loupe', size: 180 }), typing)
+  // The lone click at 14 and the first of the burst across the screen get a lens, 2x at least and the size picked
+  // last; the click at the end has no time for one.
+  assert.deepEqual(spans(both), [[0, 4.4, 'zoom', 1.45], [13.06, 14.4, 'loupe', 2], [24.22, 28.4, 'zoom', 1.45], [36.06, 37.4, 'loupe', 2]])
+  assert.deepEqual(spans(both.filter((z) => !z.mode)), spans(generateAutoZooms(events, sources, auto(1.45), {}, typing)), 'the shots are the ones the camera plans alone')
+  assert.ok(both.every((z) => z.auto && z.enabled && (z.mode ? z.size === 180 : !z.size)))
+  // The frame stays still around the camera's moves: a lone click within 2 s of them plays wide, and a later one gets its lens.
+  const near = [click(3), click(3.6), click(7.5, 400, 300), click(12, 2400, 1500)]
+  assert.deepEqual(spans(generateAutoZooms(near, sources, auto(), autoLook('both'), [])), [[2.72, 5.82, 'zoom', 2], [11.06, 12.4, 'loupe', 2]])
+
+  // Planned again at a new level, the plan stays both, whatever Settings has by then.
+  const p = createProject('t', { duration: 45, screen: SCREEN })
+  p.zooms = generateAutoZooms(events, p.sources, auto(), autoLook('both'))
+  setAutoZoom(p, events, auto(3), autoLook('camera'))
+  assert.deepEqual(p.zooms.map((z) => [z.mode ?? 'zoom', z.level]), [['zoom', 3], ['loupe', 3], ['loupe', 3], ['loupe', 3]])
+  // Turned on in the editor, a take with no zooms is planned as Settings has it.
+  const off = createProject('t', { duration: 45, screen: SCREEN })
+  off.style.autoZoom = { enabled: false, level: 2 }
+  setAutoZoom(off, events, auto(2), autoLook('both'))
+  assert.deepEqual(off.zooms.map((z) => z.mode ?? 'zoom'), ['zoom', 'loupe', 'loupe', 'loupe'])
 })
 
 test('autoZoomOnce: auto zooms on the first open only, never again after the user deletes them', () => {
