@@ -129,7 +129,7 @@ export const RECORDERS: readonly Recorder[] = [
 			free: { value: 'Everything', source: README },
 			where: { value: 'On device', source: README },
 			links: { value: 'Included', note: '25/mo, 90 days', source: README },
-			zoom: { value: 'Clicks, typing', source: README },
+			zoom: { value: 'Clicks, typing', note: 'Off until turned on', source: README },
 			screenshots: { value: 'Yes', note: 'With markup', source: README },
 			support: { value: 'GitHub issues', source: `${GITHUB_URL}/issues` },
 		},

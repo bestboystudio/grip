@@ -267,7 +267,7 @@
     <section class="welcome">
       <img src={appIcon} alt="" width="128" height="128" />
       <h1>Welcome to Grip</h1>
-      <p>Record your screen once. Grip adds the zooms, the smooth cursor, and the captions for you.</p>
+      <p>Record your screen once. Grip adds the smooth cursor and the captions for you, and the zooms when you turn them on.</p>
       <button class="button primary" onclick={() => ((page = 'permissions'), setSettings({ welcomed: true }))}>Get Started</button>
     </section>
   {:else if page === 'permissions'}
