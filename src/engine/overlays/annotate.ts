@@ -19,6 +19,8 @@ export const TOOLS: Array<{ id: Tool; key: string; label: string }> = [
   { id: 'text', key: 't', label: 'Text' },
   { id: 'blur', key: 'b', label: 'Pixelate' },
 ]
+/** A key press as a shortcut letter, on any layout: the typed Latin letter, else the key's place (QWERTY). */
+export const letter = (e: KeyboardEvent) => (/^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.code.replace(/^Key/, '').toLowerCase())
 export const COLORS = [
   { value: '#ff3b30', name: 'Red' },
   { value: '#ffcc00', name: 'Yellow' },

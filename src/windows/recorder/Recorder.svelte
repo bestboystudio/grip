@@ -402,6 +402,13 @@
       </button>
     {/each}
     <span class="sep"></span>
+    <!-- The other thing Grip does with a screen: draw on it for the people watching (Present.svelte, whose
+         Capture comes back here). -->
+    <button class="mode" onclick={() => invoke('shell:present')}>
+      <span class="icon"><Icon name="present" size={24} /></span>
+      <span class="name">Present</span>
+    </button>
+    <span class="sep"></span>
     <button class="pick camera" class:off={!camera} onclick={(e) => pickInput('camera', e.currentTarget)} {@attach follow}>
       {#key !camera}<span class="glyph" in:blur={SWAP}><Icon name={camera ? 'camera' : 'camera-off'} size={21} stroke={1.75} /></span>{/key}
       {@render label(camera ? short(camera.name) : 'No camera')}

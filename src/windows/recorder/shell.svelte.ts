@@ -61,6 +61,7 @@ export const shell = $state({
   counting: false,
   selection: null as Settings['area'], // the area being picked, on one display
   area: null as { display: number; rect: EngineRect } | null, // the area being recorded
+  present: null as { display: number; start: 'frozen' | 'live' } | null, // presenting on this display, opened frozen or over the live screen
   drawing: false, // the pen is on (while recording)
   inkDisplay: null as number | null, // the display being recorded, where the pen draws
   elapsed: 0, // seconds recorded as of `at`

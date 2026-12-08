@@ -157,6 +157,15 @@ unsafe extern "C" {
     fn CGSIsSymbolicHotKeyEnabled(id: u32) -> bool;
     fn CGSSetSymbolicHotKeyEnabled(id: u32, on: bool) -> i32;
     fn CGSGetSymbolicHotKeyValue(id: u32, ch: *mut u16, code: *mut u16, modifiers: *mut u32) -> i32;
+    fn CGSIsScreenWatcherPresent() -> bool;
+}
+
+/// Whether something watches the screen: another app shares or records it. Grip then opens to present
+/// (electron/shell/recorder.ts). macOS has no public call for it, and the window server answers this one.
+#[napi]
+pub fn screen_watched() -> bool {
+    // SAFETY: takes no arguments and reads the window server's state; any thread may call it.
+    unsafe { CGSIsScreenWatcherPresent() }
 }
 
 /// A key press, as src/shared/shortcut.ts reads one off a KeyboardEvent.

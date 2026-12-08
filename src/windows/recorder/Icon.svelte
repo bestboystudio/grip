@@ -3,7 +3,7 @@
   export type IconName =
     | 'display' | 'window' | 'area' | 'device' | 'camera' | 'camera-off' | 'mic' | 'mic-off' | 'speaker' | 'speaker-off'
     | 'gear' | 'chevron' | 'close' | 'pause' | 'play' | 'stop' | 'restart' | 'trash' | 'check' | 'screen' | 'accessibility'
-    | 'pen' | 'handle'
+    | 'pen' | 'handle' | 'present'
 
   /** Drawing boxes other than 24 x 24. Toolbar glyphs are drawn in points (1 unit = 1 pt at their size). */
   const BOX: Partial<Record<IconName, string>> = {
@@ -52,6 +52,9 @@
   {:else if name === 'area'}
     <path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5" />
     <path d="M10.5 3h3M10.5 21h3M3 10.5v3M21 10.5v3" />
+  {:else if name === 'present'}
+    <path d="M1.5 3.5h21M3.5 3.5V14a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V3.5M12 16v2.5M8 22l4-3.5 4 3.5" />
+    <path d="M7.5 11.5l3-3.5 3 2.5 3-4" />
   {:else if name === 'device'}
     <rect x="6" y="1.5" width="12" height="21" rx="3" />
     <path d="M10.5 4.6h3" />

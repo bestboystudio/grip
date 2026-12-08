@@ -1,17 +1,45 @@
 <!-- The drawing tools and colors for a screenshot: a column beside the picker's frozen area (with its own
-     undo), a row in the editor's toolbar over a still. The parent holds the strip. -->
+     undo), a row in the editor's toolbar over a still, and a row in the presentation's bar, which adds the
+     pointer (no tool) and Clear. The parent holds the strip. -->
 <script lang="ts">
   import UiIcon from '../../ui/Icon.svelte'
   import { tooltip } from '../../ui/tooltip.ts'
   import { COLORS, TOOLS, type Tool } from '../../engine/overlays/annotate.ts'
 
-  let { tool, color, vertical = false, onpick, oncolor, onundo, undoable = false }: { tool: Tool | null; color: string; vertical?: boolean; onpick: (t: Tool) => void; oncolor: (c: string) => void; onundo?: () => void; undoable?: boolean } = $props()
+  let {
+    tool,
+    color,
+    vertical = false,
+    tools = TOOLS,
+    onpick,
+    onpointer,
+    oncolor,
+    onundo,
+    undoable = false,
+    onclear,
+    clearable = false,
+  }: {
+    tool: Tool | null
+    color: string
+    vertical?: boolean
+    tools?: typeof TOOLS // the ones that work on what lies under them
+    onpick: (t: Tool) => void
+    onpointer?: () => void // no tool: the pointer is the screen's
+    oncolor: (c: string) => void
+    onundo?: () => void
+    undoable?: boolean
+    onclear?: () => void
+    clearable?: boolean
+  } = $props()
 
   const ICONS = { arrow: 'arrow', rect: 'rect', pen: 'pen', text: 'text', blur: 'pixelate' } as const
   const side = $derived(vertical ? 'right' : 'bottom')
 </script>
 
-{#each TOOLS as t (t.id)}
+{#if onpointer}
+  <button class="tool" class:row={!vertical} class:on={!tool} aria-pressed={!tool} aria-label="Pointer" onclick={onpointer} {@attach tooltip('Pointer', 'V', side)}><UiIcon name="cursor" /></button>
+{/if}
+{#each tools as t (t.id)}
   <button class="tool" class:row={!vertical} class:on={tool === t.id} aria-pressed={tool === t.id} aria-label={t.label} onclick={() => onpick(t.id)} {@attach tooltip(t.label, t.key.toUpperCase(), side)}><UiIcon name={ICONS[t.id]} /></button>
 {/each}
 <span class="rule" class:row={!vertical}></span>
@@ -23,6 +51,9 @@
 {#if onundo}
   <span class="rule" class:row={!vertical}></span>
   <button class="tool" class:row={!vertical} aria-label="Undo" disabled={!undoable} onclick={onundo} {@attach tooltip('Undo', '⌘Z', side)}><UiIcon name="undo" /></button>
+{/if}
+{#if onclear}
+  <button class="tool" class:row={!vertical} aria-label="Clear" disabled={!clearable} onclick={onclear} {@attach tooltip('Clear', undefined, side)}><UiIcon name="trash" /></button>
 {/if}
 
 <style>
@@ -105,11 +136,11 @@
       0 0 0 2px var(--surface-root),
       0 0 0 3.5px var(--fg-default);
   }
-  /* The editor's toolbar sits on the window's frame, not on a strip. */
+  /* The editor's toolbar sits on the window's frame, not on a strip; the presentation's bar says its own. */
   .swatch.row[aria-checked='true'] {
     box-shadow:
       inset 0 0 0 0.5px rgb(255 255 255 / 0.25),
-      0 0 0 2px var(--surface-frame),
+      0 0 0 2px var(--ground, var(--surface-frame)),
       0 0 0 3.5px var(--fg-default);
   }
 </style>

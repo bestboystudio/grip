@@ -9,7 +9,7 @@
 // The toolbar lives from first use until quit, hidden when not picking.
 //
 // IPC (all windows of this flow):
-//   shell:state -> { phase, status, mode, picking, counting, selection, area, drawing, inkDisplay, elapsed, at, update, toolbar },
+//   shell:state -> { phase, status, mode, picking, counting, selection, area, present, drawing, inkDisplay, elapsed, at, update, toolbar },
 //                                 pushed as "shell:state" on change (phase: the reducer's PhaseView; status: the engine's
 //                                 state; update: a downloaded version waiting for a restart, or '' also while put off;
 //                                 drawing: the pen is on, on display inkDisplay; toolbar: its global bounds while the picker
@@ -23,6 +23,11 @@
 //   shell:escape                  main -> all: countdowns stop and overlays let go of their target
 //   shell:warn(message)           a message for the user (a drop that failed), shown as a notification
 //   shell:pick(mode | null)       enter or leave a picking mode (opens overlays per display)
+//   shell:present                 toolbar: present on the display under the mouse (state `present`: its display,
+//                                 and whether it opens frozen or over the live screen)
+//   shell:through(on, bar)        presenting overlay: the live screen under it takes the mouse and the keys;
+//                                 `bar`: the pointer is on its bar, which takes the mouse meanwhile
+//   shell:freeze -> Still | null  presenting overlay: its display as it is now, without the overlay
 //   shell:still(displayId) -> Still | null   overlay: its display frozen as it was when the picker opened (raw
 //                                 RGBA); a loaded overlay asks ahead and gets it when a pick opens
 //   shell:wallpaper(displayId) -> Still | null   area overlay: its display's desktop picture alone (raw RGBA),
@@ -85,7 +90,7 @@ import { arrangement, inPlaceOf, onePer, place, reachable, spotOn, underCamera }
 import { pngInfo, withScale } from './png.ts'
 import { plainError } from './errors.ts'
 import { editorCloser, type Choice } from './closing.ts'
-import { due, escWanted, helpersShown, initial, inTake, modeOf, overlaysFor, pickerOpen, reduce, takeKeys, takeOf, toolbarShown, view, widgetShown, type Call, type Command, type Effect, type Event as PhaseEvent, type Phase, type PhaseView, type State, type Take } from './phase.ts'
+import { due, escWanted, helpersShown, initial, inTake, modeOf, overlaysFor, pickerOpen, reduce, takeKeys, takeOf, toolbarShown, view, widgetShown, type Backdrop, type Call, type Command, type Effect, type Event as PhaseEvent, type Phase, type PhaseView, type State, type Take } from './phase.ts'
 import { begin, cancelQuit, quitSettled } from '../work.ts'
 import { claimRecordShortcut, setSettings, settings, settingsListeners, workingShortcut, type Settings } from './settings.ts'
 import { log } from '../log.ts'
@@ -101,7 +106,7 @@ import type { RecState, Rect, Still } from '../../native/index.d.ts'
 
 /** Shortcuts while recording, and the prompter's. The record shortcut is the user's: settings.recordShortcut. */
 export const SHORTCUTS = { pause: 'Alt+Shift+Command+P', cancel: 'Alt+Shift+Command+Backspace', prompter: 'Alt+Command+.', draw: 'Alt+Shift+Command+D' }
-const TOOLBAR = { width: 896, height: 64 }
+const TOOLBAR = { width: 970, height: 64 }
 const WIDGET = { width: 316, height: 48 }
 const RESULT = { width: 300, height: 400 } // taller than any card, which fits its height to its content (shell:fit)
 const BUBBLE = 216 // camera bubble window; the circle inside leaves room for its shadow
@@ -163,20 +168,21 @@ const bar = (s: State) => toolbarShown(s.phase) && !s.locked
 const label = (s: State) => {
   const v = view(s)
   const p = s.phase
-  return [v.kind, p.kind === 'picking' && p.mode, v.drag && 'dragging', v.paused && 'paused', p.kind === 'recording' && p.drawing && 'drawing', v.slow && 'slow'].filter(Boolean).join(' ')
+  return [v.kind, p.kind === 'picking' && p.mode, p.kind === 'presenting' && p.through && 'through', v.drag && 'dragging', v.paused && 'paused', p.kind === 'recording' && p.drawing && 'drawing', v.slow && 'slow'].filter(Boolean).join(' ')
 }
 function named(e: PhaseEvent): string {
   if (e.type === 'engine') return `engine ${e.state}${e.state === 'idle' && e.saving ? ' (saving)' : ''}`
   if (e.type === 'command') return e.cmd
   if (e.type === 'countdown') return `countdown ${e.on ? 'on' : 'off'} (${e.from})`
   if (e.type === 'open' || e.type === 'record' || e.type === 'pick') return `${e.type} ${e.mode ?? 'toolbar'}`
-  if (e.type === 'drag' || e.type === 'lock' || e.type === 'quit') return `${e.type} ${e.on ? 'on' : 'off'}`
+  if (e.type === 'present') return `present ${e.start}`
+  if (e.type === 'drag' || e.type === 'lock' || e.type === 'quit' || e.type === 'through') return `${e.type} ${e.on ? 'on' : 'off'}`
   if (e.type === 'controls') return `controls ${e.shown === false ? 'hidden' : 'shown'}`
   if (e.type === 'fail') return `fail: ${e.title} ${e.message}`
   return e.type
 }
 /** Events the user (or a page) asked for: one that changes nothing says so in the log. */
-const ASKED = new Set<PhaseEvent['type']>(['open', 'record', 'pick', 'escape', 'countdown', 'start', 'command', 'draw'])
+const ASKED = new Set<PhaseEvent['type']>(['open', 'record', 'pick', 'present', 'escape', 'countdown', 'start', 'command', 'draw'])
 
 let deadline: ReturnType<typeof setTimeout> | undefined
 /** The one way the state changes: reduce, log the transition, derive the world from it, then run the effects. */
@@ -208,6 +214,7 @@ function apply(prev: State) {
   if (st.locked !== prev.locked) (st.locked ? sleep : wake)()
   syncToolbar(prev)
   syncOverlays(was)
+  if (p.kind === 'presenting' && was.kind === 'presenting' && p.through !== was.through) presentKeys()
   if (!bar(st)) endBorrow()
   setEsc()
   if (takeKeys(p) !== takeKeys(was)) {
@@ -424,6 +431,7 @@ function state() {
     counting: p.kind === 'counting' || p.kind === 'launching',
     selection,
     area: take?.area ?? null,
+    present: p.kind === 'presenting' ? { display: p.display, start: p.start } : null,
     drawing: p.kind === 'recording' && p.drawing,
     inkDisplay: take?.display ?? null,
     ...clock,
@@ -485,13 +493,25 @@ function controller(): BrowserWindow {
  *  During a take, it brings back the controls; before onboarding is done, onboarding (O9). */
 export function showPicker(m: Mode | null = settings().mode ?? 'area') {
   if (!settings().onboarded && !inTake(st.phase)) return bringOnboarding()
+  if (m === null && st.phase.kind === 'idle' && shared()) return present('live') // opened, not asked to draw: nothing freezes
   dispatch({ type: 'open', mode: m })
+}
+
+/** Another app shares or records the screen, as the window server says: Grip then opens to present, and
+ *  its bar leads back to the toolbar. Hidden runs (agents, tests) never ask: STUDIO_FAKE_SHARED says so there. */
+const shared = () => (hidden ? !!process.env.STUDIO_FAKE_SHARED : native.screenWatched())
+
+/** Present on the display under the mouse: frozen as it is now, to draw on at once, or over the live screen. */
+export function present(start: Backdrop = 'frozen') {
+  if (!settings().onboarded && !inTake(st.phase)) return bringOnboarding()
+  dispatch({ type: 'present', display: activeDisplay().id, start })
 }
 
 /** The record shortcut and the menu bar icon: the picker, or what the recording controls would do now
  *  (Finish, Cancel before it records), or the controls themselves when they are hidden (O6, D21). */
 export function record() {
   if (!settings().onboarded && !inTake(st.phase)) return bringOnboarding()
+  if (st.phase.kind === 'idle' && shared()) return present()
   dispatch({ type: 'record', mode: settings().mode ?? 'area' })
 }
 
@@ -577,9 +597,11 @@ const displayIdOf = (w: BrowserWindow) => screen.getDisplayMatching(w.getBounds(
 function syncOverlays(was: Phase | null) {
   const p = st.phase
   const want = overlaysFor(p)
+  // To or from a presentation: the overlays in use go with what they show, and fresh ones open for what comes.
+  if (overlaysOpen && was && (want === 'present') !== (overlaysFor(was) === 'present')) closeOverlays()
   if (want === 'none') {
     if (overlaysOpen) closeOverlays()
-  } else if (!overlaysOpen) openOverlays(want === 'picker')
+  } else if (!overlaysOpen) openOverlays(want)
   else if (was && p.kind === 'picking' && p.mode === 'area' && modeOf(was) !== 'area') {
     // Switched to area mode: the overlay under the mouse takes the keyboard (showOverlay does it for new ones).
     const here = windowsOf('area').find((w) => displayIdOf(w) === activeDisplay().id)
@@ -589,12 +611,31 @@ function syncOverlays(was: Phase | null) {
 }
 
 /** The backdrop never takes a click, except the pen's display while it is on; nor does an overlay
- *  waiting for its still. */
+ *  waiting for its still, or a presentation over the live screen with no tool (`through`). That one still
+ *  hears the pointer move (forward), so its bar takes the mouse back once the pointer is on it. */
 function clickThrough() {
   const p = st.phase
   const backdrop = overlaysFor(p) === 'backdrop'
   const pen = p.kind === 'recording' && p.drawing ? p.take.display : undefined
-  for (const w of windowsOf('area')) w.setIgnoreMouseEvents(passive.has(w) || (backdrop && displayIdOf(w) !== pen))
+  const through = p.kind === 'presenting' && p.through
+  for (const w of windowsOf('area')) w.setIgnoreMouseEvents(passive.has(w) || (through && !onBar) || (backdrop && displayIdOf(w) !== pen), { forward: through })
+}
+/** The pointer is on the presentation's bar. Not the phase's: the bar takes a click over the live screen, and
+ *  the keys stay with the app under it. */
+let onBar = false
+
+/** The presentation's overlay. */
+const presenter = () => {
+  const p = st.phase
+  return p.kind === 'presenting' ? windowsOf('area').find((w) => madeFor.get(w) === p.display) : undefined
+}
+/** A presentation has the keys (its tools, undo, Esc) while it has the mouse, and gives them back to the app
+ *  under it with the mouse: a letter typed there must never pick a tool, nor ⌘Z undo a stroke. */
+function presentKeys() {
+  const w = presenter()
+  if (!w?.isVisible() || passive.has(w) || st.phase.kind !== 'presenting') return
+  if (st.phase.through) w.blur()
+  else show(w)
 }
 
 /** Rebuild the overlays (a display change, a crashed page): fresh ones, the picker's or the backdrop in
@@ -632,9 +673,14 @@ const loaded = new WeakSet<BrowserWindow>()
 /** The display each overlay was made for. */
 const madeFor = new WeakMap<BrowserWindow, number>()
 
-/** `picker`: frozen stills to pick on; else a recording's backdrop over the live screen. */
-function openOverlays(picker: boolean) {
+/** `picker`: frozen stills to pick on; `backdrop`: a recording's, over the live screen; `present`: the one
+ *  display presented on, frozen or live as the presentation opens (the other overlays stay hidden). */
+function openOverlays(want: 'picker' | 'backdrop' | 'present') {
   overlaysOpen = true
+  const p = st.phase
+  const picker = want === 'picker'
+  const only = p.kind === 'presenting' ? p.display : null
+  const used = (w: BrowserWindow) => only === null || madeFor.get(w) === only
   // The overlays loaded ahead serve only as one per display, each at its display's bounds, its page alive.
   // Any other set goes: one whose page crashed while it waited, or one macOS moved, which showed the still
   // it got offset under the live screen, a frozen screen stacked on another.
@@ -644,18 +690,21 @@ function openOverlays(picker: boolean) {
   // Picking: the overlays and the toolbar show at once, out of the way, and only then every display
   // freezes: the capture leaves out only what of ours is on screen. Overlays still loading show with
   // their still (shell:ready), and so does the toolbar then: nothing of ours shows before the capture.
-  const early = picker ? windowsOf('area').filter((w) => loaded.has(w)) : []
+  const early = want === 'backdrop' ? [] : windowsOf('area').filter((w) => loaded.has(w) && used(w))
+  // What is drawn while presenting is for the people watching: other apps' captures and shares show it.
+  if (only !== null) for (const w of windowsOf('area').filter(used)) w.setContentProtection(false)
   for (const w of early) {
     passive.add(w)
     w.setIgnoreMouseEvents(true)
     show(w, false)
   }
-  if (early.length) showToolbar(false)
+  if (early.length && picker) showToolbar(false)
   const ours = hidden ? [] : early.map((w) => Number(w.getMediaSourceId().split(':')[1])) // "window:<CGWindowID>:0"
   frozen = Promise.all(
     screen.getAllDisplays().map(async (d) => {
       const { resolve } = stillOf(d.id) // this pick's: a capture done after it closed goes nowhere
-      resolve(picker ? await capture.still(d.id, ours).catch(() => null) : null)
+      const freeze = picker || (p.kind === 'presenting' && p.start === 'frozen' && d.id === only)
+      resolve(freeze ? await capture.still(d.id, ours).catch(() => null) : null)
     }),
   )
   // Each takes over once it has painted its still (shell:ready); one that never does can't hold the picker back.
@@ -667,6 +716,7 @@ function closeOverlays() {
   overlaysOpen = false
   selection = null
   fieldFocused = false // its field went with it
+  onBar = false
   passive.clear()
   for (const w of windowsOf('area')) w.destroy()
   stills.clear()
@@ -707,12 +757,15 @@ function loadOverlays() {
  *  focus without bringing Grip forward. */
 function showOverlay(w: BrowserWindow) {
   if (w.isDestroyed()) return
+  const p = st.phase
+  if (p.kind === 'presenting' && madeFor.get(w) !== p.display) return // the other displays stay as they are
   const early = passive.delete(w)
   if (early) clickThrough()
   if (!early && w.isVisible()) return
   if (toolbar && !toolbar.isVisible()) showToolbar()
-  // Only the picker takes the keyboard: a backdrop rebuilt mid-recording leaves it with the app recorded.
-  show(w, overlaysFor(st.phase) === 'picker' && displayIdOf(w) === activeDisplay().id)
+  // Only the picker takes the keyboard, and a presentation that has the mouse: a backdrop rebuilt mid-recording
+  // leaves it with the app recorded.
+  show(w, p.kind === 'presenting' ? !p.through : overlaysFor(p) === 'picker' && displayIdOf(w) === activeDisplay().id)
 }
 
 /** Esc is a global shortcut while the phase wants it (escWanted: picking, counting down, a take starting,
@@ -1183,6 +1236,26 @@ export function registerRecorder() {
   ipcMain.handle('shell:state', state)
   ipcMain.handle('shell:pick', (_e, m: unknown) => dispatch({ type: 'pick', mode: ['display', 'window', 'area', 'device'].includes(m as string) ? (m as Mode) : null }))
   ipcMain.handle('shell:close-picker', () => closePicker())
+  ipcMain.handle('shell:present', () => present())
+  /** The presentation's own overlay asks, never another page. */
+  const presenting = (e: Electron.IpcMainInvokeEvent) => {
+    const w = BrowserWindow.fromWebContents(e.sender)
+    return w && w === presenter() ? w : null
+  }
+  ipcMain.handle('shell:through', (e, on: unknown, bar: unknown) => {
+    const w = presenting(e)
+    if (!w) return
+    onBar = bar === true
+    dispatch({ type: 'through', on: on === true })
+    clickThrough()
+    if (on === true && !onBar && w.isFocused()) w.blur() // a click on the bar made it key: the keys go back
+  })
+  ipcMain.handle('shell:freeze', (e) => {
+    const w = presenting(e)
+    const p = st.phase
+    if (!w || p.kind !== 'presenting') return null
+    return capture.still(p.display, hidden ? [] : [Number(w.getMediaSourceId().split(':')[1])]).catch(() => null)
+  })
   ipcMain.handle('shell:still', (_e, id: unknown) => stillOf(Number(id)).promise)
   ipcMain.handle('shell:wallpaper', (_e, id: unknown) => (inTake(st.phase) ? null : capture.wallpaper(Number(id)).catch(() => null)))
   ipcMain.handle('shell:ready', (e) => {
