@@ -40,6 +40,7 @@ test('a drawn shape is picked up where it shows, topmost first, and moves whole'
   assert.equal(at(452, 70), -1)
   assert.equal(at(475, 275), 3, 'anywhere on a pixelated box')
   assert.equal(at(25, 303), 4)
+  assert.equal(shapeAt(shapes, { x: 25, y: 303 }, () => 0, 5, (s) => s.kind !== 'pen'), -1, 'a press takes hold of no pen stroke')
   assert.equal(at(25, 320), -1)
   assert.deepEqual(moved(shapes[4], 10, -5), { kind: 'pen', color: '#fff', points: [{ x: 10, y: 295 }, { x: 60, y: 295 }] })
   assert.deepEqual(moved(shapes[2], 1, 2), { kind: 'text', color: '#fff', at: { x: 401, y: 12 }, text: 'Hi\nthere' })

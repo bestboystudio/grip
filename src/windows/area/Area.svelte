@@ -9,7 +9,8 @@
      then ⌘C copies it; its card saves it to the Desktop.
      While an area records, the overlays stay as a click-through backdrop that dims everything around
      it; with the pen on (shell:draw), the recorded display's overlay takes the mouse and every stroke
-     goes into the recording, fading out on screen like it will in the video. -->
+     goes into the recording, fading out on screen like it will in the video.
+     Presenting (shell.present), the display's overlay is Present.svelte's alone: the picker draws nothing. -->
 <script lang="ts">
   import { onMount, tick } from 'svelte'
   import { Tween } from 'svelte/motion'
@@ -23,8 +24,9 @@
   import { fromEngine, shell, startRequest, toEngine, windowList, type Rect, type Settings, type StartRequest, type WindowSource } from '../recorder/shell.svelte.ts'
   import { ASPECTS, clamp, constrainIn, formAt, inside, presetFrame, presetSize, PRESETS, resizeIn, toolsAt, type Handle } from './geometry.ts'
   import { ended, moved, picks, type Drag } from './drag.ts'
-  import { COLORS, P3, paintShapes, TOOLS, type P, type Shape, type Tool } from '../../engine/overlays/annotate.ts'
+  import { COLORS, letter, P3, paintShapes, TOOLS, type P, type Shape, type Tool } from '../../engine/overlays/annotate.ts'
   import Marks from './Marks.svelte'
+  import Present from './Present.svelte'
   import Tools from './Tools.svelte'
   import { beyond, type Pixels } from './beyond.ts'
   import { easeGlide, easeOut, still as calm } from '../../ui/motion.ts'
@@ -80,6 +82,8 @@
    *  showed before, while its display froze, unless it was still loading). Loaded ahead, it paints while
    *  hidden, so an animation started on mount would play unseen. */
   let shown = $state(false)
+  /** The still is in, or there is none to wait for: a presentation opens on it. */
+  let opened = $state(false)
   // A countdown or a recording shows the screen live from then on.
   $effect(() => {
     if (!still || !(target || shell.counting || shell.status !== 'idle')) return
@@ -98,6 +102,7 @@
       .then(async (s) => {
         display = await invoke('shell:display', id)
         still = s
+        opened = true
         await tick()
         await invoke('shell:ready')
         shown = true
@@ -777,8 +782,6 @@
     const on = field(e.type === 'focusin' ? e.target : e.relatedTarget)
     if (on !== typingSent) invoke('shell:typing', (typingSent = on))
   }
-  /** Shortcuts by letter, on any layout: the typed Latin letter, else the key's place (QWERTY). */
-  const letter = (e: KeyboardEvent) => (/^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.code.replace(/^Key/, '').toLowerCase())
   function key(e: KeyboardEvent) {
     if (typing(e)) return void (e.key === 'Escape' && (e.target as HTMLElement).blur()) // its blur keeps the value
     if (!picks(target, shell.counting, shell.phase.kind, drag)) return
@@ -815,7 +818,11 @@
   onstorage={(e) => e.key === LEARNED && (learned = true)}
 />
 
-{#if still}
+{#if shell.present}
+  {#if opened && display && shell.present.display === display.id}
+    <Present display={display.id} width={W} height={H} top={display.workArea.y - display.bounds.y} first={still} start={shell.present.start} freeze={() => invoke('shell:freeze').then(pixels, () => null)} />
+  {/if}
+{:else if still}
   <!-- The frozen screen and, once an area presses past its edge, what lies past it (a checkerboard where
        nothing does): both step back together. -->
   <div class="screen" style:scale={z.current}>
@@ -856,6 +863,7 @@
   </div>
 {/snippet}
 
+{#if !shell.present}
 <main class:area={shell.mode === 'area' && !target} class:shown onpointerdown={(e) => down(e, 'new')}>
   {#if shell.area && display}
     <!-- Recording an area: everything else stays dim, every display (click-through, main process). -->
@@ -1029,6 +1037,7 @@
     {/if}
   {/if}
 </main>
+{/if}
 
 <style>
   :global(body) {

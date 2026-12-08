@@ -180,9 +180,12 @@ const ev = {
   lock: (on: boolean): Event => ({ type: 'lock', on }),
   quit: (on: boolean): Event => ({ type: 'quit', on }),
   tick: { type: 'tick' } as Event,
+  present: (start: 'frozen' | 'live' = 'frozen'): Event => ({ type: 'present', display: 1, start }),
+  through: (on: boolean): Event => ({ type: 'through', on }),
 }
 const calls = (fx: Effect[]) => fx.flatMap((f) => ('call' in f ? [f.call] : []))
 const picking = (mode: Mode = 'area', drag = false): Phase => ({ kind: 'picking', mode, drag })
+const presenting = (through = false): Phase => ({ kind: 'presenting', display: 1, start: 'frozen', through })
 /** A take that records, from the area picker's countdown. */
 const recordingArea = () => go(picking(), ev.count(), ev.start(), ev.engine('starting'), ev.engine('recording'))
 
@@ -478,8 +481,8 @@ test('phase: edge cases by phase (spec section 7)', () => {
   const twice = go(picking(), ev.fail(), ev.fail())
   assert.equal(twice.effects.length, 1)
   // Every event is legal in every phase.
-  const phases: Phase[] = [initial.phase, { kind: 'toolbar' }, picking(), picking('area', true), go(picking(), ev.count()).phase, go(picking(), ev.start()).phase, go(picking(), ev.start(), ev.engine('starting')).phase, r.phase, go(r.state, ev.cmd('stop')).phase, go(r.state, ev.cmd('stop'), ev.engine('idle', true)).phase, go(picking(), ev.fail()).phase]
-  const every: Event[] = [ev.open(), ev.open('area'), ev.record(), ev.pick('window'), ev.pick(null), ev.esc, ev.close, ev.drag(true), ev.drag(false), ev.count(), ev.count(false), ev.count(true, 'toolbar'), ev.start(), ev.finished, ev.fail(), ev.fail('screen'), ev.dismissed, ev.answer(true), ev.answer(false), ev.draw(), ev.draw(false), ev.controls(false), ev.controls(true), ev.settings(false), ev.display, ev.gone, ev.lock(true), ev.lock(false), ev.quit(true), ev.quit(false), ev.tick]
+  const phases: Phase[] = [initial.phase, { kind: 'toolbar' }, picking(), picking('area', true), go(picking(), ev.count()).phase, go(picking(), ev.start()).phase, go(picking(), ev.start(), ev.engine('starting')).phase, r.phase, go(r.state, ev.cmd('stop')).phase, go(r.state, ev.cmd('stop'), ev.engine('idle', true)).phase, go(picking(), ev.fail()).phase, presenting(), presenting(true)]
+  const every: Event[] = [ev.present(), ev.present('live'), ev.through(true), ev.through(false), ev.open(), ev.open('area'), ev.record(), ev.pick('window'), ev.pick(null), ev.esc, ev.close, ev.drag(true), ev.drag(false), ev.count(), ev.count(false), ev.count(true, 'toolbar'), ev.start(), ev.finished, ev.fail(), ev.fail('screen'), ev.dismissed, ev.answer(true), ev.answer(false), ev.draw(), ev.draw(false), ev.controls(false), ev.controls(true), ev.settings(false), ev.display, ev.gone, ev.lock(true), ev.lock(false), ev.quit(true), ev.quit(false), ev.tick]
   for (const st of ['idle', 'starting', 'recording', 'paused', 'stopping'] as RecState[]) every.push(ev.engine(st), ev.engine(st, true))
   for (const c of ['stop', 'pause', 'resume', 'toggle-pause', 'cancel', 'restart', 'delete'] as Command[]) every.push(ev.cmd(c))
   for (const ph of phases) for (const e of every) assert.ok(reduce({ ...initial, phase: ph }, e, 0).state, `${e.type} in ${ph.kind}`)
@@ -512,6 +515,25 @@ test('phase: reproduction scenarios that are pure (spec 10.3)', () => {
   assert.ok(inTake(go(recordingArea().state, ev.cmd('stop'), ev.engine('idle', true)).phase))
   // 12. A start that fails after starting: the picker back once the alert closes.
   assert.deepEqual(go(picking('area'), ev.count(), ev.start(), ev.engine('starting'), ev.fail(), ev.dismissed).phase, picking())
+})
+
+test('phase: presenting takes one display, and gives Esc to the app under it with the mouse', () => {
+  // From nothing, the toolbar, or a pick; never once a take is on its way.
+  for (const from of [initial.phase, { kind: 'toolbar' } as Phase, picking()]) assert.deepEqual(go(from, ev.present('live')).phase, { kind: 'presenting', display: 1, start: 'live', through: false })
+  assert.equal(go(picking(), ev.count(), ev.present()).kind, 'counting')
+  assert.equal(go(recordingArea().state, ev.present()).kind, 'recording')
+  // Its own overlay, no toolbar, no camera bubble or notes.
+  assert.deepEqual([overlaysFor(presenting()), toolbarShown(presenting()), helpersShown(presenting())], ['present', false, false])
+  // Esc closes it, but not while the live screen has the mouse: the key is that app's.
+  assert.deepEqual([escWanted(presenting()), escWanted(presenting(true))], [true, false])
+  assert.deepEqual(go(presenting(), ev.through(true)).phase, presenting(true))
+  assert.equal(go(presenting(), ev.through(true), ev.through(false), ev.esc).kind, 'idle')
+  // The record shortcut is the way out then; opening Grip again changes nothing.
+  assert.equal(go(presenting(true), ev.record()).kind, 'idle')
+  assert.deepEqual(go(presenting(true), ev.open(), ev.open('area')).phase, presenting(true))
+  // Capture goes to the toolbar alone; Close, a display change, and a crashed page end it.
+  assert.equal(go(presenting(), ev.pick(null)).kind, 'toolbar')
+  for (const e of [ev.close, ev.display, ev.gone]) assert.equal(go(presenting(), e).kind, 'idle', e.type)
 })
 
 test('phase: the toolbar shows while picking, not counting down on an overlay, not dragging (8.5)', () => {

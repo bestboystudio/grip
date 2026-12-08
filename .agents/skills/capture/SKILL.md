@@ -25,7 +25,8 @@ Screen, window, area, and device recording.
   Overlays macOS had moved showed the still they got offset under the live screen, each with its own hint: frozen screens stacked on one display.
 - Area picking opens with nothing selected: windows move between recordings, and a restored area followed by a quick ↩ records the wrong place.
   The last area shows outlined and tagged: a click picks it again, a drag inside it draws a new one, and its aspect lock carries over.
-- Screenshots come from the same area picker and are cut from that frozen frame: ⌘C copies the area, a drawing tool annotates it first, and drawn shapes drag to another place.
+- Screenshots come from the same area picker and are cut from that frozen frame: ⌘C copies the area, a drawing tool annotates it first, and a drawn rectangle, text, or pixelated box drags to another place.
+  A pen stroke never moves: strokes cross, and a press on one that dragged it away took the next stroke from the user.
   An arrow is one smooth curve through its points, and only they move it: a press on its line selects it, so a grab that misses a handle never shifts it off what it points at.
   Its handles are its points and a faint dot in the middle of each stretch; a drag on a dot adds a point there, so each half bends again.
   The dots show only while the pointer is on the arrow: shown on every selected arrow, they crowded it.
@@ -69,6 +70,7 @@ Screen, window, area, and device recording.
   | idle | nothing of the flow | not ours |
   | toolbar | the toolbar alone, nothing frozen | not ours |
   | picking | frozen overlays and the toolbar; the toolbar hides while a frame drag moves | ends a drag first, else closes the picker |
+  | presenting | one display's overlay and its bar, over the frozen screen, a board, or the live screen | closes it; the app's while the live screen has the mouse |
   | counting | the countdown on the picked display | back to the picker |
   | launching | the controls with a ring and Cancel only (start asked, the engine not starting yet) | cancels the take |
   | starting | the same; over 10 s it says it takes long, at 20 s it fails plainly | cancels the take |
@@ -86,6 +88,24 @@ Screen, window, area, and device recording.
   A plain press never hides it, and it comes back where it was, unfocused, when the drag ends for any reason: `pointercancel`, `lostpointercapture`, and a move with no button held end a drag like a let go.
   The overlay says so with `shell:dragging(on)`; while on, the record shortcut and ↩ are ignored, and Esc sends `shell:end-drag`, which puts back the area from before the drag.
   A toolbar that stayed up during a drag covered the edge being dragged, and a drag cut short by the system left it hidden for good.
+- Presenting is the picker's overlay on one display, the one under the mouse, with a bar under the menu bar (`src/windows/area/Present.svelte`).
+  The bar picks what lies under the drawing: Frozen (the screen as it was), Blank (a board), or Live (the screen as it is), on 1, 2, and 3.
+  Each keeps its own shapes and undo, drawn with the screenshot's tools; pixelating needs pixels, so only Frozen has it.
+  Off, the tool keeps its place: a bar whose width followed the backdrop jumped under the pointer at each switch.
+  The eraser (E) takes away each shape it passes over, whole, one undo step per press; Clear all is one step too.
+  The bar drags by the handle at its left end, and each display keeps where it was left; dropped near its home, it goes home.
+  Frozen from Live takes a new frame with nothing on it; from Blank it is the frame held, as drawn on.
+  One backdrop dissolves into the next over 320 ms: each stays a layer of its own with its ink, and only two opacities change, which the compositor does with no repaint.
+  The next one comes in over the last, which stays whole until it is in: two layers both half there let the live screen flash through.
+  A backdrop mounted at each switch showed the live screen for a frame while its pixels went to the GPU, and a blur of a 5K layer costs the GPU every frame.
+  An ink canvas holds no pixels until its backdrop has a shape: three the size of a 5K display are 130 MB.
+  Live's shapes leave together 3 s after the last change, like the pen's in a recording: ink left on a screen that moved on points at nothing.
+  Live with no tool lets the mouse and the keys through to the app under it (`through`), and Esc is that app's then.
+  The pointer on the bar gives the bar the mouse, never the keys, and is not in the phase: a hover that took the keys stole them from the app being shown.
+  The record shortcut closes a presentation, so there is a way out while Esc is not ours.
+  Its overlay has no content protection: the drawing is for the people watching.
+  `native.screenWatched()` says another app watches the screen, from the window server, since macOS has no public call for it.
+  `STUDIO_FAKE_SHARED=1` says so in a hidden run, which never asks the window server.
 - One recording session exists at a time.
   Start, pause, resume, finish, cancel, and restart are idempotent and race-free under key spam and errors.
   Main owns the engine (`engine` in `electron/recording.ts`): the shell calls it directly, never through the toolbar's page, which a hidden or crashed toolbar left without a way to start or stop.
