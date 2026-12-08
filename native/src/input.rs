@@ -998,11 +998,12 @@ mod tests {
             rec.stop().unwrap();
             let still = here() == p;
             let ev = read_events(&dir);
-            let first = ev.iter().find(|e| e["type"] == "move").expect("initial pointer position");
+            // Someone (a person, another process) may use the mouse meanwhile. A scroll or a click says
+            // where the pointer is as a move does; when it held still over the last polls, the last
+            // recorded position is where it is.
+            let first = ev.iter().find(|e| e.get("x").is_some()).expect("initial pointer position");
             assert!(first["t"].as_f64().unwrap() < 0.1);
-            // Someone (a person, another process) may move the mouse meanwhile: when it held still
-            // over the last polls, the last recorded position is where it is.
-            let last = ev.iter().rev().find(|e| e["type"] == "move").unwrap();
+            let last = ev.iter().rev().find(|e| e.get("x").is_some()).unwrap();
             assert!(!still || (last["x"].as_f64().unwrap() - p.x * 2.0).abs() < 1.0, "{last} vs {p:?}");
             let cur = ev.iter().find(|e| e["type"] == "cursor").expect("cursor image");
             assert!(dir.join("cursors").join(format!("{}.png", cur["id"].as_str().unwrap())).exists());
