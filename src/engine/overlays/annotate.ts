@@ -9,7 +9,7 @@ import type { Point, Shape } from '../../shared/project.ts'
 export type { Shape }
 export type P = Point
 export type Arrow = Extract<Shape, { kind: 'arrow' }>
-export type Tool = 'arrow' | 'rect' | 'pen' | 'text' | 'blur'
+export type Tool = 'arrow' | 'rect' | 'pen' | 'text' | 'blur' | 'erase'
 
 /** Keyboard shortcuts of the tools, in toolbar order. */
 export const TOOLS: Array<{ id: Tool; key: string; label: string }> = [
@@ -19,6 +19,10 @@ export const TOOLS: Array<{ id: Tool; key: string; label: string }> = [
   { id: 'text', key: 't', label: 'Text' },
   { id: 'blur', key: 'b', label: 'Pixelate' },
 ]
+/** Takes a shape away whole, where shapes pile up with no image to go back to: a presentation's. */
+export const ERASER: (typeof TOOLS)[number] = { id: 'erase', key: 'e', label: 'Eraser' }
+/** A key press as a shortcut letter, on any layout: the typed Latin letter, else the key's place (QWERTY). */
+export const letter = (e: KeyboardEvent) => (/^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.code.replace(/^Key/, '').toLowerCase())
 export const COLORS = [
   { value: '#ff3b30', name: 'Red' },
   { value: '#ffcc00', name: 'Yellow' },
@@ -212,7 +216,7 @@ const toPath = (p: P, points: P[]) => Math.min(...points.map((q, j) => toSegment
 /** The topmost shape under p, or -1: near an arrow, a pen stroke, or a rectangle's edge (so a mark
  *  can still go inside a rectangle), or inside a pixelated box or a text. `measure`: a line of
  *  text's width in points; `slop`: points of reach past a line (more when shown small). */
-export function shapeAt(shapes: Shape[], p: P, measure: (line: string) => number, slop = 5): number {
+export function shapeAt(shapes: Shape[], p: P, measure: (line: string) => number, slop = 5, only: (s: Shape) => boolean = () => true): number {
   const near = LINE / 2 + slop
   const inside = (r: ReturnType<typeof box>, m: number) => p.x >= r.x - m && p.x <= r.x + r.w + m && p.y >= r.y - m && p.y <= r.y + r.h + m
   for (let i = shapes.length - 1; i >= 0; i--) {
@@ -227,7 +231,7 @@ export function shapeAt(shapes: Shape[], p: P, measure: (line: string) => number
       const r = box(s.a, s.b)
       hit = s.kind === 'blur' ? inside(r, 0) : inside(r, near) && !inside(r, -near)
     }
-    if (hit) return i
+    if (hit && only(s)) return i
   }
   return -1
 }

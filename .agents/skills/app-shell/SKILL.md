@@ -25,6 +25,9 @@ The native macOS app around everything else.
   Esc closes the whole picker, toolbar included; what Esc means in each phase of a take is in the capture skill's phase table.
   Opening Grip (a launch, the Dock icon, opening it again from Finder or Spotlight) shows the toolbar alone, with nothing frozen.
   A frozen screen nobody asked for reads as a hung Mac to a new user.
+  While another app watches the screen (a call that shares it, a recorder), Grip opens to present instead: opening it shows the presentation's bar over the live screen, and the record shortcut and the menu bar icon freeze the display to draw on.
+  The people watching came for what is on the screen, and a picker frozen over it is not that.
+  The presentation's Capture goes to the toolbar, and the toolbar's Present goes back: the capture skill has the mode.
   The end of onboarding opens the picker like the shortcut does: Continue asked for it, and a new user facing the toolbar alone does not know what comes next.
   A recording or screenshot ends in a small result card (copy as a video under 20 MB, GIF, link, edit), not in the editor.
   The card leaves by itself 4 s after it shows or its copy is done, held while the pointer rests on it, an export runs, or a failure shows.

@@ -291,6 +291,12 @@ export interface Rotation {
   deg: number
 }
 
+/**
+ * Whether something watches the screen: another app shares or records it. Grip then opens to present
+ * (electron/shell/recorder.ts). macOS has no public call for it, and the window server answers this one.
+ */
+export declare function screenWatched(): boolean
+
 /** Turn a macOS shortcut on or off until logout; System Settings keeps showing the user's choice. */
 export declare function setSystemShortcut(id: number, on: boolean): void
 

@@ -9,15 +9,18 @@
 //   idle -> toolbar | picking -> counting -> launching -> starting -> recording -> stopping -> finishing -> idle
 //   launching: shell:start sent, the engine not starting yet. finishing: the engine idle, project.json being
 //   written. failed: an alert is up; the picker comes back once it closes.
+//   idle | toolbar | picking <-> presenting: one display to draw on while the screen is shared, frozen, blank,
+//   or live. No take starts from it: its bar goes back to the toolbar first.
 //
 // Esc means one thing per phase: a frame drag ends the drag (the next Esc closes the picker); picking closes
 // the picker; a countdown goes back to the picker; launching and starting cancel the take; recording turns
-// the pen off and does nothing else, since Esc is a common key in the apps being recorded.
+// the pen off and does nothing else, since Esc is a common key in the apps being recorded. Presenting, it
+// closes the presentation, but not while the screen under it has the mouse (`through`): Esc is the app's then.
 import { DRAW_FADE, DRAW_HOLD } from '../../src/engine/overlays/drawings.ts'
 import type { Mode } from './url.ts'
 import type { RecState } from '../../native/index.d.ts'
 
-export type PhaseKind = 'idle' | 'toolbar' | 'picking' | 'counting' | 'launching' | 'starting' | 'recording' | 'stopping' | 'finishing' | 'failed'
+export type PhaseKind = 'idle' | 'toolbar' | 'picking' | 'presenting' | 'counting' | 'launching' | 'starting' | 'recording' | 'stopping' | 'finishing' | 'failed'
 
 /** The phase as the renderers see it (shell:state `phase`). `drag`: a frame drag moved the pointer while
  *  picking. `paused`: a recording on hold. `slow`: launching or starting for over 10 s, or stopping or
@@ -33,6 +36,8 @@ export type Take = {
   home: number | null
   at: { x: number; y: number; width: number; height: number } | null
 }
+/** What a presentation opens on: its display as it is that moment, or the live screen. */
+export type Backdrop = 'frozen' | 'live'
 /** The picker as it was before a countdown: Esc, a cancel, or a failure puts it back. */
 export type Picker = { kind: 'toolbar' } | { kind: 'picking'; mode: Mode; drag: boolean }
 /** A take on its way: since when, whether it takes long, a Finish held until it records, and where it goes back. */
@@ -43,6 +48,7 @@ export type Phase =
   | { kind: 'idle' }
   | { kind: 'toolbar' } // the toolbar alone, nothing frozen
   | { kind: 'picking'; mode: Mode; drag: boolean } // drag: a frame drag moved the pointer (section 8 of the spec)
+  | { kind: 'presenting'; display: number; start: Backdrop; through: boolean } // through: the screen under it has the mouse and the keys
   | { kind: 'counting'; from: 'overlay' | 'toolbar'; back: Picker }
   | ({ kind: 'launching' } & Opening)
   | ({ kind: 'starting' } & Opening)
@@ -78,6 +84,8 @@ export type Event =
   | { type: 'record'; mode: Mode } // the record shortcut or the menu bar icon: a pick, or what the controls would do
   | { type: 'pick'; mode: Mode | null } // the toolbar's modes (shell:pick)
   | { type: 'close' } // closePicker: what the user asked for opens below the picker
+  | { type: 'present'; display: number; start: Backdrop } // the toolbar's Present, or Grip opened while the screen is shared
+  | { type: 'through'; on: boolean } // presenting: the live screen with no tool, off the bar
   | { type: 'escape' }
   | { type: 'drag'; on: boolean } // shell:dragging
   | { type: 'countdown'; on: boolean; from: 'overlay' | 'toolbar' }
@@ -127,17 +135,18 @@ export const pickerOpen = (p: Phase) => p.kind === 'toolbar' || p.kind === 'pick
 export const widgetShown = (s: State) => inTake(s.phase) && (s.controls ?? s.showWidget)
 /** Esc is ours (a global shortcut): see the header. The shell also leaves it while a menu is open or an
  *  overlay's field has the keyboard. */
-export const escWanted = (p: Phase) => p.kind === 'picking' || p.kind === 'counting' || p.kind === 'launching' || p.kind === 'starting' || (p.kind === 'recording' && p.drawing)
+export const escWanted = (p: Phase) => (p.kind === 'presenting' && !p.through) || p.kind === 'picking' || p.kind === 'counting' || p.kind === 'launching' || p.kind === 'starting' || (p.kind === 'recording' && p.drawing)
 /** The pause, delete, and pen shortcuts. */
 export const takeKeys = (p: Phase) => p.kind === 'launching' || p.kind === 'starting' || p.kind === 'recording'
 /** The camera bubble and speaker notes: while picking and recording. */
-export const helpersShown = (p: Phase) => p.kind !== 'idle' && p.kind !== 'finishing' && p.kind !== 'failed'
+export const helpersShown = (p: Phase) => p.kind !== 'idle' && p.kind !== 'presenting' && p.kind !== 'finishing' && p.kind !== 'failed'
 /** The picker's mode, kept through its countdown. */
 export const modeOf = (p: Phase): Mode | null => (p.kind === 'picking' ? p.mode : (p.kind === 'counting' || p.kind === 'launching') && p.back.kind === 'picking' ? p.back.mode : null)
 
 /** What the overlays are: the picker (one per display, frozen, taking the mouse), the click-through backdrop
- *  of a recording (the dim around its area, the pen, strokes fading out), or closed. */
-export function overlaysFor(p: Phase): 'none' | 'picker' | 'backdrop' {
+ *  of a recording (the dim around its area, the pen, strokes fading out), the one display presented on, or closed. */
+export function overlaysFor(p: Phase): 'none' | 'picker' | 'backdrop' | 'present' {
+  if (p.kind === 'presenting') return 'present'
   const picker = (b: Picker) => (b.kind === 'picking' && b.mode !== 'device' ? 'picker' : 'none')
   if (p.kind === 'picking') return picker(p)
   if (p.kind === 'counting' || p.kind === 'launching') return picker(p.back)
@@ -191,25 +200,30 @@ function step(s: State, e: Event, now: number): Result {
   switch (e.type) {
     case 'open':
       if (inTake(p)) return s.controls === true ? none : set({ controls: true })
-      // Counting down, mid-drag, or an alert up: the picker would open under or over it.
-      if (p.kind === 'counting' || p.kind === 'failed' || (p.kind === 'picking' && p.drag)) return none
+      // Counting down, mid-drag, an alert up, or presenting: the picker would open under or over it.
+      if (p.kind === 'counting' || p.kind === 'failed' || p.kind === 'presenting' || (p.kind === 'picking' && p.drag)) return none
       return to(e.mode === null ? { kind: 'toolbar' } : { kind: 'picking', mode: e.mode, drag: false })
     case 'record':
       if (p.kind === 'idle' || p.kind === 'toolbar') return to({ kind: 'picking', mode: e.mode, drag: false })
+      if (p.kind === 'presenting') return to(IDLE) // the way out when Esc is the app's
       if (!inTake(p)) return none // picking already, mid-drag, counting down, or an alert up
       if (!widgetShown(s)) return set({ controls: true }) // the way back to hidden controls
       // What the controls would do (O6): Finish, Cancel before it records, nothing while it saves.
       if (p.kind === 'recording') return step(s, { type: 'command', cmd: 'stop' }, now)
       if (p.kind === 'launching' || p.kind === 'starting') return step(s, { type: 'command', cmd: 'cancel' }, now)
       return none
+    case 'present':
+      return p.kind === 'idle' || picks ? to({ kind: 'presenting', display: e.display, start: e.start, through: false }) : none
+    case 'through':
+      return p.kind === 'presenting' && p.through !== e.on ? to({ ...p, through: e.on }) : none
     case 'pick':
-      if (!picks) return none // D18: never once a take is on its way
+      if (!picks && p.kind !== 'presenting') return none // D18: never once a take is on its way
       return to(e.mode === null ? { kind: 'toolbar' } : { kind: 'picking', mode: e.mode, drag: false })
     case 'close':
-      return p.kind === 'toolbar' || p.kind === 'picking' || p.kind === 'counting' || p.kind === 'failed' ? to(IDLE) : none
+      return p.kind === 'toolbar' || p.kind === 'picking' || p.kind === 'presenting' || p.kind === 'counting' || p.kind === 'failed' ? to(IDLE) : none
     case 'escape':
       if (p.kind === 'picking' && p.drag) return to({ ...p, drag: false }, { send: 'end-drag' })
-      if (p.kind === 'picking' || p.kind === 'toolbar') return to(IDLE)
+      if (p.kind === 'picking' || p.kind === 'toolbar' || p.kind === 'presenting') return to(IDLE)
       if (p.kind === 'counting') return to(back(p.back))
       if (p.kind === 'launching' || p.kind === 'starting') return to(back(p.back), { call: 'cancel' }) // D1
       if (p.kind === 'recording' && p.drawing) return to(penOff(p, now))
@@ -267,6 +281,7 @@ function step(s: State, e: Event, now: number): Result {
       // A countdown on a display that moved or whose overlay is gone counts on nothing (D14); a drag on a
       // destroyed overlay never sends its end.
       if (p.kind === 'counting' && p.from === 'overlay') return to(back(p.back))
+      if (p.kind === 'presenting') return to(IDLE) // its display moved, or its page went with what was drawn
       return p.kind === 'picking' ? to({ ...p, drag: false }) : none
     case 'lock':
       if (e.on === s.locked) return none

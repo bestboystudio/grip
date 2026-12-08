@@ -1148,8 +1148,9 @@ mod tests {
         assert_eq!(s.events.as_deref(), Some("sources/events.jsonl"));
         let text = fs::read_to_string(dir.join("sources/events.jsonl")).unwrap();
         let ev: Vec<serde_json::Value> = text.lines().map(|l| serde_json::from_str(l).unwrap()).collect();
-        let first_move = ev.iter().find(|e| e["type"] == "move").expect("pointer position").clone();
-        assert!(first_move["t"].as_f64().unwrap() < 0.1, "{first_move}");
+        // Someone at this Mac may scroll or click meanwhile: that event says where the pointer is too.
+        let first = ev.iter().find(|e| e.get("x").is_some()).expect("pointer position").clone();
+        assert!(first["t"].as_f64().unwrap() < 0.1, "{first}");
         assert!(ev.iter().all(|e| e["t"].as_f64().unwrap() <= s.duration), "events end with the recording");
         let s = s.screen.unwrap();
         assert_eq!((s.file.as_str(), s.width, s.height, s.fps), ("sources/screen.mp4", 1280, 720, 30.0));
@@ -1330,6 +1331,11 @@ mod tests {
         }
         stop("user", None);
         assert_eq!(state(), RecState::Idle);
+        // A cancel or a restart may have ended every take: after all that, one still records and finishes.
+        let last = root.join("last.grip");
+        fs::create_dir_all(&last).unwrap();
+        assert_eq!(start(synthetic(&last, true), emit.clone()), Ok(RecState::Recording));
+        assert!(stop("user", None).is_some());
 
         let log = log.lock().unwrap();
         // State changes are emitted under the session lock, so the log is the true sequence.
@@ -1359,7 +1365,7 @@ mod tests {
                 _ => None,
             })
             .collect();
-        assert!(!finished.is_empty(), "some recordings finished");
+        assert!(finished.iter().any(|(b, _)| Path::new(b) == last), "the last take finished");
         for (b, s) in &finished {
             assert!(s.screen.is_some(), "{b}");
             assert!(decodes(&Path::new(b).join("sources/screen.mp4")), "{b} playable");

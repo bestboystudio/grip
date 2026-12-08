@@ -1,8 +1,9 @@
 <!-- Drawing on a screenshot, the pointer side of what annotate.ts paints. It lies over the image (the
-     picker's frozen area, the editor's still) and turns each gesture into the next list of shapes: a tool
-     draws, and a drag moves a shape. An arrow moves only by its points: a drag on one moves it, and a drag
-     on the dot in the middle of a stretch adds one there. The parent paints the shapes and keeps one undo
-     step per gesture id. -->
+     picker's frozen area, the editor's still, a presentation) and turns each gesture into the next list of
+     shapes: a tool draws, and a drag moves a rectangle, a text, or a pixelated box. An arrow moves only by its
+     points: a drag on one moves it, and a drag on the dot in the middle of a stretch adds one there. A pen
+     stroke never moves: strokes cross, and a press on one is the start of the next. The eraser takes away
+     each shape it passes over, whole. The parent paints the shapes and keeps one undo step per gesture id. -->
 <script module lang="ts">
   let gestures = 0 // across instances: an editor reopened never reuses the undo step of an older gesture
 </script>
@@ -27,6 +28,7 @@
   } = $props()
 
   const REACH = 7 // px: a handle takes the pointer this far from its center, a line 5 px past its edge
+  const ERASER = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='7' fill='%23fff' fill-opacity='.35' stroke='%23000' stroke-opacity='.55' stroke-width='3'/%3E%3Ccircle cx='10' cy='10' r='7' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E") 10 10, crosshair`
 
   let layer = $state<HTMLElement>()
   let w = $state(0) // the layer's own px: text and handles follow its scale
@@ -37,6 +39,8 @@
   let cursor = $state('') // over a shape or a handle; else the tool's
   type Drag = { gesture: number; base: Shape[]; i: number; from: P; handle: number; draft: Shape | null; changed: boolean }
   let drag: Drag | null = null
+  let erasing = 0 // the gesture id of the eraser's press, while it is down
+  const shaping = $derived(tool !== null && tool !== 'erase') // a tool that draws: shapes answer the pointer
 
   /** The arrow showing its handles: the one under the pointer, else the one selected. */
   const arrow = $derived.by(() => {
@@ -58,8 +62,18 @@
   measurer.font = `600 ${FONT}px ${FONT_FAMILY}`
   const measure = (line: string) => measurer.measureText(line).width
   /** The handle of the shown arrow under p, or -1. */
-  const handleUnder = (p: P & { pt: number }) => (arrow && tool ? handleAt(arrow.s, p, REACH * p.pt) : -1)
-  const toolCursor = () => (tool === 'text' ? 'text' : tool ? 'crosshair' : '')
+  const handleUnder = (p: P & { pt: number }) => (arrow && shaping ? handleAt(arrow.s, p, REACH * p.pt) : -1)
+  /** The shape under p that a press takes hold of, or -1: any but a pen stroke. */
+  const held = (list: Shape[], p: P & { pt: number }) => shapeAt(list, p, measure, 5 * p.pt, (s) => s.kind !== 'pen')
+  const toolCursor = () => (tool === 'erase' ? ERASER : tool === 'text' ? 'text' : tool ? 'crosshair' : '')
+
+  /** The shape under the eraser goes, as part of its press's one undo step. */
+  function erase(p: P & { pt: number }) {
+    const i = shapeAt(shapes, p, measure, 5 * p.pt)
+    if (i < 0) return
+    selected = hovered = -1
+    onchange(($state.snapshot(shapes) as Shape[]).toSpliced(i, 1), erasing)
+  }
 
   function commitText() {
     if (typing && !tiny({ kind: 'text', color, ...typing })) {
@@ -76,9 +90,14 @@
     if (e.button !== 0 || !tool) return
     commitText()
     const p = at(e)
+    if (tool === 'erase') {
+      erasing = ++gestures
+      layer!.setPointerCapture(e.pointerId)
+      return erase(p)
+    }
     const base = $state.snapshot(shapes) as Shape[]
     const handle = handleUnder(p)
-    const i = handle >= 0 ? arrow!.i : shapeAt(base, p, measure, 5 * p.pt)
+    const i = handle >= 0 ? arrow!.i : held(base, p)
     if (handle < 0 && base[i]?.kind === 'arrow') return void (selected = i) // its handles stay; it never moves whole
     if (i < 0 && tool === 'text') {
       selected = -1
@@ -94,9 +113,10 @@
 
   function move(e: PointerEvent) {
     const p = at(e)
+    if (erasing) return erase(p)
     if (!drag) {
       hot = handleUnder(p)
-      hovered = hot >= 0 ? arrow!.i : tool ? shapeAt(shapes, p, measure, 5 * p.pt) : -1
+      hovered = hot >= 0 ? arrow!.i : shaping ? held(shapes, p) : -1
       cursor = hot >= 0 ? 'grab' : hovered < 0 ? '' : shapes[hovered].kind === 'arrow' ? 'default' : 'move'
       return
     }
@@ -116,6 +136,7 @@
   }
 
   function up() {
+    erasing = 0
     if (!drag) return
     const { base, i, draft, gesture, changed } = drag
     drag = null
@@ -143,7 +164,7 @@
   onpointercancel={up}
   onpointerleave={() => drag || (hovered = hot = -1)}
 >
-  {#if arrow && tool}
+  {#if arrow && shaping}
     <!-- Its points show while it is selected too; the dots that add one only while the pointer is on it. -->
     {@const { points, adds } = arrowHandles(arrow.s)}
     {#each [...points, ...(hovered === arrow.i ? adds : [])] as q, h (h)}

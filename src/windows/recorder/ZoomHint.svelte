@@ -4,14 +4,13 @@
   import { blur, fly } from 'svelte/transition'
   import { cubicOut } from 'svelte/easing'
   import UiIcon from '../../ui/Icon.svelte'
+  import { letter } from '../../engine/overlays/annotate.ts'
   import { setSettings, shell } from './shell.svelte.ts'
 
   const on = $derived(!!shell.settings?.autoZoom)
 
   function key(e: KeyboardEvent) {
-    // The typed Latin letter, else the key's place (QWERTY), like the area's tool keys.
-    const k = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.code.replace(/^Key/, '').toLowerCase()
-    if (k !== 'z' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
+    if (letter(e) !== 'z' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
     e.preventDefault()
     setSettings({ autoZoom: !on })
   }
