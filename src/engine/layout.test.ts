@@ -191,19 +191,20 @@ test('a still renders at its own pixels: one image px to one output px, padded, 
   assert.ok(Math.max(out.width, out.height) <= 8000, `${out.width} x ${out.height}`)
 })
 
-test('auto zooms go as deep as body text needs: 13 pt at 26 px in a 1080p export, from the display points', () => {
+test('auto zooms go as deep as body text needs: 13 pt at 16 px in a 1080p export, from the display points, and a take that needs less than 1.25x plays wide', () => {
   const screen = (w: number, h: number, scale: number, edit = (_: Project) => {}) =>
     project((p) => (delete p.sources.camera, Object.assign(p.sources.screen!, { width: w * scale, height: h * scale, scale }), edit(p)))
-  assert.equal(readableLevel(screen(2560, 1440, 2)), 2.65, '27" display')
-  assert.equal(readableLevel(screen(1512, 982, 2)), 1.8, '14" laptop')
-  assert.equal(readableLevel(screen(1920, 1080, 1)), 2, '1080p display')
-  assert.equal(readableLevel(screen(1920, 1080, 2)), 2, '4K display at the scale that looks like 1080p: the points count, not the pixels')
-  assert.equal(readableLevel(screen(1200, 800, 2)), 1.5, 'window')
-  assert.equal(readableLevel(screen(400, 300, 2)), 1.25, 'text already large: the shallowest level')
-  assert.equal(readableLevel(screen(3840, 2160, 1)), 4, '4K at one pixel per point: the deepest level')
-  assert.equal(readableLevel(screen(402, 874, 3)), 1.25, 'iPhone: its text is large for a frame its own shape')
-  assert.equal(readableLevel(screen(1206, 2622, 1)), 2.25, 'the same iPhone counted as one pixel per point zooms far deeper')
-  assert.equal(readableLevel(screen(1512, 982, 2, (p) => (p.style.padding = 120))), 2.35, 'padding shrinks the text, so the zoom goes deeper')
+  assert.equal(readableLevel(screen(2560, 1440, 2)), 1.65, '27" display')
+  assert.equal(readableLevel(screen(1728, 1117, 2)), 1.25, '16" laptop: the shallowest level')
+  assert.equal(readableLevel(screen(1512, 982, 2)), 1, '14" laptop: its text needs less than a camera move is worth, so it plays wide')
+  assert.equal(readableLevel(screen(1920, 1080, 1)), 1, '1080p display')
+  assert.equal(readableLevel(screen(1920, 1080, 2)), 1, '4K display at the scale that looks like 1080p: the points count, not the pixels')
+  assert.equal(readableLevel(screen(1200, 800, 2)), 1, 'window')
+  assert.equal(readableLevel(screen(3840, 2160, 1)), 2.45, '4K at one pixel per point')
+  assert.equal(readableLevel(screen(7680, 4320, 1)), 4, '8K at one pixel per point: the deepest level')
+  assert.equal(readableLevel(screen(402, 874, 3)), 1, 'iPhone: its text is large for a frame its own shape')
+  assert.equal(readableLevel(screen(1206, 2622, 1)), 1.35, 'the same iPhone counted as one pixel per point zooms')
+  assert.equal(readableLevel(screen(1512, 982, 2, (p) => (p.style.padding = 120))), 1.45, 'padding shrinks the text, so the laptop that played wide zooms')
 })
 
 test('auto hugs the framed recording with even padding; a cover crop fills a fixed shape up to its padding', () => {

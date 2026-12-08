@@ -315,6 +315,10 @@ export const defaultStyle = (): Style => ({
   autoZoom: { enabled: true, level: 2 },
 })
 
+/** The shallowest zoom worth a camera move: a take whose text needs less plays wide (readableLevel), and a zoom
+ *  added by hand goes this deep at least. */
+export const MIN_LEVEL = 1.25
+
 export const uid = () => crypto.randomUUID().slice(0, 8)
 
 /** A preset's look on a project: all of `look` but the camera's corner, which stays where the

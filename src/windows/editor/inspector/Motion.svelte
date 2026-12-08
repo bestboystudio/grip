@@ -1,7 +1,7 @@
 <!-- How things move: the zoom camera, the cursor, and motion blur. Each is one tuned preset per option,
      not raw spring or smoothing constants. -->
 <script lang="ts">
-  import { doc, edit } from '../../../lib/doc.svelte.ts'
+  import { doc, edit, zoomLook } from '../../../lib/doc.svelte.ts'
   import { defaultStyle, type Style } from '../../../shared/project.ts'
   import { setAutoZoom } from '../../../engine/zoom/index.ts'
   import Section from '../../../ui/Section.svelte'
@@ -28,7 +28,7 @@
   <Segmented
     ariaLabel="Screen animation"
     value={st.screenAnimation}
-    onchange={(v) => edit((p) => setAutoZoom(p, doc.events, { ...p.style, screenAnimation: v }))}
+    onchange={(v) => edit((p) => setAutoZoom(p, doc.events, { ...p.style, screenAnimation: v }, zoomLook()))}
     options={[
       { value: 'focused', label: 'Focused' },
       { value: 'smooth', label: 'Smooth' },

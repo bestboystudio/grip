@@ -297,7 +297,7 @@ async function make(run: Run, demo: Demo, frame: Frame, versionOf: string | unde
   const text = [
     `Recorded “${run.name}”: ${seconds} s, ${count(steps.length, 'step')}, each one done.`,
     ...steps.map((s) => `- ${s.index} at ${s.time} s: ${s.label}`),
-    `Project: ${bundle} (auto zooms on its clicks and typing, as after a recording; get_project and edit_project work on it)`,
+    `Project: ${bundle} (directed as a recording is; get_project and edit_project work on it)`,
     file(mp4, 'MP4'),
     file(gif, 'GIF'),
   ].join('\n') + shared + (images.length ? `\nImage n is step n as it ended, as get_frame renders it.${missing}` : missing)

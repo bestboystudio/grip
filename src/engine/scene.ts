@@ -8,7 +8,7 @@
 // drawings stay locked to content), inside the screen's viewport (the whole output except in split
 // layouts). Camera, keystrokes, and captions are drawn after it, unzoomed.
 
-import { screenCrop, type Background, type Project, type Rect, type Style, type Transcript } from '../shared/project.ts'
+import { MIN_LEVEL, screenCrop, type Background, type Project, type Rect, type Style, type Transcript } from '../shared/project.ts'
 import type { InputEvent } from '../shared/events.ts'
 import { timeMap, toSource, type TimeMap } from '../shared/timemap.ts'
 import { prepareLayout, layoutAt, hugRatio } from './layout.ts'
@@ -235,11 +235,13 @@ export function layoutOf(project: Project, map: TimeMap, transcript: Transcript 
   return prepareLayout(input, map, unitOf(input))
 }
 
-/** The auto zoom level at which body text, 13 pt as macOS's system font, is 26 px in a 1080p export: from
+/** The auto zoom level at which body text, 13 pt as macOS's system font, is 16 px in a 1080p export: from
  *  the recording's pixels per point and where the layout puts it. A 27" display at its default scale takes
- *  2.65x, a 14" laptop 1.8x, a window 800 pt tall 1.5x; a fixed 2x left a large display's text small and
- *  pushed a window's past the frame. Within the Default level's 1.25-4x, on its 0.05 steps. An iPhone's
- *  text is large for its frame (3 px per point, 17 pt body text), so a phone recording zooms in the least.
+ *  1.65x, a 16" laptop 1.25x, and 4K at one pixel per point 2.45x, up to 4x, on the Default level's 0.05 steps.
+ *  1 where the text needs less than MIN_LEVEL, on a 14" laptop, in a window, on a phone: the take plays wide,
+ *  since a zoom there moves the picture and shows nothing more. A fixed 2x pushed a window's form past the
+ *  frame. Aimed at 26 px, a 27" display took 2.65x: a shot showed a seventh of the screen, the cursor left
+ *  it within seconds, and no view stayed.
  *  ponytail: the layout counts as it is when the auto zooms are made; a preset or padding changed later
  *  leaves the level, and Default level offers the new one as its reset. */
 export function readableLevel(project: Project): number {
@@ -247,7 +249,8 @@ export function readableLevel(project: Project): number {
   const rect = s && layoutAt(layoutOf(project, timeMap(project.clips)), 0).screen?.rect
   if (!s || !rect) return 2
   const text = 13 * (s.scale || 1) * (rect.w / s.width) // px at 1x
-  return Math.round(Math.min(Math.max(26 / text, 1.25), 4) * 20) / 20
+  const level = 16 / text
+  return level < MIN_LEVEL ? 1 : Math.round(Math.min(level, 4) * 20) / 20
 }
 
 /** The `outputSize` height at which the screen keeps its own pixels, one to one: a still's image renders as

@@ -16,10 +16,10 @@
   const z = $derived(selected[0])
   const screen = $derived(project.sources.screen)
   const crop = $derived(screenCrop(project)) // the picker shows the part of the screen the video does
-  const readable = $derived(readableLevel(project)) // where Default level resets to: body text 26 px at 1080p
+  const readable = $derived(readableLevel(project)) // where Default level resets to: body text 16 px at 1080p, or 1, no zoom, where it is that large
 
   const setAuto = (enabled: boolean) => edit((p) => setAutoZoom(p, doc.events, { ...p.style, autoZoom: { ...p.style.autoZoom, enabled } }, zoomLook()))
-  const setAutoLevel = (level: number, merge?: string) => edit((p) => setAutoZoom(p, doc.events, { ...p.style, autoZoom: { ...p.style.autoZoom, level } }), merge)
+  const setAutoLevel = (level: number, merge?: string) => edit((p) => setAutoZoom(p, doc.events, { ...p.style, autoZoom: { ...p.style.autoZoom, level } }, zoomLook()), merge)
 
   /** Apply a change to every selected zoom. */
   function each(fn: (x: Zoom) => void, merge?: string) {
@@ -118,8 +118,13 @@
 {/if}
 
 <Section title="Auto zoom">
-  <Toggle label="Zoom on clicks and typing" hint="Automatic zooms are ordinary timeline items you can edit or turn off one by one. Turn it off for new recordings in Settings." checked={auto.enabled} onchange={setAuto} />
-  <Slider label="Default level" value={auto.level} min={1.25} max={4} step={0.05} initial={readable} disabled={!auto.enabled} format={level} onchange={setAutoLevel} />
+  <Toggle
+    label="Zoom on clicks and typing"
+    hint={auto.level > 1 ? 'Automatic zooms are ordinary timeline items you can edit or turn off one by one. Turn it off for new recordings in Settings.' : 'The text in this recording is large enough to read, so it plays without zooms. Raise the default level to zoom in.'}
+    checked={auto.enabled}
+    onchange={setAuto}
+  />
+  <Slider label="Default level" value={auto.level} min={1} max={4} step={0.05} initial={readable} disabled={!auto.enabled} format={(v) => (v > 1 ? level(v) : 'None')} onchange={setAutoLevel} />
 </Section>
 
 <style>

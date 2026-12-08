@@ -8,7 +8,7 @@
 // applies a list to a closed project on disk; an open editor applies it as one undo step
 // (Editor.svelte). Pure: node:test runs it.
 
-import { CAPTION_FONTS, uid, type Project, type Style, type Transcript, type Zoom, type ZoomLook } from './project.ts'
+import { CAPTION_FONTS, MIN_LEVEL, uid, type Project, type Style, type Transcript, type Zoom, type ZoomLook } from './project.ts'
 import { clipAt, cuts, mapRange, removeOutputRange, restoreCut, setSpeed, timeMap, toSource, type Cut } from './timemap.ts'
 
 type Captions = Style['captions']
@@ -141,10 +141,10 @@ export function parseEdits(x: unknown): Edit[] {
   })
 }
 
-/** A zoom the user adds, from the timeline or an agent: the project's auto zoom level, following the
- *  cursor unless it aims at a point, in the look of the last zoom picked (settings.zoomLook). */
+/** A zoom the user adds, from the timeline or an agent: the project's auto zoom level, MIN_LEVEL where the take
+ *  plays wide, following the cursor unless it aims at a point, in the look of the last zoom picked (settings.zoomLook). */
 export function newZoom(p: Project, start: number, end: number, look: ZoomLook, at?: { x: number; y: number }, level?: number): Zoom {
-  return { id: uid(), start, end, level: level ?? (p.style.autoZoom.level || 2), target: at ? { kind: 'point', ...at } : { kind: 'cursor' }, enabled: true, ...look }
+  return { id: uid(), start, end, level: level ?? Math.max(p.style.autoZoom.level || 2, MIN_LEVEL), target: at ? { kind: 'point', ...at } : { kind: 'cursor' }, enabled: true, ...look }
 }
 
 /** Apply `edits` (from parseEdits, with resolveWordEdits' ranges and texts) to `p` in place, all or
