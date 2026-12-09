@@ -23,6 +23,8 @@
 //             and the toolbar is on every Space again.
 //   shared    A share that starts or ends under the open toolbar, picking included, shows within 2 s: Present
 //             says so, and the bar grows or shrinks about its middle. Closed, the toolbar asks no more.
+//   tips      The toolbar's and the recording controls' tooltips show in the tip window, above the bar they
+//             have no room in: hovered, morphed to the next control, closed when left or when the bar hides.
 // Each quit is app.quit() through the main process's inspector, what ⌘Q calls: a signal quits only once.
 // Esc, displays coming and going, and drags need real input or hardware: electron/shell/shell.test.ts runs them
 // through the phase reducer, and src/windows/area/drag.test.ts the drag rule.
@@ -386,6 +388,53 @@ const scenarios: Record<string, [env: Record<string, string>, (g: Grip) => Promi
       await share(true)
       await sleep(2_000)
       check(!(await bar()).shared, 'nothing asks while the toolbar is closed')
+      await g.quit()
+      const { code } = await g.exit()
+      check(code === 0, `Grip exits 0 (${code})`)
+    },
+  ],
+  tips: [
+    {},
+    async (g) => {
+      // Pointer events as the page hears them; main's watch of the real pointer is off in a hidden run.
+      const point = async (route: string, selector: string, type: string) =>
+        evaluate((await g.page(route))!.webSocketDebuggerUrl, `document.querySelector(${JSON.stringify(selector)}).dispatchEvent(new PointerEvent('${type}', { pointerType: 'mouse' }))`)
+      /** The open bubble's text ('' when closed), and whether it sits above its anchor. */
+      const bubble = async () =>
+        evaluate(
+          (await g.page('tip'))!.webSocketDebuggerUrl,
+          `(() => {
+            const text = document.querySelector('.tooltip.open .tooltip-text:not(.tooltip-ghost)')?.textContent ?? ''
+            const stand = [...document.querySelectorAll('.tooltip-stand')].at(-1)?.getBoundingClientRect()
+            return { text, above: !!stand && document.querySelector('.tooltip-bubble').getBoundingClientRect().bottom <= stand.top }
+          })()`,
+        ) as Promise<{ text: string; above: boolean }>
+      const says = (text: string, what: string) => g.until(async () => ((await bubble().catch(() => null))?.text === text ? true : null), 3_000, what).catch(() => false)
+      const drawn = async () => evaluate((await g.page('recorder'))!.webSocketDebuggerUrl, `!!document.querySelector('.gear')`)
+      await g.until(async () => (await g.phase()) === 'toolbar' && (await drawn()), 10_000, 'the toolbar')
+      await point('recorder', '.gear', 'pointerenter')
+      check(await says('Recording settings', 'the gear tooltip'), 'the gear names itself')
+      check((await bubble()).above, 'above the bar, outside its panel')
+      await point('recorder', '.gear', 'pointerleave')
+      await point('recorder', '.close', 'pointerenter')
+      check(await says('CloseEsc', 'the close tooltip'), 'it morphs to the next control, its key beside')
+      await point('recorder', '.close', 'pointerleave')
+      check(await says('', 'the tooltip closed'), 'it closes when the pointer leaves')
+      await point('recorder', '.gear', 'pointerenter')
+      await says('Recording settings', 'the gear tooltip again')
+      // A hidden window never hides, so it never says so: this sends what the toolbar's hide sends on screen.
+      await evaluate((await targets(INSPECT))[0].webSocketDebuggerUrl, `process._linkedBinding('electron_browser_base_window').BaseWindow.getAllWindows().find((w) => w.webContents.getURL().includes('#/recorder')).emit('hide')`)
+      check(await says('', 'the tooltip gone with the bar'), 'it goes when the bar hides')
+      await g.invoke('recorder', 'shell:close-picker')
+      // The recording controls, the toolbar's place while recording.
+      await new Promise((r) => spawn(electron as unknown as string, ['.'], { env: base, stdio: 'ignore' }).on('exit', r))
+      await g.start()
+      await g.until(async () => (await g.phase()) === 'recording', 10_000, 'the recording')
+      await g.until(() => g.page('widget'), 10_000, 'the controls')
+      await point('widget', '[aria-label="Pause"]', 'pointerenter')
+      check(await says('Pause⌥⇧⌘P', 'the pause tooltip'), 'the recording controls name theirs')
+      await g.invoke('recorder', 'shell:command', 'stop')
+      await g.until(async () => (await g.phase()) === 'idle', 20_000, 'the take saved')
       await g.quit()
       const { code } = await g.exit()
       check(code === 0, `Grip exits 0 (${code})`)

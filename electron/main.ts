@@ -25,6 +25,7 @@ import { afterToolbar, command, editorsDone, isQuitting, openFilesOrAlert, openO
 import { setAppMenu } from './shell/menu.ts'
 import { createTray } from './shell/tray.ts'
 import { registerGrant } from './shell/grant.ts'
+import { registerTip } from './shell/tip.ts'
 import { registerAgents } from './agents.ts'
 import { restartAsked, restartedToUpdate, startUpdates } from './shell/update.ts'
 import { inTurn, parseLaunch, parseGripUrl } from './shell/url.ts'
@@ -129,6 +130,7 @@ app.whenReady().then(() => {
   registerSettings()
   registerRecorder()
   registerGrant()
+  registerTip()
   registerAgents()
   watchDisplays()
   ready = true

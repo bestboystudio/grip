@@ -31,6 +31,8 @@ The native macOS app around everything else.
   Grip that opened to present by itself took the screen from a user who forgot the share and came to record.
   The toolbar names one source: a button with the mode picked last, whose menu holds Display, Window, Area, and Device, and the camera, the microphone, and system audio are an icon each, named in their menus and tooltips.
   Four source buttons and three named inputs side by side made a bar 970 pt long, too much to read at a glance; it is 518 pt.
+  The toolbar's and the recording controls' tooltips are the shared one (`src/ui/tooltip.ts`), drawn by a click-through tip window over the panel's work area (`electron/shell/tip.ts`): each panel is its bar's size, with no room for a bubble.
+  Native `title` tooltips showed late or never on those panels, and the icons went unnamed.
   A countdown on it keeps Cancel on the bar: the zoom hint shows its keycap without its words, and an app's name longer than the room left ends in an ellipsis.
   The presentation's Capture goes to the toolbar, and the toolbar's Present goes back: the capture skill has the mode.
   The end of onboarding opens the picker like the shortcut does: Continue asked for it, and a new user facing the toolbar alone does not know what comes next.
