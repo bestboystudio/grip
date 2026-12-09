@@ -7,6 +7,8 @@
   import { letter } from '../../engine/overlays/annotate.ts'
   import { setSettings, shell } from './shell.svelte.ts'
 
+  /** The keycap without its words: on the toolbar, where an app's name needs the room. */
+  let { short = false }: { short?: boolean } = $props()
   const on = $derived(!!shell.settings?.autoZoom)
 
   function key(e: KeyboardEvent) {
@@ -22,7 +24,7 @@
   {#key on}
     <span class="state" in:blur={{ amount: 2, duration: 200 }}><UiIcon name={on ? 'zoom' : 'zoom-off'} size={16} />{on ? 'Auto zoom' : 'No auto zoom'}</span>
   {/key}
-  <span class="key"><kbd>Z</kbd>{on ? 'to turn off' : 'to turn on'}</span>
+  <span class="key"><kbd>Z</kbd>{#if !short}{on ? 'to turn off' : 'to turn on'}{/if}</span>
 </div>
 
 <style>

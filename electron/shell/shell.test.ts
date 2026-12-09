@@ -116,6 +116,8 @@ test('the recording controls show where the toolbar was, on two displays of one 
   assert.deepEqual(spotOn(bar, left, undefined, 20), { x: 832, y: 1356, ...bar })
   // Left half off the edge: it comes back whole, where it was.
   assert.deepEqual(spotOn(bar, right, { x: 4700, y: 900, ...bar }, 20), { x: 4224, y: 900, ...bar })
+  // Wider while the screen is shared: it keeps its center, not its left edge.
+  assert.deepEqual(spotOn({ width: 1000, height: 64 }, right, dragged, 20), { x: 2948, y: 100, width: 1000, height: 64 })
   // The widget takes the toolbar's place, centered on it, on the toolbar's display.
   const widget = { width: 316, height: 48 }
   assert.deepEqual(inPlaceOf(widget, dragged, right.workArea), { x: 3290, y: 108, ...widget })
@@ -180,12 +182,12 @@ const ev = {
   lock: (on: boolean): Event => ({ type: 'lock', on }),
   quit: (on: boolean): Event => ({ type: 'quit', on }),
   tick: { type: 'tick' } as Event,
-  present: (start: 'frozen' | 'live' = 'frozen'): Event => ({ type: 'present', display: 1, start }),
+  present: { type: 'present', display: 1 } as Event,
   through: (on: boolean): Event => ({ type: 'through', on }),
 }
 const calls = (fx: Effect[]) => fx.flatMap((f) => ('call' in f ? [f.call] : []))
 const picking = (mode: Mode = 'area', drag = false): Phase => ({ kind: 'picking', mode, drag })
-const presenting = (through = false): Phase => ({ kind: 'presenting', display: 1, start: 'frozen', through })
+const presenting = (through = false): Phase => ({ kind: 'presenting', display: 1, through })
 /** A take that records, from the area picker's countdown. */
 const recordingArea = () => go(picking(), ev.count(), ev.start(), ev.engine('starting'), ev.engine('recording'))
 
@@ -482,7 +484,7 @@ test('phase: edge cases by phase (spec section 7)', () => {
   assert.equal(twice.effects.length, 1)
   // Every event is legal in every phase.
   const phases: Phase[] = [initial.phase, { kind: 'toolbar' }, picking(), picking('area', true), go(picking(), ev.count()).phase, go(picking(), ev.start()).phase, go(picking(), ev.start(), ev.engine('starting')).phase, r.phase, go(r.state, ev.cmd('stop')).phase, go(r.state, ev.cmd('stop'), ev.engine('idle', true)).phase, go(picking(), ev.fail()).phase, presenting(), presenting(true)]
-  const every: Event[] = [ev.present(), ev.present('live'), ev.through(true), ev.through(false), ev.open(), ev.open('area'), ev.record(), ev.pick('window'), ev.pick(null), ev.esc, ev.close, ev.drag(true), ev.drag(false), ev.count(), ev.count(false), ev.count(true, 'toolbar'), ev.start(), ev.finished, ev.fail(), ev.fail('screen'), ev.dismissed, ev.answer(true), ev.answer(false), ev.draw(), ev.draw(false), ev.controls(false), ev.controls(true), ev.settings(false), ev.display, ev.gone, ev.lock(true), ev.lock(false), ev.quit(true), ev.quit(false), ev.tick]
+  const every: Event[] = [ev.present, ev.through(true), ev.through(false), ev.open(), ev.open('area'), ev.record(), ev.pick('window'), ev.pick(null), ev.esc, ev.close, ev.drag(true), ev.drag(false), ev.count(), ev.count(false), ev.count(true, 'toolbar'), ev.start(), ev.finished, ev.fail(), ev.fail('screen'), ev.dismissed, ev.answer(true), ev.answer(false), ev.draw(), ev.draw(false), ev.controls(false), ev.controls(true), ev.settings(false), ev.display, ev.gone, ev.lock(true), ev.lock(false), ev.quit(true), ev.quit(false), ev.tick]
   for (const st of ['idle', 'starting', 'recording', 'paused', 'stopping'] as RecState[]) every.push(ev.engine(st), ev.engine(st, true))
   for (const c of ['stop', 'pause', 'resume', 'toggle-pause', 'cancel', 'restart', 'delete'] as Command[]) every.push(ev.cmd(c))
   for (const ph of phases) for (const e of every) assert.ok(reduce({ ...initial, phase: ph }, e, 0).state, `${e.type} in ${ph.kind}`)
@@ -519,9 +521,9 @@ test('phase: reproduction scenarios that are pure (spec 10.3)', () => {
 
 test('phase: presenting takes one display, and gives Esc to the app under it with the mouse', () => {
   // From nothing, the toolbar, or a pick; never once a take is on its way.
-  for (const from of [initial.phase, { kind: 'toolbar' } as Phase, picking()]) assert.deepEqual(go(from, ev.present('live')).phase, { kind: 'presenting', display: 1, start: 'live', through: false })
-  assert.equal(go(picking(), ev.count(), ev.present()).kind, 'counting')
-  assert.equal(go(recordingArea().state, ev.present()).kind, 'recording')
+  for (const from of [initial.phase, { kind: 'toolbar' } as Phase, picking()]) assert.deepEqual(go(from, ev.present).phase, presenting())
+  assert.equal(go(picking(), ev.count(), ev.present).kind, 'counting')
+  assert.equal(go(recordingArea().state, ev.present).kind, 'recording')
   // Its own overlay, no toolbar, no camera bubble or notes.
   assert.deepEqual([overlaysFor(presenting()), toolbarShown(presenting()), helpersShown(presenting())], ['present', false, false])
   // Esc closes it, but not while the live screen has the mouse: the key is that app's.

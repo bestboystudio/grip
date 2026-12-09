@@ -164,7 +164,7 @@ unsafe extern "C" {
     fn CGSIsScreenWatcherPresent() -> bool;
 }
 
-/// Whether something watches the screen: another app shares or records it. Grip then opens to present
+/// Whether something watches the screen: another app shares or records it. The toolbar's Present says so
 /// (electron/shell/recorder.ts). macOS has no public call for it, and the window server answers this one.
 #[napi]
 pub fn screen_watched() -> bool {

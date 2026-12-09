@@ -89,6 +89,7 @@ Screen, window, area, and device recording.
   The overlay says so with `shell:dragging(on)`; while on, the record shortcut and ↩ are ignored, and Esc sends `shell:end-drag`, which puts back the area from before the drag.
   A toolbar that stayed up during a drag covered the edge being dragged, and a drag cut short by the system left it hidden for good.
 - Presenting is the picker's overlay on one display, the one under the mouse, with a bar under the menu bar (`src/windows/area/Present.svelte`).
+  Only the toolbar's Present opens it, and it opens Frozen with the pen: the user asked to draw on what is there.
   The bar picks what lies under the drawing: Frozen (the screen as it was), Blank (a board), or Live (the screen as it is), on 1, 2, and 3.
   Each keeps its own shapes and undo, drawn with the screenshot's tools; pixelating needs pixels, so only Frozen has it.
   Off, the tool keeps its place: a bar whose width followed the backdrop jumped under the pointer at each switch.
@@ -105,6 +106,7 @@ Screen, window, area, and device recording.
   The record shortcut closes a presentation, so there is a way out while Esc is not ours.
   Its overlay has no content protection: the drawing is for the people watching.
   `native.screenWatched()` says another app watches the screen, from the window server, since macOS has no public call for it.
+  It never opens a presentation: the toolbar's Present says the screen is shared (see app-shell), and the user chooses.
   `STUDIO_FAKE_SHARED=1` says so in a hidden run, which never asks the window server.
 - One recording session exists at a time.
   Start, pause, resume, finish, cancel, and restart are idempotent and race-free under key spam and errors.

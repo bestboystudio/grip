@@ -21,6 +21,8 @@
 //             keyboard and covers every display for a moment each time.
 //   moved     The toolbar, off screen, pulled onto this Space as `reveal` pulls a panel shown off it: Grip lives on,
 //             and the toolbar is on every Space again.
+//   shared    A share that starts or ends under the open toolbar, picking included, shows within 2 s: Present
+//             says so, and the bar grows or shrinks about its middle. Closed, the toolbar asks no more.
 // Each quit is app.quit() through the main process's inspector, what ⌘Q calls: a signal quits only once.
 // Esc, displays coming and going, and drags need real input or hardware: electron/shell/shell.test.ts runs them
 // through the phase reducer, and src/windows/area/drag.test.ts the drag rule.
@@ -331,6 +333,8 @@ const scenarios: Record<string, [env: Record<string, string>, (g: Grip) => Promi
       // The toolbar, off screen, pulled onto this Space as `reveal` pulls a panel shown off it: Electron's panel
       // puts every Space back into each behavior it is given, and AppKit threw on that with MoveToActiveSpace,
       // which quit Grip. A hidden run never shows a window, so it never asks where one is: this asks for the move.
+      // Its page answers first: the window's URL is empty until the page commits, which a warm launch beat.
+      await g.until(async () => (await g.phase()) === 'toolbar', 10_000, 'the toolbar')
       const addon = JSON.stringify(join(repo, 'native/studio.darwin-arm64.node')) // as electron/native.ts loads it: the same module
       const kept = await evaluate(
         (await targets(INSPECT))[0].webSocketDebuggerUrl,
@@ -345,6 +349,43 @@ const scenarios: Record<string, [env: Record<string, string>, (g: Grip) => Promi
         })()`,
       ).catch((err) => `${err}`)
       check(kept === true, `the toolbar pulled onto this Space stays on every Space (${kept})`)
+      await g.quit()
+      const { code } = await g.exit()
+      check(code === 0, `Grip exits 0 (${code})`)
+    },
+  ],
+  shared: [
+    {},
+    async (g) => {
+      // A share that starts or ends under the open toolbar shows within a second: Present says so, and the bar
+      // grows or shrinks about its middle. A hidden run reads STUDIO_FAKE_SHARED, set here in the main process.
+      type Bar = { shared: boolean; toolbar: { x: number; width: number } }
+      const bar = async () => (await g.invoke('recorder', 'shell:state')) as Bar
+      const share = async (on: boolean) => evaluate((await targets(INSPECT))[0].webSocketDebuggerUrl, on ? `process.env.STUDIO_FAKE_SHARED = '1'` : `delete process.env.STUDIO_FAKE_SHARED`)
+      const says = async () => evaluate((await g.page('recorder'))!.webSocketDebuggerUrl, `document.querySelector('.present')?.textContent ?? ''`) as Promise<string>
+      const middle = (b: Bar) => b.toolbar.x + b.toolbar.width / 2
+      await g.until(async () => (await g.phase()) === 'toolbar' && (await says()), 10_000, 'the toolbar')
+      const narrow = await bar()
+      check(!narrow.shared && !(await says()).includes('shared'), 'the toolbar opens unshared')
+      await share(true)
+      const wide = await g.until(async () => ((await bar()).shared ? bar() : null), 2_000, 'the share to show').catch(() => null)
+      check(wide, 'a share that starts under the open toolbar shows within 2 s')
+      if (wide) check(wide.toolbar.width > narrow.toolbar.width && middle(wide) === middle(narrow), `the bar grows about its middle (${narrow.toolbar.width} -> ${wide.toolbar.width})`)
+      check((await says()).includes('Your screen is shared'), 'Present says the screen is shared')
+      // Picking freezes the screen, and the toolbar still follows the share.
+      await g.invoke('recorder', 'shell:pick', 'area')
+      await g.until(async () => (await g.phase()) === 'picking', 5_000, 'the picker')
+      await share(false)
+      const back = await g.until(async () => (!(await bar()).shared ? bar() : null), 2_000, 'the share to end').catch(() => null)
+      check(back, 'a share that ends while picking shows within 2 s')
+      if (back) check(back.toolbar.width === narrow.toolbar.width && middle(back) === middle(narrow), 'the bar shrinks back about its middle')
+      check(!(await says()).includes('shared'), 'Present no longer says so')
+      // Closed, the toolbar asks no more.
+      await g.invoke('recorder', 'shell:close-picker')
+      await g.until(async () => (await g.phase()) === 'idle', 5_000, 'the picker closed')
+      await share(true)
+      await sleep(2_000)
+      check(!(await bar()).shared, 'nothing asks while the toolbar is closed')
       await g.quit()
       const { code } = await g.exit()
       check(code === 0, `Grip exits 0 (${code})`)

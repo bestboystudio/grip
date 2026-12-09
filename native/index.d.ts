@@ -294,7 +294,7 @@ export interface Rotation {
 }
 
 /**
- * Whether something watches the screen: another app shares or records it. Grip then opens to present
+ * Whether something watches the screen: another app shares or records it. The toolbar's Present says so
  * (electron/shell/recorder.ts). macOS has no public call for it, and the window server answers this one.
  */
 export declare function screenWatched(): boolean
