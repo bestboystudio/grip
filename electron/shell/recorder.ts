@@ -120,7 +120,8 @@ let toolbar: BrowserWindow | null = null
 let spot: Rectangle | null = null
 /** The toolbar on display `d`: where the user last dragged it there, else bottom center. Keyed by display id,
  *  never its name: two monitors of one model share a name. */
-const toolbarSpot = (d: Display) => (spot = spotOn({ ...TOOLBAR, width: TOOLBAR.width + (watched ? SHARED : 0) }, d, settings().windows[`recorder@${d.id}`], 20))
+const toolbarSize = () => ({ ...TOOLBAR, width: TOOLBAR.width + (watched ? SHARED : 0) })
+const toolbarSpot = (d: Display) => (spot = spotOn(toolbarSize(), d, settings().windows[`recorder@${d.id}`], 20))
 /** Waiting for the toolbar to draw itself (shell:painted), null once it has: shown before that it is an
  *  empty panel, and its page may not listen for commands yet. */
 let unpainted: Array<() => void> | null = []
@@ -500,10 +501,22 @@ export function showPicker(m: Mode | null = settings().mode ?? 'area') {
 /** Another app shares or records the screen, as the window server says. Hidden runs (agents, tests) never
  *  ask: STUDIO_FAKE_SHARED says so there. */
 const shared = () => (hidden ? !!process.env.STUDIO_FAKE_SHARED : native.screenWatched())
-/** As of the picker's last open (syncToolbar): the toolbar's Present says so, and nothing opens by itself.
- *  ponytail: read once per open; a share that starts under an open toolbar shows at the next open. Ask
- *  every second while the picker is open if that turns out to matter. */
+/** As of the last ask, each second while the picker is open (syncToolbar): the toolbar's Present says so,
+ *  and nothing opens by itself. */
 let watched = false
+let sharePoll: ReturnType<typeof setInterval> | undefined
+/** A share that starts or ends under the open toolbar: Present says so at once, and the bar grows or shrinks
+ *  about its middle. Not while the screen freezes: the window server may count that capture of ours. */
+function askShared() {
+  if (freezing || shared() === watched) return
+  watched = !watched
+  const t = toolbar
+  if (t && !t.isDestroyed()) {
+    const b = t.getBounds()
+    t.setBounds((spot = inPlaceOf(toolbarSize(), b, screen.getDisplayMatching(b).workArea))) // spot: no drag to save
+  }
+  broadcast()
+}
 
 /** Present on the display under the mouse, frozen as it is now, to draw on at once. */
 function present() {
@@ -537,7 +550,10 @@ function syncToolbar(prev: State) {
   if (pickerOpen(st.phase) && !pickerOpen(prev.phase)) {
     watched = shared()
     controller().setBounds(toolbarSpot(activeDisplay()))
+    clearInterval(sharePoll)
+    sharePoll = setInterval(askShared, 1000)
   }
+  if (!pickerOpen(st.phase)) clearInterval(sharePoll)
   if (!bar(st)) return void toolbar?.hide()
   if (bar(prev)) return // wanted already: it shows, or is on its way
   // A picker on fresh overlays: they bring the toolbar once the screen is frozen (openOverlays, showOverlay).
@@ -671,6 +687,8 @@ const stillOf = (id: number) => stills.get(id) ?? stills.set(id, Promise.withRes
 /** Every display is frozen. The rest of ours (the camera bubble, speaker notes) shows after it: it takes
  *  the mouse, which would end a hover under it before the capture. */
 let frozen: Promise<unknown> = Promise.resolve()
+/** Freezes under way: askShared waits them out. */
+let freezing = 0
 /** Overlays on screen while their display freezes: click-through and never key until their still is in
  *  (showOverlay), so a menu or a hover under them stays open for the capture. */
 const passive = new Set<BrowserWindow>()
@@ -706,13 +724,14 @@ function openOverlays(want: 'picker' | 'backdrop' | 'present') {
   }
   if (early.length && picker) showToolbar(false)
   const ours = hidden ? [] : early.map((w) => Number(w.getMediaSourceId().split(':')[1])) // "window:<CGWindowID>:0"
+  freezing++
   frozen = Promise.all(
     screen.getAllDisplays().map(async (d) => {
       const { resolve } = stillOf(d.id) // this pick's: a capture done after it closed goes nowhere
       const freeze = picker || d.id === only
       resolve(freeze ? await capture.still(d.id, ours).catch(() => null) : null)
     }),
-  )
+  ).finally(() => freezing--)
   // Each takes over once it has painted its still (shell:ready); one that never does can't hold the picker back.
   for (const w of windowsOf('area')) setTimeout(() => showOverlay(w), 2000)
 }

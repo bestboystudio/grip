@@ -62,7 +62,7 @@ export const shell = $state({
   selection: null as Settings['area'], // the area being picked, on one display
   area: null as { display: number; rect: EngineRect } | null, // the area being recorded
   present: null as { display: number } | null, // presenting on this display
-  shared: false, // another app watches the screen (a call that shares it, a recorder), as of the picker's open
+  shared: false, // another app watches the screen (a call that shares it, a recorder), asked each second while the picker is open
   drawing: false, // the pen is on (while recording)
   inkDisplay: null as number | null, // the display being recorded, where the pen draws
   elapsed: 0, // seconds recorded as of `at`
