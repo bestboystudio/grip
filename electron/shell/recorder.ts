@@ -122,6 +122,21 @@ let spot: Rectangle | null = null
  *  never its name: two monitors of one model share a name. */
 const toolbarSize = () => ({ ...TOOLBAR, width: TOOLBAR.width + (watched ? SHARED : 0) })
 const toolbarSpot = (d: Display) => (spot = spotOn(toolbarSize(), d, settings().windows[`recorder@${d.id}`], 20))
+/** The toolbar moved in the last 150 ms: a drag of its own under way (dragBy sets its origin each frame), or
+ *  a move of ours settling. */
+let settling: ReturnType<typeof setTimeout> | undefined
+/** The toolbar follows the pointer across displays while it shows: on the display the pointer is on, where
+ *  the user left it there (bottom center before that). Not while it counts down, drags, or has a menu open,
+ *  which would stay behind. True when it moved. A toolbar that stayed where the picker opened left the user
+ *  hunting for it on a second screen. */
+function follow(): boolean {
+  const t = toolbar
+  if (!t || t.isDestroyed() || !bar(st) || st.phase.kind === 'counting' || settling || menus.size) return false
+  const d = activeDisplay()
+  if (screen.getDisplayMatching(t.getBounds()).id === d.id) return false
+  t.setBounds(toolbarSpot(d))
+  return true
+}
 /** Waiting for the toolbar to draw itself (shell:painted), null once it has: shown before that it is an
  *  empty panel, and its page may not listen for commands yet. */
 let unpainted: Array<() => void> | null = []
@@ -459,10 +474,10 @@ function controller(): BrowserWindow {
   unpainted = []
   // Dragged by its handle (or any gap between buttons): that display keeps the spot, and the overlays keep
   // their cards clear of it. Saved once it settles: a drag moves it every frame.
-  let settle: ReturnType<typeof setTimeout> | undefined
   win.on('move', () => {
-    clearTimeout(settle)
-    settle = setTimeout(() => {
+    clearTimeout(settling)
+    settling = setTimeout(() => {
+      settling = undefined
       const b = toolbarBounds()
       if (!b || JSON.stringify(b) === JSON.stringify(spot)) return
       setSettings({ windows: { ...settings().windows, [`recorder@${screen.getDisplayMatching(b).id}`]: (spot = b) } })
@@ -505,6 +520,8 @@ const shared = () => (hidden ? !!process.env.STUDIO_FAKE_SHARED : native.screenW
  *  and nothing opens by itself. */
 let watched = false
 let sharePoll: ReturnType<typeof setInterval> | undefined
+/** Ten times a second while the picker is open: the toolbar follows the pointer (follow). */
+let followPoll: ReturnType<typeof setInterval> | undefined
 /** A share that starts or ends under the open toolbar: Present says so at once, and the bar grows or shrinks
  *  about its middle. Not while the screen freezes: the window server may count that capture of ours. */
 function askShared() {
@@ -552,13 +569,20 @@ function syncToolbar(prev: State) {
     controller().setBounds(toolbarSpot(activeDisplay()))
     clearInterval(sharePoll)
     sharePoll = setInterval(askShared, 1000)
+    clearInterval(followPoll)
+    followPoll = setInterval(() => follow() && broadcast(), 100)
   }
-  if (!pickerOpen(st.phase)) clearInterval(sharePoll)
+  if (!pickerOpen(st.phase)) {
+    clearInterval(sharePoll)
+    clearInterval(followPoll)
+  }
   if (!bar(st)) return void toolbar?.hide()
   if (bar(prev)) return // wanted already: it shows, or is on its way
   // A picker on fresh overlays: they bring the toolbar once the screen is frozen (openOverlays, showOverlay).
   if (overlaysFor(st.phase) === 'picker' && !overlaysOpen) return
-  // Back after a drag, or the lock screen: the keyboard stays where it is.
+  // Back after a drag or a countdown, on the display the pointer is on now; after the lock screen too. The
+  // keyboard stays where it is.
+  follow()
   showToolbar(!((prev.phase.kind === 'picking' && prev.phase.drag) || prev.locked))
 }
 

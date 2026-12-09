@@ -9,6 +9,7 @@
 //   tip:ready                       its page listens: the ops sent while it loaded go to it now
 import { BrowserWindow, ipcMain, screen, type Point, type Rectangle } from 'electron'
 import { hidden, openWindow, protect, reveal } from '../windows.ts'
+import { quitIsConfirmed } from '../work.ts'
 
 let tip: BrowserWindow | null = null
 let waiting: unknown[][] | null = [] // ops for the page while it loads; null once it listens
@@ -51,7 +52,9 @@ export function registerTip() {
   })
   ipcMain.handle('tip:op', (e, id: number, rect: Rectangle, op: string, request: unknown) => {
     const from = BrowserWindow.fromWebContents(e.sender)
-    if (!from || from.isDestroyed()) return
+    // Nothing once a quit is decided: it closes every window, and a tip window made after that (the recording
+    // controls' buttons each hide their tooltip as the take ends) kept the quit from ever ending.
+    if (!from || from.isDestroyed() || quitIsConfirmed()) return
     const w = tipWindow()
     const b = from.getContentBounds()
     const area = screen.getDisplayMatching(b).workArea

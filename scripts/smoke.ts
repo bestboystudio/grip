@@ -25,6 +25,9 @@
 //             says so, and the bar grows or shrinks about its middle. Closed, the toolbar asks no more.
 //   tips      The toolbar's and the recording controls' tooltips show in the tip window, above the bar they
 //             have no room in: hovered, morphed to the next control, closed when left or when the bar hides.
+//   displays  Two displays and a pointer the smoke moves, main's `screen` answering from them: the toolbar follows
+//             the pointer onto the other display, and back, each time at the spot that display keeps, a drag's
+//             included (electron/shell/recorder.ts, follow).
 // Each quit is app.quit() through the main process's inspector, what ⌘Q calls: a signal quits only once.
 // Esc, displays coming and going, and drags need real input or hardware: electron/shell/shell.test.ts runs them
 // through the phase reducer, and src/windows/area/drag.test.ts the drag rule.
@@ -36,6 +39,7 @@ import { pathToFileURL } from 'node:url'
 import electron from 'electron'
 import { createServer } from 'vite'
 import { quitPrompt, type Kind, type Work } from '../electron/work.ts'
+import type { Rect } from '../electron/shell/bounds.ts'
 
 const repo = join(import.meta.dirname, '..')
 process.chdir(repo)
@@ -66,12 +70,14 @@ async function launch(name: string, env: Record<string, string> = {}) {
   const from = existsSync(logFile) ? statSync(logFile).size : 0
   const output = openSync(join(dir, `${name}.log`), 'w')
   const app = spawn(electron as unknown as string, [`--inspect=${INSPECT}`, '.'], { env: { ...base, STUDIO_CDP_PORT: String(CDP), ...env }, stdio: ['ignore', output, output] })
-  const exited = new Promise<number | null>((r) => app.on('exit', (code) => r(code)))
+  /** Its exit code, or the signal it died of (a crash has no code). */
+  const exited = new Promise<number | string | null>((r) => app.on('exit', (code, signal) => r(code ?? signal)))
   /** main.log since the launch, a line each. `from` counts bytes. */
   const lines = () => (existsSync(logFile) ? readFileSync(logFile).subarray(from).toString('utf8').split('\n').filter(Boolean) : [])
   async function until<T>(fn: () => Promise<T> | T, ms: number, what: string): Promise<NonNullable<T>> {
     const end = Date.now() + ms
     while (Date.now() < end) {
+      if (app.signalCode) throw new Error(`Grip died of ${app.signalCode} while waiting for ${what}: its log says why`)
       if (app.exitCode !== null) throw new Error(`Grip exited (${app.exitCode}) while waiting for ${what}: is another dev run of this checkout open?`)
       const v = await Promise.resolve(fn()).catch(() => undefined)
       if (v) return v as NonNullable<T>
@@ -107,7 +113,12 @@ async function launch(name: string, env: Record<string, string> = {}) {
     },
   }
   await until(() => page('recorder'), 90_000, 'the toolbar')
-  if (await page('onboarding')) await invoke('onboarding', 'shell:finish-onboarding').catch(() => {}) // its page goes as it answers
+  if (await page('onboarding')) {
+    await invoke('onboarding', 'shell:finish-onboarding').catch(() => {}) // its page goes as it answers
+    // Onboarding ends in the picker; every later launch shows the toolbar alone, which the scenarios wait for.
+    // Left picking, a fresh checkout's first run timed out on the toolbar.
+    await invoke('recorder', 'shell:pick', null)
+  }
   return g
 }
 type Grip = Awaited<ReturnType<typeof launch>>
@@ -440,6 +451,62 @@ const scenarios: Record<string, [env: Record<string, string>, (g: Grip) => Promi
       check(code === 0, `Grip exits 0 (${code})`)
     },
   ],
+  displays: [
+    {},
+    async (g) => {
+      // A second display right of the first, and a pointer this moves: main's `screen` answers from them, as the
+      // Mac's would. A hidden run never moves the real pointer, and the Mac may have one display.
+      const main = async (js: string) => evaluate((await targets(INSPECT))[0].webSocketDebuggerUrl, js)
+      await g.until(async () => (await g.phase()) === 'toolbar', 10_000, 'the toolbar')
+      const [a, b]: Array<{ workArea: Rect }> = await main(`(() => {
+        const { screen } = process.getBuiltinModule('node:module').createRequire(${JSON.stringify(join(repo, 'package.json'))})('electron')
+        const a = screen.getPrimaryDisplay()
+        const right = (r) => ({ ...r, x: r.x + a.bounds.width })
+        const all = [a, { ...a, id: 4242, label: 'Smoke', internal: false, bounds: right(a.bounds), workArea: right(a.workArea) }]
+        const gap = (p, r) => Math.hypot(Math.max(r.x - p.x, 0, p.x - r.x - r.width), Math.max(r.y - p.y, 0, p.y - r.y - r.height))
+        const nearest = (p) => all.reduce((n, d) => (gap(p, d.bounds) < gap(p, n.bounds) ? d : n))
+        const overlap = (r, s) => Math.max(0, Math.min(r.x + r.width, s.x + s.width) - Math.max(r.x, s.x)) * Math.max(0, Math.min(r.y + r.height, s.y + s.height) - Math.max(r.y, s.y))
+        globalThis.smokePointer = { x: a.bounds.x + a.bounds.width / 2, y: a.bounds.y + a.bounds.height / 2 }
+        Object.assign(screen, {
+          getAllDisplays: () => all,
+          getCursorScreenPoint: () => ({ ...globalThis.smokePointer }),
+          getDisplayNearestPoint: nearest,
+          getDisplayMatching: (r) => all.reduce((m, d) => (overlap(r, d.bounds) > overlap(r, m.bounds) ? d : m), nearest({ x: r.x + r.width / 2, y: r.y + r.height / 2 })),
+        })
+        return all
+      })()`)
+      const point = (d: { workArea: Rect }) => main(`globalThis.smokePointer = ${JSON.stringify({ x: d.workArea.x + d.workArea.width / 2, y: d.workArea.y + d.workArea.height / 2 })}`)
+      const on = (r: Rect, d: { workArea: Rect }) => r.x >= d.workArea.x && r.y >= d.workArea.y && r.x + r.width <= d.workArea.x + d.workArea.width && r.y + r.height <= d.workArea.y + d.workArea.height
+      /** The toolbar once `ok` holds for it, settled (a move settles in 150 ms), or null after 2 s. */
+      const lands = (ok: (r: Rect) => boolean, what: string) =>
+        g
+          .until(async () => {
+            const r = ((await g.invoke('recorder', 'shell:state')) as { toolbar: Rect }).toolbar
+            return ok(r) ? r : null
+          }, 2_000, what)
+          .then(async (r) => (await sleep(300), r))
+          .catch(() => null)
+      const home = await lands((r) => on(r, a), 'the toolbar on the first display')
+      check(home, 'the toolbar shows on the display the pointer is on')
+      await point(b)
+      const there = await lands((r) => on(r, b), 'the toolbar on the second display')
+      check(there, 'it follows the pointer onto the other display')
+      // A drag there, as AppKit moves the window under the pointer: that display keeps the spot. Each run moves it
+      // off where the last one left it.
+      const spot = { x: b.workArea.x + (there?.x === b.workArea.x + 100 ? 200 : 100), y: b.workArea.y + 100, width: there?.width ?? 0, height: there?.height ?? 0 }
+      await main(`process._linkedBinding('electron_browser_base_window').BaseWindow.getAllWindows().find((w) => w.webContents.getURL().includes('#/recorder')).setBounds(${JSON.stringify(spot)})`)
+      await sleep(500)
+      await point(a)
+      const back = home && (await lands((r) => JSON.stringify(r) === JSON.stringify(home), 'the toolbar back'))
+      check(back, 'back on the first display, where it was there')
+      await point(b)
+      // Only after it left: a toolbar that never moved still sits where the drag put it.
+      check(back && (await lands((r) => JSON.stringify(r) === JSON.stringify(spot), 'the saved spot')), "it lands on the other display's saved spot")
+      await g.quit()
+      const { code } = await g.exit()
+      check(code === 0, `Grip exits 0 (${code})`)
+    },
+  ],
   fail: [
     { STUDIO_FAKE_FAIL: 'The display went to sleep.' },
     async (g) => {
@@ -470,8 +537,10 @@ for (const [name, [env, test]] of Object.entries(scenarios)) {
     failures.push(`${name}: ${err}`)
     console.error(err)
   } finally {
-    if (g?.app.exitCode === null) g.app.kill('SIGKILL')
-    if (g) await new Promise((r) => (g!.app.exitCode === null ? g!.app.once('exit', r) : r(null)))
+    // Waited on its exit, never its exit code: one that died of a signal, a crash included, has none, and the
+    // suite hung on it.
+    g?.app.kill('SIGKILL')
+    await g?.exit()
   }
 }
 await vite.close()
