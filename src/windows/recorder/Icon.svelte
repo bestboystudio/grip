@@ -81,7 +81,7 @@
     <circle cx="9" cy="9" r="1.45" stroke-width="1.1" />
     {#each [0, 120, 240] as deg (deg)}<path d="M10.45 9h4.3" stroke-width="1.1" transform="rotate({deg} 9 9)" />{/each}
   {:else if name === 'chevron'}
-    <path d="M1 1l4 4 4-4" />
+    <path d="M1 5l4-4 4 4" /><!-- up: the toolbar's menus open above it (shell.svelte.ts, popup) -->
   {:else if name === 'close'}
     <path d="M7 7l10 10M17 7L7 17" />
   {:else if name === 'pause'}
