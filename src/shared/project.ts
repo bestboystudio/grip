@@ -96,6 +96,20 @@ export interface Zoom {
 }
 /** Full zoom or loupe, and the loupe's size and shape. New zooms take the last one picked (settings.zoomLook). */
 export type ZoomLook = Pick<Zoom, 'mode' | 'size' | 'liquid'>
+/** How auto zoom shows the work (settings.autoZoomStyle): the camera moves in on it, a glass lens magnifies it
+ *  where it is, or both: the camera on the work, a lens on what the camera leaves wide. */
+export const AUTO_STYLES = ['camera', 'glass', 'both'] as const
+export type AutoStyle = (typeof AUTO_STYLES)[number]
+/** How deep auto zoom goes (settings.autoZoomStrength): the size it brings body text to, px in a 1080p export
+ *  (readableLevel). Named, since nobody can tell whether 16 px or 20 px is the one they want. */
+export const AUTO_STRENGTH = { subtle: 16, balanced: 20, close: 26 }
+export type AutoStrength = keyof typeof AUTO_STRENGTH
+/** The look auto zooms are planned in (generateAutoZooms): full zooms, lenses in a loupe look, and with `camera`
+ *  both. */
+export type AutoLook = ZoomLook & { camera?: boolean }
+/** The look of auto zooms in `style`: the style decides the type, and a lens takes the size and Liquid last picked. */
+export const autoLook = (style: AutoStyle, { size, liquid }: ZoomLook = {}): AutoLook =>
+  style === 'camera' ? {} : { mode: 'loupe', ...(size ? { size } : {}), ...(liquid ? { liquid: true } : {}), ...(style === 'both' ? { camera: true } : {}) }
 
 export type CameraLayoutKind = 'pip' | 'fullscreen' | 'hidden' | 'split'
 export interface CameraLayout {
@@ -314,6 +328,10 @@ export const defaultStyle = (): Style => ({
   },
   autoZoom: { enabled: true, level: 2 },
 })
+
+/** The shallowest zoom worth a camera move: a take whose text needs less plays wide (readableLevel), and a zoom
+ *  added by hand goes this deep at least. */
+export const MIN_LEVEL = 1.25
 
 export const uid = () => crypto.randomUUID().slice(0, 8)
 

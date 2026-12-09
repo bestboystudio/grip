@@ -45,7 +45,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { fade } from 'svelte/transition'
-  import { doc, edit, zoomLook } from '../../lib/doc.svelte.ts'
+  import { autoZoomLook, doc, edit } from '../../lib/doc.svelte.ts'
   import { showLook } from '../../lib/player.svelte.ts'
   import { lookOn, sameLook } from '../../shared/project.ts'
   import { setAutoZoom } from '../../engine/zoom/index.ts'
@@ -94,7 +94,7 @@
       const { style } = (await invoke('projects:presets:apply', p.id, doc.path)) as { style: Style }
       edit((pr) => {
         const look = lookOn(style, pr.style)
-        setAutoZoom(pr, doc.events, look, zoomLook()) // the auto zooms follow the preset's auto zoom and pace, from the style they had
+        setAutoZoom(pr, doc.events, look, autoZoomLook()) // the auto zooms follow the preset's auto zoom and pace, from the style they had
         pr.style = look
         pr.preset = p.id
       })

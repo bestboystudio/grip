@@ -1,7 +1,7 @@
 // Owner: agents. record_demo (electron/agents.ts): Grip opens a web page where nobody sees it, runs an
 // agent's steps on it with real input, and keeps it as a fresh recording: the page's pixels as the screen
-// track (no cursor in them), and the input as events.jsonl, so auto zoom, the smooth cursor, and click
-// effects apply. Then it exports an MP4 and a GIF, and shares the MP4 when asked.
+// track (no cursor in them), and the input as events.jsonl, so the smooth cursor and click effects apply,
+// and auto zoom as Settings has it (forRecording). Then it exports an MP4 and a GIF, and shares the MP4 when asked.
 //
 //   The page: an offscreen window in its own in-memory session, sandboxed and without Node, that opens no
 //   popups, downloads, dialogs (a confirm says no), or permissions. It needs no Screen Recording permission and never shows.
@@ -35,7 +35,7 @@ import { ledger } from './mcp.ts'
 import { parseLink } from './feedback.ts'
 import { ShareError } from './upload.ts'
 import { openWindow } from './windows.ts'
-import { settings } from './shell/settings.ts'
+import { forRecording } from './shell/settings.ts'
 import { plainError } from './shell/errors.ts'
 import { chapters, glide, parseDemo, parseKey, smooth, travel, typedAt, type Demo, type Key, type Pt, type Selector, type Step } from '../src/shared/demo.ts'
 import type { InputEvent, Modifier } from '../src/shared/events.ts'
@@ -297,7 +297,7 @@ async function make(run: Run, demo: Demo, frame: Frame, versionOf: string | unde
   const text = [
     `Recorded “${run.name}”: ${seconds} s, ${count(steps.length, 'step')}, each one done.`,
     ...steps.map((s) => `- ${s.index} at ${s.time} s: ${s.label}`),
-    `Project: ${bundle} (auto zooms on its clicks and typing, as after a recording; get_project and edit_project work on it)`,
+    `Project: ${bundle} (directed as a recording is; get_project and edit_project work on it)`,
     file(mp4, 'MP4'),
     file(gif, 'GIF'),
   ].join('\n') + shared + (images.length ? `\nImage n is step n as it ended, as get_frame renders it.${missing}` : missing)
@@ -726,7 +726,7 @@ async function record(run: Run, demo: Demo): Promise<Result | { bundle: string; 
     const p = await probe(join(bundle, 'sources', 'screen.mp4'))
     if (!p?.video) throw new Error('The recording came out empty.')
     const { width, height } = p.video
-    await writeNewRecording(bundle, { duration: p.duration, screen: { file: 'sources/screen.mp4', width, height, fps: FPS, scale: SCALE }, events: 'sources/events.jsonl' }, { preset: settings().preset, autoZoom: settings().autoZoom, zoomLook: settings().zoomLook })
+    await writeNewRecording(bundle, { duration: p.duration, screen: { file: 'sources/screen.mp4', width, height, fps: FPS, scale: SCALE }, events: 'sources/events.jsonl' }, forRecording())
     // The events name standard cursors, with no images beside them: the built-in set draws them.
     await updateProject(bundle, (pr) => {
       if ((pr.style.cursor.set ?? 'system') === 'system') pr.style.cursor.set = 'builtin'

@@ -109,7 +109,7 @@
 		},
 		{
 			title: 'Grip plays and polishes them',
-			body: 'In a hidden window, at a human pace. It zooms where each click lands, glides the cursor, and marks each step.',
+			body: 'In a hidden window, at a human pace. It glides the cursor, marks each step, and zooms if auto-zoom is on.',
 		},
 		{
 			title: 'The video lands in the pull request',
@@ -374,7 +374,7 @@
 <FeatureRow
 	id="clicks"
 	beat={beat('clicks', 'One tool call')}
-	title="It zooms where your agent clicks."
+	title="It follows your agent’s clicks."
 	body="An agent’s clicks never move your real cursor, so a screen recording of them has nothing to follow. Grip makes each click itself, so it knows where every one lands."
 	href={docHref('agents')}
 	linkLabel="Every agent tool"

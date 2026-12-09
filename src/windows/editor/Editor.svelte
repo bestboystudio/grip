@@ -43,6 +43,7 @@
   let opened: Promise<void> = Promise.resolve()
   let early: { path: string; sources: Sources } | null = null // sources that changed while it loaded
   let closedSaved = $state(false) // answered a close with its edits on disk: the next edit tells main
+  const THUMB_WAIT = 3000 // ms after a close's ask that its answer waits for the thumbnail
 
   async function load(requested: string) {
     if (!requested) throw new Error('No project was given to open.')
@@ -79,9 +80,14 @@
   onMount(() => {
     opened = load(params.get('project') ?? '').catch((e) => void (error = reason(e)))
     // Closing: '' once the edits are on disk, or why not (the main process asks what to do then).
+    // The answer waits for the thumbnail until THUMB_WAIT after the ask, inside main's 5 s (closing.ts): on a
+    // loaded Mac its render outlasted them, and a saved editor read as one that never answered, which
+    // cancelled the quit or the away restart.
+    // ponytail: a slow render leaves the thumbnail from before the last edits; main could await it as quit work.
     return on('editor:close', async () => {
+      const late = new Promise((r) => setTimeout(r, THUMB_WAIT))
       const failed = doc.gone ? '' : await save().then(() => '', (e) => reason(e) || 'The project couldn’t be saved.')
-      if (!failed && !doc.gone) await thumbnail()
+      if (!failed && !doc.gone) await Promise.race([thumbnail(), late])
       invoke('editor:closed', failed)
       closedSaved = !failed
     })

@@ -10,7 +10,7 @@ import { existsSync, linkSync, mkdirSync, readFileSync, renameSync, rmSync, writ
 import { dirname, join } from 'node:path'
 import type { Permission } from '../../native/index.d.ts'
 import type { Rect } from './bounds.ts'
-import type { ZoomLook } from '../../src/shared/project.ts'
+import { AUTO_STRENGTH, AUTO_STYLES, autoLook, type AutoStrength, type AutoStyle, type ZoomLook } from '../../src/shared/project.ts'
 import { symbols } from '../../src/shared/shortcut.ts'
 import { log } from '../log.ts'
 
@@ -21,11 +21,17 @@ export interface Settings {
   countdown: boolean
   showWidget: boolean
   showCamera: boolean // camera bubble on screen while picking and recording
-  /** New recordings zoom in on clicks and typing; each project can still turn it on or off. */
+  /** New recordings zoom in on clicks and typing; each project can still turn it on or off. Off until the user
+   *  turns it on: a camera that moves by itself is the user's choice, and the video nobody directed plays as recorded. */
   autoZoom: boolean
+  /** How auto zoom shows the work: the camera, a glass lens, or both. */
+  autoZoomStyle: AutoStyle
+  /** How deep auto zoom goes: the size it brings body text to (AUTO_STRENGTH). */
+  autoZoomStrength: AutoStrength
   /** The preset new recordings start with (its id, electron/presets.ts); null: the default look. */
   preset: string | null
-  /** The zoom type, loupe size, and Liquid last picked in any editor: new zooms (Z, auto zooms) start with it. */
+  /** The zoom type, loupe size, and Liquid last picked in any editor: a new zoom (Z) starts with it, and an auto
+   *  lens with its size and Liquid. */
   zoomLook: ZoomLook
   hideDesktopIcons: boolean
   /** Speaker notes on screen while picking and recording; only the user sees them. */
@@ -74,7 +80,9 @@ const defaults: Settings = {
   countdown: true,
   showWidget: true,
   showCamera: true,
-  autoZoom: true,
+  autoZoom: false,
+  autoZoomStyle: 'camera',
+  autoZoomStrength: 'subtle',
   preset: null,
   zoomLook: {},
   hideDesktopIcons: false,
@@ -112,6 +120,8 @@ const valid: { [K in keyof Settings]: (v: unknown) => boolean } = {
   showWidget: bool,
   showCamera: bool,
   autoZoom: bool,
+  autoZoomStyle: (v) => AUTO_STYLES.includes(v as AutoStyle),
+  autoZoomStrength: (v) => text(v) && Object.hasOwn(AUTO_STRENGTH, v as string),
   preset: textOrNull,
   zoomLook: (v) => obj(v) && [undefined, 'zoom', 'loupe'].includes(v.mode as string) && (v.size === undefined || num(v.size)) && (v.liquid === undefined || bool(v.liquid)),
   hideDesktopIcons: bool,
@@ -134,7 +144,7 @@ const valid: { [K in keyof Settings]: (v: unknown) => boolean } = {
 
 /** The keys a page may set (settings:set). The rest are main's: the record shortcut goes through
  *  shell:shortcut, which registers it before it saves it, and onboarded through shell:finish-onboarding. */
-const PAGE = new Set<string>(['camera', 'mic', 'systemAudio', 'countdown', 'showWidget', 'showCamera', 'autoZoom', 'preset', 'zoomLook', 'hideDesktopIcons', 'speakerNotes', 'notes', 'prompter', 'welcomed', 'usageCounts'] satisfies Array<keyof Settings>)
+const PAGE = new Set<string>(['camera', 'mic', 'systemAudio', 'countdown', 'showWidget', 'showCamera', 'autoZoom', 'autoZoomStyle', 'autoZoomStrength', 'preset', 'zoomLook', 'hideDesktopIcons', 'speakerNotes', 'notes', 'prompter', 'welcomed', 'usageCounts'] satisfies Array<keyof Settings>)
 
 const file = () => join(app.getPath('userData'), 'settings.json')
 const lastGood = () => join(app.getPath('userData'), 'settings.last.json')
@@ -161,6 +171,8 @@ function read(path: string): Settings | null {
     if (valid[k](raw[k])) Object.assign(s, { [k]: raw[k] })
     else log(`[settings] ${k} in ${path} is not valid: it takes its default`)
   }
+  // A file from before auto zoom had a style: its recordings zoomed in the type last picked, so lenses stay lenses.
+  if (!('autoZoomStyle' in raw) && s.zoomLook.mode === 'loupe') s.autoZoomStyle = 'glass'
   return s
 }
 
@@ -216,6 +228,10 @@ export function setSettings(patch: Partial<Settings>) {
     }
   }
 }
+
+/** What a new recording takes from the settings (projects.ts writeNewRecording): its preset, and whether, how,
+ *  and how deep it zooms. */
+export const forRecording = (s: Settings = settings()) => ({ preset: s.preset, autoZoom: s.autoZoom, zoomLook: autoLook(s.autoZoomStyle, s.zoomLook), readable: AUTO_STRENGTH[s.autoZoomStrength] })
 
 /** The record shortcut as everything shows it (menus, Settings, the recording controls): none while another
  *  app holds its keys. */

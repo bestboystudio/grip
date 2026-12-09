@@ -20,7 +20,7 @@ import { registerAudio } from './audio.ts'
 import { registerVoiceover } from './voiceover.ts'
 import { registerEditor } from './editor.ts'
 import { registerWallpapers } from './wallpapers.ts'
-import { registerSettings, settings } from './shell/settings.ts'
+import { forRecording, registerSettings, settings } from './shell/settings.ts'
 import { afterToolbar, command, editorsDone, isQuitting, openFilesOrAlert, openOnboarding, openProject, recordFromUrl, registerRecorder, setQuitting, showPicker, taking, warmUp } from './shell/recorder.ts'
 import { setAppMenu } from './shell/menu.ts'
 import { createTray } from './shell/tray.ts'
@@ -115,7 +115,7 @@ app.whenReady().then(() => {
   if (!app.isPackaged) app.dock?.setIcon(join(import.meta.dirname, '../build/icon.png'))
   registerMediaProtocol()
   registerRecording()
-  registerProjects()
+  registerProjects(forRecording)
   registerExport()
   registerPrerender()
   registerAccount()
