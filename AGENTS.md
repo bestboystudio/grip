@@ -97,6 +97,7 @@ Grip's side is `electron/upload.ts` and `electron/account.ts`; `STUDIO_SHARE_URL
 - Releases are automatic: every merge to `main` whose commits include a `feat`, `fix`, `perf`, or breaking change ships as an in-app update (`.github/workflows/ci.yml`).
   PR titles must be Conventional Commits, since the squash commit takes the title and `scripts/version.ts` picks the next version from it.
   Versions live in `v*` tags; `package.json`'s `0.0.0` is a placeholder CI overwrites.
+  GitHub cancels a job that finds no macOS runner in about 15 minutes; `.github/workflows/retry.yml` re-runs those jobs on the branch head up to three times, so do not re-run them by hand.
 - `node scripts/update-e2e.ts` proves a signed build still updates itself; CI runs it before every release (locally the terminal needs Accessibility).
 - `npx electron build/icons.ts` renders `build/icon.png` from `build/Grip.icon` (needs Xcode 26+) and the menu bar icons from SVG.
   `build/Grip.icon` (Icon Composer) is the one source of the app icon; electron-builder compiles it, legacy `.icns` included.
