@@ -208,7 +208,7 @@ impl MicRecorder {
                 w.push(t, samples);
             }
             if let Some((f, acc)) = &level {
-                let mut a = lock(&acc);
+                let mut a = lock(acc);
                 if a.1.is_nan() {
                     a.1 = t;
                 }
