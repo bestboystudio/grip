@@ -624,12 +624,12 @@ impl Stats {
             }
             self.meter.push(&v[..ch]);
             let ratio = self.side.push(vm);
-            if self.frame % HOP == 0 {
+            if self.frame.is_multiple_of(HOP) {
                 self.ratios.push(ratio);
             }
             self.acc += vm * vm;
             self.frame += 1;
-            if self.frame % BLOCK == 0 {
+            if self.frame.is_multiple_of(BLOCK) {
                 self.voice_ms.push(self.acc / BLOCK as f64);
                 self.acc = 0.0;
             }
@@ -747,19 +747,17 @@ impl Chain {
                 let over = ratio - thr;
                 let want = if over > 0.0 { (over * 0.75).min(DEESS_MAX_DB) } else { 0.0 };
                 self.deess_gain += (want - self.deess_gain) * smooth;
-                if self.frame % 32 == 0 {
+                if self.frame.is_multiple_of(32) {
                     self.shelf_k = Coefs::highshelf(5500.0, 0.7, -self.deess_gain);
                 }
                 mid = 0.0;
-                for c in 0..ch {
-                    y[c] = self.shelf[c].run(&self.shelf_k, y[c]);
-                    mid += y[c] / ch as f64;
+                for (v, shelf) in y.iter_mut().zip(&mut self.shelf).take(ch) {
+                    *v = shelf.run(&self.shelf_k, *v);
+                    mid += *v / ch as f64;
                 }
             }
             self.frame += 1;
-            for c in 0..ch {
-                self.pending.push(y[c] as f32);
-            }
+            self.pending.extend(y[..ch].iter().map(|&v| v as f32));
             self.acc.0 += mid * mid;
             self.acc.1 += 1;
             if self.acc.1 == BLOCK {

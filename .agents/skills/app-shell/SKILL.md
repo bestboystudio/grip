@@ -54,6 +54,8 @@ The native macOS app around everything else.
   A floating panel is on every Space, but the window server keeps it only on the Spaces there were when it last showed: on a desktop made since, the toolbar showed on the others, and the shortcut seemed to do nothing.
   `reveal` asks, once the panel is shown, whether it is on this Space (`onActiveSpace`) and otherwise pulls it here (`moveToActiveSpace`), as a window that moves to the active Space, then on every Space again.
   Asked while hidden, a window answers for the Spaces it would join, which is what the window server gets wrong; shown, it answers for where it is.
+  Electron's panel puts every Space back into each behavior it is given, and AppKit throws on every Space with MoveToActiveSpace, which quit Grip each time a panel showed off the user's Space.
+  So the move goes to NSWindow's own setter, past the panel's; `node scripts/smoke.ts moved` asks for it in a hidden run.
 - Windows remember positions per display and return on-screen after a display disconnects.
   Fixed-size windows keep their size: the first screen capture in a process re-sets every window's style mask, which turns a frameless one resizable and a title bar taller (`keepFixed` puts it back).
   The toolbar drags by the handle at its left end, and each display keeps where it was left there, by display id: two monitors of one model share a name.
@@ -102,7 +104,7 @@ The native macOS app around everything else.
   Electron drops an `app.quit()` made while it still emits `before-quit` or `will-quit` once a listener prevented that quit, so each quit again waits one turn (`quitSoon`): Grip never exited after a ⌘Q with nothing in flight.
   The recorder updates the registry before any window call in a transition, and a window ref clears on `closed`: a stale toolbar threw during the quit, the save never ended, and the quit waited its full 30 s.
   A quit cut short by the timeout posts a notification, and a recording cut short is made whole at the next launch.
-  `node scripts/smoke.ts [quit|hang|controls|fail|menu]` proves the quit and the hard take states in hidden fake runs: every kind named, Cancel aborting nothing, a confirmed quit out in about a second with the recording saved whole.
+  `node scripts/smoke.ts [quit|hang|controls|fail|menu|moved]` proves the quit and the hard take states in hidden fake runs: every kind named, Cancel aborting nothing, a confirmed quit out in about a second with the recording saved whole.
   `node scripts/smoke.ts spaces` runs on screen, since a hidden window never shows and `reveal` never asks where it is: the picker opened twice, the second time as the shortcut opens it, moves no panel onto the user's Space.
   The away restart and the agent tools read the same registry (`busy`).
 - Every modal message box goes through `prompt()` (`electron/windows.ts`): it brings Grip forward with its dock icon and lowers our floating windows below the alert while it is open.

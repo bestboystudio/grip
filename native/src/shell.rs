@@ -11,7 +11,7 @@ use napi::Status;
 use napi::bindgen_prelude::Buffer;
 use napi::threadsafe_function::{ThreadsafeFunction, ThreadsafeFunctionCallMode};
 use napi_derive::napi;
-use objc2::{MainThreadMarker, msg_send};
+use objc2::{ClassType, MainThreadMarker, msg_send};
 use objc2::rc::{Retained, Weak};
 use objc2::runtime::AnyObject;
 use objc2_app_kit::{
@@ -69,11 +69,15 @@ pub fn on_active_space(handle: Buffer) -> bool {
 /// miss it: the window server keeps it on the Spaces it had when it last showed, and a desktop made since
 /// is not one of them. Pulled there as a window that moves to the active Space (AppKit takes one of the
 /// two), it joins every Space again once shown.
+/// Electron's panel adds every Space back to each behavior it is given, and AppKit throws on both at once,
+/// which quit Grip: the move goes to NSWindow's own setter, past the panel's.
 #[napi]
 pub fn move_to_active_space(handle: Buffer) {
     let Some(w) = window_of(&handle) else { return };
     let all = w.collectionBehavior();
-    w.setCollectionBehavior((all & !NSWindowCollectionBehavior::CanJoinAllSpaces) | NSWindowCollectionBehavior::MoveToActiveSpace);
+    let moving = (all & !NSWindowCollectionBehavior::CanJoinAllSpaces) | NSWindowCollectionBehavior::MoveToActiveSpace;
+    // SAFETY: NSWindow is a superclass of every window Electron makes, and the setter takes one NSUInteger.
+    let _: () = unsafe { msg_send![super(&*w, NSWindow::class()), setCollectionBehavior: moving] };
     w.orderFrontRegardless();
     w.setCollectionBehavior(all);
 }

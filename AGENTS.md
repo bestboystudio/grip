@@ -88,7 +88,7 @@ Grip's side is `electron/upload.ts` and `electron/account.ts`; `STUDIO_SHARE_URL
   `.github/workflows/site.yml` deploys it on merge, so a site-only change is a `chore(site)` or `docs(site)` and never ships an app release.
 - `npx electron scripts/run.ts scripts/upscale/make.ts <dir>` renders the UI-text upscaler's training pages, and `uv run scripts/upscale/train.py <dir> --scale 2`, then `--scale 4`, trains it into `src/engine/gpu/upscale.json` (ffmpeg with VideoToolbox, outside the sandbox).
 - `npx electron scripts/fixture/make.ts [out.grip]` generates a synthetic 24 s recording with events, camera, mic speech, and system audio, by default at `.context/fixtures/Demo #1 ✨ café.grip`.
-- `node scripts/smoke.ts [quit|hang|controls|fail|menu|spaces]` runs the app hidden on the fake engine and checks the quit prompt, the quit, the hard take states, and Esc around menus; each run's log is under `.context/smoke/`.
+- `node scripts/smoke.ts [quit|hang|controls|fail|menu|moved|spaces]` runs the app hidden on the fake engine and checks the quit prompt, the quit, the hard take states, Esc around menus, and a panel pulled onto the user's Space; each run's log is under `.context/smoke/`.
   `spaces` runs only when named, on screen: it opens the picker twice and fails when a panel was moved onto the user's Space.
 - `npx electron scripts/run.ts <script.ts> [args]` runs a scratch Electron script, such as a capture under `.context/`: any error, a syntax error included, prints and exits 1.
   Run bare, a failing script opens a modal dialog on the user's screen and hangs until they dismiss it.
@@ -97,6 +97,7 @@ Grip's side is `electron/upload.ts` and `electron/account.ts`; `STUDIO_SHARE_URL
 - Releases are automatic: every merge to `main` whose commits include a `feat`, `fix`, `perf`, or breaking change ships as an in-app update (`.github/workflows/ci.yml`).
   PR titles must be Conventional Commits, since the squash commit takes the title and `scripts/version.ts` picks the next version from it.
   Versions live in `v*` tags; `package.json`'s `0.0.0` is a placeholder CI overwrites.
+  GitHub cancels a job that finds no macOS runner in about 15 minutes; `.github/workflows/retry.yml` re-runs those jobs on the branch head up to three times, so do not re-run them by hand.
 - `node scripts/update-e2e.ts` proves a signed build still updates itself; CI runs it before every release (locally the terminal needs Accessibility).
 - `npx electron build/icons.ts` renders `build/icon.png` from `build/Grip.icon` (needs Xcode 26+) and the menu bar icons from SVG.
   `build/Grip.icon` (Icon Composer) is the one source of the app icon; electron-builder compiles it, legacy `.icns` included.
