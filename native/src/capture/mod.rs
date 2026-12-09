@@ -726,7 +726,12 @@ fn open(opts: StartOptions, emit: Emit) -> Result<Recording, String> {
 /// Stop a recording and delete its files, also when stopping panics.
 fn discard(rec: Recording) {
     let dir = rec.dir.clone();
-    if guard(|| Ok(rec.cancel())).is_err() {
+    if guard(|| {
+        rec.cancel();
+        Ok(())
+    })
+    .is_err()
+    {
         remove(&dir);
     }
 }

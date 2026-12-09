@@ -75,6 +75,9 @@ pub struct Rotation {
     pub deg: u32,
 }
 
+/// A finished camera track: its video, whether its audio was written (or why not), and its turns.
+type Finished = (VideoInfo, Result<bool, String>, Vec<Rotation>);
+
 /// Pixels per point of an iPhone or iPad screen recorded at `width` x `height`, either way up. The device
 /// sends its panel's own pixels (a 402 pt wide iPhone as 1206 x 2622), and has no other word on its points.
 /// An iPad draws at 2x. An iPhone draws at 3x, but at 2x up to 828 px wide (SE, 8, XR, 11), and a Plus
@@ -504,7 +507,7 @@ impl Sink {
     }
 
     /// Finalize the files. `end` = source time the recording stopped at.
-    fn finish(&self, end: Option<f64>) -> Result<(VideoInfo, Result<bool, String>, Vec<Rotation>), String> {
+    fn finish(&self, end: Option<f64>) -> Result<Finished, String> {
         let mut st = lock(&self.state);
         let audio = st.audio.take();
         let Some(video) = st.video.take() else {
@@ -713,7 +716,7 @@ impl Capture {
     }
 
     /// Stop and finalize the files, the last frame held until source time `end`.
-    fn finish(mut self, end: f64) -> Result<(VideoInfo, Result<bool, String>, Vec<Rotation>), String> {
+    fn finish(mut self, end: f64) -> Result<Finished, String> {
         self.halt();
         self.sink.finish(Some(end))
     }

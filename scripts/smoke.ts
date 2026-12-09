@@ -19,6 +19,8 @@
 //             one is. The picker opened twice, the second time as the shortcut opens it, shows the toolbar and
 //             every overlay on this Space, none moved onto it (electron/windows.ts, reveal). It takes the
 //             keyboard and covers every display for a moment each time.
+//   moved     The toolbar, off screen, pulled onto this Space as `reveal` pulls a panel shown off it: Grip lives on,
+//             and the toolbar is on every Space again.
 // Each quit is app.quit() through the main process's inspector, what ⌘Q calls: a signal quits only once.
 // Esc, displays coming and going, and drags need real input or hardware: electron/shell/shell.test.ts runs them
 // through the phase reducer, and src/windows/area/drag.test.ts the drag rule.
@@ -101,7 +103,7 @@ async function launch(name: string, env: Record<string, string> = {}) {
     },
   }
   await until(() => page('recorder'), 90_000, 'the toolbar')
-  if (await page('onboarding')) await invoke('onboarding', 'shell:finish-onboarding')
+  if (await page('onboarding')) await invoke('onboarding', 'shell:finish-onboarding').catch(() => {}) // its page goes as it answers
   return g
 }
 type Grip = Awaited<ReturnType<typeof launch>>
@@ -117,6 +119,7 @@ async function evaluate(ws: string, expression: string) {
       const d = JSON.parse(String(m.data))
       if (d.id === id) r(d.result)
     }
+    sock.onclose = () => r({ exceptionDetails: { text: 'the page or process went before it answered' } }) // a crash fails, never hangs
     sock.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } }))
   })
   sock.close()
@@ -320,6 +323,31 @@ const scenarios: Record<string, [env: Record<string, string>, (g: Grip) => Promi
       check(code === 0, `Grip exits 0 (${code})`)
       const moved = g.lines().filter((l) => l.includes('off this Space; moved onto it'))
       check(!moved.length, `no panel moved onto this Space${moved.length ? `: ${moved.join(' | ')}` : ''}`)
+    },
+  ],
+  moved: [
+    {},
+    async (g) => {
+      // The toolbar, off screen, pulled onto this Space as `reveal` pulls a panel shown off it: Electron's panel
+      // puts every Space back into each behavior it is given, and AppKit threw on that with MoveToActiveSpace,
+      // which quit Grip. A hidden run never shows a window, so it never asks where one is: this asks for the move.
+      const addon = JSON.stringify(join(repo, 'native/studio.darwin-arm64.node')) // as electron/native.ts loads it: the same module
+      const kept = await evaluate(
+        (await targets(INSPECT))[0].webSocketDebuggerUrl,
+        `(async () => {
+          const native = process.getBuiltinModule('node:module').createRequire(${addon})(${addon})
+          const w = process._linkedBinding('electron_browser_base_window').BaseWindow.getAllWindows().find((w) => w.webContents.getURL().includes('#/recorder'))
+          w.setBounds({ ...w.getBounds(), x: -20000, y: -20000 })
+          native.moveToActiveSpace(w.getNativeWindowHandle())
+          const kept = w.isVisibleOnAllWorkspaces()
+          w.hide()
+          return kept
+        })()`,
+      ).catch((err) => `${err}`)
+      check(kept === true, `the toolbar pulled onto this Space stays on every Space (${kept})`)
+      await g.quit()
+      const { code } = await g.exit()
+      check(code === 0, `Grip exits 0 (${code})`)
     },
   ],
   fail: [

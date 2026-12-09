@@ -183,6 +183,8 @@ export interface Microphone {
  * miss it: the window server keeps it on the Spaces it had when it last showed, and a desktop made since
  * is not one of them. Pulled there as a window that moves to the active Space (AppKit takes one of the
  * two), it joins every Space again once shown.
+ * Electron's panel adds every Space back to each behavior it is given, and AppKit throws on both at once,
+ * which quit Grip: the move goes to NSWindow's own setter, past the panel's.
  */
 export declare function moveToActiveSpace(handle: Buffer): void
 
