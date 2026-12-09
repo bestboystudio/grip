@@ -26,15 +26,13 @@
     height,
     top,
     first,
-    start,
     freeze,
   }: {
     display: number // its id
     width: number // the display, in points
     height: number
     top: number // under the menu bar
-    first: ImageData | null // the display as the presentation opened, when it opened frozen
-    start: 'frozen' | 'live'
+    first: ImageData | null // the display as the presentation opened; null: the freeze failed
     freeze: () => Promise<ImageData | null> // the display as it is now, without this overlay
   } = $props()
 
@@ -45,8 +43,8 @@
   ]
 
   let frame = $state.raw(untrack(() => first)) // what Frozen shows
-  let backdrop = $state<Backdrop>(untrack(() => (first ? start : 'live'))) // a freeze that failed opens live
-  let tool = $state<Tool | null>(untrack(() => (first && start === 'frozen' ? 'pen' : null))) // asked to draw, or only opened
+  let backdrop = $state<Backdrop>(untrack(() => (first ? 'frozen' : 'live'))) // a freeze that failed opens live
+  let tool = $state<Tool | null>(untrack(() => (first ? 'pen' : null))) // to draw at once; on the live screen, nothing is in the way
   let color = $state(COLORS[0].value)
   let ink = $state<Record<Backdrop, Shape[]>>({ frozen: [], blank: [], live: [] })
   let past = $state.raw<Record<Backdrop, Shape[][]>>({ frozen: [], blank: [], live: [] }) // the shapes before each gesture, for undo

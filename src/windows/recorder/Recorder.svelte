@@ -1,6 +1,9 @@
 <!-- Recording toolbar, bottom center of the active display or where it was dragged there: a handle, close,
-     Display / Window / Area / Device, camera, microphone with a live level, system audio, settings. A downloaded update veils it until
-     the user restarts or puts it off (Later, Esc) for a day.
+     the source (one button, with Display / Window / Area / Device in its menu), camera, microphone with a
+     live level, and system audio as icons, Present, settings. While another app watches the screen
+     (shell.shared), Present says so in words, and the bar is wider by them (SHARED in the shell): nothing
+     opens by itself, since a presentation nobody asked for covered the screen of someone who forgot the
+     share. A downloaded update veils it until the user restarts or puts it off (Later, Esc) for a day.
      It only asks: the shell (electron/shell/recorder.ts) starts, stops, and reports the recording. -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
@@ -43,8 +46,8 @@
   const s = $derived(shell.settings)
   const camera = $derived(lists.cameras.find((c) => c.id === s?.camera))
   const mic = $derived(lists.mics.find((m) => m.id === s?.mic))
-  /** "FaceTime HD Camera" reads "FaceTime HD" next to a camera icon. Menus keep the full name. */
-  const short = (name: string) => name.replace(/\s+(camera|microphone|mic)$/i, '')
+  /** What the source button names: the mode being picked in, else the one picked last (area before the first). */
+  const source = $derived(MODES.find((m) => m.id === (shell.mode ?? s?.mode)) ?? MODES[2])
   const refresh = () =>
     inputs().then((x) => {
       lists = x
@@ -127,9 +130,8 @@
       this.y = new Glide(spring)
       this.#magnetic = magnetic
     }
-    /** Flow to `el`; it jumps there when it comes from nowhere. `layout`: the buttons moved, and at
-     *  rest it follows them exactly. */
-    to(el: HTMLElement | null, layout = false) {
+    /** Flow to `el`; it jumps there when it comes from nowhere. */
+    to(el: HTMLElement | null) {
       const from = this.el
       this.el = el
       if (!el?.isConnected) return
@@ -137,7 +139,7 @@
       const cx = r.left - el.parentElement!.getBoundingClientRect().left + r.width / 2
       const lean = (d: number, k: number, max: number) => Math.max(-max, Math.min(max, d * k))
       const pull = this.#magnetic && pointer ? { x: lean(pointer.x - cx, 0.12, 5), y: lean(pointer.y - BOX.top - BOX.height / 2, 0.15, 2.5) } : { x: 0, y: 0 }
-      const instant = !from || reduced.matches || (layout && !this.x.moving && !this.w.moving && !this.y.moving)
+      const instant = !from || reduced.matches
       this.x.set(cx + pull.x, instant)
       this.w.set(r.width - 2 * BOX.side, instant)
       this.y.set(pull.y, instant)
@@ -165,9 +167,9 @@
   // 0.35 s for hover and 0.42 s for the chosen mode, 95% of the way in about 210 ms and 250 ms.
   const hover = new Pill({ stiffness: 322, damping: 30.5, mass: 1 }, true)
   const chosen = new Pill({ stiffness: 224, damping: 25.4, mass: 1 }, false)
-  let modeEls = $state<Partial<Record<Mode, HTMLElement>>>({})
+  let sourceEl = $state<HTMLElement>()
   $effect(() => {
-    const el = (shell.mode && modeEls[shell.mode]) || null
+    const el = (shell.mode && sourceEl) || null
     untrack(() => chosen.to(el))
   })
   // Out of a button (the drag region between groups reads as out of the window): the highlight
@@ -178,7 +180,7 @@
     linger = setTimeout(() => hover.to(null), 90)
   }
   function over(e: PointerEvent) {
-    const target = (e.target as Element).closest<HTMLElement>('.close, .mode, .pick, .gear')
+    const target = (e.target as Element).closest<HTMLElement>('.close, .source, .mode, .pick, .gear')
     if (!target) return leave()
     clearTimeout(linger)
     hover.to(target)
@@ -192,28 +194,6 @@
   function move(e: PointerEvent) {
     pointer = { x: e.clientX, y: e.clientY } // the bar fills the window
     if (hover.el) hover.to(hover.el)
-  }
-  // Labels glide to their new width, which moves the buttons beside them: the highlights follow.
-  const relayout = new ResizeObserver(() => {
-    hover.to(hover.el, true)
-    chosen.to(chosen.el, true)
-  })
-  const follow = (el: HTMLElement) => {
-    relayout.observe(el)
-    return () => relayout.unobserve(el)
-  }
-  /** The label box takes its text's width; CSS glides it there. The write waits a frame: resizing the box
-   *  inside this callback resizes its button, which `relayout` observes, and Chromium throws a ResizeObserver
-   *  loop error. */
-  function fit(text: HTMLElement) {
-    const box = text.parentElement!
-    let raf = 0
-    const ro = new ResizeObserver(([e]) => {
-      cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(() => (box.style.width = `${Math.ceil(e.borderBoxSize[0].inlineSize)}px`))
-    })
-    ro.observe(text)
-    return () => (ro.disconnect(), cancelAnimationFrame(raf))
   }
   const SWAP = { amount: 2, duration: 200 }
 
@@ -250,26 +230,25 @@
     return () => offs.forEach((off) => off())
   })
 
-  function choose(m: Mode, el: HTMLElement) {
-    if (m === 'device') return pickDevice(el)
-    invoke('shell:pick', shell.mode === m ? null : m)
-  }
-
-  async function pickDevice(el: HTMLElement) {
-    invoke('shell:pick', 'device')
-    const items: MenuItem[] = lists.devices.length
+  /** The source's menu. A screen source enters its picking mode, or leaves it when picked again; a device
+   *  has no screen to pick on, so its submenu records the one chosen. */
+  async function pickSource(el: HTMLElement) {
+    const devices: MenuItem[] = lists.devices.length
       ? lists.devices.map((d) => ({ id: d.id, label: d.name }))
       : [
           { label: 'No iPhone or iPad yet', enabled: false },
           { label: 'Plug one in with a cable, then unlock it', enabled: false },
         ]
-    const id = await popup(items, el)
+    const id = await popup([...MODES.filter((m) => m.id !== 'device').map((m) => ({ id: m.id, label: m.label, checked: source.id === m.id })), { label: 'Device', submenu: devices }], el)
     const device = lists.devices.find((d) => d.id === id)
-    if (!device) return invoke('shell:pick', null)
-    record(device.name, { kind: 'device', deviceId: device.id })
+    if (device) {
+      invoke('shell:pick', 'device') // the frozen overlays of another source go
+      return record(device.name, { kind: 'device', deviceId: device.id })
+    }
+    if (id) invoke('shell:pick', shell.mode === id ? null : id)
   }
 
-  /** Right-click on Window: the recordable windows as a list, for one that is hidden or hard to point at. */
+  /** Right-click on the source: the recordable windows as a list, for one that is hidden or hard to point at. */
   async function pickWindow(el: HTMLElement) {
     const list = await windowList()
     const label = (w: WindowSource) => (w.title ? `${w.app} - ${w.title.length > 60 ? `${w.title.slice(0, 59)}…` : w.title}` : w.app)
@@ -365,9 +344,6 @@
 {#snippet pill(b: Pill['box'], on: boolean)}
   <span class="pill" class:on style:translate="{b.left}px {b.top}px" style:width="{b.width}px" style:height="{b.height}px" style:border-radius={b.radius}></span>
 {/snippet}
-{#snippet label(text: string)}
-  <span class="label">{#key text}<span class="text" in:blur={SWAP} {@attach fit}>{text}</span>{/key}</span>
-{/snippet}
 
 <main class="bar hud" inert={!!shell.update} onpointerover={over} onpointermove={move} onpointerleave={leave}>
   {#if !ready}
@@ -375,8 +351,8 @@
   {:else if countdown}
     <div class="countdown" role="status">
       <span class="n">{countdown.n}</span>
-      <span>Recording {countdown.name}…</span>
-      {#if countdown.zoom}<ZoomHint />{/if}
+      <span class="what">Recording {countdown.name}…</span>
+      {#if countdown.zoom}<ZoomHint short />{/if}
       <button class="action" onclick={stopCountdown}>Cancel</button>
     </div>
   {:else}
@@ -388,39 +364,34 @@
     <span class="handle" {@attach dragHandle}><Icon name="handle" width={8} height={14} /></span>
     <button class="close" aria-label="Close" onclick={() => invoke('shell:close-picker')}><span class="circle"><Icon name="close" size={22} stroke={2.4} /></span></button>
     <span class="sep"></span>
-    {#each MODES as m (m.id)}
-      <button
-        bind:this={modeEls[m.id]}
-        class="mode"
-        class:on={shell.mode === m.id}
-        aria-pressed={shell.mode === m.id}
-        onclick={(e) => choose(m.id, e.currentTarget)}
-        oncontextmenu={(e) => m.id === 'window' && pickWindow(e.currentTarget)}
-      >
-        <span class="icon"><Icon name={m.id} width={m.w} height={m.h} /></span>
-        <span class="name">{m.label}</span>
-      </button>
-    {/each}
-    <span class="sep"></span>
-    <!-- The other thing Grip does with a screen: draw on it for the people watching (Present.svelte, whose
-         Capture comes back here). -->
-    <button class="mode" onclick={() => invoke('shell:present')}>
-      <span class="icon"><Icon name="present" size={24} /></span>
-      <span class="name">Present</span>
+    <!-- One button for the four sources: side by side, they made a bar too long to read at a glance. -->
+    <button bind:this={sourceEl} class="source" class:on={!!shell.mode} aria-haspopup="menu" aria-pressed={!!shell.mode} onclick={(e) => pickSource(e.currentTarget)} oncontextmenu={(e) => pickWindow(e.currentTarget)}>
+      {#key source.id}
+        <span class="what" in:blur={SWAP}><span class="icon"><Icon name={source.id} width={source.w} height={source.h} /></span>{source.label}</span>
+      {/key}
+      <span class="chevron"><Icon name="chevron" width={11} height={6.6} stroke={1.5} /></span>
     </button>
     <span class="sep"></span>
-    <button class="pick camera" class:off={!camera} onclick={(e) => pickInput('camera', e.currentTarget)} {@attach follow}>
+    <button class="pick camera" class:off={!camera} title={camera?.name ?? 'No camera'} aria-label={camera?.name ?? 'No camera'} onclick={(e) => pickInput('camera', e.currentTarget)}>
       {#key !camera}<span class="glyph" in:blur={SWAP}><Icon name={camera ? 'camera' : 'camera-off'} size={21} stroke={1.75} /></span>{/key}
-      {@render label(camera ? short(camera.name) : 'No camera')}
     </button>
-    <button class="pick mic" class:off={!mic} onclick={(e) => pickInput('mic', e.currentTarget)} {@attach follow}>
+    <button class="pick mic" class:off={!mic} title={mic?.name ?? 'No microphone'} aria-label={mic?.name ?? 'No microphone'} onclick={(e) => pickInput('mic', e.currentTarget)}>
       {#key !mic}<span class="glyph" in:blur={SWAP}><Icon name={mic ? 'mic' : 'mic-off'} width={12} height={17} stroke={1.5} /></span>{/key}
-      {@render label(mic ? short(mic.name) : 'No microphone')}
       {#if mic}<span class="meter" aria-hidden="true" transition:fade={{ duration: 180 }}><span style:width="max(3px, {level * 100}%)"></span></span>{/if}
     </button>
-    <button class="pick system" class:off={!s?.systemAudio} aria-pressed={!!s?.systemAudio} onclick={() => setSettings({ systemAudio: !s?.systemAudio })} {@attach follow}>
+    <button class="pick system" class:off={!s?.systemAudio} title={s?.systemAudio ? 'Record system audio' : 'No system audio'} aria-label="Record system audio" aria-pressed={!!s?.systemAudio} onclick={() => setSettings({ systemAudio: !s?.systemAudio })}>
       {#key !s?.systemAudio}<span class="glyph" in:blur={SWAP}><Icon name={s?.systemAudio ? 'speaker' : 'speaker-off'} width={20} height={16} stroke={1.5} /></span>{/key}
-      {@render label(s?.systemAudio ? 'Record system audio' : 'No system audio')}
+    </button>
+    <span class="sep"></span>
+    <!-- The other thing Grip does with a screen: draw on it for the people watching (Present.svelte, whose
+         Capture comes back here). They watch already when the screen is shared, and the button says so. -->
+    <button class="mode present" class:shared={shell.shared} onclick={() => invoke('shell:present')}>
+      <span class="icon"><Icon name="present" size={24} /></span>
+      {#if shell.shared}
+        <span class="words"><span class="name">Present</span><span class="why">Your screen is shared</span></span>
+      {:else}
+        <span class="name">Present</span>
+      {/if}
     </button>
     <span class="sep"></span>
     <button class="gear" aria-label="Recording settings" onclick={(e) => openSettings(e.currentTarget)}>
@@ -502,6 +473,32 @@
   .close {
     margin-right: 1.5px;
   }
+  /* It takes the room the fixed boxes leave, so the bar's width is the shell's alone (TOOLBAR). */
+  .source {
+    flex: auto;
+    height: 52px;
+    padding: 0 12px 0 14px;
+    gap: 8px;
+    font-size: 13.2px;
+    color: var(--fg-default);
+  }
+  .source .what {
+    flex: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  /* Icons of different widths share one box, so every name starts at the same place. */
+  .source .icon {
+    display: grid;
+    place-items: center;
+    width: 28px;
+  }
+  .chevron {
+    display: flex;
+    margin-top: 2px;
+    color: var(--fg-secondary);
+  }
   .mode {
     width: 60px;
     height: 52px;
@@ -544,19 +541,43 @@
   .pill.on {
     opacity: 1;
   }
-  .mode.on .name {
+  /* Wider by SHARED (electron/shell/recorder.ts), which widens the window as much: the words sit beside
+     the icon, and the tint is the one Auto zoom takes while on (ZoomHint). */
+  .present.shared {
+    width: 164px;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 12px;
+    gap: 10px;
+    background: color-mix(in srgb, var(--brand) 16%, transparent);
+    box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--brand) 50%, transparent);
+  }
+  .present.shared:hover {
+    background: color-mix(in srgb, var(--brand) 24%, transparent);
+  }
+  .words {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    white-space: nowrap;
+  }
+  .words .name {
+    font-size: 13.2px;
+    line-height: 17px;
     color: var(--fg-default);
   }
-  /* The three share the room between the separators, content centered: equal padding on both sides
-     of every box, whatever the device names. */
+  .why {
+    font-size: 10.3px;
+    line-height: 13px;
+    color: var(--brand-text);
+  }
+  /* An icon each: the device's name is in its menu and its tooltip. */
   .pick {
     position: relative;
-    flex: auto;
+    width: 46px;
     height: 52px;
     justify-content: center;
-    gap: 10px;
-    padding: 1.5px 12px 0;
-    font-size: 13.2px;
+    padding-top: 1.5px;
     color: var(--fg-default);
   }
   .pick.off {
@@ -564,25 +585,6 @@
   }
   .glyph {
     display: flex;
-  }
-  .label {
-    overflow: hidden;
-    transition: width 280ms var(--ease-out);
-  }
-  .text {
-    display: block;
-    width: max-content;
-    white-space: nowrap;
-  }
-  .camera {
-    gap: 8.5px;
-  }
-  /* Long device names truncate here, so the toolbar always fits and nothing else shrinks. */
-  .camera .text,
-  .mic .text {
-    max-width: 100px;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .mic :global(svg) {
     margin-top: -2.5px;
@@ -618,11 +620,23 @@
   }
   .countdown {
     flex: 1;
+    min-width: 0; /* else a long name widens it past the bar, and Cancel with it */
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 14px;
+    gap: 12px;
     font-size: 14px;
+  }
+  /* A long app name gives way: the hint and Cancel stay whole on the bar. */
+  .countdown > :global(*) {
+    flex: none;
+  }
+  .countdown .what {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .countdown .n {
     font-size: 30px;

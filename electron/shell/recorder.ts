@@ -9,7 +9,7 @@
 // The toolbar lives from first use until quit, hidden when not picking.
 //
 // IPC (all windows of this flow):
-//   shell:state -> { phase, status, mode, picking, counting, selection, area, present, drawing, inkDisplay, elapsed, at, update, toolbar },
+//   shell:state -> { phase, status, mode, picking, counting, selection, area, present, shared, drawing, inkDisplay, elapsed, at, update, toolbar },
 //                                 pushed as "shell:state" on change (phase: the reducer's PhaseView; status: the engine's
 //                                 state; update: a downloaded version waiting for a restart, or '' also while put off;
 //                                 drawing: the pen is on, on display inkDisplay; toolbar: its global bounds while the picker
@@ -23,8 +23,8 @@
 //   shell:escape                  main -> all: countdowns stop and overlays let go of their target
 //   shell:warn(message)           a message for the user (a drop that failed), shown as a notification
 //   shell:pick(mode | null)       enter or leave a picking mode (opens overlays per display)
-//   shell:present                 toolbar: present on the display under the mouse (state `present`: its display,
-//                                 and whether it opens frozen or over the live screen)
+//   shell:present                 toolbar: present on the display under the mouse, frozen (state `present`: its
+//                                 display; state `shared`: another app watches the screen, so Present says so)
 //   shell:through(on, bar)        presenting overlay: the live screen under it takes the mouse and the keys;
 //                                 `bar`: the pointer is on its bar, which takes the mouse meanwhile
 //   shell:freeze -> Still | null  presenting overlay: its display as it is now, without the overlay
@@ -90,7 +90,7 @@ import { arrangement, inPlaceOf, onePer, place, reachable, spotOn, underCamera }
 import { pngInfo, withScale } from './png.ts'
 import { plainError } from './errors.ts'
 import { editorCloser, type Choice } from './closing.ts'
-import { due, escWanted, helpersShown, initial, inTake, modeOf, overlaysFor, pickerOpen, reduce, takeKeys, takeOf, toolbarShown, view, widgetShown, type Backdrop, type Call, type Command, type Effect, type Event as PhaseEvent, type Phase, type PhaseView, type State, type Take } from './phase.ts'
+import { due, escWanted, helpersShown, initial, inTake, modeOf, overlaysFor, pickerOpen, reduce, takeKeys, takeOf, toolbarShown, view, widgetShown, type Call, type Command, type Effect, type Event as PhaseEvent, type Phase, type PhaseView, type State, type Take } from './phase.ts'
 import { begin, cancelQuit, quitSettled } from '../work.ts'
 import { claimRecordShortcut, setSettings, settings, settingsListeners, workingShortcut, type Settings } from './settings.ts'
 import { log } from '../log.ts'
@@ -106,7 +106,8 @@ import type { RecState, Rect, Still } from '../../native/index.d.ts'
 
 /** Shortcuts while recording, and the prompter's. The record shortcut is the user's: settings.recordShortcut. */
 export const SHORTCUTS = { pause: 'Alt+Shift+Command+P', cancel: 'Alt+Shift+Command+Backspace', prompter: 'Alt+Command+.', draw: 'Alt+Shift+Command+D' }
-const TOOLBAR = { width: 970, height: 64 }
+const TOOLBAR = { width: 518, height: 64 }
+const SHARED = 104 // wider by this while the screen is shared: Present says so in words (Recorder.svelte .present.shared)
 const WIDGET = { width: 316, height: 48 }
 const RESULT = { width: 300, height: 400 } // taller than any card, which fits its height to its content (shell:fit)
 const BUBBLE = 216 // camera bubble window; the circle inside leaves room for its shadow
@@ -119,7 +120,7 @@ let toolbar: BrowserWindow | null = null
 let spot: Rectangle | null = null
 /** The toolbar on display `d`: where the user last dragged it there, else bottom center. Keyed by display id,
  *  never its name: two monitors of one model share a name. */
-const toolbarSpot = (d: Display) => (spot = spotOn(TOOLBAR, d, settings().windows[`recorder@${d.id}`], 20))
+const toolbarSpot = (d: Display) => (spot = spotOn({ ...TOOLBAR, width: TOOLBAR.width + (watched ? SHARED : 0) }, d, settings().windows[`recorder@${d.id}`], 20))
 /** Waiting for the toolbar to draw itself (shell:painted), null once it has: shown before that it is an
  *  empty panel, and its page may not listen for commands yet. */
 let unpainted: Array<() => void> | null = []
@@ -175,7 +176,6 @@ function named(e: PhaseEvent): string {
   if (e.type === 'command') return e.cmd
   if (e.type === 'countdown') return `countdown ${e.on ? 'on' : 'off'} (${e.from})`
   if (e.type === 'open' || e.type === 'record' || e.type === 'pick') return `${e.type} ${e.mode ?? 'toolbar'}`
-  if (e.type === 'present') return `present ${e.start}`
   if (e.type === 'drag' || e.type === 'lock' || e.type === 'quit' || e.type === 'through') return `${e.type} ${e.on ? 'on' : 'off'}`
   if (e.type === 'controls') return `controls ${e.shown === false ? 'hidden' : 'shown'}`
   if (e.type === 'fail') return `fail: ${e.title} ${e.message}`
@@ -431,7 +431,8 @@ function state() {
     counting: p.kind === 'counting' || p.kind === 'launching',
     selection,
     area: take?.area ?? null,
-    present: p.kind === 'presenting' ? { display: p.display, start: p.start } : null,
+    present: p.kind === 'presenting' ? { display: p.display } : null,
+    shared: watched,
     drawing: p.kind === 'recording' && p.drawing,
     inkDisplay: take?.display ?? null,
     ...clock,
@@ -493,25 +494,27 @@ function controller(): BrowserWindow {
  *  During a take, it brings back the controls; before onboarding is done, onboarding (O9). */
 export function showPicker(m: Mode | null = settings().mode ?? 'area') {
   if (!settings().onboarded && !inTake(st.phase)) return bringOnboarding()
-  if (m === null && st.phase.kind === 'idle' && shared()) return present('live') // opened, not asked to draw: nothing freezes
   dispatch({ type: 'open', mode: m })
 }
 
-/** Another app shares or records the screen, as the window server says: Grip then opens to present, and
- *  its bar leads back to the toolbar. Hidden runs (agents, tests) never ask: STUDIO_FAKE_SHARED says so there. */
+/** Another app shares or records the screen, as the window server says. Hidden runs (agents, tests) never
+ *  ask: STUDIO_FAKE_SHARED says so there. */
 const shared = () => (hidden ? !!process.env.STUDIO_FAKE_SHARED : native.screenWatched())
+/** As of the picker's last open (syncToolbar): the toolbar's Present says so, and nothing opens by itself.
+ *  ponytail: read once per open; a share that starts under an open toolbar shows at the next open. Ask
+ *  every second while the picker is open if that turns out to matter. */
+let watched = false
 
-/** Present on the display under the mouse: frozen as it is now, to draw on at once, or over the live screen. */
-export function present(start: Backdrop = 'frozen') {
+/** Present on the display under the mouse, frozen as it is now, to draw on at once. */
+function present() {
   if (!settings().onboarded && !inTake(st.phase)) return bringOnboarding()
-  dispatch({ type: 'present', display: activeDisplay().id, start })
+  dispatch({ type: 'present', display: activeDisplay().id })
 }
 
 /** The record shortcut and the menu bar icon: the picker, or what the recording controls would do now
  *  (Finish, Cancel before it records), or the controls themselves when they are hidden (O6, D21). */
 export function record() {
   if (!settings().onboarded && !inTake(st.phase)) return bringOnboarding()
-  if (st.phase.kind === 'idle' && shared()) return present()
   dispatch({ type: 'record', mode: settings().mode ?? 'area' })
 }
 
@@ -531,7 +534,10 @@ function bringOnboarding() {
 
 /** Where the toolbar shows, and whether, as the phase moves on from `prev`. */
 function syncToolbar(prev: State) {
-  if (pickerOpen(st.phase) && !pickerOpen(prev.phase)) controller().setBounds(toolbarSpot(activeDisplay()))
+  if (pickerOpen(st.phase) && !pickerOpen(prev.phase)) {
+    watched = shared()
+    controller().setBounds(toolbarSpot(activeDisplay()))
+  }
   if (!bar(st)) return void toolbar?.hide()
   if (bar(prev)) return // wanted already: it shows, or is on its way
   // A picker on fresh overlays: they bring the toolbar once the screen is frozen (openOverlays, showOverlay).
@@ -674,7 +680,7 @@ const loaded = new WeakSet<BrowserWindow>()
 const madeFor = new WeakMap<BrowserWindow, number>()
 
 /** `picker`: frozen stills to pick on; `backdrop`: a recording's, over the live screen; `present`: the one
- *  display presented on, frozen or live as the presentation opens (the other overlays stay hidden). */
+ *  display presented on, frozen as the presentation opens (the other overlays stay hidden). */
 function openOverlays(want: 'picker' | 'backdrop' | 'present') {
   overlaysOpen = true
   const p = st.phase
@@ -703,7 +709,7 @@ function openOverlays(want: 'picker' | 'backdrop' | 'present') {
   frozen = Promise.all(
     screen.getAllDisplays().map(async (d) => {
       const { resolve } = stillOf(d.id) // this pick's: a capture done after it closed goes nowhere
-      const freeze = picker || (p.kind === 'presenting' && p.start === 'frozen' && d.id === only)
+      const freeze = picker || d.id === only
       resolve(freeze ? await capture.still(d.id, ours).catch(() => null) : null)
     }),
   )

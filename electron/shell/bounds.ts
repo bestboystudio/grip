@@ -34,11 +34,11 @@ export function place(size: { width: number; height: number }, area: Rect, botto
   return fit({ x, y, ...size }, area)
 }
 
-/** Where a `size` window goes on display `d`: where it was `left` on that display, else at the bottom
- *  center. A spot left on another display never counts, so two displays that share a name and a size
- *  (two of one monitor) each keep their own. */
+/** Where a `size` window goes on display `d`: centered on where it was `left` on that display (a toolbar
+ *  whose width changed keeps its middle), else at the bottom center. A spot left on another display never
+ *  counts, so two displays that share a name and a size (two of one monitor) each keep their own. */
 export function spotOn(size: { width: number; height: number }, d: { workArea: Rect }, left: Rect | undefined, bottom: number): Rect {
-  return left && reachable(left, [d.workArea]) ? fit({ x: left.x, y: left.y, ...size }, d.workArea) : place(size, d.workArea, bottom)
+  return left && reachable(left, [d.workArea]) ? inPlaceOf(size, left, d.workArea) : place(size, d.workArea, bottom)
 }
 
 /** `size` centered on `old`, the window it takes the place of, inside `area`. */

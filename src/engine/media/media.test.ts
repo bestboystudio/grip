@@ -32,7 +32,9 @@ if (process.versions.electron) {
     let result: unknown = null
     while (Date.now() < deadline && !result) {
       await new Promise((r) => setTimeout(r, 250))
-      result = await win.webContents.executeJavaScript('window.__checks ?? null').catch(() => null)
+      // A page that never loads, or whose renderer died, never answers: unraced, the deadline never came,
+      // and the whole suite waited on this run for good.
+      result = await Promise.race([win.webContents.executeJavaScript('window.__checks ?? null').catch(() => null), new Promise((r) => setTimeout(r, 5_000, null))])
     }
     process.stdout.write(`CHECKS ${JSON.stringify(result)}\n`)
     app.exit(result ? 0 : 1)
@@ -88,6 +90,7 @@ if (process.versions.electron) {
       const { stdout } = await promisify(execFile)(electron, [import.meta.filename], {
         env: { ...process.env, VITE_DEV_SERVER_URL: server.resolvedUrls!.local[0], STUDIO_HIDDEN: '1', STUDIO_CHECK_ROUTE: route },
         timeout: 200_000,
+        killSignal: 'SIGKILL', // a run stuck past its own deadline may not answer a polite signal either
       })
       const line = stdout.split('\n').find((l) => l.startsWith('CHECKS '))
       const checks: Array<{ name: string; ok: boolean; detail: string }> | null = line ? JSON.parse(line.slice(7)) : null

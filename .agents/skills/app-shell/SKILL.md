@@ -25,8 +25,12 @@ The native macOS app around everything else.
   Esc closes the whole picker, toolbar included; what Esc means in each phase of a take is in the capture skill's phase table.
   Opening Grip (a launch, the Dock icon, opening it again from Finder or Spotlight) shows the toolbar alone, with nothing frozen.
   A frozen screen nobody asked for reads as a hung Mac to a new user.
-  While another app watches the screen (a call that shares it, a recorder), Grip opens to present instead: opening it shows the presentation's bar over the live screen, and the record shortcut and the menu bar icon freeze the display to draw on.
-  The people watching came for what is on the screen, and a picker frozen over it is not that.
+  While another app watches the screen (a call that shares it, a recorder), Grip opens as it always does, and the toolbar's Present says so: it takes the brand tint and reads "Your screen is shared" under its name.
+  The bar is wider by those words then (`SHARED`), read once as the picker opens, and it keeps its middle where the user left it (`spotOn`).
+  Grip that opened to present by itself took the screen from a user who forgot the share and came to record.
+  The toolbar names one source: a button with the mode picked last, whose menu holds Display, Window, Area, and Device, and the camera, the microphone, and system audio are an icon each, named in their menus and tooltips.
+  Four source buttons and three named inputs side by side made a bar 970 pt long, too much to read at a glance; it is 518 pt.
+  A countdown on it keeps Cancel on the bar: the zoom hint shows its keycap without its words, and an app's name longer than the room left ends in an ellipsis.
   The presentation's Capture goes to the toolbar, and the toolbar's Present goes back: the capture skill has the mode.
   The end of onboarding opens the picker like the shortcut does: Continue asked for it, and a new user facing the toolbar alone does not know what comes next.
   A recording or screenshot ends in a small result card (copy as a video under 20 MB, GIF, link, edit), not in the editor.

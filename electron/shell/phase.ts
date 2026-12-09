@@ -9,8 +9,8 @@
 //   idle -> toolbar | picking -> counting -> launching -> starting -> recording -> stopping -> finishing -> idle
 //   launching: shell:start sent, the engine not starting yet. finishing: the engine idle, project.json being
 //   written. failed: an alert is up; the picker comes back once it closes.
-//   idle | toolbar | picking <-> presenting: one display to draw on while the screen is shared, frozen, blank,
-//   or live. No take starts from it: its bar goes back to the toolbar first.
+//   idle | toolbar | picking <-> presenting: one display to draw on for the people watching, frozen, blank,
+//   or live. Only the toolbar's Present opens it, and no take starts from it: its bar goes back to the toolbar first.
 //
 // Esc means one thing per phase: a frame drag ends the drag (the next Esc closes the picker); picking closes
 // the picker; a countdown goes back to the picker; launching and starting cancel the take; recording turns
@@ -36,8 +36,6 @@ export type Take = {
   home: number | null
   at: { x: number; y: number; width: number; height: number } | null
 }
-/** What a presentation opens on: its display as it is that moment, or the live screen. */
-export type Backdrop = 'frozen' | 'live'
 /** The picker as it was before a countdown: Esc, a cancel, or a failure puts it back. */
 export type Picker = { kind: 'toolbar' } | { kind: 'picking'; mode: Mode; drag: boolean }
 /** A take on its way: since when, whether it takes long, a Finish held until it records, and where it goes back. */
@@ -48,7 +46,7 @@ export type Phase =
   | { kind: 'idle' }
   | { kind: 'toolbar' } // the toolbar alone, nothing frozen
   | { kind: 'picking'; mode: Mode; drag: boolean } // drag: a frame drag moved the pointer (section 8 of the spec)
-  | { kind: 'presenting'; display: number; start: Backdrop; through: boolean } // through: the screen under it has the mouse and the keys
+  | { kind: 'presenting'; display: number; through: boolean } // through: the screen under it has the mouse and the keys
   | { kind: 'counting'; from: 'overlay' | 'toolbar'; back: Picker }
   | ({ kind: 'launching' } & Opening)
   | ({ kind: 'starting' } & Opening)
@@ -84,7 +82,7 @@ export type Event =
   | { type: 'record'; mode: Mode } // the record shortcut or the menu bar icon: a pick, or what the controls would do
   | { type: 'pick'; mode: Mode | null } // the toolbar's modes (shell:pick)
   | { type: 'close' } // closePicker: what the user asked for opens below the picker
-  | { type: 'present'; display: number; start: Backdrop } // the toolbar's Present, or Grip opened while the screen is shared
+  | { type: 'present'; display: number } // the toolbar's Present: its display freezes, to draw on at once
   | { type: 'through'; on: boolean } // presenting: the live screen with no tool, off the bar
   | { type: 'escape' }
   | { type: 'drag'; on: boolean } // shell:dragging
@@ -213,7 +211,7 @@ function step(s: State, e: Event, now: number): Result {
       if (p.kind === 'launching' || p.kind === 'starting') return step(s, { type: 'command', cmd: 'cancel' }, now)
       return none
     case 'present':
-      return p.kind === 'idle' || picks ? to({ kind: 'presenting', display: e.display, start: e.start, through: false }) : none
+      return p.kind === 'idle' || picks ? to({ kind: 'presenting', display: e.display, through: false }) : none
     case 'through':
       return p.kind === 'presenting' && p.through !== e.on ? to({ ...p, through: e.on }) : none
     case 'pick':
