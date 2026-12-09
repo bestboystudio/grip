@@ -109,6 +109,8 @@ The native macOS app around everything else.
   Electron calls every `will-quit` listener even after one called `preventDefault`, so a domain's own handler ran before the save it waited for.
   Electron drops an `app.quit()` made while it still emits `before-quit` or `will-quit` once a listener prevented that quit, so each quit again waits one turn (`quitSoon`): Grip never exited after a ⌘Q with nothing in flight.
   The recorder updates the registry before any window call in a transition, and a window ref clears on `closed`: a stale toolbar threw during the quit, the save never ended, and the quit waited its full 30 s.
+  `will-quit` comes only once every window closed, so no window is made after a quit is decided (`quitIsConfirmed`).
+  The tip window, made for the hides the recording controls send as the take ends, kept Grip running for ever.
   A quit cut short by the timeout posts a notification, and a recording cut short is made whole at the next launch.
   `node scripts/smoke.ts [quit|hang|controls|fail|menu|moved]` proves the quit and the hard take states in hidden fake runs: every kind named, Cancel aborting nothing, a confirmed quit out in about a second with the recording saved whole.
   `node scripts/smoke.ts spaces` runs on screen, since a hidden window never shows and `reveal` never asks where it is: the picker opened twice, the second time as the shortcut opens it, moves no panel onto the user's Space.
