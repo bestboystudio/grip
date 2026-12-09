@@ -107,7 +107,12 @@ async function launch(name: string, env: Record<string, string> = {}) {
     },
   }
   await until(() => page('recorder'), 90_000, 'the toolbar')
-  if (await page('onboarding')) await invoke('onboarding', 'shell:finish-onboarding').catch(() => {}) // its page goes as it answers
+  if (await page('onboarding')) {
+    await invoke('onboarding', 'shell:finish-onboarding').catch(() => {}) // its page goes as it answers
+    // Onboarding ends in the picker; every later launch shows the toolbar alone, which the scenarios wait for.
+    // Left picking, a fresh checkout's first run timed out on the toolbar.
+    await invoke('recorder', 'shell:pick', null)
+  }
   return g
 }
 type Grip = Awaited<ReturnType<typeof launch>>

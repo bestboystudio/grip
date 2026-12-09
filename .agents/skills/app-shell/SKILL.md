@@ -62,6 +62,9 @@ The native macOS app around everything else.
 - Windows remember positions per display and return on-screen after a display disconnects.
   Fixed-size windows keep their size: the first screen capture in a process re-sets every window's style mask, which turns a frameless one resizable and a title bar taller (`keepFixed` puts it back).
   The toolbar drags by the handle at its left end, and each display keeps where it was left there, by display id: two monitors of one model share a name.
+  While it shows, it follows the pointer across displays (`follow`, polled ten times a second): on the display the pointer is on, at the spot that display keeps.
+  A toolbar that stayed where the picker opened left the user hunting for it on a second screen.
+  It stays put while it counts down, while its own drag moves it (`dragBy` sets its origin each frame, so a move of ours fights it), and while one of its menus is open, which would stay behind.
   Chromium shows a page's cursor only in the key window, so the toolbar borrows the keyboard from the picker's overlay while the pointer is on it (`shell:hover`).
   Without that, every button showed the arrow while picking.
   The handle is no drag region (`-webkit-app-region`): AppKit takes the pointer there, so the page's open hand never showed.
