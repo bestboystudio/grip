@@ -10,6 +10,7 @@
   import { blur, fade } from 'svelte/transition'
   import { dropFiles, invoke, on } from '../../lib/ipc.ts'
   import Icon from './Icon.svelte'
+  import { tooltip } from '../../ui/tooltip.ts'
   import ZoomHint from './ZoomHint.svelte'
   import { springProgress, type SpringConfig } from '../../engine/motion/spring.ts'
   import {
@@ -362,7 +363,7 @@
          they merge like drops instead of adding up to a glare. -->
     <span class="veil">{@render pill(c, !!chosen.el)}{@render pill(h, !!hover.el)}</span>
     <span class="handle" {@attach dragHandle}><Icon name="handle" width={8} height={14} /></span>
-    <button class="close" aria-label="Close" onclick={() => invoke('shell:close-picker')}><span class="circle"><Icon name="close" size={22} stroke={2.4} /></span></button>
+    <button class="close" aria-label="Close" onclick={() => invoke('shell:close-picker')} {@attach tooltip('Close', 'Esc')}><span class="circle"><Icon name="close" size={22} stroke={2.4} /></span></button>
     <span class="sep"></span>
     <!-- One button for the four sources: side by side, they made a bar too long to read at a glance. -->
     <button bind:this={sourceEl} class="source" class:on={!!shell.mode} aria-haspopup="menu" aria-pressed={!!shell.mode} onclick={(e) => pickSource(e.currentTarget)} oncontextmenu={(e) => pickWindow(e.currentTarget)}>
@@ -372,14 +373,14 @@
       <span class="chevron"><Icon name="chevron" width={11} height={6.6} stroke={1.5} /></span>
     </button>
     <span class="sep"></span>
-    <button class="pick camera" class:off={!camera} title={camera?.name ?? 'No camera'} aria-label={camera?.name ?? 'No camera'} onclick={(e) => pickInput('camera', e.currentTarget)}>
+    <button class="pick camera" class:off={!camera} aria-label={camera?.name ?? 'No camera'} onclick={(e) => pickInput('camera', e.currentTarget)} {@attach tooltip(camera?.name ?? 'No camera')}>
       {#key !camera}<span class="glyph" in:blur={SWAP}><Icon name={camera ? 'camera' : 'camera-off'} size={21} stroke={1.75} /></span>{/key}
     </button>
-    <button class="pick mic" class:off={!mic} title={mic?.name ?? 'No microphone'} aria-label={mic?.name ?? 'No microphone'} onclick={(e) => pickInput('mic', e.currentTarget)}>
+    <button class="pick mic" class:off={!mic} aria-label={mic?.name ?? 'No microphone'} onclick={(e) => pickInput('mic', e.currentTarget)} {@attach tooltip(mic?.name ?? 'No microphone')}>
       {#key !mic}<span class="glyph" in:blur={SWAP}><Icon name={mic ? 'mic' : 'mic-off'} width={12} height={17} stroke={1.5} /></span>{/key}
       {#if mic}<span class="meter" aria-hidden="true" transition:fade={{ duration: 180 }}><span style:width="max(3px, {level * 100}%)"></span></span>{/if}
     </button>
-    <button class="pick system" class:off={!s?.systemAudio} title={s?.systemAudio ? 'Record system audio' : 'No system audio'} aria-label="Record system audio" aria-pressed={!!s?.systemAudio} onclick={() => setSettings({ systemAudio: !s?.systemAudio })}>
+    <button class="pick system" class:off={!s?.systemAudio} aria-label="Record system audio" aria-pressed={!!s?.systemAudio} onclick={() => setSettings({ systemAudio: !s?.systemAudio })} {@attach tooltip(s?.systemAudio ? 'Record system audio' : 'No system audio')}>
       {#key !s?.systemAudio}<span class="glyph" in:blur={SWAP}><Icon name={s?.systemAudio ? 'speaker' : 'speaker-off'} width={20} height={16} stroke={1.5} /></span>{/key}
     </button>
     <span class="sep"></span>
@@ -394,7 +395,7 @@
       {/if}
     </button>
     <span class="sep"></span>
-    <button class="gear" aria-label="Recording settings" onclick={(e) => openSettings(e.currentTarget)}>
+    <button class="gear" aria-label="Recording settings" onclick={(e) => openSettings(e.currentTarget)} {@attach tooltip('Recording settings')}>
       <Icon name="gear" size={18} />
       <Icon name="chevron" width={11} height={6.6} stroke={1.5} />
     </button>

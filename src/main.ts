@@ -18,6 +18,7 @@ const routes: Record<string, () => Promise<{ default: Component<{ params: URLSea
   result: () => import('./windows/result/Result.svelte'),
   grant: () => import('./windows/grant/Grant.svelte'),
   update: () => import('./windows/update/Update.svelte'),
+  tip: () => import('./windows/tip/Tip.svelte'),
   dev: () => import('./windows/dev/Dev.svelte'),
 }
 

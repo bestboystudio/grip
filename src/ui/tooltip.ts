@@ -3,10 +3,18 @@
 // is open, moving to the next control glides the bubble there and morphs its text instead of reopening.
 // Shows instantly on keyboard focus. It also labels icon-only buttons for screen readers when they have no
 // aria-label of their own.
+// A panel no bigger than its bar (the toolbar, the recording controls) has no room for the bubble, and macOS
+// shows a panel's native tooltips late or never: its events go to the shell's tip window instead
+// (electron/shell/tip.ts), whose page runs them here on stand-ins at the same spots (relay).
 import type { Attachment } from 'svelte/attachments'
 
 type Side = 'bottom' | 'right'
 type Request = { text: string; shortcut?: string; side: Side }
+/** What happened at an anchor: hovered, focused, left, pressed, or its label changed (rerun). */
+export type Op = 'show' | 'focus' | 'hide' | 'press' | 'rerun'
+type Box = { x: number; y: number; width: number; height: number }
+
+const PANELS = new Set(['recorder', 'widget']) // src/main.ts names each window's page
 
 export const OPEN_DELAY = 420 // also the most onboarding's login switch waits; it opens sooner once the pointer rests (LoginSwitch.svelte)
 const CLOSE_DELAY = 80 // bridges the gap between two adjacent controls
@@ -185,27 +193,61 @@ function hide(node: HTMLElement, immediate = false) {
   else close()
 }
 
+function act(node: HTMLElement, op: Op, r: Request) {
+  if (op === 'show' || op === 'focus') show(node, r, op === 'focus')
+  else if (op === 'hide' || op === 'press') hide(node, op === 'press')
+  else if (anchor === node && open) show(node, r) // a new label while shown: morph to it
+}
+
+const ids = new WeakMap<HTMLElement, number>()
+let lastId = 0
+let shown: HTMLElement | undefined // the panel's anchor shown last, the only one whose rerun matters
+/** A panel's anchor: the op goes to the tip window, with where the anchor is in the page. */
+function send(node: HTMLElement, op: Op, r: Request) {
+  if (op === 'rerun' && node !== shown) return
+  if (op === 'show' || op === 'focus') shown = node
+  if (!ids.has(node)) ids.set(node, ++lastId)
+  const { x, y, width, height } = node.getBoundingClientRect()
+  window.studio.invoke('tip:op', ids.get(node), { x, y, width, height }, op, r).catch(() => {})
+}
+
+const stands = new Map<string, HTMLElement>()
+/** The tip window's side: a panel's op on a stand-in at its anchor's spot, in this page. `dismiss` closes the
+ *  bubble at once and drops every stand-in: their panel hid, moved, or closed. */
+export function relay(id: string, box: Box, op: Op | 'dismiss', r: Request) {
+  if (op === 'dismiss') {
+    if (anchor) hide(anchor, true)
+    for (const el of stands.values()) el.remove()
+    return stands.clear()
+  }
+  let el = stands.get(id)
+  if (!el) stands.set(id, (el = document.body.appendChild(span('tooltip-stand'))))
+  Object.assign(el.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px` })
+  act(el, op, r)
+}
+
 export function tooltip(text: string, shortcut?: string, side: Side = 'bottom'): Attachment<HTMLElement> {
   return (node) => {
     if (!node.hasAttribute('aria-label') && !node.textContent?.trim()) node.setAttribute('aria-label', text)
     const r: Request = { text, shortcut, side }
-    const enter = (e: PointerEvent) => e.pointerType !== 'touch' && show(node, r)
-    const focus = () => node.matches(':focus-visible') && show(node, r, true)
-    const leave = () => hide(node)
-    const press = () => hide(node, true)
+    const to = PANELS.has(document.documentElement.dataset.window ?? '') ? send : act
+    const enter = (e: PointerEvent) => e.pointerType !== 'touch' && to(node, 'show', r)
+    const focus = () => node.matches(':focus-visible') && to(node, 'focus', r)
+    const leave = () => to(node, 'hide', r)
+    const press = () => to(node, 'press', r)
     node.addEventListener('pointerenter', enter)
     node.addEventListener('pointerleave', leave)
     node.addEventListener('pointerdown', press)
     node.addEventListener('focus', focus)
     node.addEventListener('blur', leave)
-    if (anchor === node && open) show(node, r) // re-run for a new label while shown: morph to it
+    to(node, 'rerun', r)
     return () => {
       node.removeEventListener('pointerenter', enter)
       node.removeEventListener('pointerleave', leave)
       node.removeEventListener('pointerdown', press)
       node.removeEventListener('focus', focus)
       node.removeEventListener('blur', leave)
-      hide(node) // after the close delay, unless a re-run with a new label takes over
+      leave() // after the close delay, unless a re-run with a new label takes over
     }
   }
 }

@@ -10,6 +10,7 @@
   import { onMount } from 'svelte'
   import { invoke } from '../../lib/ipc.ts'
   import Icon from '../recorder/Icon.svelte'
+  import { tooltip } from '../../ui/tooltip.ts'
   import { formatTime, shell } from '../recorder/shell.svelte.ts'
   import { symbols } from '../../shared/shortcut.ts'
   import { paintDot } from './dot.ts'
@@ -101,16 +102,16 @@
       class:on={shell.drawing}
       aria-label="Draw on screen"
       aria-pressed={shell.drawing}
-      title={shell.drawing ? 'Stop drawing (esc)' : 'Draw on screen (⌥⇧⌘D)'}
+      {@attach shell.drawing ? tooltip('Stop drawing', 'Esc') : tooltip('Draw on screen', '⌥⇧⌘D')}
       disabled={paused || (!preview && shell.inkDisplay === null)}
       onclick={() => invoke('shell:draw')}><Icon name="pen" size={18} stroke={1.7} /></button
     >
-    <button aria-label={paused ? 'Resume' : 'Pause'} title={paused ? 'Resume (⌥⇧⌘P)' : 'Pause (⌥⇧⌘P)'} onclick={() => run('toggle-pause')}>
+    <button aria-label={paused ? 'Resume' : 'Pause'} {@attach tooltip(paused ? 'Resume' : 'Pause', '⌥⇧⌘P')} onclick={() => run('toggle-pause')}>
       <Icon name={paused ? 'play' : 'pause'} size={18} />
     </button>
-    <button aria-label="Restart" title="Restart" onclick={() => (confirm = 'restart')}><Icon name="restart" size={18} stroke={1.8} /></button>
-    <button class="stop" aria-label="Finish recording" title={finishKeys ? `Finish (${finishKeys})` : 'Finish'} onclick={() => run('stop')}><Icon name="stop" size={20} /></button>
-    <button aria-label="Delete recording" title="Delete (⌥⇧⌘⌫)" onclick={() => (confirm = 'cancel')}><Icon name="trash" size={18} stroke={1.7} /></button>
+    <button aria-label="Restart" {@attach tooltip('Restart')} onclick={() => (confirm = 'restart')}><Icon name="restart" size={18} stroke={1.8} /></button>
+    <button class="stop" aria-label="Finish recording" {@attach tooltip('Finish', finishKeys || undefined)} onclick={() => run('stop')}><Icon name="stop" size={20} /></button>
+    <button aria-label="Delete recording" {@attach tooltip('Delete', '⌥⇧⌘⌫')} onclick={() => (confirm = 'cancel')}><Icon name="trash" size={18} stroke={1.7} /></button>
   {/if}
 </main>
 
