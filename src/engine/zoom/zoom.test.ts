@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { createProject, type CameraPosition, type Clip, type Project, type Zoom } from '../../shared/project.ts'
+import { autoLook, createProject, type CameraPosition, type Clip, type Project, type Zoom } from '../../shared/project.ts'
 import { parseEvents, type InputEvent } from '../../shared/events.ts'
 import { layoutOf, outputSize, prepare, sceneAt, type View } from '../scene.ts'
 import { coverRatio, layoutAt } from '../layout.ts'
@@ -607,50 +607,45 @@ test('loupe centers on the cursor at the screen edge, overhanging the background
   assert.ok(on.x + on.radius > screen(4).x + screen(4).w, 'the lens overhangs the screen')
 })
 
-test('generateAutoZooms: holds a shot on each place the work happens, and a lone click gets a lens', () => {
+test('generateAutoZooms: holds a shot on each place the work happens, and a lone click plays wide', () => {
   const click = (t: number, x = 1400, y = 900): InputEvent => ({ t, type: 'down', x, y, button: 'left' })
   const sources = createProject('t', { duration: 45, screen: SCREEN }).sources
   const on = auto()
   assert.deepEqual(generateAutoZooms([click(3), click(3.6)], sources, auto(2, false), {}, []), [])
+  for (const look of [{}, { mode: 'loupe' as const }]) assert.deepEqual(generateAutoZooms([click(3), click(3.6)], sources, auto(1), look, []), [], 'text large enough to read as it is: the take plays wide')
 
   const zs = generateAutoZooms(
-    [click(0.2), click(3), click(4, 1500, 1000), click(10), click(19.5, 600, 400), click(30, 100, 100), click(30.7, 2800, 1700), click(31.4, 100, 1700), click(32.1, 2800, 100), click(44.9)],
+    [click(0.2), click(3), click(4, 1500, 1000), click(14), click(24.5, 600, 400), click(37, 100, 100), click(37.7, 2800, 1700), click(38.4, 100, 1700), click(39.1, 2800, 100), click(44.9)],
     sources,
     on,
     {},
-    [{ start: 20, end: 23 }, { start: 37, end: 38 }], // typing happens where the last click before it was
+    [{ start: 25, end: 28 }], // typing happens where the last click before it was
   )
-  // 0.2, 3, 4 make one shot on the middle of their places; the click at 19.5 and its typing make one; typing at 37,
-  // 4.9 s after its click, is a shot of its own. Each zooms out 0.4 s after its last action, so what the action did
-  // shows in full, and holds 1 s once in: the one in the corner pans further on its way in. 10 alone gets a lens,
-  // up 0.6 s before the click and gone 0.4 s after; the burst across the screen is four lone clicks too far apart for
-  // one lens to follow calmly, so the first gets the glass and the rest play wide. The click at 44.9 is too close to
-  // the end for a lens to hold 1 s.
-  const spans = (zs: Zoom[]) => zs.map((z) => [+z.start.toFixed(2), +z.end.toFixed(2), z.mode ?? 'zoom'])
-  assert.deepEqual(spans(zs), [[0, 4.4, 'zoom'], [9.06, 10.4, 'loupe'], [19.22, 23.4, 'zoom'], [29.06, 30.4, 'loupe'], [36.72, 38.44, 'zoom']])
-  assert.deepEqual(zs[0].target, point(1450 / 2880, 950 / 1800))
-  assert.deepEqual(zs[4].target, point(2800 / 2880, 100 / 1800))
-  for (const z of zs) assert.ok(z.auto && z.enabled && z.level === 2 && z.id)
-  // A lens on a click holds still on it, as the cursor comes and goes: one on the cursor rode the trip there.
-  assert.deepEqual([zs[1].target, zs[3].target], [point(1400 / 2880, 900 / 1800), point(100 / 2880, 100 / 1800)])
-  // A lens magnifies 2x at least, and keeps its distance from the camera's moves: 2 s before a shot sets off
-  // and after it is out. The click at 6 lands too close to the first shot and plays wide.
-  assert.deepEqual(spans(generateAutoZooms([click(3), click(3.6), click(6, 2700, 1700), click(12)], sources, auto(1.5), {}, [])), [[2.72, 4.24, 'zoom'], [11.06, 12.4, 'loupe']])
-  assert.equal(generateAutoZooms([click(12)], sources, auto(1.5), {}, [])[0].level, 2)
+  // 0.2, 3, 4 make one shot on the middle of their places, and the click at 24.5 and its typing make one. Each zooms
+  // out 0.4 s after its last action, so what the action did shows in full. 14 alone plays wide, and so does the burst
+  // across the screen, four lone clicks, and the click at the end: a zoom or a lens around every click was the
+  // busiest thing in the picture.
+  const spans = (zs: Zoom[]) => zs.map((z) => [+z.start.toFixed(2), +z.end.toFixed(2)])
+  assert.deepEqual(spans(zs), [[0, 4.4], [24.22, 28.4]])
+  assert.deepEqual(zs.map((z) => z.target), [point(1450 / 2880, 950 / 1800), point(600 / 2880, 400 / 1800)])
+  for (const z of zs) assert.ok(z.auto && z.enabled && z.level === 2 && z.id && !z.mode)
+  // A shot holds its framing 2.5 s once in, however short its work: in and out inside 2 s, its moves were all of it.
+  assert.deepEqual(spans(generateAutoZooms([click(3), click(3.6)], sources, on, {}, [])), [[2.72, 5.82]])
+  // Work up to 8 s apart on one place is one shot: out after the first click and back in for the next, the camera pumped.
+  assert.deepEqual(spans(generateAutoZooms([click(3), click(3.6), click(11), click(19.5)], sources, on, {}, [])), [[2.72, 11.4]])
   assert.deepEqual(generateAutoZooms([], sources, on, {}, [{ start: 5, end: 8 }]), [], 'typing with no known place is left out')
   const up = (t: number, x = 1400, y = 900): InputEvent => ({ t, type: 'up', x, y, button: 'left' })
-  const held = generateAutoZooms([click(3), up(3.1), click(10), up(15, 1600, 1000), click(20), click(25, -10, 900), up(27)], sources, on, {}, [])
-  assert.deepEqual(spans(held), [[2.16, 3.5, 'loupe'], [9.72, 15.4, 'zoom'], [19.06, 20.4, 'loupe']], 'a drag holds from press to release; a release after a press off the screen holds nothing')
+  const held = generateAutoZooms([click(3), up(3.1), click(13), up(18, 1600, 1000), click(28), click(33, -10, 900), up(35)], sources, on, {}, [])
+  assert.deepEqual(spans(held), [[12.72, 18.4]], 'a drag holds from press to release; a release after a press off the screen holds nothing')
   const drag = generateAutoZooms([...moves([[0, 1400, 900], [10, 1400, 900], [11, 2700, 1700], [20, 2700, 1700]]), click(10), up(11, 2700, 1700)].sort((a, b) => a.t - b.t), sources, on, {}, [])
   assert.deepEqual(drag, [], 'a drag across the screen is seen whole')
-  const [last] = generateAutoZooms([click(43.4), click(44)], sources, on, {}, [])
-  assert.deepEqual([+last.start.toFixed(2), last.end], [43.12, 45], 'too close to the end to zoom out: it holds to the end')
-  // The cursor sets off to stop the recording first: the shot zooms out in time, or gives way to a lens when it cannot
-  // hold until then. Held to the end, the video's last moments showed a zoomed frame with the cursor gone from it.
+  assert.deepEqual(spans(generateAutoZooms([click(42), click(42.6)], sources, on, {}, [])), [[41.72, 45]], 'too close to the end to zoom out: it holds to the end')
+  assert.deepEqual(generateAutoZooms([click(43.4), click(44)], sources, on, {}, []), [], 'too close to the end to hold 2.5 s: it plays wide')
+  // The cursor sets off to stop the recording first: the shot zooms out in time, or plays wide when it cannot hold
+  // until then. Held to the end, the video's last moments showed a zoomed frame with the cursor gone from it.
   const stop = (...ev: InputEvent[]) => spans(generateAutoZooms([...moves([[0, 1400, 900], [44.6, 1400, 900], [45, 2800, 1700]]), ...ev].sort((a, b) => a.t - b.t), sources, on, {}, []))
-  assert.deepEqual(stop(click(42.5), up(44.3)), [[42.22, 44.4, 'zoom']])
-  assert.deepEqual(stop(click(43.2), click(43.8)), [[42.58, 44.2, 'loupe']])
-  assert.deepEqual(stop(click(44.5)), [], 'a lens that cannot hold 1 s and be gone by the end plays wide')
+  assert.deepEqual(stop(click(40.5), up(44.3)), [[40.22, 44.4]])
+  assert.deepEqual(stop(click(43.2), click(43.8)), [])
 })
 
 test('generateAutoZooms: a shot ends as the cursor leaves its view, and one that cannot hold until then plays wide', () => {
@@ -662,25 +657,32 @@ test('generateAutoZooms: a shot ends as the cursor leaves its view, and one that
   // Typing until 6 s, the cursor sets off at 6.2 s and leaves the view at 6.43 s: out LEAD before that.
   assert.deepEqual(spans(take(6.2)), [[2.72, 6.15]])
   assert.deepEqual(spans(take(9)), [[2.72, 6.4]], 'a cursor that stays: out 0.4 s after the typing')
-  // Gone at 4.12 s: the camera zooms in early enough to hold 1 s first, as the cursor came into view long before.
-  assert.deepEqual(spans(take(3.9, [])), [[2.25, 3.85]])
-  // Come into view at 2.73 s, gone at 4.12 s: no time for the camera to hold, a flinch, so a lens follows the cursor.
-  assert.deepEqual(take(3.9, [], 2.5).map((z) => [+z.start.toFixed(2), +z.end.toFixed(2), z.mode]), [[2.38, 4, 'loupe']])
+  // Gone at 4.12 s: the camera zooms in early enough to hold 2.5 s first, as the cursor came into view long before.
+  assert.deepEqual(spans(take(3.9, [])), [[0.75, 3.85]])
+  // Come into view at 2.73 s, gone at 4.12 s: no time for the camera to hold, a flinch, so the clicks play wide.
+  assert.deepEqual(take(3.9, [], 2.5), [])
   const flick = moves([[0, 1400, 900], [4, 1400, 900], [4.1, 2800, 1700], [4.3, 2800, 1700], [4.4, 1400, 900], [20, 1400, 900]])
-  const zs = generateAutoZooms([...flick, click(3), click(3.6), click(5)].sort((a, b) => a.t - b.t), sources, auto(), {}, [])
-  assert.deepEqual(zs.map((z) => [+z.start.toFixed(2), +z.end.toFixed(2)]), [[2.72, 5.4]], 'a flick out and back is part of the shot')
+  const zs = generateAutoZooms([...flick, click(3), click(3.6), click(6)].sort((a, b) => a.t - b.t), sources, auto(), {}, [])
+  assert.deepEqual(zs.map((z) => [+z.start.toFixed(2), +z.end.toFixed(2)]), [[2.72, 6.4]], 'a flick out and back is part of the shot')
 })
 
 test('generateAutoZooms: shots glide into a near one, keep their distance from a far one, and the most work wins', () => {
   const sources = createProject('t', { duration: 30, screen: SCREEN }).sources
   const at = (x: number, y: number, ...ts: number[]): InputEvent[] => ts.map((t) => ({ t, type: 'down', x, y, button: 'left' }))
   const spans = (events: InputEvent[]) => generateAutoZooms(events.sort((a, b) => a.t - b.t), sources, auto(), {}, []).map((z) => [+z.start.toFixed(2), +z.end.toFixed(2)])
-  // Too wide for one view, but half a view apart: the camera glides from one to the next.
-  assert.deepEqual(spans([...at(1000, 900, 3, 3.6), ...at(1700, 900, 5, 5.6)]), [[2.72, 4.72], [4.72, 6.32]])
-  // Across the screen: out 2 s between them, the first ending early to make room where it can.
-  assert.deepEqual(spans([...at(1000, 900, 3, 3.6, 4.4), ...at(2700, 1700, 7, 7.6)]), [[2.72, 4.72], [6.72, 8.44]])
+  // Too wide for one view, but half a view apart: the camera glides from one to the next. The first starts early,
+  // to hold 2.5 s before the camera sets off.
+  assert.deepEqual(spans([...at(1000, 900, 3, 3.6), ...at(1700, 900, 5, 5.6)]), [[1.62, 4.72], [4.72, 7.82]])
+  // Less than 6 s after the first would zoom out, the camera stays in and glides; later, it is out in between.
+  assert.deepEqual(spans([...at(1000, 900, 3, 3.6), ...at(1700, 900, 9, 9.6)]), [[2.72, 8.72], [8.72, 11.82]])
+  assert.deepEqual(spans([...at(1000, 900, 3, 3.6), ...at(1700, 900, 13, 13.6)]), [[2.72, 5.82], [12.72, 15.82]])
+  // Across the screen: out 6 s between them, the first ending early to make room where it can.
+  assert.deepEqual(spans([...at(1000, 900, 1, 3, 3.6, 4.4), ...at(2700, 1700, 11, 11.6)]), [[0.72, 4.72], [10.72, 13.94]])
   // No room for both: the shot with more work in it wins, though the other comes first.
-  assert.deepEqual(spans([...at(1000, 900, 3, 3.6), ...at(2700, 1700, 5, 5.6, 6.2)]), [[4.72, 6.6]])
+  assert.deepEqual(spans([...at(1000, 900, 3, 3.6), ...at(2700, 1700, 5, 5.6, 6.2)]), [[4.72, 7.94]])
+  // Smooth moves longer, so its shots keep 8 s apart: 2 s more, not twice as long.
+  const smooth = (gap: number) => generateAutoZooms([...at(1000, 900, 3, 3.6), ...at(2700, 1700, 3.6 + gap, 4.2 + gap)], sources, { ...auto(), screenAnimation: 'smooth' }, {}, []).length
+  assert.deepEqual([smooth(10), smooth(11)], [1, 2])
 })
 
 test('auto zooms hold still: the camera moves only to zoom in, out, or from one shot to the next', () => {
@@ -695,7 +697,7 @@ test('auto zooms hold still: the camera moves only to zoom in, out, or from one 
     const project = createProject('t', { duration: 20, screen: SCREEN, events: 'sources/events.jsonl' })
     project.style.screenAnimation = screenAnimation
     const zs = generateAutoZooms(events, sources, { ...auto(), screenAnimation }, {}, [])
-    if (screenAnimation === 'focused') assert.deepEqual(zs.map((z) => [+z.start.toFixed(2), +z.end.toFixed(2)]), [[2.72, 4.39], [6.43, 8.08], [12.72, 14.32]], 'the lone tab clicks play wide')
+    if (screenAnimation === 'focused') assert.deepEqual(zs.map((z) => [+z.start.toFixed(2), +z.end.toFixed(2)]), [[1.25, 4.39], [12.72, 15.82]], 'the lone tab clicks play wide, and so do the tabs the cursor leaves too soon')
     // Over each zoom the camera makes one move, in, and then holds still until the zoom ends, in either style.
     const { view } = setup(zs, events, { project })
     assert.ok(zs.length && zs.every((z) => z.target.kind === 'point'), screenAnimation)
@@ -710,7 +712,7 @@ test('auto zooms hold still: the camera moves only to zoom in, out, or from one 
         was = moving
       }
       assert.equal(moves, 1, `${screenAnimation}: the camera moves ${moves} times over ${z.start.toFixed(2)}-${z.end.toFixed(2)} s`)
-      assert.ok(held >= 1 - 1 / 30, `${screenAnimation}: it holds ${held.toFixed(2)} s`)
+      assert.ok(held >= 2.5 - 1 / 30, `${screenAnimation}: it holds ${held.toFixed(2)} s`)
     }
   }
 })
@@ -728,7 +730,7 @@ test('generateAutoZooms: a lens holds still on the work, magnifies 2x at least, 
   assert.deepEqual(p.zooms.map((z) => z.level), [1.25, 2])
 })
 
-test('generateAutoZooms: a lens follows a slow sweep, never a trip, a glide to work, a resting hand, or a drag; lenses close together join', () => {
+test('generateAutoZooms: in a loupe look, a lens follows a slow sweep, never a trip, a glide to work, a resting hand, or a drag; lenses close together join', () => {
   const sources = createProject('t', { duration: 30, screen: SCREEN }).sources
   const press = (t: number, x: number, y: number, type: 'down' | 'up' = 'down'): InputEvent => ({ t, type, x, y, button: 'left' })
   const spans = (zs: Zoom[]) => zs.map((z) => [+z.start.toFixed(2), +z.end.toFixed(2), z.mode ?? 'zoom'])
@@ -737,12 +739,12 @@ test('generateAutoZooms: a lens follows a slow sweep, never a trip, a glide to w
   const jitter = Array.from({ length: 24 }, (_, i): [number, number, number] => [12 + (i + 1) / 8, 2700 + (i % 2 ? 15 : -15), 1700 + (i % 2 ? -10 : 10)])
   const path: Array<[number, number, number]> = [[0, 500, 900], [2, 500, 900], [5, 1500, 900], [8, 1500, 900], [8.3, 2700, 1700], [12, 2700, 1700], ...jitter, [16, 2700, 1700], [18, 1000, 1700], [30, 1000, 1700]]
   const events = [...moves(path), press(16, 2700, 1700), press(18, 1000, 1700, 'up')].sort((a, b) => a.t - b.t)
-  const [sweep] = generateAutoZooms(events, sources, auto(), {}, [])
-  assert.deepEqual(spans([sweep]), [[1.66, 5.4, 'loupe']], 'up as the sweep sets off, gone 0.4 s after it ends')
-  assert.equal(generateAutoZooms(events, sources, auto(), {}, []).length, 1)
+  const glass = { mode: 'loupe' as const }
+  assert.deepEqual(spans(generateAutoZooms(events, sources, auto(), glass, [])), [[1.66, 5.4, 'loupe']], 'up as the sweep sets off, gone 0.4 s after it ends')
+  assert.deepEqual(generateAutoZooms(events, sources, auto(), {}, []), [], 'a full zoom look plans no lens: the sweep plays wide')
   // The same glide is a slow trip when the cursor stays where it stopped until work starts there, or the take ends.
   const glide: Array<[number, number, number]> = [[0, 500, 900], [2, 500, 900], [5, 1500, 900], [8, 1500, 900], [8.5, 2700, 1700], [30, 2700, 1700]]
-  const plan = (path: Array<[number, number, number]>, ...more: InputEvent[]) => spans(generateAutoZooms([...moves(path), ...more].sort((a, b) => a.t - b.t), sources, auto(), {}, []))
+  const plan = (path: Array<[number, number, number]>, ...more: InputEvent[]) => spans(generateAutoZooms([...moves(path), ...more].sort((a, b) => a.t - b.t), sources, auto(), glass, []))
   assert.deepEqual(plan(glide, press(7, 1500 + 40, 900)), [[6.06, 7.4, 'loupe']], 'only the click gets the glass')
   assert.deepEqual(plan(glide, { t: 7, type: 'scroll', x: 1500, y: 900, dx: 0, dy: 40 }), [])
   assert.deepEqual(plan(glide.slice(0, 3).concat([[30, 1500, 900]])), [])
@@ -758,21 +760,63 @@ test('generateAutoZooms: a lens follows a slow sweep, never a trip, a glide to w
   // Two sweeps near each other are one lens on the cursor; a lens glides on only once it has held 1 s.
   assert.deepEqual(plan([[0, 500, 900], [2, 500, 900], [4, 1000, 900], [4.8, 1000, 900], [6.8, 1500, 900], [8, 1500, 900], [8.3, 2700, 1700], [30, 2700, 1700]]), [[1.66, 7.2, 'loupe']])
   assert.deepEqual(plan([[0, 500, 900], [3.2, 500, 900], [5.2, 1000, 900], [8, 1000, 900], [8.3, 2700, 1700], [30, 2700, 1700]], press(3, 500, 900)), [[2.86, 5.6, 'loupe']], 'the click lens would glide on after 0.5 s: the sweep takes the glass')
-  const at = (...ts: Array<[number, number, number]>) => spans(generateAutoZooms(ts.map(([t, x, y]) => press(t, x, y)), sources, auto(), {}, []))
-  assert.deepEqual(at([3, 500, 500], [5.5, 2400, 1400]), [[2.06, 3.4, 'loupe']])
-  assert.deepEqual(at([3, 500, 500], [8, 2400, 1400]), [[2.06, 3.4, 'loupe'], [7.06, 8.4, 'loupe']])
+  const at = (...ts: Array<[number, number, number]>) => generateAutoZooms(ts.map(([t, x, y]) => press(t, x, y)), sources, auto(), glass, [])
+  assert.deepEqual(spans(at([3, 500, 500], [5.5, 2400, 1400])), [[2.06, 3.4, 'loupe']])
+  assert.deepEqual(spans(at([3, 500, 500], [8, 2400, 1400])), [[2.06, 3.4, 'loupe'], [7.06, 8.4, 'loupe']])
+  // A lens on a click holds still on it, as the cursor comes and goes: one on the cursor rode the trip there.
+  assert.deepEqual(at([3, 500, 500])[0].target, point(500 / 2880, 500 / 1800))
   // A loupe look takes the glass everywhere: the work at 3 and 3.6 too.
-  const look = generateAutoZooms([press(3, 500, 500), press(3.6, 500, 500), press(10, 2400, 1400)], sources, auto(), { mode: 'loupe', size: 200 }, [])
+  const work = [press(3, 500, 500), press(3.6, 500, 500), press(10, 2400, 1400)]
+  const look = generateAutoZooms(work, sources, auto(), { mode: 'loupe', size: 200 }, [])
   assert.deepEqual(spans(look), [[2.38, 4, 'loupe'], [9.06, 10.4, 'loupe']])
   assert.ok(look.every((z) => z.size === 200))
-  // Shots and lenses as planned are planned again together at a new level.
-  const mixed = [press(3, 500, 500), press(3.6, 500, 500), press(10, 2400, 1400)]
+  // A plan still as made is planned again at a new level, and a level of 1 plans nothing. A take that plays wide
+  // gets its zooms, in the look last picked, when its level is raised; zooms deleted by hand stay deleted.
   const p = createProject('t', { duration: 30, screen: SCREEN })
-  p.zooms = generateAutoZooms(mixed, p.sources, auto())
-  assert.deepEqual(p.zooms.map((z) => z.mode ?? 'zoom'), ['zoom', 'loupe'])
-  setAutoZoom(p, mixed, auto(3))
-  assert.deepEqual(spans(p.zooms), spans(generateAutoZooms(mixed, p.sources, auto(3))))
-  assert.notDeepEqual(spans(p.zooms), spans(generateAutoZooms(mixed, p.sources, auto())))
+  p.zooms = generateAutoZooms(work, p.sources, auto())
+  assert.deepEqual(p.zooms.map((z) => z.mode ?? 'zoom'), ['zoom'])
+  setAutoZoom(p, work, auto(3))
+  assert.deepEqual(spans(p.zooms), spans(generateAutoZooms(work, p.sources, auto(3))))
+  assert.notDeepEqual(spans(p.zooms), spans(generateAutoZooms(work, p.sources, auto())))
+  setAutoZoom(p, work, auto(1))
+  assert.deepEqual(p.zooms, [])
+  setAutoZoom(p, work, auto(1.5), glass)
+  assert.deepEqual(spans(p.zooms), spans(look))
+  p.zooms = []
+  setAutoZoom(p, work, auto(2))
+  assert.deepEqual(p.zooms, [])
+})
+
+test('generateAutoZooms: with the camera and the glass, shots hold the work and a lens takes what they leave wide', () => {
+  assert.deepEqual(autoLook('camera', { mode: 'loupe', size: 180 }), {}, 'the style decides the type, not the zoom picked last')
+  assert.deepEqual(autoLook('glass'), { mode: 'loupe' })
+  assert.deepEqual(autoLook('both', { mode: 'loupe', size: 180, liquid: true }), { mode: 'loupe', size: 180, liquid: true, camera: true })
+
+  const click = (t: number, x = 1400, y = 900): InputEvent => ({ t, type: 'down', x, y, button: 'left' })
+  const sources = createProject('t', { duration: 45, screen: SCREEN }).sources
+  const events = [click(0.2), click(3), click(4, 1500, 1000), click(14), click(24.5, 600, 400), click(37, 100, 100), click(37.7, 2800, 1700), click(38.4, 100, 1700), click(39.1, 2800, 100), click(44.9)]
+  const typing = [{ start: 25, end: 28 }]
+  const spans = (zs: Zoom[]) => zs.map((z) => [+z.start.toFixed(2), +z.end.toFixed(2), z.mode ?? 'zoom', z.level])
+  const both = generateAutoZooms(events, sources, auto(1.45), autoLook('both', { mode: 'loupe', size: 180 }), typing)
+  // The lone click at 14 and the first of the burst across the screen get a lens, 2x at least and the size picked
+  // last; the click at the end has no time for one.
+  assert.deepEqual(spans(both), [[0, 4.4, 'zoom', 1.45], [13.06, 14.4, 'loupe', 2], [24.22, 28.4, 'zoom', 1.45], [36.06, 37.4, 'loupe', 2]])
+  assert.deepEqual(spans(both.filter((z) => !z.mode)), spans(generateAutoZooms(events, sources, auto(1.45), {}, typing)), 'the shots are the ones the camera plans alone')
+  assert.ok(both.every((z) => z.auto && z.enabled && (z.mode ? z.size === 180 : !z.size)))
+  // The frame stays still around the camera's moves: a lone click within 2 s of them plays wide, and a later one gets its lens.
+  const near = [click(3), click(3.6), click(7.5, 400, 300), click(12, 2400, 1500)]
+  assert.deepEqual(spans(generateAutoZooms(near, sources, auto(), autoLook('both'), [])), [[2.72, 5.82, 'zoom', 2], [11.06, 12.4, 'loupe', 2]])
+
+  // Planned again at a new level, the plan stays both, whatever Settings has by then.
+  const p = createProject('t', { duration: 45, screen: SCREEN })
+  p.zooms = generateAutoZooms(events, p.sources, auto(), autoLook('both'))
+  setAutoZoom(p, events, auto(3), autoLook('camera'))
+  assert.deepEqual(p.zooms.map((z) => [z.mode ?? 'zoom', z.level]), [['zoom', 3], ['loupe', 3], ['loupe', 3], ['loupe', 3]])
+  // Turned on in the editor, a take with no zooms is planned as Settings has it.
+  const off = createProject('t', { duration: 45, screen: SCREEN })
+  off.style.autoZoom = { enabled: false, level: 2 }
+  setAutoZoom(off, events, auto(2), autoLook('both'))
+  assert.deepEqual(off.zooms.map((z) => z.mode ?? 'zoom'), ['zoom', 'loupe', 'loupe', 'loupe'])
 })
 
 test('autoZoomOnce: auto zooms on the first open only, never again after the user deletes them', () => {

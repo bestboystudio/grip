@@ -30,7 +30,7 @@
 </p>
 
 <p align="center">
-  <sub>Exported by Grip from a raw 5-second take.
+  <sub>Exported by Grip from a raw 5-second take, with auto-zoom on.
   The zoom, the smooth cursor, and the click swell are automatic.
   The only edits: a wallpaper and a larger cursor.
   The take ends where it starts, so it loops.</sub>
@@ -52,7 +52,8 @@ Most screen recorders are one more app to open.
 Grip sits on the keys you already press: one switch in Settings puts it on **⇧⌘5**, where it opens instead of the macOS screenshot toolbar.
 
 Raw screen recordings are hard to watch: a tiny cursor on a huge screen, nothing in focus, and a lot of "um".
-A Grip recording comes out with the zooms, the smooth cursor, the captions, and the clean voice already in it.
+A Grip recording comes out with the smooth cursor, the captions, and the clean voice already in it.
+Turn on auto-zoom, and it zooms where you click too.
 Stop the recording, and the video is one click from your clipboard or a share link.
 
 | Grip takes the place of | With |
@@ -80,7 +81,9 @@ Then copy it, save it, or record it.
 
 ## It zooms where you click
 
-Clicks and typing become zooms that follow your cursor.
+Turn on auto-zoom, and clicks and typing become zooms that follow your cursor.
+It is off until you do: a recording plays as you made it.
+Zoom with the camera, with a glass loupe, or with both, as far in as you pick: Subtle, Balanced, or Close.
 A glass loupe magnifies one spot and keeps the rest of the screen in view, so nobody gets dizzy.
 The cursor is redrawn from your real clicks: smooth, with motion blur and a click that swells through the screen.
 
@@ -204,7 +207,8 @@ claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/gr
 
 ### Zoom and cursor
 
-- Auto-zoom from clicks and typing
+- Auto-zoom from clicks and typing, off until you turn it on
+- Zoom with the camera, a glass loupe, or both, at three strengths
 - A glass loupe that follows the cursor, rigid or liquid, in your size
 - Every zoom is a timeline item you can move, retime, or switch off
 - A smooth glide or a focused move
@@ -313,7 +317,7 @@ To use the macOS screenshot keys, allow Accessibility when Grip asks.
 ## Edit
 
 1. Delete words in the transcript to cut the video.
-2. Move, retime, or switch off the zooms on the timeline.
+2. Add, move, or retime zooms on the timeline.
 3. Pick a wallpaper, a device frame, and a format.
 4. Press **⌘E** to export.
 

@@ -4,7 +4,6 @@
 import type { Demo } from '../make.ts'
 import { click, glide, pointer, type Pt } from '../input.ts'
 import { smooth } from '../../../src/shared/demo.ts'
-import { readableLevel } from '../../../src/engine/scene.ts'
 
 const T = { leave: 0.4, deploy: 1.15, click: 1.2, sweep: [2.1, 3.2], ready: 3.6, end: 5.2 }
 const DEPLOY = { x0: 1267, x1: 1403, y0: 172, y1: 217 }
@@ -29,13 +28,13 @@ export default {
     ...pointer(at, T.end, ([x, y]) => (x >= DEPLOY.x0 && x <= DEPLOY.x1 && y >= DEPLOY.y0 && y <= DEPLOY.y1 ? 'pointer' : 'arrow')),
     ...click(T.click, at(T.click)),
   ],
-  // The GIF's edits: the auto zoom Grip makes, at the take's readable level. The camera pushes in on Deploy
+  // The GIF's edits: a zoom on the cursor at 1.85x, set by hand. The camera pushes in on Deploy
   // 0.28 s before the click, stays in as the cursor goes on to point at the build, following it there,
   // holds 1.3 s once it rests, and is out before the take loops.
   edit(p) {
     Object.assign(p.style, { background: { kind: 'wallpaper', id: 'midnight-painting' }, padding: 56, radius: 14, shadow: 0.4, screenAnimation: 'focused' })
     Object.assign(p.style.cursor, { size: 2, hideIdle: false })
-    p.zooms = [{ id: 'deploy', start: T.click - 0.28, end: T.sweep[1] + 1.3, level: readableLevel(p), target: { kind: 'cursor' }, enabled: true, auto: true }]
+    p.zooms = [{ id: 'deploy', start: T.click - 0.28, end: T.sweep[1] + 1.3, level: 1.85, target: { kind: 'cursor' }, enabled: true, auto: true }]
     p.autoZoomed = true
   },
 } satisfies Demo

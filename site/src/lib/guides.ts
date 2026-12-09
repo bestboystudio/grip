@@ -476,7 +476,7 @@ const cleanshot: Guide = {
 				title: 'Recordings that edit themselves',
 				note: [
 					{
-						text: 'Clicks and typing become zooms, and captions are made on your Mac in 25 European languages.',
+						text: 'With auto-zoom on, clicks and typing become zooms, and captions are made on your Mac in 25 European languages.',
 						source: README,
 					},
 				],

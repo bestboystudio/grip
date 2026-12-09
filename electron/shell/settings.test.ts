@@ -80,6 +80,23 @@ test('a page sets only its own keys, each with a valid value', async (t) => {
   assert.equal(lines.filter((l) => l.includes('[settings] refused')).length, 6)
 })
 
+test('auto zoom is off until Settings turns it on, and a recording takes its style and strength', async (t) => {
+  scratch(t)
+  const { forRecording, registerSettings } = await launch()
+  registerSettings()
+  assert.deepEqual(forRecording(), { preset: null, autoZoom: false, zoomLook: {}, readable: 16 }) // the least motion
+  lines = []
+  g.ipc['settings:set']({}, { autoZoom: true, autoZoomStyle: 'both', autoZoomStrength: 'close', zoomLook: { mode: 'zoom', size: 240 } })
+  g.ipc['settings:set']({}, { autoZoomStyle: 'lens', autoZoomStrength: 'toString' })
+  // The lens keeps the size last picked in the editor, whichever type was picked with it.
+  assert.deepEqual(forRecording(), { preset: null, autoZoom: true, zoomLook: { mode: 'loupe', size: 240, camera: true }, readable: 26 })
+  assert.equal(lines.filter((l) => l.includes('[settings] refused')).length, 2)
+
+  // Settings saved before auto zoom had a style: it stays on, and its lenses stay lenses.
+  writeFileSync(join(scratch(t), 'settings.json'), JSON.stringify({ autoZoom: true, zoomLook: { mode: 'loupe', liquid: true } }))
+  assert.deepEqual((await launch()).forRecording(), { preset: null, autoZoom: true, zoomLook: { mode: 'loupe', liquid: true }, readable: 16 })
+})
+
 test('a write that fails never throws: the change holds for this run, and every reaction still runs', async (t) => {
   const dir = scratch(t)
   writeFileSync(join(dir, 'file'), '')

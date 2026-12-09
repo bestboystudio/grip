@@ -1,7 +1,8 @@
 // The open project in an editor window: state, edits, undo/redo, autosave.
 // Every mutation goes through edit() so undo, dirty tracking, and autosave cover it.
 
-import type { Project, Transcript, Zoom, ZoomLook } from '../shared/project.ts'
+import { AUTO_STRENGTH, autoLook, type AutoStrength, type AutoStyle, type Project, type Transcript, type Zoom, type ZoomLook } from '../shared/project.ts'
+import type { Settings } from '../../electron/shell/settings.ts'
 import type { InputEvent } from '../shared/events.ts'
 import { lookOf } from '../engine/zoom/index.ts'
 import { spoken } from '../engine/transcript/index.ts'
@@ -48,11 +49,21 @@ function respeak() {
 export const selection = $state({ ids: [] as string[] })
 
 // The look of new zooms (settings.zoomLook): the zoom type, loupe size, and Liquid last picked in any editor.
+// Auto zooms take Settings' style in place of the type, and go as deep as its strength.
 let look: ZoomLook = {}
 let lookTimer: ReturnType<typeof setTimeout> | undefined
-invoke('settings:get').then((s) => (look = lookOf(s.zoomLook ?? {})))
-listen('settings:changed', (s) => (look = lookOf(s.zoomLook ?? {})))
+const auto = $state({ style: 'camera' as AutoStyle, strength: 'subtle' as AutoStrength })
+const follow = (s: Partial<Settings>) => {
+  look = lookOf(s.zoomLook ?? {})
+  Object.assign(auto, { style: s.autoZoomStyle ?? 'camera', strength: s.autoZoomStrength ?? 'subtle' })
+}
+invoke('settings:get').then(follow)
+listen('settings:changed', follow)
 export const zoomLook = () => look
+/** The look auto zooms are planned in when the editor makes them: as Settings has them for new recordings. */
+export const autoZoomLook = () => autoLook(auto.style, look)
+/** The size Settings has auto zooms bring body text to, px (readableLevel). */
+export const readablePx = () => AUTO_STRENGTH[auto.strength]
 /** The user just picked `z`'s type (`type`), or its size or shape: new zooms look like it from now on. A size or
  *  shape picked in a full zoom look, such as on an auto lens, leaves the look a full zoom. */
 export function pickLook(z: Zoom | undefined, type = false) {

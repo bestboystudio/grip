@@ -35,7 +35,7 @@ import { analyzeCamera } from './camera.ts'
 import { analyzeVoice } from './audio.ts'
 import { log } from './log.ts'
 import { native } from './native.ts'
-import { setSettings, settings } from './shell/settings.ts'
+import { forRecording, setSettings, settings } from './shell/settings.ts'
 import { count } from './usage.ts'
 import { createBundle, projectEvents, projectsDir, readProject, writeNewRecording } from './projects.ts'
 
@@ -160,7 +160,7 @@ function finish(dir: string, sources: RecordingSources, reason = 'user', message
       return fail(message ?? 'Nothing was recorded.')
     }
     try {
-      await writeNewRecording(dir, sources, { preset: settings().preset, autoZoom: settings().autoZoom, zoomLook: settings().zoomLook })
+      await writeNewRecording(dir, sources, forRecording())
     } catch (err) {
       // The sources stay: the next launch rebuilds the project from them (projects.ts recoverBundles).
       return fail(`Grip could not save the recording (${why(err)}). Grip repairs it the next time it opens.`)

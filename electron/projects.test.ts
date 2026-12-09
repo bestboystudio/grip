@@ -9,7 +9,7 @@ import { existsSync } from 'node:fs'
 import { mkdtemp, mkdir, readFile, readdir, writeFile, rm, truncate, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
-import { createProject, PROJECT_VERSION } from '../src/shared/project.ts'
+import { autoLook, createProject, PROJECT_VERSION } from '../src/shared/project.ts'
 import { createBundle, followFile, importVideo, openBundle, readProject, recentProjects, recoverBundles, renameBundle, sanitizeName, saveProject, saveThumbnail, updateProject, updateRecent, writeNewRecording, writeProject } from './projects.ts'
 import { applyPreset, deletePreset, exportPreset, importPreset, listPresets, renamePreset, savePreset } from './presets.ts'
 import { begin } from './work.ts'
@@ -208,10 +208,20 @@ test('a finished recording opens already directed: auto zooms from its clicks', 
   for (const t of [1, 1.4, 1.8]) lines.push({ t, type: 'down', x: 320, y: 200, button: 'left' } as never, { t: t + 0.05, type: 'up', x: 320, y: 200, button: 'left' } as never)
   const jsonl = lines.map((l) => JSON.stringify(l)).join('\n')
   await writeFile(join(bundle, 'sources', 'events.jsonl'), jsonl)
-  const p = await writeNewRecording(bundle, { ...sources, events: 'sources/events.jsonl' })
+  // A 27" display: its text needs 1.65x to read. The clicks sit at (320, 200) of its 5120 x 2880 px.
+  const large = { ...sources, screen: { ...sources.screen, width: 5120, height: 2880 }, events: 'sources/events.jsonl' }
+  const p = await writeNewRecording(bundle, large)
   assert.ok(p.zooms.length >= 1 && p.zooms.every((z) => z.auto && z.enabled && z.start < 1 && z.end > 1.8), JSON.stringify(p.zooms))
-  assert.ok(p.style.autoZoom.level === 1.25 && p.zooms.every((z) => z.mode === 'loupe' || z.level === 1.25), 'a 320 x 200 pt screen reads at 1x: the shallowest level')
+  assert.ok(p.style.autoZoom.level === 1.65 && p.zooms.every((z) => z.level === 1.65 && !z.mode), 'as deep as its text needs, with no lens')
   assert.deepEqual((await readProject(bundle)).zooms, p.zooms)
+  const glassBundle = await createBundle('Glass', join(root, 'new'))
+  await writeFile(join(glassBundle, 'sources', 'events.jsonl'), jsonl)
+  const glass = await writeNewRecording(glassBundle, large, { readable: 26, zoomLook: autoLook('glass') })
+  assert.ok(glass.style.autoZoom.level === 2.65 && glass.zooms.length >= 1 && glass.zooms.every((z) => z.mode === 'loupe' && z.level === 2.65), `the style and the strength from Settings: ${JSON.stringify(glass.zooms)}`)
+  const wideBundle = await createBundle('Wide', join(root, 'new'))
+  await writeFile(join(wideBundle, 'sources', 'events.jsonl'), jsonl)
+  const wide = await writeNewRecording(wideBundle, { ...sources, events: 'sources/events.jsonl' })
+  assert.ok(wide.style.autoZoom.enabled && wide.style.autoZoom.level === 1 && !wide.zooms.length, 'a 320 x 200 pt screen reads as it is: it plays wide')
   const offBundle = await createBundle('Off', join(root, 'new'))
   await writeFile(join(offBundle, 'sources', 'events.jsonl'), jsonl)
   const off = await writeNewRecording(offBundle, { ...sources, events: 'sources/events.jsonl' }, { autoZoom: false })

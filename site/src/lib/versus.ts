@@ -414,7 +414,7 @@ export const VERSUS: readonly Versus[] = [
 			'QuickTime comes free with macOS and records the screen as it is; Grip is free and open source, and zooms, redraws the cursor, captions, and shares links.',
 		h1: 'Grip vs QuickTime',
 		faint: 'Both free. One edits the take for you.',
-		lede: 'QuickTime Player comes free with every Mac and records the screen with no account. Grip is free too, open source under AGPL-3.0, and needs macOS 15 or later with Apple silicon. After the take, Grip zooms on clicks and typing, redraws the cursor, captions your voice, and makes share links. QuickTime has no automatic zoom and no share links.',
+		lede: 'QuickTime Player comes free with every Mac and records the screen with no account. Grip is free too, open source under AGPL-3.0, and needs macOS 15 or later with Apple silicon. Grip redraws the cursor, captions your voice, makes share links, and zooms on clicks and typing once auto-zoom is on. QuickTime has no automatic zoom and no share links.',
 		them: [
 			{
 				text: 'You want nothing to install. QuickTime Player comes with macOS.',
@@ -548,7 +548,7 @@ export const VERSUS: readonly Versus[] = [
 				source: 'https://github.com/wulkano/Kap/releases',
 			},
 			{
-				text: 'You want the take polished with no editing: zooms on clicks and typing, a smooth cursor, and captions.',
+				text: 'You want the take polished with no editing: a smooth cursor, captions, and zooms on clicks and typing once auto-zoom is on.',
 				source: README,
 			},
 			{
@@ -609,7 +609,7 @@ export const VERSUS: readonly Versus[] = [
 		],
 		grip: [
 			{
-				text: 'You want the take polished with no editing: zooms on clicks and typing, a smooth cursor, and captions.',
+				text: 'You want the take polished with no editing: a smooth cursor, captions, and zooms on clicks and typing once auto-zoom is on.',
 				source: README,
 			},
 			{
@@ -626,7 +626,7 @@ export const VERSUS: readonly Versus[] = [
 		faqs: [
 			{
 				question: 'Is Grip a free alternative to OBS Studio?',
-				answer: 'For recording on a Mac, yes. Both are free and open source. OBS Studio records and streams live on Mac, Windows, and Linux. Grip records on the Mac and polishes the take for you: it zooms on clicks and typing, redraws the cursor, and captions your voice.',
+				answer: 'For recording on a Mac, yes. Both are free and open source. OBS Studio records and streams live on Mac, Windows, and Linux. Grip records on the Mac and polishes the take for you: it redraws the cursor, captions your voice, and zooms on clicks and typing once auto-zoom is on.',
 			},
 			{
 				question: 'Can Grip stream live?',

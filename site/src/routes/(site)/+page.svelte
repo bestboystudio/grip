@@ -128,7 +128,7 @@
 		},
 		{
 			title: 'Polished like your own takes',
-			body: 'It zooms where each click lands and glides the cursor, then saves an MP4, a GIF, and a link for the pull request.',
+			body: 'It glides the cursor, zooms if auto-zoom is on, and saves an MP4, a GIF, and a link for the pull request.',
 		},
 		{
 			title: 'Reads your team’s comments',
@@ -323,7 +323,7 @@
 	id="zoom"
 	beat={beat('zoom', 'Auto-zoom')}
 	title="It zooms where you click."
-	body="Clicks and typing become zooms that follow your cursor, and a glass loupe magnifies one spot while the rest stays in view. The cursor is redrawn smooth, passing exactly through every click."
+	body="Turn on auto-zoom, and clicks and typing become zooms, or a glass loupe magnifies one spot while the rest stays in view. The cursor is redrawn smooth, passing exactly through every click."
 	href={docHref('polished-by-default')}
 	linkLabel="What Grip polishes"
 	checks={['Each zoom is an edit you can move', 'Keystrokes as keycaps in your layout']}

@@ -87,14 +87,15 @@ Drop any PNG on Grip to do the same.
   <sub>A glass loupe magnifies one spot and keeps the rest of the dashboard in view.</sub>
 </p>
 
-- **Auto-zoom.** Clicks and typing become zooms that follow your cursor.
-  A zoom pulls out soon after your last click, and when the cursor then goes to point at what changed, a glass loupe follows it there.
-  Each one is a plain timeline item you can move, retime, or switch off.
+- **Auto-zoom.** Turn it on in Settings, and clicks and typing become zooms that follow your cursor.
+  It is off until you do: a recording plays as you made it.
+  Pick a style: the camera moves in on your work, a glass loupe magnifies it while the picture stays still, or both.
+  Pick a strength, Subtle, Balanced, or Close, by how small the text is that has to stay easy to read.
+  Each zoom is a plain timeline item you can move, retime, or switch off.
   Pick a smooth glide or a focused move that settles fast.
-  Rather zoom by hand? Turn auto-zoom off for new recordings in Settings.
 - **A glass loupe.** Magnify one spot and keep the rest of the screen in view.
   The lens refracts like real glass as it follows the cursor, and turns liquid when you want it to stretch.
-  Pick its size, and every new zoom keeps the look you chose last.
+  Pick its size, and every zoom you add keeps the look you chose last.
 - **A cursor worth watching.** Redrawn from events: smoothed, passing exactly through every click, hidden when idle, with motion blur.
   Each click swells through the screen itself, and the loupe and zooms carry it.
   Or pick a lit wave, a soft circle, or a focus ring that locks onto the click, plus click sounds, a larger size, or a touch-style circle.
@@ -279,7 +280,7 @@ Settings shows both under Agents, with Copy buttons.
 
 An agent that changed a web app can film the change with no one at the keyboard.
 `record_demo` opens the page where nobody sees it and clicks, hovers, types, presses keys, scrolls, and waits, with a pointer that moves like a hand.
-The result is a regular Grip project with auto zoom, a smooth cursor, and click effects, plus an MP4, a GIF, one frame per step, and a share link when asked.
+The result is a regular Grip project with a smooth cursor, click effects, and auto-zoom when you have it on in Settings, plus an MP4, a GIF, one frame per step, and a share link when asked.
 A step's `say` labels it and becomes a chapter of the link.
 Given the link of an earlier demo, the new video becomes its next version, so the pull request or chat that has the link shows the fix with no new post.
 It needs no Screen Recording permission, and a step that fails says which and why and keeps nothing.

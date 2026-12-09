@@ -9,8 +9,12 @@
   import Countdown, { burst, pop } from '../area/Countdown.svelte'
   import Widget from '../widget/Widget.svelte'
   import type { Settings } from '../recorder/shell.svelte.ts'
+  import { AUTO_STRENGTH, type AutoStrength, type AutoStyle } from '../../shared/project.ts'
 
-  let { kind, on }: { kind: keyof Settings; on: boolean } = $props()
+  /** `style` and `strength`: how auto zoom zooms and how far, for its preview. */
+  let { kind, on, style = 'camera', strength = 'subtle' }: { kind: keyof Settings; on: boolean; style?: AutoStyle; strength?: AutoStrength } = $props()
+  // How far auto zoom goes in on a display whose body text is 11 px in the video at rest.
+  const level = $derived(AUTO_STRENGTH[strength] / 11)
 
   // The countdown's 3-2-1, then a moment of recording, again.
   let count = $state(3)
@@ -36,14 +40,25 @@
   </div>
 {/snippet}
 
-{#snippet app()}
+{#snippet app(lines = [62, 84, 48, 72])}
   <div class="app">
     <div class="lights"><i></i><i></i><i></i></div>
-    <div class="lines"><i style:width="62%"></i><i style:width="84%"></i><i style:width="48%"></i><i style:width="72%"></i></div>
+    <div class="lines">{#each lines as width (width)}<i style:width="{width}%"></i>{/each}</div>
   </div>
 {/snippet}
 
-<div class="stage {kind}" class:off={!on} inert>
+<!-- Auto zoom's desktop: a field the cursor clicks and types in, then a button it clicks once. -->
+{#snippet desk()}
+  {@render menubar(true)}
+  {@render app([44, 62])}
+  <span class="field"><b></b></span>
+  <span class="target"></span>
+  <i class="ring a"></i><i class="ring b"></i>
+  <svg class="cursor" viewBox="0 0 12 18" aria-hidden="true"><path d="M1 1v14l3.6-3.4 2.3 5.4 2.3-1-2.3-5.3H12z" /></svg>
+{/snippet}
+
+<!-- --m: a lens magnifies 2x at least, as the planner's lenses do. -->
+<div class="stage {kind}" class:off={!on} style:--z={level} style:--m={Math.max(2, level)} inert>
   {#if kind === 'countdown'}
     {@render menubar(!on || count === 0)}
     {@render app()}
@@ -83,12 +98,13 @@
       {#each ['folder', 'doc', 'folder', 'doc'] as icon, i (i)}<span class={icon}><i></i><b></b></span>{/each}
     </div>
   {:else if kind === 'autoZoom'}
-    <div class="screen">
-      {@render menubar(true)}
-      {@render app()}
-      <span class="target"></span>
-      <svg class="cursor" viewBox="0 0 12 18" aria-hidden="true"><path d="M1 1v14l3.6-3.4 2.3 5.4 2.3-1-2.3-5.3H12z" /></svg>
-    </div>
+    <!-- A new desktop per choice: its loops start together, so a lens shows what the screen under it does. -->
+    {#key `${on} ${style} ${strength}`}
+      <div class="screen" class:zooms={on && style !== 'glass'}>{@render desk()}</div>
+      {#each on && style !== 'camera' ? (style === 'glass' ? ['a', 'b'] : ['b']) : [] as at (at)}
+        <div class="lens {at}"><div class="screen">{@render desk()}</div></div>
+      {/each}
+    {/key}
   {/if}
 </div>
 
@@ -99,9 +115,8 @@
     aspect-ratio: 16 / 10;
     overflow: hidden;
     border-radius: var(--radius-sm);
-    background:
-      radial-gradient(130% 110% at 10% -10%, rgb(255 255 255 / 0.2), transparent 60%),
-      linear-gradient(165deg, #4a4a4f, #2a2a2e 60%, #212124);
+    --wallpaper: radial-gradient(130% 110% at 10% -10%, rgb(255 255 255 / 0.2), transparent 60%), linear-gradient(165deg, #4a4a4f, #2a2a2e 60%, #212124);
+    background: var(--wallpaper);
     box-shadow: var(--hairline);
     transition: filter 300ms;
   }
@@ -301,18 +316,48 @@
     animation: none; /* they stay through the recording */
   }
 
-  /* Auto zoom: a click, then the view glides in on it, and back out. */
-  .autoZoom .screen {
-    transform-origin: 30% 67%;
-    animation: zoom 5s infinite;
+  /* Auto zoom: the cursor clicks a field and types in it (a), then clicks a button once (b). The camera
+     glides in on the work, stays, and is out before the cursor leaves. A lens rises over a spot and
+     magnifies it, and the picture stays still. With both, the camera takes the work and a lens the click.
+     Off plays the clicks and the typing alone. */
+  .autoZoom {
+    --a-x: 0.37;
+    --a-y: 0.605;
+    --b-x: 0.73;
+    --b-y: 0.38;
+    container-type: size; /* cqw and cqh: the cursor's way and a lens's picture are in the stage's size */
   }
-  .autoZoom.off .screen {
-    animation: none; /* the click, without the zoom */
+  .autoZoom .screen {
+    transform-origin: calc(var(--a-x) * 100%) calc(var(--a-y) * 100%);
+  }
+  .screen.zooms {
+    animation: zoom 8s infinite;
+  }
+  .field {
+    position: absolute;
+    top: 56%;
+    left: 20%;
+    width: 34%;
+    height: 9%;
+    border-radius: 3px;
+    background: rgb(255 255 255 / 0.05);
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.28);
+  }
+  .field b {
+    position: absolute;
+    top: 50%;
+    left: 7%;
+    width: 72%;
+    height: 3px;
+    margin-top: -1.5px;
+    border-radius: 1.5px;
+    background: rgb(255 255 255 / 0.8);
+    animation: type 8s linear infinite;
   }
   .target {
     position: absolute;
-    top: 63%;
-    left: 23%;
+    top: 34%;
+    left: 66%;
     width: 14%;
     height: 8%;
     border-radius: 3px;
@@ -321,22 +366,85 @@
   .target::after {
     content: '';
     position: absolute;
-    inset: -4px;
-    border-radius: 6px;
-    box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.8);
+    top: 50%;
+    left: 25%;
+    width: 50%;
+    height: 2.5px;
+    margin-top: -1.25px;
+    border-radius: 1.25px;
+    background: rgb(255 255 255 / 0.9);
+  }
+  .ring {
+    position: absolute;
+    top: calc(var(--a-y) * 100%);
+    left: calc(var(--a-x) * 100%);
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.85);
     opacity: 0;
-    animation: click 5s ease-out infinite;
+    animation: click 8s ease-out infinite;
+  }
+  .ring.b {
+    top: calc(var(--b-y) * 100%);
+    left: calc(var(--b-x) * 100%);
+    animation-delay: 3.6s; /* the second click, 45% of the loop after the first */
   }
   .cursor {
     position: absolute;
-    top: 67%;
-    left: 30%;
+    top: calc(var(--a-y) * 100%);
+    left: calc(var(--a-x) * 100%);
     width: 9px;
     fill: #000;
     stroke: #fff;
     stroke-width: 1.2;
     stroke-linejoin: round;
-    animation: point 5s infinite;
+    animation: point 8s infinite;
+  }
+  /* The lens holds a second desktop, magnified about the lens's middle. */
+  .lens {
+    position: absolute;
+    top: calc(var(--y) * 100%);
+    left: calc(var(--x) * 100%);
+    width: 60px;
+    height: 60px;
+    margin: -30px 0 0 -30px;
+    overflow: hidden;
+    border-radius: 50%;
+    box-shadow: 0 6px 14px rgb(0 0 0 / 0.5);
+    opacity: 0;
+    scale: 0.78;
+  }
+  .lens.a {
+    --x: var(--a-x);
+    --y: var(--a-y);
+    animation: lens-a 8s var(--ease-out) infinite;
+  }
+  .lens.b {
+    --x: var(--b-x);
+    --y: var(--b-y);
+    animation: lens-b 8s var(--ease-out) infinite;
+  }
+  .lens::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.32),
+      inset 0 1px 0 rgb(255 255 255 / 0.4),
+      inset 0 -4px 8px rgb(0 0 0 / 0.3);
+  }
+  .lens .screen {
+    inset: auto;
+    top: calc(30px - var(--y) * var(--m) * 100cqh);
+    left: calc(30px - var(--x) * var(--m) * 100cqw);
+    width: 100cqw;
+    height: 100cqh;
+    background: var(--wallpaper);
+    transform-origin: 0 0;
+    scale: var(--m);
   }
 
   @keyframes fade-in {
@@ -385,54 +493,111 @@
   }
   @keyframes zoom {
     0%,
-    24% {
+    9% {
       scale: 1;
+      translate: 0 0;
       animation-timing-function: cubic-bezier(0.3, 0, 0, 1); /* the video's camera curve, in and out */
     }
-    42%,
-    72% {
-      scale: 2;
+    17%,
+    43% {
+      scale: var(--z);
+      translate: calc((0.5 - var(--a-x)) * 100%) calc((0.5 - var(--a-y)) * 100%);
       animation-timing-function: cubic-bezier(0.3, 0, 0, 1);
     }
-    90%,
+    52%,
     100% {
       scale: 1;
+      translate: 0 0;
     }
   }
   @keyframes click {
     0%,
-    19% {
+    12.5% {
       opacity: 0;
-      scale: 0.8;
+      scale: 0.5;
     }
-    21% {
+    14% {
       opacity: 1;
-      scale: 1;
+      scale: 0.9;
     }
-    34%,
+    24%,
     100% {
       opacity: 0;
-      scale: 1.25;
+      scale: 1.7;
+    }
+  }
+  @keyframes type {
+    0%,
+    16% {
+      clip-path: inset(0 100% 0 0 round 1.5px);
+    }
+    40%,
+    94% {
+      clip-path: inset(0 0 0 0 round 1.5px);
+    }
+    97%,
+    100% {
+      clip-path: inset(0 100% 0 0 round 1.5px);
     }
   }
   @keyframes point {
     0% {
-      translate: 120px 40px;
+      translate: 50cqw 30cqh;
       opacity: 0;
     }
-    4% {
+    3% {
       opacity: 1;
       animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
     }
-    18%,
-    90% {
+    12%,
+    46% {
       translate: 0 0;
       opacity: 1;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
     }
-    98%,
+    56%,
+    92% {
+      translate: calc((var(--b-x) - var(--a-x)) * 100cqw) calc((var(--b-y) - var(--a-y)) * 100cqh);
+      opacity: 1;
+    }
+    97%,
     100% {
-      translate: 0 0;
+      translate: calc((var(--b-x) - var(--a-x)) * 100cqw) calc((var(--b-y) - var(--a-y)) * 100cqh);
       opacity: 0;
+    }
+  }
+  @keyframes lens-a {
+    0%,
+    9.5% {
+      opacity: 0;
+      scale: 0.78;
+    }
+    13%,
+    44% {
+      opacity: 1;
+      scale: 1;
+    }
+    47%,
+    100% {
+      opacity: 0;
+      scale: 0.78;
+    }
+  }
+  @keyframes lens-b {
+    0%,
+    54% {
+      opacity: 0;
+      scale: 0.78;
+    }
+    57.5%,
+    72% {
+      opacity: 1;
+      scale: 1;
+    }
+    75%,
+    100% {
+      opacity: 0;
+      scale: 0.78;
     }
   }
 
@@ -442,8 +607,13 @@
     .stage *::after {
       animation: none !important;
     }
-    .autoZoom:not(.off) .screen {
-      scale: 2;
+    .screen.zooms {
+      scale: var(--z);
+      translate: calc((0.5 - var(--a-x)) * 100%) calc((0.5 - var(--a-y)) * 100%);
+    }
+    .lens.a {
+      opacity: 1;
+      scale: 1;
     }
     .hideDesktopIcons:not(.off) .icons {
       opacity: 0;
