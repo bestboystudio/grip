@@ -13,6 +13,7 @@
   import { attach, pathsOffThread, player } from '../../../lib/player.svelte.ts'
   import { stressProject } from '../../editor/timeline/stress.ts'
   import { exportProject, fitEncoder } from '../../../engine/export/index.ts'
+  import { encoders } from '../../../lib/encode.ts'
   import { memoryCache } from '../../../engine/export/chunks.ts'
   import { defaultOptions } from '../../../engine/export/options.ts'
   import { ALL_FORMATS, BufferSource, EncodedPacketSink, Input, VideoSampleSink } from 'mediabunny'
@@ -40,12 +41,14 @@
   }
 
   /** Red channel at the frame center: the generated clips encode their frame index as gray level. */
-  function gray(f: VideoFrame) {
+  /** The frame's middle pixel as [r, g, b]. */
+  function pixel(f: VideoFrame) {
     const c = new OffscreenCanvas(8, 8)
     const g = c.getContext('2d')!
     g.drawImage(f, 0, 0, 8, 8)
-    return g.getImageData(4, 4, 1, 1).data[0]
+    return [...g.getImageData(4, 4, 1, 1).data.subarray(0, 3)]
   }
+  const gray = (f: VideoFrame) => pixel(f)[0]
 
   /** frameAt must return frame i for every t in [ts[i], ts[i+1]), in any access order. */
   async function frames(file: string, ts: number[], lum: (i: number) => number) {
@@ -106,23 +109,23 @@
     // that read an sRGB box convert the file to BT.709 and sink every shadow toward black.
     await check('an export keeps the recorded colors, tagged BT.709', async () => {
       const got: string[] = []
-      for (const trc of ['bt709', 'iec61966-2-1']) {
-        const file = `gray-${trc}.mp4`
+      // Gray tells the transfer, red the matrix: a stream converted with the BT.601 matrix but tagged BT.709 plays red as (255, 25, 0).
+      for (const [file, want] of [['gray-bt709.mp4', [128, 128, 128]], ['gray-iec61966-2-1.mp4', [128, 128, 128]], ['red-bt709.mp4', [255, 0, 0]]] as const) {
         const project = createProject('t', { duration: 1, screen: { file, width: 128, height: 128, fps: 30, scale: 1 } })
         const bytes = new Uint8Array(4 << 20)
         let end = 0
         const io = { write: async (at: number, d: Uint8Array) => (bytes.set(d, at), void (end = Math.max(end, at + d.length))), progress: () => {} }
         const options = { ...defaultOptions(), size: 720 }
-        await exportProject({ id: trc, name: 't', bundle: dir, options, dest: 'file', path: '', state: 'running', progress: 0, phase: '', project }, io)
+        await exportProject({ id: file, name: 't', bundle: dir, options, dest: 'file', path: '', state: 'running', progress: 0, phase: '', project }, io, undefined, encoders)
         const track = (await new Input({ source: new BufferSource(bytes.subarray(0, end)), formats: ALL_FORMATS }).getPrimaryVideoTrack())!
         const sample = (await new VideoSampleSink(track).getSample(0.5))!
         const f = sample.toVideoFrame()
-        const g = gray(f)
+        const rgb = pixel(f)
         f.close()
         sample.close()
         const tag = (await track.getColorSpace()).transfer
-        assert(Math.abs(g - 128) <= 2 && tag === 'bt709', `${file}: gray ${g} tagged ${tag}, want 128 tagged bt709`)
-        got.push(`${trc} -> ${g}`)
+        assert(rgb.every((v, i) => Math.abs(v - want[i]) <= 3) && tag === 'bt709', `${file}: ${rgb} tagged ${tag}, want ${want} tagged bt709`)
+        got.push(`${file} -> ${rgb}`)
       }
       return got.join(', ')
     })
@@ -145,7 +148,7 @@
         const io = { write: async (at: number, d: Uint8Array) => (bytes.set(d, at), void (end = Math.max(end, at + d.length))), progress: () => {} }
         const options = { ...defaultOptions(), size: 720, fps: 30, maxMB: 0 }
         const before = { video: [...cache.map.keys()].filter((k) => !k.startsWith('aac:')).length, audio: [...cache.map.keys()].filter((k) => k.startsWith('aac:')).length, puts: cache.puts }
-        await exportProject({ id: 'c', name: 't', bundle: dir, options, dest: 'file', path: '', state: 'running', progress: 0, phase: '', project }, io, cache)
+        await exportProject({ id: 'c', name: 't', bundle: dir, options, dest: 'file', path: '', state: 'running', progress: 0, phase: '', project }, io, cache, encoders)
         const input = new Input({ source: new BufferSource(bytes.slice(0, end)), formats: ALL_FORMATS })
         const packets = async (track: Awaited<ReturnType<typeof input.getPrimaryVideoTrack>>) => {
           const out: Array<{ t: number; key: boolean; data: string }> = []
@@ -178,7 +181,7 @@
       // Only the hardware encoder repeats itself: two software sessions on the same frames part within a few frames
       // (a VM, like the CI runner, has no other). There the pictures cannot match, so their timing and keyframes must.
       const { width, height } = outputSize(base, 720)
-      const { hardware } = await fitEncoder({ ...defaultOptions(), fps: 30 }, width, height)
+      const { hardware } = await fitEncoder({ ...defaultOptions(), fps: 30 }, width, height, encoders)
       const same = (p: (typeof fresh.video)[number], q?: (typeof fresh.video)[number]) => (hardware ? JSON.stringify(p) === JSON.stringify(q) : p.t === q?.t && p.key === q?.key)
       const at = fresh.video.findIndex((p, i) => !same(p, warm.video[i]))
       assert(at < 0 && warm.video.length === fresh.video.length && warm.decoded, `the edited export differs from one pass with no cache from frame ${at} of ${fresh.video.length}`)

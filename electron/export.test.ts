@@ -15,12 +15,14 @@ const modules = {
     export const BrowserWindow = { getAllWindows: () => [], fromWebContents: (wc) => wc?.win ?? null }
     export const Notification = { isSupported: () => false }
     export const ClipboardItem = class {}, clipboard = {}, dialog = {}, shell = {}`),
+  './encode.ts': stub(`export const exportWindow = (route) => globalThis.openWindow(route)`),
   './windows.ts': stub(`export const hidden = true
     export function openWindow(route) {
       globalThis.routes.push(route)
       let dead = false
       return { webContents: { on() {} }, on() {}, once() {}, destroy: () => (dead = true), isDestroyed: () => dead, isVisible: () => false }
-    }`),
+    }
+    globalThis.openWindow = openWindow`),
   './shell/settings.ts': stub(`export const settings = () => ({}), setSettings = () => {}`),
   './projects.ts': stub(`export const projectsDir = () => globalThis.dir, readProject = async () => { throw new Error('unread') }`),
   './audio.ts': stub(`export const owesVoice = () => false, analyzeVoice = async () => {}`),

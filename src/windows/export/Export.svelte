@@ -5,6 +5,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { invoke } from '../../lib/ipc.ts'
+  import { encoders } from '../../lib/encode.ts'
   import { exportProject, prerenderProject } from '../../engine/export/index.ts'
   import { OPTIONS_KEY, jobOptions, type JobSpec } from '../../engine/export/options.ts'
   import type { ChunkCache } from '../../engine/export/chunks.ts'
@@ -29,7 +30,7 @@
     const file = jobOptions('file', saved)
     const options = file.format === 'mp4' && !file.maxMB ? file : jobOptions('share', saved)
     status = 'Rendering ahead'
-    const { encoded, frames } = await prerenderProject({ ...job, options }, cache)
+    const { encoded, frames } = await prerenderProject({ ...job, options }, cache, encoders)
     console.info(`[prerender] ${job.bundle}: ${encoded} of ${frames} frames encoded`)
   }
 
@@ -55,6 +56,7 @@
           },
         },
         cache,
+        encoders,
       )
       status = 'Saving'
       await invoke('export:done', id, size)

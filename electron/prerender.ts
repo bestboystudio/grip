@@ -17,7 +17,8 @@ import { app, BrowserWindow, ipcMain, powerMonitor, type IpcMainInvokeEvent } fr
 import { mkdir, readdir, readFile, rename, rm, stat, statfs, utimes, writeFile } from 'node:fs/promises'
 import { watch } from 'node:fs'
 import { join } from 'node:path'
-import { kindOf, openWindow } from './windows.ts'
+import { kindOf } from './windows.ts'
+import { exportWindow } from './encode.ts'
 import { projectEvents, readProject } from './projects.ts'
 import { recordingEvents } from './recording.ts'
 import { exportListeners } from './export.ts'
@@ -158,7 +159,7 @@ function kick() {
   if (!bundle) return
   if (Date.now() - at! < QUIET_MS) return void (timer = setTimeout(kick, QUIET_MS - (Date.now() - at!)))
   dirty.delete(bundle)
-  const win = openWindow('export?prerender=1', { show: false, width: 480, height: 320, webPreferences: { backgroundThrottling: false } })
+  const win = exportWindow('export?prerender=1')
   run = { bundle, win }
   win.webContents.on('render-process-gone', () => !win.isDestroyed() && win.destroy())
   win.on('closed', () => {

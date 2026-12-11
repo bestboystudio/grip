@@ -4,9 +4,10 @@
 // starts decoding the clip after each cut ahead of time (prefetchCut) instead of restarting the
 // decoder when it gets there.
 // MP4: the video in chunks (./chunks.ts): each one from the chunk cache when an earlier export or the
-//      background renderer (prerenderProject, electron/prerender.ts) already encoded what it shows, else
-//      OffscreenCanvas -> VideoFrame -> VideoEncoder (hardware H.264 or HEVC), one encoder session per run of
-//      missing chunks, and cached. Audio: renderAudio -> AAC 48 kHz stereo, exactly as many samples as the
+//      background renderer (prerenderProject, electron/prerender.ts) already encoded what it shows, else drawn on
+//      the window's canvas and encoded by the Encoders the window gives (in the app, main's native VideoToolbox
+//      encoder reading the window's own GPU surface, src/lib/encode.ts; H.264 or HEVC with frame reordering on), one
+//      encoder session per run of missing chunks, and cached. Audio: renderAudio -> AAC 48 kHz stereo, exactly as many samples as the
 //      video lasts, cached as a whole. Both go into a mediabunny MP4 with fast start reserved up front;
 //      bytes leave through io.write at their file positions, so memory stays flat and files of any size work.
 //      A size limit plans the picture and bitrate from the output duration (mp4Plan), and a file the
@@ -15,7 +16,7 @@
 // A wedged hardware codec never errors, it just stops: every step runs under a watchdog, and a
 // stalled hardware encoder is retried in software.
 
-import { AudioBufferSource, CanvasSource, EncodedAudioPacketSource, EncodedVideoPacketSource, Mp4OutputFormat, NullTarget, Output, Quality, StreamTarget, canEncodeVideo, type EncodedPacket, type StreamTargetChunk } from 'mediabunny'
+import { AudioBufferSource, EncodedAudioPacketSource, EncodedPacket, EncodedVideoPacketSource, Mp4OutputFormat, NullTarget, Output, Quality, StreamTarget, type StreamTargetChunk } from 'mediabunny'
 import { outputSize, prepare, type Prepared, type SceneInput } from '../scene.ts'
 import { prefetchCut, renderFrame, type Media } from '../compose.ts'
 import { Renderer } from '../gpu/renderer.ts'
@@ -32,25 +33,64 @@ import { CHUNK_SECONDS, chunkKey, chunkRanges, configJSON, hashText, packChunk, 
 
 type Input = Omit<SceneInput, 'width' | 'height'>
 
+export interface EncoderConfig {
+  codec: 'avc' | 'hevc'
+  width: number
+  height: number
+  fps: number
+  bitrate: number
+  hardware: boolean
+}
+
+/** One encoded frame, as the encoder gives it: in decode order, with the stream's avcC or hvcC when that changes. */
+export interface RawPacket {
+  data: Uint8Array
+  pts: number
+  dts: number
+  key: boolean
+  config: Uint8Array | null
+}
+
+export interface EncoderSession {
+  /** Encode what the canvas shows as output frame `index`. Resolves with the index to draw next: index + 1, or an
+   *  earlier one when a frame did not reach the encoder and must be drawn again. Frames may still be on their way
+   *  when it resolves; `last` ends the run, and resolves once every frame drew, or with the one to draw again. */
+  add(index: number, last: boolean): Promise<number>
+  /** Flush: every packet left reaches onPacket before this resolves. */
+  close(): Promise<void>
+}
+
+/** The video encoder the window gives the engine. In the app, main's native VideoToolbox encoder reads the frames off
+ *  the window's own GPU surface (src/lib/encode.ts, electron/encode.ts): the engine draws each frame on `canvas` and
+ *  tells the session its index. Each chunk's first frame (`gop` frames apart) is a keyframe. */
+export interface Encoders {
+  /** Whether this Mac encodes `cfg`: fitEncoder asks at each size it tries. */
+  can(cfg: EncoderConfig): Promise<boolean>
+  /** The canvas MP4 frames are drawn on, at the output size. */
+  canvas(width: number, height: number): HTMLCanvasElement | OffscreenCanvas
+  /** A session from output frame `first`. `onPacket` hears every packet in decode order; it may throw to fail the export. */
+  open(cfg: EncoderConfig & { first: number; gop: number }, onPacket: (pk: RawPacket) => void): Promise<EncoderSession>
+}
+
 /** Encode `job` through io.write. Resolves with the final file size in bytes. With `cache`, an MP4
  *  without a size limit reads the chunks it has and adds the ones it encodes. */
-export function exportProject(job: JobSpec, io: ExportIO, cache?: ChunkCache): Promise<number> {
-  return load(job, (input, media) => (job.options.format === 'gif' ? gif(job, input, media, io) : mp4(job, input, media, io, cache)))
+export function exportProject(job: JobSpec, io: ExportIO, cache: ChunkCache | undefined, encoders: Encoders): Promise<number> {
+  return load(job, (input, media) => (job.options.format === 'gif' ? gif(job, input, media, io) : mp4(job, input, media, io, cache, encoders)))
 }
 
 /** Export before the click: encode every chunk of `job`'s MP4 that `cache` lacks, audio first, without writing a
  *  file. The export that follows only joins them. `job.options` must be an MP4 without a size limit. Resolves with
  *  how many frames it encoded of how many. */
-export function prerenderProject(job: Pick<JobSpec, 'bundle' | 'project' | 'options'>, cache: ChunkCache): Promise<{ encoded: number; frames: number }> {
+export function prerenderProject(job: Pick<JobSpec, 'bundle' | 'project' | 'options'>, cache: ChunkCache, encoders: Encoders): Promise<{ encoded: number; frames: number }> {
   return load(job, async (input, media) => {
-    const plan = await mp4Setup(job.options, input.project)
-    const { p, r } = await stage(job, input, plan.width, plan.height)
+    const plan = await mp4Setup(job.options, input.project, encoders)
+    const { p, r } = await stage(job, input, plan.width, plan.height, encoders.canvas(plan.width, plan.height))
     try {
       const n = frameCount(p.map.duration, plan.fps)
       const sound = await soundtrack(p, job.bundle, n, plan, cache, false)
       await sound.feed(Infinity)
       let encoded = 0
-      for await (const _ of videoChunks({ p, r, media, plan, codec: codecOf(job.options), salt: videoSalt(job, input.project, plan), n, cache, read: false, frame: (k, fresh) => fresh && (encoded += k) })) {
+      for await (const _ of videoChunks({ p, r, media, plan, codec: codecOf(job.options), salt: videoSalt(job, input.project, plan), n, cache, encoders, read: false, frame: (k, fresh) => fresh && (encoded += k) })) {
         // Each chunk is in the cache once it comes out.
       }
       return { encoded, frames: n }
@@ -101,10 +141,9 @@ async function load<T>(job: Pick<JobSpec, 'bundle' | 'project'>, fn: (input: Inp
 /** The largest size with the same aspect the encoder accepts: hardware H.264 stops at 4096 px a
  *  side, so a 4K ultrawide export scales down to fit (HEVC goes to 8192). Software only as a last
  *  resort, or only software with `tiers` = [false]. */
-export async function fitEncoder(o: Pick<ExportOptions, 'codec' | 'fps' | 'quality'>, width: number, height: number, tiers = [true, false]) {
+export async function fitEncoder(o: Pick<ExportOptions, 'codec' | 'fps' | 'quality'>, width: number, height: number, encoders: Encoders, tiers = [true, false]) {
   const codec = o.codec === 'hevc' ? 'hevc' : 'avc'
-  const ok = (w: number, h: number, hw: boolean) =>
-    canEncodeVideo(codec, { width: w, height: h, frameRate: o.fps, quality: new Quality({ bitrate: videoBitrate(w, h, o) }), hardwareAcceleration: hw ? 'prefer-hardware' : 'prefer-software' })
+  const ok = (w: number, h: number, hw: boolean) => encoders.can({ codec, width: w, height: h, fps: o.fps, bitrate: videoBitrate(w, h, o), hardware: hw })
   for (const hardware of tiers) {
     if (await ok(width, height, hardware)) return { width, height, hardware }
     let lo = 0
@@ -119,19 +158,19 @@ export async function fitEncoder(o: Pick<ExportOptions, 'codec' | 'fps' | 'quali
   throw new Error(`This Mac cannot encode ${o.codec === 'hevc' ? 'HEVC' : 'H.264'} video.`)
 }
 
-async function stage(job: Pick<JobSpec, 'bundle'>, input: Input, width: number, height: number) {
+async function stage(job: Pick<JobSpec, 'bundle'>, input: Input, width: number, height: number, canvas: HTMLCanvasElement | OffscreenCanvas) {
   const p = prepare({ ...input, width, height })
   if (!(p.map.duration > 0)) throw new Error('Nothing to export: the timeline is empty.')
-  const r = await Renderer.create(new OffscreenCanvas(width, height), (rel) => fileUrl(`${job.bundle}/${rel}`))
+  const r = await Renderer.create(canvas, (rel) => fileUrl(`${job.bundle}/${rel}`))
   return { p, r }
 }
 
 type Plan = NonNullable<ReturnType<typeof mp4Plan>> & { hardware: boolean }
 
 /** How an MP4 of `project` encodes: picture, frame rate, bitrates, and encoder tier. */
-async function mp4Setup(o: ExportOptions, project: Project): Promise<Plan> {
+async function mp4Setup(o: ExportOptions, project: Project, encoders: Encoders): Promise<Plan> {
   const base = outputSize(project, o.size)
-  const fit = await fitEncoder(o, base.width, base.height)
+  const fit = await fitEncoder(o, base.width, base.height, encoders)
   const plan = mp4Plan(timeMap(project.clips).duration, o.maxMB * 1e6, fit, o)
   if (!plan) throw new Error(tooLong(o.maxMB))
   return { ...plan, hardware: fit.hardware }
@@ -144,17 +183,17 @@ function videoSalt(job: Pick<JobSpec, 'bundle' | 'options'>, project: Project, p
   const s = project.sources
   const { width, height, fps, bitrate, hardware } = plan
   const matte = project.style.camera.removeBackground ? s.camera?.matte : undefined
-  return JSON.stringify({ bundle: job.bundle, codec: codecOf(job.options), width, height, fps, bitrate, hardware, screen: s.screen?.file, scale: s.screen?.scale, camera: s.camera?.file, matte, shapes: project.shapes ?? null })
+  return JSON.stringify({ bundle: job.bundle, encoder: 'vt', codec: codecOf(job.options), width, height, fps, bitrate, hardware, screen: s.screen?.file, scale: s.screen?.scale, camera: s.camera?.file, matte, shapes: project.shapes ?? null })
 }
 
 /** Cached chunks that cannot join this file (another encoder's config, or gone since they were found): the pass
  *  runs again encoding everything. */
 class Stale extends Error {}
 
-async function mp4(job: JobSpec, input: Input, media: Media, io: ExportIO, cache?: ChunkCache): Promise<number> {
+async function mp4(job: JobSpec, input: Input, media: Media, io: ExportIO, cache: ChunkCache | undefined, encoders: Encoders): Promise<number> {
   const o = job.options
   const limit = o.maxMB * 1e6
-  let enc = await mp4Setup(o, input.project)
+  let enc = await mp4Setup(o, input.project, encoders)
   // A size limit plans the bitrate from the duration, so its chunks match no other export.
   let store = limit ? undefined : cache
   const next = passes(io)
@@ -163,7 +202,7 @@ async function mp4(job: JobSpec, input: Input, media: Media, io: ExportIO, cache
     let size: number
     for (;;) {
       try {
-        size = await mp4Pass(job, input, media, next(), enc, phase, store)
+        size = await mp4Pass(job, input, media, next(), enc, phase, store, encoders)
         break
       } catch (e) {
         if (e instanceof Stale && store) {
@@ -173,7 +212,7 @@ async function mp4(job: JobSpec, input: Input, media: Media, io: ExportIO, cache
         // A wedged hardware encoder (it happens after sleep, or while other apps hammer the media
         // engine) never errors, it just stops: start over in software, which has no such state.
         if (!(e instanceof Stall && e.what === 'video encoder' && enc.hardware)) throw e
-        const soft = await fitEncoder({ ...o, fps: enc.fps }, enc.width, enc.height, [false]).catch(() => {
+        const soft = await fitEncoder({ ...o, fps: enc.fps }, enc.width, enc.height, encoders, [false]).catch(() => {
           throw new Error('The hardware video encoder stopped responding, and this Mac has no software encoder for this format. Export as H.264, or restart your Mac.')
         })
         enc = { ...enc, ...soft }
@@ -187,9 +226,9 @@ async function mp4(job: JobSpec, input: Input, media: Media, io: ExportIO, cache
   }
 }
 
-async function mp4Pass(job: JobSpec, input: Input, media: Media, io: ExportIO, plan: Plan, phase: string, cache?: ChunkCache): Promise<number> {
+async function mp4Pass(job: JobSpec, input: Input, media: Media, io: ExportIO, plan: Plan, phase: string, cache: ChunkCache | undefined, encoders: Encoders): Promise<number> {
   const { fps } = plan
-  const { p, r } = await stage(job, input, plan.width, plan.height)
+  const { p, r } = await stage(job, input, plan.width, plan.height, encoders.canvas(plan.width, plan.height))
   try {
     const n = frameCount(p.map.duration, fps)
     let size = 0
@@ -213,7 +252,7 @@ async function mp4Pass(job: JobSpec, input: Input, media: Media, io: ExportIO, p
       const sound = await soundtrack(p, job.bundle, n, plan, cache, true, audio)
       let done = 0
       let config = ''
-      const chunks = videoChunks({ p, r, media, plan, codec: codecOf(job.options), salt: videoSalt(job, input.project, plan), n, cache, read: true, frame: (k) => io.progress((0.99 * (done += k)) / n, phase) })
+      const chunks = videoChunks({ p, r, media, plan, codec: codecOf(job.options), salt: videoSalt(job, input.project, plan), n, cache, encoders, read: true, frame: (k) => io.progress((0.99 * (done += k)) / n, phase) })
       for await (const c of chunks) {
         // Audio goes ahead of the video, so the muxer interleaves without buffering.
         await sound.feed(c.to / fps + 0.5)
@@ -246,7 +285,7 @@ const WARM_SECONDS = 8
  *  from `cache` when it has the chunk, else rendered and encoded now, one encoder session per run of missing
  *  chunks, and cached. `read` false (the background renderer) only checks the cache, and yields encoded chunks
  *  alone. `frame` hears every frame done, `fresh` when it was encoded now. */
-async function* videoChunks(o: { p: Prepared; r: Renderer; media: Media; plan: Plan; codec: 'avc' | 'hevc'; salt: string; n: number; cache?: ChunkCache; read: boolean; frame: (k: number, fresh: boolean) => void }): AsyncGenerator<Chunk & { from: number; to: number }> {
+async function* videoChunks(o: { p: Prepared; r: Renderer; media: Media; plan: Plan; codec: 'avc' | 'hevc'; salt: string; n: number; cache?: ChunkCache; encoders: Encoders; read: boolean; frame: (k: number, fresh: boolean) => void }): AsyncGenerator<Chunk & { from: number; to: number }> {
   const { p, r, media, plan, cache, read } = o
   const { fps } = plan
   type Session = Awaited<ReturnType<typeof encoderSession>>
@@ -277,21 +316,20 @@ async function* videoChunks(o: { p: Prepared; r: Renderer; media: Media; plan: P
       continue
     }
     const cold = !session
-    const s = (session ??= await encoderSession(r, o.codec, plan))
+    const s = (session ??= await encoderSession(o.encoders, o.codec, plan, Math.max(0, from - WARM_SECONDS * fps)))
     const feed = async (a: number, b: number, fresh: boolean) => {
-      let gpu = Promise.resolve()
-      for (let i = a; i < b; i++) {
-        const t = i / fps
-        prefetchCut(p, media, t)
-        await watch(renderFrame(r, p, media, t), 'renderer')
-        // add() takes the VideoFrame from the canvas synchronously, before anything else draws.
-        await watch(s.source.add(t, 1 / fps, i === a ? { keyFrame: true } : undefined), 'video encoder')
-        // GPU backpressure: at most two frames in flight, so a slow GPU never queues up memory.
-        await watch(gpu, 'GPU')
-        gpu = r.finished()
-        if (fresh) o.frame(1, true)
+      let top = a // the frames before it are encoded
+      for (let i = a; i < b; ) {
+        prefetchCut(p, media, i / fps)
+        await watch(renderFrame(r, p, media, i / fps), 'renderer')
+        // The session takes the frame off the canvas and says which to draw next: an earlier one again when the
+        // compositor skipped it. At the run's end it has every frame, or names the one to draw again.
+        i = await watch(s.add(i, i + 1 >= b), 'video encoder')
+        if (i > top) {
+          if (fresh) o.frame(i - top, true)
+          top = i
+        }
       }
-      await watch(gpu, 'GPU')
     }
     // The hardware encoder's rate control remembers the whole pass, and a session started cold spends fewer bits:
     // the chunks after an edit came out up to 4 dB worse than one pass makes them. A session that starts mid-video
@@ -312,35 +350,31 @@ async function* videoChunks(o: { p: Prepared; r: Renderer; media: Media; plan: P
   yield* settle()
 }
 
-/** One video encoder session for consecutive chunks, each starting on a keyframe. Its packets go to the chunk they
- *  belong to, in decode order; a chunk's result waits for its last packet (close() flushes them all). */
-async function encoderSession(r: Renderer, codec: 'avc' | 'hevc', { bitrate, hardware, fps }: Plan) {
+/** One video encoder session for consecutive chunks from frame `first`, each chunk starting on a keyframe. Its
+ *  packets go to the chunk they belong to, in decode order; a chunk's result waits for its last packet (close()
+ *  flushes them all). */
+async function encoderSession(encoders: Encoders, codec: 'avc' | 'hevc', { bitrate, hardware, fps, width, height }: Plan, first: number) {
   const chunks: Array<{ from: number; to: number; packets: EncodedPacket[]; full: () => void }> = []
   let config: VideoDecoderConfig | undefined
-  // Fragmented: no sample table grows with the session; the bytes go nowhere.
-  const out = new Output({ format: new Mp4OutputFormat({ fastStart: 'fragmented' }), target: new NullTarget() })
-  const source = new CanvasSource(r.canvas, {
-    codec,
-    quality: new Quality({ bitrate }),
-    keyFrameInterval: CHUNK_SECONDS,
-    latencyMode: 'quality',
-    hardwareAcceleration: hardware ? 'prefer-hardware' : 'prefer-software',
-    // The canvas is sRGB, and the encoder tags its stream BT.709, as every upload expects; the muxer
-    // copies that tag into the colr box. A box that disagrees with the stream gets a file converted
-    // from sRGB to BT.709 by sites that read the box: every shadow sinks toward black.
-    onEncodedPacket: (pk, meta) => {
-      if (meta?.decoderConfig) config = meta.decoderConfig
-      const c = chunks.find((x) => x.packets.length < x.to - x.from)
-      if (!c) return console.warn('[export] a packet past its chunks')
-      c.packets.push(pk)
-      if (c.packets.length === c.to - c.from) c.full()
-    },
+  const gop = Math.round(CHUNK_SECONDS * fps)
+  const session = await encoders.open({ codec, width, height, fps, bitrate, hardware, first, gop }, (pk) => {
+    // The canvas is sRGB, and the stream is tagged BT.709, as every upload expects; the muxer copies that tag into
+    // the colr box. A box that disagrees with the stream gets a file converted from sRGB to BT.709 by sites that
+    // read the box: every shadow sinks toward black.
+    if (pk.config) config = { codec: codecString(codec, pk.config), codedWidth: width, codedHeight: height, description: pk.config, colorSpace: { primaries: 'bt709', transfer: 'bt709', matrix: 'bt709', fullRange: false } }
+    const c = chunks.find((x) => x.packets.length < x.to - x.from)
+    if (!c) return console.warn('[export] a packet past its chunks')
+    // Decode order keeps each closed GOP whole, so the count tells the chunk, and a keyframe comes every gop packets
+    // (a warm-up spans several). A chunk is only reusable with every one of its frames and none of another's: a packet
+    // off its chunk fails the export rather than poison the cache.
+    const inside = pk.pts > (c.from - 0.5) / fps && pk.pts < (c.to - 0.5) / fps
+    if (!inside || (c.packets.length % gop === 0) !== pk.key) throw new Error(`The video encoder put a frame in the wrong chunk: ${pk.key ? 'key' : 'delta'} at ${pk.pts.toFixed(4)} s as packet ${c.packets.length} of frames ${c.from}-${c.to}.`)
+    c.packets.push(new EncodedPacket(pk.data, pk.key ? 'key' : 'delta', pk.pts, 1 / fps))
+    if (c.packets.length === c.to - c.from) c.full()
   })
-  out.addVideoTrack(source, { frameRate: fps }) // the encoder plans its rate control from it, from the first frame
-  await out.start()
   return {
-    source,
-    close: () => watch(out.finalize(), 'video encoder'),
+    add: session.add,
+    close: () => watch(session.close(), 'video encoder'),
     /** Frames from..to go in only to warm the encoder: their packets go nowhere. */
     drop(from: number, to: number) {
       const c = { from, to, packets: [] as EncodedPacket[], full: () => void chunks.splice(chunks.indexOf(c), 1) }
@@ -360,6 +394,18 @@ async function encoderSession(r: Renderer, codec: 'avc' | 'hevc', { bitrate, har
       }
     },
   }
+}
+
+/** The codec string the muxer names a stream by, from its avcC or hvcC: the profile, level, and flags in there. */
+function codecString(codec: 'avc' | 'hevc', d: Uint8Array): string {
+  const hex = (b: number) => b.toString(16).padStart(2, '0')
+  if (codec === 'avc') return `avc1.${hex(d[1])}${hex(d[2])}${hex(d[3])}`
+  const compatible = new DataView(d.buffer, d.byteOffset, d.byteLength).getUint32(2)
+  const reversed = Array.from({ length: 32 }, (_, i) => (compatible >>> i) & 1).reduce((r, bit) => ((r << 1) | bit) >>> 0, 0)
+  const constraints = Array.from(d.subarray(6, 12))
+  while (constraints.length && !constraints.at(-1)) constraints.pop()
+  const tail = constraints.length ? `.${constraints.map((x) => x.toString(16).toUpperCase()).join('.')}` : ''
+  return `hvc1.${['', 'A', 'B', 'C'][d[1] >> 6]}${d[1] & 0x1f}.${reversed.toString(16).toUpperCase()}.${d[1] & 0x20 ? 'H' : 'L'}${d[12]}${tail}`
 }
 
 /** The AAC track, exactly as long as `n` frames, in parts of CHUNK_SECONDS: from `cache` when it has every part,
@@ -474,7 +520,7 @@ async function gif(job: JobSpec, input: Input, media: Media, io: ExportIO): Prom
  *  `limit` with the projected full size, from `shape` (a probe's bytes after each frame / its total) when given. */
 async function gifPass(job: JobSpec, input: Input, media: Media, io: ExportIO, width: number, height: number, limit: number, phase: string, shape?: number[]): Promise<{ size: number; curve: number[] } | { projected: number }> {
   const o = job.options
-  const { p, r } = await stage(job, input, width, height)
+  const { p, r } = await stage(job, input, width, height, new OffscreenCanvas(width, height))
   const worker = new Worker(new URL('./gif.worker.ts', import.meta.url), { type: 'module' })
   const replies: Array<{ resolve: (b: Uint8Array) => void; reject: (e: Error) => void }> = []
   worker.onmessage = (e) => {
