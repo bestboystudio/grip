@@ -10,6 +10,7 @@ mod permissions; // capture
 mod capture; // capture: ScreenCaptureKit screen + system audio, recording session
 mod mic; // audio: microphone capture + level meter
 mod camera; // camera: AVFoundation capture + Vision effects
+mod encode; // export: the VideoToolbox export encoder, fed from the export window's GPU surface
 mod input; // input-events: event tap, cursor images, key mapping
 mod reader; // the one AVAssetReader decoder
 mod transcript; // transcript: Parakeet speech to text

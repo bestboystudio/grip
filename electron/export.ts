@@ -26,7 +26,8 @@ import { open, mkdir, readdir, readFile, rename, rm, stat, writeFile, type FileH
 import { existsSync, rmSync } from 'node:fs'
 import { basename, dirname, extname, isAbsolute, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { hidden, openWindow } from './windows.ts'
+import { exportWindow } from './encode.ts'
+import { hidden } from './windows.ts'
 import { setSettings, settings } from './shell/settings.ts'
 import { projectsDir, readProject } from './projects.ts'
 import { analyzeVoice, owesVoice } from './audio.ts'
@@ -211,7 +212,7 @@ async function pump() {
     j.project.sources.takes = s?.takes ?? j.project.sources.takes
     j.phase = 'Starting'
   }
-  const win = (j.win = openWindow(`export?job=${encodeURIComponent(j.id)}`, { show: false, width: 480, height: 320, webPreferences: { backgroundThrottling: false } }))
+  const win = (j.win = exportWindow(`export?job=${encodeURIComponent(j.id)}`))
   win.webContents.on('render-process-gone', (_e, d) => j.win === win && void finish(j, 'failed', `The export stopped unexpectedly (${d.reason}).`))
   win.on('closed', () => j.win === win && void finish(j, 'failed', 'The export window closed.'))
   // ponytail: the budget grows by 20 ms per recorded second (2 hours: 3.4 min), since opening a long recording's

@@ -57,7 +57,6 @@
 
 <script lang="ts">
   import { onMount, tick } from 'svelte'
-  import { canEncodeVideo } from 'mediabunny'
   import Icon from '../../../ui/Icon.svelte'
   import { tooltip } from '../../../ui/tooltip.ts'
   import { step, submenuAim } from '../../../ui/aim.ts'
@@ -66,6 +65,7 @@
   import { formatTime } from '../helpers.ts'
   import { outputSize } from '../../../engine/scene.ts'
   import { fitEncoder } from '../../../engine/export/index.ts'
+  import { encoders } from '../../../lib/encode.ts'
   import { estimateBytes, formatBytes, LIMITS, LOOPS, mp4Plan, QUALITIES, RATES, SIZES, tooLong, type ExportOptions, type Quality } from '../../../engine/export/options.ts'
 
   let { open = $bindable(false) }: { open?: boolean } = $props()
@@ -142,7 +142,7 @@
     const opts = { codec: o.codec, fps: o.fps, quality: o.quality }
     if (!b || o.format !== 'mp4') return
     let stale = false
-    fitEncoder(opts, b.width, b.height).then(
+    fitEncoder(opts, b.width, b.height, encoders).then(
       (r) => !stale && (fit = r),
       () => !stale && (fit = b),
     )
@@ -150,7 +150,7 @@
   })
 
   onMount(() => {
-    void canEncodeVideo('hevc', { width: 1920, height: 1080 }).then((ok) => (hevc = ok))
+    void fitEncoder({ ...o, codec: 'hevc' }, 1920, 1080, encoders).then(() => (hevc = true), () => (hevc = false))
     void invoke('export:list').then((list: JobInfo[]) => (jobs = list))
     return on('export:update', (j: JobInfo) => {
       const i = jobs.findIndex((x) => x.id === j.id)

@@ -540,7 +540,7 @@ fn rotate_into(rotator: &mut Option<Rotator>, src: &CVPixelBuffer, pool: Option<
     rotator.as_ref()?.rotate(src, &dst).then_some(dst)
 }
 
-fn pixel_buffer(pool: &CVPixelBufferPool) -> Option<CFRetained<CVPixelBuffer>> {
+pub(crate) fn pixel_buffer(pool: &CVPixelBufferPool) -> Option<CFRetained<CVPixelBuffer>> {
     let mut out: *mut CVPixelBuffer = std::ptr::null_mut();
     #[allow(deprecated)]
     let status = unsafe { objc2_core_video::CVPixelBufferPoolCreatePixelBuffer(None, pool, NonNull::from(&mut out)) };

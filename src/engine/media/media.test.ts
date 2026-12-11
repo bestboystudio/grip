@@ -19,7 +19,7 @@ if (process.versions.electron) {
   // ---- Electron main: open the lab, wait for window.__checks, print it ----
   const { app, ipcMain } = await import('electron')
   const { registerMediaProtocol } = await import('../../../electron/media.ts')
-  const { openWindow } = await import('../../../electron/windows.ts')
+  const { exportWindow, registerEncode } = await import('../../../electron/encode.ts')
   // The memory check measures the renderer heap: exact numbers, after a forced collection.
   app.commandLine.appendSwitch('js-flags', '--expose-gc')
   app.commandLine.appendSwitch('enable-precise-memory-info')
@@ -27,7 +27,8 @@ if (process.versions.electron) {
   app.whenReady().then(async () => {
     registerMediaProtocol()
     ipcMain.handle('settings:get', () => ({})) // the editor's modules read settings when they load
-    const win = openWindow(process.env.STUDIO_CHECK_ROUTE!)
+    registerEncode()
+    const win = exportWindow(process.env.STUDIO_CHECK_ROUTE!) // the export checks encode as an export window does
     const deadline = Date.now() + 120_000
     let result: unknown = null
     while (Date.now() < deadline && !result) {
@@ -70,6 +71,9 @@ if (process.versions.electron) {
     for (const trc of ['bt709', 'iec61966-2-1'])
       ff(dir, ['-f', 'lavfi', '-i', `nullsrc=s=128x128:r=30:d=1,format=yuv420p,geq=lum=126:cb=128:cr=128,setparams=range=tv:color_primaries=bt709:color_trc=${trc}:colorspace=bt709`,
         '-c:v', 'libx265', '-tag:v', 'hvc1', '-crf', '4', '-x265-params', 'log-level=error', '-pix_fmt', 'yuv420p', `gray-${trc}.mp4`])
+    // Pure red in BT.709 (Y 63, Cb 102, Cr 240): the matrix an export converts with shows in its decoded red.
+    ff(dir, ['-f', 'lavfi', '-i', 'nullsrc=s=128x128:r=30:d=1,format=yuv420p,geq=lum=63:cb=102:cr=240,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709',
+      '-c:v', 'libx265', '-tag:v', 'hvc1', '-crf', '4', '-x265-params', 'log-level=error', '-pix_fmt', 'yuv420p', 'red-bt709.mp4'])
     // An "imported" video with its own audio track.
     ff(dir, ['-f', 'lavfi', '-i', 'testsrc2=s=128x128:r=30:d=3', '-f', 'lavfi', '-i', clicks.replace('d=4', 'd=3'),
       '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac_at', '-b:a', '192k', '-shortest', 'av.mp4'])
