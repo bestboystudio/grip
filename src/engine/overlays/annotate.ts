@@ -31,7 +31,7 @@ export const COLORS = [
   { value: '#ffffff', name: 'White' },
   { value: '#1c1c1e', name: 'Black' },
 ]
-export const LINE = 4 // pt, arrows, rectangles, and pen
+export const LINE = 4 // pt, rectangles and pen
 export const FONT = 20 // pt
 const BLOCK = 9 // pt, pixel blocks of the pixelate tool
 export const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, system-ui, sans-serif'
@@ -65,19 +65,30 @@ export function arrowPath(s: Arrow, n = 24): P[] {
   return out.filter((q, i) => !i || q.x !== out[i - 1].x || q.y !== out[i - 1].y)
 }
 
-/** The head of an arrow along `line` (tail to tip): an open V, [one arm's end, the tip, the other's].
- *  Its arms turn 30 degrees off the line each way from where a circle around the tip crosses it, so on
- *  a curve the head points along the line's last stretch. The circle's radius is a fifth of the
- *  line's length, from one to four line widths. */
-export function arrowHead(line: P[], w = LINE): [P, P, P] {
+/** An arrow's shaft at its widest, where it meets the head, in points. */
+const SHAFT = 8
+
+const unit = (a: P, b: P): P => {
+  const d = dist(a, b)
+  return d ? { x: (b.x - a.x) / d, y: (b.y - a.y) / d } : { x: 1, y: 0 }
+}
+
+/** An arrow along `line` (tail to tip) as one filled shape: a shaft that widens from three tenths of
+ *  `w` at its round tail to `w` at the head, and a head [one barb, the tip, the other barb] three
+ *  `w` long and nearly as wide, its back swept from each barb forward to the shaft. `left` and
+ *  `right` are the shaft's edges from tail to head. The head points from where a circle of its length around the tip
+ *  crosses the line, so on a curve it follows the line's last stretch. `w` is SHAFT, and a tenth of
+ *  the length on an arrow too short for it: it shrinks whole. */
+export function arrowShape(line: P[]): { left: P[]; right: P[]; head: [P, P, P]; w: number } {
   let len = 0
   for (let i = 1; i < line.length; i++) len += dist(line[i - 1], line[i])
-  const r = Math.min(Math.max(len / 5, w), w * 4)
+  const w = Math.min(SHAFT, len / 10)
+  const r = w * 3
   const tip = line.at(-1)!
   let i = line.length - 1
   while (i > 0 && dist(line[i - 1], tip) < r) i--
   let at = line[0] // a line shorter than the circle: its tail
-  if (i > 0) {
+  if (i > 0 && len) {
     // Where the segment from line[i - 1] (outside the circle) to line[i] (inside) crosses it.
     const [a, b] = [line[i - 1], line[i]]
     const [dx, dy, fx, fy] = [b.x - a.x, b.y - a.y, a.x - tip.x, a.y - tip.y]
@@ -86,11 +97,22 @@ export function arrowHead(line: P[], w = LINE): [P, P, P] {
     const f = (-B - Math.sqrt(Math.max(0, B * B - A * (fx * fx + fy * fy - r * r)))) / A
     at = { x: a.x + dx * f, y: a.y + dy * f }
   }
-  const turn = (t: number): P => ({
-    x: tip.x + (at.x - tip.x) * Math.cos(t) - (at.y - tip.y) * Math.sin(t),
-    y: tip.y + (at.x - tip.x) * Math.sin(t) + (at.y - tip.y) * Math.cos(t),
+  // The barbs sit level with `at`, and the shaft runs on into the head, square to it, an eighth of the
+  // head's length: the head's back sweeps from the shaft back to each barb.
+  const [d, long] = [unit(at, tip), dist(at, tip)]
+  const shaft = [...line.slice(0, i), at, { x: at.x + d.x * long * 0.125, y: at.y + d.y * long * 0.125 }]
+  const run = [0]
+  for (let j = 1; j < shaft.length; j++) run.push(run[j - 1] + dist(shaft[j - 1], shaft[j]))
+  const left: P[] = []
+  const right: P[] = []
+  shaft.forEach((q, j) => {
+    const t = j === shaft.length - 1 ? d : unit(shaft[Math.max(0, j - 1)], shaft[j + 1])
+    const h = (w * (0.3 + (0.7 * run[j]) / (run.at(-1)! || 1))) / 2
+    left.push({ x: q.x - t.y * h, y: q.y + t.x * h })
+    right.push({ x: q.x + t.y * h, y: q.y - t.x * h })
   })
-  return [turn(Math.PI / 6), tip, turn(-Math.PI / 6)]
+  const h = long * 0.48
+  return { left, right, head: [{ x: at.x - d.y * h, y: at.y + d.x * h }, tip, { x: at.x + d.y * h, y: at.y - d.x * h }], w }
 }
 
 /** The point halfway along stretch j of the line through `ps`, by its length. */
@@ -183,15 +205,18 @@ export function paintShapes(ctx: Ctx, shapes: Shape[], image: CanvasImageSource 
         ctx.roundRect(r.x, r.y, r.w, r.h, Math.min(4, r.w / 2, r.h / 2))
         ctx.stroke()
       } else if (s.kind === 'arrow') {
-        // The line and its head in one stroke: one shadow, and none falling from the head on the line.
-        const line = arrowPath(s)
-        const [l, tip, r] = arrowHead(line)
+        // The shaft and its head in one outline: one shadow, and none falling from the head on the shaft.
+        const { left, right, head: [l, tip, r], w } = arrowShape(arrowPath(s))
+        const [a, b, round] = [left[0], right[0], w * 0.18]
+        const c = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
         ctx.beginPath()
-        for (const q of line) ctx.lineTo(q.x, q.y)
-        ctx.moveTo(l.x, l.y)
-        ctx.lineTo(tip.x, tip.y)
-        ctx.lineTo(r.x, r.y)
-        ctx.stroke()
+        for (const q of left) ctx.lineTo(q.x, q.y)
+        ctx.arcTo(l.x, l.y, tip.x, tip.y, round)
+        ctx.arcTo(tip.x, tip.y, r.x, r.y, round)
+        ctx.arcTo(r.x, r.y, right.at(-1)!.x, right.at(-1)!.y, round)
+        for (const q of right.toReversed()) ctx.lineTo(q.x, q.y)
+        ctx.arc(c.x, c.y, dist(a, b) / 2, Math.atan2(b.y - c.y, b.x - c.x), Math.atan2(a.y - c.y, a.x - c.x), true)
+        ctx.fill()
       } else if (s.kind === 'text') {
         ctx.font = `600 ${FONT}px ${FONT_FAMILY}`
         ctx.textBaseline = 'top'
@@ -223,8 +248,11 @@ export function shapeAt(shapes: Shape[], p: P, measure: (line: string) => number
     const s = shapes[i]
     let hit: boolean
     if (s.kind === 'pen') hit = toPath(p, s.points) <= near
-    else if (s.kind === 'arrow') hit = toPath(p, arrowPath(s)) <= near
-    else if (s.kind === 'text') {
+    else if (s.kind === 'arrow') {
+      const line = arrowPath(s)
+      const [l, tip, r] = arrowShape(line).head
+      hit = toPath(p, [...line, l, r, tip]) <= near // the line, then round its head
+    } else if (s.kind === 'text') {
       const lines = s.text.split('\n')
       hit = inside({ x: s.at.x, y: s.at.y, w: Math.max(...lines.map(measure)), h: lines.length * FONT * 1.25 }, slop - 1)
     } else {
