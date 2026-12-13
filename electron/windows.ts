@@ -87,22 +87,31 @@ export function sendAll(channel: string, ...args: unknown[]) {
   for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed() && !w.webContents.isDestroyed()) w.webContents.send(channel, ...args)
 }
 
+/** STUDIO_FAKE_OFF_SPACE=<kind,...>: in a hidden run, the first window of each kind named shows off the
+ *  user's Space (scripts/smoke.ts moved). */
+const offSpace = new Set(hidden ? (process.env.STUDIO_FAKE_OFF_SPACE ?? '').split(',') : [])
 /** Show a window unless running hidden. `focus: false` keeps the frontmost app frontmost. It is on screen
- *  at once, not once the work after it in this turn is done. */
-export function reveal(win: BrowserWindow, focus = true) {
-  if (hidden) return
+ *  at once, not once the work after it in this turn is done. False when a floating panel showed off the
+ *  Space the user is looking at: a panel is on every Space there was when it was made, and on a desktop
+ *  made since, the toolbar showed on the others and the shortcut seemed to do nothing until a restart.
+ *  Showing it again never puts it there, nor does pulling it over as a window that moves to the active
+ *  Space; a fresh one is on every Space there is, so the long-lived ones make one (recorder.ts
+ *  freshToolbar, tip.ts). Asked once shown, since a hidden window answers for the Spaces it would join. */
+export function reveal(win: BrowserWindow, focus = true): boolean {
+  const kind = kinds.get(win) ?? ''
+  const here = hidden ? !offSpace.delete(kind) : showHere(win, focus)
+  if (!here) log(`[shell] the ${kind} window showed off this Space`)
+  return here
+}
+/** Show `win`, and whether it is on the Space the user is looking at. */
+function showHere(win: BrowserWindow, focus: boolean): boolean {
   dockFor(kinds.get(win) ?? '')
   if (focus && !levels.has(win)) release() // asked for: it takes the key, wherever it is
   if (focus) win.show()
   else win.showInactive()
-  // A floating panel is on every Space, but only on the Spaces there were when it last showed: on a desktop
-  // made since, the toolbar showed on the others, and the shortcut seemed to do nothing. Asked once shown,
-  // since a hidden window answers for the Spaces it would join, and that is what the window server gets wrong.
-  if (levels.has(win) && !native.onActiveSpace(win.getNativeWindowHandle())) {
-    log(`[shell] the ${kinds.get(win)} window showed off this Space; moved onto it`)
-    native.moveToActiveSpace(win.getNativeWindowHandle())
-  }
+  const here = !levels.has(win) || native.onActiveSpace(win.getNativeWindowHandle())
   native.commitWindows()
+  return here
 }
 
 // ---- Dock ----

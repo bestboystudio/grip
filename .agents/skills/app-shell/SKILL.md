@@ -54,11 +54,12 @@ The native macOS app around everything else.
   Chromium loads the toolbar's page only once the launch turn ends, so launch work the toolbar does not need (the menu bar icon, the first update check) waits until it has painted (`afterToolbar`).
   A window is on screen once `reveal` shows it: AppKit hands window changes to the window server only when the main thread's turn ends, so `reveal` commits them at once (`commitWindows`); the toolbar's turn went on to make the overlays, and it showed 50 ms late.
   Shown again, the toolbar waits for a frame drawn with that pick's state (`whenDrawn`), never showing the last one's.
-  A floating panel is on every Space, but the window server keeps it only on the Spaces there were when it last showed: on a desktop made since, the toolbar showed on the others, and the shortcut seemed to do nothing.
-  `reveal` asks, once the panel is shown, whether it is on this Space (`onActiveSpace`) and otherwise pulls it here (`moveToActiveSpace`), as a window that moves to the active Space, then on every Space again.
+  A floating panel is on every Space there was when it was made: on a desktop made since, the toolbar showed on the others, and the shortcut seemed to do nothing until a restart.
+  Showing it again never puts it there, nor did pulling it over as a window that moves to the active Space: a user's toolbar showed off their Space at every pick for a day.
+  A fresh window is on every Space there is, as the overlays, made again after each pick, always were.
+  So `reveal` asks, once the panel is shown, whether it is on this Space (`onActiveSpace`), and says when it is not; the long-lived panels, the toolbar and the tooltip window, then give way to fresh ones (`freshToolbar`).
   Asked while hidden, a window answers for the Spaces it would join, which is what the window server gets wrong; shown, it answers for where it is.
-  Electron's panel puts every Space back into each behavior it is given, and AppKit throws on every Space with MoveToActiveSpace, which quit Grip each time a panel showed off the user's Space.
-  So the move goes to NSWindow's own setter, past the panel's; `node scripts/smoke.ts moved` asks for it in a hidden run.
+  `node scripts/smoke.ts moved` has the first toolbar and tooltip window read as off the Space in a hidden run (`STUDIO_FAKE_OFF_SPACE`).
 - Windows remember positions per display and return on-screen after a display disconnects.
   Fixed-size windows keep their size: the first screen capture in a process re-sets every window's style mask, which turns a frameless one resizable and a title bar taller (`keepFixed` puts it back).
   The toolbar drags by the handle at its left end, and each display keeps where it was left there, by display id: two monitors of one model share a name.
@@ -131,7 +132,8 @@ The native macOS app around everything else.
   Later holds that version back for a day (`settings.updateLater`), on the card too; a newer version shows at once.
   The away restart needs 15 min with no input, locked or not, and never comes in the 15 min after a wake: the lock screen alone quit Grip under a user who had stepped away for a minute.
   It asks nobody, since under the lock screen nobody answers: an editor whose save fails keeps its edits and cancels it, and no new try comes until the user was back.
-  It may close editors, the update card, the toolbar, the camera bubble, and speaker notes; any other window, or overlays and recording controls on screen, hold it back.
+  It may close editors, the update card, the toolbar, the camera bubble, speaker notes, and the tooltip window; any other window, or overlays and recording controls on screen, hold it back.
+  The tooltip window stays, hidden, once a panel shows a tooltip: left out of that list, it held every update back until a quit, and people ran a version behind for days.
   The restart marker names the version it left (`from`): an install failed only if Grip comes back as that version, since Squirrel can install a newer release than the one named.
   electron-updater's `update-downloaded` fires when the zip goes to Squirrel, not when Squirrel staged it; a download that stalls 5 min fails, and checks go on.
   Checks run on one 60 s tick against wall-clock due times; after feed errors the wait doubles, a day at most, offline failures do not count, and no check runs in the first minute after a wake (`ERR_NETWORK_IO_SUSPENDED`).

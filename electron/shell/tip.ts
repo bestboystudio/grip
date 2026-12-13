@@ -10,6 +10,7 @@
 import { BrowserWindow, ipcMain, screen, type Point, type Rectangle } from 'electron'
 import { hidden, openWindow, protect, reveal } from '../windows.ts'
 import { quitIsConfirmed } from '../work.ts'
+import { log } from '../log.ts'
 
 let tip: BrowserWindow | null = null
 let waiting: unknown[][] | null = [] // ops for the page while it loads; null once it listens
@@ -55,15 +56,24 @@ export function registerTip() {
     // Nothing once a quit is decided: it closes every window, and a tip window made after that (the recording
     // controls' buttons each hide their tooltip as the take ends) kept the quit from ever ending.
     if (!from || from.isDestroyed() || quitIsConfirmed()) return
-    const w = tipWindow()
+    let w = tipWindow()
     const b = from.getContentBounds()
     const area = screen.getDisplayMatching(b).workArea
     const key = `${e.sender.id}:${id}`
     const at = { ...rect, x: rect.x + b.x - area.x, y: rect.y + b.y - area.y }
     const send = (o: string) => (waiting ? waiting.push([key, at, o, request]) : !w.isDestroyed() && w.webContents.send('tip:op', key, at, o, request))
-    if (op === 'show' || op === 'focus') {
+    const place = () => {
       if (JSON.stringify(w.getBounds()) !== JSON.stringify(area)) w.setBounds(area)
-      if (!w.isVisible()) reveal(w, false)
+      return w.isVisible() || reveal(w, false)
+    }
+    if (op === 'show' || op === 'focus') {
+      // Off the user's Space (reveal), a fresh one takes its place: shown again, it would stay off it.
+      if (!place()) {
+        log('[shell] a fresh tooltip window takes its place')
+        w.destroy()
+        w = tipWindow()
+        place()
+      }
       follow(from)
     }
     send(op)
