@@ -20,6 +20,8 @@
 // A login item change Grip did not make (System Settings, or another tool) counts `grip_login_item` with
 // `where: 'system'` once Grip sees it: at each count and every minute while it runs. A person who turns it off
 // there and never opens Grip again still counts, since Grip was running when they did.
+// Health counts stand in for the main.log few users send: a panel shown off the user's Space, an update held back
+// while its user was away, and how the last run ended (electron/windows.ts, shell/update.ts, main.ts).
 import { app, ipcMain } from 'electron'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'

@@ -121,6 +121,8 @@ The native macOS app around everything else.
   The safe answer is the default; hidden runs log the question and answer it unattended, or with the next label in `STUDIO_PROMPT_ANSWERS` (comma-separated).
   A hidden run draws no menu either, since AppKit puts every menu on a screen and its tracking takes the next click: the next label picks an item, and with none the menu stays open, as one nobody touches, until its window closes.
 - Each transition and each quit decision writes one stamped line to `main.log` (`log()`, `electron/log.ts`), prefixed by its domain: a report of a stuck state starts there.
+  Few users ever send that log, so the anomalies that left one stuck also count to Logdash, with no names or content: `grip_panel_off_space` (the panel's kind and age), `grip_update_held` (what held a waiting update back while its user was away, once per reason per run), and `grip_launched`'s `last_run` (`quit`, `cut` with no quit, `none`) and `crash_dumps` since the last launch.
+  A toolbar off the user's Space and updates held for days each reached us through one user's log by chance.
 - Universal binary, in-app auto-update, crash reports with diagnostics, and plain-language messages for system error codes (disk full, permission denied).
   A restart into an update, asked for or not, comes back to the menu bar and to the editors that were open, each where it was: updating is no reason to open the picker.
   An open editor never holds an update back, since it saves and comes back; only work a restart cuts short does (a recording, an export, a transcription, a playing preview).

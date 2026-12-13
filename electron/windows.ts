@@ -26,6 +26,8 @@ const NORMAL = new Set(['editor', 'export', 'onboarding', 'recorder', 'dev'])
 /** Kinds whose position is remembered per display. */
 const REMEMBER = new Set(['editor', 'notes']) // the toolbar and camera bubble keep their own spots, and the widget takes the toolbar's (shell/recorder.ts)
 const kinds = new WeakMap<BrowserWindow, string>()
+/** When each window was made: a panel shows off the user's Space once a Space came after it (reveal). */
+const made = new WeakMap<BrowserWindow, number>()
 
 export const kindOf = (w: BrowserWindow) => kinds.get(w)
 export const windowsOf = (kind: string) => BrowserWindow.getAllWindows().filter((w) => kinds.get(w) === kind)
@@ -51,6 +53,7 @@ export function openWindow(route: string, opts: BrowserWindowConstructorOptions 
     webPreferences: { preload, sandbox: true, contextIsolation: true, ...opts.webPreferences, ...(hidden ? { backgroundThrottling: false } : {}) },
   })
   kinds.set(win, kind)
+  made.set(win, Date.now())
   if (opts.resizable === false) keepFixed(win)
   if (REMEMBER.has(kind)) {
     const remember = () => {
@@ -100,9 +103,14 @@ const offSpace = new Set(hidden ? (process.env.STUDIO_FAKE_OFF_SPACE ?? '').spli
 export function reveal(win: BrowserWindow, focus = true): boolean {
   const kind = kinds.get(win) ?? ''
   const here = hidden ? !offSpace.delete(kind) : showHere(win, focus)
-  if (!here) log(`[shell] the ${kind} window showed off this Space`)
-  return here
+  if (here) return true
+  const age = Math.round((Date.now() - (made.get(win) ?? Date.now())) / 1000)
+  log(`[shell] the ${kind} window showed off this Space, ${age} s after it was made`)
+  for (const f of offSpaceListeners) f(kind, age)
+  return false
 }
+/** Called with each panel that showed off the user's Space and its age in seconds: the usage counts. */
+export const offSpaceListeners: Array<(kind: string, age: number) => void> = []
 /** Show `win`, and whether it is on the Space the user is looking at. */
 function showHere(win: BrowserWindow, focus: boolean): boolean {
   dockFor(kinds.get(win) ?? '')

@@ -43,6 +43,11 @@ export function awayRefusal(s: Seen, away: number): string {
   return ''
 }
 
+/** What held a waiting update back while its user was away, or '' when it only waits for them to go: an
+ *  away restart that should have gone. Counted (grip_update_held), so a reason like a window nobody sees
+ *  shows before people run a version behind for days. */
+export const heldWhileAway = (s: Seen, away: number) => (s.ready && s.idle >= away && s.awake >= away ? awayRefusal(s, away) : '')
+
 /** An editor open when a restart began, which the new version reopens as it was. */
 export type Editor = { project: string; bounds: { x: number; y: number; width: number; height: number }; minimized: boolean; fullscreen: boolean }
 

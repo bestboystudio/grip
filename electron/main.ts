@@ -1,11 +1,11 @@
 // Main process entry. Domains register their IPC in electron/<domain>.ts. The app shell (menu bar,
 // dock, windows, shortcuts, URL scheme, quit prompts, crash reports, updates) lives in electron/shell/.
 import { app, BrowserWindow, crashReporter, dialog, nativeTheme, Notification, session, shell } from 'electron'
-import { appendFileSync, mkdirSync } from 'node:fs'
+import { appendFileSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { release } from 'node:os'
 import { registerMediaProtocol } from './media.ts'
-import { hidden, openWindow, prompt, updateDock, watchDisplays } from './windows.ts'
+import { hidden, offSpaceListeners, openWindow, prompt, updateDock, watchDisplays } from './windows.ts'
 import { log, setLogSink } from './log.ts'
 import { cancelQuit, confirmQuit, inFlight, quitPrompt, quitSettled, settle } from './work.ts'
 import { registerRecording } from './recording.ts'
@@ -107,8 +107,34 @@ function launch(argv: string[], cwd = process.cwd()): boolean {
 // Before ready, in place of the default menu Electron builds at will-finish-launching.
 app.prependOnceListener('will-finish-launching', setAppMenu)
 
+/** How the last run ended, for the launch count: `quit`, or `cut` short with no quit (a crash, a force quit, a
+ *  power loss), `none` before the first; and the crash dumps written since it began, any process's. A run
+ *  that died quietly showed only as a user whose shortcut stopped working. */
+function lastRun() {
+  const file = join(app.getPath('userData'), 'last-run.json')
+  let last: { since?: number; quit?: boolean } = {}
+  try {
+    last = JSON.parse(readFileSync(file, 'utf8'))
+  } catch {}
+  const since = last.since ?? Infinity
+  const dumps = ['completed', 'pending'].flatMap((d) => {
+    const dir = join(app.getPath('crashDumps'), d)
+    try {
+      return readdirSync(dir).filter((f) => f.endsWith('.dmp') && statSync(join(dir, f)).mtimeMs >= since)
+    } catch {
+      return []
+    }
+  })
+  const now = Date.now()
+  writeFileSync(file, JSON.stringify({ since: now, quit: false }))
+  quitSettled.push(() => writeFileSync(file, JSON.stringify({ since: now, quit: true })))
+  return { last_run: last.since === undefined ? 'none' : last.quit ? 'quit' : 'cut', crash_dumps: dumps.length }
+}
+
 app.whenReady().then(() => {
   registerUsage() // first: it tells a fresh install by its missing settings.json
+  const run = lastRun()
+  offSpaceListeners.push((kind, age) => count('panel_off_space', { kind, age_s: age }))
   nativeTheme.themeSource = 'dark' // dark UI everywhere, native menus and dialogs included
   // First the camera, whose device discovery starts on a worker thread, and the toolbar, whose renderer
   // starts while the rest registers (its IPC too: this same turn ends before the page can ask anything).
@@ -155,7 +181,7 @@ app.whenReady().then(() => {
   afterToolbar(() => {
     if (!hidden) createTray() // agent runs, one per worktree, stay out of the menu bar
     startUpdates()
-    count('launched', { at_login: atLogin, update: updated })
+    count('launched', { at_login: atLogin, update: updated, ...run })
   })
 })
 
