@@ -8,16 +8,28 @@ export type Release = Readonly<{
 	notes: string | readonly (readonly [name: string, fact: string])[];
 }> &
 	// A release with a silent clip says what it shows, for a screen reader; the clip is
-	// `static/media/changelog-<version>.mp4`, its still beside it.
-	Readonly<{ version: Shown; clip: string } | { version: string; clip?: undefined }>;
+	// `static/media/changelog-<version>.mp4`, its still beside it. A release with a comparison says what each side
+	// shows, and where its split starts (Compare.svelte); its sides are `changelog-<version>-before.webp` and `-after.webp`,
+	// 1440 by 810.
+	Readonly<
+		| { version: Shown; clip: string; compare?: undefined }
+		| { version: Compared; compare: Readonly<{ before: string; after: string; split: number }>; clip?: undefined }
+		| { version: string; clip?: undefined; compare?: undefined }
+	>;
 
 export type Shown = '0.51' | '0.46' | '0.42' | '0.33' | '0.29' | '0.22' | '0.11' | '0.3';
+export type Compared = '0.59';
 
 export const RELEASES: readonly Release[] = [
 	{
 		version: '0.59',
 		date: '2026-12-13',
 		title: 'Bolder arrows',
+		compare: {
+			before: 'A week calendar screenshot with two arrows drawn as thin lines with open heads: a red one at the Design review event and a blue one curving up to Launch day.',
+			after: 'The same screenshot with the same two arrows, each a solid head on a line that grows wider toward it.',
+			split: 66, // between the two arrows: the old red one on the left, the new blue one on the right
+		},
 		notes: 'Arrows have a solid head and a line that grows wider toward it. They stand out on screenshots, stills, and presentations.',
 	},
 	{
