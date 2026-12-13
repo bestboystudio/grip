@@ -1,6 +1,6 @@
 # Grip guide
 
-Everything Grip does, in one file: capture, the automatic polish, the editor, looks, export, privacy, shortcuts, agents, how it works, and how to build it.
+Everything Grip does, in one file: capture, presenting, the automatic polish, the editor, looks, export, privacy, shortcuts, agents, how it works, and how to build it.
 The short version is the [README](../README.md).
 
 ## Capture in one keystroke
@@ -22,14 +22,21 @@ That is 12 times faster than the quickest blink (about 100 ms), 2 times faster t
 
 - **Record it.** Press **↩︎** for a 3-2-1 countdown, then record.
   The countdown shows whether auto-zoom is on, and **Z** flips it.
-  Or pick a whole display, one window, or an iPhone or iPad over USB.
+  The source button picks a whole display, one window, an area, or an iPhone or iPad over USB, and it shows your last pick.
+  The camera, the mic, and system audio are one icon each beside it.
 - **Or screenshot it.** **⌘C** copies the area at once, **⌘S** saves it to the Desktop.
   Picking a display or a window, **⌘C** copies that; a window comes alone, with clear corners.
   Screenshots keep the Display P3 colors macOS uses.
 - **Mark it up first.** Arrow, rectangle, pen, text, and pixelate, each on one key (**A R P T B**), in six colors.
   The pen draws smooth ink that thins with speed, or with pressure on a stylus.
-  Drag any shape to move it, and undo covers every stroke.
+  Drag the dot in the middle of an arrow to bend it.
+  Drag any box, text, or pixelated part to move it, and undo covers every stroke.
 - **Size it exactly.** Drag the handles, type a size, lock 16:9, 4:3, 1:1, or 9:16, or snap a window to a preset size.
+  Lines split the area in thirds while you size it.
+  Blue lines measure, in pixels, the space from the sides you drag to what is on the screen, and **Shift** on a corner makes both sides even.
+  Hold **Z** for a glass lens over the pixels you aim at.
+  Push an area into the screen's edge, and the screen steps back, so a window at the edge gets a margin in the screenshot.
+- **A toolbar that finds you.** It follows your pointer to the display you work on, and each button shows its name, and its key when it has one, as you point at it.
 
 ### While you record
 
@@ -56,6 +63,35 @@ That is 12 times faster than the quickest blink (about 100 ms), 2 times faster t
 - **Pause, resume, restart, or discard** a take, from the widget, the menu bar, or a shortcut.
 - **Warnings that matter.** Grip tells you when your mic goes silent or disconnects, before the take is wasted.
 
+### Present on a call
+
+<p align="center">
+  <img src="../.github/readme/present.webp" width="100%" alt="Grip presenting on a shared screen: a revenue dashboard frozen under the presentation bar, which holds Capture, the Frozen, Blank, and Live backdrops, the drawing tools with the pen picked, six colors, undo, and clear. Red ink circles the jump in the MRR growth chart, a red arrow points at it from the words 'Launch day', and a yellow line underlines the $84,210 MRR.">
+</p>
+
+<p align="center">
+  <sub>Present on a call: the screen freezes, and the pen is ready.</sub>
+</p>
+
+Share your screen, press your shortcut, and click **Present** in the toolbar.
+The display under your pointer freezes, and the pen is ready, so you draw for the people watching at once.
+
+- **Three backdrops.** Draw on the screen as it was (**1**), on a blank board (**2**), or on the live screen (**3**).
+  Each keeps its own drawing and its own undo, and one dissolves into the next.
+  Back to the frozen screen from the live one, Grip freezes the screen as it is now, with nothing drawn on it.
+- **The screenshot's tools.** Arrow, rectangle, pen, text, and pixelate (**A R P T B**), in six colors, plus an eraser (**E**) that takes away each shape it crosses.
+  Pixelate needs pixels under it, so it works on the frozen screen.
+  **Clear all** takes everything away in one step, which undo brings back.
+- **The live screen stays yours.** Ink there fades on its own after a few seconds, like ink in a recording.
+  Pick the pointer (**V**), and your apps take the mouse and the keys again, under the bar.
+- **A bar you can move.** Drag it by the handle at its left end.
+  Each display keeps it where you left it, and dropped near its first place it goes back there.
+- **Back to capture.** **Capture** on the bar opens the toolbar, and your shortcut or **Esc** closes the presentation.
+
+When another app shares your screen, the toolbar's **Present** button says "Your screen is shared".
+Grip never starts a presentation by itself: you opened it, so you choose.
+Grip keeps its windows out of your own recordings, but a presentation is there to be seen, so the app that shares your screen shows it.
+
 ### Then share it before you leave the flow
 
 Every recording ends in a small result card:
@@ -71,6 +107,7 @@ Drag the preview straight into another app to drop the file.
 A screenshot's card has **Edit** too, to dress it up for a post.
 It opens the screenshot in the editor with the look new recordings start with.
 Pick a preset, a wallpaper, padding, corners, a shadow, and a shape: 16:9, 4:5, 1:1, or 9:16.
+Draw more arrows, boxes, and text on it there, and move the ones you drew in the picker.
 **⌘C** copies the image and **⌘S** saves it to the Desktop, with every pixel of the screenshot.
 Drop any PNG on Grip to do the same.
 
@@ -91,15 +128,18 @@ Drop any PNG on Grip to do the same.
   It is off until you do: a recording plays as you made it.
   Pick a style: the camera moves in on your work, a glass loupe magnifies it while the picture stays still, or both.
   Pick a strength, Subtle, Balanced, or Close, by how small the text is that has to stay easy to read.
+  A zoom goes only as far in as your text needs, so text that reads well already gets no zoom.
   Each zoom is a plain timeline item you can move, retime, or switch off.
   Pick a smooth glide or a focused move that settles fast.
 - **A glass loupe.** Magnify one spot and keep the rest of the screen in view.
   The lens refracts like real glass as it follows the cursor, and turns liquid when you want it to stretch.
   Pick its size, and every zoom you add keeps the look you chose last.
+- **Sharp text up close.** Text you zoom in on stays sharp, in the preview and in the export, with nothing to turn on.
 - **A cursor worth watching.** Redrawn from events: smoothed, passing exactly through every click, hidden when idle, with motion blur.
   Each click swells through the screen itself, and the loupe and zooms carry it.
   Or pick a lit wave, a soft circle, or a focus ring that locks onto the click, plus click sounds, a larger size, or a touch-style circle.
 - **Keystrokes as keycaps.** Shortcuts appear as macOS keycaps in your own keyboard layout.
+  Hold **⇧**, **⌥**, or **⌘** as you click, and the video shows that too.
   Password fields stay private.
 
 <p align="center">
@@ -133,12 +173,17 @@ Drop any PNG on Grip to do the same.
 - **A keyboard-first timeline.** `C` cuts, `X` ripple-deletes, `Z` adds a zoom, and `⌘K` reaches every action.
   Copy, paste, duplicate, merge clips, reset a trim, or bring back anything you cut.
   Zooms, camera layouts, and masks sit in lanes above the video, and a lane shows up once it has something in it.
+  Select a track, and cuts and deletes act on it alone, while the other tracks stay as they are.
+- **Clips you can see.** Each clip shows pictures of what is in it.
+  Drag a clip to a new place, and its zooms and captions go with it.
+- **Trim to the frame.** Drag a clip's edge, and the preview shows that frame, with a trim loupe to move one frame at a time.
 - **Crop** the recording down to the part that matters, and zooms aim inside the crop.
+  In Crop, pick a shape, then **Cover** to fill it with the recording, or **Fit** to keep all of it inside.
 - **Speed without chipmunks.** Any clip from 0.25× to 8×, with pitch-preserving time-stretch.
 - **Redo a line with a voiceover.** Press `V` and talk over the video from the playhead, and the recording's own voice steps aside under it.
   The new voice gets the same cleanup, and the captions show what you said.
 - **Per-clip sound and cursor.** Set the mic and system audio from muted to 200% each, hide the cursor, or turn off its smoothing for one clip.
-  A background music track sits under the mix.
+  A background music track sits under the mix and loops with no gap.
 - **Camera layouts.** Picture-in-picture, fullscreen, split screen, or hidden, animated as they change.
 - **Masks.** Blur or pixelate anything sensitive, or highlight what matters.
   Masks stay locked to the content through zooms.
@@ -165,6 +210,8 @@ Drop any PNG on Grip to do the same.
 - **166 wallpapers** in 7 collections: Spring, Sunset, Radiant, Energy, Iridescent, Midnight, and Neon.
   Each one is drawn live on the GPU, so it stays sharp at any size and in any format.
   Or use your macOS wallpapers, a gradient, a color, or any image, with optional blur.
+  Add your own image once, and it waits in every project.
+- **An inset border** around the recording, in any color.
 - **Device frames** for MacBook, iPhone, and iPad.
 - **Every format:** 16:9, 9:16, 4:5, 1:1, or custom.
   Narrow formats follow the cursor.
@@ -186,7 +233,8 @@ Drop any PNG on Grip to do the same.
   Narrow formats follow the cursor, so nothing important falls out of frame.</sub>
 </p>
 
-- **MP4** in H.264 or HEVC, from 720p to 4K at 30 or 60 fps, hardware encoded.
+- **MP4** in H.264 or HEVC, from 720p to 4K at 30 or 60 fps.
+  Your Mac's media engine encodes it with B-frames, straight from the GPU, so it keeps more detail at the same size.
   Set a size limit and Grip fits the file under it.
 - **GIF** with per-scene palettes, so colors don't flicker, plus a loop count and a size target.
 - **To a file, the clipboard, or a link.** Exports queue up in the background while you keep editing, and batch export renders many projects in one go.
@@ -226,7 +274,17 @@ Updates download in the background and install themselves while you're away, nev
 | **Z** | During the countdown: turn auto-zoom on or off |
 | **⌘C** / **⌘S** | Copy the screenshot / save it to the Desktop |
 | **A R P T B** | Arrow, rectangle, pen, text, pixelate |
+| **Z** (hold) | While you size an area: a glass lens over it |
+| **⇧** (hold) | On a corner: even space on both sides |
 | **Esc** | Close the picker |
+
+| While presenting | |
+| --- | --- |
+| **1** / **2** / **3** | The frozen screen / a blank board / the live screen |
+| **A R P T B** / **E** | Arrow, rectangle, pen, text, pixelate / eraser |
+| **V** | Pointer: your apps take the mouse on the live screen |
+| **⌘Z** | Undo |
+| **Your shortcut** or **Esc** | Close the presentation |
 
 | In the editor | |
 | --- | --- |
@@ -310,7 +368,7 @@ Grip is built on three rules, so the bugs typical of screen recorders cannot hap
 - **Pure render.** The frame at time *t* is a function of the project and *t*.
   Preview and export share one WebGPU renderer and one audio graph, so the export matches the preview frame for frame.
 
-The stack: Electron and Svelte 5 for the app, a Rust addon (napi-rs, objc2) for ScreenCaptureKit, AVFoundation, CoreGraphics event taps, and Vision, a WebGPU compositor, WebCodecs with VideoToolbox for decoding and encoding, and [mediabunny](https://github.com/Vanilagy/mediabunny) for muxing.
+The stack: Electron and Svelte 5 for the app, a Rust addon (napi-rs, objc2) for ScreenCaptureKit, AVFoundation, CoreGraphics event taps, Vision, and VideoToolbox encoding, a WebGPU compositor whose frames reach VideoToolbox without leaving the GPU, WebCodecs for decoding, and [mediabunny](https://github.com/Vanilagy/mediabunny) for muxing.
 
 ## Build from source
 

@@ -15,6 +15,77 @@ export type Shown = '0.51' | '0.46' | '0.42' | '0.33' | '0.29' | '0.22' | '0.11'
 
 export const RELEASES: readonly Release[] = [
 	{
+		version: '0.58',
+		date: '2026-12-11',
+		title: 'Sharper exports at the same size',
+		notes: [
+			['Sharper video.', 'Exports look sharper at the same file size, most of all where the picture moves fast.'],
+			['Clean edges.', 'Videos of every size keep sharp edges.'],
+		],
+	},
+	{
+		version: '0.57',
+		date: '2026-12-10',
+		title: 'The toolbar follows you to each display',
+		notes: [
+			['Follows your pointer.', 'With more than one display, the toolbar moves to the display you point at.'],
+			['Fixes:', 'Grip quits every time you ask it to.'],
+		],
+	},
+	{
+		version: '0.56',
+		date: '2026-12-09',
+		title: 'A name for every button',
+		notes: 'Point at a button on the toolbar or the recording controls to see its name and its key.',
+	},
+	{
+		version: '0.55',
+		date: '2026-12-09',
+		title: 'A shorter toolbar',
+		notes: [
+			['One source button.', 'Pick Display, Window, Area, or Device from one button. It shows your last pick.'],
+			['Inputs as icons.', 'The camera, the mic, and system audio are one icon each.'],
+			['Present when you choose.', 'Grip no longer starts a presentation by itself. When your screen is shared, the Present button tells you.'],
+		],
+	},
+	{
+		version: '0.54',
+		date: '2026-12-09',
+		title: 'Auto zoom, your way',
+		notes: [
+			['Off until you turn it on.', 'New recordings play as you made them. If you had auto zoom on, it stays on.'],
+			['Pick a style.', 'Zoom with the camera, with a glass loupe, or with both.'],
+			['Pick a strength.', 'Subtle, Balanced, or Close: how far in a zoom goes.'],
+			['Calmer zooms.', 'Zooms hold longer and come back less often.'],
+			['Big text stays wide.', 'When the text is easy to read already, Grip does not zoom.'],
+			['Fixes:', 'The editor closes at once.'],
+		],
+	},
+	{
+		version: '0.53',
+		date: '2026-12-08',
+		title: 'Draw on your screen for the people watching',
+		notes: [
+			['Present.', 'Click Present in the toolbar, and draw on your screen for a call or a talk.'],
+			['Three backdrops.', 'Draw on the screen as it was, on a blank board, or on the live screen. Press `1`, `2`, or `3`.'],
+			['Live ink fades.', 'On the live screen, your drawing fades by itself. Pick the pointer to use your apps.'],
+			['Eraser.', 'Press `E` and drag across a shape to take it away.'],
+			['Move the bar.', 'Drag the bar by its handle. Each display keeps it where you left it.'],
+			['Fixes:', 'Grip no longer quits when you open it on another desktop.'],
+		],
+	},
+	{
+		version: '0.52',
+		date: '2026-12-02',
+		title: 'Grip stays on your desktop',
+		notes: [
+			['Your desktop.', 'Closing the picker no longer takes you to the editor on another desktop.'],
+			['New desktops.', 'The toolbar shows on a desktop you just made.'],
+			['Music loops.', 'Background music loops with no gap.'],
+			['Fixes:', 'After you change displays, each screen freezes in its own place.'],
+		],
+	},
+	{
 		version: '0.51',
 		date: '2026-12-01',
 		title: 'Calmer auto zooms and faster exports',

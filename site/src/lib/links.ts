@@ -93,6 +93,7 @@ export const MENUS: readonly Menu[] = [
 				label: 'Record',
 				links: [
 					{ title: 'Capture', href: `${HOME}#capture`, line: 'One keystroke, a screenshot or a video' },
+					{ title: 'Present', href: `${HOME}#present`, line: 'Draw on your screen during a call' },
 					{ title: 'Auto-zoom', href: `${HOME}#zoom`, line: 'Zooms that follow your clicks' },
 					{ title: 'Captions', href: `${HOME}#captions`, line: 'Word by word, made on your Mac' },
 				],
@@ -103,6 +104,7 @@ export const MENUS: readonly Menu[] = [
 					{ title: 'Editor', href: `${HOME}#editor`, line: 'Edit your video like a doc' },
 					{ title: 'Look', href: `${HOME}#look`, line: 'Pick the frame after the take' },
 					{ title: 'Export', href: `${HOME}#export`, line: 'MP4, GIF, subtitles, or a link' },
+					{ title: 'Agents', href: `${HOME}#agents`, line: 'Your agent records the demo' },
 				],
 			},
 		],
@@ -146,6 +148,7 @@ export const SITEMAP: readonly Readonly<{ label: string; links: readonly Link[] 
 		label: 'Product',
 		links: [
 			{ title: 'Capture', href: `${HOME}#capture` },
+			{ title: 'Present', href: `${HOME}#present` },
 			{ title: 'Auto-zoom', href: `${HOME}#zoom` },
 			{ title: 'Captions', href: `${HOME}#captions` },
 			{ title: 'Editor', href: `${HOME}#editor` },
@@ -158,6 +161,7 @@ export const SITEMAP: readonly Readonly<{ label: string; links: readonly Link[] 
 		label: 'Docs',
 		links: [
 			{ title: 'Capture', href: docHref('capture-in-one-keystroke') },
+			{ title: 'Presenting', href: docHref('present-on-a-call') },
 			{ title: 'Editing', href: docHref('edit-a-video-like-a-doc') },
 			{ title: 'Shortcuts', href: docHref('shortcuts') },
 			{ title: 'Build from source', href: docHref('build-from-source') },
