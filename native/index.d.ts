@@ -333,6 +333,13 @@ export interface Rotation {
 }
 
 /**
+ * Whether the lock screen is up, as the login session says now. The lock and unlock notifications
+ * (Electron's lock-screen and unlock-screen) can come unpaired, and the shell trusts them only until
+ * this says otherwise (electron/shell/recorder.ts dispatch).
+ */
+export declare function screenLocked(): boolean
+
+/**
  * Whether something watches the screen: another app shares or records it. The toolbar's Present says so
  * (electron/shell/recorder.ts). macOS has no public call for it, and the window server answers this one.
  */

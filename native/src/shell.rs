@@ -19,6 +19,8 @@ use objc2_app_kit::{
     NSApplicationDidResignActiveNotification, NSCursor, NSEvent, NSEventMask, NSEventModifierFlags, NSEventTrackingRunLoopMode, NSEventType,
     NSView, NSWindow, NSWindowAnimationBehavior, NSWindowCollectionBehavior,
 };
+use objc2_core_foundation::{CFBoolean, CFDictionary, CFString, CFType};
+use objc2_core_graphics::CGSessionCopyCurrentDictionary;
 use objc2_foundation::{NSArray, NSDate, NSNotification, NSNotificationCenter, NSPoint};
 
 /// Whether the menu bar draws its icons white. It follows the wallpaper as well as the system
@@ -172,6 +174,18 @@ pub fn screen_watched() -> bool {
     unsafe { CGSIsScreenWatcherPresent() }
 }
 
+/// Whether the lock screen is up, as the login session says now. The lock and unlock notifications
+/// (Electron's lock-screen and unlock-screen) can come unpaired, and the shell trusts them only until
+/// this says otherwise (electron/shell/recorder.ts dispatch).
+#[napi]
+pub fn screen_locked() -> bool {
+    let Some(session) = CGSessionCopyCurrentDictionary() else { return false }; // no GUI session: nothing to lock
+    // SAFETY: the session dictionary's keys are CFStrings; the type parameters only describe the contents.
+    let session = unsafe { &*(&*session as *const CFDictionary).cast::<CFDictionary<CFString, CFType>>() };
+    let locked = session.get(&CFString::from_static_str("CGSSessionScreenIsLocked"));
+    locked.and_then(|v| v.downcast::<CFBoolean>().ok()).is_some_and(|b| b.as_bool())
+}
+
 /// A key press, as src/shared/shortcut.ts reads one off a KeyboardEvent.
 #[napi(object)]
 pub struct KeyPress {
@@ -299,6 +313,11 @@ fn notation(ch: u16, code: u16, mods: u32) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_session_in_use_reads_unlocked() {
+        assert!(!screen_locked()); // the tests run on an unlocked Mac, or with no GUI session at all
+    }
 
     #[test]
     fn macos_shortcuts_read_as_grip_writes_them() {

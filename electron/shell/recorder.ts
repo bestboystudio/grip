@@ -203,6 +203,12 @@ const ASKED = new Set<PhaseEvent['type']>(['open', 'record', 'pick', 'present', 
 let deadline: ReturnType<typeof setTimeout> | undefined
 /** The one way the state changes: reduce, log the transition, derive the world from it, then run the effects. */
 function dispatch(e: PhaseEvent) {
+  // Locked, as far as the lock and unlock events go, but the user just asked for something: macOS skipped the
+  // unlock. Trusted alone, a missed unlock hid the picker, the toolbar, and the controls until a restart.
+  if (st.locked && ASKED.has(e.type) && !hidden && !native.screenLocked()) {
+    log('[shell] the Mac is unlocked, but no unlock came')
+    dispatch({ type: 'lock', on: false })
+  }
   const prev = st
   const { state, effects } = reduce(prev, e, Date.now())
   st = state

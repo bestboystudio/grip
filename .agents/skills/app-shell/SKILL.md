@@ -76,6 +76,8 @@ The native macOS app around everything else.
   Hide Recording Controls hides them for the take; the record shortcut, a menu bar click, the Dock icon, or opening Grip again brings them back, and the menu bar menu says Show Recording Controls meanwhile.
   A menu bar click does what the controls would: Finish while recording, Cancel before it records, nothing while it saves, never a second stop.
   The lock screen hides every floating window of ours and the recording goes on; unlocked, what was shown comes back.
+  macOS's lock and unlock notifications can come unpaired, so a locked shell checks the login session (`screenLocked`) whenever the user asks for something, and unlocks if it is not.
+  Trusted alone, a missed unlock hid the picker, the toolbar, and the controls: the shortcut did nothing until a restart.
   Controls that opened on the recorded display, or where they were last dragged, made the user hunt for Stop on a second screen.
   The camera bubble and result card show on the display the recording was started on, never where the mouse went since.
 - Global shortcuts, a URL scheme for automation (Raycast), and drag-and-drop of project files onto the app or menu bar icon.
@@ -131,7 +133,8 @@ The native macOS app around everything else.
   Later holds that version back for a day (`settings.updateLater`), on the card too; a newer version shows at once.
   The away restart needs 15 min with no input, locked or not, and never comes in the 15 min after a wake: the lock screen alone quit Grip under a user who had stepped away for a minute.
   It asks nobody, since under the lock screen nobody answers: an editor whose save fails keeps its edits and cancels it, and no new try comes until the user was back.
-  It may close editors, the update card, the toolbar, the camera bubble, and speaker notes; any other window, or overlays and recording controls on screen, hold it back.
+  It may close editors, the update card, the toolbar, the camera bubble, speaker notes, and the tooltip window; any other window, or overlays and recording controls on screen, hold it back.
+  The tooltip window stays, hidden, once a panel shows a tooltip: left out of that list, it held every update back until a quit, and people ran a version behind for days.
   The restart marker names the version it left (`from`): an install failed only if Grip comes back as that version, since Squirrel can install a newer release than the one named.
   electron-updater's `update-downloaded` fires when the zip goes to Squirrel, not when Squirrel staged it; a download that stalls 5 min fails, and checks go on.
   Checks run on one 60 s tick against wall-clock due times; after feed errors the wait doubles, a day at most, offline failures do not count, and no check runs in the first minute after a wake (`ERR_NETWORK_IO_SUSPENDED`).
