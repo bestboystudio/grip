@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setLogSink } from '../log.ts'
 import { cancelQuit, confirmQuit, quitSettled } from '../work.ts'
-import { awayRefusal, cue, FEED_GONE, nextCheck, offered, readCue, readLater, updateError, type Seen } from './updating.ts'
+import { awayRefusal, cue, heldWhileAway, FEED_GONE, nextCheck, offered, readCue, readLater, updateError, type Seen } from './updating.ts'
 import { offline } from './errors.ts'
 
 const lines: string[] = []
@@ -15,6 +15,15 @@ setLogSink((l) => lines.push(l))
 const AWAY = 900
 
 const seen = (s: Partial<Seen> = {}): Seen => ({ ready: true, failed: false, quitting: false, idle: AWAY, awake: Infinity, held: false, work: [], windows: [], ...s })
+
+test('an update held back while its user was away is told from one waiting for them to go', () => {
+  assert.equal(heldWhileAway(seen({ idle: 60, windows: [{ kind: 'onboarding', visible: false }] }), AWAY), '', 'the user is here: no hold')
+  assert.equal(heldWhileAway(seen({ awake: 30 }), AWAY), '', 'a Mac that just woke has someone at it')
+  assert.equal(heldWhileAway(seen({ ready: false }), AWAY), '', 'no update waits')
+  assert.equal(heldWhileAway(seen(), AWAY), '', 'nothing holds it: it goes')
+  assert.equal(heldWhileAway(seen({ windows: [{ kind: 'onboarding', visible: false }] }), AWAY), 'hidden onboarding window open')
+  assert.match(heldWhileAway(seen({ failed: true }), AWAY), /came back/)
+})
 
 test('the away restart needs the idle period, the lock screen included, and nothing it would lose or hide', () => {
   assert.equal(awayRefusal(seen(), AWAY), '', 'away, nothing open: it goes')
@@ -89,6 +98,7 @@ const fake = (g.fake = {
   quitting: false,
   settings: {} as Record<string, unknown>,
   windows: [] as Array<{ kind: string; project?: string; isVisible: () => boolean }>,
+  counts: [] as Array<[string, unknown]>,
   squirrel: new EventEmitter(),
   updater: Object.assign(new EventEmitter(), {
     checkForUpdates: async () => ({ isUpdateAvailable: true, updateInfo: { version: '1.1.0', releaseNotes: [] } }),
@@ -111,6 +121,7 @@ const mods: Record<string, string> = {
   './tray.ts': `export const trayBounds = () => undefined`,
   '../prerender.ts': `export const prerendering = () => false`,
   './settings.ts': `export const settings = () => globalThis.fake.settings, setSettings = (p) => Object.assign(globalThis.fake.settings, p)`,
+  '../usage.ts': `export const count = (name, props) => globalThis.fake.counts.push([name, props])`,
 }
 register(stub(`const mods = ${JSON.stringify(Object.fromEntries(Object.entries(mods).map(([k, v]) => [k, stub(v)])))}
 export async function resolve(specifier, context, next) {
@@ -164,6 +175,8 @@ test('a stalled download gives up, an away restart an editor cancelled leaves no
   fake.idle = AWAY + 60
   await minute()
   assert.equal(fake.quits, 1, 'held while the user stays away')
+  await minute()
+  assert.deepEqual(fake.counts, [['update_held', { why: 'an away restart was cancelled, until the user is back' }]], 'what held it counts once')
   fake.idle = 5
   await minute()
   fake.idle = AWAY

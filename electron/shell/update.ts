@@ -43,9 +43,10 @@ import { reachable } from './bounds.ts'
 import { trayBounds } from './tray.ts'
 import { whatsNew } from './changes.ts'
 import { setSettings, settings, type Settings } from './settings.ts'
-import { awayRefusal, cue, nextCheck, offered, readCue, readLater, updateError, type Editor, type Later } from './updating.ts'
+import { awayRefusal, cue, heldWhileAway, nextCheck, offered, readCue, readLater, updateError, type Editor, type Later, type Seen } from './updating.ts'
 import { inFlight, quitCancelled, quitConfirmed, quitSettled } from '../work.ts'
 import { log } from '../log.ts'
+import { count } from '../usage.ts'
 
 /** Loaded by startUpdates: its ~20 ms of modules stay out of the launch. */
 let autoUpdater: AppUpdater
@@ -255,22 +256,27 @@ export const restartingWhileAway = () => restart === 'away'
  *  version before them finds it. */
 const marker = () => join(app.getPath('userData'), 'updated-while-away')
 
+/** What held an update back while its user was away, counted once per run each (heldWhileAway). */
+const counted = new Set<string>()
 function restartWhileAway() {
   const idle = powerMonitor.getSystemIdleTime()
   if (idle < AWAY) held = false // the user was back
-  const why = awayRefusal(
-    {
-      ready: state === 'ready',
-      failed,
-      quitting: isQuitting(),
-      idle,
-      awake: woke ? (Date.now() - woke) / 1000 : Infinity,
-      held,
-      work: inFlight(),
-      windows: BrowserWindow.getAllWindows().map((w) => ({ kind: prerendering(w) ? 'prerender' : (kindOf(w) ?? ''), visible: w.isVisible() })),
-    },
-    AWAY,
-  )
+  const seen: Seen = {
+    ready: state === 'ready',
+    failed,
+    quitting: isQuitting(),
+    idle,
+    awake: woke ? (Date.now() - woke) / 1000 : Infinity,
+    held,
+    work: inFlight(),
+    windows: BrowserWindow.getAllWindows().map((w) => ({ kind: prerendering(w) ? 'prerender' : (kindOf(w) ?? ''), visible: w.isVisible() })),
+  }
+  const why = awayRefusal(seen, AWAY)
+  const holding = heldWhileAway(seen, AWAY)
+  if (holding && !counted.has(holding)) {
+    counted.add(holding)
+    count('update_held', { why: holding.slice(0, 100) })
+  }
   if (why) {
     if (why !== refused && state === 'ready') log(`[update] away restart waits: ${why}`)
     refused = why
