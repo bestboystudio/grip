@@ -54,11 +54,12 @@ The native macOS app around everything else.
   Chromium loads the toolbar's page only once the launch turn ends, so launch work the toolbar does not need (the menu bar icon, the first update check) waits until it has painted (`afterToolbar`).
   A window is on screen once `reveal` shows it: AppKit hands window changes to the window server only when the main thread's turn ends, so `reveal` commits them at once (`commitWindows`); the toolbar's turn went on to make the overlays, and it showed 50 ms late.
   Shown again, the toolbar waits for a frame drawn with that pick's state (`whenDrawn`), never showing the last one's.
-  A floating panel is on every Space, but the window server keeps it only on the Spaces there were when it last showed: on a desktop made since, the toolbar showed on the others, and the shortcut seemed to do nothing.
-  `reveal` asks, once the panel is shown, whether it is on this Space (`onActiveSpace`) and otherwise pulls it here (`moveToActiveSpace`), as a window that moves to the active Space, then on every Space again.
+  A floating panel is on every Space there was when it was made: on a desktop made since, the toolbar showed on the others, and the shortcut seemed to do nothing until a restart.
+  Showing it again never puts it there, nor did pulling it over as a window that moves to the active Space: a user's toolbar showed off their Space at every pick for a day.
+  A fresh window is on every Space there is, as the overlays, made again after each pick, always were.
+  So `reveal` asks, once the panel is shown, whether it is on this Space (`onActiveSpace`), and says when it is not; the long-lived panels, the toolbar and the tooltip window, then give way to fresh ones (`freshToolbar`).
   Asked while hidden, a window answers for the Spaces it would join, which is what the window server gets wrong; shown, it answers for where it is.
-  Electron's panel puts every Space back into each behavior it is given, and AppKit throws on every Space with MoveToActiveSpace, which quit Grip each time a panel showed off the user's Space.
-  So the move goes to NSWindow's own setter, past the panel's; `node scripts/smoke.ts moved` asks for it in a hidden run.
+  `node scripts/smoke.ts moved` has the first toolbar and tooltip window read as off the Space in a hidden run (`STUDIO_FAKE_OFF_SPACE`).
 - Windows remember positions per display and return on-screen after a display disconnects.
   Fixed-size windows keep their size: the first screen capture in a process re-sets every window's style mask, which turns a frameless one resizable and a title bar taller (`keepFixed` puts it back).
   The toolbar drags by the handle at its left end, and each display keeps where it was left there, by display id: two monitors of one model share a name.
@@ -76,8 +77,6 @@ The native macOS app around everything else.
   Hide Recording Controls hides them for the take; the record shortcut, a menu bar click, the Dock icon, or opening Grip again brings them back, and the menu bar menu says Show Recording Controls meanwhile.
   A menu bar click does what the controls would: Finish while recording, Cancel before it records, nothing while it saves, never a second stop.
   The lock screen hides every floating window of ours and the recording goes on; unlocked, what was shown comes back.
-  macOS's lock and unlock notifications can come unpaired, so a locked shell checks the login session (`screenLocked`) whenever the user asks for something, and unlocks if it is not.
-  Trusted alone, a missed unlock hid the picker, the toolbar, and the controls: the shortcut did nothing until a restart.
   Controls that opened on the recorded display, or where they were last dragged, made the user hunt for Stop on a second screen.
   The camera bubble and result card show on the display the recording was started on, never where the mouse went since.
 - Global shortcuts, a URL scheme for automation (Raycast), and drag-and-drop of project files onto the app or menu bar icon.

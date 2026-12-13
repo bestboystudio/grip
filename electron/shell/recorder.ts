@@ -203,12 +203,6 @@ const ASKED = new Set<PhaseEvent['type']>(['open', 'record', 'pick', 'present', 
 let deadline: ReturnType<typeof setTimeout> | undefined
 /** The one way the state changes: reduce, log the transition, derive the world from it, then run the effects. */
 function dispatch(e: PhaseEvent) {
-  // Locked, as far as the lock and unlock events go, but the user just asked for something: macOS skipped the
-  // unlock. Trusted alone, a missed unlock hid the picker, the toolbar, and the controls until a restart.
-  if (st.locked && ASKED.has(e.type) && !hidden && !native.screenLocked()) {
-    log('[shell] the Mac is unlocked, but no unlock came')
-    dispatch({ type: 'lock', on: false })
-  }
   const prev = st
   const { state, effects } = reduce(prev, e, Date.now())
   st = state
@@ -322,10 +316,11 @@ function tickClock(from: RecState, to: RecState) {
 /** Windows hidden for the lock screen, shown again once the Mac is unlocked. */
 const asleep = new Set<BrowserWindow>()
 const FLOATING = ['area', 'camera', 'notes', 'result', 'update']
-/** Reveal a floating window, or once the Mac is unlocked. */
-function show(w: BrowserWindow, focus = true) {
-  if (st.locked) asleep.add(w)
-  else reveal(w, focus)
+/** Reveal a floating window, or once the Mac is unlocked. False when it showed off the user's Space (reveal). */
+function show(w: BrowserWindow, focus = true): boolean {
+  if (!st.locked) return reveal(w, focus)
+  asleep.add(w)
+  return true
 }
 function sleep() {
   for (const kind of FLOATING) for (const w of windowsOf(kind)) if (w.isVisible()) (asleep.add(w), w.hide())
@@ -597,7 +592,19 @@ function syncToolbar(prev: State) {
  *  while the screen freezes (openOverlays). */
 function showToolbar(focus = true) {
   const win = controller()
-  whenDrawn(() => bar(st) && show(win, focus))
+  whenDrawn(() => win === toolbar && bar(st) && !show(win, focus) && freshToolbar(focus))
+}
+
+/** The toolbar showed off the user's Space (reveal): a fresh one, made for every Space there is now, takes
+ *  its place once it has drawn itself. The one that showed off it stayed there for every later pick, until a
+ *  restart. Once: a fresh one off the Space too stays, and the log says so. */
+function freshToolbar(focus: boolean) {
+  const old = toolbar
+  toolbar = null
+  old?.destroy()
+  const win = controller()
+  log('[shell] a fresh toolbar takes its place')
+  whenPainted(() => win === toolbar && bar(st) && show(win, focus))
 }
 
 export const closePicker = () => dispatch({ type: 'close' })

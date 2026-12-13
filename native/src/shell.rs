@@ -11,16 +11,14 @@ use napi::Status;
 use napi::bindgen_prelude::Buffer;
 use napi::threadsafe_function::{ThreadsafeFunction, ThreadsafeFunctionCallMode};
 use napi_derive::napi;
-use objc2::{ClassType, MainThreadMarker, msg_send};
+use objc2::{MainThreadMarker, msg_send};
 use objc2::rc::{Retained, Weak};
 use objc2::runtime::AnyObject;
 use objc2_app_kit::{
     NSAppearanceCustomization, NSAppearanceNameAqua, NSAppearanceNameDarkAqua, NSApplication, NSApplicationDidBecomeActiveNotification,
     NSApplicationDidResignActiveNotification, NSCursor, NSEvent, NSEventMask, NSEventModifierFlags, NSEventTrackingRunLoopMode, NSEventType,
-    NSView, NSWindow, NSWindowAnimationBehavior, NSWindowCollectionBehavior,
+    NSView, NSWindow, NSWindowAnimationBehavior,
 };
-use objc2_core_foundation::{CFBoolean, CFDictionary, CFString, CFType};
-use objc2_core_graphics::CGSessionCopyCurrentDictionary;
 use objc2_foundation::{NSArray, NSDate, NSNotification, NSNotificationCenter, NSPoint};
 
 /// Whether the menu bar draws its icons white. It follows the wallpaper as well as the system
@@ -65,23 +63,6 @@ pub fn keep_on_hide(handle: Buffer) {
 #[napi]
 pub fn on_active_space(handle: Buffer) -> bool {
     window_of(&handle).is_some_and(|w| w.isOnActiveSpace())
-}
-
-/// Put a window that is on every Space on the one the user is looking at, where showing it again would
-/// miss it: the window server keeps it on the Spaces it had when it last showed, and a desktop made since
-/// is not one of them. Pulled there as a window that moves to the active Space (AppKit takes one of the
-/// two), it joins every Space again once shown.
-/// Electron's panel adds every Space back to each behavior it is given, and AppKit throws on both at once,
-/// which quit Grip: the move goes to NSWindow's own setter, past the panel's.
-#[napi]
-pub fn move_to_active_space(handle: Buffer) {
-    let Some(w) = window_of(&handle) else { return };
-    let all = w.collectionBehavior();
-    let moving = (all & !NSWindowCollectionBehavior::CanJoinAllSpaces) | NSWindowCollectionBehavior::MoveToActiveSpace;
-    // SAFETY: NSWindow is a superclass of every window Electron makes, and the setter takes one NSUInteger.
-    let _: () = unsafe { msg_send![super(&*w, NSWindow::class()), setCollectionBehavior: moving] };
-    w.orderFrontRegardless();
-    w.setCollectionBehavior(all);
 }
 
 /// What the main thread changed so far (a window just shown) goes to the window server now. AppKit sends it
@@ -172,18 +153,6 @@ unsafe extern "C" {
 pub fn screen_watched() -> bool {
     // SAFETY: takes no arguments and reads the window server's state; any thread may call it.
     unsafe { CGSIsScreenWatcherPresent() }
-}
-
-/// Whether the lock screen is up, as the login session says now. The lock and unlock notifications
-/// (Electron's lock-screen and unlock-screen) can come unpaired, and the shell trusts them only until
-/// this says otherwise (electron/shell/recorder.ts dispatch).
-#[napi]
-pub fn screen_locked() -> bool {
-    let Some(session) = CGSessionCopyCurrentDictionary() else { return false }; // no GUI session: nothing to lock
-    // SAFETY: the session dictionary's keys are CFStrings; the type parameters only describe the contents.
-    let session = unsafe { &*(&*session as *const CFDictionary).cast::<CFDictionary<CFString, CFType>>() };
-    let locked = session.get(&CFString::from_static_str("CGSSessionScreenIsLocked"));
-    locked.and_then(|v| v.downcast::<CFBoolean>().ok()).is_some_and(|b| b.as_bool())
 }
 
 /// A key press, as src/shared/shortcut.ts reads one off a KeyboardEvent.
@@ -313,11 +282,6 @@ fn notation(ch: u16, code: u16, mods: u32) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_session_in_use_reads_unlocked() {
-        assert!(!screen_locked()); // the tests run on an unlocked Mac, or with no GUI session at all
-    }
 
     #[test]
     fn macos_shortcuts_read_as_grip_writes_them() {

@@ -457,7 +457,7 @@ mod tests {
                 let dst = e.convert(&column(w, at)).unwrap();
                 assert_eq!((CVPixelBufferGetWidth(&dst), CVPixelBufferGetHeight(&dst)), (w as usize, H as usize), "width {w}: the frame without the strip");
                 assert_eq!(unsafe { CVPixelBufferLockBaseAddress(&dst, CVPixelBufferLockFlags::ReadOnly) }, 0);
-                let (base, stride) = (unsafe { CVPixelBufferGetBaseAddressOfPlane(&dst, 0) }.cast::<u8>(), CVPixelBufferGetBytesPerRowOfPlane(&dst, 0));
+                let (base, stride) = (CVPixelBufferGetBaseAddressOfPlane(&dst, 0).cast::<u8>(), CVPixelBufferGetBytesPerRowOfPlane(&dst, 0));
                 // SAFETY: locked, row 100 of the luma plane.
                 let lit: Vec<usize> = (0..w as usize).filter(|&x| unsafe { *base.add(100 * stride + x) } > 24).collect();
                 unsafe { CVPixelBufferUnlockBaseAddress(&dst, CVPixelBufferLockFlags::ReadOnly) };

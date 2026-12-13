@@ -17,10 +17,10 @@
 //             hidden menu draws nothing (electron/shell/recorder.ts, shell:popup).
 //   spaces    On screen, run only when named: a hidden run never shows a window, so `reveal` never asks where
 //             one is. The picker opened twice, the second time as the shortcut opens it, shows the toolbar and
-//             every overlay on this Space, none moved onto it (electron/windows.ts, reveal). It takes the
+//             every overlay on this Space, none off it (electron/windows.ts, reveal). It takes the
 //             keyboard and covers every display for a moment each time.
-//   moved     The toolbar, off screen, pulled onto this Space as `reveal` pulls a panel shown off it: Grip lives on,
-//             and the toolbar is on every Space again.
+//   moved     The toolbar and the tooltip window, shown off the user's Space, give way to fresh ones, and the next
+//             pick shows the toolbar on it (electron/windows.ts, reveal).
 //   shared    A share that starts or ends under the open toolbar, picking included, shows within 2 s: Present
 //             says so, and the bar grows or shrinks about its middle. Closed, the toolbar asks no more.
 //   tips      The toolbar's and the recording controls' tooltips show in the tip window, above the bar they
@@ -336,32 +336,35 @@ const scenarios: Record<string, [env: Record<string, string>, (g: Grip) => Promi
       await g.quit()
       const { code } = await g.exit()
       check(code === 0, `Grip exits 0 (${code})`)
-      const moved = g.lines().filter((l) => l.includes('off this Space; moved onto it'))
-      check(!moved.length, `no panel moved onto this Space${moved.length ? `: ${moved.join(' | ')}` : ''}`)
+      const off = g.lines().filter((l) => l.includes('off this Space'))
+      check(!off.length, `no panel off this Space${off.length ? `: ${off.join(' | ')}` : ''}`)
     },
   ],
   moved: [
-    {},
+    { STUDIO_FAKE_OFF_SPACE: 'recorder,tip' },
     async (g) => {
-      // The toolbar, off screen, pulled onto this Space as `reveal` pulls a panel shown off it: Electron's panel
-      // puts every Space back into each behavior it is given, and AppKit threw on that with MoveToActiveSpace,
-      // which quit Grip. A hidden run never shows a window, so it never asks where one is: this asks for the move.
-      // Its page answers first: the window's URL is empty until the page commits, which a warm launch beat.
-      await g.until(async () => (await g.phase()) === 'toolbar', 10_000, 'the toolbar')
-      const addon = JSON.stringify(join(repo, 'native/studio.darwin-arm64.node')) // as electron/native.ts loads it: the same module
-      const kept = await evaluate(
-        (await targets(INSPECT))[0].webSocketDebuggerUrl,
-        `(async () => {
-          const native = process.getBuiltinModule('node:module').createRequire(${addon})(${addon})
-          const w = process._linkedBinding('electron_browser_base_window').BaseWindow.getAllWindows().find((w) => w.webContents.getURL().includes('#/recorder'))
-          w.setBounds({ ...w.getBounds(), x: -20000, y: -20000 })
-          native.moveToActiveSpace(w.getNativeWindowHandle())
-          const kept = w.isVisibleOnAllWorkspaces()
-          w.hide()
-          return kept
-        })()`,
-      ).catch((err) => `${err}`)
-      check(kept === true, `the toolbar pulled onto this Space stays on every Space (${kept})`)
+      // The toolbar and the tooltip window, shown off the user's Space, give way to fresh ones: the toolbar that
+      // showed off it stayed there for every later pick, until a restart. A hidden run never shows a window, so
+      // STUDIO_FAKE_OFF_SPACE has the first of each kind read as off it (electron/windows.ts, reveal).
+      const off = (kind: string) => g.lines().filter((l) => l.includes(`the ${kind} window showed off this Space`)).length
+      const routes = async () =>
+        (await evaluate((await targets(INSPECT))[0].webSocketDebuggerUrl, `process._linkedBinding('electron_browser_base_window').BaseWindow.getAllWindows().map((w) => w.webContents.getURL())`)) as string[]
+      const drawn = async () => evaluate((await g.page('recorder'))!.webSocketDebuggerUrl, `!!document.querySelector('.gear')`).catch(() => false)
+      check(await g.until(() => g.lines().some((l) => l.includes('a fresh toolbar takes its place')) || null, 10_000, 'a fresh toolbar').catch(() => false), 'the toolbar off this Space gives way to a fresh one')
+      await g.until(async () => (await g.phase()) === 'toolbar' && (await drawn()), 10_000, 'the fresh toolbar drawn')
+      check((await routes()).filter((u) => u.includes('#/recorder')).length === 1, 'one toolbar: the one off this Space is gone')
+      await g.invoke('recorder', 'shell:pick', 'display')
+      await g.until(async () => (await g.phase()) === 'picking', 5_000, 'the picker')
+      await g.invoke('recorder', 'shell:close-picker')
+      await g.until(async () => (await g.phase()) === 'idle', 5_000, 'the picker closed')
+      await new Promise((r) => spawn(electron as unknown as string, ['.'], { env: base, stdio: 'ignore' }).on('exit', r)) // the next pick, as the shortcut opens one
+      await g.until(async () => (await g.phase()) === 'toolbar' && (await drawn()), 10_000, 'the toolbar again')
+      check(off('recorder') === 1, `the fresh toolbar shows on this Space at every later pick (${off('recorder')} off it)`)
+      // The tooltip window, off this Space at its first show: a fresh one draws the bubble.
+      const tip = async () => evaluate((await g.page('tip'))!.webSocketDebuggerUrl, `document.querySelector('.tooltip.open .tooltip-text:not(.tooltip-ghost)')?.textContent ?? ''`).catch(() => '')
+      await evaluate((await g.page('recorder'))!.webSocketDebuggerUrl, `document.querySelector('.gear').dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))`)
+      check(await g.until(async () => (await tip()) === 'Recording settings' || null, 5_000, 'the gear tooltip').catch(() => false), 'a fresh tooltip window names the gear')
+      check(g.lines().some((l) => l.includes('a fresh tooltip window takes its place')) && (await routes()).filter((u) => u.includes('#/tip')).length === 1, 'one tooltip window: the one off this Space gave way')
       await g.quit()
       const { code } = await g.exit()
       check(code === 0, `Grip exits 0 (${code})`)
