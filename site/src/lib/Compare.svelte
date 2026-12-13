@@ -1,5 +1,5 @@
 <!-- One screenshot before and after a change, the one over the other in Media's flat frame: a handle splits them, the
-     old one on its left, each with its label. A native range input over the whole frame moves the split: a press
+     old one on its left, each with its label, both dimmed until a pointer or the keyboard reaches the slider. A native range input over the whole frame moves the split: a press
      anywhere jumps it there and a drag follows, the arrow keys step it, and a screen reader reads a slider. Its thumb
      is the handle's width, so a touch on the handle takes it, where a touch screen moves a range only by its thumb;
      the split then runs from half a thumb in from one edge to half a thumb in from the other, as the thumb does. -->
@@ -26,13 +26,15 @@
 	style:border-radius="{(r / width) * 100}% / {(r / height) * 100}%"
 	style:--t={split / 100}
 >
-	<div class="side">
-		<img src={after} {width} {height} alt={alt[1]} loading="lazy" decoding="async" />
-		<span class="tag after">After</span>
-	</div>
-	<div class="side before">
-		<img src={before} {width} {height} alt={alt[0]} loading="lazy" decoding="async" />
-		<span class="tag">Before</span>
+	<div class="sides">
+		<div class="side">
+			<img src={after} {width} {height} alt={alt[1]} loading="lazy" decoding="async" />
+			<span class="tag after">After</span>
+		</div>
+		<div class="side before">
+			<img src={before} {width} {height} alt={alt[0]} loading="lazy" decoding="async" />
+			<span class="tag">Before</span>
+		</div>
 	</div>
 	<input
 		type="range"
@@ -60,9 +62,25 @@
 		box-shadow: 0 0 0 1px var(--ring-faint);
 	}
 
+	.sides,
 	.side {
 		position: absolute;
 		inset: 0;
+	}
+
+	/* Dimmed until a pointer comes over the slider or the keyboard reaches it, so the bright frame answers the
+	   pointer. The two sides dim as one layer: each dimmed alone, the new one would show through the old. A touch
+	   screen has no hover to bring it back, so there it stays bright. */
+	@media (hover: hover) and (pointer: fine) {
+		.sides {
+			opacity: 0.7;
+			transition: opacity 180ms var(--ease);
+		}
+
+		.compare:hover .sides,
+		.compare:has(input:focus-visible) .sides {
+			opacity: 1;
+		}
 	}
 
 	.before {
