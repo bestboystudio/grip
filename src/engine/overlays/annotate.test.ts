@@ -5,21 +5,27 @@ import { arrowHandles, arrowPath, arrowShape, dragHandle, halvings, handleAt, mo
 const close = (p: { x: number; y: number }, q: { x: number; y: number }, e = 1e-6) => Math.hypot(p.x - q.x, p.y - q.y) < e
 
 test('an arrow is one shape: a shaft widening from its tail to a head nearly as wide as long, its barbs swept back', () => {
-  const s: Arrow = { kind: 'arrow', color: '#fff', a: { x: 0, y: 0 }, b: { x: 200, y: 0 } }
+  const s: Arrow = { kind: 'arrow', color: '#fff', a: { x: 0, y: 0 }, b: { x: 80, y: 0 } }
   const { left, right, head: [l, tip, r], w } = arrowShape(arrowPath(s))
   assert.equal(w, 8)
   assert.deepEqual(tip, s.b)
-  assert.ok(close(l, { x: 176, y: 11.52 }) && close(r, { x: 176, y: -11.52 }), 'three widths long, symmetric about the line')
+  assert.ok(close(l, { x: 56, y: 11.52 }) && close(r, { x: 56, y: -11.52 }), 'three widths long, symmetric about the line')
   const across = (j: number) => Math.round((left.at(j)!.y - right.at(j)!.y) * 100) / 100
   assert.deepEqual([across(0), across(-1)], [2.4, 8], 'three tenths of its width at the tail, all of it at the head')
-  assert.ok(close(left.at(-1)!, { x: 179, y: 4 }), 'the shaft runs an eighth of the head into it: its back sweeps forward from the barbs')
-  assert.equal(shapeAt([s], { x: 178, y: 10 }, () => 0, 0.5), 0, 'picked up by its head, not just its line')
-  assert.equal(shapeAt([s], { x: 150, y: 10 }, () => 0, 0.5), -1)
+  assert.ok(close(left.at(-1)!, { x: 59, y: 4 }), 'the shaft runs an eighth of the head into it: its back sweeps forward from the barbs')
+  assert.equal(shapeAt([s], { x: 58, y: 10 }, () => 0, 0.5), 0, 'picked up by its head, not just its line')
+  assert.equal(shapeAt([s], { x: 30, y: 10 }, () => 0, 0.5), -1)
 })
 
-test('an arrow shorter than ten shaft widths shrinks whole', () => {
-  const w = (len: number) => arrowShape([{ x: 0, y: 0 }, { x: len, y: 0 }]).w
-  assert.deepEqual([0, 20, 50, 80, 900].map(w), [0, 2, 5, 8, 8])
+test('an arrow shrinks whole under 80 pt, and past it each doubling of its length grows its head, its shaft half as much, up to 640 pt', () => {
+  const lens = [0, 20, 50, 80, 160, 320, 640, 1280]
+  const shapes = lens.map((len) => arrowShape([{ x: 0, y: 0 }, { x: len, y: 0 }]))
+  assert.deepEqual(shapes.map((s) => s.w), [0, 2, 5, 8, 10, 12, 14, 14])
+  const shaft = shapes.map((s) => Math.round((s.left.at(-1)!.y - s.right.at(-1)!.y) * 100) / 100)
+  assert.deepEqual(shaft, [0, 2, 5, 8, 9, 10, 11, 11])
+  // How far the shaft runs into the head, in heads: the barbs sweep back further on a bigger head.
+  const sweep = shapes.map((s, i) => s.w && Math.round(((s.left.at(-1)!.x - lens[i] + 3 * s.w) / (3 * s.w)) * 1000) / 1000)
+  assert.deepEqual(sweep, [0, 0.125, 0.125, 0.125, 0.15, 0.175, 0.2, 0.2])
 })
 
 test('slips of the mouse are not marks', () => {
@@ -76,12 +82,13 @@ test('an arrow runs through its points on one smooth curve', () => {
   }
   assert.ok(turn(24) < 0.2 && turn(48) < 0.2)
   // The head points along the last stretch: its back's middle sits where a circle round the tip meets the line.
-  const { left, right, head: [l, tip, r] } = arrowShape(path)
+  const { left, right, head: [l, tip, r], w } = arrowShape(path)
   assert.deepEqual(tip, s.b)
   const at = { x: (l.x + r.x) / 2, y: (l.y + r.y) / 2 }
-  assert.ok(Math.abs(Math.hypot(at.x - tip.x, at.y - tip.y) - 24) < 1e-6)
+  assert.ok(Math.abs(Math.hypot(at.x - tip.x, at.y - tip.y) - 3 * w) < 1e-6)
   const end = { x: (left.at(-1)!.x + right.at(-1)!.x) / 2, y: (left.at(-1)!.y + right.at(-1)!.y) / 2 }
-  assert.ok(close(end, { x: at.x + (tip.x - at.x) * 0.125, y: at.y + (tip.y - at.y) * 0.125 }), 'the shaft runs on into it, toward the tip')
+  const f = ((end.x - at.x) * (tip.x - at.x) + (end.y - at.y) * (tip.y - at.y)) / (9 * w * w)
+  assert.ok(f > 0.1 && f < 0.25 && close(end, { x: at.x + (tip.x - at.x) * f, y: at.y + (tip.y - at.y) * f }), 'the shaft runs on into it, toward the tip')
   assert.ok(shapeAt([s], at, () => 0, 0.5) === 0 && at.y > 0, 'on the line, coming up to the tip from below')
 })
 

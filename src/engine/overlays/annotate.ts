@@ -65,7 +65,7 @@ export function arrowPath(s: Arrow, n = 24): P[] {
   return out.filter((q, i) => !i || q.x !== out[i - 1].x || q.y !== out[i - 1].y)
 }
 
-/** An arrow's shaft at its widest, where it meets the head, in points. */
+/** An arrow's shaft at its widest, where it meets the head, in points, on an arrow 80 pt long. */
 const SHAFT = 8
 
 const unit = (a: P, b: P): P => {
@@ -74,15 +74,19 @@ const unit = (a: P, b: P): P => {
 }
 
 /** An arrow along `line` (tail to tip) as one filled shape: a shaft that widens from three tenths of
- *  `w` at its round tail to `w` at the head, and a head [one barb, the tip, the other barb] three
- *  `w` long and nearly as wide, its back swept from each barb forward to the shaft. `left` and
+ *  its width at its round tail to all of it at the head, and a head [one barb, the tip, the other barb]
+ *  three `w` long and nearly as wide, its back swept from each barb forward to the shaft. `left` and
  *  `right` are the shaft's edges from tail to head. The head points from where a circle of its length around the tip
- *  crosses the line, so on a curve it follows the line's last stretch. `w` is SHAFT, and a tenth of
- *  the length on an arrow too short for it: it shrinks whole. */
+ *  crosses the line, so on a curve it follows the line's last stretch. At 80 pt, `w` and the shaft are
+ *  SHAFT. A shorter arrow shrinks whole; a longer one grows with each doubling of its length up to
+ *  640 pt: a quarter of SHAFT on `w`, an eighth on the shaft, and a fortieth of the head's length on
+ *  the sweep of its barbs. */
 export function arrowShape(line: P[]): { left: P[]; right: P[]; head: [P, P, P]; w: number } {
   let len = 0
   for (let i = 1; i < line.length; i++) len += dist(line[i - 1], line[i])
-  const w = Math.min(SHAFT, len / 10)
+  const g = Math.min(3, Math.log2(Math.max(1, len / 80))) // doublings past 80 pt
+  const base = SHAFT * Math.min(1, len / 80) // less on an arrow under 80 pt: it shrinks whole
+  const [w, ws, sweep] = [base * (1 + g / 4), base * (1 + g / 8), 0.125 + g / 40]
   const r = w * 3
   const tip = line.at(-1)!
   let i = line.length - 1
@@ -97,17 +101,17 @@ export function arrowShape(line: P[]): { left: P[]; right: P[]; head: [P, P, P];
     const f = (-B - Math.sqrt(Math.max(0, B * B - A * (fx * fx + fy * fy - r * r)))) / A
     at = { x: a.x + dx * f, y: a.y + dy * f }
   }
-  // The barbs sit level with `at`, and the shaft runs on into the head, square to it, an eighth of the
+  // The barbs sit level with `at`, and the shaft runs on into the head, square to it, `sweep` of the
   // head's length: the head's back sweeps from the shaft back to each barb.
   const [d, long] = [unit(at, tip), dist(at, tip)]
-  const shaft = [...line.slice(0, i), at, { x: at.x + d.x * long * 0.125, y: at.y + d.y * long * 0.125 }]
+  const shaft = [...line.slice(0, i), at, { x: at.x + d.x * long * sweep, y: at.y + d.y * long * sweep }]
   const run = [0]
   for (let j = 1; j < shaft.length; j++) run.push(run[j - 1] + dist(shaft[j - 1], shaft[j]))
   const left: P[] = []
   const right: P[] = []
   shaft.forEach((q, j) => {
     const t = j === shaft.length - 1 ? d : unit(shaft[Math.max(0, j - 1)], shaft[j + 1])
-    const h = (w * (0.3 + (0.7 * run[j]) / (run.at(-1)! || 1))) / 2
+    const h = (ws * (0.3 + (0.7 * run[j]) / (run.at(-1)! || 1))) / 2
     left.push({ x: q.x - t.y * h, y: q.y + t.x * h })
     right.push({ x: q.x + t.y * h, y: q.y - t.x * h })
   })

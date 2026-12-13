@@ -18,9 +18,20 @@ export type Release = Readonly<{
 	>;
 
 export type Shown = '0.51' | '0.46' | '0.42' | '0.33' | '0.29' | '0.22' | '0.11' | '0.3';
-export type Compared = '0.59';
+export type Compared = '0.60' | '0.59';
 
 export const RELEASES: readonly Release[] = [
+	{
+		version: '0.60',
+		date: '2026-12-13',
+		title: 'Arrows sized to their length',
+		compare: {
+			before: 'A deployments dashboard with two long red arrows, one at the Ready status of the latest deployment and one at the Deploy button, each with the same small head.',
+			after: 'The same dashboard and arrows, each with a bigger head whose corners sweep further back, on a line only a little wider.',
+			split: 54, // between the two arrows: the old one at Ready on the left, the new one at Deploy on the right
+		},
+		notes: 'A long arrow gets a bigger head, so it still stands out across a whole screenshot. Short arrows stay as they were.',
+	},
 	{
 		version: '0.59',
 		date: '2026-12-13',

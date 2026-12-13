@@ -31,9 +31,12 @@ Screen, window, area, and device recording.
   Its handles are its points and a faint dot in the middle of each stretch; a drag on a dot adds a point there, so each half bends again.
   The dots show only while the pointer is on the arrow: shown on every selected arrow, they crowded it.
   Each stretch is a cubic Bezier whose handles run along the line between the points either side, a sixth of it times 1.25, and at the tail and tip they sit on the point, so the line eases out and in.
-  An arrow is one filled outline: a shaft that widens from a round tail at three tenths of 8 pt to 8 pt at the head, and a head three widths long, nearly as wide, with rounded corners.
-  Its barbs sweep back past where the shaft meets the head, by an eighth of the head's length: a flat back looked blunt, and a fifth too swept.
-  It points from where a circle of its length round the tip crosses the line, and an arrow shorter than 80 pt shrinks whole.
+  An arrow is one filled outline: a shaft that widens from a round tail at three tenths of its width to its full width at the head, and a head three widths long, nearly as wide, with rounded corners.
+  Its barbs sweep back past where the shaft meets the head, by an eighth of the head's length on an 80 pt arrow: a flat back looked blunt, and a fifth too swept.
+  It points from where a circle of its length round the tip crosses the line.
+  At 80 pt its shaft is 8 pt wide and its head 24 pt long, and an arrow shorter than that shrinks whole.
+  Each doubling of its length up to 640 pt adds 6 pt to the head's length, 1 pt to the shaft, and a fortieth of the head's length to the sweep, which ends at a fifth.
+  One head on every arrow looked odd, a shaft that grew as fast as the head looked fat, and a bigger head wants its barbs more swept.
   A one-width line with an open V head looked weak on a full screenshot; one outline casts one shadow, so none falls from the head on the shaft.
   The add dots sit halfway along each stretch by length.
   A point dragged back near the straight line between its neighbors drops, and that stretch goes straight.
