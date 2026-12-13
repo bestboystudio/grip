@@ -216,15 +216,17 @@
 		translate: -50% -50%;
 	}
 
-	/* A pill that blurs in from beside the line and settles, quicker away than in. */
+	/* A pill that blurs in from beside the line and settles, quicker away than in. Both sit on the screenshot, not the
+	   page, so they look the same in either theme: a light pill with a ring vanished into light screenshots. */
 	.label {
 		position: absolute;
 		padding: 0 6px;
 		border-radius: 999px;
-		outline: 0.5px solid var(--border-subtle);
 		box-shadow:
+			inset 0 0 0 0.5px rgb(255 255 255 / 0.14),
 			0 1px 3px 0 rgb(0 0 0 / 0.1),
 			0 1px 2px -1px rgb(0 0 0 / 0.1);
+		color: #fff;
 		font-size: 11px;
 		font-weight: 500;
 		line-height: 18px;
@@ -241,15 +243,13 @@
 	.label.was {
 		--drift: 6px;
 		right: 22px;
-		background: var(--surface-inverse);
-		color: var(--surface-root);
+		background: #181817;
 	}
 
 	.label.now {
 		--drift: -6px;
 		left: 22px;
 		background: var(--brand);
-		color: #fff;
 	}
 
 	.label.shown {
