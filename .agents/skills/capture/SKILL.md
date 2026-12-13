@@ -31,7 +31,8 @@ Screen, window, area, and device recording.
   Its handles are its points and a faint dot in the middle of each stretch; a drag on a dot adds a point there, so each half bends again.
   The dots show only while the pointer is on the arrow: shown on every selected arrow, they crowded it.
   Each stretch is a cubic Bezier whose handles run along the line between the points either side, a sixth of it times 1.25, and at the tail and tip they sit on the point, so the line eases out and in.
-  An arrow is one filled outline: a shaft that widens from a round tail at three tenths of 8 pt to 8 pt at the head, and a head three widths long, nearly as wide, with a flat back and rounded corners.
+  An arrow is one filled outline: a shaft that widens from a round tail at three tenths of 8 pt to 8 pt at the head, and a head three widths long, nearly as wide, with rounded corners.
+  Its barbs sweep back past where the shaft meets the head, by a fifth of the head's length: a flat back looked blunt.
   It points from where a circle of its length round the tip crosses the line, and an arrow shorter than 80 pt shrinks whole.
   A one-width line with an open V head looked weak on a full screenshot; one outline casts one shadow, so none falls from the head on the shaft.
   The add dots sit halfway along each stretch by length.

@@ -15,6 +15,12 @@ export type Shown = '0.51' | '0.46' | '0.42' | '0.33' | '0.29' | '0.22' | '0.11'
 
 export const RELEASES: readonly Release[] = [
 	{
+		version: '0.59',
+		date: '2026-12-13',
+		title: 'Bolder arrows',
+		notes: 'Arrows have a solid head and a line that grows wider toward it. They stand out on screenshots, stills, and presentations.',
+	},
+	{
 		version: '0.58',
 		date: '2026-12-11',
 		title: 'Sharper exports at the same size',

@@ -4,15 +4,15 @@ import { arrowHandles, arrowPath, arrowShape, dragHandle, halvings, handleAt, mo
 
 const close = (p: { x: number; y: number }, q: { x: number; y: number }, e = 1e-6) => Math.hypot(p.x - q.x, p.y - q.y) < e
 
-test('an arrow is one shape: a shaft widening from its tail to a flat-backed head nearly as wide as long', () => {
+test('an arrow is one shape: a shaft widening from its tail to a head nearly as wide as long, its barbs swept back', () => {
   const s: Arrow = { kind: 'arrow', color: '#fff', a: { x: 0, y: 0 }, b: { x: 200, y: 0 } }
   const { left, right, head: [l, tip, r], w } = arrowShape(arrowPath(s))
   assert.equal(w, 8)
   assert.deepEqual(tip, s.b)
-  assert.ok(close(l, { x: 176, y: 11.52 }) && close(r, { x: 176, y: -11.52 }), 'three widths long, its back square to the line')
+  assert.ok(close(l, { x: 176, y: 11.52 }) && close(r, { x: 176, y: -11.52 }), 'three widths long, symmetric about the line')
   const across = (j: number) => Math.round((left.at(j)!.y - right.at(j)!.y) * 100) / 100
   assert.deepEqual([across(0), across(-1)], [2.4, 8], 'three tenths of its width at the tail, all of it at the head')
-  assert.ok(close(left.at(-1)!, { x: 176, y: 4 }), 'the shaft ends at the head\'s back')
+  assert.ok(close(left.at(-1)!, { x: 180.8, y: 4 }), 'the shaft runs a fifth of the head into it: its back sweeps forward from the barbs')
   assert.equal(shapeAt([s], { x: 178, y: 10 }, () => 0, 0.5), 0, 'picked up by its head, not just its line')
   assert.equal(shapeAt([s], { x: 150, y: 10 }, () => 0, 0.5), -1)
 })
@@ -80,7 +80,8 @@ test('an arrow runs through its points on one smooth curve', () => {
   assert.deepEqual(tip, s.b)
   const at = { x: (l.x + r.x) / 2, y: (l.y + r.y) / 2 }
   assert.ok(Math.abs(Math.hypot(at.x - tip.x, at.y - tip.y) - 24) < 1e-6)
-  assert.ok(close({ x: (left.at(-1)!.x + right.at(-1)!.x) / 2, y: (left.at(-1)!.y + right.at(-1)!.y) / 2 }, at), 'the shaft meets it there')
+  const end = { x: (left.at(-1)!.x + right.at(-1)!.x) / 2, y: (left.at(-1)!.y + right.at(-1)!.y) / 2 }
+  assert.ok(close(end, { x: at.x + (tip.x - at.x) * 0.2, y: at.y + (tip.y - at.y) * 0.2 }), 'the shaft runs on into it, toward the tip')
   assert.ok(shapeAt([s], at, () => 0, 0.5) === 0 && at.y > 0, 'on the line, coming up to the tip from below')
 })
 

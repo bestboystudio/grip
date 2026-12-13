@@ -74,9 +74,9 @@ const unit = (a: P, b: P): P => {
 }
 
 /** An arrow along `line` (tail to tip) as one filled shape: a shaft that widens from three tenths of
- *  `w` at its round tail to `w` at the head, and a head [one barb, the tip, the other barb], a
- *  triangle three `w` long with a flat back, nearly as wide as long. `left` and `right` are the
- *  shaft's edges from tail to head. The head points from where a circle of its length around the tip
+ *  `w` at its round tail to `w` at the head, and a head [one barb, the tip, the other barb] three
+ *  `w` long and nearly as wide, its back swept from each barb forward to the shaft. `left` and
+ *  `right` are the shaft's edges from tail to head. The head points from where a circle of its length around the tip
  *  crosses the line, so on a curve it follows the line's last stretch. `w` is SHAFT, and a tenth of
  *  the length on an arrow too short for it: it shrinks whole. */
 export function arrowShape(line: P[]): { left: P[]; right: P[]; head: [P, P, P]; w: number } {
@@ -97,20 +97,21 @@ export function arrowShape(line: P[]): { left: P[]; right: P[]; head: [P, P, P];
     const f = (-B - Math.sqrt(Math.max(0, B * B - A * (fx * fx + fy * fy - r * r)))) / A
     at = { x: a.x + dx * f, y: a.y + dy * f }
   }
-  // The shaft runs up to the head's back, square to the head there.
-  const shaft = [...line.slice(0, i), at]
+  // The barbs sit level with `at`, and the shaft runs on into the head, square to it, a fifth of the
+  // head's length: the head's back sweeps from the shaft back to each barb.
+  const [d, long] = [unit(at, tip), dist(at, tip)]
+  const shaft = [...line.slice(0, i), at, { x: at.x + d.x * long * 0.2, y: at.y + d.y * long * 0.2 }]
   const run = [0]
   for (let j = 1; j < shaft.length; j++) run.push(run[j - 1] + dist(shaft[j - 1], shaft[j]))
   const left: P[] = []
   const right: P[] = []
   shaft.forEach((q, j) => {
-    const d = j === shaft.length - 1 ? unit(at, tip) : unit(shaft[Math.max(0, j - 1)], shaft[j + 1])
+    const t = j === shaft.length - 1 ? d : unit(shaft[Math.max(0, j - 1)], shaft[j + 1])
     const h = (w * (0.3 + (0.7 * run[j]) / (run.at(-1)! || 1))) / 2
-    left.push({ x: q.x - d.y * h, y: q.y + d.x * h })
-    right.push({ x: q.x + d.y * h, y: q.y - d.x * h })
+    left.push({ x: q.x - t.y * h, y: q.y + t.x * h })
+    right.push({ x: q.x + t.y * h, y: q.y - t.x * h })
   })
-  const d = unit(at, tip)
-  const h = dist(at, tip) * 0.48
+  const h = long * 0.48
   return { left, right, head: [{ x: at.x - d.y * h, y: at.y + d.x * h }, tip, { x: at.x + d.y * h, y: at.y - d.x * h }], w }
 }
 
