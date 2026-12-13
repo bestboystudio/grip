@@ -1,10 +1,11 @@
 <!-- Grip's landing page: the hero shows Grip's editor playing a take and what people say about theirs, then beat by beat how a
-     take becomes one (auto-zoom, captions, the editor, the look, capture, how fast it opens, export), the bugs it
+     take becomes one (auto-zoom, captions, the editor, the look, capture, presenting, how fast it opens, export), the bugs it
      designs out, why it is safe to rely on, the questions, and the close. Every claim and number comes from the README
      and the guide. -->
 <script lang="ts">
 	import capture from '../../../../.github/readme/capture.webp';
 	import editor from '../../../../.github/readme/editor.webp';
+	import present from '../../../../.github/readme/present.webp';
 	import Arrow from '#lib/Arrow.svelte';
 	import BeatLabel, { type Beat } from '#lib/BeatLabel.svelte';
 	import Cells from '#lib/Cells.svelte';
@@ -63,6 +64,7 @@
 		'editor',
 		'look',
 		'capture',
+		'present',
 		'speed',
 		'export',
 		'agents',
@@ -203,6 +205,11 @@
 				'It keeps the raw recording apart from the edits. The screen is recorded without the cursor, every zoom and caption is an edit you can change, and one renderer draws the preview and the export, so they match frame for frame. A screenshot tool with markup sits on the same shortcut.',
 		},
 		{
+			question: 'Can I draw on my screen during a call?',
+			answer:
+				'Yes. Share your screen, open Grip, and click Present. Draw on the screen as it was, on a blank board, or on the live screen, where the ink fades on its own and your apps keep working. Grip never starts a presentation by itself.',
+		},
+		{
 			question: 'Is there a Windows version?',
 			answer:
 				'No. Grip is built on macOS frameworks for capture, encoding, and transcription, and it needs macOS 15 or later on Apple silicon.',
@@ -323,10 +330,10 @@
 	id="zoom"
 	beat={beat('zoom', 'Auto-zoom')}
 	title="It zooms where you click."
-	body="Turn on auto-zoom, and clicks and typing become zooms, or a glass loupe magnifies one spot while the rest stays in view. The cursor is redrawn smooth, passing exactly through every click."
+	body="Turn on auto-zoom, and clicks and typing become zooms, or a glass loupe magnifies one spot while the rest stays in view. Text stays sharp up close, and the cursor is redrawn smooth, passing exactly through every click."
 	href={docHref('polished-by-default')}
 	linkLabel="What Grip polishes"
-	checks={['Each zoom is an edit you can move', 'Keystrokes as keycaps in your layout']}
+	checks={['Camera, glass, or both, at three strengths', 'Each zoom is an edit you can move']}
 >
 	<Media
 		clip={clip('loupe')}
@@ -409,6 +416,25 @@
 		height={1472}
 		r={27}
 		alt="Grip's capture overlay on a frozen screen: a red box and arrow mark up a web app's Create project form, two project names are pixelated, and a bar offers Save and Copy."
+	/>
+</FeatureRow>
+
+<FeatureRow
+	id="present"
+	beat={beat('present', 'Present')}
+	mirrored
+	title="Draw on a shared screen."
+	body="On a call, click Present in Grip’s toolbar and draw for the people watching: on the screen as it was, on a blank board, or on the live screen, where the ink fades on its own and your apps keep working."
+	href={docHref('present-on-a-call')}
+	linkLabel="How presenting works"
+	checks={['Three backdrops, one key each', 'Starts only when you ask']}
+>
+	<Media
+		src={present}
+		width={2400}
+		height={1600}
+		r={28}
+		alt="Grip's presentation bar over a frozen revenue dashboard: red ink circles the jump in the MRR chart with an arrow from the words Launch day, and a yellow line underlines the MRR figure."
 	/>
 </FeatureRow>
 

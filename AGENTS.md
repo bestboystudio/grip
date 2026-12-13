@@ -47,7 +47,8 @@ Every domain obeys these invariants:
   Packaged builds run it as JavaScript that `scripts/strip.ts` strips at build time, so a launch never loads Node's stripper.
   Renderers are Svelte 5 + Vite, one bundle with a hash route per window.
 - Rust native addon in `native/` (napi-rs + objc2 crates) for everything that talks to macOS frameworks: ScreenCaptureKit, AVFoundation, CoreGraphics event taps, Vision, transcription.
-- Rendering runs in Chromium: a WebGPU compositor, WebCodecs for hardware (VideoToolbox) decode and encode, mediabunny for demuxing and muxing.
+- Rendering runs in Chromium: a WebGPU compositor, WebCodecs for hardware (VideoToolbox) decode, mediabunny for demuxing and muxing.
+  Export encodes in the native addon through VideoToolbox, fed from the export window's GPU surface (`native/src/encode.rs`).
   Frames stay on the GPU as `VideoFrame` handles; JS never touches pixel bytes.
 - Transcription: NVIDIA Parakeet v3 on device via parakeet-rs, downloaded on first use.
 - Voice: DeepFilterNet3 (tract) and Silero VAD (ONNX Runtime) in the native addon, run once per recording into a voice track.
