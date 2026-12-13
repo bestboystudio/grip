@@ -12,7 +12,7 @@ test('an arrow is one shape: a shaft widening from its tail to a head nearly as 
   assert.ok(close(l, { x: 176, y: 11.52 }) && close(r, { x: 176, y: -11.52 }), 'three widths long, symmetric about the line')
   const across = (j: number) => Math.round((left.at(j)!.y - right.at(j)!.y) * 100) / 100
   assert.deepEqual([across(0), across(-1)], [2.4, 8], 'three tenths of its width at the tail, all of it at the head')
-  assert.ok(close(left.at(-1)!, { x: 180.8, y: 4 }), 'the shaft runs a fifth of the head into it: its back sweeps forward from the barbs')
+  assert.ok(close(left.at(-1)!, { x: 179, y: 4 }), 'the shaft runs an eighth of the head into it: its back sweeps forward from the barbs')
   assert.equal(shapeAt([s], { x: 178, y: 10 }, () => 0, 0.5), 0, 'picked up by its head, not just its line')
   assert.equal(shapeAt([s], { x: 150, y: 10 }, () => 0, 0.5), -1)
 })
@@ -81,7 +81,7 @@ test('an arrow runs through its points on one smooth curve', () => {
   const at = { x: (l.x + r.x) / 2, y: (l.y + r.y) / 2 }
   assert.ok(Math.abs(Math.hypot(at.x - tip.x, at.y - tip.y) - 24) < 1e-6)
   const end = { x: (left.at(-1)!.x + right.at(-1)!.x) / 2, y: (left.at(-1)!.y + right.at(-1)!.y) / 2 }
-  assert.ok(close(end, { x: at.x + (tip.x - at.x) * 0.2, y: at.y + (tip.y - at.y) * 0.2 }), 'the shaft runs on into it, toward the tip')
+  assert.ok(close(end, { x: at.x + (tip.x - at.x) * 0.125, y: at.y + (tip.y - at.y) * 0.125 }), 'the shaft runs on into it, toward the tip')
   assert.ok(shapeAt([s], at, () => 0, 0.5) === 0 && at.y > 0, 'on the line, coming up to the tip from below')
 })
 

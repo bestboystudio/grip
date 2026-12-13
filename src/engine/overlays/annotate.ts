@@ -97,10 +97,10 @@ export function arrowShape(line: P[]): { left: P[]; right: P[]; head: [P, P, P];
     const f = (-B - Math.sqrt(Math.max(0, B * B - A * (fx * fx + fy * fy - r * r)))) / A
     at = { x: a.x + dx * f, y: a.y + dy * f }
   }
-  // The barbs sit level with `at`, and the shaft runs on into the head, square to it, a fifth of the
+  // The barbs sit level with `at`, and the shaft runs on into the head, square to it, an eighth of the
   // head's length: the head's back sweeps from the shaft back to each barb.
   const [d, long] = [unit(at, tip), dist(at, tip)]
-  const shaft = [...line.slice(0, i), at, { x: at.x + d.x * long * 0.2, y: at.y + d.y * long * 0.2 }]
+  const shaft = [...line.slice(0, i), at, { x: at.x + d.x * long * 0.125, y: at.y + d.y * long * 0.125 }]
   const run = [0]
   for (let j = 1; j < shaft.length; j++) run.push(run[j - 1] + dist(shaft[j - 1], shaft[j]))
   const left: P[] = []
