@@ -31,8 +31,10 @@ Screen, window, area, and device recording.
   Its handles are its points and a faint dot in the middle of each stretch; a drag on a dot adds a point there, so each half bends again.
   The dots show only while the pointer is on the arrow: shown on every selected arrow, they crowded it.
   Each stretch is a cubic Bezier whose handles run along the line between the points either side, a sixth of it times 1.25, and at the tail and tip they sit on the point, so the line eases out and in.
-  The line has one width, and the head is an open V, its arms 30 degrees off the line from where a circle round the tip crosses it: a fifth of the length, from one to four line widths.
-  Three widths looked weak at the tip of a long arrow on a full screenshot.
+  An arrow is one filled outline: a shaft that widens from a round tail at three tenths of 8 pt to 8 pt at the head, and a head three widths long, nearly as wide, with rounded corners.
+  Its barbs sweep back past where the shaft meets the head, by an eighth of the head's length: a flat back looked blunt, and a fifth too swept.
+  It points from where a circle of its length round the tip crosses the line, and an arrow shorter than 80 pt shrinks whole.
+  A one-width line with an open V head looked weak on a full screenshot; one outline casts one shadow, so none falls from the head on the shaft.
   The add dots sit halfway along each stretch by length.
   A point dragged back near the straight line between its neighbors drops, and that stretch goes straight.
   Copy is the one way out; the result card saves to the Desktop, since nobody used the picker's own Save.

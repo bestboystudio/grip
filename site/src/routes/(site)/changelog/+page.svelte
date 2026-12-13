@@ -1,8 +1,10 @@
 <!-- What changed in each release, newest first (src/lib/changelog.ts): its version and day beside it, a headline, a
-     line per change, and for the ones worth seeing, a silent clip lying flat on the page. -->
+     line per change, and for the ones worth seeing, a silent clip lying flat on the page, or a screenshot before and
+     after the change. -->
 <script lang="ts">
 	import { asset } from '$app/paths';
 	import { RELEASES, type Shown } from '#lib/changelog.ts';
+	import Compare from '#lib/Compare.svelte';
 	import Head from '#lib/Head.svelte';
 	import Media, { type Clip } from '#lib/Media.svelte';
 
@@ -53,6 +55,18 @@
 							r={32}
 							alt={release.clip}
 							flat
+						/>
+					</div>
+				{:else if release.compare}
+					<div class="clip">
+						<Compare
+							before={asset(`media/changelog-${release.version}-before.webp`)}
+							after={asset(`media/changelog-${release.version}-after.webp`)}
+							width={1440}
+							height={810}
+							r={24}
+							alt={[release.compare.before, release.compare.after]}
+							split={release.compare.split}
 						/>
 					</div>
 				{/if}

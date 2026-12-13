@@ -183,6 +183,9 @@ test('the changelog runs newest first, each clip silent and its still beside it'
 		const handlers = tracks(readFileSync(join(build, `${name}.mp4`)));
 		assert.ok(handlers.includes('vide') && !handlers.includes('soun'), `${name}.mp4 has ${handlers.join(', ')}`);
 	}
+	const sides = [...changelog.matchAll(/src="\/grip\/(media\/changelog-[\d.]+-(?:before|after)\.webp)"/gu)].map((match) => match[1]);
+	assert.equal(sides.length, RELEASES.filter((release) => release.compare).length * 2, 'a comparison without both sides');
+	for (const name of sides) assert.ok(existsSync(join(build, name)), name);
 });
 
 test('the agents page hands agents its playbook, and every way in starts the same server', () => {
