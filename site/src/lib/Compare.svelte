@@ -1,9 +1,14 @@
 <!-- One screenshot before and after a change, the one over the other in Media's flat frame: a handle splits them, the
-     old one on its left, each with its label, both dimmed until a pointer or the keyboard reaches the slider. A native range input over the whole frame moves the split: a press
-     anywhere jumps it there and a drag follows, the arrow keys step it, and a screen reader reads a slider. Its thumb
-     is the handle's width, so a touch on the handle takes it, where a touch screen moves a range only by its thumb;
-     the split then runs from half a thumb in from one edge to half a thumb in from the other, as the thumb does. -->
+     old one on its left, both dimmed until a pointer or the keyboard reaches the slider. A native range input over the
+     whole frame moves the split: a press anywhere jumps it there and a drag follows, the arrow keys step it, and a
+     screen reader reads a slider. Its thumb is the handle's width, so a touch on the handle takes it, where a touch
+     screen moves a range only by its thumb; the split then runs from half a thumb in from one edge to half a thumb in
+     from the other, as the thumb does. The labels ride the handle, as in Malini's before and after: Before left of the
+     line and After right of it, at the pointer's height, while the pointer is near the line, a drag holds it, or the
+     keyboard moves it, and each only where it fits between the line and the frame's edge. -->
 <script lang="ts">
+	import { on } from 'svelte/events';
+
 	type Props = {
 		before: string;
 		after: string;
@@ -18,6 +23,48 @@
 	};
 
 	let { before, after, width, height, alt, r, split = 50 }: Props = $props();
+
+	const THUMB = 44; // px, --thumb
+	const REACH = 14; // px either side of the line where the pointer shows the labels
+	const OFFSET = 22; // px from the line to a label: 6px clear of the knob, as in Malini
+	const EDGE = 6; // px a label keeps clear of the frame's edge
+	const HALF = 9; // px, half a label's height
+
+	let frameWidth = $state(0);
+	let frameHeight = $state(0);
+	let pointerX = $state<number | null>(null);
+	let pointerY = $state<number | null>(null);
+	let dragging = $state(false);
+	let keyed = $state(false);
+	let beforeWidth = $state(0);
+	let afterWidth = $state(0);
+
+	const lineX = $derived(THUMB / 2 + ((frameWidth - THUMB) * split) / 100);
+	const labeled = $derived(dragging || keyed || (pointerX !== null && Math.abs(pointerX - lineX) <= REACH));
+	const labelY = $derived(Math.min(frameHeight - HALF - EDGE, Math.max(HALF + EDGE, pointerY ?? frameHeight / 2)));
+	const fits = (room: number, label: number) => room >= OFFSET + label + EDGE;
+
+	function track(event: PointerEvent) {
+		pointerX = event.offsetX;
+		pointerY = event.offsetY;
+	}
+
+	// A drag ends where the pointer lifts, or where the browser takes the touch over to scroll.
+	function grab(event: PointerEvent) {
+		track(event);
+		dragging = true;
+		const end = () => {
+			dragging = false;
+			for (const stop of stops) stop();
+		};
+		const stops = [on(window, 'pointerup', end), on(window, 'pointercancel', end)];
+	}
+
+	// The keyboard shows the labels in the middle of the line; a click that focuses the slider does not.
+	function focus(event: FocusEvent & { currentTarget: HTMLInputElement }) {
+		keyed = event.currentTarget.matches(':focus-visible');
+		if (keyed) pointerY = null;
+	}
 </script>
 
 <div
@@ -25,15 +72,15 @@
 	style:aspect-ratio="{width} / {height}"
 	style:border-radius="{(r / width) * 100}% / {(r / height) * 100}%"
 	style:--t={split / 100}
+	bind:clientWidth={frameWidth}
+	bind:clientHeight={frameHeight}
 >
 	<div class="sides">
 		<div class="side">
 			<img src={after} {width} {height} alt={alt[1]} loading="lazy" decoding="async" />
-			<span class="tag after">After</span>
 		</div>
 		<div class="side before">
 			<img src={before} {width} {height} alt={alt[0]} loading="lazy" decoding="async" />
-			<span class="tag">Before</span>
 		</div>
 	</div>
 	<input
@@ -44,9 +91,25 @@
 		bind:value={split}
 		aria-label="Before and after"
 		aria-valuetext="{Math.round(split)}% before, {100 - Math.round(split)}% after"
+		onpointermove={track}
+		onpointerleave={() => (pointerX = null)}
+		onpointerdown={grab}
+		onfocus={focus}
+		onkeydown={() => (keyed = true)}
+		onblur={() => (keyed = false)}
 	/>
 	<div class="handle" aria-hidden="true">
 		<svg viewBox="0 0 16 16"><path d="M6 4.5 2.5 8 6 11.5M10 4.5 13.5 8 10 11.5" /></svg>
+		<span
+			class={['label was', { shown: labeled && fits(lineX, beforeWidth) }]}
+			style:top="{labelY}px"
+			bind:offsetWidth={beforeWidth}>Before</span
+		>
+		<span
+			class={['label now', { shown: labeled && fits(frameWidth - lineX, afterWidth) }]}
+			style:top="{labelY}px"
+			bind:offsetWidth={afterWidth}>After</span
+		>
 	</div>
 </div>
 
@@ -91,25 +154,6 @@
 		display: block;
 		width: 100%;
 		height: auto;
-	}
-
-	.tag {
-		position: absolute;
-		bottom: 12px;
-		left: 12px;
-		padding: 3px 8px;
-		border-radius: 999px;
-		background: rgb(0 0 0 / 0.56);
-		color: #fff;
-		font-size: 12px;
-		font-weight: 550;
-		line-height: 16px;
-		backdrop-filter: blur(8px);
-	}
-
-	.tag.after {
-		right: 12px;
-		left: auto;
 	}
 
 	input {
@@ -170,6 +214,57 @@
 		stroke-linejoin: round;
 		max-width: none;
 		translate: -50% -50%;
+	}
+
+	/* A pill that blurs in from beside the line and settles, quicker away than in. */
+	.label {
+		position: absolute;
+		padding: 0 6px;
+		border-radius: 999px;
+		outline: 0.5px solid var(--border-subtle);
+		box-shadow:
+			0 1px 3px 0 rgb(0 0 0 / 0.1),
+			0 1px 2px -1px rgb(0 0 0 / 0.1);
+		font-size: 11px;
+		font-weight: 500;
+		line-height: 18px;
+		white-space: nowrap;
+		opacity: 0;
+		filter: blur(4px);
+		translate: var(--drift) -50%;
+		transition:
+			opacity 120ms ease-in,
+			filter 120ms ease-in,
+			translate 120ms ease-in;
+	}
+
+	.label.was {
+		--drift: 6px;
+		right: 22px;
+		background: var(--surface-inverse);
+		color: var(--surface-root);
+	}
+
+	.label.now {
+		--drift: -6px;
+		left: 22px;
+		background: var(--brand);
+		color: #fff;
+	}
+
+	.label.shown {
+		opacity: 1;
+		filter: blur(0);
+		translate: 0 -50%;
+		transition-duration: 220ms;
+		transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.label {
+			filter: none;
+			translate: 0 -50%;
+		}
 	}
 
 	input:focus-visible + .handle svg {
