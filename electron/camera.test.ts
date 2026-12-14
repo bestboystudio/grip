@@ -50,10 +50,12 @@ test('a camera analysis that failed is not run again on every open, until its so
     assert.equal(runs, 3, 'a changed source runs it')
 
     // A quit aborts it: the editor hears so, the work ends, and nothing is remembered as failed.
-    g.analyze = (signal: AbortSignal) => (runs++, new Promise((_, no) => signal.addEventListener('abort', () => no(new Error('cancelled')))))
+    // The native call comes after begin(): wait for it, not for a time that a slow runner outlasts.
+    const called = Promise.withResolvers<void>()
+    g.analyze = (signal: AbortSignal) => (runs++, called.resolve(), new Promise((_, no) => signal.addEventListener('abort', () => no(new Error('cancelled')))))
     writeFileSync(join(bundle, 'sources/camera.mov'), 'frames, new')
     const job = analyzeCamera(bundle)
-    await new Promise((r) => setTimeout(r, 10))
+    await called.promise
     const [work] = inFlight('analysis')
     assert.equal(work.label, 'Demo #1 ✨ café')
     work.abort()
