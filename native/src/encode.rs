@@ -490,6 +490,19 @@ mod tests {
         if probe(&cfg()).is_err() {
             return; // no hardware encoder on this Mac
         }
+        // Which encoder ran, and the look-ahead it holds, for a failure on a Mac this one is not.
+        let encoder = {
+            let e = ExportEncoder::new(cfg()).unwrap();
+            let copy = |key: &CFString| {
+                let mut v: *mut CFType = null_mut();
+                unsafe { objc2_video_toolbox::VTSessionCopyProperty(&e.session, key, None, (&raw mut v).cast()) };
+                NonNull::new(v).map(|v| unsafe { CFRetained::from_raw(v) })
+            };
+            let (id, look) = unsafe { (objc2_video_toolbox::kVTCompressionPropertyKey_EncoderID, kVTCompressionPropertyKey_SuggestedLookAheadFrameCount) };
+            let (id, look) = (copy(id), copy(look));
+            let id = id.as_deref().and_then(|v| v.downcast_ref::<CFString>()).map_or("an encoder with no ID".into(), |s| s.to_string());
+            format!("{id} looking {:?} frames ahead", look.as_deref().and_then(|v| v.downcast_ref::<CFNumber>()?.as_i64()))
+        };
         // A moving pattern under grain, which the encoder cannot predict from the frames before.
         let frames: Vec<_> = (0..GOP)
             .map(|i| {
@@ -507,7 +520,9 @@ mod tests {
                 let mut r = (i as u64 + 1).wrapping_mul(0x9e3779b97f4a7c15);
                 for y in 0..h as usize {
                     for x in 0..w as usize {
-                        (r ^= r << 13, r ^= r >> 7, r ^= r << 17);
+                        r ^= r << 13;
+                        r ^= r >> 7;
+                        r ^= r << 17;
                         let v = (((x + i as usize * 3) / 20 + y / 20) % 2 * 160 + 40 + (r & 31) as usize) as u8;
                         // SAFETY: inside the locked surface, above the strip.
                         unsafe { base.add(y * stride + x * 4).copy_from([v, v, v, 255].as_ptr(), 4) };
@@ -521,7 +536,7 @@ mod tests {
             let mut e = ExportEncoder::new(cfg()).unwrap();
             let mut packets = vec![];
             for (i, s) in frames.iter().enumerate() {
-                e.encode(handle(s), i as u32, i as u32 % GOP == 0).unwrap();
+                e.encode(handle(s), i as u32, (i as u32).is_multiple_of(GOP)).unwrap();
                 std::thread::sleep(std::time::Duration::from_millis(pace));
                 packets.extend(e.packets().unwrap());
             }
@@ -540,7 +555,7 @@ mod tests {
             let paced = pictures(pace);
             assert_eq!(burst.len(), paced.len());
             let at = burst.iter().zip(&paced).position(|(a, b)| a != b);
-            assert_eq!(at, None, "frames {pace} ms apart part from a burst at packet {at:?}");
+            assert_eq!(at, None, "{encoder}: frames {pace} ms apart part from a burst at packet {at:?}");
         }
     }
 
@@ -570,7 +585,7 @@ mod tests {
             assert!(second.key && (second.pts - KEY_SECONDS).abs() < 1e-9, "{codec} hardware {hardware}: the forced keyframe starts its chunk");
             assert!(packets[..GOP as usize].iter().all(|p| p.pts < KEY_SECONDS), "{codec} hardware {hardware}: no frame crosses into the next chunk");
             let keys: Vec<f64> = packets.iter().filter(|p| p.key).map(|p| p.pts).collect();
-            assert!(packets.iter().all(|p| p.key == ((p.pts * FPS).round() as u32 % GOP == 0)), "{codec} hardware {hardware}: keyframes only where forced, not at {keys:?}");
+            assert!(packets.iter().all(|p| p.key == ((p.pts * FPS).round() as u32).is_multiple_of(GOP)), "{codec} hardware {hardware}: keyframes only where forced, not at {keys:?}");
             assert!(packets.iter().any(|p| p.pts > p.dts + 1e-9), "{codec} hardware {hardware}: frames are reordered (B-frames)");
             assert!(packets.windows(2).all(|w| w[0].dts < w[1].dts), "{codec} hardware {hardware}: decode times climb");
         }
