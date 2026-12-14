@@ -179,7 +179,7 @@
       assert(warm.encoded.video === 2, `the edited export encoded ${warm.encoded.video} video chunks, want 2`)
       assert(JSON.stringify(warm.video.slice(0, 60)) === JSON.stringify(first.video.slice(0, 60)), 'the edited export did not join the first export\'s chunk before the edit')
       // Only the hardware encoder repeats itself: two software sessions on the same frames part within a few frames
-      // (a VM, like the CI runner, has no other). There the pictures cannot match, so their timing and keyframes must,
+      // (a Mac without a hardware encoder has no other). There the pictures cannot match, so their timing and keyframes must,
       // in presentation order: packets come in decode order, which follows where each session puts its B-frames.
       const { width, height } = outputSize(base, 720)
       const { hardware } = await fitEncoder({ ...defaultOptions(), fps: 30 }, width, height, encoders)

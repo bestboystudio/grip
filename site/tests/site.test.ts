@@ -378,7 +378,7 @@ test('the worker refuses Logdash events that are not from a Grip page', async ()
 	const batch = (events: object[]) => ({ siteId: LOGDASH_SITE, events });
 	assert.equal((await send(batch([event]), 'text/plain')).status, 415);
 	assert.equal((await send({ siteId: '0'.repeat(24), events: [event] })).status, 400);
-	assert.equal((await send(batch([event, { ...event, path: '/malini' }]))).status, 400);
+	assert.equal((await send(batch([event, { ...event, path: '/tony' }]))).status, 400);
 	assert.equal((await send(batch([]))).status, 400);
 	assert.equal((await send(batch(Array(21).fill(event)))).status, 400);
 	const big = await send(batch([{ ...event, pad: '€'.repeat(11000) }]));

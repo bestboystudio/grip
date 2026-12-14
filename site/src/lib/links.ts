@@ -36,7 +36,6 @@ export type Menu = Readonly<{
 	id: string;
 	title: string;
 	columns: readonly Readonly<{ label?: string; plain?: boolean; links: readonly Link[] }>[];
-	strip?: Readonly<{ lead: string; text: string; link: Link }>;
 }>;
 
 export const isExternal = (link: Link): boolean => link.href.startsWith('http');
@@ -60,13 +59,6 @@ export const APPS: Menu = {
 					line: 'Speak to your agents.',
 				},
 				{
-					title: 'Malini',
-					tag: 'Build it',
-					href: `${BESTBOY_URL}/malini`,
-					icon: asset('icons/malini.webp'),
-					line: 'Ship and automate them.',
-				},
-				{
 					title: 'Grip',
 					tag: 'Share it',
 					href: HOME,
@@ -77,11 +69,6 @@ export const APPS: Menu = {
 			],
 		},
 	],
-	strip: {
-		lead: 'The suite',
-		text: 'Use one, or all three together',
-		link: { title: 'How they fit', href: `${BESTBOY_URL}/#turn` },
-	},
 };
 
 export const MENUS: readonly Menu[] = [

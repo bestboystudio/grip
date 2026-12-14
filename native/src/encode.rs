@@ -31,11 +31,12 @@ use objc2_core_video::{
 use objc2_foundation::{NSArray, NSData, NSDictionary, NSNumber, NSString};
 use objc2_io_surface::{IOSurfaceLockOptions, IOSurfaceRef};
 use objc2_video_toolbox::{
-    VTCompressionSession, VTEncodeInfoFlags, VTPixelTransferSession, VTSessionSetProperty, kVTCompressionPropertyKey_AllowFrameReordering,
+    VTCompressionSession, VTEncodeInfoFlags, VTPixelTransferSession, VTSessionCopyProperty, VTSessionSetProperty, kVTCompressionPropertyKey_AllowFrameReordering,
     kVTCompressionPropertyKey_AllowOpenGOP, kVTCompressionPropertyKey_AverageBitRate, kVTCompressionPropertyKey_ColorPrimaries,
-    kVTCompressionPropertyKey_ExpectedFrameRate, kVTCompressionPropertyKey_MaximizePowerEfficiency,
+    kVTCompressionPropertyKey_EncoderID, kVTCompressionPropertyKey_ExpectedFrameRate, kVTCompressionPropertyKey_MaximizePowerEfficiency,
     kVTCompressionPropertyKey_MaxKeyFrameInterval, kVTCompressionPropertyKey_PrioritizeEncodingSpeedOverQuality,
-    kVTCompressionPropertyKey_ProfileLevel, kVTCompressionPropertyKey_RealTime, kVTCompressionPropertyKey_TransferFunction,
+    kVTCompressionPropertyKey_ProfileLevel, kVTCompressionPropertyKey_RealTime, kVTCompressionPropertyKey_SuggestedLookAheadFrameCount,
+    kVTCompressionPropertyKey_TransferFunction,
     kVTCompressionPropertyKey_YCbCrMatrix, kVTEncodeFrameOptionKey_ForceKeyFrame, kVTPixelTransferPropertyKey_DestinationColorPrimaries,
     kVTPixelTransferPropertyKey_DestinationTransferFunction, kVTPixelTransferPropertyKey_DestinationYCbCrMatrix,
     kVTPixelTransferPropertyKey_ScalingMode, kVTProfileLevel_H264_High_AutoLevel, kVTProfileLevel_HEVC_Main_AutoLevel,
@@ -52,6 +53,13 @@ pub const STRIP: u32 = 8;
 const CELLS: u32 = 32;
 /// Seconds per keyframe at most (src/engine/export/chunks.ts CHUNK_SECONDS); the engine forces one at each chunk's start.
 const KEY_SECONDS: f64 = 2.0;
+/// Frames the encoder looks ahead. Left to itself, the hardware encoder looks as far ahead as frames happen to wait
+/// at each decision, so the same frames fed at another pace came out as other bytes, and a cached chunk matched no
+/// fresh one. Fixed, its output repeats however frames arrive, and measured on screen and camera footage it is
+/// sharper (+0.5 VMAF, +0.7 dB) than left to itself. It stays under the 4 frames electron/encode.ts lets the encoder
+/// hold at the largest sizes: at 8 the encoder waits for frames that never come. A VM's paravirtualized encoder gets
+/// none: its bytes part with the pace whatever the look-ahead, and with one set, an export there stalls for good.
+const LOOK_AHEAD: i64 = 4;
 
 #[napi(object)]
 pub struct EncoderConfig {
@@ -234,6 +242,15 @@ impl Drop for ExportEncoder {
     }
 }
 
+/// The ID of the encoder `s` runs on, such as `com.apple.videotoolbox.videoencoder.ave.avc`, or `paravirtualized:` and
+/// the host's in a VM.
+fn encoder_id(s: &VTCompressionSession) -> String {
+    let mut v: *mut CFType = null_mut();
+    unsafe { VTSessionCopyProperty(s, kVTCompressionPropertyKey_EncoderID, None, (&raw mut v).cast()) };
+    let v = NonNull::new(v).map(|v| unsafe { CFRetained::from_raw(v) });
+    v.as_deref().and_then(|v| v.downcast_ref::<CFString>()).map_or_else(String::new, |s| s.to_string())
+}
+
 /// A compression session for `cfg` that calls `on_frame` with `out`, a `*const Mutex<Out>` that outlives the session.
 fn session(cfg: &EncoderConfig, out: *mut c_void) -> std::result::Result<CFRetained<VTCompressionSession>, String> {
     let hevc = cfg.codec == "hevc";
@@ -284,6 +301,9 @@ fn session(cfg: &EncoderConfig, out: *mut c_void) -> std::result::Result<CFRetai
         }
     }
     unsafe { VTSessionSetProperty(&s, kVTCompressionPropertyKey_MaximizePowerEfficiency, Some(no)) };
+    if !encoder_id(&s).starts_with("paravirtualized:") {
+        unsafe { VTSessionSetProperty(&s, kVTCompressionPropertyKey_SuggestedLookAheadFrameCount, Some(&CFNumber::new_i64(LOOK_AHEAD))) };
+    }
     let r = unsafe { s.prepare_to_encode_frames() };
     if r != 0 {
         return Err(format!("VTCompressionSessionPrepareToEncodeFrames failed ({r})"));
@@ -470,6 +490,86 @@ mod tests {
         (CFRetained::as_ptr(s).as_ptr() as usize).to_ne_bytes().to_vec().into()
     }
 
+    /// The same frames make the same bytes whether they come in a burst or one by one, as a window paints them: a
+    /// chunk encoded now must equal the cached one it stands for. Each keyframe opens with an SEI of the encoder's own
+    /// metadata that differs between sessions, so the pictures after it compare.
+    #[test]
+    fn repeats_itself_however_frames_arrive() {
+        // At a real export's bitrate: a tiny frame at a generous one left the encoder little to decide.
+        let (w, h) = (640u32, 360u32);
+        let cfg = || EncoderConfig { codec: "avc".into(), width: w, height: h, fps: FPS, bitrate: 0.15 * (w * h) as f64 * 30.0, hardware: true };
+        if probe(&cfg()).is_err() {
+            return; // no hardware encoder on this Mac
+        }
+        // Which encoder ran, and the look-ahead it holds, for a failure on a Mac this one is not.
+        let encoder = {
+            let e = ExportEncoder::new(cfg()).unwrap();
+            let mut v: *mut CFType = null_mut();
+            unsafe { VTSessionCopyProperty(&e.session, kVTCompressionPropertyKey_SuggestedLookAheadFrameCount, None, (&raw mut v).cast()) };
+            let look = NonNull::new(v).map(|v| unsafe { CFRetained::from_raw(v) });
+            format!("{} looking {:?} frames ahead", encoder_id(&e.session), look.as_deref().and_then(|v| v.downcast_ref::<CFNumber>()?.as_i64()))
+        };
+        if encoder.starts_with("paravirtualized:") {
+            // A VM, such as the CI runner, hands frames to its host's encoder, whose bytes part with the pace whatever
+            // the look-ahead (at packets 28 and 55 in runs of this test). Grip exports on a Mac's own encoder.
+            return;
+        }
+        // A moving pattern under grain, which the encoder cannot predict from the frames before.
+        let frames: Vec<_> = (0..GOP)
+            .map(|i| {
+                let props = unsafe {
+                    cf_dict(&[
+                        (kIOSurfaceWidth, &CFNumber::new_i64(w as i64)),
+                        (kIOSurfaceHeight, &CFNumber::new_i64((h + STRIP) as i64)),
+                        (kIOSurfaceBytesPerElement, &CFNumber::new_i64(4)),
+                        (kIOSurfacePixelFormat, &CFNumber::new_i64(u32::from_be_bytes(*b"BGRA") as i64)),
+                    ])
+                };
+                let s = unsafe { IOSurfaceRef::new(opaque(&props)) }.expect("an IOSurface");
+                assert_eq!(unsafe { s.lock(IOSurfaceLockOptions::empty(), null_mut()) }, 0);
+                let (base, stride) = (s.base_address().cast::<u8>().as_ptr(), s.bytes_per_row());
+                let mut r = (i as u64 + 1).wrapping_mul(0x9e3779b97f4a7c15);
+                for y in 0..h as usize {
+                    for x in 0..w as usize {
+                        r ^= r << 13;
+                        r ^= r >> 7;
+                        r ^= r << 17;
+                        let v = (((x + i as usize * 3) / 20 + y / 20) % 2 * 160 + 40 + (r & 31) as usize) as u8;
+                        // SAFETY: inside the locked surface, above the strip.
+                        unsafe { base.add(y * stride + x * 4).copy_from([v, v, v, 255].as_ptr(), 4) };
+                    }
+                }
+                unsafe { s.unlock(IOSurfaceLockOptions::empty(), null_mut()) };
+                s
+            })
+            .collect();
+        let pictures = |pace: u64| {
+            let mut e = ExportEncoder::new(cfg()).unwrap();
+            let mut packets = vec![];
+            for (i, s) in frames.iter().enumerate() {
+                e.encode(handle(s), i as u32, (i as u32).is_multiple_of(GOP)).unwrap();
+                std::thread::sleep(std::time::Duration::from_millis(pace));
+                packets.extend(e.packets().unwrap());
+            }
+            packets.extend(e.close().unwrap());
+            let picture = |d: &[u8]| {
+                let mut at = 0;
+                while at + 4 < d.len() && d[at + 4] & 0x1f == 6 {
+                    at += 4 + u32::from_be_bytes(d[at..at + 4].try_into().unwrap()) as usize;
+                }
+                d[at..].to_vec()
+            };
+            packets.iter().map(|p| picture(&p.data)).collect::<Vec<_>>()
+        };
+        let burst = pictures(0);
+        for pace in [1, 8] {
+            let paced = pictures(pace);
+            assert_eq!(burst.len(), paced.len());
+            let at = burst.iter().zip(&paced).position(|(a, b)| a != b);
+            assert_eq!(at, None, "{encoder}: frames {pace} ms apart part from a burst at packet {at:?}");
+        }
+    }
+
     #[test]
     fn encodes_reordered_closed_gops_from_a_tagged_surface() {
         for (codec, hardware) in [("avc", true), ("hevc", true), ("avc", false), ("hevc", false)] {
@@ -496,7 +596,7 @@ mod tests {
             assert!(second.key && (second.pts - KEY_SECONDS).abs() < 1e-9, "{codec} hardware {hardware}: the forced keyframe starts its chunk");
             assert!(packets[..GOP as usize].iter().all(|p| p.pts < KEY_SECONDS), "{codec} hardware {hardware}: no frame crosses into the next chunk");
             let keys: Vec<f64> = packets.iter().filter(|p| p.key).map(|p| p.pts).collect();
-            assert!(packets.iter().all(|p| p.key == ((p.pts * FPS).round() as u32 % GOP == 0)), "{codec} hardware {hardware}: keyframes only where forced, not at {keys:?}");
+            assert!(packets.iter().all(|p| p.key == ((p.pts * FPS).round() as u32).is_multiple_of(GOP)), "{codec} hardware {hardware}: keyframes only where forced, not at {keys:?}");
             assert!(packets.iter().any(|p| p.pts > p.dts + 1e-9), "{codec} hardware {hardware}: frames are reordered (B-frames)");
             assert!(packets.windows(2).all(|w| w[0].dts < w[1].dts), "{codec} hardware {hardware}: decode times climb");
         }
