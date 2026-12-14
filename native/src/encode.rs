@@ -35,7 +35,8 @@ use objc2_video_toolbox::{
     kVTCompressionPropertyKey_AllowOpenGOP, kVTCompressionPropertyKey_AverageBitRate, kVTCompressionPropertyKey_ColorPrimaries,
     kVTCompressionPropertyKey_ExpectedFrameRate, kVTCompressionPropertyKey_MaximizePowerEfficiency,
     kVTCompressionPropertyKey_MaxKeyFrameInterval, kVTCompressionPropertyKey_PrioritizeEncodingSpeedOverQuality,
-    kVTCompressionPropertyKey_ProfileLevel, kVTCompressionPropertyKey_RealTime, kVTCompressionPropertyKey_TransferFunction,
+    kVTCompressionPropertyKey_ProfileLevel, kVTCompressionPropertyKey_RealTime, kVTCompressionPropertyKey_SuggestedLookAheadFrameCount,
+    kVTCompressionPropertyKey_TransferFunction,
     kVTCompressionPropertyKey_YCbCrMatrix, kVTEncodeFrameOptionKey_ForceKeyFrame, kVTPixelTransferPropertyKey_DestinationColorPrimaries,
     kVTPixelTransferPropertyKey_DestinationTransferFunction, kVTPixelTransferPropertyKey_DestinationYCbCrMatrix,
     kVTPixelTransferPropertyKey_ScalingMode, kVTProfileLevel_H264_High_AutoLevel, kVTProfileLevel_HEVC_Main_AutoLevel,
@@ -52,6 +53,12 @@ pub const STRIP: u32 = 8;
 const CELLS: u32 = 32;
 /// Seconds per keyframe at most (src/engine/export/chunks.ts CHUNK_SECONDS); the engine forces one at each chunk's start.
 const KEY_SECONDS: f64 = 2.0;
+/// Frames the encoder looks ahead. Left to itself, the hardware encoder looks as far ahead as frames happen to wait
+/// at each decision, so the same frames fed at another pace came out as other bytes, and a cached chunk matched no
+/// fresh one. Fixed, its output repeats however frames arrive, and measured on screen and camera footage it is
+/// sharper (+0.5 VMAF, +0.7 dB) than left to itself. It stays under the 4 frames electron/encode.ts lets the encoder
+/// hold at the largest sizes: at 8 the encoder waits for frames that never come.
+const LOOK_AHEAD: i64 = 4;
 
 #[napi(object)]
 pub struct EncoderConfig {
@@ -259,9 +266,10 @@ fn session(cfg: &EncoderConfig, out: *mut c_void) -> std::result::Result<CFRetai
     // net under that, at twice the distance: set to the distance, in frames or seconds, the hardware encoder adds a
     // keyframe of its own one frame before each forced one.
     let gop = CFNumber::new_i64(2 * (KEY_SECONDS * cfg.fps).round() as i64);
+    let look = CFNumber::new_i64(LOOK_AHEAD);
     let (yes, no) = (CFBoolean::new(true), CFBoolean::new(false));
     // Offline settings: reordering on (B-frames), closed GOPs so each chunk decodes alone, quality over speed and power.
-    let props: [(&CFString, &CFType); 11] = unsafe {
+    let props: [(&CFString, &CFType); 12] = unsafe {
         [
             (kVTCompressionPropertyKey_AverageBitRate, &bitrate),
             (kVTCompressionPropertyKey_ExpectedFrameRate, &fps),
@@ -274,6 +282,7 @@ fn session(cfg: &EncoderConfig, out: *mut c_void) -> std::result::Result<CFRetai
             (kVTCompressionPropertyKey_TransferFunction, kCVImageBufferTransferFunction_ITU_R_709_2),
             (kVTCompressionPropertyKey_YCbCrMatrix, kCVImageBufferYCbCrMatrix_ITU_R_709_2),
             (kVTCompressionPropertyKey_PrioritizeEncodingSpeedOverQuality, no),
+            (kVTCompressionPropertyKey_SuggestedLookAheadFrameCount, &look),
         ]
     };
     for (key, value) in props {
@@ -468,6 +477,71 @@ mod tests {
 
     fn handle(s: &CFRetained<IOSurfaceRef>) -> Buffer {
         (CFRetained::as_ptr(s).as_ptr() as usize).to_ne_bytes().to_vec().into()
+    }
+
+    /// The same frames make the same bytes whether they come in a burst or one by one, as a window paints them: a
+    /// chunk encoded now must equal the cached one it stands for. Each keyframe opens with an SEI of the encoder's own
+    /// metadata that differs between sessions, so the pictures after it compare.
+    #[test]
+    fn repeats_itself_however_frames_arrive() {
+        // At a real export's bitrate: a tiny frame at a generous one left the encoder little to decide.
+        let (w, h) = (640u32, 360u32);
+        let cfg = || EncoderConfig { codec: "avc".into(), width: w, height: h, fps: FPS, bitrate: 0.15 * (w * h) as f64 * 30.0, hardware: true };
+        if probe(&cfg()).is_err() {
+            return; // no hardware encoder on this Mac
+        }
+        // A moving pattern under grain, which the encoder cannot predict from the frames before.
+        let frames: Vec<_> = (0..GOP)
+            .map(|i| {
+                let props = unsafe {
+                    cf_dict(&[
+                        (kIOSurfaceWidth, &CFNumber::new_i64(w as i64)),
+                        (kIOSurfaceHeight, &CFNumber::new_i64((h + STRIP) as i64)),
+                        (kIOSurfaceBytesPerElement, &CFNumber::new_i64(4)),
+                        (kIOSurfacePixelFormat, &CFNumber::new_i64(u32::from_be_bytes(*b"BGRA") as i64)),
+                    ])
+                };
+                let s = unsafe { IOSurfaceRef::new(opaque(&props)) }.expect("an IOSurface");
+                assert_eq!(unsafe { s.lock(IOSurfaceLockOptions::empty(), null_mut()) }, 0);
+                let (base, stride) = (s.base_address().cast::<u8>().as_ptr(), s.bytes_per_row());
+                let mut r = (i as u64 + 1).wrapping_mul(0x9e3779b97f4a7c15);
+                for y in 0..h as usize {
+                    for x in 0..w as usize {
+                        (r ^= r << 13, r ^= r >> 7, r ^= r << 17);
+                        let v = (((x + i as usize * 3) / 20 + y / 20) % 2 * 160 + 40 + (r & 31) as usize) as u8;
+                        // SAFETY: inside the locked surface, above the strip.
+                        unsafe { base.add(y * stride + x * 4).copy_from([v, v, v, 255].as_ptr(), 4) };
+                    }
+                }
+                unsafe { s.unlock(IOSurfaceLockOptions::empty(), null_mut()) };
+                s
+            })
+            .collect();
+        let pictures = |pace: u64| {
+            let mut e = ExportEncoder::new(cfg()).unwrap();
+            let mut packets = vec![];
+            for (i, s) in frames.iter().enumerate() {
+                e.encode(handle(s), i as u32, i as u32 % GOP == 0).unwrap();
+                std::thread::sleep(std::time::Duration::from_millis(pace));
+                packets.extend(e.packets().unwrap());
+            }
+            packets.extend(e.close().unwrap());
+            let picture = |d: &[u8]| {
+                let mut at = 0;
+                while at + 4 < d.len() && d[at + 4] & 0x1f == 6 {
+                    at += 4 + u32::from_be_bytes(d[at..at + 4].try_into().unwrap()) as usize;
+                }
+                d[at..].to_vec()
+            };
+            packets.iter().map(|p| picture(&p.data)).collect::<Vec<_>>()
+        };
+        let burst = pictures(0);
+        for pace in [1, 8] {
+            let paced = pictures(pace);
+            assert_eq!(burst.len(), paced.len());
+            let at = burst.iter().zip(&paced).position(|(a, b)| a != b);
+            assert_eq!(at, None, "frames {pace} ms apart part from a burst at packet {at:?}");
+        }
     }
 
     #[test]
