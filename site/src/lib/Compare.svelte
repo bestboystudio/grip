@@ -3,7 +3,7 @@
      whole frame moves the split: a press anywhere jumps it there and a drag follows, the arrow keys step it, and a
      screen reader reads a slider. Its thumb is the handle's width, so a touch on the handle takes it, where a touch
      screen moves a range only by its thumb; the split then runs from half a thumb in from one edge to half a thumb in
-     from the other, as the thumb does. The labels ride the handle, as in Malini's before and after: Before left of the
+     from the other, as the thumb does. The labels ride the handle: Before left of the
      line and After right of it, at the pointer's height, while the pointer is near the line, a drag holds it, or the
      keyboard moves it, and each only where it fits between the line and the frame's edge. -->
 <script lang="ts">
@@ -26,7 +26,7 @@
 
 	const THUMB = 44; // px, --thumb
 	const REACH = 14; // px either side of the line where the pointer shows the labels
-	const OFFSET = 22; // px from the line to a label: 6px clear of the knob, as in Malini
+	const OFFSET = 22; // px from the line to a label: 6px clear of the knob
 	const EDGE = 6; // px a label keeps clear of the frame's edge
 	const HALF = 9; // px, half a label's height
 

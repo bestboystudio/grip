@@ -1,5 +1,5 @@
 // Tooltip attachment: `<button {@attach tooltip('Undo', '⌘Z')}>`. One shared bubble in the top layer
-// (styles: .tooltip in theme.css), ported from malini's hyper-ui tooltip. Opens after a hover delay; while it
+// (styles: .tooltip in theme.css). Opens after a hover delay; while it
 // is open, moving to the next control glides the bubble there and morphs its text instead of reopening.
 // Shows instantly on keyboard focus. It also labels icon-only buttons for screen readers when they have no
 // aria-label of their own.
