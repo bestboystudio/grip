@@ -31,9 +31,9 @@ use objc2_core_video::{
 use objc2_foundation::{NSArray, NSData, NSDictionary, NSNumber, NSString};
 use objc2_io_surface::{IOSurfaceLockOptions, IOSurfaceRef};
 use objc2_video_toolbox::{
-    VTCompressionSession, VTEncodeInfoFlags, VTPixelTransferSession, VTSessionSetProperty, kVTCompressionPropertyKey_AllowFrameReordering,
+    VTCompressionSession, VTEncodeInfoFlags, VTPixelTransferSession, VTSessionCopyProperty, VTSessionSetProperty, kVTCompressionPropertyKey_AllowFrameReordering,
     kVTCompressionPropertyKey_AllowOpenGOP, kVTCompressionPropertyKey_AverageBitRate, kVTCompressionPropertyKey_ColorPrimaries,
-    kVTCompressionPropertyKey_ExpectedFrameRate, kVTCompressionPropertyKey_MaximizePowerEfficiency,
+    kVTCompressionPropertyKey_EncoderID, kVTCompressionPropertyKey_ExpectedFrameRate, kVTCompressionPropertyKey_MaximizePowerEfficiency,
     kVTCompressionPropertyKey_MaxKeyFrameInterval, kVTCompressionPropertyKey_PrioritizeEncodingSpeedOverQuality,
     kVTCompressionPropertyKey_ProfileLevel, kVTCompressionPropertyKey_RealTime, kVTCompressionPropertyKey_SuggestedLookAheadFrameCount,
     kVTCompressionPropertyKey_TransferFunction,
@@ -57,7 +57,8 @@ const KEY_SECONDS: f64 = 2.0;
 /// at each decision, so the same frames fed at another pace came out as other bytes, and a cached chunk matched no
 /// fresh one. Fixed, its output repeats however frames arrive, and measured on screen and camera footage it is
 /// sharper (+0.5 VMAF, +0.7 dB) than left to itself. It stays under the 4 frames electron/encode.ts lets the encoder
-/// hold at the largest sizes: at 8 the encoder waits for frames that never come.
+/// hold at the largest sizes: at 8 the encoder waits for frames that never come. A VM's paravirtualized encoder gets
+/// none: its bytes part with the pace whatever the look-ahead, and with one set, an export there stalls for good.
 const LOOK_AHEAD: i64 = 4;
 
 #[napi(object)]
@@ -241,6 +242,15 @@ impl Drop for ExportEncoder {
     }
 }
 
+/// The ID of the encoder `s` runs on, such as `com.apple.videotoolbox.videoencoder.ave.avc`, or `paravirtualized:` and
+/// the host's in a VM.
+fn encoder_id(s: &VTCompressionSession) -> String {
+    let mut v: *mut CFType = null_mut();
+    unsafe { VTSessionCopyProperty(s, kVTCompressionPropertyKey_EncoderID, None, (&raw mut v).cast()) };
+    let v = NonNull::new(v).map(|v| unsafe { CFRetained::from_raw(v) });
+    v.as_deref().and_then(|v| v.downcast_ref::<CFString>()).map_or_else(String::new, |s| s.to_string())
+}
+
 /// A compression session for `cfg` that calls `on_frame` with `out`, a `*const Mutex<Out>` that outlives the session.
 fn session(cfg: &EncoderConfig, out: *mut c_void) -> std::result::Result<CFRetained<VTCompressionSession>, String> {
     let hevc = cfg.codec == "hevc";
@@ -266,10 +276,9 @@ fn session(cfg: &EncoderConfig, out: *mut c_void) -> std::result::Result<CFRetai
     // net under that, at twice the distance: set to the distance, in frames or seconds, the hardware encoder adds a
     // keyframe of its own one frame before each forced one.
     let gop = CFNumber::new_i64(2 * (KEY_SECONDS * cfg.fps).round() as i64);
-    let look = CFNumber::new_i64(LOOK_AHEAD);
     let (yes, no) = (CFBoolean::new(true), CFBoolean::new(false));
     // Offline settings: reordering on (B-frames), closed GOPs so each chunk decodes alone, quality over speed and power.
-    let props: [(&CFString, &CFType); 12] = unsafe {
+    let props: [(&CFString, &CFType); 11] = unsafe {
         [
             (kVTCompressionPropertyKey_AverageBitRate, &bitrate),
             (kVTCompressionPropertyKey_ExpectedFrameRate, &fps),
@@ -282,7 +291,6 @@ fn session(cfg: &EncoderConfig, out: *mut c_void) -> std::result::Result<CFRetai
             (kVTCompressionPropertyKey_TransferFunction, kCVImageBufferTransferFunction_ITU_R_709_2),
             (kVTCompressionPropertyKey_YCbCrMatrix, kCVImageBufferYCbCrMatrix_ITU_R_709_2),
             (kVTCompressionPropertyKey_PrioritizeEncodingSpeedOverQuality, no),
-            (kVTCompressionPropertyKey_SuggestedLookAheadFrameCount, &look),
         ]
     };
     for (key, value) in props {
@@ -293,6 +301,9 @@ fn session(cfg: &EncoderConfig, out: *mut c_void) -> std::result::Result<CFRetai
         }
     }
     unsafe { VTSessionSetProperty(&s, kVTCompressionPropertyKey_MaximizePowerEfficiency, Some(no)) };
+    if !encoder_id(&s).starts_with("paravirtualized:") {
+        unsafe { VTSessionSetProperty(&s, kVTCompressionPropertyKey_SuggestedLookAheadFrameCount, Some(&CFNumber::new_i64(LOOK_AHEAD))) };
+    }
     let r = unsafe { s.prepare_to_encode_frames() };
     if r != 0 {
         return Err(format!("VTCompressionSessionPrepareToEncodeFrames failed ({r})"));
@@ -493,15 +504,10 @@ mod tests {
         // Which encoder ran, and the look-ahead it holds, for a failure on a Mac this one is not.
         let encoder = {
             let e = ExportEncoder::new(cfg()).unwrap();
-            let copy = |key: &CFString| {
-                let mut v: *mut CFType = null_mut();
-                unsafe { objc2_video_toolbox::VTSessionCopyProperty(&e.session, key, None, (&raw mut v).cast()) };
-                NonNull::new(v).map(|v| unsafe { CFRetained::from_raw(v) })
-            };
-            let (id, look) = unsafe { (objc2_video_toolbox::kVTCompressionPropertyKey_EncoderID, kVTCompressionPropertyKey_SuggestedLookAheadFrameCount) };
-            let (id, look) = (copy(id), copy(look));
-            let id = id.as_deref().and_then(|v| v.downcast_ref::<CFString>()).map_or("an encoder with no ID".into(), |s| s.to_string());
-            format!("{id} looking {:?} frames ahead", look.as_deref().and_then(|v| v.downcast_ref::<CFNumber>()?.as_i64()))
+            let mut v: *mut CFType = null_mut();
+            unsafe { VTSessionCopyProperty(&e.session, kVTCompressionPropertyKey_SuggestedLookAheadFrameCount, None, (&raw mut v).cast()) };
+            let look = NonNull::new(v).map(|v| unsafe { CFRetained::from_raw(v) });
+            format!("{} looking {:?} frames ahead", encoder_id(&e.session), look.as_deref().and_then(|v| v.downcast_ref::<CFNumber>()?.as_i64()))
         };
         if encoder.starts_with("paravirtualized:") {
             // A VM, such as the CI runner, hands frames to its host's encoder, whose bytes part with the pace whatever

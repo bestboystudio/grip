@@ -52,6 +52,7 @@ Encoding, muxing, and delivery of the final video.
   The look-ahead stays under the 4 frames `electron/encode.ts` lets the encoder hold at the largest sizes: at 8 the encoder waits for frames that never come.
   The software encoder never repeats its bytes: two sessions on the same frames part within a few frames, so byte checks hold on a Mac's own hardware encoder only.
   A VM such as the CI runner has a paravirtualized one that hands frames to its host's encoder, and its bytes part with the pace whatever the look-ahead.
+  So it gets no look-ahead: with one set, an export in a VM stalls for good.
   Any change to the encode path runs `node scripts/export-eval/eval.ts` before it lands: every project at hand exports through the old engine and the new, and it fails on other frames or audio, on VMAF against each engine's own studio export worse than the old by more than 0.5 or PSNR by more than 1, or on a studio export under 34 dB from the frames the engine drew.
 - The background render yields to everything: recording, an export, preview playback, battery power, and a hot Mac stop it.
   The cache evicts least recently used chunks past its budget and refuses writes that would leave a recording less than 20 GB.
