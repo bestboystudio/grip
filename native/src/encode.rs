@@ -596,7 +596,8 @@ mod tests {
             assert!(second.key && (second.pts - KEY_SECONDS).abs() < 1e-9, "{codec} hardware {hardware}: the forced keyframe starts its chunk");
             assert!(packets[..GOP as usize].iter().all(|p| p.pts < KEY_SECONDS), "{codec} hardware {hardware}: no frame crosses into the next chunk");
             let keys: Vec<f64> = packets.iter().filter(|p| p.key).map(|p| p.pts).collect();
-            assert!(packets.iter().all(|p| p.key == ((p.pts * FPS).round() as u32).is_multiple_of(GOP)), "{codec} hardware {hardware}: keyframes only where forced, not at {keys:?}");
+            // The hardware encoder may add a keyframe of its own at a scene change; every forced one must be there.
+            assert!(packets.iter().all(|p| p.key || !((p.pts * FPS).round() as u32).is_multiple_of(GOP)), "{codec} hardware {hardware}: a keyframe wherever forced, only at {keys:?}");
             assert!(packets.iter().any(|p| p.pts > p.dts + 1e-9), "{codec} hardware {hardware}: frames are reordered (B-frames)");
             assert!(packets.windows(2).all(|w| w[0].dts < w[1].dts), "{codec} hardware {hardware}: decode times climb");
         }

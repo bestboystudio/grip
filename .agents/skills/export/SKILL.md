@@ -12,6 +12,7 @@ Encoding, muxing, and delivery of the final video.
   Frame reordering is on, so the encoder writes B-frames: at the same size, full-motion footage (a game) gains 3 VMAF on H.264 and 9 on HEVC, where a browser's encoder, with reordering off, lost 13 on HEVC alone.
   Each chunk is a closed GOP, forced on its first frame; with reordering, decode order still keeps each GOP whole, so the packet count tells the chunk, and the engine fails the export rather than cache a packet off its chunk.
   The hardware encoder adds a keyframe of its own one frame before each forced one when its interval, in frames or seconds, equals the chunk; the interval is set to twice the chunk, as a net only.
+  The hardware encoder also adds keyframes of its own at scene changes inside a chunk; each closes a GOP, so the chunk still decodes alone, and only a chunk's first packet must be a keyframe.
   The software encoders refuse the open GOP property (-12900) and stay closed anyway; a VM such as the CI runner has only them.
 - The window is the frame: the engine's canvas fills it, and a strip under the canvas carries the frame's index plus one as 32 cells, all black for none.
   Main reads the strip off each paint, encodes the frame it names once, in order, and crops the strip off through the pixel transfer (clean aperture), which also converts the sRGB canvas to BT.709 limited range with no gamma change.
