@@ -364,11 +364,13 @@ async function encoderSession(encoders: Encoders, codec: 'avc' | 'hevc', { bitra
     if (pk.config) config = { codec: codecString(codec, pk.config), codedWidth: width, codedHeight: height, description: pk.config, colorSpace: { primaries: 'bt709', transfer: 'bt709', matrix: 'bt709', fullRange: false } }
     const c = chunks.find((x) => x.packets.length < x.to - x.from)
     if (!c) return console.warn('[export] a packet past its chunks')
-    // Decode order keeps each closed GOP whole, so the count tells the chunk, and a keyframe comes every gop packets
+    // Decode order keeps each closed GOP whole, so the count tells the chunk, and a keyframe opens every gop packets
     // (a warm-up spans several). A chunk is only reusable with every one of its frames and none of another's: a packet
-    // off its chunk fails the export rather than poison the cache.
+    // off its chunk fails the export rather than poison the cache. A keyframe the encoder adds on its own inside a
+    // chunk (the hardware H.264 encoder at a hard cut once it looks ahead, the software one at any cut) changes
+    // nothing it holds, so it passes: an export that failed at every cut was what users hit.
     const inside = pk.pts > (c.from - 0.5) / fps && pk.pts < (c.to - 0.5) / fps
-    if (!inside || (c.packets.length % gop === 0) !== pk.key) throw new Error(`The video encoder put a frame in the wrong chunk: ${pk.key ? 'key' : 'delta'} at ${pk.pts.toFixed(4)} s as packet ${c.packets.length} of frames ${c.from}-${c.to}.`)
+    if (!inside || (c.packets.length % gop === 0 && !pk.key)) throw new Error(`The video encoder put a frame in the wrong chunk: ${pk.key ? 'key' : 'delta'} at ${pk.pts.toFixed(4)} s as packet ${c.packets.length} of frames ${c.from}-${c.to}.`)
     c.packets.push(new EncodedPacket(pk.data, pk.key ? 'key' : 'delta', pk.pts, 1 / fps))
     if (c.packets.length === c.to - c.from) c.full()
   })

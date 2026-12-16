@@ -156,6 +156,12 @@
       const i = jobs.findIndex((x) => x.id === j.id)
       if (i < 0) jobs.push(j)
       else jobs[i] = j
+      // This project's export failed on its way: the menu opens again with the reason, as it does when one fails
+      // to start. The notification alone went unseen: "no error, and nothing exported" was the report.
+      if (j.bundle === doc.path && j.dest !== 'temp' && j.state === 'failed') {
+        error = j.error ?? 'The export failed.'
+        open = true
+      }
     })
   })
 
