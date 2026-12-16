@@ -443,6 +443,51 @@ mod tests {
         s
     }
 
+    /// `painted`, but a hard cut at frame `cut`: from there on, another picture with nothing in common with the one
+    /// before, as a recording that switches apps or windows shows.
+    fn painted_cut(index: u32, cut: u32) -> CFRetained<IOSurfaceRef> {
+        let s = painted(index);
+        if index < cut {
+            return s;
+        }
+        assert_eq!(unsafe { s.lock(IOSurfaceLockOptions::empty(), null_mut()) }, 0);
+        let (base, stride) = (s.base_address().cast::<u8>().as_ptr(), s.bytes_per_row());
+        for y in 0..H as usize {
+            for x in 0..W as usize {
+                let v = (((x * 7 + y * 3 + index as usize * 5) / 13) % 3 * 90 + 20) as u8;
+                // SAFETY: inside the locked surface, above the strip.
+                unsafe { base.add(y * stride + x * 4).copy_from([v, 255 - v, v / 2, 255].as_ptr(), 4) };
+            }
+        }
+        unsafe { s.unlock(IOSurfaceLockOptions::empty(), null_mut()) };
+        s
+    }
+
+    /// A hard cut in the middle of a chunk gets a keyframe of the encoder's own (the hardware H.264 encoder's once it
+    /// looks ahead, the software encoders' always), which the engine accepts: what it needs holds across the cut, one
+    /// packet a frame, the forced keyframe opening the next chunk at packet GOP, and no frame crossing into it.
+    #[test]
+    fn keeps_chunks_whole_across_a_hard_cut() {
+        for (codec, hardware) in [("avc", true), ("hevc", true), ("avc", false), ("hevc", false)] {
+            let cfg = || EncoderConfig { codec: codec.into(), width: W, height: H, fps: FPS, bitrate: 2e6, hardware };
+            if probe(&cfg()).is_err() {
+                continue; // a VM has no hardware encoder
+            }
+            let mut e = ExportEncoder::new(cfg()).unwrap();
+            let mut packets = vec![];
+            for i in 0..2 * GOP {
+                e.encode(handle(&painted_cut(i, GOP / 2 + 9)), i, i % GOP == 0).unwrap();
+                packets.extend(e.packets().unwrap());
+            }
+            packets.extend(e.close().unwrap());
+            assert_eq!(packets.len() as u32, 2 * GOP, "{codec} hardware {hardware}: one packet a frame");
+            let second = &packets[GOP as usize];
+            assert!(second.key && (second.pts - KEY_SECONDS).abs() < 1e-9, "{codec} hardware {hardware}: the forced keyframe opens the chunk after the cut");
+            assert!(packets[..GOP as usize].iter().all(|p| p.pts < KEY_SECONDS), "{codec} hardware {hardware}: no frame crosses into the next chunk");
+            assert!(packets.windows(2).all(|w| w[0].dts < w[1].dts), "{codec} hardware {hardware}: decode times climb");
+        }
+    }
+
     /// A surface of `w` by H plus the strip, black with a white column at x `at`.
     fn column(w: u32, at: usize) -> CFRetained<IOSurfaceRef> {
         let props = unsafe {
