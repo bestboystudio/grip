@@ -1119,7 +1119,18 @@ mod tests {
         // A busy CI VM oversleeps by a few hundred ms, so expect the time that really passed.
         let started = Instant::now();
         sleep(1.5);
-        let paused_at = SESSION.source_secs(clock::now_ns()).unwrap();
+        // Pause right after a written frame: one the VM lost just before is not the pause's hole.
+        let tracks = slot().rec.as_ref().unwrap().tracks.clone();
+        let paused_at = loop {
+            let last = lock(&tracks.video).as_ref().and_then(|v| v.last_time()).unwrap_or(f64::MIN);
+            let now = SESSION.source_secs(clock::now_ns()).unwrap();
+            if now - last < 0.05 {
+                break now;
+            }
+            assert!(started.elapsed().as_secs() < 30, "no frames: the last at {last} s of {now}");
+            sleep(0.001);
+        };
+        drop(tracks);
         assert_eq!(pause(), RecState::Paused);
         let paused = Instant::now();
         assert_eq!(pause(), RecState::Paused, "idempotent");
@@ -1145,7 +1156,7 @@ mod tests {
         pts.sort_by(f64::total_cmp);
         let after = pts.partition_point(|&t| t <= paused_at);
         let gap = pts[after] - pts[after - 1];
-        assert!(gap < 0.2, "frame gap at the pause ({paused_at} s): {gap}");
+        assert!(gap < 0.2, "frame gap at the pause ({paused_at} s): {gap}, {:?}", &pts[after - 1..=after]);
         assert!(pts.len() > 60, "{} frames", pts.len());
 
         // Input events ran on the session clock: the pointer is there from the start, nothing

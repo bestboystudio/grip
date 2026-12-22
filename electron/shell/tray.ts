@@ -7,9 +7,10 @@
 // included. A blue dot marks an update waiting for a restart, and an outlined one a check or
 // download under way. The update card hangs under the icon (electron/shell/update.ts); a click on
 // the icon closes it, as it closes a menu.
-import { app, Menu, nativeImage, shell, Tray, type MenuItemConstructorOptions } from 'electron'
+import { app, Menu, nativeImage, screen, shell, Tray, type MenuItemConstructorOptions } from 'electron'
 import { join } from 'node:path'
 import { native } from '../native.ts'
+import { menuAt } from '../windows.ts'
 import { exportListeners, exportMenuItems, exportStatus } from '../export.ts'
 import { ring } from './png.ts'
 import { accountMenuItems } from '../account.ts'
@@ -82,7 +83,11 @@ async function template(): Promise<MenuItemConstructorOptions[]> {
 export function createTray() {
   tray = new Tray(icon('trayTemplate.png'))
   tray.setToolTip('Record or take a screenshot')
-  const pop = async () => tray?.popUpContextMenu(Menu.buildFromTemplate(await template()))
+  const pop = async () => {
+    const menu = Menu.buildFromTemplate(await template())
+    menuAt(screen.getCursorScreenPoint())
+    tray?.popUpContextMenu(menu)
+  }
   void recentRows().catch(() => {}) // makes Recent's thumbnails now, so the first right-click opens at once
   // One click to capture: the picker, or during a take what its controls would do (Finish, Cancel before it
   // records, nothing while it saves), or the controls when they are hidden, with no menu to land in the

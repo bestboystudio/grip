@@ -5,7 +5,7 @@ import { appendFileSync, mkdirSync, readdirSync, readFileSync, statSync, writeFi
 import { join } from 'node:path'
 import { release } from 'node:os'
 import { registerMediaProtocol } from './media.ts'
-import { hidden, offSpaceListeners, openWindow, prompt, updateDock, watchDisplays } from './windows.ts'
+import { hidden, offSpaceListeners, openWindow, prompt, updateDock, watchDisplays, watchSpaces } from './windows.ts'
 import { log, setLogSink } from './log.ts'
 import { cancelQuit, confirmQuit, inFlight, quitPrompt, quitSettled, settle } from './work.ts'
 import { registerRecording } from './recording.ts'
@@ -161,6 +161,7 @@ app.whenReady().then(() => {
   registerTip()
   registerAgents()
   watchDisplays()
+  watchSpaces()
   ready = true
 
   const updated = restartedToUpdate()

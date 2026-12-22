@@ -3,7 +3,7 @@
 // #/result, #/grant, #/demo, #/update.
 // Windows remember their position per display, come back on screen when a display goes away, and
 // drive the dock icon: it shows while a normal window is open, and hides during a recording.
-import { app, BrowserWindow, dialog, screen, type BrowserWindowConstructorOptions, type MessageBoxOptions } from 'electron'
+import { app, BrowserWindow, dialog, screen, systemPreferences, type BrowserWindowConstructorOptions, type MessageBoxOptions, type Point } from 'electron'
 import { join } from 'node:path'
 import { native } from './native.ts'
 import { log } from './log.ts'
@@ -133,11 +133,41 @@ let dialogs = 0
  *  window activates Grip, macOS keeps the other app's menu bar. Setting the policy Grip has already does
  *  nothing, so it is set each time, never cached: macOS can change it too (opening Grip from Finder). */
 function dock(want: boolean) {
-  if (app.dock) app.setActivationPolicy(want ? 'regular' : 'accessory')
+  if (app.dock) app.setActivationPolicy(want && !aside ? 'regular' : 'accessory')
 }
-const dockFor = (kind: string) => !hidden && NORMAL.has(kind) && dock(true)
+function dockFor(kind: string) {
+  if (hidden || !NORMAL.has(kind)) return
+  if (kind !== 'recorder') aside = null // it takes the user to its own Space; the toolbar floats over this one
+  dock(true)
+}
+
+/** Where a menu of ours opened over another app's fullscreen window: no dock icon while that display shows it. */
+let aside: Point | null = null
+/** Call before a menu of ours pops up at `at`. macOS shows the menus of an app with a dock icon on that app's
+ *  own Spaces only: over another app's fullscreen window, the toolbar's menus opened out of sight and took
+ *  every click until one closed them. An app without the icon has its menus where the user is. The icon comes
+ *  back once the display leaves that Space, Grip comes forward, or a normal window or a dialog shows, not as
+ *  the menu closes: turned regular over the fullscreen window, macOS takes the user to Grip's own Space. */
+export function menuAt(at: Point) {
+  if (hidden || !overFullscreen(at)) return
+  aside = { x: at.x, y: at.y }
+  dock(false)
+}
+/** The display at `at` shows another app's fullscreen window. Over one of ours, menus show as they are. */
+function overFullscreen(at: Point): boolean {
+  const { id } = screen.getDisplayNearestPoint(at)
+  const ours = (w: BrowserWindow) => !w.isDestroyed() && w.isFullScreen() && screen.getDisplayMatching(w.getBounds()).id === id && native.onActiveSpace(w.getNativeWindowHandle())
+  return native.onFullscreenSpace(id) && !BrowserWindow.getAllWindows().some(ours)
+}
+/** The user went to another Space, or Grip came forward: the dock icon a menu took comes back. */
+export function watchSpaces() {
+  const back = () => aside && updateDock()
+  systemPreferences.subscribeWorkspaceNotification('NSWorkspaceActiveSpaceDidChangeNotification', back)
+  app.on('did-become-active', back)
+}
 
 export function updateDock() {
+  if (aside && (dialogs > 0 || app.isActive() || !overFullscreen(aside))) aside = null
   dock(dialogs > 0 || BrowserWindow.getAllWindows().some((w) => !w.isDestroyed() && w.isVisible() && NORMAL.has(kinds.get(w) ?? '')))
 }
 

@@ -84,7 +84,7 @@ import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import { addRecent, canonical, importImage, importVideo, liveRecording, projectsDir, recoveredAtLaunch } from '../projects.ts'
 import { CANCELLED, capture, engine, recordingEvents, recordingName, type StartRequest } from '../recording.ts'
 import { native } from '../native.ts'
-import { activeDisplay, hidden, hiddenAnswer, openWindow, prompt, protect, reveal, sendAll, windowsOf, withDock } from '../windows.ts'
+import { activeDisplay, hidden, hiddenAnswer, menuAt, openWindow, prompt, protect, reveal, sendAll, windowsOf, withDock } from '../windows.ts'
 export { protect }
 import { arrangement, inPlaceOf, onePer, place, reachable, spotOn, underCamera } from './bounds.ts'
 import { pngInfo, withScale } from './png.ts'
@@ -1537,6 +1537,7 @@ export function registerRecorder() {
         if (item) setImmediate(() => ((picked = item.id ?? null), closed()))
         return
       }
+      menuAt(win.getBounds())
       Menu.buildFromTemplate(build(items)).popup({ window: win, x: Math.round(x), y: Math.round(y), callback: closed })
     })
   })
