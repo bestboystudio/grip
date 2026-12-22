@@ -19,6 +19,9 @@
 //             one is. The picker opened twice, the second time as the shortcut opens it, shows the toolbar and
 //             every overlay on this Space, none off it (electron/windows.ts, reveal). It takes the
 //             keyboard and covers every display for a moment each time.
+//   fullscreen On screen, run only when named: another app goes fullscreen for some seconds, and the toolbar's
+//             menu opens over it, not on a desktop out of sight (electron/windows.ts, menuAt). Grip has no Dock
+//             icon meanwhile, and has it back once that app is gone. Needs `swift` (Xcode's tools).
 //   moved     The toolbar and the tooltip window, shown off the user's Space, give way to fresh ones, and the next
 //             pick shows the toolbar on it (electron/windows.ts, reveal).
 //   shared    A share that starts or ends under the open toolbar, picking included, shows within 2 s: Present
@@ -31,13 +34,14 @@
 // Each quit is app.quit() through the main process's inspector, what ⌘Q calls: a signal quits only once.
 // Esc, displays coming and going, and drags need real input or hardware: electron/shell/shell.test.ts runs them
 // through the phase reducer, and src/windows/area/drag.test.ts the drag rule.
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { connect } from 'node:net'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import electron from 'electron'
 import { createServer } from 'vite'
+import { native } from '../electron/native.ts'
 import { quitPrompt, type Kind, type Work } from '../electron/work.ts'
 import type { Rect } from '../electron/shell/bounds.ts'
 
@@ -114,10 +118,12 @@ async function launch(name: string, env: Record<string, string> = {}) {
   }
   await until(() => page('recorder'), 90_000, 'the toolbar')
   if (await page('onboarding')) {
-    await invoke('onboarding', 'shell:finish-onboarding').catch(() => {}) // its page goes as it answers
-    // Onboarding ends in the picker; every later launch shows the toolbar alone, which the scenarios wait for.
-    // Left picking, a fresh checkout's first run timed out on the toolbar.
-    await invoke('recorder', 'shell:pick', null)
+    // A fresh checkout: onboarding ends in the picker, and every later launch shows the toolbar alone, which the
+    // scenarios wait for. Asked until its page goes: one still loading does not listen yet, and the run timed out.
+    await until(async () => (await invoke('onboarding', 'shell:finish-onboarding').catch(() => {}), !(await page('onboarding'))), 10_000, 'the end of onboarding')
+    await g.quit()
+    await g.exit()
+    return launch(name, env)
   }
   return g
 }
@@ -142,6 +148,18 @@ async function evaluate(ws: string, expression: string) {
   return res.result.value
 }
 const targets = async (port: number) => (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as Array<{ url: string; type: string; webSocketDebuggerUrl: string }>
+
+/** The windows of process `pid` on the Spaces the user sees, by id: asked of the window server from outside, since
+ *  Electron lists no menu among an app's windows. */
+const onScreen = (pid: number): number[] =>
+  JSON.parse(
+    execFileSync('swift', ['-'], {
+      input: `import CoreGraphics
+      let all = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as! [[String: Any]]
+      print(all.filter { $0["kCGWindowOwnerPID"] as? Int == ${pid} }.compactMap { $0["kCGWindowNumber"] as? Int })`,
+      encoding: 'utf8',
+    }),
+  )
 
 /** Work in flight by kind, from the [work] lines. */
 function inFlight(lines: string[]) {
@@ -340,6 +358,40 @@ const scenarios: Record<string, [env: Record<string, string>, (g: Grip) => Promi
       check(!off.length, `no panel off this Space${off.length ? `: ${off.join(' | ')}` : ''}`)
     },
   ],
+  fullscreen: [
+    { STUDIO_HIDDEN: '' },
+    async (g) => {
+      const main = async (js: string) => evaluate((await targets(INSPECT))[0].webSocketDebuggerUrl, `(() => { const { app, screen } = process.getBuiltinModule('node:module').createRequire(${JSON.stringify(join(repo, 'package.json'))})('electron'); return ${js} })()`)
+      const icon = () => main('app.dock.isVisible()') as Promise<boolean>
+      await g.until(async () => (await g.phase()) === 'toolbar', 10_000, 'the toolbar')
+      check(await icon(), 'the toolbar shows with the Dock icon')
+      // Another app, fullscreen on the display the toolbar is on.
+      const file = join(dir, 'fullscreen.mjs')
+      writeFileSync(
+        file,
+        `import { app, BrowserWindow, screen } from 'electron'
+        app.whenReady().then(() => {
+          const { x, y } = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea
+          new BrowserWindow({ x: x + 50, y: y + 50, backgroundColor: '#264' }).setFullScreen(true)
+        })`,
+      )
+      const display = await main('screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).id')
+      const other = spawn(electron as unknown as string, [file], { stdio: 'ignore' })
+      try {
+        await g.until(() => native.onFullscreenSpace(display), 15_000, 'the other app fullscreen')
+        await sleep(1_500) // its Space slid in
+        const before = onScreen(g.app.pid!)
+        check(before.length, 'the toolbar shows over the fullscreen app')
+        await evaluate((await g.page('recorder'))!.webSocketDebuggerUrl, `void window.studio.invoke('shell:popup', [{ id: 'a', label: 'Alpha' }, { id: 'b', label: 'Beta' }], 40, -62)`)
+        check(await g.until(() => onScreen(g.app.pid!).some((id) => !before.includes(id)), 8_000, 'the menu').catch(() => false), 'its menu shows there too')
+        check(native.onFullscreenSpace(display), 'the user stays with the fullscreen app')
+        check(!(await icon()), 'no Dock icon meanwhile')
+      } finally {
+        other.kill('SIGKILL')
+      }
+      check(await g.until(icon, 8_000, 'the Dock icon').catch(() => false), 'the Dock icon is back once that app is gone')
+    }, // the menu is still open: the launch ends with a kill
+  ],
   moved: [
     { STUDIO_FAKE_OFF_SPACE: 'recorder,tip' },
     async (g) => {
@@ -530,7 +582,7 @@ const scenarios: Record<string, [env: Record<string, string>, (g: Grip) => Promi
 const only = process.argv[2]
 if (only && !scenarios[only]) throw new Error(`no scenario ${only}: ${Object.keys(scenarios).join(', ')}`)
 for (const [name, [env, test]] of Object.entries(scenarios)) {
-  if (only ? name !== only : name === 'spaces') continue // spaces is on screen: only when asked for
+  if (only ? name !== only : env.STUDIO_HIDDEN === '') continue // on screen: only when asked for
   console.log(`\n${name}`)
   let g: Grip | undefined
   try {
