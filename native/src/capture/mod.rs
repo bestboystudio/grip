@@ -149,8 +149,8 @@ pub enum RecordingEvent {
         state: RecState,
     },
     /// The recording goes on, but something needs the user's attention. Sent once per code.
-    /// Codes: camera, input, mic, mic-disconnected, mic-silent, system (an iPhone or iPad's sound),
-    /// disk-low, finish (a track failed to save).
+    /// Codes: camera, input, mic, mic-disconnected, mic-silent, system (an iPhone or iPad's sound, or
+    /// the Mac's beside a window), disk-low, finish (a track failed to save).
     Warning {
         code: String,
         message: String,
@@ -197,6 +197,8 @@ pub struct Tracks {
     size: (usize, usize),
     target: Target,
     lost: Mutex<Option<String>>,
+    /// The stream with a window's sound stopped on its own; the monitor opens another.
+    sound_lost: AtomicBool,
 }
 
 impl Tracks {
@@ -259,6 +261,8 @@ struct Recording {
     fps: f64,
     scale: f64,
     source: Option<Source>,
+    /// A window's sound, when its source does not bring it (sck::prepare).
+    sound: Arc<Mutex<Option<sck::Stream>>>,
     mic: Arc<Mutex<Option<MicRecorder>>>,
     camera: Arc<Mutex<Option<CameraRecorder>>>,
     input: Option<InputRecorder>,
@@ -298,8 +302,8 @@ impl Recording {
             Target::Device { .. } => (sck::Plan { width: 0, height: 0, fps: 0.0, geometry: Default::default() }, None),
             ref t => {
                 let hide_icons = opts.hide_desktop_icons.unwrap_or(false);
-                let (filter, config, plan) = sck::prepare(t, opts.fps, opts.system_audio, hide_icons)?;
-                (plan, Some((filter, config)))
+                let (screen, sound, plan) = sck::prepare(t, opts.fps, opts.system_audio, hide_icons)?;
+                (plan, Some((screen, sound)))
             }
         };
         check("screen")?;
@@ -318,6 +322,7 @@ impl Recording {
             size: (plan.width, plan.height),
             target: opts.target.clone(),
             lost: Mutex::new(None),
+            sound_lost: AtomicBool::new(false),
         });
         let mut rec = Recording {
             fps: plan.fps,
@@ -327,6 +332,7 @@ impl Recording {
             dir,
             tracks,
             source: None,
+            sound: Arc::new(Mutex::new(None)),
             mic: Arc::new(Mutex::new(None)),
             camera: Arc::new(Mutex::new(None)),
             input: None,
@@ -345,10 +351,7 @@ impl Recording {
 
     fn start_parts(
         &mut self,
-        sck: Option<(
-            objc2::rc::Retained<objc2_screen_capture_kit::SCContentFilter>,
-            objc2::rc::Retained<objc2_screen_capture_kit::SCStreamConfiguration>,
-        )>,
+        sck: Option<(sck::Setup, Option<sck::Setup>)>,
         width: usize,
         height: usize,
     ) -> Result<(), String> {
@@ -393,8 +396,11 @@ impl Recording {
         }
         check("stream")?;
         self.source = Some(match (sck, device) {
-            (Some((filter, config)), _) => {
-                Source::Sck(sck::Stream::start(&filter, &config, self.tracks.clone(), self.opts.system_audio)?)
+            (Some((screen, sound)), _) => {
+                if let Some(s) = &sound {
+                    *lock(&self.sound) = Some(sck::Stream::start_sound(s, self.tracks.clone())?);
+                }
+                Source::Sck(sck::Stream::start(&screen, self.tracks.clone())?)
             }
             (None, Some(id)) => {
                 let audio = self.opts.system_audio.then(|| self.dir.join("system.m4a"));
@@ -440,8 +446,15 @@ impl Recording {
     /// warning. A panic in it stops and saves the recording.
     fn spawn_monitor(&self) -> (Arc<AtomicBool>, JoinHandle<()>) {
         let quit = Arc::new(AtomicBool::new(false));
-        let (q, tracks, mic, camera, emit, dir) =
-            (quit.clone(), self.tracks.clone(), self.mic.clone(), self.camera.clone(), self.emit.clone(), self.dir.clone());
+        let (q, tracks, sound, mic, camera, emit, dir) = (
+            quit.clone(),
+            self.tracks.clone(),
+            self.sound.clone(),
+            self.mic.clone(),
+            self.camera.clone(),
+            self.emit.clone(),
+            self.dir.clone(),
+        );
         // Keys recorded from the start: tell the user if Accessibility goes away mid-recording.
         let mut keys = self.input.as_ref().is_some_and(|i| i.warning().is_none());
         // An iPhone or iPad writes its own files, so its write errors are read from it.
@@ -481,6 +494,19 @@ impl Recording {
                     }
                     if tick % 5 != 0 {
                         continue;
+                    }
+                    // Tried again until it opens: a display that just went leaves no main one for a moment.
+                    if tracks.sound_lost.swap(false, Ordering::SeqCst) {
+                        match sck::Stream::reopen_sound(tracks.clone()) {
+                            Ok(s) => {
+                                let old = lock(&sound).replace(s);
+                                old.map(sck::Stream::stop);
+                            }
+                            Err(e) => {
+                                tracks.sound_lost.store(true, Ordering::SeqCst);
+                                warn("system", format!("System audio is not recorded right now. {e}"));
+                            }
+                        }
                     }
                     let (device_video, device_audio) = device.as_ref().map_or((None, None), |errors| errors());
                     let write_error = lock(&tracks.video)
@@ -553,6 +579,13 @@ impl Recording {
         }
     }
 
+    /// Stop what brings the screen and its sound (Source::stop).
+    fn stop_source(&mut self, end: f64) -> Option<Result<crate::camera::DeviceInfo, String>> {
+        let sound = lock(&self.sound).take();
+        sound.map(sck::Stream::stop);
+        self.source.take().and_then(|s| s.stop(end))
+    }
+
     /// Stop everything and finalize the files. Returns the sources and the final reason/message.
     fn finish(mut self, reason: &str, message: Option<String>) -> (RecordingSources, String, Option<String>) {
         #[cfg(test)]
@@ -569,7 +602,7 @@ impl Recording {
             thread::sleep(Duration::from_millis(10));
         }
         self.stop_monitor();
-        let device = self.source.take().and_then(|s| s.stop(end));
+        let device = self.stop_source(end);
         let rel = |f: &str| format!("sources/{f}");
         let mut problems: Vec<String> = vec![];
         // A write error loses some events at most: the file keeps everything else, so it stays.
@@ -659,7 +692,7 @@ impl Recording {
     /// Stop everything and delete what was recorded.
     fn cancel(mut self) {
         self.stop_monitor();
-        let _ = self.source.take().and_then(|s| s.stop(0.0));
+        let _ = self.stop_source(0.0);
         if let Some(i) = self.input.take() {
             let _ = i.stop();
         }
@@ -685,9 +718,7 @@ impl Recording {
 impl Drop for Recording {
     fn drop(&mut self) {
         self.stop_monitor();
-        if let Some(s) = self.source.take() {
-            let _ = s.stop(self.paused_at.or_else(|| SESSION.source_secs(clock::now_ns())).unwrap_or(0.0));
-        }
+        let _ = self.stop_source(self.paused_at.or_else(|| SESSION.source_secs(clock::now_ns())).unwrap_or(0.0));
     }
 }
 
@@ -1304,6 +1335,55 @@ mod tests {
             assert!(!recover::is_fragmented(&file) && decodes(&file) && duration(&file) >= 2.0, "{f} recovered");
         }
         assert!(!dir.join("sources/screen.recovering.mp4").exists());
+    }
+
+    /// How loud `file` is at `hz` in the second from `from` on, 0..1.
+    fn tone(file: &Path, hz: f64, from: f64) -> f64 {
+        let out = Command::new("ffmpeg")
+            .args(["-v", "error", "-ss", &from.to_string(), "-t", "1", "-i"])
+            .arg(file)
+            .args(["-ac", "1", "-ar", "48000", "-f", "f32le", "-"])
+            .output()
+            .unwrap();
+        let samples = out.stdout.as_chunks::<4>().0.iter().map(|b| f32::from_le_bytes(*b) as f64);
+        let (re, im) = samples.enumerate().fold((0.0, 0.0), |(re, im), (i, v)| {
+            let a = i as f64 / 48_000.0 * hz * std::f64::consts::TAU;
+            (re + v * a.cos(), im + v * a.sin())
+        });
+        2.0 * f64::hypot(re, im) / 48_000.0
+    }
+
+    /// Live, so by name only: it needs Screen Recording, brings the window STUDIO_WINDOW (a CGWindowID)
+    /// to the front, records it for 5 s, and plays a tone too quiet to hear from another process.
+    #[test]
+    #[ignore]
+    fn window_recording_hears_other_apps() {
+        let Ok(id) = std::env::var("STUDIO_WINDOW") else { return };
+        let _g = serial();
+        let dir = bundle("window-sound");
+        let wav = dir.join("tone.wav");
+        let made = Command::new("ffmpeg").args(["-v", "error", "-f", "lavfi", "-i", "sine=f=6130:d=20"]).arg(&wav).status();
+        assert!(made.unwrap().success());
+        let mut player = Command::new("afplay").args(["-v", "0.03"]).arg(&wav).spawn().unwrap();
+        let (emit, log) = events();
+        let target = Target::Window { window_id: id.parse().unwrap(), frame: None };
+        let started = start(StartOptions { target, ..synthetic(&dir, true) }, emit);
+        sleep(2.5);
+        // The display that brings the sound goes away: the monitor opens the stream again.
+        if let Some(r) = slot().rec.as_ref() {
+            r.tracks.sound_lost.store(true, Ordering::SeqCst);
+        }
+        sleep(2.5);
+        let s = stop("user", None);
+        player.kill().unwrap();
+        player.wait().unwrap();
+        assert_eq!(started, Ok(RecState::Recording));
+        let s = s.expect("stopped");
+        let system = dir.join("sources/system.m4a");
+        let (first, last) = (tone(&system, 6130.0, 0.5), tone(&system, 6130.0, s.duration - 1.2));
+        assert!(first > 0.001 && last > 0.001, "tone at the start {first}, after the reopen {last}");
+        assert!((duration(&system) - s.duration).abs() < 0.05, "{} vs {}", duration(&system), s.duration);
+        assert!(!log.lock().unwrap().iter().any(|e| matches!(e, RecordingEvent::Warning { code, .. } if code != "input")));
     }
 
     #[test]

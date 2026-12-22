@@ -4,6 +4,7 @@
 use std::ffi::c_void;
 use std::ptr::NonNull;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 use std::sync::mpsc;
 use std::time::Duration;
 
@@ -19,7 +20,7 @@ use objc2_app_kit::{
 use objc2_core_foundation::{CFArray, CFDictionary, CFRetained, CFString, CFType, CGPoint, CGRect, CGSize};
 use objc2_core_graphics::{
     CGBitmapContextCreate, CGColorSpace, CGContext, CGDisplayBounds, CGDisplayCopyDisplayMode, CGDisplayIsBuiltin,
-    CGDisplayIsMain, CGDisplayIsOnline, CGDisplayMode, CGGetActiveDisplayList, CGImage, CGImageAlphaInfo, CGImageByteOrderInfo, CGPreflightScreenCaptureAccess, CGRectMakeWithDictionaryRepresentation,
+    CGDisplayIsMain, CGDisplayIsOnline, CGDisplayMode, CGGetActiveDisplayList, CGMainDisplayID, CGImage, CGImageAlphaInfo, CGImageByteOrderInfo, CGPreflightScreenCaptureAccess, CGRectMakeWithDictionaryRepresentation,
     CGWindowLevelForKey, CGWindowLevelKey, CGWindowListCopyWindowInfo, CGWindowListOption, kCGColorSpaceDisplayP3, kCGColorSpaceSRGB, kCGDisplayStreamYCbCrMatrix_ITU_R_709_2,
     kCGWindowAlpha, kCGWindowBounds, kCGWindowLayer, kCGWindowNumber, kCGWindowOwnerPID,
 };
@@ -336,27 +337,57 @@ pub fn place_window(id: u32, frame: Rect) -> Result<CGRect, String> {
     }
 }
 
-/// Resolve `target` into a content filter, a stream configuration, and the plan.
+/// What a stream captures, and how.
+pub type Setup = (Retained<SCContentFilter>, Retained<SCStreamConfiguration>);
+
+/// Display `id` without what `excluded` keeps out.
+fn display_filter(content: &SCShareableContent, id: u32, hide_icons: bool) -> Result<Retained<SCContentFilter>, String> {
+    let display = find_display(content, id).ok_or("That display is no longer connected.")?;
+    let (apps, keep) = excluded(content, hide_icons);
+    Ok(unsafe {
+        SCContentFilter::initWithDisplay_excludingApplications_exceptingWindows(SCContentFilter::alloc(), &display, &apps, &keep)
+    })
+}
+
+/// Take the sound of what the stream's filter covers, except our own.
+fn hear(config: &SCStreamConfiguration) {
+    unsafe {
+        config.setCapturesAudio(true);
+        config.setSampleRate(48_000);
+        config.setChannelCount(2);
+        config.setExcludesCurrentProcessAudio(true);
+    }
+}
+
+/// The system audio of a window's recording. The window's own stream carries only the sound of the app
+/// that owns it, so a second one listens to the main display, whose sound is every app's, as in
+/// display and area recordings. Its frames are never taken, so they are tiny and rare.
+fn sound(content: &SCShareableContent) -> Result<Setup, String> {
+    let config = unsafe { SCStreamConfiguration::new() };
+    hear(&config);
+    unsafe {
+        config.setWidth(2);
+        config.setHeight(2);
+        config.setMinimumFrameInterval(CMTime::new(1, 1));
+    }
+    Ok((display_filter(content, CGMainDisplayID(), false)?, config))
+}
+
+/// Resolve `target` into its stream's setup, the setup of the stream that brings its sound when its
+/// own does not (a window), and the plan.
 pub fn prepare(
     target: &Target,
     fps: Option<f64>,
     audio: bool,
     hide_icons: bool,
-) -> Result<(Retained<SCContentFilter>, Retained<SCStreamConfiguration>, Plan), String> {
+) -> Result<(Setup, Option<Setup>, Plan), String> {
     let content = content(false)?;
+    let apart = matches!(target, Target::Window { .. });
+    let sound = (audio && apart).then(|| sound(&content)).transpose()?;
     let config = unsafe { SCStreamConfiguration::new() };
     let (filter, area, display_id) = match *target {
         Target::Display { display_id } | Target::Area { display_id, .. } => {
-            let display = find_display(&content, display_id).ok_or("That display is no longer connected.")?;
-            let (apps, keep) = excluded(&content, hide_icons);
-            let filter = unsafe {
-                SCContentFilter::initWithDisplay_excludingApplications_exceptingWindows(
-                    SCContentFilter::alloc(),
-                    &display,
-                    &apps,
-                    &keep,
-                )
-            };
+            let filter = display_filter(&content, display_id, hide_icons)?;
             let b = CGDisplayBounds(display_id);
             let area = match *target {
                 Target::Area { rect: r, .. } => {
@@ -416,10 +447,9 @@ pub fn prepare(
         config.setShowsCursor(false); // the editor redraws the cursor from events
         config.setQueueDepth(8);
         config.setCaptureResolution(SCCaptureResolutionType::Best);
-        config.setCapturesAudio(audio);
-        config.setSampleRate(48_000);
-        config.setChannelCount(2);
-        config.setExcludesCurrentProcessAudio(true);
+    }
+    if audio && !apart {
+        hear(&config);
     }
     let geometry = CaptureGeometry {
         x: area.origin.x,
@@ -428,14 +458,14 @@ pub fn prepare(
         h: area.size.height,
         scale: width as f64 / area.size.width,
     };
-    Ok((filter, config, Plan { width, height, fps, geometry }))
+    Ok(((filter, config), sound, Plan { width, height, fps, geometry }))
 }
 
 define_class!(
     // SAFETY: NSObject has no subclassing requirements and Output does not implement Drop.
     #[unsafe(super(NSObject))]
     #[name = "StudioStreamOutput"]
-    #[ivars = Arc<Tracks>]
+    #[ivars = (Arc<Tracks>, bool)] // whether it is the sound stream of a window
     struct Output;
 
     unsafe impl NSObjectProtocol for Output {}
@@ -443,14 +473,18 @@ define_class!(
     unsafe impl SCStreamOutput for Output {
         #[unsafe(method(stream:didOutputSampleBuffer:ofType:))]
         fn did_output(&self, _stream: &SCStream, sb: &CMSampleBuffer, kind: SCStreamOutputType) {
-            on_sample(self.ivars(), sb, kind);
+            on_sample(&self.ivars().0, sb, kind);
         }
     }
 
     unsafe impl SCStreamDelegate for Output {
         #[unsafe(method(stream:didStopWithError:))]
         fn did_stop(&self, _stream: &SCStream, error: &NSError) {
-            let t = self.ivars();
+            let (t, sound) = self.ivars();
+            if *sound {
+                // Its display went, not the window: the monitor opens another (Stream::reopen_sound).
+                return t.sound_lost.store(true, Ordering::SeqCst);
+            }
             t.lose(lost(&t.target).map_or_else(|| format!("Screen capture stopped: {}", ns_error(error)), String::from));
         }
     }
@@ -541,31 +575,44 @@ pub struct Stream {
     _queues: Vec<DispatchRetained<DispatchQueue>>,
 }
 
+// SAFETY: ScreenCaptureKit takes calls on a stream from any thread, and `stop` consumes it.
+unsafe impl Send for Stream {}
+
 impl Stream {
-    pub fn start(
-        filter: &SCContentFilter,
-        config: &SCStreamConfiguration,
-        tracks: Arc<Tracks>,
-        audio: bool,
-    ) -> Result<Self, String> {
-        let output = Output::alloc().set_ivars(tracks);
+    /// The screen, with its sound when the setup hears it.
+    pub fn start(setup: &Setup, tracks: Arc<Tracks>) -> Result<Self, String> {
+        Self::open(setup, tracks, false)
+    }
+
+    /// The sound of a window's recording alone, from its setup in `prepare`.
+    pub fn start_sound(setup: &Setup, tracks: Arc<Tracks>) -> Result<Self, String> {
+        Self::open(setup, tracks, true)
+    }
+
+    /// `start_sound` again after its display went, on the display that is the main one now.
+    pub fn reopen_sound(tracks: Arc<Tracks>) -> Result<Self, String> {
+        Self::open(&sound(&*content(false)?)?, tracks, true)
+    }
+
+    fn open((filter, config): &Setup, tracks: Arc<Tracks>, sound: bool) -> Result<Self, String> {
+        let output = Output::alloc().set_ivars((tracks, sound));
         let output: Retained<Output> = unsafe { msg_send![super(output), init] };
         let delegate = ProtocolObject::from_ref(&*output);
         let stream = unsafe {
             SCStream::initWithFilter_configuration_delegate(SCStream::alloc(), filter, config, Some(delegate))
         };
-        let mut queues = vec![DispatchQueue::new("studio.capture.screen", None)];
         let sink = ProtocolObject::from_ref(&*output);
-        unsafe {
-            stream.addStreamOutput_type_sampleHandlerQueue_error(sink, SCStreamOutputType::Screen, Some(&queues[0]))
-        }
-        .map_err(|e| ns_error(&e))?;
-        if audio {
-            queues.push(DispatchQueue::new("studio.capture.audio", None));
-            unsafe {
-                stream.addStreamOutput_type_sampleHandlerQueue_error(sink, SCStreamOutputType::Audio, Some(&queues[1]))
+        let mut queues = vec![];
+        for (on, kind, label) in [
+            (!sound, SCStreamOutputType::Screen, "studio.capture.screen"),
+            (unsafe { config.capturesAudio() }, SCStreamOutputType::Audio, "studio.capture.audio"),
+        ] {
+            if on {
+                let queue = DispatchQueue::new(label, None);
+                unsafe { stream.addStreamOutput_type_sampleHandlerQueue_error(sink, kind, Some(&queue)) }
+                    .map_err(|e| ns_error(&e))?;
+                queues.push(queue);
             }
-            .map_err(|e| ns_error(&e))?;
         }
         let started = wait(|done| unsafe { stream.startCaptureWithCompletionHandler(Some(done)) });
         let this = Self { stream, _output: output, _queues: queues };
@@ -688,11 +735,7 @@ fn grab<T: Send + 'static>(display_id: u32, r: Rect, encode: fn(&CGImage) -> Opt
     // keeps out is on screen (the picker shows its overlays first), or shows only after the capture: an
     // app with no window on screen is not listed, so nothing of it is left out.
     let content = content(true)?;
-    let display = find_display(&content, display_id).ok_or("That display is no longer connected.")?;
-    let (apps, keep) = excluded(&content, false);
-    let filter = unsafe {
-        SCContentFilter::initWithDisplay_excludingApplications_exceptingWindows(SCContentFilter::alloc(), &display, &apps, &keep)
-    };
+    let filter = display_filter(&content, display_id, false)?;
     let b = CGDisplayBounds(display_id);
     let x = r.x.clamp(0.0, b.size.width);
     let y = r.y.clamp(0.0, b.size.height);
