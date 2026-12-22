@@ -208,6 +208,12 @@ export interface Microphone {
  */
 export declare function onActiveSpace(handle: Buffer): boolean
 
+/**
+ * Whether display `id` (Electron's Display.id) shows a fullscreen window's Space, any app's. AppKit says so
+ * only of our own windows, and the window server of every app's.
+ */
+export declare function onFullscreenSpace(id: number): boolean
+
 /** Open the System Settings pane where the user turns `kind` on. */
 export declare function openPermissionSettings(kind: Permission): void
 

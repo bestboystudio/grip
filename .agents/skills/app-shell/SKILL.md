@@ -11,6 +11,10 @@ The native macOS app around everything else.
   Hiding it for a recording left the editor on screen with no icon to switch back to it, which reads as Grip gone.
   The icon follows the activation policy (`updateDock`), never Electron's `app.dock.show()`: with Grip active, that brings the Dock forward first, and Finder stayed highlighted in it after every recording that ended in the editor.
   The policy turns regular before a normal window shows: once the window has activated Grip, macOS keeps the other app's menu bar.
+  Over another app's fullscreen window, a menu of ours opens with the icon gone (`menuAt`, called before every popup).
+  macOS shows the menus of an app with a Dock icon on that app's own Spaces only, and the toolbar brings the icon: its menus opened out of sight and took every click until one closed them.
+  On macOS 27, no collection behavior set on the menu's window changes that.
+  The icon comes back once the user leaves that Space, Grip comes forward, or a normal window or a dialog shows, never as the menu closes: turned regular over the fullscreen window, macOS takes the user to Grip's own Space.
   Floating panels skip Electron's dock change in `setVisibleOnAllWorkspaces` (`skipTransformProcessType`) and keep `canHide` off themselves, so hiding other apps never takes the recording controls.
   A floating panel that holds the keyboard keeps every window of ours on another Space from taking it while it does (`guardKey`).
   When the key window goes, AppKit hands the key to the next window of the active app, and the window server switches to the Space of its key window: Grip active in its editor, the user swiped to another desktop and took a screenshot, and the picker closing pulled them back to the editor, a fullscreen one filling the screen.
@@ -115,6 +119,7 @@ The native macOS app around everything else.
   A quit cut short by the timeout posts a notification, and a recording cut short is made whole at the next launch.
   `node scripts/smoke.ts [quit|hang|controls|fail|menu|moved]` proves the quit and the hard take states in hidden fake runs: every kind named, Cancel aborting nothing, a confirmed quit out in about a second with the recording saved whole.
   `node scripts/smoke.ts spaces` runs on screen, since a hidden window never shows and `reveal` never asks where it is: the picker opened twice, the second time as the shortcut opens it, moves no panel onto the user's Space.
+  `node scripts/smoke.ts fullscreen` runs on screen too: only a real fullscreen app shows whether the toolbar's menu opens over it.
   The away restart and the agent tools read the same registry (`busy`).
 - Every modal message box goes through `prompt()` (`electron/windows.ts`): it brings Grip forward with its dock icon and lowers our floating windows below the alert while it is open.
   An accessory app's alert stays behind the frontmost app, and the picker's shade or a recording's backdrop covered it: a quit or cancel prompt the user never saw left Grip hung.

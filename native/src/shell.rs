@@ -19,7 +19,8 @@ use objc2_app_kit::{
     NSApplicationDidResignActiveNotification, NSCursor, NSEvent, NSEventMask, NSEventModifierFlags, NSEventTrackingRunLoopMode, NSEventType,
     NSView, NSWindow, NSWindowAnimationBehavior,
 };
-use objc2_foundation::{NSArray, NSDate, NSNotification, NSNotificationCenter, NSPoint};
+use objc2_core_foundation::{CFArray, CFRetained, CFUUID};
+use objc2_foundation::{NSArray, NSDate, NSDictionary, NSNotification, NSNotificationCenter, NSNumber, NSPoint, NSString, ns_string};
 
 /// Whether the menu bar draws its icons white. It follows the wallpaper as well as the system
 /// appearance, so it is read off the window of Grip's own menu bar icon, the app's appearance until
@@ -63,6 +64,30 @@ pub fn keep_on_hide(handle: Buffer) {
 #[napi]
 pub fn on_active_space(handle: Buffer) -> bool {
     window_of(&handle).is_some_and(|w| w.isOnActiveSpace())
+}
+
+/// Whether display `id` (Electron's Display.id) shows a fullscreen window's Space, any app's. AppKit says so
+/// only of our own windows, and the window server of every app's.
+#[napi]
+pub fn on_fullscreen_space(id: u32) -> bool {
+    // SAFETY: both hand over a reference of ours or null, and take no pointers; any thread may call them.
+    let (spaces, uuid) = unsafe { (CGSCopyManagedDisplaySpaces(CGSMainConnectionID()), CGDisplayCreateUUIDFromDisplayID(id)) };
+    let owned = NonNull::new(uuid).map(|u| unsafe { CFRetained::from_raw(u) });
+    let uuid = owned.and_then(|u| CFUUID::new_string(None, Some(&u))).map(|s| s.to_string()).unwrap_or_default();
+    let Some(spaces) = NonNull::new(spaces).map(|s| unsafe { CFRetained::from_raw(s) }) else { return false };
+    // SAFETY: CFArray of CFDictionary is toll-free bridged to NSArray of NSDictionary, with string keys.
+    fullscreen_on(unsafe { &*(&*spaces as *const CFArray).cast() }, &uuid)
+}
+
+type Dict = NSDictionary<NSString, AnyObject>;
+
+/// Whether the display `uuid` shows a fullscreen Space (type 4), of the window server's list of displays.
+/// With "Displays have separate Spaces" off, the list has one entry, "Main", for all of them.
+fn fullscreen_on(displays: &NSArray<Dict>, uuid: &str) -> bool {
+    let named = |d: &Dict| d.objectForKey(ns_string!("Display Identifier")).and_then(|v| v.downcast::<NSString>().ok()).is_some_and(|n| n.to_string() == uuid);
+    let Some(display) = displays.iter().find(|d| named(d)).or_else(|| displays.firstObject()) else { return false };
+    let Some(space) = display.objectForKey(ns_string!("Current Space")).and_then(|v| v.downcast::<NSDictionary>().ok()) else { return false };
+    space.objectForKey(ns_string!("type")).and_then(|v| v.downcast::<NSNumber>().ok()).is_some_and(|t| t.as_i32() == 4)
 }
 
 /// What the main thread changed so far (a window just shown) goes to the window server now. AppKit sends it
@@ -145,6 +170,12 @@ unsafe extern "C" {
     fn CGSSetSymbolicHotKeyEnabled(id: u32, on: bool) -> i32;
     fn CGSGetSymbolicHotKeyValue(id: u32, ch: *mut u16, code: *mut u16, modifiers: *mut u32) -> i32;
     fn CGSIsScreenWatcherPresent() -> bool;
+    fn CGSCopyManagedDisplaySpaces(connection: i32) -> *mut CFArray;
+}
+
+#[link(name = "ColorSync", kind = "framework")]
+unsafe extern "C" {
+    fn CGDisplayCreateUUIDFromDisplayID(id: u32) -> *mut CFUUID;
 }
 
 /// Whether something watches the screen: another app shares or records it. The toolbar's Present says so
@@ -292,6 +323,20 @@ mod tests {
         assert_eq!(notation(u16::MAX, 0x60, 0x800000).as_deref(), Some("F5")); // F keys carry fn
         assert_eq!(notation(u16::MAX, u16::MAX, 0), None);
         assert_eq!(notation(b'5'.into(), u16::MAX, 0x120000), None);
+    }
+
+    #[test]
+    fn a_fullscreen_space_is_read_off_its_own_display() {
+        let display = |uuid: &str, kind: i32| {
+            let space = NSDictionary::from_slices(&[ns_string!("type")], &[&*NSNumber::new_i32(kind)]);
+            let (id, space): (Retained<AnyObject>, Retained<AnyObject>) = (NSString::from_str(uuid).into(), space.into());
+            Dict::from_slices(&[ns_string!("Display Identifier"), ns_string!("Current Space")], &[&*id, &*space])
+        };
+        let two = NSArray::from_retained_slice(&[display("A", 0), display("B", 4)]);
+        assert!(!fullscreen_on(&two, "A")); // a desktop, beside a display that shows a fullscreen app
+        assert!(fullscreen_on(&two, "B"));
+        assert!(fullscreen_on(&NSArray::from_retained_slice(&[display("Main", 4)]), "A")); // one Space over all displays
+        assert!(!fullscreen_on(&NSArray::new(), "A"));
     }
 
     #[test]
