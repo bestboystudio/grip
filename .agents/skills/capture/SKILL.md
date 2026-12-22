@@ -134,6 +134,12 @@ Screen, window, area, and device recording.
 - Each track is one file that grows by a movie fragment a second (`native/src/writer.rs`), crash-safe without a file per segment.
   A 3-hour recording kept as tens of thousands of segment files is slow to copy, back up, and upload.
 - Window mode resizes the window to preset sizes precisely, focuses it before start, and follows it as it moves.
+- System audio is everything the Mac plays, in every mode.
+  ScreenCaptureKit gives a window's stream only the sound of the app that owns the window, so a call or a video in another app was missing from the recording.
+  A window's recording opens a second stream for the sound (`sound` in `native/src/capture/sck.rs`): the main display's, with no frames taken from it.
+  That display can go while the window stays, so the monitor opens the stream again on the display that is the main one then.
+  `STUDIO_WINDOW=<CGWindowID> cargo test --lib window_recording_hears_other_apps -- --ignored` in `native/` proves it live: it brings that window to the front and records it for 5 s.
+  ScreenCaptureKit counts a process's sound as its responsible app's, so a test app started from the recorder's own shell is left out as our own sound: start it with `open`.
 - iPhone and iPad over USB (CoreMediaIO) and iPhone Mirroring, including device rotation and device audio.
   A device sends its panel's own pixels and nothing about its points, so its scale comes from its size (`device_scale`): 3 for most iPhones, 2 for iPads and the 2x iPhones.
   Recorded as 1, a phone's text counted at a third of its size, and auto zoom went far deeper than the text needed.
