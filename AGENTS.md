@@ -97,6 +97,7 @@ Grip's side is `electron/upload.ts` and `electron/account.ts`; `STUDIO_SHARE_URL
   Without the variable it signs and skips notarization.
 - Releases are automatic: every merge to `main` whose commits include a `feat`, `fix`, `perf`, or breaking change ships as an in-app update (`.github/workflows/ci.yml`).
   PR titles must be Conventional Commits, since the squash commit takes the title and `scripts/version.ts` picks the next version from it.
+  Only collaborators can open pull requests, by a GitHub setting (`pull_request_creation_policy`), and everyone else opens an issue, so there is no CLA; whoever opens pull requests to outsiders again brings back a CLA first.
   Versions live in `v*` tags; `package.json`'s `0.0.0` is a placeholder CI overwrites.
   GitHub cancels a job that finds no macOS runner in about 15 minutes; `.github/workflows/retry.yml` re-runs those jobs on the branch head up to three times, so do not re-run them by hand.
 - `node scripts/update-e2e.ts` proves a signed build still updates itself; CI runs it before every release (locally the terminal needs Accessibility).
