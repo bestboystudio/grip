@@ -424,12 +424,11 @@ The guide has [a demo project and the checks](docs/guide.md#build-from-source).
 
 # Contributing
 
-Issues and pull requests are welcome.
+Issues are welcome: a bug, a zoom that lands in the wrong place, an idea.
+Grip takes no pull requests from outside.
+The code is still yours to build, change, and fork.
 [Build from source](docs/guide.md#build-from-source) takes four commands.
 Read [AGENTS.md](AGENTS.md) for the invariants and the code style, and the skill in [`.agents/skills/`](.agents/skills) for the area you touch: each one lists what screen recorders in that area usually get wrong.
-Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org), and every merged `feat` or `fix` ships to users as an in-app update.
-Before your first pull request is merged, you sign the [Contributor License Agreement](CLA.md) by commenting on the pull request as the CLA bot asks.
-You keep the copyright in your work, and the agreement lets the maintainer also use it under other licenses.
 
 # Star history
 
@@ -448,5 +447,4 @@ Copyright (C) 2026 Szymon Grącki and Grip contributors
 
 Licensed under [AGPL-3.0-only](LICENSE).
 As an additional term under AGPL section 7(e), the license grants no rights to the names Grip and Best Boy or their logos: see [TRADEMARKS.md](TRADEMARKS.md).
-Contributions require signing the [CLA](CLA.md).
 Third-party components and their licenses are listed in [NOTICE](NOTICE).
