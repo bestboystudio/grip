@@ -1,17 +1,12 @@
-<!-- The line under the bar. On a translated page: nobody at Bestboy reads every language, so a reader who trips over a
-     sentence can say so, and the link opens an issue form (`.github/ISSUE_TEMPLATE/translation.yml`) with the page in it.
-     When the browser asks for another language the page is in, the line offers the page in it instead, in that
+<!-- When the browser asks for another language the page is in, a line under the bar offers the page in it, in that
      language, until the reader closes it. It never sends anyone there by itself. The offer comes after the first paint, so
-     it lies over the notice, or over the space at the top of an English page, and moves nothing. -->
+     it lies over the space at the top of the page and moves nothing. -->
 <script lang="ts">
 	import { page } from '$app/state';
 	import Arrow from './Arrow.svelte';
-	import { BESTBOY_URL, GITHUB_URL } from './links.ts';
-	import { fromTag, joined, localized, split } from './locale.ts';
-	import { t } from './text.ts';
+	import { fromTag, localized, split } from './locale.ts';
 
 	const lang = $derived(page.data.ui.lang);
-	const where = $derived(encodeURIComponent(`${BESTBOY_URL}${page.url.pathname}`));
 
 	const closed = (): boolean => {
 		try {
@@ -50,19 +45,8 @@
 </script>
 
 <div class="line">
-	{#if lang !== 'en'}
-		<div class={['notice', { under: offer }]} data-place="notice">
-			<p class="wrap">
-				{joined(lang, [t('notice.text'), ''])}<a
-					href="{GITHUB_URL}/issues/new?template=translation.yml&language={lang}&where={where}"
-					target="_blank"
-					rel="noopener">{t('notice.link')}</a
-				>
-			</p>
-		</div>
-	{/if}
 	{#if offer}
-		<div class="notice" data-place="hint" lang={offer.code}>
+		<div class="hint" data-place="hint" lang={offer.code}>
 			<p class="wrap">
 				<a href={localized(offer.code, split(page.url.pathname).path)} hreflang={offer.code}
 					>{offer.text}<Arrow class="ahead" /></a
@@ -80,51 +64,30 @@
 		position: relative;
 	}
 
-	.under {
-		visibility: hidden;
-	}
-
-	.notice {
+	.hint {
+		position: absolute;
+		z-index: 1;
+		inset: 0 0 auto;
 		border-bottom: 1px solid var(--frame);
-		color: var(--fg-muted);
 		font-size: 13px;
 		line-height: 20px;
 	}
 
 	p {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
 		padding-block: 10px;
 		text-wrap: pretty;
 	}
 
 	a {
-		color: var(--fg-default);
-		font-weight: 500;
-		white-space: nowrap;
-		text-decoration-color: var(--border-strong);
-		text-underline-offset: 3px;
-	}
-
-	[data-place='hint'] {
-		position: absolute;
-		z-index: 1;
-		inset: 0 0 auto;
-		display: grid;
-		align-items: center;
-		min-height: 100%;
-	}
-
-	[data-place='hint'] p {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 16px;
-	}
-
-	[data-place='hint'] a {
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		white-space: normal;
+		color: var(--fg-default);
+		font-weight: 500;
 		text-decoration: none;
 	}
 
@@ -154,11 +117,7 @@
 	}
 
 	@media (hover: hover) and (pointer: fine) {
-		a:hover {
-			text-decoration-color: var(--fg-default);
-		}
-
-		[data-place='hint'] a:hover :global(.ahead) {
+		a:hover :global(.ahead) {
 			translate: 3px 0;
 		}
 

@@ -3,9 +3,9 @@
 	import { page } from '$app/state';
 	import Bar from '#lib/Bar.svelte';
 	import Footer from '#lib/Footer.svelte';
+	import Hint from '#lib/Hint.svelte';
 	import { BASE } from '#lib/locale.ts';
 	import { LOGDASH_SITE } from '#lib/logdash.ts';
-	import Notice from '#lib/Notice.svelte';
 	import { t } from '#lib/text.ts';
 	import { press, watch } from '#lib/track.ts';
 	import type { Snippet } from 'svelte';
@@ -47,7 +47,7 @@
 <div class="site">
 	<a class="skip" href="#main">{t('skip')}</a>
 	<Bar />
-	<Notice />
+	<Hint />
 	<main id="main">
 		{@render children()}
 	</main>

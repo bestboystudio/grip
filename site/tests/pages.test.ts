@@ -34,11 +34,13 @@ test('every page of every language is built, and each language that has one has 
 	assert.equal(built.filter((page) => page.file.endsWith('404.html')).length, spoken().length);
 });
 
-test('every page names its own language, and shows the notice when that is not English', () => {
+test('every page names its own language, and has the notice in its footer when that is not English', () => {
 	for (const { file, lang, html } of built) {
 		assert.equal(lang, split(pathnameOf(file)).lang, file);
 		if (/(?:^|\/)og\.html$/u.test(file)) continue; // the card of a share image, the hero alone
-		assert.equal(html.includes('data-place="notice"'), lang !== 'en', `${file}: the notice`);
+		const [above = '', foot = ''] = html.split('<footer');
+		assert.ok(!above.includes('data-place="notice"'), `${file}: the notice is above the footer`);
+		assert.equal(foot.includes('data-place="notice"'), lang !== 'en', `${file}: the notice`);
 	}
 });
 

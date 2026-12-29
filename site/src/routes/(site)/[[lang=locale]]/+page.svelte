@@ -393,7 +393,7 @@
 		translate: 0 -1.5px;
 	}
 
-	/* Room for the offer of another language, which lies over the top of an English page (`Notice.svelte`). */
+	/* Room for the offer of another language, which lies over the top of the page (`Hint.svelte`). */
 	.first {
 		padding-top: 16px;
 	}
