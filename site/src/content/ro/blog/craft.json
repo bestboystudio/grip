@@ -1,0 +1,343 @@
+{
+	"how-we-drew-an-arrow": {
+		"title": "Cum am desenat o săgeată, apoi am luat-o de la capăt",
+		"description": "O săgeată pe o captură de ecran, în cinci versiuni: cum se îndoaie, de ce se pierdea cea subțire și din ce numere iese cea din Grip de azi, cu tot cu cod.",
+		"lede": "Trimiți captura unui calendar întreg, cu o singură săgeată pe ea, și primești înapoi: „La care te referi?” Săgeata era acolo. Doar că era subțire, iar un calendar e plin de căsuțe. Pe aceea am lansat-o în noiembrie. Era a treia. Cea din Grip de azi e a cincea.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Un calendar săptămânal cu două săgeți desenate pe el: una roșie, scurtă și dreaptă, la evenimentul Design review, și una albastră, lungă și curbată, la Launch day. Amândouă au vârful plin și o linie care se îngroașă spre el.",
+			"caption": "A patra săgeată. La a cincea, cele lungi, cum e cea albastră, au vârful mai mare."
+		},
+		"sections": [
+			{
+				"id": "first",
+				"title": "O linie cu un triunghi în capăt",
+				"body": [
+					"Prima săgeată a venit cu versiunea 0.3, pe 6 octombrie. Era o linie groasă de 4 puncte, cu un triunghi plin în capăt. (Punctul e unitatea în care macOS măsoară ecranul. Pe un ecran Retina înseamnă doi pixeli.) Desenam linia, apoi triunghiul, și fiecare făcea câte o umbră moale. Așa că vârful își arunca umbra chiar pe linia lui.",
+					"A ținut o zi. Versiunea din dimineața următoare era o singură formă, cu o coadă subțire care se îngroșa până la vârf. O singură formă face o singură umbră. Știa însă să meargă doar drept, și așa a rămas șapte săptămâni."
+				]
+			},
+			{
+				"id": "bend",
+				"title": "Cum am îndoit-o",
+				"body": [
+					"O săgeată dreaptă până la butonul din colț trece fix peste textul de lângă el. Pe 28 noiembrie am făcut săgeți care ocolesc.",
+					"Prima încercare avea un singur mâner, la mijloc. Trăgeai de el, iar săgeata devenea o bucată de cerc. Cu asta ai o singură curbă. În nici jumătate de oră, mânerul lăsase locul unor puncte: săgeata trece prin câte îi pui, iar între oricare două mai e unul, de care tragi ca să adaugi altul.",
+					"Linia prin punctele acelea e un șir de curbe Bézier cubice, cele cu mânere pe care le știi din programele de desen. În fiecare punct, mânerul are direcția liniei care ar uni punctul dinainte cu cel de după. Așa, cele două curbe care se întâlnesc acolo se înțeleg încotro merg. Mânerul e lung cât linia aceea, înmulțită cu 1,25 și împărțită la 6. Fără 1,25 ai o curbă ca la manual, pe nume Catmull-Rom. A noastră e puțin mai plinuță.",
+					"Pe o curbă, vârful cere puțină grijă. Nu îl poți îndrepta dinspre coadă spre capăt, fiindcă linia vine din altă parte. Așa că pui un cerc în jurul capătului, cu raza cât lungimea vârfului. Vârful începe unde linia taie cercul și de acolo arată spre capăt.",
+					"La început, o săgeată selectată își arăta tot timpul toate punctele, și era înghesuială. Acum, cele care adaugă un punct se văd doar cât ții cursorul pe săgeată."
+				]
+			},
+			{
+				"id": "thin",
+				"title": "Cea subțire",
+				"body": [
+					"În aceeași seară am schimbat și cum arată. Am încercat un vârf care creștea odată cu săgeata, cât o zecime din lungimea ei. După paisprezece minute nu mai era, iar în loc aveam o linie uniformă cu un V deschis în capăt, cum ai desena-o cu pixul. După încă două minute am mărit V-ul, pentru că la capătul unei săgeți lungi, pe captura unui ecran întreg, arăta firav.",
+					{
+						"media": "arrow-before",
+						"alt": "Același calendar săptămânal cu aceleași două săgeți, desenate cu linii subțiri și uniforme și cu un V deschis în loc de vârf plin. Se găsesc mai greu printre evenimentele colorate.",
+						"caption": "A treia săgeată, pe același calendar."
+					},
+					"Notele versiunii 0.48 spuneau „Săgeți mai curate”. Curate erau. Pe 13 decembrie am deschis din nou codul care le desenează și am notat de ce: o linie la fel de groasă peste tot, cu un V deschis, arăta firav pe captura unui ecran întreg. De același lucru ne plânseserăm și cu 15 zile înainte, iar V-ul mai mare nu rezolvase nimic."
+				]
+			},
+			{
+				"id": "back",
+				"title": "Spatele vârfului",
+				"body": [
+					"Așa că ne-am întors la o singură formă plină. Coada e rotunjită și groasă de 2,4 puncte, iar linia ajunge la 8 puncte acolo unde se unește cu vârful. Vârful e lung de 24 de puncte, aproape la fel de lat, și are colțurile rotunjite. E săgeata din a doua zi, de aproape două ori mai groasă.",
+					"Mai rămânea marginea din spate a vârfului, la care nu se gândește nimeni niciodată. Tăiată drept, arăta butucănos. Am tras cele două colțuri înapoi, spre coadă, cu o cincime din lungimea vârfului, și a fost prea mult. Am rămas la o optime.",
+					"A ieșit în seara aceea, ca versiunea 0.59. După vreo trei ore am înlocuit-o."
+				]
+			},
+			{
+				"id": "length",
+				"title": "Săgeți scurte și săgeți lungi",
+				"body": [
+					"În 0.59, toate săgețile aveau același vârf, iar pe una lungă arăta ciudat. Ai zice că ajunge să mărești totul. Dar când linia creștea la fel de repede ca vârful, ieșea o săgeată grasă. Iar un vârf mai mare își vrea colțurile trase și mai în spate.",
+					"Așa că fiecare parte crește în ritmul ei. De fiecare dată când săgeata se face de două ori mai lungă, de la 80 de puncte până la 640, vârful se lungește cu 6 puncte, iar linia se îngroașă cu 1 punct.",
+					{
+						"table": {
+							"head": ["Lungimea săgeții", "Linia la vârf", "Lungimea vârfului", "Colțuri trase în spate"],
+							"rows": [
+								["80 de puncte", "8", "24", "o optime din vârf"],
+								["160 de puncte", "9", "30", "0,15 din vârf"],
+								["320 de puncte", "10", "36", "0,175 din vârf"],
+								["640 de puncte sau mai mult", "11", "42", "o cincime din vârf"]
+							]
+						}
+					},
+					"În ultimul rând e aceeași cincime care era prea mult pentru vârful mic. O săgeată sub 80 de puncte se micșorează toată.",
+					"Iar un vârf care crește odată cu săgeata e exact ideea pe care o aruncaserăm în noiembrie, după 14 minute."
+				]
+			},
+			{
+				"id": "shape",
+				"title": "Forma, la pachet",
+				"body": [
+					"Astea sunt numerele. `len` e lungimea întregii linii, iar totul e în puncte.",
+					{
+						"code": "const g = Math.min(3, Math.log2(Math.max(1, len / 80))) // doublings past 80\nconst base = 8 * Math.min(1, len / 80)                  // under 80, all of it shrinks\n\nconst head = 3 * base * (1 + g / 4)    // length of the head\nconst half = 0.48 * head               // half its width\nconst sweep = head * (0.125 + g / 40)  // how far the corners are pulled back\nconst shaft = base * (1 + g / 8)       // width of the line at the head\n\n// width of the line on the way: t is 0 at the tail and 1 at the head\nconst width = (t) => shaft * (0.3 + 0.7 * t)"
+					},
+					"Ca să o desenezi, mergi de-a lungul curbei și măsoară de fiecare parte câte o jumătate din `width(t)`. Unește ambele margini cu vârful, rotunjește-i colțurile cu 0,06 din lungimea lui și umple totul ca pe o singură formă.",
+					"Varianta adevărată e o funcție pe nume `arrowShape`, din [codul lui Grip](https://github.com/bestboystudio/grip). Codul e sub licența AGPL, așa că citește licența înainte să îl lipești în ceva cu sursa închisă."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ce nu știe încă",
+				"body": [
+					"Grosimea nu o poți alege și nu există săgeți întrerupte sau cu două vârfuri. În plus, de la 640 de puncte în sus, vârful nu mai crește. Pe un ecran mare poți desena una de două ori mai lungă, și primește același vârf de 42 de puncte."
+				]
+			}
+		],
+		"related": ["features/arrow", "use/show-your-agent", "blog/how-we-made-glass-from-pixels"]
+	},
+	"how-we-made-glass-from-pixels": {
+		"title": "Cum am făcut sticlă din pixeli",
+		"description": "Cum e desenată lupa de sticlă din Grip: ce se curbează la margine, de ce n-a fost mată decât 12 zile și ce linii de shader îndoaie imaginea.",
+		"lede": "Decupezi un cerc din ecran, îl arăți de două ori mai mare și treaba e făcută. Numai că arată ca un abțibild. Noi voiam o bucată de sticlă așezată pe pagină. A durat din prima săptămână a lui octombrie până la întâi decembrie, iar la mijloc, timp de 12 zile, sticla a fost mată.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "loupe",
+			"alt": "Un dashboard de venituri cu o lupă rotundă de sticlă. Lupa urmărește cursorul de-a lungul unui grafic și mărește numărul fiecărei zile. Liniile care ajung la marginea ei se curbează și capătă franjuri subțiri de culoare, iar sub lupă cade o umbră moale.",
+			"caption": "Uită-te la liniile graficului acolo unde ajung la margine."
+		},
+		"sections": [
+			{
+				"id": "sticker",
+				"title": "Un disc cu un inel alb",
+				"body": [
+					"Noi îi zicem simplu, lupa. Prima, din 5 octombrie, era un cerc mărit, cu câteva lucruri pictate deasupra: un inel alb, un luciu alb din stânga sus, o umbră. Imaginea din ea era aproape plată.",
+					"Pe 16 octombrie am scos inelul și umbra și ne-am luat după o picătură de apă pe un ecran. Mijlocul picăturii e plat și mărește. Spre margine, picătura coboară, iar acolo imaginea trebuie să se curbeze.",
+					"De curbură se ocupă un shader, un program mic pe care cipul grafic îl rulează o dată pentru fiecare pixel. La lupă, răspunde la o singură întrebare: sunt la distanța asta de centru, deci ce loc din înregistrare arăt? În mijlocul plat al unei lupe de 2×, e locul aflat la jumătate din distanță. Marginea ne-a ieșit abia din a patra încercare."
+				]
+			},
+			{
+				"id": "rim",
+				"title": "Patru margini",
+				"body": [
+					{
+						"list": [
+							"**Înghesuită.** Pe ultimii 22% din rază, imaginea se micșora înapoi la mărimea ei normală, ca să se întâlnească la muchie cu pagina. Asta înseamnă multă pagină într-o fâșie subțire, și se rupea în dâre.",
+							"**Oprită.** Două zile mai târziu, imaginea încetinea pe margine și stătea pe loc la muchie. Acum, orice linie de literă care ajungea până acolo era mânjită până la capăt.",
+							"**Întoarsă.** Pe 3 noiembrie, imaginea se oprea puțin înainte de muchie și o lua înapoi. Partea din afară a marginii a devenit oglinda a ceea ce e imediat lângă ea, spre centru.",
+							"**Cu cârlig.** Pe 15 noiembrie am făcut ca ultima bucățică să se întoarcă de 4,5 ori mai repede. Acum, o linie care ajunge la muchie se termină cu un cârlig mic, ca în sticla groasă."
+						]
+					},
+					"A patra a rămas. Așa se curbează imaginea într-o lupă de 1.5× sau mai mult:",
+					{
+						"code": "// rho: how far this pixel is from the center, 1 at the edge of the lens\n// returns how far from the center to look in the recording\nfn look(rho: f32, mag: f32) -> f32 {\n  if (rho <= 0.85) { return rho / mag; } // the flat middle\n  let s = (rho - 0.85) / 0.15;           // 0 to 1 across the rim\n  let c = max(s - 0.72, 0.0);            // the hook, in its last part\n  return (0.85 + 0.15 * (s - 0.5 * s * s / 0.6 - 6.76 * c * c)) / mag;\n}"
+					},
+					"Sub 1.5×, sticla se aplatizează treptat, așa că la 1× lupa arată exact ce e sub ea."
+				]
+			},
+			{
+				"id": "light",
+				"title": "Culoare și lumină",
+				"body": [
+					"Sticla îndoaie lumina albastră mai mult decât pe cea roșie, de aceea o lentilă groasă are franjuri colorate pe margine. La început le făceam luând roșul și albastrul de puțin mai departe de centru și de puțin mai aproape. Când imaginea a început să se întoarcă la margine, metoda asta a rupt culorile în curcubee. Acum, roșul și albastrul se despart cu atât mai mult cu cât sticla îndoaie mai tare imaginea în locul acela. În mijlocul plat nu se îndoaie nimic, așa că textul de acolo n-are franjuri.",
+					"Cu luciul e ușor să exagerezi. Niște semiluni late și luminoase de-a lungul marginii făceau lupa să pară de plastic. Nici conturul n-a mers: unul închis e un inel gri pe o pagină deschisă, iar unul deschis e un inel alb pe o pagină închisă. A rămas o linie subțire de lumină, sus. Înainte, lumina venea din stânga sus, iar umbra lupei cădea într-un unghi ciudat față de umbrele ferestrei și ale camerei tale. Acum vine drept de sus."
+				]
+			},
+			{
+				"id": "frost",
+				"title": "Douăsprezece zile de sticlă mată",
+				"body": [
+					"Pe 3 noiembrie am făcut marginea mată. La muchie vedeai mai ales o estompare largă, așa că marginea lua nuanța paginii. Notițele noastre din noaptea aceea spun cum arăta: „lăptoasă peste o interfață deschisă, fumurie peste una închisă”.",
+					"Pe 15 noiembrie am făcut-o la loc transparentă. Notițele din noaptea aceea spun ce era în neregulă cu cea mată, cu exact aceleași cuvinte: „lăptoasă peste o interfață deschisă, fumurie peste una închisă”.",
+					"Acum sticla e transparentă până la muchie și se termină cu o tăietură curată."
+				]
+			},
+			{
+				"id": "around",
+				"title": "Pagina din jur",
+				"body": [
+					"Lupa trebuie să iasă în evidență pe pagină, iar o vreme am făcut asta întunecând tot restul. Am încercat uniform și am încercat cu locul cel mai întunecat lângă lupă, tot mai deschis spre exterior. A doua variantă avea [problema ei](blog/why-gradients-break-into-rings). În seara de 2 noiembrie eram din nou la uniform și am coborât de la 15% la 10%, apoi la 8%, în vreo 12 minute.",
+					"Până la urmă am renunțat. Lupa are acum o umbră largă și moale, și e de ajuns. Restul paginii rămâne la fel de luminos ca în înregistrare."
+				]
+			},
+			{
+				"id": "arrive",
+				"title": "Cum apare",
+				"body": [
+					"Pe 17 noiembrie, lupa creștea din locul pe care urma să îl arate. Am ținut-o așa două zile. Ceva care se umflă dintr-un punct arată ca un glitch.",
+					"Așa că acum vezi cum e ridicată. Pornește întinsă pe pagină, la 1×, cu puțin peste trei sferturi din mărimea ei. Apoi urcă la 2× în vreo treime de secundă, iar umbra i se face mai închisă și mai largă pe măsură ce se desprinde de pagină. La coborâre merge cu 30% mai repede."
+				]
+			},
+			{
+				"id": "blur",
+				"title": "Tooltipul pe care voiai să îl citești",
+				"body": [
+					"Grip pune [estompare la mișcare](glossary/motion-blur) pe tot ce se mișcă, iar înainte estompa și ce era în lupă. Lupa mergea după un cursor lent, iar tooltipul pe care trebuia să îl arate ieșea mânjit pe 7 pixeli.",
+					"De la 1 decembrie, ce vezi prin sticlă rămâne clar și când lupa se mișcă. Muchia și lumina se estompează în continuare. Literele mai primesc și un ajutor, pentru că la 2× înregistrarea n-are destui pixeli pentru ele. Despre asta e [alt articol](blog/how-zoomed-text-stays-sharp)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ce nu face",
+				"body": [
+					"Lupa e rotundă și altă formă nu există. („Elastică” o întinde cât se mișcă.) Și acoperă ce e chiar lângă lucrul pe care îl arăți. Dacă trebuie să se vadă și vecinii, folosește un zoom obișnuit."
+				]
+			}
+		],
+		"related": ["features/glass-loupe", "blog/how-zoomed-text-stays-sharp", "guides/how-to-zoom-in-on-a-screen-recording-on-mac"]
+	},
+	"how-zoomed-text-stays-sharp": {
+		"title": "O rețea minusculă care ține textul clar la zoom",
+		"description": "Dai zoom într-o înregistrare de ecran și textul se înmoaie. Cum am antrenat o rețea de 121 KB pe pagini inventate, ca să îl redeseneze, și ce nu poate repara.",
+		"lede": "Mărești o înregistrare de două ori, iar literele se fac terci. Înregistrarea are doar pixelii pe care i-a avut ecranul tău. La 2×, fiecare trebuie să umple locul a patru, și cineva trebuie să hotărască ce intră acolo. În Grip hotărăște o rețea neuronală. Are 121 KB și a învățat din pagini care n-au niciun sens.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "soup",
+				"title": "De unde vine terciul",
+				"body": [
+					"De obicei, golul se umple cu media pixelilor din jur. Se numește scalare biliniară și o are din fabrică orice cip grafic. Pe o poză abia ai observa. Dar o literă e o margine tăioasă, negru lângă alb, iar media dintre negru și alb e gri. Așa că fiecare linie a literei capătă o bordură gri și moale.",
+					"Pentru asta nici nu-ți trebuie zoom. Înregistrezi o zonă lată de 1.526 de pixeli, o exporți la 1440p, iar fiecare pixel înregistrat se întinde pe 1,7 pixeli din video.",
+					"Așa făcea și Grip, până la versiunea 0.45, de la sfârșitul lui noiembrie."
+				]
+			},
+			{
+				"id": "pages",
+				"title": "Pagini din care să învețe",
+				"body": [
+					"O rețea învață asta din perechi: o imagine mică și aceeași imagine cu toți pixelii ei. Pentru ecrane de aplicații le poți face chiar tu, pentru că un browser desenează aceeași pagină la orice densitate.",
+					"Așa că avem un script care inventează pagini. Au bare laterale, bare de instrumente, tabele, formulare, meniuri, chaturi și cod. Cuvintele sunt luate la întâmplare din dicționarul care vine cu orice Mac, iar codul e chiar al lui Grip. Ceva mai puțin de jumătate dintre pagini sunt întunecate. Gândește-te la un formular completat de un dicționar.",
+					"Fiecare pagină e desenată la mărimea normală, la 2× și la 4×. Desenul mai dens e răspunsul corect. Rețeaua primește același desen, micșorat prin medie, și trebuie să găsească drumul înapoi.",
+					"În jumătate dintre cazuri, imaginea mică trece întâi și prin compresia [HEVC](glossary/hevc) cu care înregistrează Grip. Prin ea a trecut și o înregistrare adevărată, așa că rețeaua trebuie să știe ce le face literelor.",
+					"Pe paginile acelea sunt și poze, gradienți și zgomot. Așa învață să le lase în pace."
+				]
+			},
+			{
+				"id": "network",
+				"title": "Ce intră în 121 KB",
+				"body": [
+					"În fișier sunt două rețele: una face imaginea de două ori mai mare, cealaltă de patru ori. Fiecare are patru straturi, iar fiecare strat se uită la pătrate de 3 pe 3. Prima are în total vreo 5.400 de numere, iar a doua vreo 7.100.",
+					"Se uită doar la luminozitate. Culoarea e oricum salvată la jumătate din rezoluție într-o înregistrare, așa că rămâne cu media simplă.",
+					"Și rețeaua nu desenează o literă din nimic. Pornește de la imaginea moale, făcută cu media, și adaugă ce lipsește."
+				]
+			},
+			{
+				"id": "score",
+				"title": "Cât ajută",
+				"body": [
+					"La antrenament ținem deoparte 24 de pagini, ca să testăm rețeaua pe ceva ce n-a văzut niciodată. Scorul e în decibeli. Spune cât de aproape e o imagine de cea corectă, iar 10 în plus înseamnă o eroare pătratică de zece ori mai mică.",
+					{
+						"table": {
+							"head": ["Pe pagini pe care nu le-a văzut niciodată", "Mai bine decât media simplă cu"],
+							"rows": [
+								["Scalarea bicubică, o medie mai isteață", "1,5 decibeli"],
+								["Rețeaua", "vreo 10 decibeli"]
+							]
+						}
+					},
+					"Avem și un test care desenează text de 11 până la 20 de pixeli, îl arată la 2× și pică dacă rețeaua întrece media simplă cu mai puțin de 4 decibeli."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Când rulează",
+				"body": [
+					"Rulează pe cipul grafic, în previzualizare și la export, și doar pe partea de ecran care se vede. Cât imaginea stă pe loc, își face treaba o singură dată și păstrează rezultatul.",
+					"Mai trebuie și să pornească fără să bagi de seamă. Dacă literele ar trece de la moi la clare într-un singur cadru, ai vedea un salt în mijlocul zoomului. Așa că imaginea clară apare treptat peste cea moale, pe măsură ce zoomul se apropie.",
+					"Nu ai nimic de activat. Merge la fel în [zoomuri](features/auto-zoom) și sub [lupa de sticlă](blog/how-we-made-glass-from-pixels)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ce rămâne moale",
+				"body": [
+					"Culoarea. Niște litere roșii pe un gri la fel de luminos n-au nicio margine pe care să o vadă rețeaua, așa că rămân la fel de moi ca înainte.",
+					"Iar dacă o înregistrare e uriașă, Grip trece de la rețeaua de 4× la cea de 2×, pentru că ar fi prea mulți pixeli de redesenat. Testul nostru pentru asta e un ecran 8K, cu zoom până la 3×."
+				]
+			}
+		],
+		"related": ["features/auto-zoom", "glossary/punch-in", "blog/how-we-made-glass-from-pixels"]
+	},
+	"why-gradients-break-into-rings": {
+		"title": "De ce se rupe în inele o umbră moale",
+		"description": "O umbră poate fi lină în previzualizare și să iasă din export cu inele. De ce strică encoderul leacul obișnuit și cât de lată poate fi o margine moale.",
+		"lede": "În octombrie, haloul întunecat și moale din jurul lupei noastre, o lentilă rotundă de sticlă, s-a rupt în inele, ca o țintă. Am aflat de ce, am reparat, iar imaginea era lină. După două săptămâni, inelele erau tot acolo, în fiecare video ieșit din export. Noi reparaserăm previzualizarea.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "De unde vin inelele",
+				"body": [
+					"Un video are un număr fix de niveluri de luminozitate. În [H.264](glossary/h264), formatul celor mai multe videouri, sunt 220. O margine moale ia câteva dintre ele și le întinde pe mulți pixeli. Dacă sunt prea puține pentru distanța aceea, fiecare devine o bandă plată. În jurul unei lupe rotunde, benzile sunt inele. Fenomenul se numește [color banding](glossary/color-banding).",
+					"Ale noastre veneau de la o întunecare. Cât era lupa pe ecran, restul imaginii se întuneca puțin, cel mai mult chiar lângă ea. Era o pantă slabă pe o distanță lungă, așa că inelele erau late de 10 până la 30 de pixeli."
+				]
+			},
+			{
+				"id": "noise",
+				"title": "Reparația care a reparat previzualizarea",
+				"body": [
+					"Leacul obișnuit se numește dithering. Adaugi zgomot, atât de fin că nu îl vezi, iar granița dintre două niveluri se împrăștie și nu mai face o linie. Grip făcea deja asta, dar lăsa în pace videoul înregistrat. Pe 18 octombrie, la nouă ore după ce pusesem întunecarea în pantă, am pornit zgomotul și sub ea. Previzualizarea era lină.",
+					"Un encoder micșorează un video aruncând lucrurile cărora nu le simți lipsa. Un zgomot prea fin ca să se vadă e exact așa ceva. Așa că îl scoate, iar benzile se întorc.",
+					"Am măsurat mai târziu. Un zgomot de două niveluri, cu grăunțe de 2 pixeli, nu supraviețuiește în H.264 la calitatea pe care o folosim pe site-ul acesta. La o calitate mai bună, fișierul e de câteva ori mai mare și tot are benzi.",
+					"Pe 2 noiembrie am renunțat la pantă. Întunecarea a devenit uniformă, de 8% peste toată imaginea. Ce e plat n-are trepte."
+				]
+			},
+			{
+				"id": "dark",
+				"title": "De ce e mai rău pe ecrane întunecate",
+				"body": [
+					"Pe 15 noiembrie, întunecarea a dispărut, iar [lupa](blog/how-we-made-glass-from-pixels) a primit o umbră largă și moale. Pe o pagină deschisă la culoare, e bine. Pe una întunecată, ieșea iar din export cu inele, late de zeci de pixeli.",
+					"O umbră ia o parte din lumină, iar o pagină întunecată n-are multă de dat. În plus, pe întuneric se vede mai bine fiecare treaptă.",
+					{
+						"table": {
+							"head": ["Umbra noastră", "Pe o pagină albă", "Pe o pagină întunecată"],
+							"rows": [
+								["Câte niveluri are la dispoziție", "137", "9"],
+								["Cât schimbă lumina o treaptă", "cam 1%", "cam 8%"]
+							]
+						}
+					},
+					"Cu 137 de niveluri o poți face foarte lată. Pe o pagină deschisă nu se observă nici măcar o treaptă la fiecare 30 de pixeli. Cu 9 niveluri nu se poate."
+				]
+			},
+			{
+				"id": "width",
+				"title": "Cât de lată poate fi o margine moale",
+				"body": [
+					"Așa că acum umbra se uită pe ce cade. Pentru fiecare pixel, citește cât de luminoasă e pagina acolo și calculează cu câte niveluri o va întuneca. Pentru fiecare dintre nivelurile acelea are voie să se întindă pe 2 pixeli (într-un video 1080p) și nu mai mult. Pe o pagină deschisă primești umbra largă. Pe una întunecată, umbra rămâne aproape de lupă.",
+					"A ieșit în versiunea 0.41, pe 16 noiembrie, și e o regulă pe care o poți împrumuta pentru orice video. Numără nivelurile dintre partea cea mai întunecată a marginii tale moi și pagina din jur. Dacă fiecare nivel primește o bandă mai lată de câțiva pixeli, strânge marginea.",
+					"Umbrele de sub înregistrare și de sub cameră nu se uită la nimic, pentru că sunt destul de înguste. Pe un wallpaper întunecat au, în cel mai rău caz, o treaptă la fiecare 9 pixeli."
+				]
+			},
+			{
+				"id": "gif",
+				"title": "GIF-ul avea inelele lui",
+				"body": [
+					"Cu un GIF e și mai greu, pentru că trebuie să se descurce cu [256 de culori](glossary/gif-palette). Dar nu asta ne strica umbrele acolo. Când căuta în paletă culoarea cea mai apropiată, Grip punea întâi culorile în găleți de câte patru niveluri. Nivelurile 12, 13, 14 și 15 dintr-o umbră întunecată ieșeau toate cu aceeași culoare, chiar și când paleta le avea pe toate patru.",
+					"Am reparat asta în aceeași zi cu umbra. Acum Grip caută culoarea exactă."
+				]
+			},
+			{
+				"id": "check",
+				"title": "Un script care caută trepte",
+				"body": [
+					"Previzualizarea ne păcălise o dată, așa că tot în ziua aceea am scris un script mic care citește fișierul exportat. Caută trei sau mai multe benzi plate la rând, fiecare la un nivel sau două de cea dinainte și groasă de cel puțin 24 de pixeli, în partea întunecată a unui cadru. Dacă le găsește, scrie cât sunt de late și dă eroare."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Unde mai pot apărea benzi",
+				"body": [
+					"Dacă pagina pe care o înregistrezi are un gradient al ei, Grip îl lasă cum e, iar encoderul tot îl poate tăia în benzi. Poate face benzi și un wallpaper dintr-un GIF. Iar un video comprimat a doua oară, cum pățește pe multe site-uri pe care îl încarci, poate căpăta inele care nu erau în fișierul tău."
+				]
+			}
+		],
+		"related": ["glossary/color-banding", "wallpapers/midnight", "features/backgrounds"]
+	}
+}

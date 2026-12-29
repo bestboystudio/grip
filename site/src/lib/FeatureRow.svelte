@@ -41,8 +41,7 @@
 			<h3 id="{id}-title" class="rise">{title}</h3>
 			<p class="rise">{body}</p>
 			<a class="arrow-link rise" {href}>
-				{linkLabel}
-				<Arrow class="ahead" />
+				{linkLabel}<span class="tail">&NoBreak;<Arrow class="ahead" /></span>
 			</a>
 			<ul class="checks rise">
 				{#each checks as check (check)}
@@ -120,6 +119,7 @@
 		font-family: var(--mono);
 		font-size: 13px;
 		line-height: 20px;
+		text-wrap: balance;
 	}
 
 	.tick {

@@ -20,6 +20,7 @@ import { mkdir, rm } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import type { Project, Take } from '../src/shared/project.ts'
 import { MIN_TAKE, land, trim } from '../src/shared/voiceover.ts'
+import { t } from '../src/shared/i18n.ts'
 import type { TakeLevel } from '../native/index.d.ts'
 import { analyzeVoice } from './audio.ts'
 import { log } from './log.ts'
@@ -74,7 +75,7 @@ export function registerVoiceover() {
   ipcMain.handle('voiceover:open', async (e, bundle: unknown, id: unknown) => {
     const b = bundleArg(bundle)
     const take = idArg(id)
-    if (live) throw new Error('A voiceover is already recording.')
+    if (live) throw new Error(t('A voiceover is already recording.'))
     const sender: WebContents = e.sender
     const gone = () => void (live === me && close(me, true, 'its editor went away').catch(() => {}))
     const me: Live = (live = {
@@ -98,7 +99,7 @@ export function registerVoiceover() {
       const mic = await takes.open(want, path, level).catch((err: Error) => (want && live === me && /not connected/.test(err.message) ? takes.open(null, path, level) : Promise.reject(err)))
       if (me.closing) {
         if (!live) takes.cancel() // closed while it opened: the mic it opened closes too
-        throw new Error('Voiceover cancelled')
+        throw new Error(t('Voiceover cancelled'))
       }
       me.channels = mic.channels
       said(me, `opened ${mic.name}`)
@@ -240,5 +241,5 @@ export async function recoverTakes(bundle: string, project: Project): Promise<{ 
   for (const f of empty) await rm(join(bundle, f), { force: true })
   void analyzeVoice(bundle) // a take saved before the crash never got these either
   void transcribeTakes(bundle)
-  return { project: p, ...(placed && { notice: 'Grip kept the voiceover that was still recording when this project closed.' }) }
+  return { project: p, ...(placed && { notice: t('Grip kept the voiceover that was still recording when this project closed.') }) }
 }

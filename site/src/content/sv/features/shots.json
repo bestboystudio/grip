@@ -1,0 +1,333 @@
+{
+	"one-shortcut": {
+		"title": "Ett kortkommando för skärmdump och inspelning",
+		"description": "Byt ut Macens kortkommando för skärmdump mot ett som också spelar in. Tryck, dra över ett område, och sedan kopierar ⌘C en bild och ↩︎ startar en video.",
+		"lede": "Felet syns på skärmen i ungefär en sekund. Den sekunden går åt till att komma ihåg vilken app som tar bilden och vilken som spelar in. I Grip räcker ett enda kortkommando, och det kan vara `⇧⌘5` som fingrarna redan kan. Skärmen fryser, du drar över felet, och sedan bestämmer du dig: `⌘C` kopierar en bild, `↩︎` startar en video.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "take",
+			"alt": "En kundlista på en fryst skärm. Ett område är valt, en pil pekar på Payment failed, en mejladress är pixlad, och bilden kopieras. Sedan spelas samma område in medan en röd cirkel ritas runt Payment failed, och ett kort med Copy, GIF, Link och Edit dyker upp.",
+			"caption": "Först en bild, sedan en video av samma ställe, med samma kortkommando."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Det här trycker du på",
+				"body": [
+					{
+						"steps": [
+							"Slå på **Spela in med `⇧⌘5`** i Inställningar, eller välj egna tangenter där.",
+							"Tryck på kortkommandot när det du vill visa syns på skärmen.",
+							"Dra över den del du vill ha.",
+							"Tryck på `⌘C` för att kopiera en bild, eller på `↩︎` för att spela in.",
+							"Spelar du in trycker du på samma kortkommando för att stoppa."
+						]
+					},
+					{
+						"list": [
+							"**Ditt senaste område finns kvar.** Det visas som en kontur med etiketten ”Senaste området”. Klicka på det, så är det valt igen.",
+							"**Grip öppnas som du lämnade det.** Fångade du ett fönster förra gången börjar det med fönster. Under källknappen i verktygsfältet finns även områden, skärmar och [en iPhone eller iPad via kabel](features/record-iphone).",
+							"**Vill du ha en video trycker du på `↩︎` innan du ritar.** När du har valt ett ritverktyg blir det en bild, och då är det den som `↩︎` kopierar.",
+							"**`Esc` stänger,** och inget sparas."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Vem har nytta av det?",
+				"body": [
+					{
+						"list": [
+							"[**Utvecklare**](for/developers). En ruta med hela stack tracen glider in och är strax borta igen. Du trycker på tangenterna, och nu är den en del av en fryst skärm. Dra runt den när du är redo.",
+							"[**Du som kodar med agenter**](for/agents). Femte rundan med samma trasiga kort. Ditt senaste område ligger som en kontur där du lämnade det, så det blir ett klick, `⌘C` och klistra in i chatten.",
+							"[**Supportteam**](for/support). Du tänkte skicka en bild på utskriftsrutan. Sedan märker du att problemet börjar efter klicket. Tryck på `↩︎` med området du redan har, och visa dem klicket.",
+							"[**Testare och QA**](for/qa). Rullgardinsmenyn stängs så fort du klickar någon annanstans. Öppna den, peka på raden som är fel och tryck på kortkommandot. Menyn kommer med på bilden, med den raden fortfarande markerad."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Så fungerar det under huven",
+				"body": [
+					"Grip väntar i menyraden med överlägget redan laddat, ett för varje skärm. Därför är det uppe 8 ms efter tangenterna. Den frysta bilden landar ett ögonblick senare, för macOS behöver ungefär 100 ms för att lämna över en hel skärm. När vi väntade på bilden innan vi visade något tog varje öppning 200 ms.",
+					"I det första ögonblicket går musen rakt igenom överlägget, och tangentbordet får vara i fred. Appen under märker aldrig att något har öppnats ovanpå. Därför är menyerna fortfarande öppna på bilden.",
+					"Ditt senaste område kommer tillbaka som en kontur och inget mer. Fönster hinner flytta sig mellan gångerna. Om området redan var valt skulle ett snabbt `↩︎` spela in fel ställe.",
+					"`⇧⌘5` tillhör macOS. Reglaget i Inställningar stänger av Macens eget kortkommando medan Grip är igång, och det kräver ingen behörighet. Avsluta Grip eller välj andra tangenter, så fungerar det igen. Vill du hellre trycka in tangenterna i fältet för kortkommandot tillåter du först System & App Protection Override (Hjälpmedel före macOS 27, Enhetskontroll och dataåtkomst före 27.3). Annars hör fältet inte de tangenter som macOS behåller för egen del.",
+					"Det finns inget förvalt kortkommando, eftersom alla sträcker sig efter olika tangenter. Du väljer ditt när du ställer in Grip. Ett kort som `⌘4` går också bra, men då får ingen annan app de tangenterna, och det säger Grip till om när du väljer det."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Fungerar Macens andra tangenter för skärmdumpar fortfarande?",
+				"answer": "Ja. Grip tar bara de tangenter du väljer, så `⇧⌘3` och `⇧⌘4` stannar hos macOS. [Så här ändrar du dem](guides/how-to-change-screenshot-shortcuts-on-mac)."
+			},
+			{
+				"question": "Kan inte Macens eget verktygsfält redan göra båda delarna?",
+				"answer": "Jo, det på `⇧⌘5` kan både ta bilder och spela in. [Den här sidan](vs/macos-screenshot) ställer de två sida vid sida, så ser du om du behöver byta."
+			},
+			{
+				"question": "Vad händer om jag har två skärmar?",
+				"answer": "Båda fryser, och verktygsfältet följer muspekaren till den du jobbar på."
+			},
+			{
+				"question": "Vad kostar det, och vad behöver jag?",
+				"answer": "Grip är gratis, även i jobbet, och utan konto. Du behöver en Mac med Apple silicon och macOS 15 eller senare."
+			}
+		],
+		"related": ["guides/how-to-change-screenshot-shortcuts-on-mac", "guides/mac-screenshot-shortcuts", "use/show-your-agent"],
+		"audiences": ["developers", "agents", "support", "qa"]
+	},
+	"exact-area": {
+		"title": "Välj ett område på pixeln när",
+		"description": "Ta en skärmdump med exakta mått på Mac. Skriv in en storlek, lås bildformatet och läs av varje mellanrum i pixlar på en linjal medan du drar.",
+		"lede": "44 pixlar luft till höger, 26 längst ner. Du ser att något är snett, så du beskär igen, och nu är det snett åt andra hållet. I Grip räknar blå linjer pixlarna medan du drar. Håll ner `⇧` i ett hörn, så blir båda mellanrummen lika stora.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Ett område dras runt ett fönster och trycks förbi skärmens kant, och skärmen backar för att ge plats. En glaslupp visar fönstrets hörn, med blå linjer där det står 44 och 26 pixlar. Med skift nedtryckt visar båda linjerna samma tal.",
+			"caption": "44 och 26. Sedan trycks `⇧` ner, och de blir lika."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Så får du det exakt",
+				"body": [
+					{
+						"steps": [
+							"Tryck på ditt kortkommando och dra på ett ungefär runt det du vill ha med.",
+							"Ta tag i ett hörn och läs av de två talen.",
+							"Håll ner `⇧` för att göra dem lika, och fortsätt dra tills det är så mycket luft som du vill ha.",
+							"Håll ner `Z` när du behöver se enstaka pixlar.",
+							"Tryck på `⌘C`."
+						]
+					},
+					{
+						"list": [
+							"**Du kan skriva in storleken.** Under området finns två fält. Skriv 1200 i det första och tryck på `↩︎`.",
+							"**Du kan låsa formatet.** Välj 16:9, 4:3, 1:1 eller 9:16 bredvid storleken. Nästa område du drar behåller det.",
+							"**Ett fönster kan också byta storlek.** Välj ”Fönster” som källa och sedan ett format på kortet. För 16:9 gör Grip fönstret 1920 gånger 1080 punkter, eller nästa vanliga storlek som får plats på skärmen.",
+							"**Ett fönster vid kanten kan få en marginal.** Tryck området mot skärmens kant och håll kvar det där i en halv sekund. Skärmen backar, och bakgrundsbilden fortsätter förbi kanten."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Vem har nytta av det?",
+				"body": [
+					{
+						"list": [
+							"[**Designer**](for/designers). Kortet drar åt ena hållet, och du vill veta hur mycket. Lägg områdets hörn precis innanför kortets hörn. Linjerna går fram till texten och säger 44 och 26, och där har du din kommentar.",
+							"[**Du som skriver dokumentation**](for/docs-writers). Kapitel 4 har elva bilder, och alla ska vara lika breda som spalten. Du skriver 1200 en gång. För de andra tio klickar du på ditt senaste område.",
+							"[**Testare och QA**](for/qa). Är den där kantlinjen en pixel eller två? Håll ner `Z` över den och räkna, innan du rapporterar en bugg.",
+							"[**Soloentreprenörer**](for/founders). Appen ligger tätt mot skärmens kant, och lanseringsbilden behöver lite luft. Tryck området mot den kanten, så får fönstret en marginal det aldrig har haft.",
+							"[**Utvecklare**](for/developers). Din README behöver ett enda fönster. Välj ”Fönster”, tryck på `⌘C`, och det kommer ut ensamt med genomskinliga hörn. Chattappen bakom följer inte med."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Så fungerar det under huven",
+				"body": [
+					"När skärmen fryser går Grip igenom bilden och märker ut varje ställe där en pixel skiljer sig tydligt från nästa. De blå linjerna stannar vid de märkena. En mjuk skugga ändras för lite från pixel till pixel för att räknas, så en linje går rakt igenom skuggan och stannar vid kortet som kastar den.",
+					"Du får bara linjer på de sidor du drar i. Fyra på en gång blir rörigt. Inget fäster av sig självt heller, för ett område som hoppar till en kant på egen hand jobbar emot dig. `⇧` finns där för de gånger du vill ha hjälpen.",
+					"Luppen bakom `Z` gör allt sex gånger större, och muspekaren ligger kvar på pixeln du siktar på. Först dök den upp av sig själv så fort du saktade in. Då täckte den just det du försökte rama in, så nu väntar den på tangenten.",
+					"Utrymmet utanför skärmens kant är din egen skrivbordsbakgrund, speglad så att det inte syns någon skarv. Sticker ett fönster ut utanför skärmen är det fortfarande avklippt där. Och utrymmet finns bara för bilder. En inspelning slutar vid skärmens kant, och luft runt om lägger du till senare, i redigeraren.",
+					"En storlek du skrivit in är inte låst. Drar du i ett handtag efteråt ändras talet. Vill du flytta området och behålla storleken drar du det i mitten."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Är det riktiga pixlar eller punkter?",
+				"answer": "Riktiga pixlar. På en Retina-skärm går det två på varje punkt, så ett mellanrum på 24 är 12 i din CSS."
+			},
+			{
+				"question": "Kan jag använda det som linjal utan att ta en bild?",
+				"answer": "Ja. Dra, läs av talet och tryck på `Esc`. [Den här guiden](guides/how-to-measure-pixels-on-a-mac-screen) går igenom det."
+			},
+			{
+				"question": "Kan jag spela in i en exakt storlek?",
+				"answer": "Ja. Tryck på `↩︎` i stället för `⌘C`. Området måste ligga på skärmen, utan något utanför kanten."
+			},
+			{
+				"question": "Vilka Macar fungerar Grip på?",
+				"answer": "De med Apple silicon, på macOS 15 eller senare. Grip är gratis och kräver inget konto."
+			}
+		],
+		"related": ["guides/how-to-measure-pixels-on-a-mac-screen", "use/docs-screenshots", "use/prove-a-layout-gap"],
+		"audiences": ["designers", "docs-writers", "qa", "founders", "developers"]
+	},
+	"screenshot-editor": {
+		"title": "Snygga till skärmdumpen innan du lägger upp den",
+		"description": "Lägg en toning eller en bakgrundsbild bakom en skärmdump på Mac. Runda hörnen, lägg till en skugga och kopiera en snygg skärmdump, redo att läggas upp.",
+		"lede": "Din app är vit. Flödet är vitt. Du lägger upp en skärmdump, och ingen ser var sidan slutar och appen börjar. Klicka på ”Redigera” på det lilla kortet som dyker upp efter en skärmdump, välj en bakgrundsbild och runda hörnen. `⌘C` kopierar ut den igen med varenda pixel kvar.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "screenshot-background",
+			"alt": "En skärmdump av en veckokalender är öppen i Grips redigerare. Muspekaren rör sig över bakgrundsbilderna, och var och en visas bakom skärmdumpen tills ett klick väljer en. Hörnen rundas, en skugga läggs till, och muspekaren stannar på Copy.",
+			"caption": "Peka på en bakgrundsbild för att prova den. Klicka för att behålla den."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Så gör du",
+				"body": [
+					{
+						"steps": [
+							"Ta en skärmdump med ditt kortkommando och `⌘C`.",
+							"Klicka på **Redigera** på kortet i hörnet.",
+							"Öppna fliken Bakgrund, sedan Bakgrundsbild, och för muspekaren över rutorna.",
+							"Klicka på den du gillar och dra sedan i Rundning och Skugga.",
+							"Tryck på `⌘C` för att kopiera bilden, eller på `⌘S` för att spara den på skrivbordet."
+						]
+					},
+					{
+						"list": [
+							"**En gammal bild går också bra.** Släpp en PNG på Grips ikon i menyraden eller i Dock.",
+							"**Välj format efter flödet.** 16:9, 4:5, 1:1, 9:16 eller dina egna siffror. ”Auto” och 16:9 visar en bred skärmdump i sin helhet, med bakgrundsbilden runt om. I 4:5, 1:1 och 9:16 fyller den höjden, och sidorna hamnar utanför. Vill du ha med hela även där klickar du på ”Beskär”, väljer formatet och sedan ”Anpassa”. Då blir den mindre.",
+							"**Du kan spara utseendet som en preset.** Nästa skärmdump får det med ett klick.",
+							"**Det du ritat sitter inte fast.** En pil som du ritade före kopieringen öppnas här som en pil. Böj den, eller dra en rektangel någon annanstans."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Vem har nytta av det?",
+				"body": [
+					{
+						"list": [
+							"[**Soloentreprenörer**](for/founders). Lanseringsinlägget är skrivet, det ska ut om en minut, och bilden är ett naket fönster. Du lägger till en bakgrundsbild och en skugga, kopierar och trycker på publicera.",
+							"[**Designer**](for/designers). Någon skickar dig en PNG av den nya registreringssidan. Du släpper den på Grip och för muspekaren över tio bakgrundsbilder, och bilden ändras under handen. Inget är valt förrän du klickar.",
+							"[**Utvecklare**](for/developers). Bilden till din README är klar, och först nu ser du att pilen täcker versionsnumret. Du knuffar undan pilen och kopierar igen. Du slipper få appen i samma läge en gång till.",
+							"[**Du som gör videor**](for/creators). Flödet vill ha 4:5, och skärmdumpen är lika bred som skärmen. Klicka på ”Beskär”, välj 4:5 och ”Fyll”, och dra rutan till den del som folk ska se."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Så fungerar det under huven",
+				"body": [
+					"En skärmdump öppnas i samma redigerare som en video, som en video där inget rör sig. Tidslinjen är borta, och två flikar är kvar: Presets och Bakgrund. Koden som lägger en bakgrundsbild bakom en inspelning lägger den bakom din bild också, så lanseringsinlägget och lanseringsvideon kan matcha.",
+					"Det finns [166 bakgrundsbilder](wallpapers), och ingen av dem är en bildfil. Macens grafikkrets ritar var och en i den storlek du behöver, så den är lika skarp bakom en hel 5K-skärm som bakom en pytteliten dialogruta. En toning, en enda färg eller en egen bild går också bra.",
+					"Skärmdumpen skalas inte ner för att få plats. Bilden växer runt den, och ovanför förhandsvisningen ser du den slutliga storleken. Det finns en gräns: 8000 pixlar på långsidan. Lägger du stor marginal runt en jättestor skärm och passerar den gränsen blir hela bilden mindre.",
+					"Väljer du en bakgrundsbild när marginalen är noll lägger Grip till lite, annars skulle du aldrig se den. Ångra en gång, så försvinner båda.",
+					"Klickar du på ”Redigera” på samma skärmdump i morgon får du samma projekt, med allt du har gjort i det. Om varje klick skapade ett nytt skulle det se ut som om ändringarna var borta.",
+					"Grip läser PNG-filer och skriver PNG-filer, inget annat. Det finns ingen delningslänk för en bild heller. Du kopierar den eller sparar den."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kan jag öppna en JPEG?",
+				"answer": "Nej, bara en PNG. Öppna JPEG-filen i Förhandsvisning, exportera den som PNG och släpp den på Grip."
+			},
+			{
+				"question": "Var hamnar den redigerade bilden?",
+				"answer": "Som ett projekt i mappen Grip i Filmer, på din Mac. Du hittar den också under Senaste i menyraden."
+			},
+			{
+				"question": "Lägger Grip sin logotyp på bilden?",
+				"answer": "Nej. Det blir ingen vattenstämpel, och Grip är gratis även i jobbet."
+			},
+			{
+				"question": "Kan jag lägga den i en datorram?",
+				"answer": "Ja. På samma flik finns en MacBook, en iPhone och en iPad. På sidan om [enhetsramar](features/device-frames) står resten."
+			},
+			{
+				"question": "Vilka Macar fungerar Grip på?",
+				"answer": "Alla med Apple silicon och macOS 15 eller senare."
+			}
+		],
+		"related": ["guides/how-to-add-a-background-to-a-screenshot-on-mac", "use/post-your-progress", "guides/mac-screenshot-apps"],
+		"audiences": ["founders", "designers", "developers", "creators"]
+	},
+	"result-card": {
+		"title": "Ett kort efter varje inspelning: kopiera, GIF, länk, redigera",
+		"metaTitle": "Kopiera en skärminspelning till urklipp på Mac",
+		"description": "Kopiera en skärminspelning till urklipp på Mac, eller gör en GIF eller en länk, direkt från ett litet kort. Under Senaste öppnar du de förra igen.",
+		"lede": "När du stoppar en inspelning i Grip öppnas ingen redigerare. Du får ett litet kort i hörnet med fyra knappar: ”Kopiera”, ”GIF”, ”Länk” och ”Redigera”. Tryck på ”Kopiera”, klistra in videon där du behöver den, och du är klar. Bryr du dig inte om kortet försvinner det efter 4 sekunder. Inspelningen väntar under Senaste i menyraden.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "take",
+			"alt": "En skärmdump kopieras, och på ett kort i hörnet står det Copied to clipboard, med knappen Save to Desktop. Sedan spelas samma ställe in, och ett andra kort visar inspelningen, 7 sekunder lång, med Copy, GIF, Link och Edit ovanpå bilden.",
+			"caption": "Ett kort efter bilden, och ett till efter videon."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Så använder du kortet",
+				"body": [
+					{
+						"steps": [
+							"Tryck på ditt kortkommando för att stoppa inspelningen.",
+							"För musen till kortet. Knapparna visas ovanpå bilden.",
+							"Klicka på **Kopiera**, **GIF** eller **Länk**.",
+							"Vänta på bocken och klistra sedan in."
+						]
+					},
+					{
+						"list": [
+							"**En skärmdump är redan kopierad.** Det gjorde `⌘C`. På kortet finns ”Spara på skrivbordet”, och ”Redigera” om du vill ha [en bakgrund](features/screenshot-editor).",
+							"**Förhandsvisningen är en fil.** Dra den till en annan app och släpp den. Med en inspelning klickar du på ”Kopiera” eller ”GIF” först, för innan dess finns ingen fil.",
+							"**Kortet ligger kvar så länge musen är på det,** och medan det skapar något. Stänger du det i förtid fortsätter Grip och säger till när videon finns i urklipp.",
+							"**För sent?** Högerklicka på Grip i menyraden och öppna Senaste. Klicka på en inspelning, så är kortet tillbaka."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Vem har nytta av det?",
+				"body": [
+					{
+						"list": [
+							"[**Supportteam**](for/support). Kunden är kvar i chatten och hittar fortfarande inte exporten. Du spelar in det en gång, trycker på ”Kopiera” och klistrar in en MP4 under 20 MB innan nästa meddelande hinner komma.",
+							"[**Utvecklare**](for/developers). Ärendet måste visa hur det flimrar, och en GIF spelas upp direkt på sidan. Du klickar på ”GIF” och klistrar in en fil under 10 MB, utan någon konverterare emellan.",
+							"[**Team på distans**](for/remote-teams). Uppladdningen har en minut kvar, och länken finns redan i urklipp. Du skickar meddelandet nu, medan du fortfarande minns vad det handlade om.",
+							"[**Testare och QA**](for/qa). ”Har du kvar den från i går?” Öppna Senaste och titta under Igår. Det är den tredje miniatyren, den med det trasiga sidhuvudet.",
+							"[**Du som kodar med agenter**](for/agents). Agenten vill ha en fil, och du har en bild i urklipp. Dra förhandsvisningen från kortet till agentens fönster. Skrivbordet är lika tomt som förut."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Så fungerar det under huven",
+				"body": [
+					"Varje knapp har en enda inställning, och vi har valt den åt dig. ”Kopiera” gör en MP4 i 1080p som måste [hålla sig under 20 MB](features/file-size). En inspelning på två och en halv minut får fortfarande plats i den storleken. Efter det blir bilden mindre, och någonstans efter elva minuter säger Grip att inspelningen är för lång.",
+					"[En GIF](features/gif-export) är 720p med 15 bildrutor i sekunden. Blir den över 10 MB gör Grip bilden mindre och försöker igen. Vill du välja siffrorna själv är det ”Redigera” du ska klicka på.",
+					"Med ”Länk” gör Grip först videon och ber sedan om adressen innan något skickas. Därför kan du klistra in länken medan uppladdningen pågår. Det känns segt att dela när man måste sitta och vänta på en laddningsstapel.",
+					"Förr låg kortet kvar tills du stängde det. Efter varje inspelning låg det ovanpå det du höll på med, så nu försvinner det av sig självt.",
+					"Under Senaste ligger dina hundra senaste skärmdumpar och inspelningar, och dina projekt, under samma datum som du känner igen från Finder. Den första versionen sparade fem, och då var morgonens inspelningar borta på eftermiddagen. När en skärmdump faller ur listan raderar Grip sin egen kopia. De du har sparat på skrivbordet är kvar, och det är alla inspelningar också."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Vad är det jag klistrar in, en video eller en bild av den?",
+				"answer": "Videon. ”Kopiera” lägger en riktig MP4-fil i urklipp, så den går att klistra in i en chatt eller ett mejl som vilken fil som helst."
+			},
+			{
+				"question": "Var ligger mina inspelningar?",
+				"answer": "I mappen Grip i Filmer, på din Mac. Grip raderar dem inte, så släng de du inte behöver."
+			},
+			{
+				"question": "Behöver jag ett konto?",
+				"answer": "Bara för ”Länk”. Du loggar in en gång, och de som tittar behöver inte göra det. Länkarna gäller i 90 dagar, och [på den här sidan](features/share-links) står gränserna."
+			},
+			{
+				"question": "Vilka Macar fungerar Grip på?",
+				"answer": "Alla med Apple silicon och macOS 15 eller senare. Grip är gratis, även i jobbet."
+			}
+		],
+		"related": ["use/answer-a-ticket", "guides/slack-video-size", "guides/how-to-change-where-screenshots-save-on-mac"],
+		"audiences": ["support", "developers", "remote-teams", "qa", "agents"]
+	}
+}

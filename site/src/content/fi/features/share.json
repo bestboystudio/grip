@@ -1,0 +1,349 @@
+{
+	"file-size": {
+		"title": "Valitse koko, ja video mahtuu siihen",
+		"description": "Anna videolle kokoraja Macilla: 5, 10, 15 tai 20 MB. Valitset sen ennen vientiä, ja tiedosto jää sen alle. Ilman rajaa saat jopa 4K 60 fps -videon.",
+		"lede": "Lomake ottaa vastaan 10 MB, ja tiedostossasi on 61. Viet sen siis uudelleen pienempänä ja saat 14. Sitten 11. Gripissä valitset rajan ennen vientiä, ja valmis tiedosto jää sen alle. Jos video on siihen liian pitkä, valikko sanoo sen heti, etkä ole odottanut mitään turhaan.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Näin asetat rajan",
+				"body": [
+					{
+						"steps": [
+							"Paina editorissa `⇧⌘E`.",
+							"Valitse kohdasta ”Kokoraja” 5, 10, 15 tai 20 MB.",
+							"Jos jostain pitää tinkiä, näkyviin tulee rivi. Siitä näet, minkä kokoinen kuvasta tulee, ja myös kuvataajuuden, jos se laskee.",
+							"Tallenna video kansioon tai kopioi se leikepöydälle."
+						]
+					},
+					"Ensi kerralla `⌘E` tekee saman viennin uudelleen, raja mukana. H.264:llä mahtuu suunnilleen tämän verran:",
+					{
+						"table": {
+							"head": ["Raja", "1080p enintään", "Mahtuu enintään"],
+							"rows": [
+								["5 MB", "39 sekuntia", "2 min 45 s"],
+								["10 MB", "1 min 20 s", "5 ja puoli minuuttia"],
+								["15 MB", "2 minuuttia", "8 min 20 s"],
+								["20 MB", "2 min 40 s", "11 minuuttia"]
+							]
+						}
+					},
+					{
+						"list": [
+							"**Tarvitsetko vähän lisää?** Vaihda koodekiksi HEVC. Silloin 1080p riittää noin 40\u00a0% pidempään, mutta vanhat soittimet eivät saa tiedostoa auki.",
+							"**Haluatko vain liittää sen?** Nauhoituksen jälkeen ilmestyvän kortin ”Kopioi” tekee alle 20 MB:n MP4:n kysymättä sinulta mitään."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kenelle tästä on apua",
+				"body": [
+					{
+						"list": [
+							"[**Asiakastuki**](for/support). Palveluntarjoajasi tikettilomake ottaa vastaan 10 MB. Lisäät siihen 50 sekuntia virhettä, ja jo ensimmäinen tiedosto menee läpi.",
+							"[**Videoiden tekijät**](for/creators). 4K 60 fps -versio menee kanavallesi. Pieni menee kaverille, joka löytää aina sen kirjoitusvirheen. Käynnistät molemmat viennit ja jatkat leikkaamista.",
+							"[**Kehittäjät**](for/developers). GitHubin ilmaispaketissa pull requestin video saa olla 10 MB. Asetat rajan kerran, ja siitä lähtien `⌘E` tekee tiedoston, jonka GitHub hyväksyy. [Muutkin rajat](guides/github-pull-request-video-size) on kirjattu muistiin.",
+							"[**Testaajat**](for/qa). Kuormitustesti pyöri tunnin, eikä tunti mahdu 20 MB:hen. Aseta [nopeudeksi 8×](features/speed), niin siitä tulee seitsemän ja puoli minuuttia, ja se mahtuu."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Näin se toimii",
+				"body": [
+					"Grip tinkii niin vähän kuin voi. Ensin video saa vähemmän bittejä. Sitten kuvataajuus laskee 60 ruudusta sekunnissa 30:een, ja vasta sen jälkeen kuva pienenee, pienimmillään 360p:hen.",
+					"Bittejäkään ei vähennetä loputtomiin. Tietyn rajan alla teksti muuttuu puuroksi heti, kun vierität, ja pientä mutta terävää kuvaa on helpompi lukea.",
+					"Grip tähtää 10\u00a0% rajasi alapuolelle, koska enkooderi ei aina osu sinne, minne sillä tähdätään. Jos tiedosto on silti liian iso, se tehdään uudelleen pienempänä, enintään kaksi kertaa.",
+					"Siinä voi kestää pidempään kuin tavallisessa viennissä. Kun Mac on laturissa ja viileä ja levyllä on tilaa, Grip [valmistelee videota aina, kun pidät muokkauksessa tauon](blog/why-the-export-is-done-early), ja osa siitä voi olla valmiina, kun pyydät sitä. Kun raja on päällä, jokainen sekunti riippuu koko videon pituudesta, joten vienti alkaa nollasta.",
+					"Omaa lukua ei voi kirjoittaa, ja lista loppuu 20 MB:hen. Raja ei myöskään koskaan kasvata tiedostoa. Jos klipistäsi tulee 3 MB, se pysyy 3 MB:n kokoisena."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Entä jos videoni on liian pitkä rajaan nähden?",
+				"answer": "Valikko kertoo sen. Voit trimmata videota, nopeuttaa hidasta kohtaa tai lähettää [linkin](features/share-links), jota raja ei koske."
+			},
+			{
+				"question": "Pitääkö minun tietää, mikä koodekki on?",
+				"answer": "Ei pidä. H.264 on valmiiksi valittuna, ja se toimii kaikkialla. HEVC-tiedostot ovat noin kolmanneksen pienempiä, ja ne on tarkoitettu niille, jotka tietävät, että vastaanottaja saa ne auki."
+			},
+			{
+				"question": "Saanko todella 4K 60 fps -videon?",
+				"answer": "Saat, kun rajaa ei ole. H.264 loppuu 4096 pikseliin sivua kohti, joten valitse HEVC, jos videosi on sitä leveämpi."
+			},
+			{
+				"question": "Mitä se maksaa?",
+				"answer": "Ei mitään, minkään kokoisena, eikä videoon tule vesileimaa. Tarvitset Macin, jossa on Applen siru ja macOS 15 tai uudempi."
+			}
+		],
+		"related": [
+			"guides/video-size-limits",
+			"guides/how-to-make-a-screen-recording-smaller-on-mac",
+			"glossary/bitrate"
+		],
+		"audiences": ["support", "creators", "developers", "qa"]
+	},
+	"gif-export": {
+		"title": "GIF, joka pitää värinsä ja pysyy kokorajassa",
+		"description": "Tee näytön nauhoituksesta GIF Mac-ohjelmalla, joka kysyy, kuinka iso se saa olla. Saat laadukkaan, alle 10 MB:n GIF:n, joka pyörii silmukkana eikä välky.",
+		"lede": "GIF:n yhdessä ruudussa voi olla 256 väriä. Ohjelmassasi niitä on muutama enemmän. Siksi GIF välkkyy, varjot muuttuvat renkaiksi, eikä sivusto huoli tiedostoa muutenkaan, koska siinä on 38 MB. Grip valitsee uudet värit, kun näkymä vaihtuu, ja pitää ne muuten paikoillaan. Sinä sanot, montako megatavua GIF saa viedä, ja kuvasta tulee sen kokoinen, että se mahtuu.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Näin teet GIF:n",
+				"body": [
+					{
+						"steps": [
+							"Pysäytä nauhoitus. Näytölle ilmestyy pieni kortti.",
+							"Klikkaa kortista ”GIF”. Saat 720p-kuvaa, 15 ruutua sekunnissa, alle 10 MB.",
+							"Liitä se. Se on jo leikepöydälläsi."
+						]
+					},
+					"Jos haluat valita enemmän itse, klikkaa ”Muokkaa”, paina `⇧⌘E` ja vaihda muodoksi GIF.",
+					{
+						"list": [
+							"**Kokoraja** voi olla 5, 10, 15 tai 20 MB, tai sitten rajaa ei ole.",
+							"**Silmukka** pyörii loputtomiin, kerran, kahdesti tai kolmesti.",
+							"**Kuvataajuus** voi olla mitä vain 10:stä 30:een. Lomakkeelle tai valikolle riittää 10, ja kuva voi silloin olla isompi.",
+							"**Yli minuutin pituinen?** Valikko varoittaa, että GIF:stä tulee iso ja hidas. Usko sitä ja lähetä MP4."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kenelle tästä on apua",
+				"body": [
+					{
+						"list": [
+							"[**Avoimen lähdekoodin ylläpitäjät**](for/open-source-maintainers). Joku avaa READMEsi ja antaa sille neljä sekuntia. Demo pyörii silloin jo, ja se on alle [GitHubin 10 MB:n rajan](guides/github-readme-video-size).",
+							"[**Kehittäjät**](for/developers). Bugi on valikko, joka sulkeutuu liian aikaisin. Pull requestissa se sulkeutuu yhä uudelleen, eikä katselmoijan tarvinnut painaa edes toistoa.",
+							"[**Dokumentaation kirjoittajat**](for/docs-writers). Vaihe 3 on ”vedä sarake reunan yli”, eikä kukaan tajua sitä lauseesta. Nyt sama veto pyörii silmukkana lauseen vieressä.",
+							"[**Designerit**](for/designers). Sivusi yläosa liukuu persikasta vaaleanpunaiseen. GIF:ssä se liukuu yhä, vaikka yleensä siitä laskisi viisi porrasta."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Näin se toimii",
+				"body": [
+					"Suurin osa työstä on värien valintaa. Grip pitää samat värit niin kauan kuin ne sopivat siihen, mitä näytöllä on. Kun vaihdat sivua tai näytölle tulee väri, jota joukossa ei ole, Grip valitsee uudet. Kun kirjoitat kenttään, värit pysyvät samoina, joten mikään ei välky.",
+					"Tasaiset alueet, kuten valkoinen sivu tai harmaa sivupalkki, saavat ensimmäisinä täsmälleen oman värinsä. Väriliu’ut sekoitetaan pienistä pisteistä, joiden kuvio ei muutu. Paikallaan pysyvää pistettä ei tarvitse tallentaa uudelleen, ja Grip tallentaa vain sen osan kuvasta, joka muuttui. Kolme sekuntia, joiden aikana vain luet, ei paina juuri mitään.",
+					"Jotta koko osuisi kohdalleen, Grip tekee koko GIF:n ensin hyvin pienenä, 240p:nä, ja punnitsee sen. Pelkkä alku ei riitä, koska näytöllä tapahtuu asioita puuskittain. Kymmeneen sekuntiin ei tapahdu mitään, ja sitten vierität läpi kuvagallerian. Kokeen jälkeen Grip tekee kuvasta niin ison kuin rajasi sallii.",
+					"Ennen tummista varjoista tuli renkaita täälläkin. Pyöristimme värit liian karkeasti, ja nyt emme enää.",
+					"Ääntä ei ole, koska GIF:ssä ei voi olla ääntä. Omaa kokoa ei voi kirjoittaa eikä värejä säätää. Ja jos kuvan pitäisi kutistua alle 120 pikselin, Grip pysähtyy ja pyytää lyhentämään klippiä."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "GIF vai MP4?",
+				"answer": "GIF, kun muutaman sekunnin pitää pyöriä ilman, että kukaan painaa toistoa. MP4, kun video on yli minuutin pituinen tai siinä kuuluu äänesi."
+			},
+			{
+				"question": "Voinko tehdä GIF:n videosta, joka minulla jo on?",
+				"answer": "Voit. Avaa MP4 tai MOV Gripissä ja vie se GIF:nä."
+			},
+			{
+				"question": "Miksi GIF:stäni tuli pienempi kuin 720p?",
+				"answer": "Muuten se ei olisi mahtunut rajaan. Grip pienentää kuvaa eikä koske kuvataajuuteen tai väreihin. Leikkaa pois muutama sekunti, niin kuva kasvaa."
+			},
+			{
+				"question": "Onko se ilmainen, ja toimiiko se Macillani?",
+				"answer": "Se on ilmainen, myös työkäytössä. Se toimii, jos Macissasi on Applen siru ja macOS 15 tai uudempi."
+			}
+		],
+		"related": [
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif",
+			"guides/mac-screen-recorders-that-make-gifs"
+		],
+		"audiences": ["open-source-maintainers", "developers", "docs-writers", "designers"],
+		"others": ["export"]
+	},
+	"share-links": {
+		"title": "Linkki, jota tiimisi voi kommentoida",
+		"description": "Lähetä nauhoitus linkkinä Macilta. Muut katsovat sen selaimessa ja kommentoivat videota sekunnin tarkkuudella, eivätkä he tarvitse siihen tiliä.",
+		"lede": "”Siinä puolivälin paikkeilla, se sininen juttu.” Sellaista palautetta sait yhdeksän minuutin tiedostosta. Klikkaa ensi kerralla ”Linkki”, kun olet pysäyttänyt nauhoituksen. Heti kun video on valmis, osoite on leikepöydälläsi, ja voit liittää sen, vaikka lähetys on vielä kesken. Kuka tahansa linkin avannut voi jättää kommentin juuri oikeaan sekuntiin ja juuri siihen siniseen juttuun.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Näin lähetät linkin",
+				"body": [
+					{
+						"steps": [
+							"Pysäytä nauhoitus ja klikkaa kortista ”Linkki”.",
+							"Ensimmäisellä kerralla kirjaudut sisään selaimessa, ja se riittää. Se käy Googlella tai sähköpostiin tulevalla koodilla, joten uutta salasanaa ei tarvita.",
+							"Liitä linkki. Jos joku avaa sen liian aikaisin, sivu näyttää, miten pitkällä lähetys on.",
+							"Avaa sivu myöhemmin ja lue, mitä muut kirjoittivat."
+						]
+					},
+					{
+						"list": [
+							"**Editorissa** klikkaa ”Jaa” ja sitten ”Luo linkki”. Siellä myös valitset, kumpi siitä tulee: ”Kuka tahansa, jolla on linkki” vai ”Yksityinen linkki”.",
+							"**Yksityinen linkki** on tiimillesi ja niille, joille lähetät juuri sen osoitteen. Nauhoituksen ensimmäinen linkki on sitä toista lajia, ellet valitse editorissa ”Yksityinen linkki”. Sen jälkeen uusi videolinkki on yhtä yksityinen kuin uusin linkki, joka projektilla vielä on, myös kortista tehtynä. Jos yhtään ei ole jäljellä tai uusimman linkin lähetys epäonnistui, ratkaisee se, mitä teit viimeksi: linkki, vaikka sitten itse projektiin, tai valinta kohdassa ”Näkyvyys”. ”Jaa” näyttää jo ennen linkin tekemistä, kumman saat. Jos muutat linkin yksityiseksi myöhemmin, se saa uuden osoitteen ja vanha lakkaa toimimasta.",
+							"**Katkesiko Wi-Fi?** Lähetys jatkuu siitä, mihin se jäi, vaikka lopettaisit Gripin välillä.",
+							"**Itse projektin** lähetät, kun klikkaat ”Jaa” ja siirryt Projekti-välilehdelle. Vastaanottaja tarvitsee Gripin. Hän saa myös raakanauhoituksen: sen, minkä leikkasit pois, sen, mitä on [maskin alla](features/video-blur), ja näppäimet, joita painoit, paitsi salasanakentissä."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kenelle tästä on apua",
+				"body": [
+					{
+						"list": [
+							"[**Designerit**](for/designers). ”Välit ovat pielessä.” Kommentti on kohdassa 0:42, hintakortin vasemmassa reunassa, joten sinun ei tarvitse kirjoittaa takaisin ja kysyä, missä.",
+							"[**Etätiimit**](for/remote-teams). Alihankkija on yhdeksän tuntia edellä eikä ole mukana missään työkaluistanne. Hän katsoo videon aamiaisella ja jättää kaksi kommenttia, eikä kenenkään tarvinnut lähettää hänelle kutsua.",
+							"[**Tuotepäälliköt**](for/product-managers). Viime kuun tiketissä on yhä linkki bugiin. Pyydät agenttiasi [nauhoittamaan korjauksen](features/agent-demos) verkkosovelluksesta ja laittamaan sen saman linkin taakse. Nyt vanhassa tiketissä on uusi video.",
+							"[**Myyjät**](for/sales). Lähetit esittelyn torstaina, ja perjantaina sillä on neljä katselukertaa. Oman tiimisi katseluja ei lasketa, joten joku siellä päässä katsoo sitä.",
+							"[**Tiimit, jotka eivät saa lähettää mitään ulos**](for/privacy-first-teams). Useimmat nauhoituksesi eivät lähde Macilta koskaan. Tämä saa lähteä, joten teet editorissa yksityisen linkin. Ennen sitä klikkausta mitään ei ollut lähtenyt minnekään."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Näin se toimii",
+				"body": [
+					"Grip tekee ensin MP4:n ja saa sille osoitteen bestboy.dev-palvelusta. Se kopioi osoitteen ja aloittaa lähetyksen vasta sitten. Videon jakaminen tuntuu hitaalta juuri siksi, että lähetystä pitää odottaa, joten täällä linkki tulee ensin.",
+					"Verkkoon lähtee video, sen otsikko ja tiedostonimi, pituus ja koko sekä yksi ruutu esikatselua varten. Agenttisi nauhoittamasta demosta lähtevät mukaan myös kappaleet ja GIF. Litterointi jää Macillesi.",
+					"Linkit ovat ilmaisia niin kauan kuin Grip on ennakkokäytössä. Saat 25 lähetystä kuussa, kukin enintään 2 GB, ja linkki toimii 90 päivää. Myös jaettu projekti on yksi lähetys. Katselukerroilla ja kommenteilla ei ole rajaa.",
+					"Grip ei näytä, montako lähetystä niistä 25:stä on käytetty. Jätimme laskurin pois, jotta kukaan ei jää punnitsemaan, onko nauhoitus jakamisen arvoinen. Jos lähetykset loppuvat, linkkisi toimivat edelleen, ja Grip kertoo päivän, jolloin voit taas lähettää.",
+					"Linkille ei voi asettaa salasanaa, ja katselukerrat ovat pelkkä luku ilman nimiä. Editori näyttää, montako kommenttia on, mutta ne luetaan sivulla. Ja jos muutat videota itse, ”Uusi linkki” antaa uuden osoitteen. Vain agentti voi laittaa uuden videon vanhan osoitteen taakse."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Pitääkö vastaanottajan luoda tili?",
+				"answer": "Ei pidä, ei katsomiseen eikä kommentointiin. Vain sinä kirjaudut sisään."
+			},
+			{
+				"question": "Voinko perua linkin?",
+				"answer": "Voit. Avaa editorissa ”Jaa” ja klikkaa ”Poista linkki”."
+			},
+			{
+				"question": "Entä jos tarvitsen linkkiä yli 90 päivää?",
+				"answer": "Nauhoitus on yhä Macillasi, joten voit tehdä siitä uuden linkin. Jos videon pitää pysyä esillä vuosia, vie tiedosto ja laita se omalle sivustollesi."
+			},
+			{
+				"question": "Voinko jakaa videon lähettämättä mitään verkkoon?",
+				"answer": "Voit. Kortin ”Kopioi” laittaa leikepöydällesi [alle 20 MB:n](features/file-size) MP4:n, ja sinä liität sen minne haluat."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"guides/screen-recorders-with-share-links",
+			"use/send-a-private-link"
+		],
+		"audiences": ["designers", "remote-teams", "product-managers", "sales", "privacy-first-teams"],
+		"others": ["links"]
+	},
+	"private-by-design": {
+		"title": "Mikä jää Macillesi ja mikä ei",
+		"description": "Näytön nauhoitus Macilla ilman verkkoa. Nauhoitat ja muokkaat ilman tiliä. Katso, mitä lähtee verkkoon ja milloin, ja miten telemetria kytketään pois.",
+		"lede": "Tietoturvatiimi haluaa tietää, minne nauhoitukset menevät, mieluiten yhdellä rivillä. Tässä se on: ne pysyvät sillä Macilla, jolla ne tehtiin, kunnes joku jakaa niistä yhden. Grip nauhoittaa, muokkaa, tekee tekstityksen ja poistaa taustasi siellä. Muutaman muun asian takia se käy verkossa, ja niistä jokainen on alla olevassa taulukossa.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Mitä voit kytkeä pois",
+				"body": [
+					{
+						"steps": [
+							"Paina Gripissä `⌘,`, niin asetukset avautuvat.",
+							"Ota ”Jaa käyttötilastoja” pois päältä.",
+							"Jätä kirjautuminen väliin. Tarvitset sitä vain linkkeihin."
+						]
+					},
+					{
+						"list": [
+							"**Jos et halua lähettää yhtäkään lukua**, aseta `DO_NOT_TRACK=1`, ennen kuin Grip käynnistyy ensimmäisen kerran. Tilastot ovat päällä, kunnes sanot ei.",
+							"**Rivi komentotulkin profiilissa** auttaa vain, kun käynnistät Gripin siitä komentotulkista. Jos avaat Gripin Dockista, aseta muuttuja koko kirjautumisistunnolle tai käytä asetusten kytkintä.",
+							"**Tekstitys tarvitsee yhden latauksen.** Puhemalli on noin 670 MB, ja se ladataan, kun pyydät litterointia ensimmäisen kerran. Sen jälkeen tekstitys toimii lentokoneessakin."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kenelle tästä on apua",
+				"body": [
+					{
+						"list": [
+							"[**Tiimit, jotka eivät saa lähettää mitään ulos**](for/privacy-first-teams). Jaat työkavereille 40 Macia etkä halua avata asetuksia jokaisella. Aseta `DO_NOT_TRACK=1` kirjautumisistunnolle, kun valmistelet koneet, niin yksikään niistä ei lähetä käyttötilastoja.",
+							"[**Kehittäjät**](for/developers). Tässä asiassa sinun ei tarvitse uskoa verkkosivua. Koodi on [GitHubissa](https://github.com/bestboystudio/grip), ja tilastot lähettää tiedosto `electron/usage.ts`. Aloita siitä.",
+							"[**Asiakastuki**](for/support). Nauhoituksessa näkyy asiakkaan osoite. [Peität sen](features/video-blur) ja leikkaat videon omalla läppärilläsi, eikä pilvessä ole kopiota, joka pitäisi lisätä luetteloon paikoista, joissa asiakkaan tietoja on.",
+							"[**Opettajat**](for/teachers). Nauhoitat tehtävämonisteen ja laitat tiedoston koulun verkkolevylle. Siinä on 28 oppilasta ilman uutta tiliä, ja yksi opettaja."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Mitä lähtee verkkoon ja milloin",
+				"body": [
+					{
+						"table": {
+							"head": ["Mitä", "Milloin", "Minne"],
+							"rows": [
+								["Päivitysten tarkistus, jossa on satunnainen tunniste, ja lataukset", "Käynnistyksessä, sitten noin neljän tunnin välein", "`github.com`"],
+								["Puhemalli", "Kerran, kun sinä tai agenttisi pyytää ensimmäistä litterointia", "`huggingface.co`"],
+								["Käyttötilastot", "Kun käytät Gripiä, ellet ole ottanut niitä pois päältä", "`bestboy.dev`"],
+								["Tilisi", "Kun kirjaudut sisään tai ulos, ja aina, kun avaat nauhoituksen editorissa sisään kirjautuneena", "`bestboy.dev`"],
+								["Video tai projekti, jonka jaat, sekä sen otsikko ja yksi ruutu", "Kun sinä tai agenttisi tekee linkin. Katkennut lähetys jatkuu, kun Grip avataan uudelleen", "`bestboy.dev`"],
+								["Linkin muutokset sekä sen katselukerrat ja kommenttien määrä", "Kun vaihdat, kuka saa katsoa, poistat linkin tai avaat kohdan ”Jaa”", "`bestboy.dev`"],
+								["Linkin kommentit", "Kun agenttisi lukee niitä tai vastaa niihin", "`bestboy.dev`"],
+								["Projekti, jonka joku lähetti sinulle", "Kun avaat linkin Gripissä", "Linkissä olevaan osoitteeseen"],
+								["Sivu, jota agenttisi nauhoittaa", "Nauhoituksen aikana", "Sille sivulle"]
+							]
+						}
+					},
+					"Käyttötilastot ovat lukuja. Yksi kertoo, että nauhoitus päättyi, kuinka pitkä se oli ja oliko kamera päällä. Toinen kertoo, että veit GIF:n. Niistä näkyy myös, minä päivinä käytät Gripiä ja mihin asti pääsit käyttöönotossa. Mukana kulkevat Gripin ja macOS:n versio sekä tilisi, jos olet kirjautunut sisään, tai satunnainen tunniste, jos et ole. Tiedostojen nimet, polut ja se, mitä kuvassa on, eivät lähde mukaan.",
+					"Kun otat tilastot pois päältä, yksi viimeinen luku kertoo siitä ilman tunnistetta, ja tunniste poistetaan.",
+					"Päivityksille ei ole kytkintä, eikä `DO_NOT_TRACK` pysäytä niitä. Kerromme sen mieluummin tässä, ettet löydä sitä palomuurin lokista.",
+					"Kaatumisraportit jäävät kansioon Macillesi, eikä Grip lähetä niitä koskaan. Jos yhdistät agentin, se puhuu Gripille omalla Macillasi. Se, mitä agentin oma ohjelma lähettää tekijälleen, on sinun ja heidän välinen asia."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Toimiiko Grip kokonaan ilman nettiä?",
+				"answer": "Toimii, kun nauhoitat, muokkaat ja viet. Jos haluat tekstityksen, lataa puhemalli silloin, kun olet verkossa. Linkkeihin tarvitaan tietysti yhteys."
+			},
+			{
+				"question": "Missä tiedostoni tarkalleen ovat?",
+				"answer": "Nauhoitukset ovat kansiossa `~/Movies/Grip`. Lisäksi Grip säilyttää sata viimeisintä kuvakaappaustasi omassa kansiossaan Application Support -kansiossa, samoin alkuperäiset niistä, joihin teit merkintöjä."
+			},
+			{
+				"question": "Entä video, jonka jo jaoin?",
+				"answer": "Se on osoitteessa bestboy.dev, ja linkki toimii 90 päivää tai kunnes poistat sen. Jos jaoit projektin, raakanauhoitus lähti mukana. [Linkkien sivulla](features/share-links) on lisää yksityiskohtia."
+			},
+			{
+				"question": "Käyttääkö taustan poisto palvelinta?",
+				"answer": "Ei käytä. macOS osaa itse löytää ihmisen kuvasta, ja Grip käyttää sitä."
+			},
+			{
+				"question": "Millä Macilla se toimii?",
+				"answer": "Macilla, jossa on Applen siru ja macOS 15 tai uudempi. Se on ilmainen ja avoin."
+			}
+		],
+		"related": [
+			"use/record-what-cannot-leave",
+			"guides/screen-recorders-that-keep-video-on-your-mac",
+			"glossary/on-device"
+		],
+		"audiences": ["privacy-first-teams", "developers", "support", "teachers"],
+		"others": ["storage"]
+	}
+}

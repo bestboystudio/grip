@@ -1,0 +1,244 @@
+{
+	"color-banding": {
+		"title": "Color banding",
+		"description": "Color banding jsou pruhy tam, kde měl být plynulý přechod. Proč se ve videu dělají na tmavých přechodech a stínech a jak se jich zbavit.",
+		"lede": "Color banding je, když z plynulého přechodu vylezou pruhy. Znáš to z tmavého filmu: někdo posvítí baterkou na zeď a kolem světla jsou kruhy.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Proč jsou v přechodu čáry",
+				"body": [
+					"Většina videa má mezi černou a bílou [220 úrovní jasu](blog/why-gradients-break-into-rings). Tmavé pozadí jich využije třeba deset. Roztáhni těch deset přes obrazovku širokou 2\u00a0000 pixelů a z každé je pruh široký 200 pixelů.",
+					"Světlé pozadí má schody taky, jen je nevidíš. Na něčem tmavém je stejný schod mnohem větší změna.",
+					"Často se to ukáže až po exportu. Editor umí schody schovat pod velmi jemný šum. Export ale musí šetřit místem, takže šum zahodí a pruhy jsou zpátky. Než video někam dáš, podívej se na hotový soubor, nejen na náhled."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Co pomáhá, v Gripu i jinde",
+				"body": [
+					"Vyber světlejší [pozadí](features/backgrounds), nebo přechod mezi barvami, které jsou od sebe dál. Úrovní je pak na rozdávání víc a každý pruh je užší.",
+					"Stíny to umí taky. Ten náš byl kdysi široký a slabý a rozpadl se na kruhy. Teď je úzký."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Banding v GIFu",
+				"body": [
+					"Video umí namíchat miliony barev. GIF jich má [nejvýš 256](glossary/gif-palette), takže se v něm přechod rozpadne mnohem dřív."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Spraví to vyšší datový tok?",
+				"answer": "Moc ne. Když jsme to zkoušeli, byl soubor několikrát větší a pruhy v něm zůstaly. Radši změň ten přechod."
+			}
+		],
+		"related": [
+			"blog/why-gradients-break-into-rings",
+			"features/backgrounds",
+			"glossary/gif-palette"
+		]
+	},
+	"display-p3": {
+		"title": "Display P3",
+		"description": "Display P3 je širší sada barev než sRGB a vymyslel ji Apple. Proč je červená na cizí obrazovce matnější a co se s ní stane ve videu.",
+		"lede": "Display P3 je sada barev, která sahá dál než sRGB, ta obvyklá na webu. Jestli je červená na tvém Macu červenější než na monitoru u kolegy, může to být tím. Tvoje obrazovka tu červenou ukázat umí a ten monitor ne.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Kdy si toho všimneš",
+				"body": [
+					"[Vytvořil ji Apple](https://developer.apple.com/documentation/coregraphics/cgcolorspace/displayp3) a je [asi o 50 procent větší než sRGB](https://webkit.org/blog/10042/wide-gamut-color-in-css-with-display-p3/). Všechno to místo navíc je v sytých barvách. Šedá stránka s nastavením vypadá v obou stejně. Jasně zelené tlačítko možná ne.",
+					"Obrázek v P3 si s sebou nese i štítek, na kterém stojí, že je v P3. Některé aplikace ho nečtou. Ukážou čísla, jako by byla v sRGB, a všechno je trochu mdlé. Když někam vložíš snímek obrazovky a barvy ztratí šťávu, je to nejspíš tímhle."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Snímky a videa v Gripu",
+				"body": [
+					"[Snímek obrazovky](features/one-shortcut) si Display P3 nechá, stejně jako ten z macOS. Nic se nenastavuje.",
+					"Video je v sRGB, takže hodně sytá barva cestou o kousek přijde. Když má někdo posoudit přesný odstín, pošli k videu i snímek obrazovky. A když je vybledlé celé video, a nejen syté barvy, [je to něčím jiným](blog/why-screen-recordings-look-washed-out)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Display P3 a LUT",
+				"body": [
+					"Display P3 říká, které barvy obrázek může mít. [LUT](glossary/lut) mění ty, které má."
+				]
+			}
+		],
+		"related": [
+			"blog/why-screen-recordings-look-washed-out",
+			"features/one-shortcut",
+			"glossary/lut"
+		]
+	},
+	"lut": {
+		"title": "LUT",
+		"description": "LUT je tabulka, která každou barvu v obraze vymění za jinou. Co je soubor .cube a jak ho v nahrávce obrazovky použít na kameru.",
+		"lede": "LUT je tabulka, která ke každé barvě v obraze říká, jakou ukázat místo ní. Zkratka je z anglického lookup table, vyhledávací tabulka. Funguje to jako teplý filtr v telefonu: dovnitř jde bílá a ven vyjde bílá trochu do žluta.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "K čemu je v nahrávce obrazovky",
+				"body": [
+					"Je na tvůj obličej. Nahráváš večer u teplé lampičky a vedle čistě bílé aplikace vypadáš oranžově. Chladnější vzhled tě k ní přiblíží.",
+					"Samotnou obrazovku nech být. Ty barvy někdo vybral a lidé je mají vidět tak, jak jsou.",
+					"Jestli ti někdo poslal soubor `.cube`, je to právě ta tabulka, uložená jako text. Spousta z nich je pro kamery, které schválně natáčejí šedě a ploše. Na obyčejnou webkameru můžou být moc silné, takže se nejdřív podívej, co udělaly s tvojí pletí."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Jak ho použít v Gripu",
+				"body": [
+					{
+						"steps": [
+							"Otevři nahrávku v editoru a přejdi na záložku Kamera.",
+							"Otevři „Barva“ a zkus „Teplá“, „Studená“, „Výrazná“, „Filmová“ nebo „Černobílá“.",
+							"Jestli máš vlastní soubor, vyber na konci toho seznamu **Načíst .cube LUT**."
+						]
+					},
+					"Změní se jen [tvoje kamera](features/camera-layouts) a nic jiného. Posuvník na sílu tu není. Když je některý vzhled moc silný, vyber jiný, nebo se vrať na „Přirozená“.",
+					"Grip čte 3D LUTy. Když ti řekne, že ten tvůj je 1D, řekni si o 3D verzi tomu, kdo ti ho poslal."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUT a Display P3",
+				"body": [
+					"LUT mění barvy v obraze. [Display P3](glossary/display-p3) říká, které barvy v něm vůbec můžou být."
+				]
+			}
+		],
+		"related": [
+			"features/camera-layouts",
+			"glossary/display-p3",
+			"features/backgrounds"
+		]
+	},
+	"motion-blur": {
+		"title": "Rozmazání pohybem (motion blur)",
+		"description": "Rozmazání pohybem je šmouha, kterou v obraze nechá rychlý pohyb. Proč bez ní nahraný kurzor skáče a kde ji přidat, ubrat nebo vypnout.",
+		"lede": "Když se něco pohne, zatímco kamera snímá obrázek, zůstane po tom šmouha, a to je rozmazání pohybem. Zamávej do webkamery a video zastav. Místo ruky je tam šmouha, ale když ho pustíš, vypadá to jako mávání.",
+		"updated": "2026-12-27",
+		"media": {
+			"media": "hero",
+			"alt": "Seznam nasazení. Kurzor letí k tlačítku Deploy, obraz se přitom přibližuje a obojí je cestou rozmazané. Ve chvíli kliknutí na tlačítko je zase všechno ostré.",
+			"caption": "Sleduj text, když se obraz přibližuje. Na chvilku se rozmaže a skoro si toho nevšimneš."
+		},
+		"sections": [
+			{
+				"id": "why",
+				"title": "Proč ho nahrávka obrazovky potřebuje",
+				"body": [
+					"Mac nakreslí kurzor ostře na jednom místě a pak ostře na dalším. Když jím hýbeš pomalu, jsou ta místa tak blízko u sebe, že to vypadá dobře. Švihni jím přes obrazovku a zbyde z něj pár samostatných šipek s mezerami. Kurzor jako by skákal.",
+					"Přidej podél dráhy šmouhu a ze šipek je zase jeden pohyb."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Kde ho přidává Grip",
+				"body": [
+					"Na kurzor, na zoomy a na skleněnou lupu, když se přesouvá. Co je pod sklem, zůstává ostré. Čím rychlejší pohyb, tím delší šmouha, a co se zastaví, je ostré. [Kurzor](features/smooth-cursor) kreslí Grip až po nahrávání, podle seznamu míst, kde byla tvoje myš, takže jeho dráhu zná. [Proto v nahrávce kurzor není](blog/why-the-cursor-is-not-in-the-video).",
+					"Zapnuté je od začátku. Když ho chceš změnit, otevři záložku Animace a v sekci Rozmazání pohybem táhni posuvník „Míra“. Když ho stáhneš úplně dolů, je vypnuté."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Rozmazání pohybem a snímková frekvence",
+				"body": [
+					"[Snímková frekvence](glossary/frame-rate) říká, kolik obrázků je za sekundu. Rozmazání pohybem zakrývá mezery mezi nimi, takže ho při 30 potřebuješ víc než při 60."
+				]
+			}
+		],
+		"related": [
+			"features/smooth-cursor",
+			"glossary/frame-rate",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"gif-palette": {
+		"title": "Paleta GIFu",
+		"description": "Paleta je seznam barev, které GIF smí použít, nejvýš 256. Proč je GIF z tvojí aplikace zrnitý a co s tím můžeš udělat.",
+		"lede": "GIF si bere barvy ze seznamu, ve kterém jich je nejvýš 256, a tomu seznamu se říká paleta. Kvůli ní vypadá fotka uložená jako GIF jako vystřižená z novin. Barvy, které v seznamu nejsou, se napodobí tečkami.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Co udělá s tvojí aplikací",
+				"body": [
+					"Většina oken aplikací projde bez potíží. Je v nich bílá, pár šedých a modré tlačítko a na to 256 stačí. Pak se objeví fotka, přechod nebo měkký stín. A GIF musí míchat tečky z barev, které má.",
+					"Horší je, když má jeden seznam vydržet na celý GIF. Pokud vznikl podle přihlašovací stránky, dostane její barvy i galerie fotek, která přijde po ní."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Jak vybírá barvy Grip",
+				"body": [
+					"[Grip udělá novou paletu](features/gif-export), když se změní scéna, a drží ji, dokud sedí. Barvy tak při psaní neblikají. Jednolité plochy, třeba bílá stránka, dostanou svoji přesnou barvu jako první.",
+					"Vlastní barvy nastavit nejde. Když je GIF pořád zrnitý, je toho v obraze moc. Dej pryč tapetu, nebo nech fotku mimo záběr. Když nepomůže ani jedno, pošli MP4."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Tečky, nebo pruhy",
+				"body": [
+					"Tečky tam jsou, aby schovaly, že nějaká barva chybí. Bez nich se z přechodu stanou pruhy, a to je [color banding](glossary/color-banding)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Proč mají GIFy jen 256 barev?",
+				"answer": "GIF si k pixelu neukládá barvu. Ukládá číslo, které ukazuje do seznamu, a na delší seznam než 256 nemá [ten formát](https://www.w3.org/Graphics/GIF/spec-gif89a.txt) místo."
+			}
+		],
+		"related": [
+			"features/gif-export",
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif"
+		]
+	},
+	"mask": {
+		"title": "Maska",
+		"description": "Maska je část obrazu, která má vlastní efekt, třeba rozmazání přes jméno. Proč rozmazání při zoomu ujede a jak se tomu vyhnout.",
+		"lede": "Maska ohraničí jednu část obrazu, takže efekt dopadne tam a nikam jinam. Znáš ji ze zpráv jako rozmazanou SPZ. Značka je pod maskou a ulice kolem zůstala, jak ji natočili.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "K čemu ji potřebuješ a jak ujede",
+				"body": [
+					"V postranním panelu je e-mail zákazníka a nahrávat to celé znovu se ti nechce. Rozmažeš ho a vypadá to dobře. Pak se video přiblíží, e-mail se posune nahoru a doleva a rozmazání zůstane, kde bylo.",
+					"To se stane, když maska leží na hotovém obraze. Musí ležet na nahrávce, pod zoomem, aby se obojí hýbalo spolu."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Masky v Gripu",
+				"body": [
+					"Stiskni `B` a táhni přes to místo. Maska je [přišpendlená k nahrané obrazovce](features/video-blur), takže když zoom zvětší jméno, zvětší se i rozmazání. Klikni na ni na časové ose pravým tlačítkem a uvidíš další dva druhy. „Pixelizace“ udělá z místa kostičky a „Zvýraznění“ ztmaví všechno kolem něj.",
+					"Když se stránka roluje, maska s ní nejde. Co v takové chvíli dělat, ukazuje [návod](guides/how-to-blur-part-of-a-video-on-mac). A jméno je v projektu pořád, pod maskou, takže lidem posílej exportované video."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Maska, nebo oříznutí",
+				"body": [
+					"[Oříznutí](guides/how-to-crop-a-screen-recording-on-mac) uřízne okraje celému videu. Maska nechá obraz tak velký, jak byl, a zakryje jedno místo, na jak dlouho potřebuješ."
+				]
+			}
+		],
+		"related": [
+			"features/video-blur",
+			"guides/how-to-blur-part-of-a-video-on-mac",
+			"use/hide-customer-data"
+		]
+	}
+}

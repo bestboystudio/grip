@@ -2,6 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { inTurn, parseLaunch, parseGripUrl } from './url.ts'
 import { plainError } from './errors.ts'
+import { ENGLISH, speak } from '../../src/shared/i18n.ts'
+import { localized } from '../../src/shared/messages.ts'
 import { areaOf, arrangement, fit, inPlaceOf, onePer, place, reachable, spotOn, under, underCamera } from './bounds.ts'
 import { due, escWanted, GIVE_UP, helpersShown, initial, inTake, modeOf, overlaysFor, pickerOpen, reduce, SLOW, takeKeys, toolbarShown, view, widgetShown, type Command, type Effect, type Event, type Phase, type State, type Take } from './phase.ts'
 import type { Mode } from './url.ts'
@@ -69,6 +71,9 @@ test('plain-language errors', () => {
   assert.match(plainError(Object.assign(new Error('x'), { code: 'EACCES' })).message, /not allowed/)
   assert.match(plainError('EROFS: read-only file system').message, /read-only/)
   assert.match(plainError(new Error('net::ERR_INTERNET_DISCONNECTED')).message, /offline/)
+  // Node's fetch (accounts, sharing) puts the reason in its cause.
+  assert.match(plainError(new TypeError('fetch failed')).message, /offline/)
+  assert.match(plainError(Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNREFUSED' } })).message, /not responding/)
   assert.match(plainError(Object.assign(new Error('404 \n"method: GET"\nHeaders: {}'), { statusCode: 404 })).message, /Try again later/)
   assert.match(plainError('Unable to find latest version on GitHub, please ensure a production release exists: HttpError: 404 \n"method: GET"').message, /Try again later/)
   // Unknown errors keep their text without the IPC wrapper; nothing becomes empty.
@@ -76,6 +81,45 @@ test('plain-language errors', () => {
   assert.equal(plainError(undefined).message, 'Something went wrong. Try again.')
   // A plain number inside a word or file name is not a status code.
   assert.equal(plainError('take-34.mov failed').message, 'take-34.mov failed.')
+})
+
+test('the addon’s errors are said in the reader’s language, and a permission a window hands back in it still counts', () => {
+  const needs = 'Grip needs Screen Recording permission. Turn it on in System Settings > Privacy & Security > Screen & System Audio Recording.'
+  const catalog = {
+    'Grip needs {permission} permission. Turn it on in System Settings > Privacy & Security > {permission}.': 'Grip potrzebuje zgody: {permission}.',
+    'Screen & System Audio Recording': 'Nagrywanie',
+    'The selected area is empty.': 'Zaznaczony obszar jest pusty.',
+  }
+  speak(() => ({ ...ENGLISH, locale: 'pl', catalog }))
+  const got = [plainError("Error invoking remote method 'x': Error: The selected area is empty.").message, plainError(needs).permission, plainError('Grip potrzebuje zgody: Nagrywanie.').permission]
+  speak(() => ENGLISH)
+  assert.deepEqual(got, ['Zaznaczony obszar jest pusty.', 'screen', 'screen'])
+})
+
+test('a permission has the name of its row in the System Settings of this macOS', (ctx) => {
+  ctx.after(() => delete (process as Partial<NodeJS.Process>).getSystemVersion)
+  const at = (macos: string, permission: string, last = permission) => {
+    process.getSystemVersion = () => macos
+    return localized(`Grip needs ${permission} permission. Turn it on in System Settings > Privacy & Security > ${last}.`)
+  }
+  for (const [macos, row] of [
+    ['15.0', 'Accessibility'],
+    ['26.4.1', 'Accessibility'],
+    ['27.0', 'Device Control and Data Access'],
+    ['27.2.1', 'Device Control and Data Access'],
+    ['27.3', 'System & App Protection Override'],
+    ['27.10', 'System & App Protection Override'],
+    ['28.0', 'System & App Protection Override'],
+  ]) {
+    const said = at(macos, 'Accessibility') // the addon always says Accessibility
+    assert.equal(said, `Grip needs ${row} permission. Turn it on in System Settings > Privacy & Security > ${row}.`)
+    // As the addon says it, and as a window hands it back.
+    for (const err of [said, 'Grip needs Accessibility permission.']) assert.deepEqual(plainError(err), { message: `${row} is off for Grip. Turn it on in System Settings.`, permission: 'accessibility' })
+    assert.equal(
+      at(macos, 'Screen Recording', 'Screen & System Audio Recording'),
+      'Grip needs Screen & System Audio Recording permission. Turn it on in System Settings > Privacy & Security > Screen & System Audio Recording.',
+    )
+  }
 })
 
 test('window placement', () => {
@@ -170,7 +214,7 @@ const ev = {
   start: (take = area): Event => ({ type: 'start', take, req: { target: 'x' } }),
   engine: (state: RecState, saving = false): Event => ({ type: 'engine', state, saving }),
   finished: { type: 'finished' } as Event,
-  fail: (permission?: string): Event => ({ type: 'fail', title: 'Grip couldn’t record.', message: 'camera busy.', permission }),
+  fail: (permission?: string): Event => ({ type: 'fail', title: 'Grip could not record.', message: 'camera busy.', permission }),
   dismissed: { type: 'dismissed' } as Event,
   cmd: (cmd: Command): Event => ({ type: 'command', cmd }),
   answer: (yes: boolean): Event => ({ type: 'answer', delete: yes }),
@@ -237,7 +281,7 @@ const rows: Array<[string, () => void]> = [
   ['P7 a screenshot that fails keeps the picker, back once the alert closes', () => {
     const f = go(picking(), ev.fail())
     assert.equal(f.kind, 'failed')
-    assert.deepEqual(f.effects, [{ alert: 'Grip couldn’t record.', detail: 'camera busy.', dismiss: true }])
+    assert.deepEqual(f.effects, [{ alert: 'Grip could not record.', detail: 'camera busy.', dismiss: true }])
     assert.deepEqual(go(f.state, ev.dismissed).phase, picking())
   }],
   ['P8 the overlay countdown: toolbar hidden, Esc and a display change go back to the picker', () => {

@@ -1,0 +1,343 @@
+{
+	"how-we-drew-an-arrow": {
+		"title": "Jak narysowaliśmy strzałkę, a potem jeszcze raz",
+		"description": "Strzałka na zrzucie ekranu w pięciu wersjach: jak się wygina, czemu cienka ginęła i z jakich liczb powstaje ta, którą Grip rysuje dzisiaj. Razem z kodem.",
+		"lede": "Wysyłasz zrzut całego kalendarza z jedną strzałką, a w odpowiedzi czytasz: „ale o które Ci chodzi?”. Strzałka tam była. Tylko że cienka, a kalendarz to same prostokąty. Taką strzałkę wypuściliśmy w listopadzie. To była nasza trzecia. Dziś w Gripie jest piąta.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Kalendarz z widokiem tygodnia, a na nim dwie strzałki: krótka, prosta i czerwona przy wydarzeniu Design review oraz długa, wygięta i niebieska przy Launch day. Obie mają pełny grot i linię, która grubieje w jego stronę.",
+			"caption": "Czwarta strzałka. W piątej długie, takie jak ta niebieska, mają większy grot."
+		},
+		"sections": [
+			{
+				"id": "first",
+				"title": "Kreska z trójkątem na końcu",
+				"body": [
+					"Pierwsza strzałka przyszła z wersją 0.3, 6 października. Była to linia gruba na 4 punkty, z pełnym trójkątem na końcu. (Punkt to jednostka, w której macOS mierzy ekran. Na ekranie Retina to dwa piksele). Malowaliśmy linię, potem trójkąt, a każde z nich rzucało miękki cień. Grot rzucał więc cień na własną linię.",
+					"Wytrzymała jeden dzień. Następnego ranka strzałka była już jednym kształtem, z cienkim ogonem, który grubiał aż do grotu. Jeden kształt rzuca jeden cień. Umiała za to tylko lecieć prosto i tak zostało na siedem tygodni."
+				]
+			},
+			{
+				"id": "bend",
+				"title": "Strzałka, która umie skręcać",
+				"body": [
+					"Prosta strzałka do przycisku w rogu przejeżdża po całym tekście, który stoi obok. 28 listopada nauczyliśmy strzałki omijać takie rzeczy.",
+					"Pierwsza próba miała jeden uchwyt, na środku. Ciągniesz za niego i strzałka robi się kawałkiem okręgu. To daje jedno wygięcie. Nie minęło pół godziny, a zamiast uchwytu były punkty: strzałka przechodzi przez tyle, ile jej dasz, a między każdymi dwoma jest kropka, z której wyciągniesz następny.",
+					"Linia przez te punkty to łańcuch sześciennych krzywych Béziera, tych z uchwytami, które znasz z programów do rysowania. W każdym punkcie uchwyt biegnie w tym samym kierunku co linia od poprzedniego punktu do następnego. Dzięki temu dwie krzywe, które się tam spotykają, zgadzają się co do tego, dokąd idą. Uchwyt jest tak długi jak ta linia, razy 1,25 i podzielone przez 6. Bez 1,25 wychodzi krzywa z podręcznika, która nazywa się Catmull-Rom. Nasza jest trochę pełniejsza.",
+					"Grot na krzywej wymaga trochę uwagi. Nie da się go wycelować od ogona do czubka, bo linia przychodzi z innej strony. Narysuj więc wokół czubka okrąg o promieniu równym długości grotu. Grot zaczyna się tam, gdzie linia przecina ten okrąg, i stamtąd celuje w czubek.",
+					"Na początku zaznaczona strzałka cały czas pokazywała wszystkie te kropki i robił się na niej tłok. Teraz te, które dodają punkt, widać dopiero, gdy najedziesz na strzałkę."
+				]
+			},
+			{
+				"id": "thin",
+				"title": "Ta cienka",
+				"body": [
+					"Tego samego wieczoru zmieniliśmy też wygląd. Spróbowaliśmy grotu, który rośnie razem ze strzałką i ma jedną dziesiątą jej długości. Czternaście minut później już go nie było. Została równa linia z otwartym V na końcu, taka, jaką rysuje się długopisem. Po kolejnych dwóch minutach powiększyliśmy to V, bo na czubku długiej strzałki, na zrzucie całego ekranu, wyglądało mizernie.",
+					{
+						"media": "arrow-before",
+						"alt": "Ten sam kalendarz i te same dwie strzałki, tylko narysowane równą, cienką linią, z otwartym V zamiast pełnego grotu. Trudniej je znaleźć między kolorowymi wydarzeniami.",
+						"caption": "Trzecia strzałka, na tym samym kalendarzu."
+					},
+					"W opisie wersji 0.48 stało: „Zgrabniejsze strzałki”. Zgrabne to one były. 13 grudnia znów otworzyliśmy kod, który je rysuje, i zapisaliśmy dlaczego: linia jednej grubości z otwartym V wygląda na pełnym zrzucie mizernie. Dokładnie na to samo narzekaliśmy 15 dni wcześniej i większe V nic nie pomogło."
+				]
+			},
+			{
+				"id": "back",
+				"title": "Tył grotu",
+				"body": [
+					"Wróciliśmy więc do jednego wypełnionego kształtu. Ogon jest zaokrąglony i ma 2,4 punktu, a linia grubieje do 8 punktów tam, gdzie spotyka się z grotem. Grot ma 24 punkty długości, prawie tyle samo szerokości i zaokrąglone rogi. To strzałka z drugiego dnia, tylko prawie dwa razy grubsza.",
+					"Został jeszcze tył grotu, czyli ta krawędź, o której nikt nigdy nie myśli. Ucięta prosto wyglądała topornie. Cofnęliśmy oba rogi w stronę ogona o jedną piątą długości grotu i to było za dużo. Stanęło na jednej ósmej.",
+					"Wieczorem wyszło to jako 0.59. Jakieś trzy godziny później była już następna."
+				]
+			},
+			{
+				"id": "length",
+				"title": "Strzałki krótkie i długie",
+				"body": [
+					"W 0.59 każda strzałka miała taki sam grot i na długiej wyglądało to dziwnie. Niby wystarczy powiększyć całość. Ale gdy linia rosła tak szybko jak grot, robiła się tłusta. A większy grot chce mieć rogi cofnięte dalej.",
+					"Dlatego każda część rośnie w swoim tempie. Za każdym razem, gdy strzałka robi się dwa razy dłuższa, od 80 punktów aż po 640, grot wydłuża się o 6 punktów, a linia grubieje o 1 punkt.",
+					{
+						"table": {
+							"head": ["Długość strzałki", "Linia przy grocie", "Długość grotu", "Cofnięcie rogów"],
+							"rows": [
+								["80 punktów", "8", "24", "jedna ósma grotu"],
+								["160 punktów", "9", "30", "0,15 grotu"],
+								["320 punktów", "10", "36", "0,175 grotu"],
+								["640 punktów i więcej", "11", "42", "jedna piąta grotu"]
+							]
+						}
+					},
+					"W ostatnim wierszu jest ta sama jedna piąta, której na małym grocie było za dużo. Strzałka krótsza niż 80 punktów zmniejsza się cała.",
+					"A grot, który rośnie razem ze strzałką, to ten pomysł, który w listopadzie wyrzuciliśmy po 14 minutach."
+				]
+			},
+			{
+				"id": "shape",
+				"title": "Kształt na wynos",
+				"body": [
+					"Oto liczby. `len` to długość całej linii, a wszystko jest w punktach.",
+					{
+						"code": "const g = Math.min(3, Math.log2(Math.max(1, len / 80))) // doublings past 80\nconst base = 8 * Math.min(1, len / 80)                  // under 80, all of it shrinks\n\nconst head = 3 * base * (1 + g / 4)    // length of the head\nconst half = 0.48 * head               // half its width\nconst sweep = head * (0.125 + g / 40)  // how far the corners are pulled back\nconst shaft = base * (1 + g / 8)       // width of the line at the head\n\n// width of the line on the way: t is 0 at the tail and 1 at the head\nconst width = (t) => shaft * (0.3 + 0.7 * t)"
+					},
+					"Żeby ją narysować, idź wzdłuż krzywej i po każdej stronie odmierzaj połowę `width(t)`. Połącz obie krawędzie z grotem, zaokrąglij jego rogi o 0,06 jego długości i wypełnij wszystko jako jeden kształt.",
+					"Prawdziwa wersja to funkcja `arrowShape` w [kodzie Gripa](https://github.com/bestboystudio/grip). Ten kod jest na licencji AGPL, więc przeczytaj ją, zanim wkleisz go do czegoś zamkniętego."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Czego nadal nie umie",
+				"body": [
+					"Grubości nie ustawisz, nie ma też strzałek przerywanych ani takich z dwoma grotami. Poza tym powyżej 640 punktów grot już nie rośnie. Na dużym ekranie narysujesz strzałkę dwa razy dłuższą, a dostanie ten sam grot na 42 punkty."
+				]
+			}
+		],
+		"related": ["features/arrow", "use/show-your-agent", "blog/how-we-made-glass-from-pixels"]
+	},
+	"how-we-made-glass-from-pixels": {
+		"title": "Jak zrobiliśmy szkło z pikseli",
+		"description": "Jak powstaje szklana lupa w Gripie: co się dzieje przy brzegu, dlaczego szron zniknął po 12 dniach i które linijki shadera wyginają obraz.",
+		"lede": "Wytnij z ekranu kółko, pokaż je dwa razy większe i sprawa załatwiona. Tyle że wygląda to jak naklejka. Nam chodziło o bryłkę szkła, która leży na stronie. Zeszło nam od pierwszego tygodnia października do pierwszego grudnia, a przez 12 dni po drodze szkło było oszronione.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "loupe",
+			"alt": "Panel przychodów, a na nim okrągła szklana lupa. Idzie za kursorem wzdłuż wykresu i powiększa liczbę z każdego dnia. Linie, które dochodzą do jej brzegu, wyginają się i łapią cienkie, kolorowe krawędzie, a pod lupą leży miękki cień.",
+			"caption": "Popatrz na linie wykresu tam, gdzie dochodzą do brzegu."
+		},
+		"sections": [
+			{
+				"id": "sticker",
+				"title": "Krążek z białą obręczą",
+				"body": [
+					"Mówimy na nią po prostu lupa. Pierwsza, z 5 października, była powiększonym kółkiem, na którym domalowaliśmy białą obręcz, biały połysk w lewym górnym rogu i cień. Obraz w środku był prawie płaski.",
+					"16 października zdjęliśmy obręcz i cień, a za wzór wzięliśmy kroplę wody na ekranie. Środek kropli jest płaski i powiększa. Bliżej krawędzi kropla opada i tam obraz musi się wygiąć.",
+					"Wyginaniem zajmuje się shader, czyli mały program, który układ graficzny uruchamia raz dla każdego piksela. Przy lupie odpowiada na jedno pytanie: jestem tak daleko od środka, więc które miejsce nagrania mam pokazać? W płaskim środku lupy 2× to miejsce o połowę bliżej. Brzeg wyszedł nam dopiero za czwartym razem."
+				]
+			},
+			{
+				"id": "rim",
+				"title": "Cztery brzegi",
+				"body": [
+					{
+						"list": [
+							"**Ściśnięty.** Na zewnętrznych 22% promienia obraz malał z powrotem do zwykłego rozmiaru, żeby na krawędzi spotkać się ze stroną. To dużo strony w wąskim pasku i robiły się z tego smugi.",
+							"**Zatrzymany.** Dwa dni później obraz na brzegu zwalniał, a na samej krawędzi stawał. Teraz z kolei każda kreska litery, która tam dotarła, rozmazywała się aż do końca.",
+							"**Zawinięty.** 3 listopada zatrzymywał się trochę przed krawędzią i zawracał. Zewnętrzna część brzegu zrobiła się lustrem tego, co leży tuż obok, bliżej środka.",
+							"**Z haczykiem.** 15 listopada sprawiliśmy, że ostatni kawałek zawraca 4,5 raza szybciej. Linia, która dochodzi do krawędzi, kończy się teraz małym haczykiem, tak jak w grubym szkle."
+						]
+					},
+					"Czwarty został. Tak wygina się obraz w lupie 1.5× i mocniejszej:",
+					{
+						"code": "// rho: how far this pixel is from the center, 1 at the edge of the lens\n// returns how far from the center to look in the recording\nfn look(rho: f32, mag: f32) -> f32 {\n  if (rho <= 0.85) { return rho / mag; } // the flat middle\n  let s = (rho - 0.85) / 0.15;           // 0 to 1 across the rim\n  let c = max(s - 0.72, 0.0);            // the hook, in its last part\n  return (0.85 + 0.15 * (s - 0.5 * s * s / 0.6 - 6.76 * c * c)) / mag;\n}"
+					},
+					"Poniżej 1.5× szkło stopniowo robi się płaskie, więc przy 1× lupa pokazuje dokładnie to, co pod nią leży."
+				]
+			},
+			{
+				"id": "light",
+				"title": "Kolor i światło",
+				"body": [
+					"Szkło załamuje niebieskie światło mocniej niż czerwone, dlatego gruba soczewka ma kolorowe krawędzie. Na początku robiliśmy je tak, że czerwony i niebieski braliśmy z miejsca trochę dalej i trochę bliżej środka. Gdy obraz zaczął się na brzegu zawijać, kolory rozdarły się w tęcze. Teraz czerwony i niebieski rozchodzą się tym bardziej, im mocniej szkło wygina obraz w danym miejscu. W płaskim środku nic się nie wygina, więc tekst nie ma tam kolorowych krawędzi.",
+					"Z połyskiem łatwo przesadzić. Szerokie, jasne półksiężyce wzdłuż brzegu robiły z lupy plastik. Obrys też się nie sprawdził: ciemny to szara obręcz na jasnej stronie, a jasny to biała obręcz na ciemnej. Została cienka linia światła u góry. Kiedyś światło padało z lewego górnego rogu i cień lupy leżał pod dziwnym kątem do cienia okna i kamery. Teraz pada prosto z góry."
+				]
+			},
+			{
+				"id": "frost",
+				"title": "Dwanaście dni szronu",
+				"body": [
+					"3 listopada oszroniliśmy brzeg. Na samej krawędzi widać było głównie szerokie rozmycie, więc brała kolor od strony. Notatki z tamtej nocy mówią, jak to wyglądało: „mleczny na jasnym interfejsie, przydymiony na ciemnym”.",
+					"15 listopada zdjęliśmy szron. Notatki z tamtej nocy mówią, co z nim było nie tak, i to tymi samymi słowami: „mleczny na jasnym interfejsie, przydymiony na ciemnym”.",
+					"Teraz szkło jest przejrzyste aż po sam brzeg i kończy się równym cięciem."
+				]
+			},
+			{
+				"id": "around",
+				"title": "Strona dookoła",
+				"body": [
+					"Lupa musi się odcinać od strony i przez jakiś czas po prostu przyciemnialiśmy całą resztę. Próbowaliśmy równo i próbowaliśmy tak, żeby najciemniej było przy lupie, a dalej coraz jaśniej. To drugie miało [swój własny problem](blog/why-gradients-break-into-rings). Wieczorem 2 listopada znów było równo, a my w jakieś 12 minut zeszliśmy z 15% na 10%, a potem na 8%.",
+					"W końcu daliśmy sobie z tym spokój. Lupa ma teraz szeroki, miękki cień i to wystarcza. Reszta strony jest tak jasna jak w nagraniu."
+				]
+			},
+			{
+				"id": "arrive",
+				"title": "Jak się pojawia",
+				"body": [
+					"17 listopada lupa wyrastała z miejsca, które miała za chwilę pokazać. Zostało tak przez dwa dni. Coś, co puchnie z kropki, wygląda jak usterka.",
+					"Dlatego teraz widać, jak ktoś ją podnosi. Najpierw leży płasko na stronie, w 1×, i ma trochę ponad trzy czwarte swojego rozmiaru. Potem mniej więcej w jedną trzecią sekundy unosi się do 2×, a im dalej jest od strony, tym jej cień jest ciemniejszy i szerszy. Opada o 30% szybciej."
+				]
+			},
+			{
+				"id": "blur",
+				"title": "Podpowiedź, której nie dało się przeczytać",
+				"body": [
+					"Do wszystkiego, co się rusza, Grip dodaje [rozmycie ruchu](glossary/motion-blur). Kiedyś rozmywał też to, co było pod lupą. Lupa jechała za powolnym kursorem, a podpowiedź, którą miała pokazać, rozmazywała się na 7 pikseli.",
+					"Od 1 grudnia to, co widać przez szkło, jest ostre nawet wtedy, gdy lupa się rusza. Brzeg i światło nadal się rozmywają. Litery dostają jeszcze jedną pomoc, bo przy 2× nagranie ma na nie za mało pikseli. O tym jest [osobny wpis](blog/how-zoomed-text-stays-sharp)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Czego nie zrobi",
+				"body": [
+					"Lupa jest okrągła i innego kształtu nie ma. (Elastyczna rozciąga się w ruchu). Zasłania też to, co leży tuż obok. Jeśli ma być widać i sąsiadów, użyj zwykłego zoomu."
+				]
+			}
+		],
+		"related": ["features/glass-loupe", "blog/how-zoomed-text-stays-sharp", "guides/how-to-zoom-in-on-a-screen-recording-on-mac"]
+	},
+	"how-zoomed-text-stays-sharp": {
+		"title": "Malutka sieć, dzięki której tekst z bliska jest ostry",
+		"description": "Po przybliżeniu tekst na nagraniu ekranu robi się miękki. Jak sieć o wadze 121 KB nauczyła się na zmyślonych stronach rysować go od nowa i czego nie umie.",
+		"lede": "Przybliż nagranie dwa razy, a z liter zrobi się zupa. Nagranie ma tylko tyle pikseli, ile miał ekran. Przy 2× każdy z nich musi zająć miejsce czterech i coś musi zdecydować, co tam wstawić. W Gripie robi to sieć neuronowa. Waży 121 KB, a uczyła się na stronach, które nie mają za grosz sensu.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "soup",
+				"title": "Skąd się bierze zupa",
+				"body": [
+					"Zwykle taką dziurę wypełnia się średnią z pikseli dookoła. Nazywa się to skalowanie dwuliniowe i ma je w sobie każdy układ graficzny. Na zdjęciu prawie tego nie widać. Ale litera to twarda krawędź, czarne obok białego, a średnia z czarnego i białego to szary. Każda kreska dostaje więc miękką, szarą otoczkę.",
+					"Nie trzeba do tego nawet zoomu. Nagraj obszar o szerokości 1526 pikseli i wyeksportuj go w 1440p, a każdy nagrany piksel rozciągnie się na 1,7 piksela wideo.",
+					"Grip też tak robił, aż do wersji 0.45 z końca listopada."
+				]
+			},
+			{
+				"id": "pages",
+				"title": "Strony do nauki",
+				"body": [
+					"Sieć uczy się na parach: mały obrazek i ten sam obrazek ze wszystkimi pikselami. Dla ekranów aplikacji takie pary zrobisz samodzielnie, bo przeglądarka narysuje tę samą stronę w dowolnej gęstości.",
+					"Mamy więc skrypt, który zmyśla strony. Są na nich paski boczne, paski narzędzi, tabele, formularze, menu, czaty i kod. Słowa losuje z pliku słownika, który jest na każdym Macu, a kod to kod Gripa. Trochę mniej niż połowa stron jest ciemna. Pomyśl o formularzu, który wypełnił słownik.",
+					"Każda strona jest narysowana w zwykłym rozmiarze, w 2× i w 4×. Gęstszy rysunek to prawidłowa odpowiedź. Sieć dostaje ten sam rysunek zmniejszony przez uśrednianie i musi znaleźć drogę z powrotem.",
+					"W połowie przypadków mały obrazek przechodzi jeszcze przez tę samą kompresję [HEVC](glossary/hevc), której Grip używa przy nagrywaniu. Prawdziwe nagranie też ma ją za sobą, więc sieć powinna wiedzieć, co ta kompresja robi z literami.",
+					"Na tych stronach są też zdjęcia, gradienty i szum. Tak sieć uczy się zostawiać je w spokoju."
+				]
+			},
+			{
+				"id": "network",
+				"title": "Co jest w tych 121 KB",
+				"body": [
+					"W pliku są dwie sieci: jedna powiększa obraz dwa razy, a druga cztery. Każda ma cztery warstwy, a każda warstwa patrzy na kwadraty 3 na 3. Pierwsza to jakieś 5400 liczb, a druga około 7100.",
+					"Patrzą tylko na jasność. Kolor i tak zapisuje się w nagraniu w połowie rozdzielczości, więc zostaje przy zwykłej średniej.",
+					"Sieć nie rysuje też litery z niczego. Zaczyna od miękkiego, uśrednionego obrazu i dodaje to, czego w nim brakuje."
+				]
+			},
+			{
+				"id": "score",
+				"title": "Ile to daje",
+				"body": [
+					"24 strony odkładamy na bok i nie pokazujemy ich sieci podczas nauki, żeby było na czym ją sprawdzić. Wynik jest w decybelach. Mówi, jak blisko obrazowi do tego prawidłowego, a 10 więcej oznacza, że błąd kwadratowy jest dziesięć razy mniejszy.",
+					{
+						"table": {
+							"head": ["Na stronach, których sieć nigdy nie widziała", "O ile lepiej niż zwykła średnia"],
+							"rows": [
+								["Skalowanie dwusześcienne, czyli sprytniejsza średnia", "1,5 decybela"],
+								["Sieć", "około 10 decybeli"]
+							]
+						}
+					},
+					"Mamy też test, który rysuje tekst wielkości od 11 do 20 pikseli i pokazuje go w 2×. Jeśli sieć wygra ze zwykłą średnią o mniej niż 4 decybele, test nie przechodzi."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Kiedy pracuje",
+				"body": [
+					"Działa na układzie graficznym, w podglądzie i w eksporcie, ale tylko na tej części ekranu, którą widać. Dopóki obraz stoi, robi swoje raz i zapamiętuje wynik.",
+					"Musi też wejść tak, żeby nikt nie zauważył. Gdyby litery w jednej klatce przeskoczyły z miękkich na ostre, w środku zoomu coś by szarpnęło. Dlatego ostry obraz przenika na miękki stopniowo, w miarę jak widok się przybliża.",
+					"Niczego nie trzeba włączać. Działa tak samo [w zoomach](features/auto-zoom) i pod [szklaną lupą](blog/how-we-made-glass-from-pixels)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Co zostaje miękkie",
+				"body": [
+					"Kolor. Czerwone litery na szarym tle o tej samej jasności nie mają krawędzi, którą sieć mogłaby zobaczyć, więc są tak miękkie jak dawniej.",
+					"A gdy nagranie jest ogromne, Grip przechodzi z sieci 4× na 2×, bo pikseli do narysowania byłoby za dużo. Sprawdzamy to na ekranie 8K przybliżonym do 3×."
+				]
+			}
+		],
+		"related": ["features/auto-zoom", "glossary/punch-in", "blog/how-we-made-glass-from-pixels"]
+	},
+	"why-gradients-break-into-rings": {
+		"title": "Dlaczego miękki cień rozpada się na kręgi",
+		"description": "W podglądzie cień jest gładki, a po eksporcie wideo ma kręgi. Dlaczego koder psuje to, co zwykle pomaga na banding, i jak szeroka może być miękka krawędź.",
+		"lede": "W październiku miękkie przyciemnienie wokół naszej okrągłej szklanej lupy rozpadło się na kręgi, jak tarcza strzelnicza. Znaleźliśmy przyczynę, poprawiliśmy ją i obraz był gładki. Dwa tygodnie później kręgi nadal tam były, w każdym filmie, który wychodził z eksportu. Naprawiliśmy, owszem, ale podgląd.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Skąd się biorą kręgi",
+				"body": [
+					"Wideo ma ograniczoną liczbę poziomów jasności. W [H.264](glossary/h264), czyli w formacie większości filmów, jest ich 220. Miękka krawędź bierze kilka z nich i rozkłada je na mnóstwo pikseli. Jeśli poziomów jest za mało na taką odległość, z każdego robi się płaski pasek. Wokół okrągłej lupy paski układają się w kręgi. Nazywa się to [banding](glossary/color-banding).",
+					"Nasze wzięły się z przyciemnienia. Gdy na ekranie była lupa, reszta obrazu trochę ciemniała, a najbardziej tuż przy lupie. Było to bardzo łagodne przejście na długim odcinku, więc kręgi miały od 10 do 30 pikseli szerokości."
+				]
+			},
+			{
+				"id": "noise",
+				"title": "Poprawka, która naprawiła podgląd",
+				"body": [
+					"Na banding zwykle pomaga dithering. Dodajesz szum tak drobny, że go nie widać, a granica między dwoma poziomami rozsypuje się, zamiast układać się w linię. Grip już to robił, tylko nagranego obrazu nie ruszał. 18 października, dziewięć godzin po tym, jak dodaliśmy to przyciemnienie, włączyliśmy szum także pod nim. Podgląd był gładki.",
+					"Koder zmniejsza film w ten sposób, że wyrzuca to, czego nie zauważysz. Szum tak drobny, że go nie widać, to dokładnie coś takiego. Koder go więc usuwa i paski wracają.",
+					"Później to zmierzyliśmy. Szum o sile dwóch poziomów, w ziarnach po 2 piksele, nie przeżywa H.264 w jakości, której używamy na tej stronie. Przy wyższej jakości plik jest kilka razy większy, a paski i tak w nim są.",
+					"2 listopada odpuściliśmy sobie to przejście. Przyciemnienie zrobiło się równe, 8% na całym obrazie. Coś płaskiego nie ma schodków."
+				]
+			},
+			{
+				"id": "dark",
+				"title": "Dlaczego na ciemnych ekranach jest gorzej",
+				"body": [
+					"15 listopada przyciemnienie zniknęło, a [lupa](blog/how-we-made-glass-from-pixels) dostała szeroki, miękki cień. Na jasnej stronie jest w porządku. Na ciemnej z eksportu znowu wychodziły kręgi, szerokie na kilkadziesiąt pikseli.",
+					"Cień zabiera część światła, a ciemna strona nie ma go za wiele do oddania. W ciemności lepiej też widać każdy schodek.",
+					{
+						"table": {
+							"head": ["Nasz cień", "Na białej stronie", "Na ciemnej stronie"],
+							"rows": [
+								["Ile poziomów ma do dyspozycji", "137", "9"],
+								["O ile jeden schodek zmienia światło", "około 1%", "około 8%"]
+							]
+						}
+					},
+					"Przy 137 poziomach cień może być bardzo szeroki. Na jasnej stronie nikt nie zauważy nawet schodka co 30 pikseli. Przy 9 poziomach to nie przejdzie."
+				]
+			},
+			{
+				"id": "width",
+				"title": "Jak szeroka może być miękka krawędź",
+				"body": [
+					"Dlatego cień patrzy teraz, na co pada. Dla każdego piksela sprawdza, jak jasna jest w tym miejscu strona, i liczy, o ile poziomów ją przyciemni. Na każdy z tych poziomów może się rozmyć o 2 piksele (w wideo 1080p) i ani trochę więcej. Na jasnej stronie cień jest szeroki. Na ciemnej trzyma się blisko lupy.",
+					"Wyszło to 16 listopada w wersji 0.41, a tę zasadę możesz zabrać do dowolnego filmu. Policz poziomy między najciemniejszym miejscem miękkiej krawędzi a stroną dookoła. Jeśli na jeden poziom wypada pasek szerszy niż kilka pikseli, zrób krawędź węższą.",
+					"Cienie pod nagraniem i pod kamerą na nic nie patrzą, bo są dość wąskie. Na ciemnej tapecie mają schodek w najgorszym razie co 9 pikseli."
+				]
+			},
+			{
+				"id": "gif",
+				"title": "GIF miał własne kręgi",
+				"body": [
+					"Z GIF-em jest jeszcze trudniej, bo musi mu wystarczyć [256 kolorów](glossary/gif-palette). Ale to nie one psuły w nim nasze cienie. Gdy Grip szukał w palecie najbliższego koloru, najpierw wrzucał kolory do przegródek po cztery poziomy. Poziomy 12, 13, 14 i 15 ciemnego cienia wychodziły więc jako jeden kolor, nawet jeśli w palecie były wszystkie cztery.",
+					"Poprawiliśmy to tego samego dnia co cień. Teraz Grip szuka dokładnie tego koloru, o który chodzi."
+				]
+			},
+			{
+				"id": "check",
+				"title": "Skrypt, który szuka schodków",
+				"body": [
+					"Podgląd raz nas już oszukał, więc tego samego dnia napisaliśmy też mały skrypt, który czyta wyeksportowany plik. W ciemnej części klatki szuka co najmniej trzech płaskich pasków z rzędu. Każdy ma się różnić od poprzedniego o poziom lub dwa i mieć co najmniej 24 piksele grubości. Gdy skrypt je znajdzie, wypisuje, jak są szerokie, i zgłasza błąd."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Gdzie jeszcze zobaczysz paski",
+				"body": [
+					"Jeśli strona, którą nagrywasz, ma własny gradient, Grip zostawia go takim, jaki jest, a koder nadal może pociąć go na paski. Tapeta w GIF-ie też może je mieć. A film, który przechodzi drugą kompresję, jak w wielu serwisach, na które wrzuca się wideo, potrafi dostać kręgów, których w Twoim pliku nie było."
+				]
+			}
+		],
+		"related": ["glossary/color-banding", "wallpapers/midnight", "features/backgrounds"]
+	}
+}

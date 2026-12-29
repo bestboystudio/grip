@@ -1,24 +1,25 @@
-<!-- The facts of some recorders side by side, one a column and one fact a row (src/lib/benchmark.ts), each value with
-     the arrow to the page it was read from. The benchmark shows every recorder and hides those not picked; a page that
-     sets two side by side shows two. -->
+<!-- The facts of some products side by side, one a column and one fact a row, each value with the arrow to the page it
+     was read from: a `compare` block of a page (src/lib/schema.ts), with a dash where a product states nothing. How a
+     fact shows is in src/lib/benchmark.ts. -->
 <script lang="ts">
 	import Arrow from './Arrow.svelte';
-	import { FACTS, type Key, type Platform, type Recorder } from './benchmark.ts';
+	import { kindOf } from './benchmark.ts';
+	import { fitted } from './locale.ts';
+	import type { Compared, FactKey } from './schema.ts';
+	import { t } from './text.ts';
 
-	// `shown` hides the columns not in it; without it every column shows. `rows` keeps only those facts, in the
-	// benchmark's order. `two` sizes the table for two columns.
+	// `shown` hides the columns not in it; without it every column shows, and each arrow stays in sight. Under picks,
+	// where a table is wide, an arrow in every cell is noise: a mouse finds the one in the cell it points at.
 	type Props = {
-		recorders: readonly Recorder[];
-		shown?: ReadonlySet<string>;
-		rows?: readonly Key[];
-		two?: boolean;
+		products: readonly (Compared & Readonly<{ id: string }>)[];
+		rows: readonly Readonly<{ key: FactKey; label: string }>[];
+		shown?: readonly string[];
 	};
 
-	let { recorders, shown, rows, two = false }: Props = $props();
-	const kept = $derived(rows ? FACTS.filter(({ key }) => rows.includes(key)) : FACTS);
+	let { products, rows, shown }: Props = $props();
 
-	const visible = (id: string): boolean => shown?.has(id) ?? true;
-	const count = $derived(shown?.size ?? recorders.length);
+	const visible = (id: string): boolean => shown?.includes(id) ?? true;
+	const count = $derived(shown?.length ?? products.length);
 
 	// The row and the column of the cell under the mouse or holding the focus, as the table counts them: row 0 is the
 	// head, column 0 the facts. A finger lights nothing; it only scrolls.
@@ -34,14 +35,10 @@
 	}
 	const cool = () => (hot = undefined);
 
-	// A hyphen holds its line together, so AGPL-3.0 never breaks after AGPL, and a number keeps the word after it, so
-	// 5 min never ends one line and starts the next.
-	const whole = (text: string) => text.replaceAll('-', '\u2011').replace(/(\d) /gu, '$1\u00a0');
-
 	// Each platform's glyph on a 24-unit grid, from Simple Icons (CC0), so a column of them reads at a glance. Apple's
 	// marks both of its systems; the word beside it tells them apart.
 	const APPLE = 'M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701';
-	const GLYPHS: Readonly<Record<Platform, string>> = {
+	const GLYPHS: Readonly<Record<string, string>> = {
 		macOS: APPLE,
 		iOS: APPLE,
 		Windows: 'M0 0h11.377v11.372H0zm12.623 0H24v11.372H12.623zM0 12.623h11.377V24H0zm12.623 0H24V24H12.623',
@@ -52,50 +49,57 @@
 		Android:
 			'M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z',
 	};
+
+	// The platforms a value names, when it is nothing but their names.
+	const named = (value: string): string[] => {
+		const names = value.split(/[,、]\s*/u);
+		return names.every((name) => name in GLYPHS) ? names : [];
+	};
 </script>
 
-<div class={['scroll', { two }]}>
+<div class={['scroll', { quiet: shown, two: products.length === 2 }]}>
 	<table style:--n={count} onpointerover={aim} onpointerleave={cool} onfocusin={aim} onfocusout={cool}>
 		<thead>
 			<tr>
 				<td></td>
-				{#each recorders as { id, name, url }, col (id)}
+				{#each products as { id, name, url, hreflang }, col (id)}
 					<th scope="col" hidden={!visible(id)} class:hot={hot?.col === col + 1}
-						><a href={url} rel="noopener">{name}</a></th
+						>{#if url}<a href={url} {hreflang} rel="noopener">{name}</a>{:else}{name}{/if}</th
 					>
 				{/each}
 			</tr>
 		</thead>
 		<tbody>
-			{#each kept as { key, label, kind, good, bad }, row (key)}
+			{#each rows as { key, label }, row (key)}
+				{@const kind = kindOf(key)}
 				<tr class:hot={hot?.row === row + 1}>
 					<th scope="row">{label}</th>
-					{#each recorders as { id, name, facts }, col (id)}
-						{@const { value, note, source } = facts[key]}
+					{#each products as { id, name, facts }, col (id)}
+						{@const { value, note, source, tone } = facts[key] ?? {}}
+						{@const platforms = kind === 'platforms' && value ? named(value) : []}
 						<!-- The arrow to the source ends the cell's last line. -->
 						{#snippet link()}
-							&NoBreak;<a
-								class="source"
-								href={source}
-								rel="noopener"
-								aria-label="Source: {name}, {label.toLowerCase()}"><Arrow /></a
+							<span class="tail"
+								>&NoBreak;<a class="source" href={source} rel="noopener" aria-label={t('compare.source', { name, label })}><Arrow /></a></span
 							>
 						{/snippet}
 						<td class={kind} hidden={!visible(id)} class:hot={hot?.col === col + 1}>
-							{#if typeof value === 'string'}
-								<span class="value" class:good={good?.includes(value)} class:bad={bad?.includes(value)}
-									>{whole(value)}{#if !note}{@render link()}{/if}</span
+							{#if !value}
+								<span class="value none" aria-hidden="true">-</span><span class="sr-only">{t('compare.missing')}</span>
+							{:else if platforms.length}
+								<span class="value"
+									>{#each platforms as platform, i (platform)}<span class="platform"
+												><svg viewBox="0 0 24 24" aria-hidden="true"><path d={GLYPHS[platform]} /></svg
+												>{platform}{#if !note && i === platforms.length - 1}{@render link()}{/if}</span
+											>{/each}</span
 								>
 							{:else}
-								<span class="value"
-									>{#each value as platform, i (platform)}<span class="platform"
-												><svg viewBox="0 0 24 24" aria-hidden="true"><path d={GLYPHS[platform]} /></svg
-												>{platform}{#if !note && i === value.length - 1}{@render link()}{/if}</span
-											>{/each}</span
+								<span class={['value', tone]}
+									>{fitted(value)}{#if !note}{@render link()}{/if}</span
 								>
 							{/if}
 							{#if note}
-								<span class="note">{whole(note)}{@render link()}</span>
+								<span class="note">{fitted(note)}{@render link()}</span>
 							{/if}
 						</td>
 					{/each}
@@ -112,9 +116,10 @@
 	   the table reaches past the column by that much to keep its text on the column's edges. */
 	.scroll {
 		--cell: 10px;
-		margin: 20px calc(-1 * max(var(--pad), env(safe-area-inset-right))) 0
-			calc(-1 * max(var(--pad), env(safe-area-inset-left)));
+		margin-inline: calc(-1 * max(var(--pad), env(safe-area-inset-left)))
+			calc(-1 * max(var(--pad), env(safe-area-inset-right)));
 		padding: 0 max(var(--pad), env(safe-area-inset-right)) 0 max(var(--pad), env(safe-area-inset-left));
+		position: relative; /* or the hidden text of an empty cell widens the page */
 		overflow-x: auto;
 		isolation: isolate;
 	}
@@ -144,11 +149,15 @@
 		padding-top: 10px;
 	}
 
-	thead th a {
+	thead th {
 		color: var(--fg-default);
 		font-size: 15px;
 		font-weight: 550;
 		line-height: 20px;
+	}
+
+	thead th a {
+		color: inherit;
 		text-decoration: none;
 	}
 
@@ -184,8 +193,8 @@
 		line-height: 20px;
 	}
 
-	/* Every cell of a row shows its fact one way (src/lib/benchmark.ts): the value on top, read at a glance, and
-	   under it a quieter note. */
+	/* Every cell of a row shows its fact one way (`kindOf`): the value on top, read at a glance, and under it a
+	   quieter note. */
 	tbody td {
 		color: var(--fg-prose);
 		font-size: 13px;
@@ -207,6 +216,15 @@
 		line-height: 18px;
 	}
 
+	/* A fact and its label are short, so in Japanese and Chinese they break between phrases. A note fills its lines. */
+	:is(th, .value):lang(ja) {
+		word-break: auto-phrase;
+	}
+
+	:is(th, .value):lang(zh) {
+		word-break: keep-all;
+	}
+
 	.price .value {
 		color: var(--fg-default);
 		font-size: 15px;
@@ -223,10 +241,6 @@
 	.mark .note {
 		position: relative;
 		padding-left: 14px;
-	}
-
-	.mark .value {
-		white-space: nowrap;
 	}
 
 	.mark .value::before {
@@ -248,11 +262,23 @@
 		background: var(--error-content);
 	}
 
+	.none {
+		color: var(--fg-faint);
+	}
+
+	/* Nothing found is no mark. */
+	.mark .none {
+		padding-left: 0;
+	}
+
+	.mark .none::before {
+		content: none;
+	}
+
 	/* One platform a line, its glyph and its name with no box around them: the glyphs set the platforms apart, and a
 	   column of them reads at a glance, where a box around each was one more line to read past. */
 	.platform {
 		display: flex;
-		gap: 5px;
 		align-items: center;
 		white-space: nowrap;
 	}
@@ -261,6 +287,7 @@
 		flex: none;
 		width: 12px;
 		height: 12px;
+		margin-right: 5px;
 		fill: var(--fg-secondary);
 	}
 
@@ -279,10 +306,11 @@
 		color: var(--fg-prose);
 	}
 
+	/* It may hang into the cell's padding, or it would stand alone on a line under a word as wide as the cell. */
 	.source {
 		position: relative;
 		display: inline-flex;
-		margin-left: 5px;
+		margin: 0 -10px 0 5px;
 		color: var(--fg-faint);
 		vertical-align: 1px;
 	}
@@ -299,7 +327,7 @@
 		inset: -8px;
 	}
 
-	/* Two recorders share the column's whole width equally, and fit a phone's width without scrolling. */
+	/* Two products share the column's whole width equally, and fit a phone's width without scrolling. */
 	.two table {
 		width: calc(100% + 2 * var(--cell));
 	}
@@ -310,15 +338,25 @@
 			color: var(--brand);
 		}
 
-		/* An arrow in every cell is noise: a mouse finds the one in the cell it points at, and a finger sees them all. */
-		.source {
+		.quiet .source {
 			opacity: 0;
 		}
 
-		tr.hot > td.hot .source,
-		.source:focus-visible {
+		.quiet tr.hot > td.hot .source,
+		.quiet .source:focus-visible {
 			opacity: 1;
 		}
+	}
+
+	/* A word too long for its column breaks at a syllable, and a shorter one stays whole. */
+	tbody th,
+	tbody td {
+		hyphens: auto;
+		hyphenate-limit-chars: 15 5 5;
+	}
+
+	tbody th {
+		hyphenate-limit-chars: 13 4 4;
 	}
 
 	@media (max-width: 859px) {
@@ -326,9 +364,13 @@
 			--label: 120px;
 		}
 
+		.two {
+			--cell: 8px;
+		}
+
 		.two table {
-			--label: 100px;
-			--min: 128px;
+			--label: 112px;
+			--min: 126px;
 		}
 	}
 </style>

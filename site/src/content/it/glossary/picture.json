@@ -1,0 +1,244 @@
+{
+	"color-banding": {
+		"title": "Color banding",
+		"description": "Bande dove dovrebbe esserci una sfumatura morbida. Perché in un video compaiono su gradienti scuri e ombre, e come liberartene.",
+		"lede": "Il color banding è quando una sfumatura morbida esce a bande. L’hai visto in un film buio, quando qualcuno punta una torcia sul muro e la luce ha degli anelli intorno.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Perché il tuo gradiente ha le righe",
+				"body": [
+					"Quasi tutti i video hanno [220 livelli di luminosità](blog/why-gradients-break-into-rings) fra il nero e il bianco. Uno sfondo scuro magari ne usa dieci. Stendi quei dieci su uno schermo largo 2.000 pixel, e ognuno è una banda di 200 pixel.",
+					"I gradini ci sono anche negli sfondi chiari, ma non li vedi. Lo stesso gradino, su qualcosa di scuro, è un cambiamento molto più grande.",
+					"Spesso si vede solo dopo l’esportazione. Un editor può nascondere i gradini sotto un rumore finissimo. L’esportazione deve risparmiare spazio, quindi butta via il rumore, e le bande tornano. Prima di pubblicare guarda il file finito, non solo l’anteprima."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Cosa puoi fare, in Grip e altrove",
+				"body": [
+					"Scegli uno [sfondo](features/backgrounds) più chiaro, o un gradiente con due colori più lontani fra loro. Così i livelli da distribuire sono di più, e ogni banda si assottiglia.",
+					"Succede anche con le ombre. La nostra una volta era larga e leggera, e si rompeva in anelli. Adesso è stretta."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Il banding in una GIF",
+				"body": [
+					"Un video può mescolare milioni di colori. Una GIF ne ha [al massimo 256](glossary/gif-palette), quindi lì una sfumatura si rompe molto prima."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Con un bitrate più alto si risolve?",
+				"answer": "Non proprio. Quando ci abbiamo provato, il file è diventato diverse volte più grande e le bande c’erano ancora. Cambia il gradiente, piuttosto."
+			}
+		],
+		"related": [
+			"blog/why-gradients-break-into-rings",
+			"features/backgrounds",
+			"glossary/gif-palette"
+		]
+	},
+	"display-p3": {
+		"title": "Display P3",
+		"description": "Un insieme di colori più ampio di sRGB, creato da Apple. Perché un rosso sembra più spento su un altro schermo, e cosa gli succede in un video.",
+		"lede": "Display P3 è un insieme di colori che va oltre sRGB, quello che si usa di solito sul web. Se il rosso sul tuo Mac è più rosso che sul monitor di un collega, il motivo può essere questo. Il tuo schermo quel rosso lo sa mostrare, il suo no.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Quando te ne accorgi",
+				"body": [
+					"Apple [l’ha creato](https://developer.apple.com/documentation/coregraphics/cgcolorspace/displayp3), ed è [circa il 50 per cento più grande di sRGB](https://webkit.org/blog/10042/wide-gamut-color-in-css-with-display-p3/). Lo spazio in più è tutto nei colori forti. Una pagina di impostazioni grigia è uguale in tutti e due. Un pulsante verde acceso, forse no.",
+					"Un’immagine P3 si porta dietro anche una nota che dice che è P3. Alcune app la nota non la leggono. Mostrano i numeri come se fossero sRGB, e tutto sembra un po’ piatto. Se uno screenshot perde forza dopo che l’hai incollato da qualche parte, probabilmente è per questo."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Screenshot e video in Grip",
+				"body": [
+					"Uno [screenshot](features/one-shortcut) resta in Display P3, come quelli di macOS. Non c’è niente da impostare.",
+					"Un video è in sRGB, quindi un colore molto forte perde qualcosa per strada. Se qualcuno deve giudicare la tinta esatta, insieme al video manda uno screenshot. E se a essere pallido è tutto il video, non solo i colori forti, [è un’altra storia](blog/why-screen-recordings-look-washed-out)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Display P3 e LUT",
+				"body": [
+					"Display P3 dice quali colori può avere un’immagine. [Una LUT](glossary/lut) cambia quelli che ha."
+				]
+			}
+		],
+		"related": [
+			"blog/why-screen-recordings-look-washed-out",
+			"features/one-shortcut",
+			"glossary/lut"
+		]
+	},
+	"lut": {
+		"title": "LUT",
+		"description": "Una tabella che scambia ogni colore di un’immagine con un altro. Cos’è un file .cube, e come usarlo sulla webcam in una registrazione dello schermo.",
+		"lede": "Una LUT è una tabella che dice, per ogni colore di un’immagine, quale mostrare al suo posto. Le lettere stanno per lookup table, tabella di ricerca. Funziona come il filtro caldo sul telefono: entra un bianco, ed esce un bianco un po’ giallo.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "A cosa serve in una registrazione dello schermo",
+				"body": [
+					"Serve per la tua faccia. Registri di sera con una lampada calda accesa, e accanto a un’app bella bianca il tuo viso è arancione. Con un tono più freddo la differenza si riduce.",
+					"Lo schermo, invece, lascialo com’è. Quei colori li ha scelti qualcuno, e vanno visti così.",
+					"Se qualcuno ti ha mandato un file `.cube`, è proprio quella tabella, salvata come testo. Molte sono fatte per videocamere che filmano apposta in grigio e senza contrasto. Su una webcam normale possono essere davvero troppo, quindi per prima cosa guarda la pelle."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Come usarne una in Grip",
+				"body": [
+					{
+						"steps": [
+							"Apri la registrazione nell’editor e vai nella scheda Webcam.",
+							"Apri “Colore” e prova “Caldo”, “Freddo”, “Vivido”, “Pellicola” o “Bianco e nero”.",
+							"Per un file tuo, scegli **Carica LUT .cube…** in fondo a quell’elenco."
+						]
+					},
+					"Cambia [la tua webcam](features/camera-layouts) e nient’altro. Per l’intensità non c’è uno slider. Se uno stile è troppo, scegline un altro, o torna a “Naturale”.",
+					"Grip legge le LUT 3D. Se ti dice che la tua è 1D, chiedi la versione 3D a chi te l’ha mandata."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUT e Display P3",
+				"body": [
+					"Una LUT cambia i colori di un’immagine. [Display P3](glossary/display-p3) dice quali colori può avere quell’immagine in partenza."
+				]
+			}
+		],
+		"related": [
+			"features/camera-layouts",
+			"glossary/display-p3",
+			"features/backgrounds"
+		]
+	},
+	"motion-blur": {
+		"title": "Sfocatura di movimento (motion blur)",
+		"description": "La scia che un movimento veloce lascia in un’immagine. Perché senza la scia il cursore sembra saltare, e dove aumentarla, ridurla o disattivarla.",
+		"lede": "Quando qualcosa si muove mentre una videocamera lo riprende, lascia una scia, e quella è la sfocatura di movimento, o motion blur. Saluta la webcam con la mano e metti in pausa il video. La mano è una striscia confusa, ma se lo fai ripartire si vede che saluti.",
+		"updated": "2026-12-27",
+		"media": {
+			"media": "hero",
+			"alt": "Un elenco di deploy. Il cursore vola verso il pulsante Deploy mentre l’inquadratura si avvicina, e lungo la strada tutti e due lasciano una scia. Al clic sul pulsante sono di nuovo nitidi.",
+			"caption": "Guarda il testo mentre l’inquadratura si avvicina. Per un attimo è sfocato, e quasi non te ne accorgi."
+		},
+		"sections": [
+			{
+				"id": "why",
+				"title": "Perché serve in una registrazione dello schermo",
+				"body": [
+					"Il Mac disegna il cursore nitido in un punto, e poi nitido in quello dopo. Se vai piano, i punti sono così vicini che sembra tutto normale. Se lo lanci da una parte all’altra dello schermo, vedi poche frecce separate, con dei vuoti in mezzo. Il cursore sembra saltare.",
+					"Metti una scia lungo il percorso, e le frecce tornano a essere un movimento solo."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Dove la mette Grip",
+				"body": [
+					"Sul cursore, sugli zoom e sulla lente mentre si sposta. Quello che sta sotto la lente resta nitido. Più il movimento è veloce, più la scia è lunga, e quello che si ferma è nitido. Grip disegna [il cursore](features/smooth-cursor) dopo la registrazione, da un elenco dei punti in cui è passato il mouse, quindi il percorso lo conosce. [Ecco perché il cursore non è nella registrazione](blog/why-the-cursor-is-not-in-the-video).",
+					"All’inizio è attiva. Per cambiarla, apri la scheda Animazione e trascina “Quantità”, sotto “Sfocatura di movimento”. Portala a zero, e si disattiva."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Sfocatura di movimento e frame rate",
+				"body": [
+					"Il [frame rate](glossary/frame-rate) è quante immagini ci sono in un secondo. La sfocatura di movimento copre i vuoti fra l’una e l’altra, quindi serve di più a 30 che a 60."
+				]
+			}
+		],
+		"related": [
+			"features/smooth-cursor",
+			"glossary/frame-rate",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"gif-palette": {
+		"title": "Palette di una GIF",
+		"description": "L’elenco dei colori che può usare una GIF, al massimo 256. Perché la GIF della tua app esce sgranata, e cosa puoi farci.",
+		"lede": "Una GIF prende i colori da un elenco di 256 al massimo, e quell’elenco è la sua palette. È per questo che una foto salvata come GIF sembra ritagliata da un giornale. I colori che nell’elenco non ci sono, li imita con dei puntini.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Cosa fa alla tua app",
+				"body": [
+					"Quasi tutte le finestre delle app ne escono bene. C’è il bianco, qualche grigio e un pulsante blu, e per quelli 256 bastano. Poi arriva una foto, o un gradiente, o un’ombra morbida. A quel punto la GIF deve mescolare puntini dei colori che ha.",
+					"Va peggio quando un elenco solo deve bastare per tutta la GIF. Se è fatto per la pagina di login, la galleria di foto che viene dopo si prende i colori della pagina di login."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Come sceglie i colori Grip",
+				"body": [
+					"[Grip fa una palette nuova](features/gif-export) quando cambia la scena, e la tiene finché va bene. Così i colori non sfarfallano mentre scrivi. Le zone uniformi, come una pagina bianca, ricevono per prime il loro colore esatto.",
+					"I colori non li puoi impostare tu. Se la GIF è ancora sgranata, nell’immagine c’è troppa roba. Togli il wallpaper, o lascia la foto fuori dall’inquadratura. Se non serve nemmeno quello, manda un MP4."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Puntini o bande",
+				"body": [
+					"I puntini servono a nascondere che manca un colore. Senza, una sfumatura si divide in bande, e quello è il [color banding](glossary/color-banding)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Perché le GIF hanno solo 256 colori?",
+				"answer": "Una GIF non salva un colore per ogni pixel. Salva un numero che rimanda all’elenco, e [il formato](https://www.w3.org/Graphics/GIF/spec-gif89a.txt) non ha posto per un elenco più lungo di 256."
+			}
+		],
+		"related": [
+			"features/gif-export",
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif"
+		]
+	},
+	"mask": {
+		"title": "Maschera",
+		"description": "Una parte dell’immagine con un effetto tutto suo, come una sfocatura su un nome. Perché con uno zoom la sfocatura scivola via, e come evitarlo.",
+		"lede": "Una maschera delimita una parte dell’immagine, così un effetto finisce lì e da nessun’altra parte. La targa sfocata al telegiornale ne è un esempio. La targa sta sotto la maschera, e la strada intorno resta come l’hanno filmata.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Perché ti serve, e come scivola via",
+				"body": [
+					"Nella barra laterale c’è l’email di un cliente, in una registrazione che non hai voglia di rifare. La sfochi, e sembra a posto. Poi il video zooma, l’email si sposta in alto a sinistra, e la sfocatura resta dov’era.",
+					"Succede quando la maschera sta sull’immagine finita. Deve stare sulla registrazione, sotto lo zoom, così si muovono insieme."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Le maschere in Grip",
+				"body": [
+					"Premi `B` e trascina sul punto da coprire. La maschera è [fissata allo schermo registrato](features/video-blur), quindi quando uno zoom ingrandisce il nome si ingrandisce anche la sfocatura. Per gli altri due tipi, cliccala con il tasto destro sulla timeline. “Pixelatura” trasforma quel punto in quadretti, ed “Evidenziazione” scurisce tutto quello che c’è intorno.",
+					"Se la pagina scorre, la maschera non la segue. [La guida](guides/how-to-blur-part-of-a-video-on-mac) mostra cosa fare in quel caso. E nel tuo progetto il nome c’è ancora, sotto la maschera, quindi manda in giro il video esportato."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Maschera o ritaglio",
+				"body": [
+					"[Un ritaglio](guides/how-to-crop-a-screen-recording-on-mac) toglie i bordi a tutto il video. Una maschera lascia l’immagine grande com’era e copre un punto solo, per il tempo che decidi tu."
+				]
+			}
+		],
+		"related": [
+			"features/video-blur",
+			"guides/how-to-blur-part-of-a-video-on-mac",
+			"use/hide-customer-data"
+		]
+	}
+}

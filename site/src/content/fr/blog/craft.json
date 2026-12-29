@@ -1,0 +1,344 @@
+{
+	"how-we-drew-an-arrow": {
+		"title": "Comment nous avons dessiné une flèche, puis recommencé",
+		"metaTitle": "Comment nous avons dessiné la flèche de Grip",
+		"description": "Une flèche sur une capture d’écran, en cinq versions\u00a0: sa courbe, pourquoi la fine se perdait, et les chiffres de celle d’aujourd’hui, avec le code.",
+		"lede": "Vous envoyez la capture d’un agenda entier avec une flèche dessus, et on vous répond\u00a0: «\u00a0Tu parles duquel\u00a0?\u00a0» La flèche était bien là. Elle était fine, et un agenda, c’est beaucoup de rectangles. Cette flèche-là, nous l’avons sortie en novembre. C’était notre troisième. Celle qu’il y a dans Grip aujourd’hui est la cinquième.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Un agenda affiché par semaine, avec deux flèches dessinées dessus\u00a0: une rouge, courte et droite, vers l’événement Design review, et une bleue, longue et courbe, vers Launch day. Les deux ont une pointe pleine et un trait qui s’élargit vers elle.",
+			"caption": "La quatrième flèche. Dans la cinquième version, les longues comme la bleue ont une pointe plus grande."
+		},
+		"sections": [
+			{
+				"id": "first",
+				"title": "Un trait avec un triangle au bout",
+				"body": [
+					"La première flèche est arrivée avec la version 0.3, le 6 octobre. C’était un trait de 4 points de large, avec un triangle plein au bout. (Le point est l’unité dans laquelle macOS mesure un écran. Sur un écran Retina, il fait deux pixels.) Nous peignions le trait, puis le triangle, et chacun avait son ombre douce. La pointe faisait donc de l’ombre à son propre trait.",
+					"Celle-là a tenu une journée. Le lendemain matin, la flèche était d’un seul tenant, avec une queue fine qui s’élargissait jusqu’à la pointe. Une seule forme, une seule ombre. Par contre, elle ne savait aller que tout droit, et elle en est restée là pendant sept semaines."
+				]
+			},
+			{
+				"id": "bend",
+				"title": "Lui apprendre à tourner",
+				"body": [
+					"Une flèche droite vers le bouton dans le coin passe en plein sur le texte d’à côté. Le 28 novembre, nos flèches ont appris à le contourner.",
+					"Le premier essai avait une seule poignée, au milieu. Vous tiriez dessus, et la flèche devenait un morceau de cercle. Ça donne une courbe, et une seule. Moins d’une demi-heure plus tard, la poignée avait laissé la place à des points\u00a0: la flèche passe par tous ceux que vous lui donnez, et entre deux points, il y a une pastille à tirer pour en ajouter un autre.",
+					"Le trait qui passe par ces points est une chaîne de courbes de Bézier cubiques, celles avec des poignées, que vous connaissez des apps de dessin. À chaque point, la poignée suit la direction d’une ligne qui irait du point d’avant au point d’après. Comme ça, les deux courbes qui se rejoignent là sont d’accord sur la route à prendre. La poignée est aussi longue que cette ligne, multipliée par 1,25 et divisée par 6. Sans le 1,25, vous avez une courbe de manuel, qui s’appelle Catmull-Rom. La nôtre est un peu plus ronde.",
+					"Sur une courbe, la pointe demande un peu d’attention. On ne peut pas l’orienter de la queue vers le bout, parce que le trait arrive d’ailleurs. Alors tracez un cercle autour du bout, avec la longueur de la pointe comme rayon. La pointe commence là où le trait coupe ce cercle, et de là, elle vise le bout.",
+					"Au début, une flèche sélectionnée montrait toutes ces pastilles en permanence, et on ne voyait plus qu’elles. Maintenant, celles qui ajoutent un point n’apparaissent que si le curseur est sur la flèche."
+				]
+			},
+			{
+				"id": "thin",
+				"title": "La flèche fine",
+				"body": [
+					"Le même soir, nous avons aussi changé son allure. Nous avons essayé une pointe qui grandit avec la flèche, à un dixième de sa longueur. Quatorze minutes plus tard, c’était fini, et nous avions un trait régulier avec un V ouvert au bout, comme on le dessinerait au stylo. Deux minutes après, nous avons agrandi le V, parce qu’il faisait maigre au bout d’une longue flèche sur une capture entière.",
+					{
+						"media": "arrow-before",
+						"alt": "Le même agenda avec les deux mêmes flèches, dessinées en trait fin et régulier, avec un V ouvert pour pointe. On les trouve moins facilement au milieu des événements en couleur.",
+						"caption": "La troisième flèche, sur le même agenda."
+					},
+					"Les notes de la version 0.48 disaient\u00a0: «\u00a0Flèches plus nettes.\u00a0» Nettes, elles l’étaient. Le 13 décembre, nous avons rouvert le code qui les dessine, et noté pourquoi\u00a0: un trait d’une seule largeur, avec un V ouvert, faisait maigre sur une capture entière. C’était le même reproche que 15 jours plus tôt, et un V plus grand n’y avait rien changé."
+				]
+			},
+			{
+				"id": "back",
+				"title": "L’arrière de la pointe",
+				"body": [
+					"Nous sommes donc revenus à une seule forme pleine. La queue est ronde et fait 2,4 points de large, et le trait s’élargit jusqu’à 8 points là où il rejoint la pointe. La pointe fait 24 points de long, presque autant de large, et ses coins sont arrondis. C’est la flèche du deuxième jour, en presque deux fois plus épais.",
+					"Restait l’arrière de la pointe, l’endroit auquel personne ne pense jamais. Coupé tout droit, il faisait lourdaud. Nous avons reculé les deux coins vers la queue, d’un cinquième de la longueur de la pointe, et c’était trop. Nous nous sommes arrêtés à un huitième.",
+					"Cette flèche est sortie le soir même, dans la 0.59. Nous l’avons remplacée environ trois heures plus tard."
+				]
+			},
+			{
+				"id": "length",
+				"title": "Flèches courtes et flèches longues",
+				"body": [
+					"Dans la 0.59, toutes les flèches avaient la même pointe, et sur une longue, ça faisait bizarre. On se dit qu’il suffit d’agrandir le tout. Mais quand le trait grandissait aussi vite que la pointe, il avait l’air gras. Et une pointe plus grande veut des coins plus en arrière.",
+					"Alors chaque partie grandit à son rythme. Chaque fois que la longueur de la flèche double, de 80 points jusqu’à 640, la pointe s’allonge de 6 points et le trait s’élargit de 1 point.",
+					{
+						"table": {
+							"head": ["Longueur de la flèche", "Trait à la pointe", "Longueur de la pointe", "Recul des coins"],
+							"rows": [
+								["80 points", "8", "24", "un huitième de la pointe"],
+								["160 points", "9", "30", "0,15 de la pointe"],
+								["320 points", "10", "36", "0,175 de la pointe"],
+								["640 points et plus", "11", "42", "un cinquième de la pointe"]
+							]
+						}
+					},
+					"Sur la dernière ligne, on retrouve le cinquième qui était de trop sur la petite pointe. En dessous de 80 points, la flèche rapetisse tout entière.",
+					"Et une pointe qui grandit avec sa flèche, c’est l’idée que nous avions jetée en novembre, au bout de 14 minutes."
+				]
+			},
+			{
+				"id": "shape",
+				"title": "La forme, à emporter",
+				"body": [
+					"Voici les chiffres. `len` est la longueur de tout le trait, et tout est en points.",
+					{
+						"code": "const g = Math.min(3, Math.log2(Math.max(1, len / 80))) // doublings past 80\nconst base = 8 * Math.min(1, len / 80)                  // under 80, all of it shrinks\n\nconst head = 3 * base * (1 + g / 4)    // length of the head\nconst half = 0.48 * head               // half its width\nconst sweep = head * (0.125 + g / 40)  // how far the corners are pulled back\nconst shaft = base * (1 + g / 8)       // width of the line at the head\n\n// width of the line on the way: t is 0 at the tail and 1 at the head\nconst width = (t) => shaft * (0.3 + 0.7 * t)"
+					},
+					"Pour la dessiner, avancez le long de la courbe et marquez la moitié de `width(t)` de chaque côté. Reliez les deux bords à la pointe, arrondissez les coins de la pointe de 0,06 de sa longueur, et remplissez le tout comme un seul tracé.",
+					"La vraie est une fonction qui s’appelle `arrowShape`, dans [le code source de Grip](https://github.com/bestboystudio/grip). Ce code est sous licence AGPL, alors lisez-la avant de le coller dans quelque chose de fermé."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ce qu’elle ne sait toujours pas faire",
+				"body": [
+					"Vous ne pouvez pas régler l’épaisseur, et il n’y a ni flèche en pointillé ni flèche à deux pointes. La pointe arrête aussi de grandir à 640 points. Sur un grand écran, vous pouvez tracer une flèche deux fois plus longue, et elle a la même pointe de 42 points."
+				]
+			}
+		],
+		"related": ["features/arrow", "use/show-your-agent", "blog/how-we-made-glass-from-pixels"]
+	},
+	"how-we-made-glass-from-pixels": {
+		"title": "Comment nous avons fait du verre avec des pixels",
+		"description": "Comment Grip dessine sa loupe en verre\u00a0: ce qui se plie au bord, pourquoi le dépoli est parti au bout de 12 jours, et le code du shader qui plie l’image.",
+		"lede": "Découpez un rond dans l’écran, montrez-le deux fois plus grand, et ça fait le travail. Ça ressemble aussi à un autocollant. Nous voulions un morceau de verre posé sur la page. Ça nous a pris de la première semaine d’octobre au premier jour de décembre, et au milieu, pendant 12 jours, il était dépoli.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "loupe",
+			"alt": "Un tableau de bord de chiffre d’affaires, avec une loupe ronde en verre dessus. La loupe suit le curseur le long d’une courbe et grossit le montant de chaque jour. Les lignes qui arrivent à son bord se plient, avec de fines franges de couleur, et une ombre douce tombe en dessous.",
+			"caption": "Regardez les lignes du graphique là où elles arrivent au bord."
+		},
+		"sections": [
+			{
+				"id": "sticker",
+				"title": "Un disque avec un anneau blanc",
+				"body": [
+					"Dans Grip, nous l’appelons la loupe, tout simplement. La première, le 5 octobre, était un cercle grossi avec des choses peintes par-dessus\u00a0: un anneau blanc, un reflet blanc venu d’en haut à gauche, une ombre portée. Dedans, l’image était presque plate.",
+					"Le 16 octobre, nous avons enlevé l’anneau et l’ombre, et pris pour modèle une goutte d’eau sur un écran. Le milieu de la goutte est plat, et il grossit ce qu’il y a dessous. Vers le bord, elle descend en pente, et là, l’image doit se plier.",
+					"C’est un shader qui la plie, un petit programme que la puce graphique lance une fois pour chaque pixel. Pour la loupe, il répond à une question\u00a0: je suis à telle distance du centre, alors quel endroit de l’enregistrement dois-je montrer\u00a0? Dans le milieu plat d’une loupe à 2×, c’est l’endroit deux fois plus près du centre. Le bord nous a pris quatre essais."
+				]
+			},
+			{
+				"id": "rim",
+				"title": "Quatre bords",
+				"body": [
+					{
+						"list": [
+							"**Écrasé.** Sur les derniers 22\u00a0% du rayon, l’image rapetissait jusqu’à sa taille normale, pour rejoindre la page au bout du verre. Ça fait beaucoup de page dans une bande étroite, et elle se cassait en traînées.",
+							"**Arrêté.** Deux jours plus tard, l’image ralentissait en traversant le bord et s’immobilisait au bout. Du coup, tous les traits de lettre qui arrivaient jusque-là bavaient jusqu’à la limite du verre.",
+							"**Replié.** Le 3 novembre, l’image s’arrêtait un peu avant le bout et faisait demi-tour. La partie extérieure du bord devenait le miroir de ce qu’il y a juste à l’intérieur.",
+							"**Crochu.** Le 15 novembre, nous avons fait revenir le dernier petit morceau 4,5 fois plus vite. Maintenant, une ligne qui arrive au bout finit en petit crochet, comme dans du verre épais."
+						]
+					},
+					"Le quatrième est resté. Voici comment il plie l’image, pour une loupe à 1.5× ou plus\u00a0:",
+					{
+						"code": "// rho: how far this pixel is from the center, 1 at the edge of the lens\n// returns how far from the center to look in the recording\nfn look(rho: f32, mag: f32) -> f32 {\n  if (rho <= 0.85) { return rho / mag; } // the flat middle\n  let s = (rho - 0.85) / 0.15;           // 0 to 1 across the rim\n  let c = max(s - 0.72, 0.0);            // the hook, in its last part\n  return (0.85 + 0.15 * (s - 0.5 * s * s / 0.6 - 6.76 * c * c)) / mag;\n}"
+					},
+					"En dessous de 1.5×, le bord s’aplatit peu à peu. À 1×, la loupe montre exactement ce qu’elle recouvre."
+				]
+			},
+			{
+				"id": "light",
+				"title": "Couleur et lumière",
+				"body": [
+					"Le verre dévie plus la lumière bleue que la rouge, et c’est pour ça qu’une lentille épaisse a des franges de couleur au bord. Au début, nous faisions les nôtres en lisant le rouge et le bleu un peu plus loin et un peu plus près. Une fois l’image repliée au bord, ça déchirait les couleurs en arcs-en-ciel. Maintenant, plus le verre plie l’image à un endroit, plus le rouge et le bleu s’y écartent. Dans le milieu plat, rien ne se plie, et le texte n’a donc pas de franges.",
+					"Avec les reflets, on a vite la main lourde. De larges croissants clairs le long du bord donnaient à la loupe un air de plastique. Un contour ne marchait pas non plus\u00a0: foncé, c’est un anneau gris sur une page claire, et clair, c’est un anneau blanc sur une page sombre. Il reste une fine ligne de lumière tout en haut. Avant, la lumière venait d’en haut à gauche, et l’ombre de la loupe tombait alors de travers par rapport à celles de la fenêtre et de la caméra. Maintenant, elle vient droit d’en haut."
+				]
+			},
+			{
+				"id": "frost",
+				"title": "Douze jours de verre dépoli",
+				"body": [
+					"Le 3 novembre, nous avons dépoli le bord. Au bout du verre, on voyait surtout un large flou, et il prenait la teinte de la page. Nos notes de ce soir-là disent ce que ça donnait\u00a0: «\u00a0laiteux sur une interface claire, fumé sur une sombre\u00a0».",
+					"Le 15 novembre, nous avons enlevé le dépoli. Nos notes de ce soir-là disent ce qui n’allait pas, avec les mêmes mots\u00a0: «\u00a0laiteux sur une interface claire, fumé sur une sombre\u00a0».",
+					"Maintenant, le verre est transparent jusqu’au bout, et il s’arrête net."
+				]
+			},
+			{
+				"id": "around",
+				"title": "La page autour",
+				"body": [
+					"La loupe doit ressortir de la page, et pendant un temps, nous avons assombri tout le reste pour ça. Nous l’avons fait partout pareil, et nous l’avons fait en dégradé, au plus sombre près de la loupe. Le dégradé avait [son propre problème](blog/why-gradients-break-into-rings). Le soir du 2 novembre, nous étions revenus à l’uniforme, et nous sommes passés de 15\u00a0% à 10\u00a0%, puis à 8\u00a0%, en 12 minutes environ.",
+					"Pour finir, nous avons tout enlevé. La loupe a maintenant une ombre large et douce, et ça suffit. Le reste de la page garde la lumière que vous avez enregistrée."
+				]
+			},
+			{
+				"id": "arrive",
+				"title": "Son entrée en scène",
+				"body": [
+					"Le 17 novembre, la loupe grandissait à partir de l’endroit qu’elle allait montrer. Nous avons gardé ça deux jours. Quelque chose qui enfle à partir d’un point, on dirait un bug.",
+					"Alors maintenant, on dirait que quelqu’un la prend en main. Elle est d’abord à plat sur la page, à 1×, à un peu plus des trois quarts de sa taille. Puis elle monte à 2× en un tiers de seconde environ, et son ombre devient plus foncée et plus large à mesure qu’elle quitte la page. La descente est 30\u00a0% plus rapide."
+				]
+			},
+			{
+				"id": "blur",
+				"title": "L’infobulle que vous essayiez de lire",
+				"body": [
+					"Grip ajoute du [flou de mouvement](glossary/motion-blur) à ce qui bouge, et avant, il floutait aussi ce qu’il y avait dans la loupe. La loupe suivait un curseur tranquille, et l’infobulle qu’elle devait montrer bavait sur 7 pixels.",
+					"Depuis le 1er décembre, ce que vous voyez à travers le verre reste net pendant que la loupe bouge. Le bord et la lumière ont toujours leur flou. Les lettres ont droit en plus à un coup de main, parce qu’à 2×, l’enregistrement n’a pas assez de pixels pour elles. C’est [un autre article](blog/how-zoomed-text-stays-sharp)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ce qu’elle ne fait pas",
+				"body": [
+					"La loupe est ronde, et il n’y a pas d’autre forme. («\u00a0Liquide\u00a0» l’étire quand elle bouge.) Elle cache aussi ce qui se trouve juste à côté de ce que vous montrez. Si les gens doivent voir les voisins, prenez un zoom normal."
+				]
+			}
+		],
+		"related": ["features/glass-loupe", "blog/how-zoomed-text-stays-sharp", "guides/how-to-zoom-in-on-a-screen-recording-on-mac"]
+	},
+	"how-zoomed-text-stays-sharp": {
+		"title": "Un tout petit réseau qui garde le texte net au zoom",
+		"description": "Zoomez dans une vidéo d’écran, et le texte devient flou. Un réseau de 121 KB, entraîné sur des pages inventées, le redessine. Comment, et ce qu’il rate encore.",
+		"lede": "Zoomez dans un enregistrement jusqu’au double de sa taille, et les lettres tournent en bouillie. L’enregistrement n’a que les pixels de votre écran. À 2×, chacun doit remplir la place de quatre, et il faut bien que quelque chose décide de ce qu’on y met. Dans Grip, c’est un réseau de neurones. Il pèse 121 KB, et il a appris sur des pages qui n’ont ni queue ni tête.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "soup",
+				"title": "D’où vient la bouillie",
+				"body": [
+					"D’habitude, on bouche les trous avec la moyenne des pixels d’à côté. Ça s’appelle l’interpolation bilinéaire, et toutes les puces graphiques savent la faire d’origine. Sur une photo, vous le remarqueriez à peine. Mais une lettre, c’est un bord franc, du noir contre du blanc, et la moyenne du noir et du blanc, c’est du gris. Alors chaque trait se retrouve avec une bordure grise et floue.",
+					"Il n’y a même pas besoin d’un zoom pour ça. Enregistrez une zone de 1\u00a0526 pixels de large, exportez-la en 1440p, et chaque pixel enregistré s’étale sur 1,7 pixel de la vidéo.",
+					"Grip faisait comme ça aussi, jusqu’à la version 0.45, fin novembre."
+				]
+			},
+			{
+				"id": "pages",
+				"title": "Des pages pour apprendre",
+				"body": [
+					"Un réseau apprend ça avec des paires\u00a0: une petite image, et la même avec tous ses pixels. Pour des écrans d’apps, on peut les fabriquer soi-même, parce qu’un navigateur sait dessiner la même page à n’importe quelle densité.",
+					"Nous avons donc un script qui invente des pages. Elles ont des barres latérales, des barres d’outils, des tableaux, des formulaires, des menus, des chats et du code. Les mots sont tirés au hasard du fichier dictionnaire livré avec chaque Mac, et le code est celui de Grip. Un peu moins de la moitié des pages sont sombres. Pensez à un formulaire rempli par un dictionnaire.",
+					"Chaque page est dessinée à sa taille normale, à 2× et à 4×. Le dessin le plus dense est la bonne réponse. Le réseau reçoit ce même dessin, réduit en faisant la moyenne des pixels, et doit retrouver le chemin du retour.",
+					"Une fois sur deux, la petite image passe d’abord par la compression [HEVC](glossary/hevc) de l’enregistreur. Un vrai enregistrement y est passé aussi, alors autant que le réseau sache ce qu’elle fait aux lettres.",
+					"Il y a aussi des images, des dégradés et du bruit sur ces pages. C’est comme ça qu’il apprend à ne pas y toucher."
+				]
+			},
+			{
+				"id": "network",
+				"title": "Ce qu’il y a dans les 121 KB",
+				"body": [
+					"Il y a deux réseaux dans le fichier, un qui rend l’image deux fois plus grande, et un qui la rend quatre fois plus grande. Chacun a quatre couches, et chaque couche regarde des carrés de 3 sur 3. Le premier tient en 5\u00a0400 nombres environ, et le second en 7\u00a0100 environ.",
+					"Ils ne regardent que la luminosité. De toute façon, un enregistrement garde la couleur à la moitié de la résolution, alors la couleur reste à la simple moyenne.",
+					"Et le réseau ne dessine pas une lettre à partir de rien. Il part de l’image floue, celle de la moyenne, et il ajoute ce qui manque."
+				]
+			},
+			{
+				"id": "score",
+				"title": "Ce qu’on y gagne",
+				"body": [
+					"Nous gardons 24 pages en dehors de l’entraînement, pour tester sur quelque chose que le réseau n’a jamais vu. Le score est en décibels. Il dit à quel point une image est proche de la bonne, et avec 10 de plus, l’erreur au carré est dix fois plus petite.",
+					{
+						"table": {
+							"head": ["Sur des pages jamais vues", "Gain sur la simple moyenne"],
+							"rows": [
+								["Interpolation bicubique, une moyenne plus maligne", "1,5 décibel"],
+								["Le réseau", "environ 10 décibels"]
+							]
+						}
+					},
+					"Nous avons aussi un test qui dessine du texte de 11 à 20 pixels, le montre à 2×, et échoue si le réseau ne bat pas la simple moyenne d’au moins 4 décibels."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Quand il travaille",
+				"body": [
+					"Il tourne sur la puce graphique, dans l’aperçu comme à l’export, et seulement sur la partie de l’écran que vous voyez. Tant que l’image ne bouge pas, il fait son travail une fois et garde le résultat.",
+					"Il doit aussi démarrer sans se faire remarquer. Si les lettres passaient de floues à nettes en une seule image, vous verriez un saut en plein zoom. Alors l’image nette apparaît en fondu par-dessus la floue, à mesure que la vue se rapproche.",
+					"Il n’y a rien à activer. Ça marche dans [les zooms](features/auto-zoom) comme sous [la loupe en verre](blog/how-we-made-glass-from-pixels)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ce qui reste flou",
+				"body": [
+					"La couleur. Des lettres rouges sur un gris tout aussi lumineux n’ont pas de bord que le réseau puisse voir, alors elles restent aussi floues qu’avant.",
+					"Et quand un enregistrement est énorme, Grip se rabat du réseau 4× sur le 2×, parce qu’il y aurait trop de pixels à redessiner. Notre test pour ça, c’est un écran 8K, zoomé à 3×."
+				]
+			}
+		],
+		"related": ["features/auto-zoom", "glossary/punch-in", "blog/how-we-made-glass-from-pixels"]
+	},
+	"why-gradients-break-into-rings": {
+		"title": "Pourquoi une ombre douce se casse en anneaux",
+		"description": "Une ombre peut être lisse dans l’aperçu et sortir de l’export en anneaux. Pourquoi l’encodeur défait le remède habituel, et jusqu’où étaler un bord doux.",
+		"lede": "En octobre, le halo sombre et doux autour de notre loupe, une lentille de verre toute ronde, s’est cassé en anneaux, comme une cible. Nous avons trouvé pourquoi, nous l’avons corrigé, et l’image était lisse. Deux semaines plus tard, les anneaux étaient toujours là, dans chaque vidéo qui sortait de l’export. Ce que nous avions corrigé, c’était l’aperçu.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "D’où viennent les anneaux",
+				"body": [
+					"Une vidéo a un nombre fixe de niveaux de luminosité. En [H.264](glossary/h264), le format de la plupart des vidéos, il y en a 220. Un bord doux prend quelques-uns de ces niveaux et les étale sur beaucoup de pixels. S’il y a trop peu de niveaux pour la distance, chacun devient une bande unie. Autour d’une loupe ronde, les bandes sont des anneaux. Ça s’appelle le [banding (color banding)](glossary/color-banding).",
+					"Les nôtres venaient d’un assombrissement. Tant que la loupe était là, le reste de l’image devenait un peu plus sombre, surtout juste à côté d’elle. C’était une pente très légère sur une longue distance, et les anneaux faisaient de 10 à 30 pixels de large."
+				]
+			},
+			{
+				"id": "noise",
+				"title": "La correction qui a corrigé l’aperçu",
+				"body": [
+					"Le remède habituel s’appelle le tramage (dithering). On ajoute du bruit, si fin qu’on ne le voit pas, et la frontière entre deux niveaux s’éparpille au lieu de former une ligne. Grip le faisait déjà, mais sans toucher à la vidéo enregistrée. Le 18 octobre, neuf heures après l’arrivée de l’assombrissement en dégradé, nous avons mis du bruit là aussi. L’aperçu était lisse.",
+					"Un encodeur allège une vidéo en jetant ce qui ne vous manquera pas. Un bruit trop fin pour être vu, c’est exactement ça. Alors il enlève le bruit, et revoilà les bandes.",
+					"Nous l’avons mesuré plus tard. Un bruit de deux niveaux, en grains de 2 pixels, ne survit pas au H.264 dans la qualité que nous utilisons pour ce site. Dans une qualité plus haute, le fichier est plusieurs fois plus gros, et il y a encore des bandes dedans.",
+					"Le 2 novembre, nous avons renoncé à la pente. L’assombrissement est devenu uniforme, 8\u00a0% sur toute l’image. Ce qui est plat n’a pas de marches."
+				]
+			},
+			{
+				"id": "dark",
+				"title": "Pourquoi c’est pire sur un écran sombre",
+				"body": [
+					"Le 15 novembre, l’assombrissement est parti, et [la loupe](blog/how-we-made-glass-from-pixels) a reçu une ombre large et douce. Sur une page claire, tout va bien. Sur une page sombre, elle sortait de nouveau de l’export en anneaux, larges de plusieurs dizaines de pixels.",
+					"Une ombre enlève une part de la lumière, et une page sombre n’en a pas beaucoup à donner. En plus, dans le noir, on voit mieux chaque marche.",
+					{
+						"table": {
+							"head": ["Notre ombre", "Sur une page blanche", "Sur une page sombre"],
+							"rows": [
+								["Niveaux disponibles", "137", "9"],
+								["Ce qu’une marche change à la lumière", "environ 1\u00a0%", "environ 8\u00a0%"]
+							]
+						}
+					},
+					"Avec 137 niveaux, on peut aller très large. Sur une page claire, même une marche tous les 30 pixels passe inaperçue. Avec 9 niveaux, non."
+				]
+			},
+			{
+				"id": "width",
+				"title": "Jusqu’où étaler un bord doux",
+				"body": [
+					"Alors maintenant, l’ombre regarde sur quoi elle tombe. Pour chaque pixel, elle lit la luminosité de la page à cet endroit et calcule de combien de niveaux elle va l’assombrir. Elle a le droit de s’étaler sur 2 pixels pour chacun de ces niveaux (dans une vidéo en 1080p), et pas plus. Sur une page claire, vous avez l’ombre large. Sur une page sombre, elle reste tout près de la loupe.",
+					"C’est sorti dans la 0.41, le 16 novembre, et vous pouvez emprunter la règle pour n’importe quelle vidéo. Comptez les niveaux entre la partie la plus sombre de votre bord doux et la page autour. Si la bande de chaque niveau fait plus de quelques pixels de large, resserrez le bord.",
+					"Les ombres sous votre enregistrement et sous votre caméra ne regardent rien du tout, parce qu’elles sont assez étroites. Sur un fond d’écran sombre, elles font une marche tous les 9 pixels, au pire."
+				]
+			},
+			{
+				"id": "gif",
+				"title": "Le GIF avait ses propres anneaux",
+				"body": [
+					"Avec un GIF, c’est encore plus dur, parce qu’il doit se débrouiller avec [256 couleurs](glossary/gif-palette). Mais ce n’est pas ça qui cassait nos ombres. Quand Grip cherchait la couleur la plus proche dans la palette, il rangeait d’abord les couleurs dans des casiers de quatre niveaux. Les niveaux 12, 13, 14 et 15 d’une ombre foncée ressortaient tous de la même couleur, même quand la palette avait les quatre.",
+					"Nous l’avons corrigé le même jour que l’ombre. Maintenant, Grip cherche la couleur exacte."
+				]
+			},
+			{
+				"id": "check",
+				"title": "Un script qui cherche des escaliers",
+				"body": [
+					"L’aperçu nous avait déjà eus une fois. Ce jour-là, nous avons donc aussi écrit un petit script qui lit le fichier exporté. Dans la partie sombre d’une image, il cherche au moins trois bandes unies à la suite, chacune à un ou deux niveaux de la précédente et large d’au moins 24 pixels. S’il en trouve, il affiche leur largeur et échoue."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ce qui peut encore faire des bandes",
+				"body": [
+					"Si la page que vous enregistrez a son propre dégradé, Grip le laisse comme il est, et l’encodeur peut encore le couper en bandes. Un fond d’écran dans un GIF peut en avoir aussi. Et une vidéo compressée une deuxième fois, comme ça arrive sur beaucoup de sites où on l’envoie, peut attraper des anneaux que votre fichier n’avait pas."
+				]
+			}
+		],
+		"related": ["glossary/color-banding", "wallpapers/midnight", "features/backgrounds"]
+	}
+}

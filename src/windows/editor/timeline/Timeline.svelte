@@ -15,6 +15,8 @@
   import * as M from './model.ts'
   import * as A from './actions.svelte.ts'
   import { formatTime } from '../helpers.ts'
+  import { locale, t } from '../../../shared/i18n.ts'
+  import { localKeys } from '../../../shared/shortcut.ts'
   import { tooltip } from '../../../ui/tooltip.ts'
   import { easeOut, still } from '../../../ui/motion.ts'
   import { PAD, RULER, draw, hit, rows as layoutRows, thumb, timeOf, xOf, type Audio, type Hit, type Scene, type Shift, type View } from './draw.ts'
@@ -139,6 +141,7 @@
 
   $effect(() => {
     const events = doc.events
+    void locale() // "Typing" is a word, as is much of what the canvas draws
     untrack(() => {
       keys = M.keyChips(events) // raw state: plain already
       rebuild()
@@ -187,8 +190,8 @@
   })
 
   $effect(() =>
-    registerCommands(
-      A.timelineCommands({
+    registerCommands((t) =>
+      A.timelineCommands(t, {
         zoom: (f) => zoomTo((target || view.pps) * f),
         fit: () => zoomTo(minPps()),
         split: () => {
@@ -772,48 +775,48 @@
 
 <svelte:window {onkeydowncapture} onkeyup={(e) => e.key === 'Alt' && syncAlt(false)} onblur={() => syncAlt(false)} />
 
-<section class="timeline" aria-label="Timeline">
-  <div class="bar" role="toolbar" aria-label="Timeline tools">
+<section class="timeline" aria-label={t('Timeline')}>
+  <div class="bar" role="toolbar" aria-label={t('Timeline tools')}>
     <div class="left">
       <button class="labeled" onclick={() => run('menu.toggle')}>
         <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5" /><path d="M12.5 12.5L16.5 16.5" /></svg>
-        <span>Commands</span>
+        <span>{t('Commands')}</span>
         <kbd>⌘K</kbd>
       </button>
-      <button class="labeled" aria-haspopup="menu" aria-expanded={menu?.target.kind === 'add'} onclick={openAdd} {@attach tooltip('Add a zoom, camera layout, blur, or voiceover at the playhead')}>
+      <button class="labeled" aria-haspopup="menu" aria-expanded={menu?.target.kind === 'add'} onclick={openAdd} {@attach tooltip(t('Add a zoom, camera layout, blur, or voiceover at the playhead'))}>
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11" /></svg>
-        <span>Add</span>
+        <span>{t('Add')}</span>
       </button>
-      <button class="labeled" onclick={() => run('timeline.cut')} {@attach tooltip('Cut at playhead', 'C')}>
+      <button class="labeled" onclick={() => run('timeline.cut')} {@attach tooltip(t('Cut at playhead'), 'C')}>
         <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="6.5" width="5" height="7" rx="1.5" /><rect x="12.5" y="6.5" width="5" height="7" rx="1.5" /><path d="M10 3v14" /></svg>
-        <span>Cut</span>
+        <span>{t('Cut', 'timeline')}</span>
         <kbd>⌘B</kbd>
       </button>
       <!-- data-take-stop: the one control a take lets through (Editor.svelte) -->
-      <button class="labeled" data-take-stop onclick={() => (take.phase ? stopTake() : startTake())} {@attach tooltip(take.phase ? 'Stop recording' : 'Record voiceover', take.phase ? undefined : 'V')}>
+      <button class="labeled" data-take-stop onclick={() => (take.phase ? stopTake() : startTake())} {@attach tooltip(take.phase ? t('Stop recording') : t('Record voiceover'), take.phase ? undefined : 'V')}>
         {#if take.phase}
           <svg viewBox="0 0 20 20" aria-hidden="true"><rect class="stop" x="4.75" y="4.75" width="10.5" height="10.5" rx="2.5" /></svg>
-          <span>Stop</span>
-          <kbd>Space</kbd>
+          <span>{t('Stop')}</span>
+          <kbd>{localKeys('Space')}</kbd>
         {:else}
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 5.5a2.5 2.5 0 0 1 5 0v4a2.5 2.5 0 0 1-5 0z" /><path d="M4.8 9.5a5.2 5.2 0 0 0 10.4 0M10 14.7v2.3" /></svg>
-          <span>Voiceover</span>
+          <span>{t('Voiceover')}</span>
         {/if}
       </button>
     </div>
     <div class="center">
       <span class="time now">{formatTime(previewTime())}</span>
-      <button class="icon" {@attach tooltip('Go to start')} aria-label="Go to start" onclick={() => seek(0)}>
+      <button class="icon" {@attach tooltip(t('Go to start'))} aria-label={t('Go to start')} onclick={() => seek(0)}>
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4.5v11" /><path class="fill" d="M15.5 4.8v10.4L8 10z" /></svg>
       </button>
-      <button class="icon play" {@attach tooltip(player.playing ? 'Pause' : 'Play', 'Space')} aria-label={player.playing ? 'Pause' : 'Play'} onclick={toggle}>
+      <button class="icon play" {@attach tooltip(player.playing ? t('Pause') : t('Play'), 'Space')} aria-label={player.playing ? t('Pause') : t('Play')} onclick={toggle}>
         {#if player.playing}
           <svg viewBox="0 0 20 20" aria-hidden="true"><path class="fill" d="M6 4.5h2.6v11H6zM11.4 4.5H14v11h-2.6z" /></svg>
         {:else}
           <svg viewBox="0 0 20 20" aria-hidden="true"><path class="fill" d="M7 4.3v11.4L15.6 10z" /></svg>
         {/if}
       </button>
-      <button class="icon" {@attach tooltip('Go to end')} aria-label="Go to end" onclick={() => seek(duration)}>
+      <button class="icon" {@attach tooltip(t('Go to end'))} aria-label={t('Go to end')} onclick={() => seek(duration)}>
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 4.5v11" /><path class="fill" d="M4.5 4.8v10.4L12 10z" /></svg>
       </button>
       <span class="time">{formatTime(duration)}</span>
@@ -821,14 +824,14 @@
     <div class="right">
       <button
         class={['icon', { armed: splitTool || alt }]}
-        aria-label="Split tool"
+        aria-label={t('Split tool')}
         aria-pressed={splitTool}
         onclick={() => (splitTool = !splitTool)}
-        {@attach tooltip('Split tool, or hold ⌥', 'S')}
+        {@attach tooltip(t('Split tool, or hold ⌥'), 'S')}
       >
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5l8.5 10M14 3.5l-8.5 10" /><circle cx="5.2" cy="15.3" r="2.3" /><circle cx="14.8" cy="15.3" r="2.3" /></svg>
       </button>
-      <button class="icon" {@attach tooltip('Fit timeline', '⌘0')} aria-label="Fit timeline" onclick={() => zoomTo(minPps())}>
+      <button class="icon" {@attach tooltip(t('Fit timeline'), '⌘0')} aria-label={t('Fit timeline')} onclick={() => zoomTo(minPps())}>
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M6 7l-3 3 3 3M14 7l3 3-3 3" /></svg>
       </button>
       <input
@@ -836,7 +839,7 @@
         min="0"
         max="1000"
         value={zoomValue}
-        aria-label="Timeline zoom"
+        aria-label={t('Timeline zoom')}
         oninput={(e) => zoomTo(minPps() * (MAX_PPS / minPps()) ** (+e.currentTarget.value / 1000))}
       />
     </div>
@@ -846,7 +849,7 @@
     style:height="{height}px"
     style:cursor
     tabindex="0"
-    aria-label="Timeline tracks. Every action is in the command menu, ⌘K."
+    aria-label={t('Timeline tracks. Every action is in the command menu, ⌘K.')}
     {onpointerdown}
     {onpointermove}
     {onpointerup}
@@ -909,6 +912,7 @@
     background: none;
   }
   .icon {
+    flex: none;
     display: grid;
     place-items: center;
     width: 30px;
@@ -960,6 +964,7 @@
     padding: 0 8px 0 7px;
     border-radius: var(--radius-sm);
     color: var(--fg-secondary);
+    white-space: nowrap;
   }
   .labeled:hover,
   .labeled[aria-expanded='true'] {
@@ -976,13 +981,21 @@
     background: var(--surface-150);
     font: 11px/17px var(--font);
   }
+  /* In the narrowest window the keys give their room to the names, which are long in some languages. */
+  @media (max-width: 960px) {
+    kbd {
+      display: none;
+    }
+  }
   button:focus-visible,
   input:focus-visible {
     outline: 2px solid var(--brand);
     outline-offset: -2px;
   }
   input[type='range'] {
-    width: 110px;
+    width: 100%;
+    min-width: 48px; /* long names beside it take its room in a narrow window */
+    max-width: 110px;
     height: 20px;
     margin: 0 4px 0 6px;
     background: none;

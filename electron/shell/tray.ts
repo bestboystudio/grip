@@ -15,10 +15,11 @@ import { exportListeners, exportMenuItems, exportStatus } from '../export.ts'
 import { ring } from './png.ts'
 import { accountMenuItems } from '../account.ts'
 import { closeCard, readyVersion, updateActivity, updateListeners, updateMenuItems } from './update.ts'
-import { workingShortcut } from './settings.ts'
+import { settingsListeners, workingShortcut } from './settings.ts'
 import { REPO } from './menu.ts'
 import { recentRows } from './captures.ts'
 import { cancelRecording, command, controlsHidden, importDialog, openFilesOrAlert, openOnboarding, openProject, openProjectDialog, phaseOf, record, reopenCapture, SHORTCUTS, showPicker, statusListeners, taking, toggleDrawing } from './recorder.ts'
+import { percent, plural, t } from '../../src/shared/i18n.ts'
 
 let tray: Tray | null = null // module scope: a collected Tray disappears from the menu bar
 /** Where the icon is on screen, for the update card under it; none in hidden runs. */
@@ -43,38 +44,38 @@ async function template(): Promise<MenuItemConstructorOptions[]> {
   const rows = await recentRows().catch(() => [])
   const common: MenuItemConstructorOptions[] = [
     {
-      label: 'Recent',
+      label: t('Recent'),
       enabled: rows.length > 0,
       submenu: rows.map((r) => ('header' in r ? { type: 'header', label: r.header } : { label: r.label, icon: r.icon, click: () => (r.card ? reopenCapture(r.path) : openProject(r.path)) })),
     },
-    { label: 'Open Project…', click: openProjectDialog },
-    { label: 'Import Video…', click: importDialog },
+    { label: t('Open Project…'), click: openProjectDialog },
+    { label: t('Import Video…'), click: importDialog },
     { type: 'separator' },
-    { label: 'Settings…', click: () => openOnboarding('page=settings') },
+    { label: t('Settings…'), click: () => openOnboarding('page=settings') },
     ...accountMenuItems(),
     ...updateMenuItems(),
-    { label: 'Star Grip on GitHub', click: () => void shell.openExternal(REPO) },
+    { label: t('Star Grip on GitHub'), click: () => void shell.openExternal(REPO) },
     { type: 'separator' },
-    { label: 'Quit Grip', accelerator: 'Command+Q', registerAccelerator: false, click: () => app.quit() },
+    { label: t('Quit Grip'), accelerator: 'Command+Q', registerAccelerator: false, click: () => app.quit() },
   ]
   const key = workingShortcut() || undefined // none while another app holds its keys
-  if (!taking()) return [...exportMenuItems(), { label: 'New Recording', accelerator: key, registerAccelerator: false, click: () => showPicker() }, ...common]
+  if (!taking()) return [...exportMenuItems(), { label: t('New Recording'), accelerator: key, registerAccelerator: false, click: () => showPicker() }, ...common]
   // What the take can do now, as its controls offer it (O6): Cancel before it records, nothing while it saves.
   const take: MenuItemConstructorOptions[] =
     p.kind === 'recording'
       ? [
-          { label: 'Finish Recording', accelerator: key, registerAccelerator: false, click: () => command('stop') },
-          { label: p.paused ? 'Resume Recording' : 'Pause Recording', accelerator: SHORTCUTS.pause, registerAccelerator: false, click: () => command('toggle-pause') },
-          { label: 'Draw on Screen', accelerator: SHORTCUTS.draw, registerAccelerator: false, enabled: !p.paused, click: () => toggleDrawing() },
-          { label: 'Delete Recording…', accelerator: SHORTCUTS.cancel, registerAccelerator: false, click: cancelRecording },
+          { label: t('Finish Recording'), accelerator: key, registerAccelerator: false, click: () => command('stop') },
+          { label: p.paused ? t('Resume Recording') : t('Pause Recording'), accelerator: SHORTCUTS.pause, registerAccelerator: false, click: () => command('toggle-pause') },
+          { label: t('Draw on Screen'), accelerator: SHORTCUTS.draw, registerAccelerator: false, enabled: !p.paused, click: () => toggleDrawing() },
+          { label: t('Delete Recording…'), accelerator: SHORTCUTS.cancel, registerAccelerator: false, click: cancelRecording },
         ]
       : p.kind === 'launching' || p.kind === 'starting'
-        ? [{ label: 'Cancel Recording', accelerator: SHORTCUTS.cancel, registerAccelerator: false, click: () => command('cancel') }]
-        : [{ label: 'Saving Recording…', enabled: false }]
+        ? [{ label: t('Cancel Recording'), accelerator: SHORTCUTS.cancel, registerAccelerator: false, click: () => command('cancel') }]
+        : [{ label: t('Saving Recording…'), enabled: false }]
   return [
     ...exportMenuItems(),
     ...take,
-    ...(controlsHidden() ? [{ label: 'Show Recording Controls', click: () => showPicker(null) }] : []), // D21
+    ...(controlsHidden() ? [{ label: t('Show Recording Controls', 'action'), click: () => showPicker(null) }] : []), // D21
     { type: 'separator' },
     ...common,
   ]
@@ -82,7 +83,7 @@ async function template(): Promise<MenuItemConstructorOptions[]> {
 
 export function createTray() {
   tray = new Tray(icon('trayTemplate.png'))
-  tray.setToolTip('Record or take a screenshot')
+  tray.setToolTip(t('Record or take a screenshot'))
   const pop = async () => {
     const menu = Menu.buildFromTemplate(await template())
     menuAt(screen.getCursorScreenPoint())
@@ -101,7 +102,7 @@ export function createTray() {
   const paint = () => {
     const idle = !taking()
     const k = phaseOf().kind
-    const action = controlsHidden() ? 'Show recording controls' : k === 'recording' ? 'Finish recording' : k === 'launching' || k === 'starting' ? 'Cancel recording' : 'Saving recording…'
+    const action = controlsHidden() ? t('Show recording controls') : k === 'recording' ? t('Finish recording') : k === 'launching' || k === 'starting' ? t('Cancel recording') : t('Saving recording…')
     const update = readyVersion()
     const activity = updateActivity()
     const busy = exportStatus()
@@ -111,12 +112,13 @@ export function createTray() {
     // blue dot rules out a template image: the update icon matches the menu bar's appearance itself.
     const name = !idle ? 'trayRecordingTemplate.png' : exporting ? `ring ${pct}` : update ? (native.menuBarDark() ? 'trayUpdateDark.png' : 'trayUpdateLight.png') : activity ? 'trayCheckingTemplate.png' : 'trayTemplate.png'
     if (name !== shown) tray?.setImage((shown = name).startsWith('ring') ? ringIcon(pct!) : icon(name))
-    const tip = !idle ? action : exporting && !busy ? 'Export finished' : exporting ? `Exporting “${exporting.name}” · ${pct}%${exporting.waiting ? `, ${exporting.waiting} more waiting` : ''}` : 'Record or take a screenshot'
-    const note = !idle ? '' : update ? `Grip ${update} is ready to install` : activity
+    const tip = !idle ? action : exporting && !busy ? t('Export finished') : exporting ? `${t('Exporting “{name}” · {pct}', { name: exporting.name, pct: percent(exporting.progress) })}${exporting.waiting ? ` · ${plural(exporting.waiting, '{n} more waiting', '{n} more waiting')}` : ''}` : t('Record or take a screenshot')
+    const note = !idle ? '' : update ? t('Grip {version} is ready to install', { version: update }) : activity
     const full = note ? `${tip}\n${note}` : tip
     if (full !== tipShown) tray?.setToolTip((tipShown = full)) // progress repaints often; set only changes
   }
   statusListeners.push(paint)
+  settingsListeners.push(paint) // the tooltip in a language picked now; the menu is built as it opens
   updateListeners.push(paint)
   exportListeners.push((j) => {
     if (j.state === 'done' && !exportStatus()) {

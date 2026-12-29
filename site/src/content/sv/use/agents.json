@@ -1,0 +1,432 @@
+{
+	"show-your-agent": {
+		"title": "Visa agenten vad du menar",
+		"description": "Skärmdump, pil, klistra in. Så visar du Claude Code, Codex eller Grok Build (tidigare Cursor) exakt vad du menar på skärmen, med Grip.",
+		"lede": "Du känner igen det här. Knappen sitter 4 pixlar för lågt, och du är inne på tredje stycket om vilken knapp det gäller. Sluta skriva. Tryck på ditt kortkommando, dra över eländet, rita en pil och tryck på `⌘C`. Klistra in bilden i Claude Code, Codex eller Grok Build (tidigare Cursor). Nu ser agenten det du ser.",
+		"updated": "2026-12-27",
+		"media": {
+			"media": "capture",
+			"alt": "Grips överlägg på en fryst skärm: en röd rektangel runt ett formulärfält, en röd pil med text som pekar på en knapp, och två pixlade projektnamn.",
+			"caption": "Grips överlägg på en fryst skärm. En rektangel, en pil och två namn som pixlades innan bilden klistrades in."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Kortversionen",
+				"body": [
+					{
+						"steps": [
+							"Tryck på ditt kortkommando. Grips överlägg är uppe 8 ms senare, och skärmen fryser.",
+							"Dra över den del som är fel.",
+							"Tryck på `A` och rita pilen. Tryck på `T` om du vill skriva ”den här”.",
+							"Tryck på `⌘C` och klistra in bilden hos agenten."
+						]
+					}
+				]
+			},
+			{
+				"id": "why",
+				"title": "Därför behövs pilen",
+				"body": [
+					"Agenter läser skärmdumpar utan problem. Men de kan inte gissa vilken av de nio knapparna du är arg på. Det visar pilen. En röd rektangel säger ”bara den här delen”. Du hade gjort likadant för en kollega. Den här kollegan råkar bara vara en modell."
+				]
+			},
+			{
+				"id": "details",
+				"title": "Småsaker som märks i längden",
+				"body": [
+					{
+						"list": [
+							"**Grip kan ligga på `⇧⌘5`.** Ett reglage i Inställningar sätter Grip där macOS eget verktygsfält för skärmdumpar låg. Du slipper lära dig nya tangenter.",
+							"**Området finns kvar.** Femte skärmdumpen av samma bugg? Ditt senaste område visas som en kontur med etiketten ”Senaste området”, och ett klick väljer det.",
+							"**Hemligheter förblir hemliga.** Tryck på `B` och dra över API-nyckeln innan du kopierar.",
+							"**Ett fönster, helt ensamt.** Byt till ”Fönster” och peka på det du vill ha. Det kommer ut för sig, med genomskinliga hörn.",
+							"**Bilden stannar på din Mac tills du klistrar in den.** Ingen uppladdning och inget konto. `⌘C` lägger den i urklipp."
+						]
+					}
+				]
+			},
+			{
+				"id": "recording",
+				"title": "När en bild inte räcker",
+				"body": [
+					"Tryck på kortkommandot igen, klicka på ditt senaste område och tryck på `↩︎` i stället för `⌘C`, innan du ritar något. Nu blir samma område en inspelning. Klicken syns i videon, och det gör kortkommandona du trycker på också, när du har tillåtit System & App Protection Override (Hjälpmedel före macOS 27, Enhetskontroll och dataåtkomst före 27.3) för Grip. Eller vänd på det: Grip är en MCP-server, så agenten kan spela in sin egen fix till pull requesten.",
+					{ "link": "use/pull-request-demo", "text": "Låt agenten spela in en demo till pull requesten" }
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Fungerar det med min agent?",
+				"answer": "Ja, om det går att klistra in en bild i den. `⌘C` lägger bilden i urklipp. Vill du hellre dra in en fil klickar du på **Spara på skrivbordet** på det lilla kortet som dyker upp."
+			},
+			{
+				"question": "Är det gratis?",
+				"answer": "Ja. Grip har öppen källkod, du behöver inget konto och får ingen vattenstämpel. Det är gratis i jobbet också."
+			},
+			{
+				"question": "Vilka Macar fungerar Grip på?",
+				"answer": "Alla med Apple silicon och macOS 15 eller senare."
+			}
+		],
+		"related": ["agents"],
+		"audiences": ["agents"],
+		"close": "Testa på nästa bugg"
+	},
+	"pull-request-demo": {
+		"title": "Låt agenten spela in en demo till pull requesten",
+		"description": "Få en video i varje pull request automatiskt. AI-agenten spelar in ändringen i gränssnittet med Grip, och du tittar på den innan du läser koden.",
+		"lede": "Agenten öppnade fyra pull requests under lunchen, och i varenda en står det ”förbättrade layouten”. Vilken layout? Du kan checka ut fyra brancher och ta reda på det. Eller så säger du en gång för alla till agenten att en ändring som syns på skärmen ska komma med en video av den. Sedan tittar du i tio sekunder innan du öppnar diffen.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "En deploy-dashboard: bilden zoomar in när muspekaren glider till knappen Deploy, klicket sväller genom bilden, och bygget går från Building till Ready.",
+			"caption": "En ändring, fem sekunder. Vill du ha zoomningar i din video slår du på autozoom och väljer Lagom eller Nära."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Ställ in det en gång",
+				"body": [
+					{
+						"steps": [
+							"Öppna Inställningar i Grip. Under Agenter kopierar du raden för Claude Code, eller JSON-koden för en annan app, till exempel Grok Build (tidigare Cursor).",
+							"Högerklicka på Grips ikon i menyraden och välj **Logga in för att dela länkar**, så att agenten kan skapa [en länk](features/share-links).",
+							"Klistra in regeln här nedanför i filen som agenten läser först, till exempel `CLAUDE.md` eller `AGENTS.md`.",
+							"Be om nästa ändring precis som du brukar."
+						]
+					},
+					{
+						"prompt": "När en ändring syns på skärmen ska du spela in den med Grips record_demo innan du öppnar pull requesten.\nHåll dig till ett enda flöde, under 30 sekunder, och titta på bildrutan från varje steg.\nLägg länken under rubriken Demo, högst upp i beskrivningen."
+					},
+					"Agenten vet vad den har ändrat, så den vet vad den ska klicka på. Grip [öppnar sidan utom synhåll för dig](features/agent-demos) och spelar in klicken."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Be om det som agenten utelämnade",
+				"body": [
+					"Samma agent har skrivit koden och planerat klippet, så du får se vägen som fungerar. Skicka tillbaka den efter de andra:",
+					{
+						"list": [
+							"”Spela in det med en tom tabell.”",
+							"”Spela in det i 390 pixlars bredd.”",
+							"”Skriv in ett namn som är alldeles för långt, och visa mig felet.”"
+						]
+					},
+					"Säg åt agenten att använda länken den redan har. Då hamnar den nya videon bakom samma länk, och beskrivningen kan stå som den är."
+				]
+			},
+			{
+				"id": "link",
+				"title": "Länk eller fil",
+				"body": [
+					"En länk är minst jobb, för den kan agenten klistra in på egen hand. Teamet kan titta i webbläsaren och lämna kommentarer, och [dem kan agenten också beta av](use/agent-answers-comments).",
+					"Men länkarna tar slut. Medan Grip är i tidig åtkomst får du 25 uppladdningar i månaden, och varje ny version är en av dem. Med fyra pull requests om dagen är de slut under andra veckan.",
+					"Till de små ändringarna använder du därför filerna. Varje demo sparas också som en MP4 och en GIF på din Mac, och du kan dra in en av dem i beskrivningen. GitHub tar emot en GIF på upp till 10 MB, och [gränsen för video](guides/github-pull-request-video-size) beror på vilken plan du har."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Det här ser du inte i klippet",
+				"body": [
+					"Koden ser du inte. En knapp kan se helt rätt ut i videon och ändå be databasen om allt den har.",
+					"Det är bara webbsidor som Grip spelar in på det här sättet. En Mac-app eller en telefon får du [spela in själv](use/pull-request-walkthrough). Varje demo börjar dessutom utloggad, så har appen en inloggning behöver agenten ett testkonto."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kan jag få en video till en pull request som redan är öppen?",
+				"answer": "Ja. Se till att branchen är igång och skriv: ”Spela in ändringen i den här pull requesten med Grip, och lägg till länken i beskrivningen.”"
+			},
+			{
+				"question": "Kan jag jobba vidare medan Grip spelar in?",
+				"answer": "Ja. Sidan syns aldrig på din skärm, och inspelningen har en egen muspekare. Din ligger kvar där den är."
+			},
+			{
+				"question": "Vem kan titta på videon bakom länken?",
+				"answer": "Alla som har länken. Är repot stängt ber du agenten om en privat länk. Den kan teamet öppna, och det kan de som får hela länken av dig också."
+			}
+		],
+		"related": [
+			"features/agent-demos",
+			"agents/codex",
+			"guides/github-pull-request-video-size"
+		],
+		"audiences": [
+			"agents",
+			"developers",
+			"remote-teams"
+		],
+		"close": "Testa på nästa pull request"
+	},
+	"agent-answers-comments": {
+		"title": "Låt agenten beta av kommentarerna på videon",
+		"description": "Ge AI-agenten länken, så tar den hand om feedbacken på videon. Den läser kommentarerna via MCP, rättar sidan, spelar in på nytt och svarar.",
+		"lede": "Elva kommentarer från fem personer, och du som hade hoppats få koda i dag. Inget av det är svårt. Det är elva småsaker, och två av dem säger tvärtemot varandra. Klistra in länken hos agenten, fråga vad den skulle göra åt var och en, och låt den sätta igång först därefter.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Det här ber du om, i tur och ordning",
+				"body": [
+					{
+						"steps": [
+							"Kolla att [agenten har Grips verktyg](agents) och att du är inloggad i Grip. Är du inte det högerklickar du på ikonen i menyraden och väljer **Logga in för att dela länkar**.",
+							"Klistra in länken och skriv: ”Läs kommentarerna på den här videon med Grip. Berätta vad du skulle göra åt var och en.”",
+							"Gå igenom listan och stryk det du inte vill ha.",
+							"Skriv: ”Gör resten, spela in igen bakom samma länk, och visa mig dina svar innan du skickar dem.”",
+							"Titta på den nya versionen. Sedan låter du agenten skicka svaren."
+						]
+					}
+				]
+			},
+			{
+				"id": "sees",
+				"title": "Det här får agenten se",
+				"body": [
+					"”Det här är för nära” är en värdelös kommentar tills man vet vad ”det här” är. På [en Grip-länk](features/share-links) sitter en kommentar på en viss sekund i videon, och den kan peka på ett ställe i bilden. Agenten får veta båda, och dessutom vem som skrev den och vad andra har svarat.",
+					"Skapades länken på den här Macen får agenten också bildrutan från den sekunden, med en ring runt stället."
+				]
+			},
+			{
+				"id": "sort",
+				"title": "Allt ska inte fixas",
+				"body": [
+					"Den här delen gör du själv, i steg 3.",
+					{
+						"table": {
+							"head": [
+								"Kommentaren",
+								"Säg till agenten"
+							],
+							"rows": [
+								[
+									"”Raden hoppar till när den blir Ready”",
+									"Fixa det, spela in, stäng tråden"
+								],
+								[
+									"”Går det att sortera på datum också?”",
+									"Säg att det är ett nytt ärende, och stäng"
+								],
+								[
+									"”Gör den blå”, och under det ”snälla, behåll den grå”",
+									"Fråga båda, och låt tråden vara öppen"
+								],
+								[
+									"”Stavfel i undertexten vid 0:14”",
+									"[Rätta undertexten](features/agent-editing), rör inte sidan"
+								]
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "version",
+				"title": "När länken är densamma",
+				"body": [
+					"Om det var agenten som spelade in videon kan den lägga nästa bakom samma länk, som version 2. Ingen behöver skicka något nytt. Den som öppnar länken i tisdagens meddelande får den rättade videon.",
+					"Spelade du in videon själv kan agenten ändå klippa den eller rätta en undertext. Men den nya versionen får en egen länk, och den måste du skicka."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Agenten svarar i ditt namn",
+				"body": [
+					"Svaren kommer från kontot som är inloggat i Grip, och namnet på agentens app följer med. Någon tog sig fem minuter för att skriva ett genomtänkt stycke till dig och kommer att märka om ”Fixat” inte stämmer. Läs svaren först.",
+					"Vänta tills alla har kommenterat och ta allt i en enda runda. Varje ny version är en av de 25 uppladdningar du får i månaden medan Grip är i tidig åtkomst."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Behöver teamet ett konto för att kommentera?",
+				"answer": "Nej. De kan kommentera som gäster, och de kommentarerna läser agenten också."
+			},
+			{
+				"question": "Fungerar det med en privat länk?",
+				"answer": "Ja. Du måste vara inloggad i Grip med ett konto i länkens team, eller så ger du agenten hela länken, med nyckeln på slutet."
+			},
+			{
+				"question": "Vad händer om agenten inte kan göra det någon bad om?",
+				"answer": "Säg åt den att skriva varför och låta tråden vara öppen. Att svara och att stänga är två skilda saker, så den behöver inte göra båda."
+			}
+		],
+		"related": [
+			"features/share-links",
+			"use/design-review",
+			"agents/cursor"
+		],
+		"audiences": [
+			"agents",
+			"product-managers",
+			"remote-teams"
+		],
+		"close": "Börja med den längsta tråden"
+	},
+	"agent-edits-your-video": {
+		"title": "Lämna över råklippet till agenten",
+		"description": "Redigera en demovideo genom att chatta med AI. Öppna inspelningen i Grip, säg vad agenten ska klippa och zooma in på, och ångra allt med en tangent.",
+		"lede": "Det är en bra inspelning. Den är också nio minuter lång, och i två av dem väntar du på en rapport och säger ”så”. Du skulle kunna berätta för vem som helst vad som är fel med den. Men kvällen vill du helst inte lägga på en tidslinje. Så berätta för agenten, i ett enda meddelande, och se klippen dyka upp.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "I en terminal får en agent i uppdrag att klippa bort utfyllnadsorden ur ett Grip-projekt, zooma in på ett klick och slå på undertexter, medan den öppna redigeraren bredvid följer med i varje ändring.",
+			"caption": "Du skriver till vänster. Tidslinjen till höger rör på sig."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Ett meddelande, och sedan tittar du",
+				"body": [
+					{
+						"steps": [
+							"[Ge agenten Grips verktyg](agents). Det gör du en gång, och raden du ska kopiera finns i Inställningar, under Agenter.",
+							"Öppna inspelningen i Grips redigerare och låt den vara öppen.",
+							"Säg till agenten vad du vill ha, som i meddelandet här nedanför.",
+							"Spela upp resultatet från början.",
+							"Blev det fel trycker du på `⌘Z`. Det tar tillbaka hela agentens senaste runda på en gång. Blev det nästan rätt säger du vad som ska ändras.",
+							"Be om MP4-filen. Den ersätter aldrig en fil som du redan har."
+						]
+					},
+					{
+						"prompt": "Redigera ”Genomgång av priserna” i Grip.\nDen är för folk som redan betalar, så klipp bort introt.\nTa bort alla ”öh” och de långa pauserna.\nKör delen där rapporten laddas i 4x.\nZooma in när jag klickar på Export, och slå på undertexter."
+					}
+				]
+			},
+			{
+				"id": "say",
+				"title": "Så säger du det",
+				"body": [
+					"Säger du ”gör den kortare” får agenten gissa vilken halva du gillar. Säg vem videon är till för, så förstår den att introt måste bort.",
+					"Du behöver inte leta upp några tider. Agenten får varje ord du sa och varje klick du gjorde, med sekunden för vart och ett, så det räcker med ”där jag pratar om fakturor”. Läste du från ett manus klistrar du in det också, så tar undertexterna sin stavning därifrån.",
+					"Var [autozoom](features/auto-zoom) på när du spelade in finns det redan zoomningar. Då kan du säga ”ta bort den andra zoomningen”, precis som till en människa."
+				]
+			},
+			{
+				"id": "check",
+				"title": "Lyssna innan du skickar",
+				"body": [
+					"Agenten går efter orden. Den vet inte att du gjorde den där pausen med flit, eller att biten den klippte bort var enda gången du skrattade.",
+					"Be om att få tillbaka den biten. Klippen ligger ovanpå inspelningen, och under dem finns alla nio minuterna kvar."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Det här får du göra själv",
+				"body": [
+					"Bakgrundsbilden, musiken, oskärpan och kameran ställer du in i redigeraren. Där har agenten inga verktyg.",
+					"Transkriptionen skickas till agentens app och modellen bakom den, och det gör också de bildrutor den ber om. Får inspelningen inte hamna där [klipper du den själv](use/cut-the-rambling).",
+					"Låt redigeraren vara öppen medan agenten jobbar. Är projektet stängt sparar agenten ändringarna direkt i filen, och då känner `⌘Z` inte till dem.",
+					"Och är det bara alla ”öh” som stör dig kan du hoppa över agenten. [Det finns en knapp för det](features/filler-words) på fliken Transkription."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kan agenten förstöra min inspelning?",
+				"answer": "Nej. Inget verktyg i Grip låter en agent radera en inspelning, och det agenten ändrar rör aldrig själva inspelningen."
+			},
+			{
+				"question": "Behöver jag en dyr modell till det här?",
+				"answer": "Det har vi inte mätt. Grip hittar var varje ”öh” börjar och slutar, så det slipper modellen. Däremot måste den förstå din video. Prova modellen du har på en inspelning som du inte är så rädd om. [Här har vi skrivit om hur verktygen fungerar](blog/small-models-make-the-same-video)."
+			},
+			{
+				"question": "Vilken app behöver jag för chatten?",
+				"answer": "En som kan MCP. [Claude Desktop](agents/claude-desktop) är en bra början om du inte bor i terminalen. Claude Code och Codex fungerar också."
+			}
+		],
+		"related": [
+			"features/agent-editing",
+			"agents/claude-desktop",
+			"blog/small-models-make-the-same-video"
+		],
+		"audiences": [
+			"agents",
+			"founders",
+			"creators"
+		],
+		"close": "Testa på förra veckans långkörare"
+	},
+	"refresh-a-demo": {
+		"title": "Gör om din demo efter varje redesign",
+		"description": "Håll produktvideorna aktuella. Spara klicken i en fil, spela in sidan igen efter en redesign, och byt ut videon bakom samma länk.",
+		"lede": "Du flyttade en knapp, och nu är sex videor fel. En ligger i en pull request, en i ändringsloggen, och resten i chattar där du får scrolla länge för att hitta dem. Låt länkarna vara. Om Grip spelade in sidan från en fil med klick kör du filen igen, och de gamla länkarna spelar upp den nya videon.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Spela in från en fil",
+				"body": [
+					{
+						"steps": [
+							"Lägg [kommandot `grip`](features/automation) i din `PATH`, och högerklicka på Grips ikon i menyraden för att logga in.",
+							"Spara sidan och klicken bredvid din kod. Filen till en demo ser du här nedanför.",
+							"Kör `grip record_demo < demos/invite.json`, och skicka länken som skrivs ut.",
+							"Lägg in den länken i filen, som `\"link\"`.",
+							"Efter en redesign kör du samma rad igen."
+						]
+					},
+					{
+						"code": "{\n  \"url\": \"http://localhost:3000/team\",\n  \"title\": \"Invite a teammate\",\n  \"share\": true,\n  \"steps\": [\n    { \"click\": \"text=Invite\", \"say\": \"Open the invite\" },\n    { \"type\": \"sam@example.com\", \"into\": \"#email\" },\n    { \"click\": \"text=Send\" },\n    { \"wait\": \"text=Invited\" }\n  ]\n}"
+					},
+					"Kommandot svarar efter högst 45 sekunder. Är inspelningen inte klar då får du ett `id` och statusen `running`. Fråga `grip export_status` med samma `id` tills du har länken. [Guiden för terminalen](guides/how-to-record-a-web-demo-from-the-terminal) räknar upp vad ett steg kan göra.",
+					"Har du ingen lust att skriva det där? Det kan [din agent](features/agent-demos) göra. Be den spela in inbjudan och spara stegen i `demos`."
+				]
+			},
+			{
+				"id": "breaks",
+				"title": "När ett steg inte hittar sin knapp",
+				"body": [
+					"Någon har döpt om Invite till ”Add people”. Då stannar körningen och berättar vilket steg det var, med en bild av sidan. Inget laddas upp, så den gamla videon ligger kvar tills du har ändrat ordet i filen.",
+					"Det är irriterande i en minut. Det är också så du märker att videon var fel, innan en kund säger det."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Vilka av de sex videorna det passar för",
+				"body": [
+					"Ta dem som visar en enda sak på en enda webbsida, från början till slut. De klarar sig utan dig.",
+					"Det gör inte rundturen med din röst. En sida som Grip spelar in har inget ljud, och lägger du till [en voiceover](features/voiceover) i redigeraren får den versionen en egen länk. Den kan inte hamna bakom den gamla. Detsamma gäller allt som du har spelat in för hand."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Länkarna slutar gälla efter 90 dagar",
+				"body": [
+					"Räkna inte med att en ny version startar om de 90 dagarna. Till [en hjälpartikel](use/help-center-video) eller en landningssida använder du MP4-filen eller GIF:en, som du får vid varje körning. Den filen byter du ut själv.",
+					"Sex videor är också sex uppladdningar, av de 25 du har i månaden medan Grip är i tidig åtkomst.",
+					"Varje körning öppnar sidan utloggad. Börjar flödet bakom en inloggning ingår inloggningen i stegen, så använd ett testkonto som gärna får stå i en fil."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kan det köras av sig självt vid varje ny version?",
+				"answer": "Ja, från ett skript på en Mac där Grip är installerat och du är inloggad. En byggserver med Linux klarar det inte."
+			},
+			{
+				"question": "Går det fortfarande att hitta den gamla versionen?",
+				"answer": "Ja. På länkens sida finns alla versioner. Visade den gamla något som den inte borde raderar du länken och skickar en ny."
+			},
+			{
+				"question": "Blir zoomningarna likadana varje gång?",
+				"answer": "De följer dina inställningar. Är autozoom av blir det inga. Är autozoom på gäller styrkan du har valt. På Lätt, som är förvald, visas en sida i standardstorlek utan inzoomning. Lagom zoomar till 1.3×, och Nära till 1.65×."
+			}
+		],
+		"related": [
+			"features/automation",
+			"use/help-center-video",
+			"guides/how-to-record-a-web-demo-from-the-terminal"
+		],
+		"audiences": [
+			"agents",
+			"founders",
+			"docs-writers",
+			"open-source-maintainers"
+		],
+		"close": "Börja med den som är mest fel"
+	}
+}

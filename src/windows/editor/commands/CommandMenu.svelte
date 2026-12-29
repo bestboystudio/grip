@@ -1,6 +1,8 @@
 <!-- The ⌘K command menu and the editor's keyboard shortcuts. Mount once per editor window. -->
 <script lang="ts">
   import { tick } from 'svelte'
+  import { t } from '../../../shared/i18n.ts'
+  import { localKeys } from '../../../shared/shortcut.ts'
   import { commandFor, commands, isEnabled, keyOf, registerCommands, search, type Command } from './registry.ts'
 
   let open = $state(false)
@@ -23,7 +25,7 @@
   })
   const flat = $derived(sections.flatMap((s) => s.items))
 
-  $effect(() => registerCommands([{ id: 'menu.toggle', title: 'Command menu', group: 'General', keys: ['⌘K'], run: toggle }]))
+  $effect(() => registerCommands([{ id: 'menu.toggle', title: t('Command menu'), group: t('General'), keys: ['⌘K'], run: toggle }]))
 
   function toggle() {
     if (open) return close()
@@ -71,13 +73,13 @@
 
 {#if open}
   <div class="scrim" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && close()}>
-    <div class="menu" role="dialog" aria-modal="true" aria-label="Command menu">
+    <div class="menu" role="dialog" aria-modal="true" aria-label={t('Command menu')}>
       <input
         {@attach (el) => el.focus()}
         bind:value={query}
         oninput={() => (active = 0)}
         onkeydown={oninputkey}
-        placeholder="Type a command…"
+        placeholder={t('Type a command…')}
         spellcheck="false"
         autocomplete="off"
         role="combobox"
@@ -102,14 +104,14 @@
             >
               <span class="title">{c.title}</span>
               {#if c.hint}<span class="hint">{c.hint}</span>{/if}
-              {#if query.trim()}<span class="hint">{c.group}</span>{/if}
+              {#if query.trim()}<span class="hint group-name">{c.group}</span>{/if}
               <span class="keys">
-                {#each c.keys?.slice(0, 2) ?? [] as k (k)}<kbd>{k}</kbd>{/each}
+                {#each c.keys?.slice(0, c.shown ?? 2) ?? [] as k (k)}<kbd>{localKeys(k)}</kbd>{/each}
               </span>
             </div>
           {/each}
         {:else}
-          <p class="empty">No matching commands</p>
+          <p class="empty">{t('No matching commands')}</p>
         {/each}
       </div>
     </div>
@@ -167,23 +169,25 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    height: 34px;
-    padding: 0 12px;
+    min-height: 34px;
+    padding: 5px 12px;
     border-radius: var(--radius-sm);
   }
   .item[aria-selected='true'] {
     background: var(--surface-150);
   }
   .title {
-    white-space: nowrap;
+    flex: none;
+    max-width: 70%;
   }
   .hint {
     color: var(--fg-secondary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  }
+  .group-name {
+    flex: none;
   }
   .keys {
+    flex: none;
     display: flex;
     gap: 4px;
     margin-left: auto;

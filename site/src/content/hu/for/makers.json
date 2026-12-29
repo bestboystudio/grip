@@ -1,0 +1,512 @@
+{
+	"agents": {
+		"title": "AI-ügynökkel kódolóknak",
+		"description": "Képernyőkép és képernyőfelvétel Macen, AI-kódoláshoz. Mutasd meg nyíllal az ügynöködnek, mire gondolsz, és vetesd fel vele a demót arról, amit épített.",
+		"lede": "Az ügynököd nem azt a gombot tette arrébb. Beírtad, hogy „a másikat”, erre azt is arrébb tette, és most ott tartasz, hogy úgy írod körül a gombokat, mint egy ügyvéd. Mutasd meg neki a képernyőt. Nyomd meg a gyorsbillentyűdet, jelöld ki húzással, ami kell, húzz egy nyilat a gombhoz, nyomj `⌘C`-t, és illeszd be a képet a chatbe a `⌘V`-vel. Amikor pedig azt mondja, hogy kész, vegye is fel, amit épített.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Egy heti naptár, rajta két nyíl. A rövid piros a Design review eseményre mutat, a hosszú kék pedig felfelé kanyarodik, és a Farmers market mellett elhaladva a Launch day eseményig ér.",
+			"caption": "Használj két színt, és elég ennyit írnod: „a pirosat tedd arrébb, a kéket hagyd”."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Mit mutass meg neki, és mit kérj tőle",
+				"body": [
+					{
+						"list": [
+							"**Nem azt módosította, amit kellett volna.** Nyomj `A`-t, és [húzz egy nyilat](features/arrow) ahhoz, amire gondoltál. [Az egész](use/show-your-agent) négy lépés.",
+							"**Két dolog rossz, de az egyik ráér.** Rajzolj [egy téglalapot](features/markup) a sürgős köré az `R`-rel, és írd mellé a `T`-vel, hogy „először ezt”.",
+							"**Egy ügyfél is rajta van a képen.** Másolás előtt [takard ki a nevét](features/pixelate) a `B`-vel, mert amit beillesztesz, az a modellhez is eljut. A jelszót pedig hagyd ki teljesen a kijelölésből.",
+							"**Azt mondja, hogy kész.** Kérj tőle videót. Végigkattintja a módosítást a webappodban, és [beteszi a klipet a pull requestbe](use/pull-request-demo).",
+							"**A csapatod hozzászólt ahhoz a kliphez.** Az ügynök [elolvassa a hozzászólásokat, kijavítja az oldalt, és válaszol](use/agent-answers-comments). Kérd meg, hogy a válaszait előbb neked mutassa meg.",
+							"**Te vettél fel valamit, és túl hosszú lett.** Mondd meg az ügynöknek, [mit vágjon ki](use/agent-edits-your-video), és nézd, ahogy a nyitott szerkesztőben sorra megjelennek a vágások."
+						]
+					}
+				]
+			},
+			{
+				"id": "words",
+				"title": "Mit írj a kép alá",
+				"body": [
+					"A nyíl megmutatja, hol. Azt, hogy mit, továbbra is neked kell leírnod. Annyi is elég, hogy „ez legyen kék”, mert az ügynök látja, melyikre gondolsz. Ha azt írod, hogy „ezt javítsd ki”, találgatnia kell, mi zavar benne.",
+					"Hagyj a képen egy keveset az oldalból is. Egy címsor vagy egy címke alapján az ügynök tudja, mit keressen a kódodban.",
+					"Ha olyan menüről van szó, ami bezárul, amint máshová kattintasz, előbb nyisd meg a menüt, és csak utána nyomd meg a gyorsbillentyűdet. A képernyő [a nyitott menüvel együtt](guides/how-to-screenshot-an-open-menu-on-mac) áll meg.",
+					"Ha egy hibaüzenetet ki lehet másolni, szövegként illeszd be, az egészet. Kép arról kell, amit nem tudsz kimásolni."
+				]
+			},
+			{
+				"id": "film",
+				"title": "Amikor az ügynök kezében van a kamera",
+				"body": [
+					"A Grip [MCP-szerver](glossary/mcp-server), így az ügynököd ugyanúgy használja, mint a többi eszközét. A [Claude Code-hoz](agents/claude-code) egyetlen sorral adod hozzá:",
+					{
+						"code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp"
+					},
+					"A [Codexhez](agents/codex) van egy hasonló sor. A [Grok Buildhez](agents/cursor) (korábban Cursor) és a [Devin Desktophoz](agents/windsurf) (korábban Windsurf) néhány sor JSON kell. Ha az ügynöködnek csak shellje van, [a `grip` parancs](features/automation) ugyanazokat az eszközöket adja neki.",
+					"Aztán kérd ezt: „Vedd fel a Grippel az új meghívóűrlapot, és tedd be a linket a pull requestbe.” Az ügynök [megírja a lépéseket](features/agent-demos), a Grip pedig egy olyan ablakban veszi fel őket, amit nem látsz, így közben dolgozhatsz tovább. Kapsz egy MP4-et meg egy GIF-et, és ha a Gripben be vagy jelentkezve, egy linket is.",
+					"Ha egy demó 45 másodpercnél tovább készül, az ügynök annyi választ kap, hogy `running`, és újra rá kell kérdeznie. Ha videó nélkül jelentkezik nálad, szólj neki, hogy kérdezzen rá.",
+					"A lépéseket is mentesd el vele a repódba. A következő redesign után [lefuttatod azt a fájlt](use/refresh-a-demo), és ügynök sem kell hozzá."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Amit jó tudni, mielőtt a Gripet használod",
+				"body": [
+					"A Grip nem mutatja meg az ügynöknek a képernyődet. Weboldalakat vesz fel neki, a többit te illeszted be. Ha egy maces app, a terminálod vagy egy telefon kell a videóra, azt a felvételt te indítod el.",
+					"Azokhoz a felvételekhez viszont hozzáfér, amik már megvannak a Gripben, ha egyszer csatlakoztattad. A szavak és a képkockák, amiket onnan kiolvas, [a modelljéhez kerülnek](features/agent-editing).",
+					"Minden demó kijelentkezve indul. Ha az appodba be kell lépni, adj az ügynöknek egy tesztfiókot.",
+					"A diffet továbbra is el kell olvasnod. A klip annyit mond meg, hogy érdemes-e már nekiállni.",
+					"A linkek pedig végesek. 90 nap után megszűnnek, és amíg a Grip korai hozzáférésben van, havonta 25 feltöltést kapsz. Egy apró módosításhoz a GIF is megteszi."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Melyik ügynökökkel működik?",
+				"answer": "Képernyőképhez bármelyikkel, amelyikbe képet lehet beilleszteni. Terminálban lehet, hogy `Ctrl+V` kell hozzá, például a [Claude Code-ban](agents/claude-code). Felvételhez és vágáshoz bármelyikkel, amelyik ismeri az MCP-t, vagy le tud futtatni egy shellparancsot. [Ezen az oldalon](agents) mindegyikhez ott van a beállítás."
+			},
+			{
+				"question": "Megkérdez, mielőtt felvesz valamit?",
+				"answer": "A Grip nem. Az az app, amelyikben az ügynököd fut, rákérdezhet, mielőtt meghívja a Gripet. A kattintások valódiak, úgyhogy nézd meg a címet, mielőtt igent mondasz."
+			},
+			{
+				"question": "Kell hozzá fiók?",
+				"answer": "Csak a linkekhez. A Grip ingyenes, munkára is, és Apple-chipes Mac kell hozzá, macOS 15 vagy újabb rendszerrel. Az ügynököd árát a készítője szabja meg."
+			}
+		],
+		"related": [
+			"use/show-your-agent",
+			"features/agent-demos",
+			"agents"
+		]
+	},
+	"developers": {
+		"title": "Fejlesztőknek",
+		"description": "Képernyőfelvevő és képernyőképes program fejlesztőknek, Macre. Vedd fel a kódolást, a hibát vagy a pull requestet, és illeszd be, ahová kell.",
+		"lede": "Három bekezdésnél tartasz a pull request leírásában, és még mindig azt magyarázod, melyik legördülő menüről van szó. Videón négy másodperc lenne. A Gripben megnyomsz egy gyorsbillentyűt, kijelölöd húzással, ami kell, lenyitod a menüt, és a bekezdések helyére beilleszted a klipet. Az oldal többi része arról szól, melyik fájl hová való.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "capture",
+			"alt": "Egy webapp, kimerevítve a Grip felülete alatt. Piros téglalap jelöl egy űrlapmezőt, egy feliratos nyíl a Create project gombra mutat, a terület mellett pedig egy oszlopban állnak a rajzeszközök.",
+			"caption": "Itt épp áll a képernyő, és még semmi sincs kimásolva. Előbb rajzolsz."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Mit vegyél fel, és hová tedd",
+				"body": [
+					"Mindehhez [egyetlen gyorsbillentyű](features/one-shortcut) kell, és lehet az a `⇧⌘5` is, amit már ismersz. Jelölj ki egy területet húzással, aztán nyomj `⌘C`-t, ha kép kell, vagy `↩︎`-t, ha videó. A felvételt is ugyanaz a gyorsbillentyű állítja le.",
+					{
+						"list": [
+							"**Hiba valaki más kódjában.** Töltsd újra az oldalt, és [rontsd el felvétel közben](use/bug-report). Kattints a **Másolás** gombra a kártyán, és illeszd be az MP4-et a hibajegybe.",
+							"**Egy nagy pull request.** Kapcsold be a mikrofont, nyisd meg a diffet, és [menj egyenesen ahhoz a fájlhoz, amelyik számít](use/pull-request-walkthrough). Az `⌥⇧⌘D` tollat ad a kezedbe, azzal karikázod be a sort.",
+							"**A README.** Kis ablak, nagy betűk, futtasd le a parancsot, és kattints a **GIF** gombra. [A fájl](features/gif-export) 10 MB alatt marad, [itt pedig megvan az egész](use/readme-gif), a hozzá való Markdownnal együtt.",
+							"**Egy gomb, amin rossz szó van.** Ehhez elég egy képernyőkép. Az `A`-val [nyilat](features/arrow) húzol a gombhoz, a `T`-vel pedig mellé írod a jó szót."
+						]
+					}
+				]
+			},
+			{
+				"id": "keys",
+				"title": "Mit látnak, amíg kódolsz",
+				"body": [
+					"A gyorsbillentyűid [megjelennek a videón](features/keystrokes), ha a Grip megkapta a „System & App Protection Override” engedélyt (macOS 27 előtt „Kisegítő lehetőségek”, 27.3 előtt „Eszközvezérlés és adathozzáférés”). Megnyitsz egy fájlt a `⌘P`-vel, és senkinek sem kell megkérdeznie, hogyan csináltad. A gépelés nem jelenik meg így, és egyetlen betű is gépelésnek számít. Ha tehát a Vimet mutatod be, sok `Esc`-et fognak látni, és nem sok mást.",
+					"Egy lassú buildnél nyomj a szerkesztőben `C`-t ott, ahol elindul, és `C`-t ott, ahol véget ér. Kattints jobb gombbal arra a klipre, és a [Sebesség](features/speed) legyen 8×. A folyamatjelző két perce tizenöt másodperc alatt lemegy.",
+					"Mielőtt bármit elküldesz, nézd meg, nincs-e ott egy token valamelyik terminálban. Képernyőképen a `B` [kipixelezi](features/pixelate). Videón a szerkesztőben [teszel rá egy maszkot](features/video-blur). A tokent azért utána akkor is cseréld le."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "A demó, amit újra fel kellene venned",
+				"body": [
+					"Ha az appod weboldal, a kattintások a repódban is lakhatnak. Írd bele a címet és a lépéseket egy JSON-fájlba, tedd rá [a `grip` parancsot](features/automation) a `PATH`-odra, és egy olyan ablakban veszi fel az oldalt, amit sosem látsz.",
+					{
+						"code": "grip record_demo < demos/invite.json"
+					},
+					"Kapsz egy MP4-et és egy GIF-et. Ha valaki átnevezte a gombot, a futás leáll, és megtudod, melyik lépésnél. [Ebben az útmutatóban](guides/how-to-record-a-web-demo-from-the-terminal) ott van a beállítás. Vagy írja meg a lépéseket [az ügynököd](features/agent-demos), ha már a gombot is ő írta, és [tegye be a videót a pull requestbe](use/pull-request-demo)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Amit így is le kell írnod",
+				"body": [
+					"A Grip a képernyődet, a kattintásaidat és a billentyűidet veszi fel. A konzol és a hálózati kérések nincsenek benne, hacsak meg nem nyitod őket a területen belül. A stack trace-t szövegként is illeszd be, mert egy videóból senki sem tudja kimásolni a sor számát.",
+					"Nézd meg a méretet, mielőtt videót csatolsz egy pull requesthez. A **Másolás** csak annyit ígér, hogy 20 MB alatt marad, egy ingyenes csomagban lévő GitHub-repónál pedig [10 a határ](guides/github-pull-request-video-size). Ha a szerkesztőből exportálsz, [megadhatod a 10-et](features/file-size).",
+					"A megosztott link pedig az e heti review-hoz való. 90 nap után megszűnik. A commitüzeneted nem, úgyhogy a „miért” oda kerüljön."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Elindíthatom a Raycastből vagy egy szkriptből?",
+				"answer": "Igen. Az `open \"grip://record?mode=window\"` megnyitja a kijelölőt, a felvételt pedig te indítod el. Egy szkript nem tudja a hátad mögött felvetetni a Grippel a képernyődet. [Itt van a beállítás a Raycasthez](guides/how-to-start-a-screen-recording-from-raycast)."
+			},
+			{
+				"question": "Feltöltődik valahová a kódom?",
+				"answer": "Csak akkor, ha linket készítesz, vagy ha egy ügynök készít, amit te csatlakoztattál. A felvétel, a szerkesztés és az exportálás a Maceden megy, a **Másolás** pedig egy fájlt tesz a vágólapra."
+			},
+			{
+				"question": "Buildelhetem én magam is?",
+				"answer": "Igen. A kód [fent van a GitHubon](https://github.com/bestboystudio/grip), AGPL-3.0 licenccel, és Node 24, Rust meg az Xcode parancssori eszközei kellenek hozzá. A kész app is ingyenes, munkára is. Mindkettőhöz Apple-chipes Mac kell, macOS 15 vagy újabb rendszerrel."
+			}
+		],
+		"related": [
+			"use/pull-request-walkthrough",
+			"features/automation",
+			"guides/github-pull-request-video-size"
+		]
+	},
+	"founders": {
+		"title": "Egyszemélyes startupoknak",
+		"description": "Ingyenes képernyőfelvevő Macre, indie hackereknek és startupoknak. Demóvideó, klip a landing oldalra és válasz az ügyfélnek, designer nélkül.",
+		"lede": "Hétfő óta te vagy a videós részleg is. Senki sem kérdezte, szeretnéd-e. A landing oldalon egy szürke doboz áll a demó helyén, és egy hete kerülgeted. Vedd fel egyszer a termékedet úgy, ahogy egy barátodnak mutatnád meg, a zoomok pedig hadd kövessék a kattintásaidat. A Grip ingyenes, úgyhogy legalább számlát nem kell iktatnod.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Egy oldal a deployok listájával. A kurzor a Deploy gombra siklik, a kép ráközelít a kattintásra, és a lista tetején egy új build állapota Buildingről Readyre vált.",
+			"caption": "Öt másodperc arról, ahogy valaki használ egy terméket. Be volt kapcsolva az automatikus zoom, így ezt a zoomot senkinek sem kellett kézzel betennie."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Mit készíts el először",
+				"body": [
+					"Kezdd a szürke dobozzal, mert azt minden nap látják. Csinálj meg egyetlen dolgot az appodban, és azon a képernyőn fejezd be, ahonnan indultál, így [a klip körbe-körbe mehet](use/landing-page-loop). Ha csupasznak tűnik, tegyél köré [egy MacBookot](features/device-frames) a Háttér fülön.",
+					"Aztán jöhet az indulás videója. Kapcsold be az [automatikus zoomot](features/auto-zoom) a Beállításokban, mert alapból ki van kapcsolva. Menj végig azon az egy dolgon, amire a terméked való, és kattintás közben mesélj. [Itt vannak a lépések](use/launch-video), az első kattintástól a fájlig.",
+					"A következő már nem is marketing. Valaki azt kérdezi, hol van az exportálás, és erre már válaszoltál párszor. Vedd fel, ahogy megcsinálod, kattints a **Másolás** gombra a kártyán, és [illeszd be a videót a válaszodba](use/answer-a-ticket). Ehhez a szerkesztőt meg sem nyitod.",
+					"Azon a héten pedig, amikor semmi sem indul, [egy képernyőkép arról, amit építettél](use/post-your-progress), már egy poszt."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Látsszon, hogy egy cég csinálta",
+				"body": [
+					"Ezek hónapok különbséggel készülnek, és a harmadiknál már nem fogsz emlékezni, melyik kék volt az. Úgyhogy amikor az első jól néz ki, menj a Sablonok fülre, és kattints a **Jelenlegi kinézet mentése** gombra. Az új sablon melletti ⋯ menüben válaszd a **Használat új felvételekhez** pontot. A következő videó ugyanezzel a [háttérképpel, ezekkel a sarkokkal és ezzel az árnyékkal](features/backgrounds) indul.",
+					"Ha egy feed négyzetes vagy függőleges videót kér, [exportáld ugyanazt a felvételt abban a képarányban](use/one-take-every-feed). A kép [követi a kurzorodat](features/every-format), a széles felvétel oldalai pedig kilógnak belőle. Ha az egész ablaknak látszania kell, kattints a **Körbevágás** gombra, válaszd ki a képarányt, aztán az **Igazítás** lehetőséget. Függőleges videóban ettől kicsi lesz az ablak, úgyhogy ha apró betűk is vannak benne, a széleset posztold."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Amikor másik app kell, vagy egy ember",
+				"body": [
+					"A Gripben nincs teljes képernyős cím, nem jár hozzá zene, és két felvételt sem tud összefűzni. Ha a logóddal indítanál egy fekete képernyőn, azt az iMovie-ban teszed elé, utólag.",
+					"Azt sem tudja megmondani, mit mondj. Ha mindenki ugyanazt kérdezi, akinek megmutattad a terméket, kezdd a videót a válasszal.",
+					"És az oldaladat ne [megosztott linkekre](features/share-links) építsd. Ingyenesek, amíg a Grip korai hozzáférésben van, de havonta 25 feltöltést kapsz, és minden link megszűnik 90 nap után. Az MP4-et tedd fel a saját tárhelyedre. A link annak a befektetőnek való, akit [végigvezetnél az e havi számokon](use/walk-investors-through-numbers)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Cégnek is ingyenes?",
+				"answer": "Igen, üzleti célra is ingyenes. Nincs előfizetés, nincs vízjel, és fiók is csak akkor kell, ha linket készítesz. Apple-chipes Mac kell hozzá, macOS 15 vagy újabb rendszerrel. [Ez az útmutató](guides/free-screen-recorders-mac) a maces ingyenes felvevőket hasonlítja össze."
+			},
+			{
+				"question": "Az én termékem iPhone-app. Ott is működik?",
+				"answer": "Igen, kábelen. A telefon saját képernyőjét veszed fel, és utólag [iPhone-t teszel köré](use/show-your-iphone-app). A telefon nem árulja el a Macednek, hová koppintasz, úgyhogy a zoomokat kézzel teszed be."
+			},
+			{
+				"question": "Soha életemben nem vágtam még videót. Hol kezdjem?",
+				"answer": "A két végén. Húzd a klip elejét oda, ahol már történik valami, aztán csináld meg ugyanezt a másik végén. Ha középen rosszul sikerült egy mondat, [töröld ki az átiratból](features/edit-by-transcript). A `⌘Z` bármelyiket visszavonja."
+			}
+		],
+		"related": [
+			"use/launch-video",
+			"use/landing-page-loop",
+			"guides/free-screen-recorders-mac"
+		]
+	},
+	"designers": {
+		"title": "Designereknek",
+		"description": "Képernyőfelvevő designereknek, Macre. Vedd fel, ahogy végigmész a prototípuson, kérj visszajelzést magán a videón, és mérd le a hézagot, ami elcsúszott.",
+		"lede": "„Lehetne egy kicsit ütősebb?” Ez az egyetlen hozzászólás egy képernyő alatt, amit egész délután pixelenként igazgattál. Azt nem tudod megakadályozni, hogy ilyet írjanak. De küldhetsz nekik videót a prototípusról, ahol a hozzászólás egyetlen másodperchez tartozik, és egy pontra is rámutathat. Akkor legalább tudod, minek kellene ütősebbnek lennie.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Egy ablak köré területet jelölnek ki húzással. Egy kerek nagyító felnagyítja az ablak sarkát, és kék vonalak mutatják, hány pixel van az ablak és a terület szélei között.",
+			"caption": "A kék vonalak húzás közben mérik a helyet az ablak körül. Ha nyomva tartod a `⇧` billentyűt, mindkét oldalon ugyanannyi lesz."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "A prototípustól a buildig",
+				"body": [
+					"Ha véleményt kérsz, vedd fel, ahogy végigmész a prototípuson, bekapcsolt mikrofonnal. Annál a résznél, amelyikben nem vagy biztos, nyomd meg az `⌥⇧⌘D` billentyűket, [karikázd be](features/draw-while-recording), és tedd fel a kérdésedet. Aztán kattints a **Link** gombra a kártyán, és küldd körbe [a linket](features/share-links). [Ezen az oldalon](use/design-review) van néhány kérdés, ami jobban beválik, mint a „na, milyen?”.",
+					"Amikor visszakapod a buildet, és egy kártya túl magasan van, mérd le. Nyomd meg a gyorsbillentyűdet, jelölj ki egy területet, és húzd át az oldalát a hézagon. [Egy kék vonal](features/exact-area) számolja a pixeleket. Retina képernyőn [felezd meg a számot](use/prove-a-layout-gap), mielőtt összeveted a designfájloddal. Írd a hézag mellé a `T`-vel, nyomj `⌘C`-t, és illeszd be a hibajegybe.",
+					"Ha az a képernyő még nem is létezik, és épp mind egy hívásban ültök, nyomj prezentálás közben egy `2`-est, és [vázold fel egy üres táblára](use/sketch-on-a-blank-board)."
+				]
+			},
+			{
+				"id": "motion",
+				"title": "Amikor a mozgásával van baj",
+				"body": [
+					"Olyan menüt kértél, ami a végén lelassul. Amit kaptál, az rosszul néz ki, de mire megmondanád, miért, már vége is. Vedd fel, ahogy megnyílik, vágd le a klipet arra a fél másodpercre, és [játszd le 0.25×-os sebességgel](use/catch-a-glitch). Most már mindketten látjátok, hogy lelassul, vagy egyszer csak megáll.",
+					"Csináld meg ugyanezt a prototípusoddal is, és tedd a két klipet egy hibajegybe."
+				]
+			},
+			{
+				"id": "look",
+				"title": "A prezentációba és a portfólióba",
+				"body": [
+					"Egy magas téglalap egy dián bármi lehet. A felvétel után válaszd a [Készülékkeret](features/device-frames) alatt az iPhone-t, és [máris telefon](use/show-your-iphone-app). Van iPad és MacBook is, és mögéjük [a saját háttérképedet](features/backgrounds) is odateheted.",
+					"Ha a prototípus egy igazi telefonon fut, [kösd kábellel a Macedhez](features/record-iphone), és onnan vedd fel a képernyőjét. Az a szöveg, ami egy böngészőablakban könnyen olvasható, a telefonon apró lehet, és így ezt az ügyfél is látja."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ami a tervezőprogramodban marad",
+				"body": [
+					"Ha arra vagy kíváncsi, megtalálják-e a menüt, add a kezükbe a prototípust, és figyelj. A videó csak azt mutatja meg, hogy te megtalálod.",
+					"A Grip azt méri, ami a képernyőn van, a fájlodat sosem látta. Azt megmondja, hogy 12, de azt már neked kell tudnod, hogy 16-nak kellene lennie.",
+					"A készülékkeretek pontosan szemből látszanak, mindegyikből egy modell van. Egy ferdén lebegő laptophoz 3D-s program kell. A toll pedig, amivel felvétel közben rajzolsz, piros. A szerkesztőben az egész rajzot elrejtheted, de egyetlen kört nem tudsz kivenni belőle."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Stimmelnek a színek?",
+				"answer": "Azon a képernyőképen, amit a `⌘C`-vel másolsz ki, igen. Megmaradnak rajta a Display P3 színek, ahogy a Maced mutatja őket. A videó sRGB, és az a képernyőkép is, amit a szerkesztőben öltöztetsz fel, úgyhogy egy ezen kívül eső kiemelőszín veszít valamennyit az erejéből. Egy GIF egy képkockáján legfeljebb 256 szín lehet, így színátmenetet ne GIF alapján ítélj meg."
+			},
+			{
+				"question": "Kell fiók az ügyfélnek ahhoz, hogy hozzászóljon?",
+				"answer": "Nem. Megnyitja a linket egy böngészőben, és már írhat is. Új felvételnél a kártya olyan linket készít, amit bárki megnyithat, akinek megvan. Ha csak az ügyfélnek szánod, kattints a **Szerkesztés** gombra, és a **Megosztás** alatt készíts [privát linket](use/send-a-private-link)."
+			},
+			{
+				"question": "Működik a tervezőprogramommal?",
+				"answer": "Igen, mert a képernyőt veszi fel, és mindegy neki, melyik app van rajta. Ugyanezért nem látja a rétegeidet, és a fájlodba sem tud hozzászólást írni. Ingyenes, munkára is, és Apple-chipes Mac kell hozzá, macOS 15 vagy újabb rendszerrel."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"use/prove-a-layout-gap",
+			"features/device-frames"
+		]
+	},
+	"product-managers": {
+		"title": "Product managereknek",
+		"description": "Képernyőfelvevő product managereknek, Macre. Vedd fel, hogyan működik a funkció, rajzold rá, mi legyen más, és ha élesben is kint van, mutasd meg videón.",
+		"lede": "A funkciónak eddig egyetlen vetítése volt. A fejedben, és óriási siker volt. Mindenki más egy hibajegyet kapott. Nyisd meg a folyamatot úgy, ahogy ma működik, vedd fel, ahogy végigmész rajta, és rajzold rá, minek kellene másképp lennie. Ez azoknak szól, akik megépítik. Amikor kikerül, felveszed az igazit is, azoknak, akik fizetnek érte.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Egy felvétel megnyitva a Grip szerkesztőjében. Bal oldalt az átiratban három töltelékszó át van húzva, jobb oldalt az előnézetben üvegnagyító áll egy gomb fölött, alul pedig végigfut az idővonal.",
+			"caption": "Egy bemutató a szerkesztőben. Az áthúzott szavak a videóból is eltűntek."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Azoknak, akik megépítik",
+				"body": [
+					"Tedd a klipet [a specifikáció tetejére](use/show-the-flow-you-want), a felsorolás fölé. Felvétel közben az `⌥⇧⌘D` [egy piros tollat](features/draw-while-recording) ad a kezedbe. Húzd át azt a lépést, amelyik kikerül, és mondd el, mi jön a helyére.",
+					"Aztán menj végig rajta még egyszer annak az ügyfélnek a szemével, aki üresen hagy egy mezőt. A hibajegyekből ő szokott kimaradni.",
+					"Ha az új képernyő még csak drótváz, nincs mit felvenni. Nyomd meg a gyorsbillentyűdet, jelöld ki húzással, és [írj rá a képre](features/markup) a `T`-vel."
+				]
+			},
+			{
+				"id": "customers",
+				"title": "Azoknak, akik fizetnek érte",
+				"body": [
+					"„Gyorsabb szűrők”, áll a kiadási megjegyzésekben. Vedd fel, ahogy valaki szűr, vágd le [arra a pillanatra, amikor működik](use/changelog-clip), és tedd a sor mellé. Annak az ügyfélnek is jó válasz, aki tavasszal kérte.",
+					"Néha az egész újdonság egyetlen szám egy nagy táblázatban. A szerkesztőben nyomj `Z`-t, és a „Típus” legyen [Nagyító](features/glass-loupe). Az a szám nagyobb lesz, a táblázat pedig ott marad körülötte, így mindenki látja, melyik sorban jár."
+				]
+			},
+			{
+				"id": "cut",
+				"title": "Amikor hosszúra nyúlt",
+				"body": [
+					"Három percnek indult, és kilenc lett belőle, mert folyton olyan kérdésekre válaszoltál, amiket senki sem tett fel. Kattints a **Szerkesztés** gombra a kártyán, nyisd meg [az Átirat fület](features/edit-by-transcript), és kattints az **Átirat készítése** gombra. Innentől [olvasva vágod meg](use/cut-the-rambling): jelölj ki egy mondatot, nyomd meg a `Delete` billentyűt, és a videónak az a része eltűnt.",
+					"Ha angolul beszélsz, a **Töltelékszavak kivágása** megtalálja az „um”-okat, a **Kivágás** pedig ki is szedi őket. A gomb 14 nyelven működik, és a magyar nincs köztük. Az első átirathoz letöltődik egy nagyjából 670 MB-os beszédmodell, úgyhogy ne öt perccel a megbeszélés előtt próbáld ki először."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Amit egy videó nem old meg helyetted",
+				"body": [
+					"A felsorolás maradjon meg. Azt, hogy „max. 50 sor”, senki sem fogja egy videót tekergetve megtalálni, úgyhogy a számok és a gombok szövege a specifikációba való.",
+					"Ha az értékesítés és a fejlesztés épp az ellenkezőjét szeretné, egy klip nem tesz igazságot köztük. Ültesd össze őket egy hívásban, és [rajzolj a megosztott képernyőre](use/draw-on-a-call), amíg beszélnek.",
+					"És azt sem tudod meg, ki nézte meg. [Egy link](features/share-links) nevek nélkül számolja a megtekintéseket. Ha tudnod kell, hogy valaki látta-e már, kérdezd meg tőle."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Az egész csapatnak Mac kell?",
+				"answer": "Csak annak, aki felvesz, mégpedig Apple-chipes, macOS 15 vagy újabb rendszerrel. A Grip mindannyiuknak ingyenes, munkára is. Mindenki más a böngészőben nyitja meg a linket, és ott fiók nélkül is hozzászólhat."
+			},
+			{
+				"question": "Kicserélhetem a videót egy link mögött, amit már elküldtem?",
+				"answer": "Ha te vetted fel, nem. Az új változat új linket kap. Ha [a demót az ügynököd vette fel](features/agent-demos), akkor ő [végigmehet a hozzászólásokon](use/agent-answers-comments), és a következő verziót a régi link mögé teheti."
+			},
+			{
+				"question": "Ezt a funkciót még nem jelentettük be. Elég biztonságos egy link?",
+				"answer": "Új felvételnél a kártya olyan linket készít, amit bárki megnyithat, akinek megvan. A szerkesztőben, a **Megosztás** alatt [privátot](use/send-a-private-link) is készíthetsz, a csapatodnak és azoknak, akiknek elküldöd. Ettől még a videó felkerül a bestboy.dev oldalra. Ha ez túl sok, exportáld az MP4-et, és tedd oda, ahol a specifikációitok vannak."
+			}
+		],
+		"related": [
+			"use/show-the-flow-you-want",
+			"use/changelog-clip",
+			"features/edit-by-transcript"
+		]
+	},
+	"qa": {
+		"title": "Tesztelőknek és QA-csapatoknak",
+		"description": "Hibák felvétele Macen, tesztelőknek. Vedd fel a képernyőt kattintásokkal és billentyűkkel, vagy rajzolj egy képernyőképre, és illeszd be a hibajegybe.",
+		"lede": "Visszakerült az oszlopodba a hibajegy, rajta annyi, hogy „nálam működik”. Kipróbálod még egyszer, a biztonság kedvéért. Beállítod a szűrőt, visszalépsz, beállítod újra, és üres a lista. Ez hat másodperc volt. Vedd fel azt a hat másodpercet a Grippel, minden kattintással együtt, és illeszd be a hozzászólás alá. Nehéz azt írni egy videó alá, hogy „nálam működik”, ha a videón épp nem működik.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Valaki a sarkánál fogva húz egy területet egy ablak köré. Amíg nyomva tartja a Shiftet, a kép alján látszik egy billentyű a Shift jelével, és eltűnik, amikor elengedi.",
+			"caption": "A `⇧` azért van ott alul, mert valaki épp nyomva tartotta. A hibajegyedben ez az a lépés, amit mindenki kihagy."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Melyik hibához mi kell",
+				"body": [
+					{
+						"table": {
+							"head": [
+								"A hiba",
+								"Mit tegyél a hibajegybe"
+							],
+							"rows": [
+								[
+									"Négy lépés, mire eljutsz odáig",
+									"[Egy videót, ami tiszta oldallal indul](use/bug-report)"
+								],
+								[
+									"Nyomva kell tartani hozzá egy billentyűt",
+									"[A billentyűt a képernyőn](use/show-the-keys-that-break-it), a kattintás mellett"
+								],
+								[
+									"Felvillan, és már ott sincs",
+									"[Ugyanazt a fél másodpercet, 0.25× sebességgel](use/catch-a-glitch)"
+								],
+								[
+									"Négy pixellel elcsúszott",
+									"[Egy képernyőképet, rajta a számmal](use/prove-a-layout-gap)"
+								],
+								[
+									"Csak telefonon jön elő",
+									"[Az iPhone saját képernyőjét](use/iphone-bug), kábelen át"
+								],
+								[
+									"Egy ügyfél fiókjában van",
+									"Ezek bármelyikét, [kitakart névvel](use/hide-customer-data)"
+								]
+							]
+						}
+					},
+					"A négy pixelt [egy kék vonal](features/exact-area) számolja meg, miközben a területet húzod. Ha percekig tart eljutni a hibáig, tartsd meg az odáig vezető utat, és [pörgesd át 8×-os sebességgel](features/speed).",
+					"[A kattintások](features/click-effects) az első felvételtől kezdve látszanak a videón. [A billentyűk](features/keystrokes) csak akkor, ha a Grip megkapta a „System & App Protection Override” engedélyt (macOS 27 előtt „Kisegítő lehetőségek”, 27.3 előtt „Eszközvezérlés és adathozzáférés”), úgyhogy ezt már az első nap intézd el. Ha egy felvételnél még nem volt meg, abból a billentyűket utólag sem lehet előhozni."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Amikor megjön a javítás",
+				"body": [
+					"Keresd meg az első felvételedet a menüsoron, a **Legutóbbiak** között, ahol az utolsó száz képernyőképed és felvételed van. Nézd meg egyszer, hogy ugyanazokat a lépéseket csináld, ugyanabban a sorrendben, aztán vedd fel újra. Most már van a hibajegyben egy előtte és egy utána.",
+					"Ha weboldalról van szó, nem kell minden alkalommal neked végigkattintanod. [A `grip` parancs](features/automation) egy lépéslista alapján veszi fel az oldalt, és hibával leáll, ha egy gomb nincs meg. Teszteket viszont nem vált ki. Azt tudja, hogy rá tudott kattintani. Azt, hogy jó-e a végösszeg, továbbra is neked kell megnézned."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Amit a Grip nem kap el",
+				"body": [
+					"A Gripben csak az van meg, ami azután történt, hogy elindítottad a felvételt. Ha egy hiba naponta egyszer jön elő, indíts el egy felvételt, menj végig a szokásos körödön, és [vágd le a többit](features/keyboard-timeline). Közben figyeld a lemezt. A Grip szól, ha fogytán a hely, és 1 GB-nál kevesebb szabad hellyel bele sem kezd.",
+					"Nem írja fel a build számát, a böngészőt vagy a konzol naplóját, és a hibajegyet sem nyitja meg. Beilleszted a videót, és ezeket te írod mellé.",
+					"És Apple-chipes Mac kell hozzá, macOS 15 vagy újabb rendszerrel. Azt a Macet veszi fel, vagy [egy kábellel csatlakoztatott iPhone-t vagy iPadet](features/record-iphone). Egy windowsos vagy androidos hibához másik felvevő kell."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Befogadja a fájlt a Jira?",
+				"answer": "Be. A **Másolás** 20 MB alatti MP4-et ad, a Jirába pedig legfeljebb 1 GB fér, hacsak az adminotok át nem állította. [Ezen az oldalon](guides/jira-video-size) vannak a részletek."
+			},
+			{
+				"question": "Rajta lesz a videón a tesztjelszavam?",
+				"answer": "Billentyűként nem, és a Grip el sem menti, amit egy jelszómezőbe írsz. A többi begépelt szöveg ott marad a projektben, a Maceden. Úgyhogy az MP4-et csatold, a projektet pedig ne küldd el."
+			},
+			{
+				"question": "Betehetjük a teszttervünkbe?",
+				"answer": "Igen. A `grip://record?mode=window` link megnyitja a kijelölőt, így a tesztelőnek nem kell tudnia, melyik módot válassza. A felvételt így is ő indítja el, és a Gripnek ott kell lennie a gépén. Mindannyiótoknak ingyenes, munkára is."
+			}
+		],
+		"related": [
+			"use/bug-report",
+			"use/catch-a-glitch",
+			"guides/jira-video-size"
+		]
+	},
+	"open-source-maintainers": {
+		"title": "Nyílt forráskódú projektek karbantartóinak",
+		"description": "Vedd fel a GitHub-projekted demóját Macen, és tedd be GIF-ként a README-be. Képernyőfelvevő karbantartóknak, ami maga is nyílt forráskódú.",
+		"lede": "Az eszközöd kiírja az egész függőségi fát, színesben, pirossal a nehéz csomagokat. A README-dben meg annyi áll, hogy „CLI függőségek átnézéséhez”. Hogy ez milyen szép, az csak akkor derül ki, ha valaki előbb telepíti. Vagy megnézheti, ahogy fut. Vegyél fel tíz másodpercet a terminálodból, és tedd a GIF-et a telepítési parancs fölé. A felvevő is nyílt forráskódú.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "A demó a Grip saját README-jéből. A kurzor egy Deploy gombra megy, és megnyomja, a kép követi, a lista tetején pedig egy build állapota Buildingről Readyre vált, mielőtt a kép újra eltávolodna.",
+			"caption": "Ez a felvétel van a saját README-nk tetején. Öt másodperc hosszú, és ott ér véget, ahol elindul, így körbe-körbe mehet."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Ahol egy kép megspórolja a gépelést",
+				"body": [
+					"Első a README. Legyen kicsi a terminál, nagyok a betűk, futtasd le egyszer az eszközödet, és kattints a **GIF** gombra a kártyán. [10 MB alatt marad](features/gif-export), és egy csatolt képből [a GitHub is ennyit fogad be](guides/github-readme-video-size). [A README-ről szóló oldalon](use/readme-gif) minden lépés ott van, a Markdown-sorral bezárólag.",
+					"Aztán jön az a kérdés, amiből folyton új issue lesz. Nem találják a beállítást, te pedig pontosan tudod, hol van. Nyomd meg a gyorsbillentyűdet, jelölj ki egy területet, és húzz oda egy nyilat az `A`-val. [A szöveg és a téglalap](features/markup) is egy-egy billentyű. A `⌘C` kimásolja, te pedig beilleszted a hozzászólásba. Legközelebb már elég arra a hozzászólásra linkelned.",
+					"A kiadási megjegyzésekhez válaszd ki azt a módosítást, amit a legtöbben kértek, és [azt mutasd meg](use/changelog-clip). A frissített függőségek maradhatnak szövegben.",
+					"Képet te is kérhetsz. Tegyél egy sort a pull requestek sablonjába: „Ha ettől változik valami a képernyőn, tegyél mellé egy felvételt.” Mindegy, melyik appal készül."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Tartsd a demót a kód mellett",
+				"body": [
+					"Ha a projekted webapp, a demó lehet egy fájl a repóban. Az oldal és a kattintások vannak benne, és [a `grip` parancs](features/automation) veszi fel.",
+					{
+						"code": "grip record_demo < demos/quickstart.json"
+					},
+					"Ha arrébb teszed az eszköztárat, futtasd le újra, és commitold az új GIF-et. [Itt van, mi kerül a fájlba](use/refresh-a-demo). Az ügynököd is [megírhatja és felveheti](features/agent-demos). Egy parancssori eszközt vagy egy maces appot továbbra is kézzel veszel fel."
+				]
+			},
+			{
+				"id": "license",
+				"title": "Nyílt forráskód, a mi oldalunkról",
+				"body": [
+					"A Grip [fent van a GitHubon](https://github.com/bestboystudio/grip), AGPL-3.0 licenccel, úgyhogy elolvashatod, buildelheted és forkolhatod. A licenc a Grip és a Bestboy nevére és logóira nem vonatkozik, így egy forknak saját név kell.",
+					"Kívülről nem fogadunk pull requestet. Ha neked ez kizáró ok, jobb, ha most derül ki, és [ebben az útmutatóban](guides/open-source-screen-recorders-mac) ott van a többi nyílt forráskódú felvevő Macre. Issue-t bárki nyithat, és tényleg tudni szeretnénk róla, ha egy zoom rossz helyre visz."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ki nem tudja használni",
+				"body": [
+					"A linuxos és a windowsos közreműködőid. A Griphez Apple-chipes Mac kell, macOS 15 vagy újabb rendszerrel. A parancshoz is, vagyis egy linuxos runner nem tudja minden pushnál felvenni a demódat.",
+					"A GIF alatt pedig hagyd ott a szöveget. A kereső nem találja meg, ami egy képen van, és a GitHubon [ki lehet kapcsolni az animált képeket](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Küld haza adatokat a Grip?",
+				"answer": "Számokat küld, például azt, hogy „véget ért egy felvétel”, azt viszont soha, hogy mit vettél fel. Kikapcsolhatod a Beállításokban, vagy a `DO_NOT_TRACK=1` változóval. A kódja az `electron/usage.ts` fájlban van, és [ezen az oldalon](features/private-by-design) ott van minden más is, ami felmegy a netre."
+			},
+			{
+				"question": "Kerül vízjel a GIF-re?",
+				"answer": "Nem. Fiók sem kell hozzá, és akkor is ingyenes, ha a projekted pénzt hoz."
+			},
+			{
+				"question": "Nem jobb a videó, mint a GIF?",
+				"answer": "Ha beszélsz benne, vagy egy percnél hosszabb, de igen. A GIF-nek nincs hangja, és gyorsan nagyra nő. [Ebben az útmutatóban](guides/github-readme-video-size) mindkettőnek ott van a korlátja."
+			}
+		],
+		"related": [
+			"use/readme-gif",
+			"guides/open-source-screen-recorders-mac",
+			"guides/github-readme-video-size"
+		]
+	}
+}

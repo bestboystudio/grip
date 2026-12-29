@@ -1,0 +1,296 @@
+{
+	"why-auto-zoom-is-off": {
+		"title": "Why auto zoom is off until you ask for it",
+		"description": "Auto zoom was on for every new recording in Grip, and more than half of those takes had it turned off again. What was wrong with it, and what we changed.",
+		"lede": "You record yourself filling in a form, press play, and the camera swoops in on the Save button. You didn’t ask for that. For its first two months, Grip did it to every new recording. Then we looked at how often auto zoom had been turned off again. It was more than half of the takes it had worked on.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "auto-zoom",
+			"alt": "A week calendar on a wallpaper. A new event is dragged out, and the view moves in and holds still while the title Design review is typed. It moves once to the guests and colors, then backs out to the whole week.",
+			"caption": "From the release notes of December 1, eight days before we turned it off."
+		},
+		"sections": [
+			{
+				"id": "on",
+				"title": "On for everyone",
+				"body": [
+					"[Auto zoom](features/auto-zoom) was in the first version, on October 5, 2026. Grip keeps a list of your clicks and key presses next to the video, and after the take it turns that list into zooms. You didn’t have to know about it. You clicked, and the video moved in.",
+					"Three days later, version 0.7 got a switch for it in Settings, and we left the switch on. The week after that, the countdown before a recording told you if it was on, and `Z` turned it off right there. For a take you’d already made, the editor had a switch from the start."
+				]
+			},
+			{
+				"id": "wrong",
+				"title": "What the zooms did wrong",
+				"body": [
+					"“More than half” doesn’t say why. So here’s what we measured in the zooms themselves:",
+					{
+						"list": [
+							"**They left too early.** Four in ten were over within 2.6 seconds. The camera went in and came out before you’d read what it went in for.",
+							"**They came back.** One in five went into the same place again, less than six seconds after leaving it.",
+							"**They went in too far.** A 27 inch display got 2.65×. You see so little of the screen then that the cursor is out of it in seconds, and the camera has to back out. In one 31-second stretch of work, that depth kept the zoom for 7 seconds. At the depth we use now, it stays for 27.",
+							"**They zoomed on text you could already read.** A third of recordings got camera moves for text that was big enough to begin with."
+						]
+					},
+					"And this was after we’d tried to calm it down. The release note for version 0.51, on December 1, starts with “Calmer zooms”. That’s the version in the clip above. A zoom held still now and didn’t sway after the cursor. A single click didn’t move the camera anymore, but then you couldn’t tell what had been clicked, so it got [a small loupe](features/glass-loupe), a round glass lens.",
+					"Nine in ten of those loupes were up for a second and a half or less. Between two zooms, that looked like something flashing on the screen. Auto zoom kept getting turned off."
+				]
+			},
+			{
+				"id": "off",
+				"title": "Off since December 9",
+				"body": [
+					"Eight days later came version 0.54. Its release note says “Calmer zooms” too, but further down. The first line is “Off until you turn it on”. A new recording plays the way you made it.",
+					"The comment next to the switch in our code puts it like this: “a camera that moves by itself is the user’s choice, and the video nobody directed plays as recorded.” If auto zoom was on in your Settings before that day, it stayed on.",
+					"The zooms changed as well. They hold for at least 2.5 seconds. A 27 inch display gets 1.65×, and when the text reads fine without a zoom, the picture stays wide. The loupe on single clicks is gone, unless you pick a style that has it.",
+					"You can also say how close it goes. A slider for that would ask how big the text should be in pixels, and is 16 better than 20? Nobody can answer that. So the choices are called Subtle, Balanced and Close. It starts on Subtle, which moves the least."
+				]
+			},
+			{
+				"id": "clicks",
+				"title": "Your clicks while it’s off",
+				"body": [
+					"Grip writes them down either way. The [click effects](features/click-effects) still play, and the list stays in the project.",
+					"That means you can change your mind after the take. Open the Zoom tab in the editor and turn on **Zoom on clicks and typing**. Grip plans the zooms from the clicks you already made, and you don’t have to record anything again. Or leave it off and press `Z` at the one moment that needs a zoom."
+				]
+			},
+			{
+				"id": "cost",
+				"title": "What it costs",
+				"body": [
+					"Your first video is plainer than it used to be. Record a 27 inch display, send the video to somebody’s phone, and the text is tiny. Grip leaves it like that until you say otherwise.",
+					"You can also miss the whole feature. The countdown says “No auto zoom” with the `Z` key next to it, and the switch in Settings has a small preview. That’s about it.",
+					"We had to change the README too. It used to say that a Grip recording comes out with the zooms already in it. That day we took the zooms out of the sentence."
+				]
+			}
+		],
+		"related": [
+			"features/auto-zoom",
+			"guides/mac-screen-recorders-with-auto-zoom",
+			"use/show-your-clicks"
+		]
+	},
+	"why-the-cursor-is-not-in-the-video": {
+		"title": "Why the cursor is not in your recording",
+		"description": "Grip records the screen without the cursor and draws it in later. How a list of mouse positions becomes a smooth cursor you can resize or hide.",
+		"lede": "Right-click a Grip recording in Finder, choose Show Package Contents, and play the raw video inside. Buttons light up and menus open, and nobody seems to be doing it. There’s no cursor. We leave it out on purpose, and draw it back in later from a list of where your mouse was.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "A deployments page. The cursor glides to the Deploy button and turns into a hand as it presses. The view is close by then, and it moves with the cursor to the build’s status, which turns from Building to Ready.",
+			"caption": "The raw take has no cursor in it. This one was drawn in afterwards."
+		},
+		"sections": [
+			{
+				"id": "baked-in",
+				"title": "The trouble with a cursor in the picture",
+				"body": [
+					"Say you’re explaining a line of text, and the arrow is parked on top of it. If the cursor was recorded with the screen, that’s how it stays. You can’t slide it off the word, because nothing was recorded underneath. You can’t make it bigger either. And if we drew a nicer one on top, you’d see two.",
+					"So Grip has worked without it from the start. The line that turns the cursor off is in the first version of the code, from October 5, 2026. The note behind it says “the editor redraws the cursor from events”."
+				]
+			},
+			{
+				"id": "list",
+				"title": "What Grip writes down instead",
+				"body": [
+					"Next to the video there’s a text file called `events.jsonl`. When the mouse moves, presses, lets go or scrolls, the file gets a line with the time and the spot on the screen. The times come from the same clock as the video’s.",
+					"It keeps track of the shape too. When the arrow turns into a hand over a link, Grip saves a picture of the hand and notes when it appeared. It checks for that even while your mouse rests, about 30 times a second. Otherwise you’d click a link, the next page would load, and the video would still show a hand with nothing to press."
+				]
+			},
+			{
+				"id": "smooth",
+				"title": "From a shaky list to a smooth line",
+				"body": [
+					"If we drew the list as it is, you’d get your own hand back, shaking included. So Grip reads the position 120 times for every second of video, and averages each spot with the ones just before it and just after it. It can look ahead because the take is already over. That’s also why the smooth cursor doesn’t lag behind the real one.",
+					"Averaging cuts corners, though. You swing over to a button, click, and swing back, and the smooth line turns around before it gets there. So every click pins the line down. At the moment you clicked, the cursor is exactly where yours was, and the line bends toward that spot from up to 0.3 seconds away.",
+					"Dragging needs its own rule. We have a test that scribbles with the button held down, up and down four times a second. Smoothing alone would flatten that scribble by about 100 pixels. In a drawing app you’d see the line appear in one place and the cursor float in another. While you drag, Grip goes back to your real path, and it eases into the smooth one after you let go. A hand that only trembles during a click doesn’t count as a drag.",
+					"Then there are cuts. Take ten seconds out, and your mouse is suddenly somewhere else. The cursor travels there in 0.4 seconds, so it doesn’t vanish on one side and pop up on the other."
+				]
+			},
+			{
+				"id": "later",
+				"title": "What you can still change",
+				"body": [
+					"Quite a lot, since it’s drawn last. The size goes from half to 4×, and we start it at 1.6×. It fades out when it has been still for a second and a half. You can hide it in one clip, or swap it for a circle like a fingertip. [The cursor’s own page](features/smooth-cursor) has all of it.",
+					"None of that touches the list. If you want your real movement back next month, it’s still there."
+				]
+			},
+			{
+				"id": "cost",
+				"title": "What it costs",
+				"body": [
+					"The raw video isn’t much use on its own. If somebody needs a file, export one.",
+					"Grip also can’t do any of this for a video from another app. There the cursor is part of the picture, and there’s no list.",
+					"The smooth line isn’t what your hand did, either. Usually that’s the point. But if you’re recording a bug in how something follows the mouse, set the cursor to None in the Animation tab. Then you get your own path, wobbles and all.",
+					"And when the cursor looks wrong now, it’s our fault. In October it could come out five times too big for an instant, just as it changed shape. The arrow we get from macOS has five times as many pixels across as it takes up on screen, and the hand has just the one. Our [motion blur](glossary/motion-blur) drew one of them at the other’s scale. We fixed that on October 18.",
+					"One part we’d rather not depend on. To save the shape, Grip asks macOS for a picture of whatever cursor is showing. Apple has marked that call as outdated, in favor of letting the system record the cursor into the video. That’s the one thing we can’t do, and there’s no other public way to get another app’s cursor. So we still use the old call."
+				]
+			}
+		],
+		"related": [
+			"features/smooth-cursor",
+			"features/click-effects",
+			"guides/how-to-make-the-cursor-bigger-in-a-recording",
+			"blog/one-time-map"
+		]
+	},
+	"why-we-left-the-compressor-out": {
+		"title": "Why we left the compressor out",
+		"description": "We added a voice compressor to Grip, scored it on 30 takes, and took it out five days later. What it did to the noise, and the steps we use now.",
+		"lede": "Version 0.16 came out on October 19, and its release note said quiet words were easier to hear. That was a compressor at work. Five days later we took it out. We’d scored it on 30 takes, together with the noise reduction in front of it, and the two did no better than the raw mic.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "before",
+				"title": "Before the compressor",
+				"body": [
+					"The first version of Grip did two things to your voice. RNNoise, a small open source noise remover, took the noise down. Then the whole track was turned up or down to a set loudness.",
+					"A day after the first release we had to fix that. If the mic had picked up only a quiet room and some trackpad clicks, Grip took it for a very quiet voice and turned it up by 24 decibels, clicks included. From then on, it only measured the parts where somebody speaks.",
+					"That left the quiet phrases. Most of us trail off at the end of a sentence, and next to the loud parts those words were hard to hear. A compressor is the usual tool for that, so we built one."
+				]
+			},
+			{
+				"id": "compressor",
+				"title": "What a compressor does",
+				"body": [
+					"It turns the loud moments down. Then everything is turned up to make up for that, so the quiet moments end up louder than they were.",
+					"Ours was set to 3 to 1: for every 3 decibels a voice went over the line, 1 came out. While you talked, it took off about 6 decibels, and the quietest tenth of a talk came up by about 4. We’d tuned it on recordings from real laptop and USB mics. On paper it did its job."
+				]
+			},
+			{
+				"id": "test",
+				"title": "The test",
+				"body": [
+					"Then we checked if the voice was any better for it. We took 12 real takes, and 18 with real typing and fan noise, and scored them in three ways:",
+					{
+						"list": [
+							"**DNSMOS** guesses how a person listening would rate the sound.",
+							"**PESQ** compares it with a clean recording of the same speech.",
+							"**STOI** estimates how much of the speech you can still understand."
+						]
+					},
+					"RNNoise and the compressor together scored no better than the mic with nothing done to it.",
+					"The trouble is the second half, where everything is turned up again. The room is part of everything. RNNoise had just taken the fan down, and the compressor brought what was left of it back up, right under the voice. It made the S sounds sharper too."
+				]
+			},
+			{
+				"id": "now",
+				"title": "What your voice goes through now",
+				"body": [
+					"We replaced RNNoise in the same go. Since version 0.24, on October 24, this is the order:",
+					{
+						"steps": [
+							"DeepFilterNet3, another noise remover, takes the noise down by 30 decibels at most.",
+							"A filter takes out the rumble below 80 Hz.",
+							"A [de-esser](glossary/de-esser) turns the sharp S sounds down.",
+							"A slow leveler moves quiet phrases closer to your usual level.",
+							"The voice is set to -14 [LUFS](glossary/lufs), like online video, and a [limiter](glossary/limiter) keeps the peaks from clipping."
+						]
+					},
+					"The leveler has the compressor’s old job, and it’s in much less of a hurry. The compressor reacted within 5 thousandths of a second. The leveler goes by the last second and a half of speech, and never moves your voice by more than 6 decibels. When you stop talking it stays where it was, so it doesn’t pull the room up in the pauses.",
+					"For that it has to know when you’ve stopped. Both noise removers have an opinion on what is speech, and both of them took typing for it. So we gave that job to a separate model, Silero, that does nothing but listen for a voice."
+				]
+			},
+			{
+				"id": "more",
+				"title": "Why it stops at 30 decibels",
+				"body": [
+					"We tried taking more noise away. The scores didn’t go up, and speech got harder to understand. We also tried picking the strength for each take, from how noisy it was. That did no better than the same limit every time, so it’s the same limit every time."
+				]
+			},
+			{
+				"id": "cost",
+				"title": "What it costs",
+				"body": [
+					"Because of that limit, you may still hear a bit of your room.",
+					"It’s also not live anymore. The old steps ran while the video played. The new ones run once after the take, on your Mac. Open the editor before they’re done and you hear the raw mic first.",
+					"And maybe you like a compressor. It’s a big part of how a voice on the radio sounds, and Grip can’t give you that. There’s one switch in the Audio tab, **Enhance voice**, and no sliders behind it. Turn it off, export, and add the compressor in an audio editor.",
+					"The release note for 0.24 says “Clearer voice”. It never mentioned that the compressor was gone."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/lufs",
+			"guides/how-to-remove-background-noise-on-mac"
+		]
+	},
+	"small-models-make-the-same-video": {
+		"title": "How a small model makes the same video",
+		"description": "What we learned designing MCP tools for small models: Grip finds the ums and checks the zooms, and the agent only has to say what it wants.",
+		"lede": "Ask an agent to cut one “um”. It needs the second the word starts, the second it ends, and an idea of how much silence should go with it. A little off, and half of the next word is gone too. In the first version of Grip’s agent tools, that was the model’s problem. A day later it was ours.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "An agent in a terminal is asked to cut the filler words from a Grip project, zoom in on a click and turn on captions. The editor beside it shows the cuts and the zoom land on the timeline, and then the finished video plays.",
+			"caption": "The agent asks on the left, and the editor on the right follows along."
+		},
+		"sections": [
+			{
+				"id": "first",
+				"title": "The first version",
+				"body": [
+					"On November 3, Grip got an [MCP server](glossary/mcp-server), which is how an agent app gets to use another app’s tools. It had eight tools, and the one for editing knew six kinds of edit. Cut from this second to that one. Zoom in from here to there. Change word 212 in the captions.",
+					"They did exactly what they were told, and that wasn’t enough. If a cut went through the middle of a word, Grip made it. A zoom that was over before you could read anything was fine too. Knowing better was up to the model."
+				]
+			},
+			{
+				"id": "moved",
+				"title": "What we moved into Grip",
+				"body": [
+					"Version 0.30 came out the next day. Our notes from then say it in one line: “the model says what it wants, Grip’s tuned code decides how.”",
+					{
+						"list": [
+							"**Filler words.** The model asks for `cut_fillers`. Grip finds every um that’s still in the video and cuts it, with the pause around it. It’s the same code as the button in the Transcript tab.",
+							"**Pauses.** `shorten_pauses` brings every pause over a second down to half a second. If you clicked, typed or scrolled in it, it stays, because that’s the demo.",
+							"**Cuts.** The model can still cut from one second to another. If an end lands inside a word, it moves to the edge of that word.",
+							"**Captions.** The model hands over the whole script, and Grip lines it up with what was said. Nobody has to count to word 212. If less than half of it matches, Grip refuses and says why, such as “the script matches only 3 of the 51 caption words, so it is not what is said there.”",
+							"**Zooms.** Grip lists every click with its time and place. The model can aim at the button you pressed, and doesn’t have to guess from the transcript where that was."
+						]
+					},
+					"Two models that ask for `cut_fillers` on the same recording get the same cuts, because neither of them made any."
+				]
+			},
+			{
+				"id": "problems",
+				"title": "Every answer says what’s still wrong",
+				"body": [
+					"After each round of edits, Grip checks the video and sends back a list of problems. A camera move that’s too short, for example, “reads as a flinch. Hold it at least 1 s.” The call that fixes it is right there with it, filled in, and the model only has to send it back.",
+					"Even the rounding in that call took some thought. If it rounded the wrong way, the model would send the fix, the zoom would be a hundredth of a second too short, and it would get the same complaint again.",
+					"The model can also ask for any frame of the finished video and look at it."
+				]
+			},
+			{
+				"id": "habits",
+				"title": "What we found out about models",
+				"body": [
+					"Small ones have habits. They write `null` for everything they mean to leave out, and they send a list as one long piece of text. We could have answered with an error. Grip reads both as if they’d been sent right.",
+					"Some agent apps never show the model the instructions that come with a server. So whatever a model has to know about a tool is in the description of that tool as well. Other apps pass on the data and drop the text beside it, so every fact is in both.",
+					"And then there was `auto_zoom`. One word from the model, and Grip would place all the click zooms. We even told the models to start with it. They never called it, so we took it out again before 0.30 was released."
+				]
+			},
+			{
+				"id": "cost",
+				"title": "What it costs",
+				"body": [
+					"You get our taste. `shorten_pauses` does the whole video, and it can’t tell a pause for effect from one where you lost the thread. If you want to keep one, the model has to go back to cutting by the second.",
+					"The model still has to understand your video. Grip notices that a zoom is too short. It doesn’t notice that the zoom is on the wrong button, or that the first two minutes could go.",
+					"And we don’t have a score to show you. What we’re after is a small model that gets the same short brief as a large one, exports a video with no problems on that list, and comes close to the large one’s. If you want to know how close, give the smallest model you have a recording you don’t mind, and ask it to cut the ums."
+				]
+			}
+		],
+		"related": [
+			"agents",
+			"features/agent-editing",
+			"features/agent-demos",
+			"use/agent-edits-your-video"
+		]
+	}
+}

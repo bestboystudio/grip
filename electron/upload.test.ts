@@ -160,7 +160,7 @@ test('a server that stays down or a Mac that stays offline ends the upload after
       const waits: Array<{ at: number; note?: string }> = []
       await assert.rejects(upload(URL_, token, job(`down-${kind}.mp4`, 10), { progress: (_n, s, note) => s === 'waiting' && waits.push({ at: performance.now(), note }), created() {} }), (e: ShareError) => {
         assert.ok(e instanceof ShareError, 'final: the caller reports it, nothing retries it again')
-        assert.match(e.message, kind === '5xx' ? /^STUDIO_FAKE_UPLOAD=5xx answered\. Grip stopped retrying\. Share it again\.$/ : /^Can’t reach localhost:\d+\. Grip stopped retrying\. Share it again\.$/)
+        assert.match(e.message, kind === '5xx' ? /^STUDIO_FAKE_UPLOAD=5xx answered\. Grip stopped retrying\. Share it again\.$/ : /^Cannot reach localhost:\d+\. Grip stopped retrying\. Share it again\.$/)
         return true
       })
       assert.equal(waits.length, retry.tries - 1, `${kind}: waits between tries`)

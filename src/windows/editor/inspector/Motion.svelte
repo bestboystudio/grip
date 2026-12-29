@@ -2,6 +2,7 @@
      not raw spring or smoothing constants. -->
 <script lang="ts">
   import { autoZoomLook, doc, edit } from '../../../lib/doc.svelte.ts'
+  import { number, t } from '../../../shared/i18n.ts'
   import { defaultStyle, type Style } from '../../../shared/project.ts'
   import { setAutoZoom } from '../../../engine/zoom/index.ts'
   import Section from '../../../ui/Section.svelte'
@@ -12,56 +13,56 @@
   const hasEvents = $derived(!!doc.project!.sources.events)
   const init = defaultStyle()
 
-  const screenHints: Record<Style['screenAnimation'], string> = {
-    focused: 'Settles quickly, so the content is easy to follow and read.',
-    smooth: 'Glides slowly in and out, for a more cinematic feel.',
-  }
-  const cursorHints: Record<Style['cursor']['animation'], string> = {
-    smooth: 'Glides along a soft path, still hitting every click exactly.',
-    medium: 'Removes the shake, keeps quick moves quick.',
-    rapid: 'Only removes hand tremor.',
-    none: 'Moves exactly as recorded.',
-  }
+  const screenHints: Record<Style['screenAnimation'], string> = $derived({
+    focused: t('Settles quickly, so the content is easy to follow and read.'),
+    smooth: t('Glides slowly in and out, for a more cinematic feel.'),
+  })
+  const cursorHints: Record<Style['cursor']['animation'], string> = $derived({
+    smooth: t('Glides along a soft path, still hitting every click exactly.'),
+    medium: t('Removes the shake, keeps quick moves quick.'),
+    rapid: t('Only removes hand tremor.'),
+    none: t('Moves exactly as recorded.'),
+  })
 </script>
 
-<Section title="Screen">
+<Section title={t('Screen')}>
   <Segmented
-    ariaLabel="Screen animation"
+    ariaLabel={t('Screen animation')}
     value={st.screenAnimation}
     onchange={(v) => edit((p) => setAutoZoom(p, doc.events, { ...p.style, screenAnimation: v }, autoZoomLook()))}
     options={[
-      { value: 'focused', label: 'Focused' },
-      { value: 'smooth', label: 'Smooth' },
+      { value: 'focused', label: t('Focused') },
+      { value: 'smooth', label: t('Smooth', 'screen animation') },
     ]}
   />
   <p class="hint">{screenHints[st.screenAnimation]}</p>
 </Section>
 
-<Section title="Cursor">
+<Section title={t('Cursor')}>
   <Segmented
-    ariaLabel="Cursor animation"
+    ariaLabel={t('Cursor animation')}
     value={st.cursor.animation}
     disabled={!hasEvents}
     onchange={(v) => edit((p) => (p.style.cursor.animation = v))}
     options={[
-      { value: 'smooth', label: 'Smooth' },
-      { value: 'medium', label: 'Medium' },
-      { value: 'rapid', label: 'Rapid' },
-      { value: 'none', label: 'None' },
+      { value: 'smooth', label: t('Smooth', 'cursor animation') },
+      { value: 'medium', label: t('Medium', 'cursor animation') },
+      { value: 'rapid', label: t('Rapid') },
+      { value: 'none', label: t('None', 'cursor animation') },
     ]}
   />
-  <p class="hint">{hasEvents ? cursorHints[st.cursor.animation] : 'This video was imported without cursor data.'}</p>
+  <p class="hint">{hasEvents ? cursorHints[st.cursor.animation] : t('This video was imported without cursor data.')}</p>
 </Section>
 
-<Section title="Motion blur">
+<Section title={t('Motion blur')}>
   <Slider
-    label="Amount"
+    label={t('Amount')}
     value={st.motionBlur}
     initial={init.motionBlur}
-    format={(v) => (v === 0 ? 'Off' : `${Math.round(v * 100)}%`)}
+    format={(v) => (v === 0 ? t('Off', 'motion blur') : number(v, { style: 'percent' }))}
     onchange={(v, m) => edit((p) => (p.style.motionBlur = v), m)}
   />
-  <p class="hint">Blurs fast cursor and zoom moves along their real path, like a film camera.</p>
+  <p class="hint">{t('Blurs fast cursor and zoom moves along their real path, like a film camera.')}</p>
 </Section>
 
 <style>

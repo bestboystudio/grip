@@ -1,0 +1,525 @@
+{
+	"claude-code": {
+		"title": "Låt Claude Code spela in ändringen den gjorde",
+		"description": "Lägg till Grip, en MCP-server för skärminspelning, i Claude Code med en rad. Be sedan Claude Code spela in en demovideo av ändringen den nyss gjorde.",
+		"lede": "”Menyn fungerar nu”, säger Claude Code. Kanske det. Du kan släppa det du håller på med och klicka igenom den själv, eller så svarar du ”spela in den åt mig”. När Grip är tillagt öppnar Claude Code sidan där du inte ser den, klickar i sin egen meny och kommer tillbaka med en MP4.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "En deploy-dashboard: bilden zoomar in när muspekaren glider till knappen Deploy, klicket sväller genom bilden, och bygget går från Building till Ready.",
+			"caption": "En demo av knappen Deploy. Din zoomar också in när autozoom står på Lagom eller Nära."
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Lägg till Grip en gång",
+				"body": [
+					{
+						"steps": [
+							"Dra Grip till mappen Appar, om appen inte redan ligger där.",
+							"Kör raden här nedanför i en terminal. Varje del av den förklaras på [Claude Codes sida om MCP](https://code.claude.com/docs/en/mcp).",
+							"Kör `claude mcp list` och leta efter `✔ Connected` bredvid `grip`.",
+							"Starta en ny session. Skriv `/mcp` om du vill se verktygen."
+						]
+					},
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Behåll `--scope user`. Utan den delen lägger Claude Code bara till Grip i projektet du är i, och inte i något annat. Tappar du bort den här sidan finns samma rad i Grips inställningar, under Agenter.",
+					"Grip behöver inte vara öppet. När Claude Code behöver Grip dyker en ikon upp i menyraden, och inget fönster öppnas."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Vad du ber om först",
+				"body": [
+					{
+						"list": [
+							"**”Spela in kontomenyn med Grip. Öppna den och gå sedan till Fakturering.”** Claude Code anropar `record_demo`. Du får en MP4 och en GIF, på skrivbordet om du inte har exporterat till en annan mapp förut. Claude Code får en bild av varje steg, så den ser själv om menyn aldrig öppnades.",
+							"**”Gör det igen i 390 pixlars bredd.”** Samma klick, på en sida lika smal som en telefon. Se vart menyn tar vägen.",
+							"**”Zooma in när du klickar på Fakturering, och exportera igen.”** Claude Code lägger till zoomningen med `edit_project`, och `export_project` skriver en andra fil bredvid den första."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Det här kan den inte spela in",
+				"body": [
+					"`record_demo` spelar in webbsidor. För terminalen eller en Mac-app trycker du på [ditt eget kortkommando](features/one-shortcut) och spelar in själv.",
+					"Grip frågar dig inget innan en sida spelas in. Det gör inte macOS heller, för det är inte din skärm som spelas in. Frågan kommer från Claude Code, som kan vilja ha ett ja första gången den anropar Grip. Passa då på att kolla vilken sida den tänker klicka runt på."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kan jag slippa få frågan varje gång?",
+				"answer": "Ja. I Claude Codes [behörighetsregler](https://code.claude.com/docs/en/permissions) står `mcp__grip__*` för alla Grips verktyg. Det gäller även dem som laddar upp, så hoppa över regeln om du vill ha ett ord med i laget där."
+			},
+			{
+				"question": "Kan mitt team få det med repot?",
+				"answer": "Ja. Använd `--scope project`, så hamnar posten i `.mcp.json` i projektet. Alla behöver fortfarande en Mac med Grip i mappen Appar, och Claude Code frågar var och en innan den använder servern."
+			},
+			{
+				"question": "Kan jag visa Claude Code en skärmdump också?",
+				"answer": "Ja, och för ”den här knappen, inte den där” går det fortare än en video. [Rita pilen och klistra in bilden](use/show-your-agent). I terminalen är det `Ctrl+V`, eller `⌘V` i iTerm2."
+			}
+		],
+		"related": ["use/show-your-agent", "use/pull-request-demo", "agents/codex"],
+		"audiences": ["agents", "developers"],
+		"close": "Nästa gång den säger ”klart” ber du att få se"
+	},
+	"claude-desktop": {
+		"title": "Redigera en inspelning genom att chatta med Claude Desktop",
+		"metaTitle": "Redigera en skärminspelning med Claude Desktop",
+		"description": "Lägg till Grip i Claude Desktops konfigurationsfil och redigera en skärminspelning på Mac via MCP: bort med pauserna, rätt undertexter och en MP4.",
+		"lede": "Fjorton ”öh”. Du räknade dem, och nu kan du inte sluta höra dem. Du kan jaga dem på en tidslinje, ett i taget, eller så ber du Claude Desktop att ta bort dem. Det behövs en post i konfigurationsfilen. Sedan kan Claude redigera dina Grip-inspelningar, och du skriver vad du stör dig på i dem.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "I en terminal får en agent i uppdrag att klippa bort utfyllnadsorden ur ett Grip-projekt, zooma in på ett klick och slå på undertexter, medan den öppna redigeraren bredvid följer med i varje ändring.",
+			"caption": "Det här skrevs i en terminal. I Claude Desktop skriver du det i chatten, och redigeraren gör samma sak."
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Konfigurationsfilen",
+				"body": [
+					{
+						"steps": [
+							"Lägg Grip i mappen Appar.",
+							"I Claude Desktop öppnar du **Settings > Developer** och klickar på **Edit Config**. Det är [Anthropics egen väg](https://claude.com/docs/connectors/building/mcp-apps/getting-started) till `claude_desktop_config.json`.",
+							"Klistra in raderna här nedanför och spara. Finns `mcpServers` redan i filen lägger du bara till delen med `grip`, med ett kommatecken emellan.",
+							"I menyn **Developer** väljer du **Reload MCP Configuration**.",
+							"Klicka på **+** under chattrutan och sedan på **Connectors**. Grip ska finnas i listan."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Tre meddelanden att prova",
+				"body": [
+					"Öppna inspelningen i Grips redigerare först och låt den vara öppen. Då ser du klippen landa, och `⌘Z` tar tillbaka en hel omgång.",
+					{
+						"list": [
+							"**”Vad har jag i Grip?”** Claude kör `list_projects` och berättar vad projekten heter, hur långa de är och när du senast ändrade vart och ett. Inget ändras, så det är ett ofarligt första meddelande.",
+							"**”Ta bort alla ’öh’ och de långa pauserna ur Genomgång av priserna. Hur lång är den nu?”** Till det behöver Claude dina ord, så Grip gör en transkription på din Mac. Första gången hämtas talmodellen också, ungefär 670 MB. Sedan görs klippen med `edit_project`, och du får veta den nya längden.",
+							"**”Här är mitt manus. Få undertexterna att stämma med det, slå på dem och ge mig MP4-filen.”** Klistra in manuset under det. Grip jämför det med vad du sa, så namnet på din produkt stavas som du vill ha det. MP4-filen ersätter aldrig en fil som du redan har."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Det här är fortfarande ditt jobb",
+				"body": [
+					"Claude kan inte spela in din skärm. Du startar inspelningen, och Claude kommer in efteråt. Det enda som Claude kan spela in på egen hand är [en webbsida](features/agent-demos), och före det stannar inte Grip för att fråga dig.",
+					"Men Claude Desktop kan fråga. Gör den det väljer du **Allow once** hellre än **Always allow**, tills du har sett en omgång klipp och gillat den.",
+					"Bakgrundsbilden, musiken och kameran har inget verktyg heller. Dem ställer du in i redigeraren."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Tittar Claude på min video?",
+				"answer": "Nej, Claude läser den. Grip lämnar över orden du sa, ställena du klickade på och en stillbild när Claude ber om en. Måste en inspelning stanna på din Mac klipper du den själv."
+			},
+			{
+				"question": "Projektet var stängt när Claude klippte. Kan jag få tillbaka det som försvann?",
+				"answer": "Ja, men inte med `⌘Z`. Be Claude ta tillbaka biten du saknar. Inspelningen är fortfarande hel under klippen, och `restore_cut` lägger tillbaka den delen."
+			},
+			{
+				"question": "Finns det ett tillägg som jag kan installera i stället?",
+				"answer": "Nej. Anthropics hjälpcenter rekommenderar [tillägg (desktop extensions)](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop) för lokala servrar, men Grip finns inte som ett sådant. Det är konfigurationsfilen som gäller."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "features/agent-editing", "agents/claude-code"],
+		"audiences": ["agents", "founders", "creators"],
+		"close": "Börja med alla ”öh”"
+	},
+	"codex": {
+		"title": "Låt Codex lägga en video i pull requesten",
+		"description": "Lägg till Grip i Codex CLI med codex mcp add. Grip är en MCP-server för skärminspelning, så Codex kan spela in en demo och lägga den i pull requesten.",
+		"lede": "Mötet tog en timme, och under tiden blev Codex klar med ärendet. Diffen är 900 rader lång, och allt i den handlar om en enda sida i din app. Så titta på sidan först. När Codex har Grip kan du be den spela in vad den har byggt och lägga länken högst upp i beskrivningen.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Så ställer du in det",
+				"body": [
+					{
+						"steps": [
+							"Lägg Grip i mappen Appar och öppna appen. Högerklicka på ikonen i menyraden och välj **Logga in för att dela länkar**, för utan det kan Codex inte skapa någon länk.",
+							"Kör raden här nedanför. Mönstret kommer från [dokumentationen om MCP i Codex](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).",
+							"Kör `codex mcp list`. Grip ska finnas där.",
+							"Starta om Codex, och skriv `/mcp` för att se att Grip är aktivt."
+						]
+					},
+					{ "code": "codex mcp add grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Codex har sina servrar i `~/.codex/config.toml`. Vill du hellre skriva posten själv är det den här:",
+					{ "code": "[mcp_servers.grip]\ncommand = \"/Applications/Grip.app/Contents/Resources/grip-mcp\"\nargs = []" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Vad du säger, och när",
+				"body": [
+					{
+						"list": [
+							"**När det är klart:** ”Spela in det som den här branchen ändrar med Grip, och lägg länken under rubriken Demo högst upp i beskrivningen.” Codex anropar `record_demo` med `share` på och får en länk tillbaka. Din app måste vara igång för det, så ge Codex adressen.",
+							"**När något saknas:** ”Spela in igen, börja med en tom lista den här gången, och använd samma länk.” Den nya videon blir version 2 bakom den länken. Ingen behöver röra beskrivningen.",
+							"**När folk har tittat:** ”Vad sa de på den länken?” `get_feedback` hämtar varje kommentar, med sekunden i videon och stället som den pekar på. Codex kan svara också, från kontot som är inloggat i Grip, så läs svaren innan de skickas."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Innan länken går iväg",
+				"body": [
+					"Här frågar Grip dig inget. Vill du ha en länk spelar Grip in, exporterar och laddar upp i ett svep, och du ser videon först när alla andra kan se den. Vill du se den före teamet ber du bara om klippet, tittar på MP4-filen och säger sedan ”dela den”.",
+					"[Codex frågar alltid](https://learn.chatgpt.com/docs/agent-approvals-security) före ett verktyg som är märkt som destruktivt. Inget av Grips är det, för inget av dem kan radera något. För resten bestämmer en inställning som du gör för varje server, `default_tools_approval_mode`.",
+					"Det måste vara en webbsida också. Gällde ärendet en Mac-app eller ett kommandoradsverktyg [spelar du in det själv](use/pull-request-walkthrough).",
+					"Och länkarna räcker inte för evigt. Du får 25 uppladdningar i månaden medan Grip är i tidig åtkomst, och en ny version räknas som en."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kan jag bifoga filen och strunta i länken?",
+				"answer": "Ja. Varje demo sparas också på din Mac som en MP4 och en GIF, och det fungerar utan att du loggar in. GitHub tar emot en GIF på upp till 10 MB, och [gränsen för video](guides/github-pull-request-video-size) beror på vilken plan du har."
+			},
+			{
+				"question": "Kan jag lägga till Grip i bara ett projekt?",
+				"answer": "Ja. Lägg posten i `.codex/config.toml` inne i det projektet. Codex läser den filen bara i projekt som du har markerat som betrodda."
+			},
+			{
+				"question": "Behöver granskaren ett konto?",
+				"answer": "Nej. Länken öppnas i webbläsaren, och granskaren kan kommentera som gäst. Är repot inte publikt ber du Codex om en privat länk."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "guides/github-pull-request-video-size"],
+		"audiences": ["agents", "developers", "remote-teams"],
+		"close": "Titta på sidan, läs sedan de 900 raderna"
+	},
+	"cursor": {
+		"title": "Spela in en demo av din app från Grok Build",
+		"metaTitle": "Spela in en demo från Grok Build (tidigare Cursor)",
+		"description": "Lägg till Grip, en skärminspelare med MCP, i Grok Build, tidigare Cursor. En post i mcp.json, så kan agenten spela in en demo av din app på localhost.",
+		"lede": "Din app körs på localhost, precis bredvid chatten, och hittills är du den enda som har sett den. Låt agenten spela in den. Den fyller i ditt registreringsformulär, trycker på knappen, och du har en video att skicka till någon. Den här sidan handlar om Grok Build, [tidigare Cursor](https://cursor.com/changelog).",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "En post i mcp.json",
+				"body": [
+					{
+						"steps": [
+							"Lägg Grip i mappen Appar.",
+							"Öppna `~/.cursor/mcp.json`, eller skapa filen om den inte finns. Mappen har kvar det gamla namnet, även i [Grok Builds dokumentation](https://docs.grok.com/build/agents-window/mcp).",
+							"Klistra in posten här nedanför och spara. Servrar som du redan har kan stå kvar, med `grip` bredvid.",
+							"Starta om Grok Build.",
+							"Öppna **Customize** i sidofältet och kolla att Grip är på."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" },
+					"I dokumentationen finns också ett kommando, `grok mcp add`. Det är till för Terminal UI, och det skriver till en annan fil."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Vad du spelar in först",
+				"body": [
+					{
+						"list": [
+							"**”Spela in registreringen på localhost:3000 med Grip. Använd sam@example.com, tryck på Skapa konto och vänta på välkomstsidan.”** Agenten gör om det till steg för `record_demo`. Texten skrivs in ungefär lika fort som en människa skriver, och du får en MP4 och en GIF.",
+							"**”Utelämna nu @, och spela in felet.”** Versionen som fungerar har du sett hundra gånger. Det här är klippet att titta på.",
+							"**”Spara stegen som demos/signup.json.”** Nästa månad behöver du inte agenten till det. [Kommandot `grip`](features/automation) spelar in sidan igen från den filen."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Riktiga klick på en riktig sida",
+				"body": [
+					"Grok Build frågar innan den använder ett MCP-verktyg, om du inte har ändrat på det. Grip har ingen egen fråga, och inget syns på skärmen under inspelningen. Så titta på adressen innan du säger ja. På localhost är ett klick för det mesta ofarligt. I din riktiga butik lägger ”Beställ” en beställning.",
+					"Ett steg har 10 sekunder på sig att hitta sin knapp. Går det inte stannar inspelningen där. Agenten får veta vilket steg det var, får en bild av sidan och kan försöka igen. Du blir aldrig sittande med en halv video.",
+					"Agenten kan inte spela in själva Grok Build eller något annat på skrivbordet. Det är [fortfarande ditt jobb](features/one-shortcut)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Jag la till Grip innan appen bytte namn. Måste jag börja om?",
+				"answer": "Nej. Ligger Grip i `~/.cursor/mcp.json` är det fortfarande rätt fil."
+			},
+			{
+				"question": "Min app har en inloggning. Hur gör jag då?",
+				"answer": "Varje demo börjar utloggad, så inloggningen måste vara med bland stegen. Ge agenten ett testkonto, för den ser lösenordet som den skriver in."
+			},
+			{
+				"question": "Varför zoomar inte mitt klipp in?",
+				"answer": "Autozoom är av tills du slår på den i Grips inställningar. Den börjar på Lätt, och då visas en sida i standardstorlek utan inzoomning. Välj Lagom eller Nära, så zoomar klippet in. Vill du ha en zoomning på ett enda klick ber du agenten om det, så lägger den till en."
+			}
+		],
+		"related": ["use/agent-answers-comments", "agents/vscode-copilot", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "Visa någon det du har på localhost"
+	},
+	"vscode-copilot": {
+		"title": "Lägg till Grip i Copilot i VS Code",
+		"description": "Lägg till Grip, en skärminspelare med MCP för Mac, i VS Code: Copilots fil eller code --add-mcp, med ett exempel på båda. Sedan spelar Copilot in din demo.",
+		"lede": "Ingen kan se en inställningssida framför sig utifrån en diff. Så den första kommentaren på din pull request undrar hur sidan ser ut nu. Låt Copilot svara, det var ju Copilot som byggde om den. När Grip är tillagt spelar Copilot in sidan, slår om reglaget och sparar, och du släpper GIF:en i tråden.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Börja med Copilots fil",
+				"body": [
+					"VS Code läser in servrar från mer än ett ställe. För allt nytt skickar [dokumentationen](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) dig till Copilots egen fil.",
+					{
+						"steps": [
+							"Lägg Grip i mappen Appar.",
+							"Öppna `~/.copilot/mcp-config.json`, eller skapa den. Har du satt `COPILOT_HOME` ska filen ligga i den mappen.",
+							"Klistra in posten här nedanför och spara.",
+							"Starta en ny chatt och skriv: ”Lista mina Grip-projekt.” Leta efter ett anrop till `list_projects` i svaret."
+						]
+					},
+					{ "code": "{\n    \"mcpServers\": {\n        \"grip\": {\n            \"type\": \"stdio\",\n            \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n            \"args\": [],\n            \"tools\": [\"*\"]\n        }\n    }\n}" },
+					"Din VS Code-profil är ett annat ställe, och till den finns det ett kommando:",
+					{ "code": "code --add-mcp '{\"name\":\"grip\",\"type\":\"stdio\",\"command\":\"/Applications/Grip.app/Contents/Resources/grip-mcp\",\"args\":[]}'" },
+					"Det är mindre att skriva, men det rör inte Copilots fil. Har du kört det och Copilot ändå aldrig har hört talas om Grip kan det vara därför."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Vad du ber Copilot om",
+				"body": [
+					{
+						"list": [
+							"**”Spela in inställningssidan med Grip. Slå på veckomejlet, tryck på Spara och vänta på Sparat.”** Det är ett enda anrop till `record_demo`. Du får en MP4 och en GIF.",
+							"**”Spela upp sekunden efter Spara i halva hastigheten, och exportera igen.”** Bra för ett meddelande som försvinner innan någon har hunnit läsa det. `edit_project` saktar ner den delen och låter resten vara.",
+							"**”Gör en liten GIF av det, 480 pixlar, 10 bildrutor i sekunden.”** `export_project` skriver en ny fil, och den första ligger kvar."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Vem som frågar innan något spelas in",
+				"body": [
+					"Det gör VS Code. Appen kan stanna innan servern startar och innan ett verktyg körs, och [**Allow Once**](https://code.visualstudio.com/docs/agents/run/approvals) släpper bara igenom just det anropet. Grip frågar dig inget, utan öppnar sidan där du inte ser den och börjar klicka.",
+					"Copilot kan inte spela in VS Code, eller tillägget som du skriver till VS Code. `record_demo` öppnar webbsidor och inget annat. I kodredigeraren [spelar du in en genomgång](use/pull-request-walkthrough) själv, och berättar vad du gör."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Copilot säger att den är klar, men det finns ingen video. Varför?",
+				"answer": "Leta efter verktygsanropet i chatten. Finns det inget har Copilot skrivit ett svar till dig utan att fråga Grip. Kör **MCP: List Servers**, välj Grip och sedan **Show Output** för att se vad servern sa."
+			},
+			{
+				"question": "Det står ”running”. Har det hängt sig?",
+				"answer": "Nej. Grip svarar efter högst 45 sekunder, och en längre demo fortsätter bakom det svaret. Copilot kan fråga igen med `export_status` tills filerna finns där. Glömmer den det säger du till."
+			},
+			{
+				"question": "Fungerar det på en Intel-Mac?",
+				"answer": "VS Code gör det, men inte Grip. Du behöver Apple silicon och macOS 15 eller senare."
+			}
+		],
+		"related": ["agents/cursor", "use/pull-request-walkthrough", "features/automation"],
+		"audiences": ["agents", "developers"],
+		"close": "Svara på kommentaren med en GIF"
+	},
+	"windsurf": {
+		"title": "Lägg till Grip i Devin Desktop",
+		"metaTitle": "Lägg till Grip i Devin Desktop (tidigare Windsurf)",
+		"description": "Ställ in en MCP-server i Devin Desktop på Mac, för dig som kände appen som Windsurf: konfigurationsfilen som gäller i dag, med Grip som skärminspelare.",
+		"lede": "Du gjorde som det stod i guiden, och appen låtsas som ingenting. Kolla vilket namn guiden använder. Windsurf [heter Devin Desktop nu](https://devin.ai/desktop), och en gammal sida kan peka på en annan fil. Här är filen från dagens dokumentation, med Grip i, så att du kan be Devin spela in din sida.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Filen som gäller i dag",
+				"body": [
+					{
+						"steps": [
+							"Lägg Grip i mappen Appar.",
+							"Öppna `~/.config/devin/mcp_config.json`, eller skapa den. I [Devins dokumentation](https://docs.devin.ai/desktop/devin-local/customizations) är det användarens egen fil, så Grip finns med i varje projekt.",
+							"Klistra in raderna här nedanför och spara.",
+							"I fönstret Agents öppnar du **Customize** och klickar på **MCPs**. Grip ska stå under **This computer**."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"Devin CLI använder samma format. Har du det kan du köra [den här raden](https://docs.devin.ai/cli/extensibility/mcp/configuration) och slippa redigera filen:",
+					{ "code": "devin mcp add -s user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Behåll `-s user`. Utan det gäller posten bara projektet som du är i."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Din första demo",
+				"body": [
+					{
+						"list": [
+							"**”Spela in localhost:5173 med Grip. Tryck på Nytt projekt, skriv ett namn och tryck på retur.”** Devin anropar `record_demo`, och du får en MP4 och en GIF. Var Grip inte igång startar appen först, så ge den några sekunder. Det enda du ser är en ny ikon i menyraden.",
+							"**”Håll nu muspekaren över mars i diagrammet, och stanna där i tre sekunder.”** En demo kan peka, scrolla och vänta också. Så får du en knappbeskrivning på video, länge nog för att hinna läsa den.",
+							"**”Öppna den i Grip.”** `open_project` lägger redigeraren överst på skärmen, med ditt klipp i. Inspelningen håller sig ur vägen för dig, men det gör inte det här, så be inte om det mitt i ett möte."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Vad Devin frågar dig",
+				"body": [
+					"Devin frågar innan den anropar ett MCP-verktyg. Du kan tillåta det verktyget eller hela Grip, [för den här sessionen eller för gott](https://docs.devin.ai/desktop/devin-local/permissions). När du har sagt ja spelar Grip in, utan att fråga en gång till.",
+					"Grip spelar in en sida som har en adress, så skrivbordet och dina Mac-appar går inte. Klippet har inget ljud heller. Behöver någon förklara vad som händer [spelar du in din röst ovanpå](features/voiceover) i redigeraren."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kan en Devin i molnet använda Grip?",
+				"answer": "Nej. Grip är en app på din Mac, så agenten måste också köras där. Det är listan som heter **This computer**."
+			},
+			{
+				"question": "Ska jag lägga Grip i projektets konfiguration?",
+				"answer": "Helst inte. `.devin/mcp_config.json` checkas in med koden, och den här posten pekar på en app på din Mac. En kollega som kör Linux har inget på den sökvägen."
+			},
+			{
+				"question": "Jag har bara en HTML-fil, ingen server. Går den att spela in?",
+				"answer": "Ja. `record_demo` tar emot en `file://`-adress också. Säg till Devin var filen ligger."
+			}
+		],
+		"related": ["agents/zed", "agents/cursor", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "Spela in något med Grip"
+	},
+	"gemini-cli": {
+		"title": "Spela in och klipp video från Gemini CLI",
+		"description": "Lägg till Grip med gemini mcp add, så kan Gemini CLI spela in en webbsida, redigera videon och exportera den. Med ett exempel från början till slut.",
+		"lede": "Du gör allt i terminalen, tills någon vill ha en demo. Då sitter du i ett videoprogram och letar efter knappen som trimmar början. Be Gemini CLI göra det. När Grip är tillagt spelar den in sidan, klipper bort början och lägger en GIF i ditt repo, och du är fortfarande kvar vid prompten.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Lägg till Grip",
+				"body": [
+					"I [Googles README](https://github.com/google-gemini/gemini-cli) står det att Gemini CLI nu är till för dem som har en licens för Gemini Code Assist Standard eller Enterprise. Gratisåtkomsten, Google AI Pro och Google AI Ultra flyttade till Antigravity CLI den 18 juni 2026. Gäller det dig hoppar du till den första frågan i slutet.",
+					{
+						"steps": [
+							"Lägg Grip i mappen Appar.",
+							"Kör raden här nedanför. Det är `gemini mcp add` från [sidan om MCP i dokumentationen](https://geminicli.com/docs/tools/mcp-server/).",
+							"Starta Gemini CLI och skriv `/mcp`. Bredvid `grip` vill du se `CONNECTED`."
+						]
+					},
+					{ "code": "gemini mcp add --scope user grip /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Med `--scope user` hamnar servern i `~/.gemini/settings.json` och fungerar överallt. Utelämnar du det hamnar den i inställningarna för projektet som du är i."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "En demo, från början till slut",
+				"body": [
+					{
+						"steps": [
+							"**”Spela in localhost:3000 med Grip. Sök efter faktura och öppna första träffen.”** `record_demo` klickar och skriver sig igenom sidan, och svarar med sökvägarna till en MP4 och en GIF.",
+							"**”Klipp bort första sekunden, och kör delen där det laddas i 4x.”** `edit_project` gör båda på en gång och berättar den nya längden för Gemini CLI. Gemini CLI får tiden för varje klick från Grip, så du slipper leta upp några.",
+							"**”Exportera som docs/search.gif i det här repot.”** `export_project` skriver filen dit, så länge mappen `docs` finns. Finns det redan en `search.gif` får den nya en siffra. Den gamla ersätts aldrig."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Det här kan den starta, och det här inte",
+				"body": [
+					"Grip spelar in webbsidor utan att fråga dig, så frågan från Gemini CLI är den enda du får. **Always allow this server** svarar på den för alla Grips verktyg, även dem som laddar upp.",
+					"Med din egen skärm är det annorlunda. Inget av Grips verktyg spelar in den. Det mesta ett shell kan göra är `open grip://record`, som öppnar [väljaren](features/one-shortcut), och den väntar tills du trycker på `↩︎`. Så gör du om du vill spela in terminalen som du sitter i."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Jag har gått över till Antigravity CLI. Kan jag använda Grip där?",
+				"answer": "Vi har inte kontrollerat hur man lägger till en server där, så vi ger dig inget kommando som kan vara fel. Tar den emot en lokal MCP-server är det `/Applications/Grip.app/Contents/Resources/grip-mcp` du ska ange. Kan den köra shellkommandon kan den använda [kommandot `grip`](features/automation)."
+			},
+			{
+				"question": "Kan jag visa den en skärmdump först?",
+				"answer": "Ja. Spara skärmdumpen som en fil och dra in den i terminalen. Gemini CLI lägger ett `@` och sökvägen i din prompt."
+			},
+			{
+				"question": "Behöver jag en agent till det här över huvud taget?",
+				"answer": "Nej. Samma verktyg går att köra från ditt shell, med klicken i en JSON-fil. [Den här guiden](guides/how-to-record-a-web-demo-from-the-terminal) visar hur."
+			}
+		],
+		"related": ["guides/how-to-record-a-web-demo-from-the-terminal", "agents/codex", "features/agent-editing"],
+		"audiences": ["agents", "developers"],
+		"close": "Gör nästa demo från prompten"
+	},
+	"zed": {
+		"title": "Lägg till Grip för agenten i Zed",
+		"description": "Ett exempel på context_servers för Zed på Mac. Lägg till Grip, en skärminspelare med en MCP-server, och be Zeds agent spela in en demo av din sida.",
+		"lede": "Det heter `context_servers`. I raderna du kopierade från en annan app står det `mcpServers`, men Zed har sina servrar under ett eget namn. Lägg Grip där, så kan du be Zeds agent spela in dialogrutan som du jobbar med, medan fokus går från fält till fält.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "I din inställningsfil",
+				"body": [
+					{
+						"steps": [
+							"Lägg Grip i mappen Appar.",
+							"Öppna `~/.config/zed/settings.json`. Behåll det som står där, och lägg till delen `context_servers` här nedanför.",
+							"Spara och öppna **Settings > AI > MCP Servers**.",
+							"Leta upp pricken bredvid `grip`. Grön betyder att servern är igång, och [knappbeskrivningen säger ”Server is active”](https://zed.dev/docs/ai/mcp)."
+						]
+					},
+					{ "code": "{\n  \"context_servers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"Vi letade efter ett terminalkommando som gör det här och hittade inget i Zeds dokumentation. Du kan lägga till en server på den inställningssidan också, och den hamnar i samma fil."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Vad du ber agenten om",
+				"body": [
+					{
+						"list": [
+							"**”Klicka på Bjud in och spela in dialogrutan med Grip. Gå igenom fälten med Tab, och stäng den sedan med Escape.”** `record_demo` trycker på riktiga tangenter, så du ser vart fokus går. Smiter det in bakom dialogrutan ser du det också. Du får en MP4 och en GIF.",
+							"**”Sätt luppen där du klickade på Bjud in, och exportera igen.”** En rund lupp gör det stället större, och [resten av sidan är kvar i bild](features/glass-loupe). Agenten frågar `get_project` var klicket landade, så du behöver inte peka.",
+							"**”Dela den som en privat länk.”** `share_project` laddar upp videon och svarar med adressen. Teamet kan öppna den, och det kan de som får hela länken av dig också. Grip måste vara inloggat. Annars högerklickar du på ikonen i menyraden och väljer **Logga in för att dela länkar**."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Vad som händer när du har sagt ja",
+				"body": [
+					"Zed frågar före varje verktyg, om du inte har sagt till om något annat. Grip frågar inte en gång till, utan öppnar sidan i ett fönster som du aldrig ser och börjar med stegen, upp till 30 i en demo.",
+					"Det fönstret vet inget om dig. Du är inloggad i din app, men det är inte din demo, så för en sida bakom en inloggning måste de första stegen vara inloggningen.",
+					"Och det är ett fönster för webbsidor. Agenten kan inte spela in Zed, eller en Mac-app som du bygger i Zed."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Pricken är inte grön. Vad gör jag?",
+				"answer": "Kolla att Grip ligger i mappen Appar och att sökvägen inte har något skrivfel. Öppna sedan Grip själv och starta om Zed. När Zed måste starta Grip först får Grip ungefär 20 sekunder på sig. Är Grip redan öppet spelar det ingen roll."
+			},
+			{
+				"question": "Kan jag ha Grip i bara ett projekt?",
+				"answer": "Ja, i `.zed/settings.json` inne i det projektet. Zed startar en server därifrån först när du har [markerat mappen som betrodd](https://zed.dev/docs/worktree-trust)."
+			},
+			{
+				"question": "Kan jag tillåta inspelningen och inget annat?",
+				"answer": "Ja, Zeds behörighetsregler gäller verktyg för verktyg, och det här heter `mcp:grip:record_demo`. Tänk på att det laddar upp också, när agenten ber det om en länk."
+			}
+		],
+		"related": ["agents/windsurf", "agents/claude-code", "use/pull-request-demo"],
+		"audiences": ["agents", "developers"],
+		"close": "Kolla vart Tab går"
+	}
+}

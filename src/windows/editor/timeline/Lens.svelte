@@ -36,7 +36,8 @@
 <script lang="ts">
   import { onDestroy } from 'svelte'
   import { Frames } from './frames.ts'
-  import { formatTime } from '../helpers.ts'
+  import { plural, t } from '../../../shared/i18n.ts'
+  import { formatTime, seconds } from '../helpers.ts'
 
   let { redraw }: { redraw: () => void } = $props()
 
@@ -79,11 +80,12 @@
     const e = s.clip[s.side]
     const d = s.side === 'end' ? s.clip.end - s.was.end : s.was.start - s.clip.start // more of the recording is positive
     const fr = s.video ? Math.round(Math.abs(d) * s.video.fps) : 0
-    what.textContent = `${s.side === 'end' ? 'Ends' : 'Starts'} at ${formatTime(e)}`
-    hint.textContent = s.fine ? 'Frame precision' : 'Drag up into the lens for frame precision'
+    const time = formatTime(e)
+    what.textContent = s.side === 'end' ? t('Ends at {time}', { time }) : t('Starts at {time}', { time })
+    hint.textContent = s.fine ? t('Frame precision') : t('Drag up into the lens for frame precision')
     hint.classList.toggle('fine', s.fine)
     const same = Math.abs(d) < 0.005 // what the readout rounds to zero
-    delta.textContent = same ? 'No change' : `${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(2)}s${s.video ? ` · ${fr} ${fr === 1 ? 'frame' : 'frames'}` : ''}`
+    delta.textContent = same ? t('No change') : `${d > 0 ? '+' : '−'}${seconds(Math.abs(d), 2)}${s.video ? ` · ${plural(fr, '{n} frame', '{n} frames')}` : ''}`
     delta.dataset.sign = same ? '' : d > 0 ? 'more' : 'less'
     draw(s, e)
   }
@@ -180,13 +182,15 @@
     g.font = `500 10px ${FONT}`
     g.fillStyle = 'rgba(244,244,243,0.4)'
     g.textBaseline = 'middle'
-    if (xLo > 120) {
+    const before = s.lim.lo <= 1e-3 ? t('Start of recording') : t('In another clip')
+    if (xLo > g.measureText(before).width + 20) {
       g.textAlign = 'right'
-      g.fillText(s.lim.lo <= 1e-3 ? 'Start of recording' : 'In another clip', xLo - 10, ROW / 2)
+      g.fillText(before, xLo - 10, ROW / 2)
     }
-    if (W - xHi > 120) {
+    const after = s.lim.hi >= s.duration - 1e-3 ? t('End of recording') : t('In another clip')
+    if (W - xHi > g.measureText(after).width + 20) {
       g.textAlign = 'left'
-      g.fillText(s.lim.hi >= s.duration - 1e-3 ? 'End of recording' : 'In another clip', xHi + 10, ROW / 2)
+      g.fillText(after, xHi + 10, ROW / 2)
     }
     g.restore()
     // The edge.
@@ -313,7 +317,9 @@
   .hint {
     flex: 1;
     text-align: center;
-    font: 500 10.5px var(--font);
+    white-space: normal;
+    text-wrap: balance; /* a long one takes a second line between the readouts */
+    font: 500 10.5px/12px var(--font);
     color: var(--fg-faint);
   }
   .hint:global(.fine) {

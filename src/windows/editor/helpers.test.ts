@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cornerAt, dragCrop, formatTime, outputPoint, owesCameraAnalysis, reason, resumeAt, screenPoint } from './helpers.ts'
+import { cornerAt, dragCrop, formatTime, outputPoint, owesCameraAnalysis, reason, resumeAt, screenPoint, seconds, times, volume } from './helpers.ts'
+import { ENGLISH, speak } from '../../shared/i18n.ts'
 import { createProject, type Clip } from '../../shared/project.ts'
 import type { Scene } from '../../engine/scene.ts'
 
@@ -66,6 +67,15 @@ test('formatTime', () => {
   assert.equal(formatTime(0.1 * 29, 1), '0:02.9')
   assert.equal(formatTime(65.5, 1), '1:05.5')
   assert.equal(formatTime(300, 0, true), '0:05:00')
+})
+
+test('numbers beside other text follow the language, what was kept in the last one included', () => {
+  const all = () => [formatTime(5.58), times(1.25), volume(0.29), volume(1.5), seconds(1, 1)].map((s) => s.replace(/\s/g, ' ')) // which space is up to Intl
+  assert.deepEqual(all(), ['0:05.58', '1.25×', '29%', '150%', '1.0s'])
+  speak(() => ({ ...ENGLISH, locale: 'pl' }))
+  assert.deepEqual(all(), ['0:05,58', '1,25×', '29%', '150%', '1,0 s'])
+  speak(() => ENGLISH)
+  assert.deepEqual(all(), ['0:05.58', '1.25×', '29%', '150%', '1.0s'])
 })
 
 test('reason strips the IPC wrapper', () => {

@@ -1,0 +1,293 @@
+{
+	"how-a-take-survives-a-power-cut": {
+		"title": "Cum scapă o înregistrare dintr-o pană de curent",
+		"description": "De ce nu se mai deschide un fișier video după un crash, cum îl ocolește Grip scriind un mic cuprins la fiecare secundă și ce n-am putut testa.",
+		"lede": "Se ia curentul, iar Macul se stinge odată cu el. Înregistrai de o oră. Când pornește la loc, pe disc e un fișier, și e mare, deci ora trebuie să fie în el. Dai dublu clic, iar playerul nu vrea să îl deschidă. Imaginea n-are nimic. Lipsește lista care spune unde e fiecare lucru.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "list",
+				"title": "Lista de la sfârșit",
+				"body": [
+					"Un fișier MP4 are două părți. Una sunt datele, un șir lung de imagini comprimate sau de sunet. Cealaltă e o listă cu ce e în ele: cadrul 1 începe la octetul ăsta și e atât de lung, cadrul 2 începe dincolo. Standardul numește lista aceea cutia `moov`. Fără ea, un player nu știe unde se termină un cadru și unde începe următorul.",
+					"Lista întreagă o știi abia când ai ultimul cadru. Așa că, de obicei, se scrie când oprești înregistrarea. Dacă Macul moare înainte, nu se mai scrie niciodată, iar tu rămâi cu o oră de video bun pe care nu îl poate citi nimic."
+				]
+			},
+			{
+				"id": "fragments",
+				"title": "O listă scurtă la fiecare secundă",
+				"body": [
+					"Standardul MP4 are o cale de ocolire, numită fragmente. Scrii o bucățică de video și o listă scurtă pentru ea, apoi următoarea bucățică și lista ei. Dacă se oprește totul, bucățile care și-au primit lista se pot reda în continuare.",
+					"Fișierele noastre le scrie `AVAssetWriter`, de la Apple, și face asta dacă îi ceri. Noi îi cerem o listă la fiecare secundă:",
+					{
+						"code": "/// Seconds between movie fragments: the most a crash can lose.\nconst FRAGMENT_SECS: f64 = 1.0;\n\nw.setMovieFragmentInterval(CMTime::with_seconds(FRAGMENT_SECS, 600));"
+					},
+					"Ecranul, camera, microfonul și sunetul Macului au câte un fișier fiecare, și toate sunt scrise așa. Am fi putut face de fiecare dată un fișier mic, nou. Dar trei ore de înregistrare ar însemna zeci de mii de fișiere, care se copiază încet și intră încet în backup.",
+					"Cu mouse-ul și tastele e mai simplu. Ajung într-un fișier text, câte un rând pentru fiecare lucru pe care l-ai făcut, iar fișierul e adus la zi de patru ori pe secundă. Dacă ultimul rând e rupt în două, Grip sare peste el."
+				]
+			},
+			{
+				"id": "still",
+				"title": "Când nu se mișcă nimic",
+				"body": [
+					"macOS trimite o imagine nouă doar când se schimbă ceva pe ecran. Vorbești zece minute peste același slide, și nu e nimic nou de scris. După un crash, videoul s-ar termina la ultimul lucru care s-a mișcat, cu zece minute înaintea vocii tale.",
+					"Așa că, atunci când ecranul stă pe loc, Grip scrie din nou ultima imagine la fiecare jumătate de secundă. Fișierul crește în continuare și e atât de lung cât trebuie."
+				]
+			},
+			{
+				"id": "launch",
+				"title": "Ce se întâmplă când deschizi din nou Grip",
+				"body": [
+					"O înregistrare care se termină normal primește un fișier pe nume `project.json`. La pornire, Grip caută înregistrările care au imagine sau sunet, dar n-au fișierul acesta. Ele sunt cele întrerupte.",
+					"Grip citește fiecare fișier de la început până dă de ceva rupt și îl scurtează până la ultimul cadru întreg. Dacă ultima listă arată spre un loc de după sfârșitul fișierului, cititorul de la Apple refuză tot fișierul, iar o secundă ruptă ia cu ea toată ora.",
+					"Apoi Grip copiază cadrele într-un MP4 obișnuit, cu o singură listă completă. Nimic nu se comprimă din nou, așa că imaginea e exact cea pe care ai înregistrat-o. Fișierul rupt e înlocuit abia după ce copia a reușit. Dacă Macul moare și în timpul reparației, la următoarea pornire o ia de la capăt.",
+					"După aceea, înregistrarea se deschide în editor, cu un rând care spune „Înregistrarea a fost recuperată după ce Grip s-a închis pe neașteptate”."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Cum testăm",
+				"body": [
+					"Un test pornește o înregistrare într-un al doilea proces, îi dă vreo trei secunde și jumătate și îl omoară cu `kill -9`. Procesul n-apucă să strângă nimic în urma lui. Ce rămâne trebuie să se poată reda și să aibă cel puțin două secunde.",
+					"Alt test face dinadins fișiere rupte. Ia o înregistrare întreruptă și o taie din nou: la marginea fiecărei cutii din fișier, cu nouă octeți mai încolo, la jumătate și în mijlocul unui cadru. După fiecare tăietură rulează reparația și numără. Trebuie să fie acolo toate cadrele întregi și niciunul în plus.",
+					"Modificările tale au testul lor. Un script salvează un proiect la nesfârșit, iar noi îl omorâm într-un moment oarecare, de o sută de ori. Fișierul de pe disc trebuie să fie versiunea veche sau cea nouă, niciodată un amestec. Merge pentru că Grip scrie versiunea nouă într-un fișier separat, pune discul să o confirme cu `F_FULLFSYNC` și abia apoi le schimbă între ele."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ce nu poate promite",
+				"body": [
+					"N-am scos niciodată din priză un Mac într-un test. Când moare doar Grip, macOS merge mai departe și termină de scris ce a primit de la el. Când se ia curentul, nu mai face nimeni asta. De drumul videoului până pe disc se ocupă `AVAssetWriter`, iar noi n-am măsurat cu cât poate rămâne în urmă. Așa că „vreo secundă” e ce știm despre un crash. După o pană de curent, aceeași reparație rulează pe ce a apucat să ajungă pe disc, și s-ar putea să îți lipsească mai mult.",
+					"Și începutul e un punct slab. Până se scrie prima listă, nu e nimic de reparat.",
+					"Iar Grip notează cât de fini sunt pixelii ecranului abia când oprești, așa că la o înregistrare întreruptă nu știe asta. Reparația pornește de la ideea că e ecranul tău principal. Dacă ai înregistrat alt fel de ecran, zoomul automat poate judeca greșit cât de mare e textul, și poate vrei să pui zoomurile acelea de mână.",
+					"Toate astea stau pe un singur disc. Dacă moare chiar discul, nu te putem ajuta."
+				]
+			}
+		],
+		"related": [
+			"features/safe-takes",
+			"use/record-a-lesson",
+			"blog/one-time-map"
+		]
+	},
+	"one-time-map": {
+		"title": "O singură hartă a timpului și subtitrări la locul lor",
+		"description": "După o tăietură, subtitrările se decalează când fiecare parte a unui editor își face singură socotelile. În Grip, toate întreabă un singur fișier mic.",
+		"lede": "Scoți zece secunde din mijloc, și videoul e mai bun. Apoi subtitrările de după tăietură apar cu zece secunde mai târziu, sub propoziția greșită. Zoomul pus pe butonul „Salvează” arată acum un colț gol de pagină. Toate au rămas exact unde erau înainte să tai.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Editorul Grip cu un demo scurt deschis. În transcriere, doi „um” și un „ah” sunt tăiați cu o linie. Timeline-ul are patru clipuri, cu un marcaj portocaliu cu o foarfecă la fiecare dintre cele trei tăieturi, două zoomuri deasupra clipurilor, iar dedesubt tastele și cuvintele, pe rândurile lor.",
+			"caption": "Trei tăieturi, patru clipuri. Zoomurile, tastele și cuvintele s-au strâns toate, ca să închidă golurile."
+		},
+		"sections": [
+			{
+				"id": "clocks",
+				"title": "Două ceasuri",
+				"body": [
+					"Un video editat are două ceasuri. Ai spus „dă clic pe Salvează” la un minut și jumătate de la începutul înregistrării, și asta va fi mereu adevărat. Dar dacă tai zece secunde înainte de momentul acela, cine se uită te aude spunând asta la 1:20. Pune începutul la viteză dublă, și te aude și mai devreme.",
+					"Așa că totul trebuie să treacă de la ceasul înregistrării la al videoului: subtitrările, zoomurile, tastele de pe ecran, vocea ta. În editoare ca al nostru, fiecare are obiceiul să își facă singură socotelile și să își crească bugul ei. Fișierul cu subtitrări uită de tăieturi. Microfonul se depărtează de imagine când se adună multe. Zoomurile se mută când un clip se lungește."
+				]
+			},
+			{
+				"id": "recording",
+				"title": "Totul merge după timpul înregistrării",
+				"body": [
+					"În Grip, nimic din ce adaugi nu știe când apare în video. Un zoom e salvat ca „de la 1:29 la 1:33 din înregistrare”. La fel și fiecare cuvânt din transcriere, fiecare zonă estompată, fiecare clic și fiecare tastă pe care ai apăsat-o. Chiar și capul de redare e salvat așa.",
+					"Când tai, nimic din toate astea nu se schimbă. Se schimbă o listă de clipuri, adică bucățile pe care le-ai păstrat. Fiecare are un început și un sfârșit în înregistrare, plus o viteză. În imaginea de sus sunt patru, iar cuvintele tăiate cu o linie sunt tot în transcriere, pentru că sunt tot în înregistrare."
+				]
+			},
+			{
+				"id": "map",
+				"title": "Harta",
+				"body": [
+					"Între cele două ceasuri stă un fișier mic pe nume `timemap.ts`. Ca să știe unde cade fiecare clip în video, le adună pe cele dinaintea lui:",
+					{
+						"code": "for (const c of clips) {\n  outStarts.push(t)\n  t += (c.end - c.start) / c.speed\n}"
+					},
+					"Îl poți întreba două lucruri. Ca să deseneze videoul la 0:45, Grip întreabă ce moment din înregistrare se redă acolo. Ca să pună o subtitrare, întreabă invers: când se aude cuvântul acesta? Aici răspunsul poate fi „niciodată”, pentru că l-ai tăiat. Dacă ai duplicat un clip, răspunsul înseamnă mai multe locuri, iar fiecare copie își arată subtitrările, efectele de clic, tastele și ce ai desenat.",
+					"Pe fișierul acesta îl întreabă și previzualizarea, și exportul. La fel fac subtitrările, fișierul `.srt`, sunetul, timeline-ul și un agent AI care îți editează videoul. Sus e un comentariu pentru cine are o idee genială la miezul nopții: „Nu reimplementa niciodată maparea asta în altă parte”."
+				]
+			},
+			{
+				"id": "edges",
+				"title": "Lângă o tăietură",
+				"body": [
+					"La clicuri, „niciodată” s-a dovedit greșit. Când dai clic, Grip poate arăta un efect mic, care ține cam o jumătate de secundă. Să zicem că ai tăiat partea în care căutai butonul, iar tăietura se termina la o clipă după clic. Momentul clicului dispăruse, deci dispăruse și efectul lui, iar în video se deschidea o pagină de una singură.",
+					"Din noiembrie, ce a mai rămas din efect se vede în continuare în imaginile de imediat după tăietură. La fel și o tastă pe care ai apăsat-o.",
+					"La cuvinte e nevoie de altă regulă. Dacă o tăietură trece prin mijlocul unuia, subtitrarea lui apare doar când se aude mai mult de jumătate din el. Iar când tai un „um” dintr-o propoziție, rândul rămâne întreg.",
+					"Trebuie să fie și rapid. Cât tragi de marginea unui clip, tot ce e pe timeline primește un loc nou la fiecare cadru. Așa că harta nu ia clipurile unul câte unul. Se uită la mijlocul listei, hotărăște în ce jumătate e răspunsul și repetă până ajunge la el. Cam așa ai căuta un nume în cartea de telefon."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Cum testăm",
+				"body": [
+					"Un test face 200 de runde de tăieturi, ștergeri și schimbări de viteză la întâmplare. După fiecare rundă alege trei momente din fiecare subtitrare și întreabă harta ce se redă acolo. Trebuie să fie cuvântul din subtitrare.",
+					"Pentru sunet, tocăm în 300 de clipuri o înregistrare cu o sută de bipuri scurte. Fiecare bip trebuie să iasă la cel mult două milisecunde de locul în care îl pune harta.",
+					"Mai e și un proiect inventat, de două ore, cu 500 de clipuri, 300 de zoomuri și cam 20.000 de cuvinte. Dacă durează 40 de milisecunde sau mai mult să îi calculăm din nou toate locurile, testul pică."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Unde încă nu iese bine",
+				"body": [
+					"Muzica de fundal nu folosește harta. O piesă ține de video, așa că merge mai departe când tai imaginea de sub ea. Dacă ai potrivit o bătaie cu un clic, o tăietură făcută mai devreme mută clicul și lasă bătaia unde era."
+				]
+			}
+		],
+		"related": [
+			"features/keyboard-timeline",
+			"features/captions",
+			"glossary/ripple-delete",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"why-the-export-is-done-early": {
+		"title": "De ce începe exportul înainte să apeși „Exportă”",
+		"description": "Cât tu editezi, Grip encodează videoul în bucăți de două secunde și le refolosește pe cele încă bune. Cum le recunoaște și când o ia de la capăt.",
+		"lede": "Un minut de video 4K la 60 de cadre pe secundă înseamnă 3.600 de imagini. În testele noastre, encoderul video al unui Mac face vreo 80 pe secundă. Adică te uiți 45 de secunde la o bară de progres, pentru fiecare minut dintr-un video pe care îl credeai gata. Așa că, atunci când Macul e în priză, Grip începe cât încă editezi.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "work",
+				"title": "Ce aștepți, de fapt",
+				"body": [
+					"Ca să exporte un video, Grip îi desenează fiecare cadru, cu wallpaper, zoom, cursor și subtitrări. Apoi fiecare cadru merge la encoder, partea din cipul Macului care face din imagini H.264 sau HEVC.",
+					"Am încercat să rulăm mai multe encodere în paralel. Cu unul sau cu patru, totalul a rămas la vreo 80 de cadre pe secundă în 4K, pentru că folosesc același hardware. Treaba n-o puteam scurta prea mult. Puteam în schimb să începem mai devreme."
+				]
+			},
+			{
+				"id": "pieces",
+				"title": "Bucăți de două secunde",
+				"body": [
+					"Schimbi o subtitrare într-un video de zece minute, și aproape tot restul e ca înainte. Ai vrea să păstrezi exportul vechi și să înlocuiești doar partea schimbată. Dar cele mai multe cadre dintr-un video sunt salvate ca „la fel ca vecinul, mai puțin aici”, iar unele se sprijină pe cadre din ambele direcții. Acelea se numesc [cadre B (B-frame)](glossary/b-frame). Dacă scoți o porțiune din mijloc, poate rămâne fără cadrele pe care se sprijină.",
+					"Așa că Grip face videoul din bucăți de două secunde. Fiecare începe cu un cadru salvat întreg și nu se sprijină pe niciun cadru din afara ei. Bucățile gata intră în fișierul final una după alta, copiate octet cu octet."
+				]
+			},
+			{
+				"id": "name",
+				"title": "Cum știe că o bucată e încă bună",
+				"body": [
+					"Am fi putut ține evidența modificărilor tale: ai mutat un zoom, deci bucățile astea trei nu mai sunt bune. Dar uiți un singur caz, și cineva exportă un video cu subtitrarea de săptămâna trecută.",
+					"Așa că o bucată își ia numele din ce se vede în ea. Pentru fiecare cadru al ei, Grip scrie tot ce urmează să fie desenat: ce moment din înregistrare, ce parte din ecran, ce cuvinte. Adaugă setările encoderului și fișierele din care citește și face din toate o amprentă scurtă, un hash SHA-256.",
+					{
+						"code": "for (let i = from; i < to; i++) {\n  const { t, ...scene } = sceneAt(p, i / fps)\n  parts.push(JSON.stringify([scene, motionAt(p, i / fps) ?? 0], steady))\n}"
+					},
+					"`sceneAt` spune cum arată un cadru. Valoarea `t` pe care o întoarce e momentul în care cadrul apare în video, și o scoatem dinadins. Taie primele două secunde, și fiecare bucată de după apare cu două secunde mai devreme, dar arată aceleași imagini. Numele ei nu s-a schimbat, așa că Grip o folosește din nou.",
+					"Schimbă marginea din jurul ferestrei, și toate cadrele arată altfel. Atunci toate numele sunt noi, și totul se face din nou."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Când rulează",
+				"body": [
+					"Treaba începe la trei secunde după ce se salvează ultima ta modificare, într-o fereastră pe care nu o vezi niciodată. Folosește setările ultimului tău export. Dacă acela a fost un GIF sau a avut o limită de mărime, face versiunea pe care ar folosi-o un link.",
+					"Se dă la o parte când înregistrezi, exporți sau redai previzualizarea. Se oprește și când Macul merge pe baterie sau se încinge. Bucățile gata rămân pe disc.",
+					"Când apeși „Exportă”, Grip caută numele fiecărei bucăți, le ia pe cele pe care le are și le encodează pe celelalte. Sunetul nu e împărțit așa. Schimbi ceva din el, și se face tot din nou. Totul merge cam de 90 de ori mai repede decât se redă, așa că un video de zece minute are nevoie de vreo șapte secunde."
+				]
+			},
+			{
+				"id": "warm",
+				"title": "Bucățile care arătau mai rău",
+				"body": [
+					"Când am pus bucățile cap la cap, cele făcute după o modificare au ieșit mai rău decât restul. Un encoder hotărăște cât detaliu îi dă unui cadru și după ce a văzut până atunci. Al nostru fusese pornit în mijlocul unui video și nu văzuse nimic. Dădea prea puțin, și o ținea așa 14 secunde.",
+					"Acum își ia avânt. Înainte să facă o bucată din mijloc, encoderul primește cele opt secunde de dinaintea ei, iar partea aceea o aruncăm. Comparăm rezultatul cu un video făcut dintr-un foc, cu VMAF, un scor de la 0 la 100 pentru cât de aproape arată un video de originalul lui. Între cele două e o diferență de cel mult 0,05."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Când o ia totuși de la capăt",
+				"body": [
+					"Bucățile stau pe o grilă fixă, câte una la fiecare două secunde de la începutul videoului. Dacă tai 1,3 secunde, tot ce e după tăietură cade între linii, iar bucățile acelea se fac toate din nou. Am rezolva asta cu o grilă nouă la fiecare clip. Încă n-am făcut-o.",
+					"Un GIF pornește de la zero când apeși „Exportă”, la fel și un video cu [limită de mărime](features/file-size).",
+					"Bucățile ocupă și loc. Grip păstrează cel mult 20 GB, le aruncă pe cele nefolosite de cel mai mult timp și nu mai adaugă altele când pe disc au rămas ultimii 20 GB. O versiune nouă de Grip pornește fără niciuna, pentru că s-ar putea să deseneze altfel un cadru."
+				]
+			}
+		],
+		"related": [
+			"glossary/b-frame",
+			"features/every-format",
+			"features/file-size",
+			"blog/one-time-map"
+		]
+	},
+	"why-screen-recordings-look-washed-out": {
+		"title": "De ce arată spălăcit înregistrările de ecran",
+		"description": "Urmărim un gri de pe ecran în fișier și apoi pe un site, până dăm de eticheta care îl deschide la culoare. Plus reparația lansată în noiembrie și retrasă.",
+		"lede": "Pune-ți aplicația lângă o înregistrare a ei. Griul din bara laterală e mai deschis în video. Negrul e tot negru, albul e tot alb, iar ce e între ele arată ca o haină spălată de prea multe ori. De culoare nu s-a atins nimeni.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "label",
+				"title": "Un număr și o etichetă",
+				"body": [
+					"Un pixel gri e salvat ca un număr. Ia 128, cam la jumătatea drumului dintre negru, care e 0, și alb, care e 255.",
+					"Numărul singur nu spune cât de luminos trebuie să fie pixelul. Asta depinde de o curbă, și există mai multe. Aplicațiile de pe ecran folosesc mai ales una numită sRGB. Videoul are curba lui, dintr-un standard numit BT.709. Așa că un fișier video poartă o etichetă care spune pentru ce curbă au fost făcute numerele din el.",
+					"Curbele se întâlnesc la negru și la alb, iar între ele nu. Pune eticheta greșită pe un video, și playerul face fiecare gri puțin mai deschis sau mai închis decât era. Când toate devin mai deschise, videoul arată spălăcit."
+				]
+			},
+			{
+				"id": "capture",
+				"title": "Eticheta greșită de la început",
+				"body": [
+					"Pe Mac, imaginea ecranului vine din ScreenCaptureKit, de la Apple. Ne dă numerele corecte cu eticheta greșită. Un 128 de pe ecranul tău ajunge tot 128, dar marcat ca BT.709. Salvează-l așa, iar QuickTime crede eticheta și arată 139.",
+					"Așa că Grip schimbă eticheta fiecărui cadru în sRGB înainte să îl salveze. Numerele rămân cum sunt.",
+					"Înregistrările de dinainte de reparația asta au încă eticheta veche, iar noi nu ne întoarcem să îți schimbăm fișierele. Când redai una dintre ele în Grip, fiecare pixel trece prin asta pe cipul grafic:",
+					{
+						"code": "let linear = select(pow((s + 0.055) / 1.055, vec3f(2.4)), s / 12.92, s <= vec3f(0.04045));\nreturn pow(linear, vec3f(1.0 / 1.961));"
+					},
+					"Prima linie scoate curba sRGB. A doua o desface pe cea cu care macOS arată BT.709, adică numărul ridicat la puterea 1,961. Intră 139 și iese 128."
+				]
+			},
+			{
+				"id": "export",
+				"title": "Reparația pe care am retras-o",
+				"body": [
+					"Dacă eticheta cinstită mergea la înregistrări, trebuia să meargă și la exporturi. Pe 2 noiembrie, în versiunea 0.28.1, le-am marcat și pe ele ca sRGB. Notele versiunii spuneau „culorile rămân exacte și nu mai par spălăcite în QuickTime”. În QuickTime, așa și era.",
+					"Apoi, pe unele site-uri, părțile întunecate din videouri s-au făcut negre. Un site care îți primește videoul își face de obicei propria copie și o vrea în BT.709. Citea eticheta noastră, vedea sRGB și convertea. Un gri închis de 17 ieșea 7, adică aproape nimic.",
+					"Un video are eticheta asta în două locuri, o dată în fișier și o dată în fluxul video. Noi o schimbaserăm doar pe cea din fișier. Nu ajută nici dacă o schimbi și pe cealaltă, pentru că unele site-uri o citesc pe aceea și convertesc la fel.",
+					"Așa că de la versiunea 0.44, de pe 19 noiembrie, exporturile noastre spun BT.709 în ambele locuri, iar numerele sunt în continuare cele de pe ecranul tău. Strict vorbind, eticheta aceea e greșită. E și cea pe care site-urile o lasă în pace.",
+					"Are un preț. QuickTime deschide din nou griurile, așa că un 136 arată ca 146, cum face și cu alte videouri de pe web. Am preferat asta în locul umbrelor negre. Un player doar arată videoul mai deschis, iar fișierul tău e tot bun. Când îl convertește un site, detaliile întunecate dispar din copia lui."
+				]
+			},
+			{
+				"id": "missing",
+				"title": "Când cade eticheta",
+				"body": [
+					"Un clip poate să pălească și din alt motiv. Pe cele din README-ul nostru le micșorăm înainte să le punem acolo, iar la pasul acela se pierde eticheta. Un browser care nu găsește nicio etichetă pe un video presupune BT.709, așa că ferestrele noastre întunecate s-ar face gri, deși originalele sunt bune. Scriptul care face clipurile pune eticheta la loc.",
+					"Dacă înregistrările tale arată palid abia după ce au trecut prin alt program, verifică întâi asta. Eticheta se pierde ușor și nu te anunță nimeni."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Cum testăm",
+				"body": [
+					"Un test face un gri de 128 cu eticheta greșită, așa cum îl predă macOS, și îl înregistrează. În fișier trebuie să scrie 128 și trebuie să scrie sRGB.",
+					"Altul exportă trei culori: un gri dintr-o înregistrare veche, un gri dintr-una nouă și un roșu pur. Fiecare trebuie să iasă la cel mult trei trepte de unde a pornit, cu BT.709 pe etichetă."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ce încă nu se potrivește",
+				"body": [
+					"În QuickTime, un export arată puțin mai deschis decât în Grip. Nu știm nicio etichetă care să fie corectă acolo și sigură pe orice site.",
+					"În plus, Grip înregistrează în sRGB, iar multe ecrane de Mac pot arăta culori mai puternice decât încap în sRGB. Gama aceea mai largă se numește [Display P3](glossary/display-p3). Dacă aplicația ta are o culoare de accent foarte vie, în înregistrare își pierde puțin din forță. Capturile de ecran o păstrează."
+				]
+			}
+		],
+		"related": [
+			"glossary/display-p3",
+			"guides/youtube-export-settings",
+			"features/every-format"
+		]
+	}
+}

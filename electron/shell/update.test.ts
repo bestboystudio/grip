@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setLogSink } from '../log.ts'
 import { cancelQuit, confirmQuit, quitSettled } from '../work.ts'
-import { awayRefusal, cue, heldWhileAway, FEED_GONE, nextCheck, offered, readCue, readLater, updateError, type Seen } from './updating.ts'
+import { awayRefusal, cue, feedGone, heldWhileAway, nextCheck, offered, readCue, readLater, updateError, type Seen } from './updating.ts'
 import { offline } from './errors.ts'
 
 const lines: string[] = []
@@ -75,8 +75,8 @@ test('a failing feed is asked less often, a dead one says so, and offline is no 
   assert.equal(nextCheck(3, 0, 4 * h), 16 * h)
   assert.equal(nextCheck(9, 0, 4 * h), 24 * h, 'a day at most')
   const dead = Object.assign(new Error('404 \n"method: GET url: https://github.com/old/grip/releases.atom\\n\\nPlease double check"'), { statusCode: 404, name: 'HttpError' })
-  assert.equal(updateError(dead), FEED_GONE)
-  assert.equal(updateError('Error: HttpError: 404 '), FEED_GONE)
+  assert.equal(updateError(dead), feedGone())
+  assert.equal(updateError('Error: HttpError: 404 '), feedGone())
   assert.match(updateError(Object.assign(new Error('503'), { statusCode: 503 })), /Try again later/, 'an outage is not a dead feed')
   for (const e of ['net::ERR_INTERNET_DISCONNECTED', 'net::ERR_NAME_NOT_RESOLVED', 'net::ERR_NETWORK_IO_SUSPENDED']) {
     assert.ok(offline(new Error(e)), e)

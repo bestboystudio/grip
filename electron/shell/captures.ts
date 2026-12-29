@@ -4,10 +4,11 @@
 // A screenshot that went to the clipboard lives in <userData>/Screenshots ($TMPDIR gets purged)
 // while the list points at it. One on the Desktop is the user's: never deleted.
 import electron, { type NativeImage } from 'electron'
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { open, readFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import type { Project, Shape } from '../../src/shared/project.ts'
+import { clock, date, t } from '../../src/shared/i18n.ts'
 import { recentProjects, type RecentProject } from '../projects.ts'
 import { pngInfo } from './png.ts'
 import { log } from '../log.ts'
@@ -61,9 +62,16 @@ function save(before: Capture[], after: Capture[]) {
   }
 }
 
+/** `c` on the list, which loses the captures whose file is gone, and with each the image under its marks:
+ *  that shows what was pixelated. Images left by the versions that kept those go too. */
 export function addCapture(c: Capture) {
-  const list = captures()
-  save(list, remember(list, c))
+  const list = remember(captures(), c)
+  save(read(), list)
+  const kept = new Set(list.map((x) => x.marks?.raw))
+  const dir = join(shotsDir(), 'Unmarked')
+  try {
+    for (const f of readdirSync(dir)) if (!kept.has(join(dir, f))) rmSync(join(dir, f), { force: true })
+  } catch {} // no folder: nothing was ever drawn on
 }
 
 /** A capture moved: a project renamed (a shot's own too), a screenshot saved to the Desktop. */
@@ -84,33 +92,26 @@ export function linkProject(path: string, project: string) {
 /** Finder's groups for Recents: "Today", "Yesterday", "Previous 7 Days", "Previous 30 Days", then the
  *  month for this year ("October") and the year before it ("2025"). */
 export function period(at: number, now = new Date()): string {
+  const days = daysAgo(at, now)
+  if (days < 1) return t('Today')
+  if (days < 2) return t('Yesterday')
+  if (days < 7) return t('Previous 7 Days')
+  if (days < 30) return t('Previous 30 Days')
+  return date(at, new Date(at).getFullYear() === now.getFullYear() ? { month: 'long' } : { year: 'numeric' })
+}
+
+/** Whole days on the calendar: a spring day lasts 23 hours. */
+function daysAgo(at: number, now: Date): number {
   const d = new Date(at)
-  const days = (Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5
-  if (days < 1) return 'Today'
-  if (days < 2) return 'Yesterday'
-  if (days < 7) return 'Previous 7 Days'
-  if (days < 30) return 'Previous 30 Days'
-  return d.getFullYear() === now.getFullYear() ? d.toLocaleDateString([], { month: 'long' }) : String(d.getFullYear())
+  return (Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5
 }
 
 /** "10:27" under Today and Yesterday, "Oct 6, 10:27" under the rest. */
-function when(at: number, now: Date): string {
-  const d = new Date(at)
-  const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-  return /^(Today|Yesterday)$/.test(period(at, now)) ? time : `${d.toLocaleDateString([], { month: 'short', day: 'numeric' })}, ${time}`
-}
+const when = (at: number, now: Date) => date(at, { ...(daysAgo(at, now) >= 2 && { month: 'short', day: 'numeric' }), hour: 'numeric', minute: '2-digit' })
 
-/** "00:24", "1:02:03", as the result card shows a duration. */
-function clock(t: number): string {
-  const s = Math.floor(t)
-  const mm = String(Math.floor(s / 60) % 60).padStart(2, '0')
-  const ss = String(s % 60).padStart(2, '0')
-  return s >= 3600 ? `${Math.floor(s / 3600)}:${mm}:${ss}` : `${mm}:${ss}`
-}
-
-/** A file's name as a row shows it: "Recording" or "Screenshot" for the name Grip gave it, whose date
- *  the row's time and header already say. */
-const named = (file: string) => /^(Recording|Screenshot) \d{4}-\d\d-\d\d at /.exec(file)?.[1] ?? file
+/** A file's name as a row shows it: "Recording" or "Screenshot" for the name Grip gave it (recordingName), in
+ *  whatever language it spoke then, whose date the row's time and header already say. */
+const named = (file: string) => /^(.+?) \d{4}-\d\d-\d\d\b.* \d\d\.\d\d\.\d\d/.exec(file)?.[1] ?? file
 
 export interface Recent {
   path: string // the screenshot or the .grip bundle

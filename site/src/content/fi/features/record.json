@@ -1,0 +1,562 @@
+{
+	"record-any-source": {
+		"title": "Näyttö, kamera, mikrofoni ja ääni yhdellä kertaa",
+		"description": "Näytön nauhoitus Macilla kameran ja äänen kanssa. Nauhoita ikkuna, alue tai koko näyttö, ja puhe osuu huuliin vielä tunninkin jälkeen.",
+		"lede": "Videolla suusi menee kiinni. Puoli sekuntia myöhemmin kuuluu ”kiitos kun katsoit”. Kamera ja mikrofoni kävivät kumpikin omaa aikaansa, ja viidenkymmenen minuutin jälkeen sen huomaa. Gripissä ne käyvät saman kellon mukaan kuin näyttö ja Macin ääni. Valitse näyttö, ikkuna tai alue, laita päälle mitä tarvitset ja paina `↩︎`.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Nauhoitus auki Gripin editorissa. Aikajanalla on kuvia näytöltä, niiden alla puhe sinisenä aaltona ja painetut näppäimet omalla rivillään.",
+			"caption": "Yksi nauhoitus editorissa. Puhe ja näppäimet ovat erillään kuvasta, joten voit muuttaa yhtä ja jättää loput rauhaan."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Näin nauhoitat",
+				"body": [
+					{
+						"steps": [
+							"Paina pikanäppäintäsi.",
+							"Klikkaa työkalupalkin lähdenappia ja valitse ”Näyttö”, ”Ikkuna” tai ”Alue”.",
+							"Klikkaa kameraa ja mikrofonia ja valitse omasi luettelosta.",
+							"Vedä hiirellä alue tai osoita ikkunaa tai näyttöä, jonka haluat nauhoittaa.",
+							"Paina `↩︎`. Nauhoitus alkaa, kun 3-2-1 on laskettu.",
+							"Pysäytä painamalla pikanäppäintä uudelleen."
+						]
+					},
+					{
+						"list": [
+							"**Kamera ja mikrofoni ovat pois päältä, kunnes valitset ne.** [Macin toistama ääni](features/system-audio) on päällä alusta asti. Grip muistaa valintasi seuraavaan kertaan.",
+							"**Sano jotain, ennen kuin painat `↩︎`.** Mikrofonikuvakkeen alla oleva pieni palkki liikkuu, kun Grip kuulee sinut.",
+							"**Muiden alle jäänyt ikkuna löytyy luettelosta.** Klikkaa lähdenappia hiiren oikealla, niin näet kaikki avoimet ikkunat. Lähtölaskenta alkaa, kun valitset niistä yhden.",
+							"**Puhelinkin käy.** Saman valikon kohta ”Laite” [nauhoittaa iPhonen tai iPadin kaapelin kautta](features/record-iphone)."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kenelle tästä on apua",
+				"body": [
+					{
+						"list": [
+							"[**Opettajat**](for/teachers). Murtoluvut veivät tällä kertaa 50 minuuttia. Kun kysyt aivan lopuksi ”onko kysyttävää?”, huulesi liikkuvat yhä sanojen tahdissa.",
+							"[**Myyjät**](for/sales). Myyntiputken taulukko on auki heti demon vieressä. Valitset lähteeksi demon ikkunan, eikä taulukko näy videolla, vaikka se liukuisi päälle.",
+							"[**Videoiden tekijät**](for/creators). Esittelemässäsi ohjelmassa on intro, joka soi kaksi kertaa niin lujaa kuin sinä puhut. Se on omalla raidallaan, joten lasket sen 50 prosenttiin etkä nauhoita mitään uudelleen.",
+							"[**Kehittäjät**](for/developers). Bugi on kakkosnäytöllä, ja kursorisi myös. Työkalupalkki odottaa siellä jo. Kun lähteenä on ”Näyttö”, `↩︎` nauhoittaa sen näytön, jolla kursori on."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Näin se toimii",
+				"body": [
+					"Nauhoitus on kourallinen erillisiä tiedostoja: näyttö, kamera, mikrofoni, Macin ääni ja lista klikkauksistasi ja näppäimistäsi. Kursoria ei näytön tiedostossa ole ollenkaan. Grip piirtää sen uudelleen tuon listan mukaan, joten voit [tehdä siitä sulavamman tai isomman](features/smooth-cursor) vielä jälkikäteen.",
+					"Vaikeinta on aika. Jokaisella mikrofonilla on oma käsityksensä siitä, kuinka pitkä sekunti on, ja mikrofoni, joka käy 0,03\u00a0% liian nopeasti, on tunnin päästä kokonaisen sekunnin edellä. Siksi Grip vertaa ääntä koko ajan Macin kelloon. Kun ero kasvaa millisekuntiin, Grip lisää tai pudottaa yhden näytteen, joka on 1/48\u00a0000 sekuntia. Sitä ei kuule. Testimme ajaa tuollaista liian nopeaa mikrofonia tunnin, ja lopussa ero on alle 1,5 millisekuntia.",
+					"Näyttö nauhoittuu omina pikseleinään, enintään 60 ruutua sekunnissa. Kamera nauhoittaa 1080p-kuvaa, 30 ruutua sekunnissa.",
+					"Ikkuna nauhoittuu yksin ja ilman varjoaan, ja Grip pysyy mukana, kun siirrät sitä. Jos suljet ikkunan, nauhoitus päättyy siihen ja tallentuu.",
+					"Yhteen nauhoitukseen mahtuu yksi kuvan lähde, yksi kamera ja yksi mikrofoni. Kahta näyttöä ei voi nauhoittaa yhtä aikaa, eikä vieraalle saa omaa mikrofonia."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Voinko nauhoittaa pelkän kameran?",
+				"answer": "Et, näyttö tulee aina mukaan. Nauhoita molemmat ja [anna kameran täyttää koko kuva](features/camera-layouts) editorissa."
+			},
+			{
+				"question": "Eikö Mac osaa tätä jo itse?",
+				"answer": "Osittain. `⇧⌘5` nauhoittaa näytön ja mikrofonin. Kamera on erillinen nauhoitus QuickTime Playerissa, ja yhdistät ne itse. [Tässä oppaassa](guides/how-to-record-screen-and-camera-on-mac) on vaiheet."
+			},
+			{
+				"question": "Mitä lupia se pyytää?",
+				"answer": "Lupaa ”Näytön ja järjestelmän äänen tallennus”, kun otat Gripin käyttöön, ja lupaa ”System & App Protection Override” (ennen macOS 27:ää ”Käyttöapu”, ennen versiota 27.3 ”Laitehallinta ja tietojen käyttö”), jos haluat näppäimet videolle. Kamerasta ja mikrofonista macOS kysyy, kun valitset ne ensimmäisen kerran."
+			},
+			{
+				"question": "Millä Macilla se toimii, ja mitä se maksaa?",
+				"answer": "Macilla, jossa on Applen siru ja macOS 15 tai uudempi. Se on ilmainen, myös työkäytössä, eikä nauhoittamiseen tarvita tiliä."
+			}
+		],
+		"related": ["guides/how-to-record-your-screen-on-mac", "features/system-audio", "glossary/picture-in-picture"],
+		"audiences": ["teachers", "sales", "creators", "developers"],
+		"others": ["capture"]
+	},
+	"system-audio": {
+		"title": "Nauhoita ääni, jota Macisi toistaa",
+		"description": "Näytön ja äänen nauhoitus Macilla ilman ajureita. Järjestelmän ääni ja mikrofoni ovat omilla raidoillaan, ja kummallakin on oma voimakkuutensa.",
+		"lede": "Nauhoitit bugin todistaaksesi, että se piippaa kahdesti, ja vastaus kuuluu: ”missä ääni on?” Aiheellinen kysymys, video on mykkä. Grip nauhoittaa näytön mukana sen, mitä Macisi toistaa, ja se on päällä alusta asti. Puheesi menee omalle raidalleen, joten voit hiljentää ohjelmaa ja jättää itsesi ennalleen.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Näin nauhoitat äänen",
+				"body": [
+					{
+						"steps": [
+							"Paina pikanäppäintäsi ja valitse, mitä nauhoitat.",
+							"Etsi työkalupalkista kuvake, jossa on nuotti näytön päällä. Jos se on yliviivattu, klikkaa sitä.",
+							"Valitse sen vierestä mikrofonisi, jos haluat myös puhua.",
+							"Paina `↩︎` ja toista ääni.",
+							"Pysäytä painamalla pikanäppäintä uudelleen."
+						]
+					},
+					{
+						"list": [
+							"**Käytä kuulokkeita, kun puhut.** Ilman niitä mikrofoni kuulee kaiuttimet, ja jokainen ääni on videolla kahdesti. Sitä kaikua Grip ei poista.",
+							"**Säädä äänenvoimakkuudet nauhoituksen jälkeen.** Klikkaa kortista ”Muokkaa” ja avaa Ääni-välilehti. Mikrofonilla ja järjestelmän äänellä on kummallakin oma liukusäädin, 0-200\u00a0%.",
+							"**Yhdelle kovaääniselle kohdalle voi antaa oman voimakkuuden.** Klikkaa klippiä aikajanalla hiiren oikealla ja muuta sen järjestelmän ääntä. Muu video pysyy ennallaan."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kenelle tästä on apua",
+				"body": [
+					{
+						"list": [
+							"[**Testaajat**](for/qa). Chat-widget kilahtaa, vaikka se on mykistetty. Kirjasit sen viime viikolla, ja tiketti palasi merkinnällä ”ei toistettavissa”. Tällä kertaa mukana on video, ja kaikki kuulevat sen.",
+							"[**Videoiden tekijät**](for/creators). Esittelet syntetisaattoria, ja se peittää äänesi. Lasket sen editorissa 60 prosenttiin, eikä sooloa tarvitse soittaa uudelleen.",
+							"[**Opettajat**](for/teachers). Oppitunnilla on 40 sekuntia valaan laulua. Lapset kuulevat kotona valaan eivätkä sinua esittämässä valasta.",
+							"[**Asiakastuki**](for/support). Asiakas sanoo, että puheluwidget soi väärällä äänellä. Annat sen soida kerran nauhoituksen aikana, ja kehittäjät kuulevat sen itse."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Näin se toimii",
+				"body": [
+					"Ajuria ei asenneta. macOS osaa antaa ohjelmalle toistamansa äänen samalla tavalla kuin näytön kuvan, ja Grip pyytää molemmat yhdessä. Siksi Järjestelmäasetusten kytkimen nimi on ”Näytön ja järjestelmän äänen tallennus”.",
+					"Yhden ikkunan nauhoitus oli ennen poikkeus. macOS antaa silloin vain sen ohjelman äänen, jonka ikkuna on kyseessä. Jos nauhoitit selainta ja puhelu oli käynnissä toisessa ohjelmassa, puhelu puuttui videolta. Nyt Grip avaa äänelle toisen virran, ja saat kaiken, mitä Macisi toistaa, valitsit mitä tahansa.",
+					"Kaikki tarkoittaa kaikkea. Yhtä ohjelmaa ei voi valita, joten sulje musiikki ja tiimin chat, ennen kuin aloitat. Grip jättää pois vain omat äänensä ja macOS:n ilmoitusbannerit äänineen. Jos etsimäsi piippaus tulee ilmoituksesta, älä luota siihen, että se on mukana.",
+					"Taustamelun poisto koskee vain mikrofoniasi, joten syntetisaattori kuulostaa samalta kuin huoneessa. Aivan lopuksi limitteri vahtii molempia raitoja yhdessä, eikä ääni säröydy, vaikka nostat toisen 200 prosenttiin."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Osaako Mac tämän ilman erillistä ohjelmaa?",
+				"answer": "Osaa, macOS 27:stä alkaen. Paina `⇧⌘5`, avaa ”Valinnat” ja valitse ”Sisällytä järjestelmän ääni”. [Tämä opas](guides/how-to-record-system-audio-on-mac) kertoo, miten se käy myös vanhemmissa versioissa."
+			},
+			{
+				"question": "Jätin sen vahingossa päälle. Voinko mykistää sen jälkikäteen?",
+				"answer": "Voit, koko videosta tai yhdestä klipistä. Se on oma raitansa, joten puheesi ei muutu."
+			},
+			{
+				"question": "Nauhoittaako se iPhoneni äänen?",
+				"answer": "Nauhoittaa, kun [nauhoitat puhelimen kaapelin kautta](features/record-iphone). Sama nuottikuvake kytkee sen päälle ja pois."
+			},
+			{
+				"question": "Voinko tallentaa pelkän äänen?",
+				"answer": "Et. Grip vie MP4:n, jossa ääni on mukana, tai GIF:n, jossa sitä ei ole."
+			},
+			{
+				"question": "Onko Grip ilmainen?",
+				"answer": "On, myös työkäytössä, eikä nauhoittamiseen tarvita tiliä. Grip toimii Macilla, jossa on Applen siru ja macOS 15 tai uudempi."
+			}
+		],
+		"related": ["guides/how-to-record-system-audio-on-mac", "features/record-any-source", "use/bug-report"],
+		"audiences": ["qa", "creators", "teachers", "support"]
+	},
+	"record-iphone": {
+		"title": "Nauhoita iPhonen tai iPadin näyttö Macilla",
+		"description": "Nauhoita iPhonen tai iPadin näyttö Macille USB-kaapelilla, äänet mukana. Saat puhelimen omat pikselit ja halutessasi iPhone-kehyksen niiden ympärille.",
+		"lede": "Kukaan ei halunnut nähdä peukaloasi. Mutta kun kuvaat puhelinta toisella puhelimella, peukalo saa pääosan, ja vieressä loistaa kattolampun heijastus. Liitä iPhone Maciin, niin Grip nauhoittaa itse näytön äänineen kaapelin kautta. Jos haluat puhelimen sen ympärille, lisäät piirretyn editorissa.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Näin nauhoitat puhelimen",
+				"body": [
+					{
+						"steps": [
+							"Liitä iPhone tai iPad kaapelilla ja anna sen pääsykoodi.",
+							"Paina pikanäppäintäsi ja klikkaa työkalupalkin lähdenappia.",
+							"Valitse puhelimesi nimi kohdasta ”Laite”. Lähtölaskenta 3-2-1 alkaa heti.",
+							"Käytä ohjelmaa puhelimella.",
+							"Pysäytä painamalla pikanäppäintä Macilla.",
+							"Klikkaa kortista ”Muokkaa”, avaa Tausta-välilehti ja valitse laitekehykseksi ”iPhone”."
+						]
+					},
+					{
+						"list": [
+							"**Valitse mikrofoni ja kamera ensin.** Ne nauhoittuvat yhdessä puhelimen kanssa, ja kun olet valinnut laitteen, jäljellä on enää lähtölaskenta.",
+							"**Käännä puhelin, ennen kuin aloitat.** Grip pitää ensimmäisen ruudun suunnan. Jos käännät puhelinta kesken nauhoituksen, se osa näkyy kyljellään.",
+							"**Katso puhelinta.** Mac ei näytä siitä livekuvaa, kun nauhoitat.",
+							"**Pidä sen näyttö päällä.** Lukittu puhelin ei lähetä kuvaa."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kenelle tästä on apua",
+				"body": [
+					{
+						"list": [
+							"[**Kehittäjät**](for/developers). Simulaattorissa kaikki oli kunnossa. Oikeassa puhelimessa näppäimistö peittää Maksa-napin, ja nyt pull requestissa on siitä video.",
+							"[**Yksinyrittäjät**](for/founders). Laskeutumissivulle menee nauhoitus iPhone-kehyksessä. Päivän julkaisuun valitset ”Ei kehystä” ja viet samat kymmenen sekuntia uudelleen.",
+							"[**Testaajat**](for/qa). Testi-iPad kaatuu, kun avaat kolmannen kuvan. Nauhoitat sen kaapelin kautta, joten videota ei tarvitse kaivaa Kuvat-ohjelmasta ja lähettää itselleen.",
+							"[**Designerit**](for/designers). Kaikki ovat katselmoineet prototyypin selainikkunassa, jossa välilehtipalkki näyttää hyvältä. Puhelimessa se on liian lähellä reunaa, ja tällä kertaa kaikki näkevät sen."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Näin se toimii",
+				"body": [
+					"Macin silmissä siihen liitetyn iPhonen näyttö on melkein kuin kamera. Grip nauhoittaa sen, mitä puhelin lähettää, pikseli pikseliltä, joten 402 pisteen levyisestä iPhonesta tulee video, jonka koko on 1206 × 2622. Siksi macOS haluaa tähän myös luvan ”Kamera”, vaikka oma kamerasi olisi pois päältä.",
+					"Sormeasi puhelin ei lähetä. Grip ei näe napautuksiasi, joten klikkausefektejä ja automaattisia zoomauksia ei tule. Zoomaukset lisäät käsin: paina editorissa `Z` ja klikkaa kohtaa esikatselussa. Myös [näytölle piirtävä kynä](features/draw-while-recording) on pois käytöstä, koska se piirtää Macin näytöille.",
+					"Kehys tulee kuvan ympärille eikä rajaa siitä mitään. Kun pidät puhelinta nauhoittaessa vaakasuunnassa, kehyskin kääntyy kyljelleen. Kehyksiä on yksi iPhonelle ja yksi iPadille, eikä mallia tai väriä valita luettelosta. iPhone-kehyksessä on Dynamic Island. Jos omassa puhelimessasi ei ole, musta pilleri peittää palan ohjelmastasi, ja video voi näyttää paremmalta ilman kehystä.",
+					"Jos joku kompastuu kaapeliin, nauhoitus päättyy siihen, ja Grip tallentaa kaiken siihen asti."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Puhelimeni ei ole luettelossa. Mitä nyt?",
+				"answer": "Anna puhelimen pääsykoodi ja avaa valikko uudelleen. Jos puhelinta ei vieläkään näy, kokeile toista kaapelia, sillä osa niistä vain lataa."
+			},
+			{
+				"question": "Toimiiko se ilman kaapelia?",
+				"answer": "Ei. Grip näkee vain puhelimen, joka on kiinni kaapelissa."
+			},
+			{
+				"question": "Eikö QuickTime Player osaa tätä?",
+				"answer": "Osaa, se nauhoittaa liitetyn iPhonen. [Vaiheet ovat täällä](guides/how-to-record-an-iphone-screen-on-mac). Käytä Gripiä, kun haluat mukaan myös kehyksen tai omat kasvosi ohjelman viereen."
+			},
+			{
+				"question": "Voinko ottaa puhelimesta kuvakaappauksen?",
+				"answer": "Et Macilla. Ota se puhelimella, lähetä se Macille ja pudota PNG Gripiin, niin voit [laittaa sen taakse taustakuvan](features/screenshot-editor)."
+			},
+			{
+				"question": "Mitä tarvitsen?",
+				"answer": "Macin, jossa on Applen siru ja macOS 15 tai uudempi, sekä kaapelin. Grip on ilmainen, myös työkäytössä."
+			}
+		],
+		"related": ["use/iphone-bug", "guides/how-to-record-an-iphone-screen-on-mac", "features/device-frames"],
+		"audiences": ["developers", "founders", "qa", "designers"]
+	},
+	"camera-bubble": {
+		"title": "Kamerakupla, joka pitää katseesi ylhäällä",
+		"description": "Kelluva kamerakupla Macille. Katso kameraan, kun nauhoitat näyttöä, ja valitse webkameran kuvan paikka videolla vasta nauhoituksen jälkeen.",
+		"lede": "Katso jokin omista videoistasi ja seuraa silmiä. Ne katsovat koko ajan alas vasemmalle, koska siellä oli se pieni kuva kasvoistasi. Grip laittaa kuvan näytön yläreunaan, aivan kameran alle. Vilkuilet kasvojasi yhä kymmenen sekunnin välein. Mutta nyt se näyttää katsekontaktilta.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Näin käytät sitä",
+				"body": [
+					{
+						"steps": [
+							"Paina pikanäppäintäsi.",
+							"Klikkaa työkalupalkin kamerakuvaketta ja valitse kamerasi. Kupla ilmestyy näytön yläreunaan.",
+							"Vedä alue, paina `↩︎` ja puhu kuplalle.",
+							"Pysäytä painamalla pikanäppäintä ja klikkaa kortista ”Muokkaa”.",
+							"Avaa Kamera-välilehti ja valitse kasvoillesi kulma tai vedä ne paikalleen esikatselussa."
+						]
+					},
+					{
+						"list": [
+							"**Se himmenee, kun viet kursorin sen päälle.** Näet, mitä sen alla on, mutta klikkaus osuu silti kuplaan. Vedä se sivuun, jos tarvitset sen alla olevaa nappia.",
+							"**Se pysyy siinä, mihin sen pudotat.** Jokainen näyttö muistaa oman paikkansa. Kun päästät irti lähellä yläreunan keskikohtaa, kupla asettuu takaisin kameran alle.",
+							"**Sen voi piilottaa.** Klikkaa kamerakuvaketta ja ota ”Näytä kameran esikatselu” pois käytöstä. Kamera nauhoittaa silti."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kenelle tästä on apua",
+				"body": [
+					{
+						"list": [
+							"[**Myyjät**](for/sales). Ostajasi on yhdeksän aikavyöhykkeen päässä ja katsoo tämän aamiaisella. Nauhoitit sen yksin työpöytäsi ääressä, ja katsot ostajaa silmiin, kun sanot hinnan.",
+							"[**Videoiden tekijät**](for/creators). Vasemmalla sojottaa hiuksia. Kupla toimii kuin peili, joten saat ne ojennukseen ensimmäisellä yrityksellä, eikä itse kupla näy videolla.",
+							"[**Opettajat**](for/teachers). Selität valikkoa, joka aukeaa juuri kuplan taakse. Viet kursorin sinne, ja kasvosi väistyvät rivin 3 tieltä.",
+							"[**Etätiimit**](for/remote-teams). Muokkasit taulukkoa kymmenen minuuttia, eikä sen päällä ollut mitään. Tiimisi saamalla videolla kasvosi ovat oikeassa alakulmassa, tai vasemmalla, jos summat ovat oikealla."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Näin se toimii",
+				"body": [
+					"Kupla on vain sinua varten. Grip jättää omat ikkunansa pois nauhoituksesta, ja kameran kuva menee omaan tiedostoonsa, 1080p:nä. Videon alussa kasvosi ovat oikeassa alakulmassa, oli kupla missä tahansa. Ensin teimme tämän väärin: kun siirsit kuplan pois tieltä, kasvosi siirtyivät videollakin.",
+					"Grip ei tiedä, missä kamerasi on. Se tähtää näytön yläreunan keskelle, jossa Macin oma kamera on ja johon useimmat webkamerat kiinnitetään. Jos omasi on jalustalla vasemmalla, vedä kupla kerran sinne.",
+					"Kasvosi näkyvät peilikuvana sekä kuplassa että videolla. Jos paidassasi on tekstiä, ota Kamera-välilehdeltä ”Peilaa” pois käytöstä, tai muut lukevat sen väärin päin.",
+					"Jos kamera irtoaa, kupla kertoo siitä. Se ei näytä tilalla toista kameraa, koska sitä ei nauhoiteta.",
+					"Kupla on aina pyöreä ja aina samankokoinen. Eikä Grip korjaa katsettasi videolla. Jos katsot muualle, katsot muualle."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Voinko suurentaa kasvojani videolla?",
+				"answer": "Voit, Kamera-välilehden liukusäätimellä ”Koko”. Voit myös [täyttää niillä koko kuvan](features/camera-layouts) intron ajaksi ja palata sen jälkeen kulmaan."
+			},
+			{
+				"question": "Voinko käyttää kamerana iPhonea?",
+				"answer": "Voit, jos macOS tarjoaa sitä kameraksi. Silloin se on Gripin luettelossa."
+			},
+			{
+				"question": "Voinko pitää siellä ylhäällä myös muistiinpanoni?",
+				"answer": "Voit. [Puhujan muistiinpanot](features/speaker-notes) avautuvat nekin ylös keskelle, joten vedä toinen niistä sivuun."
+			},
+			{
+				"question": "Lähetetäänkö kamerani kuva jonnekin?",
+				"answer": "Ei. Se nauhoittuu Macillesi ja pysyy siellä, kunnes jaat videon."
+			},
+			{
+				"question": "Millä Macilla se toimii?",
+				"answer": "Macilla, jossa on Applen siru ja macOS 15 tai uudempi. Se on ilmainen, myös työkäytössä."
+			}
+		],
+		"related": ["features/camera-layouts", "use/read-a-script-on-camera", "guides/how-to-record-screen-and-camera-on-mac"],
+		"audiences": ["sales", "creators", "teachers", "remote-teams"]
+	},
+	"speaker-notes": {
+		"title": "Puhujan muistiinpanot, jotka vain sinä näet",
+		"description": "Teleprompteri näytön nauhoitukseen Macilla. Muistiinpanosi rullaavat kameran lähellä omaa tahtiasi, eivätkä ne näy videolla.",
+		"lede": "Kolme. Kaksi. Yksi. Ja toinen lause katosi päästä. Hetki sitten keittiössä se oli vielä tallessa. Gripissä on muistiinpanoille pieni ikkuna, joka avautuu lähelle kameraa ja rullaa, kun puhut. Voit jättää sen suoraan nauhoitettavan ohjelman päälle, eikä se näy videolla.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Näin otat ne käyttöön",
+				"body": [
+					{
+						"steps": [
+							"Paina pikanäppäintäsi.",
+							"Klikkaa työkalupalkin ratasta ja valitse ”Näytä puhujan muistiinpanot”.",
+							"Kirjoita, mitä haluat sanoa, tai liitä se.",
+							"Vedä hiirellä haluamasi alue ja paina `↩︎`.",
+							"Kun 3-2-1 on laskettu, paina `⌥⌘.` ja ala lukea."
+						]
+					},
+					{
+						"list": [
+							"**Etsi oma vauhtisi kerran.** Alussa se on 20 riviä minuutissa. Kun teksti rullaa, näkyvissä on liukusäädin nopeudelle ja toinen koolle, ja Grip muistaa molemmat.",
+							"**Putositko kärryiltä?** Pysäytä teksti klikkaamalla sitä ja jatka klikkaamalla uudelleen. Voit myös vierittää takaisin kahdella sormella.",
+							"**`⌥⌘.` ei ole tauko.** Toinen painallus lopettaa rullauksen. Seuraava aloittaa alusta.",
+							"**Muistiinpanot säilyvät uusintaa varten.** Ne ovat yhä paikoillaan, kun nauhoitat seuraavan kerran."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kenelle tästä on apua",
+				"body": [
+					{
+						"list": [
+							"[**Yksinyrittäjät**](for/founders). Hintoja on kolme, ja keskimmäinen menee aina väärin. Tällä kertaa 9, 24 ja 60 lipuvat ohi sitä mukaa kuin sanot ne.",
+							"[**Myyjät**](for/sales). Näytölläsi on ostajan nimi, kirjoitettuna niin kuin se lausutaan, ja ne kaksi kysymystä, jotka hän esitti tiistaina. Videolla kuulostaa siltä, että osaat kaiken ulkoa.",
+							"[**Opettajat**](for/teachers). Molemmat kädet ovat kiinni harjoituksessa. `⌥⌘.` toimii missä tahansa ohjelmassa, joten käynnistät muistiinpanot poistumatta tehtävästä.",
+							"[**Videoiden tekijät**](for/creators). Käsikirjoitus oli ennen kakkosnäytöllä, ja joka videolla näytät siltä kuin joku olisi juuri astunut huoneeseen. Nyt se on sormenleveyden verran linssin alapuolella."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Näin se toimii",
+				"body": [
+					"Kun Grip pyytää macOS:ltä kuvaa näytöstäsi, se kertoo samalla, mitä jätetään pois, ja sen omat ikkunat ovat sillä listalla. Muistiinpanojen takana oleva ohjelma nauhoittuu kuin sen edessä ei olisi mitään.",
+					"Teksti liikkuu tasaista vauhtia. Se ei kuuntele sinua, joten jos puhut nopeammin kuin se rullaa, muuta nopeutta. Siirrämme tekstiä pikselin murto-osia kerrallaan. Siksi se liukuu myös 5 rivin minuuttivauhtia eikä etene pienin nykäyksin.",
+					"Ikkuna avautuu joka kerta ylös keskelle. Vedä sitä yläpalkista tai venytä reunasta, niin rivejä mahtuu enemmän. [Kamerakupla](features/camera-bubble) avautuu samaan paikkaan, joten siirrä toinen niistä, ennen kuin aloitat.",
+					"Muistiinpanot ovat yksi sivu pelkkää tekstiä. Lihavointia ei ole, toiseen käsikirjoitukseen ei voi vaihtaa, eikä tiedostoja voi avata."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Voinko käyttää niitä videopuhelussa?",
+				"answer": "Niitä ei ole tehty siihen. Muistiinpanot avautuvat vain Gripin työkalupalkin kanssa tai nauhoituksen aikana. Grip kyllä pyytää macOS:ää piilottamaan ne muilta ohjelmilta, mutta macOS:n uudet versiot eivät aina tottele. Kokeile kaverin kanssa, ennen kuin kokeilet asiakkaan kanssa."
+			},
+			{
+				"question": "Mitä tapahtuu, kun teksti loppuu?",
+				"answer": "Se pysähtyy siihen, ja viimeiset rivit jäävät näytölle."
+			},
+			{
+				"question": "Yksi rivi meni silti väärin. Pitääkö kaikki nauhoittaa uudelleen?",
+				"answer": "Ei. [Sano se rivi uudelleen videon päälle](features/voiceover), niin muu nauhoitus säilyy."
+			},
+			{
+				"question": "Minne muistiinpanoni tallentuvat?",
+				"answer": "Macillesi, Gripin asetuksiin. Niitä ei lähetetä mihinkään."
+			},
+			{
+				"question": "Millä Macilla se toimii?",
+				"answer": "Macilla, jossa on Applen siru ja macOS 15 tai uudempi. Se on ilmainen, eikä tiliä tarvita."
+			}
+		],
+		"related": ["use/read-a-script-on-camera", "features/camera-bubble", "features/voiceover"],
+		"audiences": ["founders", "sales", "teachers", "creators"]
+	},
+	"pause-and-restart": {
+		"title": "Tauko tai uusi alku, eivätkä säätimet näy videolla",
+		"description": "Näytön nauhoitus Macilla ja tauko, kun tarvitset sitä. Keskeytä missä tahansa ohjelmassa tai aloita kokonaan alusta. Säätimet eivät näy videolla.",
+		"lede": "Menossa on minuutti kuusi seitsemästä, ja ovikello soi. Tietenkin. Paina `⌥⇧⌘P`, hae pakettisi, paina uudelleen, ja olet takaisin samassa nauhoituksessa. Jos kompastut heti ensimmäiseen lauseeseen, heitä nauhoitus pois ja aloita alusta kahdella klikkauksella. Napit tähän kaikkeen ovat näytölläsi, eivät videolla.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Paina näitä",
+				"body": [
+					{
+						"steps": [
+							"Keskeytä painamalla `⌥⇧⌘P`. Kello pysähtyy.",
+							"Jatka painamalla samaa uudelleen.",
+							"Aloita alusta klikkaamalla Gripin säätimistä pyöreää nuolta ja sitten ”Alusta”.",
+							"Poista nauhoitus painamalla `⌥⇧⌘⌫` ja klikkaamalla ”Poista”.",
+							"Pysäytä nauhoitus painamalla pikanäppäintäsi."
+						]
+					},
+					{
+						"list": [
+							"**Keskeytä näppäimillä.** Grip nauhoittaa kursorin liikkeet. Jos kävelytät sen tauko-napille, se kävelyretki on videolla.",
+							"**Uudessa alussa ei ole lähtölaskentaa.** Uusi nauhoitus käy heti, kun vahvistat, joten laita ikkunat ensin takaisin paikoilleen.",
+							"**Älä pidä taukoa klikkaamalla valikkorivin kuvaketta.** Klikkaus pysäyttää nauhoituksen. Klikkaa kuvaketta hiiren oikealla, niin näet ”Keskeytä nauhoitus” ja ”Poista nauhoitus”.",
+							"**Säätimiä voi siirtää.** Vedä ne muualle, tai klikkaa niitä hiiren oikealla ja piilota ne. Valikkorivin kuvake tuo ne takaisin.",
+							"**Sotkuisen työpöydän voi piilottaa.** Klikkaa ennen nauhoitusta työkalupalkin ratasta ja valitse ”Piilota työpöydän kuvakkeet”."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kenelle tästä on apua",
+				"body": [
+					{
+						"list": [
+							"[**Opettajat**](for/teachers). Tunnin tiedosto on 300 MB ja avautuu omaa tahtiaan. Keskeytät, kun edistymispalkki ilmestyy, ja jatkat, kun tiedosto on auki.",
+							"[**Videoiden tekijät**](for/creators). ”Moi, ja tervetuloa mun, öö.” Alusta. Illalla ei tarvitse siivota kansiota, jossa on yksitoista pieleen mennyttä nauhoitusta.",
+							"[**Asiakastuki**](for/support). Työpöydälläsi on kansio, jonka nimessä on toinen asiakas. Piilotat kuvakkeet, ja tämä asiakas näkee taustakuvasi.",
+							"[**Etätiimit**](for/remote-teams). Puhelin soi kesken maanantain katsauksen. Painat `⌥⇧⌘P` ja vastaat. Ne neljäkymmentä ihmistä, jotka saavat videon, eivät saa koskaan tietää."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Näin se toimii",
+				"body": [
+					"Tauko pysäyttää yhden kellon. Näyttö, kamera ja kaikki äänet lukevat aikansa siitä, joten ne pysähtyvät yhdessä ja jatkuvat yhdessä. Kamera ja mikrofoni pysyvät auki, kun olet poissa, ja kameran valo palaa. Se, mitä ne sillä välin näkevät ja kuulevat, ei tallennu.",
+					"Videolla tauko on hyppy. Taukoa edeltävän ruudun jälkeen tulee heti ensimmäinen ruutu tauon jälkeen, eikä aikajana merkitse kohtaa. Jätä ikkunat niille sijoilleen, niin tuskin kukaan huomaa.",
+					"Gripin säätimet eivät näy, koska Grip jättää omat ikkunansa pois jokaisesta nauhoituksesta. Samoin käy macOS:n ilmoitusbannereille, joten viesti lounaastakaan ei ole mukana.",
+					"Työpöydän kuvakkeet katoavat vain nauhoituksesta. Omalla näytölläsi ne pysyvät paikoillaan. Yksi mutka tässä on: kun kuvakkeet on piilotettu, nauhoituksen aikana avaamasi Finder-ikkuna puuttuu sekin videolta. Avaa se, ennen kuin aloitat.",
+					"Uusi alku ja poisto kysyvät molemmat ensin. Vanha nauhoitus ei mene roskakoriin, joten sitä ei saa takaisin."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kuinka pitkä tauko voi olla?",
+				"answer": "Niin pitkä kuin tarvitset. Grip ei rajoita sitä."
+			},
+			{
+				"question": "Mitä jos pysäytän nauhoituksen tauon aikana?",
+				"answer": "Video loppuu siihen hetkeen, kun tauko alkoi."
+			},
+			{
+				"question": "Unohdin pitää tauon. Voinko leikata sen kohdan pois?",
+				"answer": "Voit. Jos puhuit, [poista sanat](features/edit-by-transcript), ja video lähtee niiden mukana. Jos olit hiljaa, leikkaa kohta pois aikajanalla."
+			},
+			{
+				"question": "Voinko vaihtaa tauon näppäimet?",
+				"answer": "Et. Nauhoituksen aloittavan ja pysäyttävän pikanäppäimen valitset itse, mutta tauko on aina `⌥⇧⌘P`."
+			},
+			{
+				"question": "Millä Macilla se toimii?",
+				"answer": "Macilla, jossa on Applen siru ja macOS 15 tai uudempi. Se on ilmainen, myös työkäytössä."
+			}
+		],
+		"related": ["guides/how-to-pause-a-screen-recording-on-mac", "guides/how-to-hide-desktop-icons-on-mac", "use/record-a-lesson"],
+		"audiences": ["teachers", "creators", "support", "remote-teams"]
+	},
+	"safe-takes": {
+		"title": "Kaatuminen vie sekunteja, ei koko nauhoitusta",
+		"description": "Palauta näytön nauhoitus kaatumisen jälkeen. Grip kirjoittaa sen levylle koko ajan, kokoaa sen uudelleen ja varoittaa, jos mikrofoni on hiljaa.",
+		"lede": "Sekunti tai kaksi. Sen verran menetät, kun Grip kaatuu kesken nauhoituksen, vaikka olisit puhunut jo neljäkymmentä minuuttia. Nauhoitus menee levylle sitä mukaa kuin nauhoitat. Avaa Grip uudelleen, vaikka vähän pelottaisi katsoa, ja nauhoitus on editorissa valmiina leikattavaksi.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Näin toimit kaatumisen jälkeen",
+				"body": [
+					{
+						"steps": [
+							"Avaa Grip.",
+							"Odota editoria. Nauhoitus avautuu siihen itsestään, ja viesti kertoo, että se palautettiin.",
+							"Toista viimeiset kymmenen sekuntia, niin tiedät, mihin se loppuu.",
+							"Leikkaa se ja vie se niin kuin mikä tahansa muu."
+						]
+					},
+					"Nauhoitus voi mennä pilalle ilman kaatumistakin. Näistä Grip kertoo, kun ehdit vielä tehdä jotain:",
+					{
+						"list": [
+							"**Mikrofonisi on hiljaa.** Kun signaalia ei ole tullut 3 sekuntiin, ilmoitus kertoo mikrofonin nimen ja kysyy, onko se mykistetty tai onko kansi kiinni.",
+							"**Mikrofoni tai kamera irtosi.** Ilmoitus kertoo, kumpi irrotettiin, ja nauhoitus jatkuu ilman sitä.",
+							"**Levy täyttyy.** Varoitus tulee, kun vapaana on alle 3 GB. Kun jäljellä on alle 300 MB, Grip pysäyttää nauhoituksen ja tallentaa sen, mitä on koossa.",
+							"**Painoit vahingossa `⌘Q`.** Grip kysyy ensin ja tallentaa nauhoituksen, ennen kuin se sulkeutuu."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kenelle tästä on apua",
+				"body": [
+					{
+						"list": [
+							"[**Opettajat**](for/teachers). Grip kaatuu viisi minuuttia ennen oppitunnin loppua. Avaat sen uudelleen, ja oppitunti on tallessa aivan viimeisiä sekunteja lukuun ottamatta. Nauhoitettavaksi jää vain loppu.",
+							"[**Videoiden tekijät**](for/creators). Mikrofonisi mykistysnappi on päällä. Saat tietää sen kolmen sekunnin jälkeen, kun koko tunti on vielä edessä.",
+							"[**Yksinyrittäjät**](for/founders). Levy täyttyy, kun nauhoitat sijoittajademoa neljättä kertaa, ja juuri se neljäs oli hyvä. Grip tallentaa sen ja kertoo, miksi nauhoitus pysähtyi.",
+							"[**Testaajat**](for/qa). Testaamasi ohjelma syö kaiken muistin, ja Grip kaatuu sen mukana. Siinä se bugi on, ja sinulla on siitä video sekuntia tai kahta vaille loppuun asti."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Näin se toimii",
+				"body": [
+					"Tavallinen MP4 saa sisällysluettelonsa, kun nauhoitus pysähtyy. Jos virta katkeaa sitä ennen, sinulla on iso tiedosto, joka ei toistu. Siksi Grip viimeistelee tiedostosta pienen palan joka sekunti. Kaatumisen jälkeen se säilyttää jokaisen ehjän ruudun, pudottaa repeytyneen lopun ja tekee muusta tavallisen MP4:n. Kuvaa ei pakata toiseen kertaan.",
+					"Näyttö, kamera, mikrofoni ja Macin ääni ovat kukin yksi tiedosto. Emme halunneet jokaisesta palasta omaa tiedostoa. Kolmessa tunnissa niitä kertyisi kymmeniätuhansia, ja sellaisen määrän kopiointi ja varmuuskopiointi on hidasta.",
+					"Yksi testeistämme katkaisee nauhoituksen noin kolmen ja puolen sekunnin jälkeen ja tarkistaa, että niistä on tallessa ainakin kaksi. Toinen nauhoittaa pienelle levylle, kunnes tila loppuu, ja tarkistaa, että video toistuu silti.",
+					"Myös muokkauksesi ovat turvassa. Grip kirjoittaa jokaisen tallennuksen uuteen tiedostoon, ennen kuin se korvaa vanhan, ja säilyttää edellisen version varmuuskopiona.",
+					"Rajojakin on. Mikrofonivaroitus tunnistaa vain sen, että signaalia ei tule lainkaan, joten se ei kerro, jos kuulostat kaukaiselta. Varoitukset ovat macOS:n ilmoituksia, ja Keskity-tila voi pidätellä niitä. Ja nauhoitus on yhdellä levyllä, Elokuvat-kansion Grip-kansiossa. Jos et voi menettää sitä, kopioi se muuallekin."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Onko sähkökatko eri asia kuin kaatuminen?",
+				"answer": "On, se voi viedä enemmän. Kun vain Grip kaatuu, macOS kirjoittaa silti levylle sen, minkä Grip ehti antaa. Sähkökatkossa kukaan ei tee sitä, joten saat takaisin sen, mikä oli jo levyllä. Kaatumista testaamme, mutta [sähkökatkoa emme ole testanneet](blog/how-a-take-survives-a-power-cut)."
+			},
+			{
+				"question": "Voinko jatkaa samaa nauhoitusta?",
+				"answer": "Et. Tallentunut osa on oma projektinsa, ja loput nauhoitat uutena."
+			},
+			{
+				"question": "Mitä jos suljen ikkunan, jota nauhoitan?",
+				"answer": "Grip päättää nauhoituksen siihen ja tallentaa sen. Sama käy, kun irrotat näytön tai iPhonen, jota nauhoitit."
+			},
+			{
+				"question": "Miksi nauhoitus ei käynnisty?",
+				"answer": "Jos viesti kertoo levytilasta, vapaana on alle 1 GB. Raivaa tilaa ja yritä uudelleen."
+			},
+			{
+				"question": "Millä Macilla se toimii?",
+				"answer": "Macilla, jossa on Applen siru ja macOS 15 tai uudempi. Grip on ilmainen ja avoin, eikä nauhoittamiseen tarvita tiliä."
+			}
+		],
+		"related": ["blog/how-a-take-survives-a-power-cut", "features/pause-and-restart", "use/record-a-lesson"],
+		"audiences": ["teachers", "creators", "founders", "qa"]
+	}
+}

@@ -177,6 +177,21 @@ test('the playhead keeps its source moment across edits, or moves to the next su
   near(M.sameMoment(whole, timeMap([clip(0, 10), clip(10, 30, 2)]), 20), 15) // speed change
 })
 
+test('the playhead stays in the copy of a clip it is in', () => {
+  const [a, b, c] = ['a', 'b', 'c'].map((id) => ({ ...clip(0, 10), id }))
+  const from = timeMap([a, b, c]) // source 0-10 three times
+  const at = (clips: Clip[], t = 14) => M.sameMoment(from, timeMap(clips), t) // source 4 of the second copy
+  near(at([a, { ...b, speed: 2 }, c]), 12)
+  near(at([{ ...a, speed: 2 }, b, c]), 9)
+  near(at([b, c]), 4) // the first copy deleted
+  near(at(M.moveClip(from.clips, 1, 0)), 4) // moved to the front
+  near(at(M.trimAt(from.clips, 14, -1)), 10) // Q: at the start of what is left of it
+  near(at(M.trimAt(from.clips, 14, 1)), 14) // W: at its new end
+  near(at(M.duplicateClips(from.clips, new Set(['a']))), 24)
+  near(at([a, c]), 4) // itself deleted: that moment where it still plays
+  near(M.sameMoment(from, timeMap([a, b, { ...c, speed: 2 }]), 30), 25) // the end stays the end
+})
+
 test('layouts and masks never overlap: fit, move, resize, paste', () => {
   const zs = [zoom('a', 2, 4), zoom('b', 6, 8)]
   assert.deepEqual(M.fit(zs, 4.5, 7.5, 30), [4, 6]) // shrinks into the gap
@@ -245,7 +260,10 @@ test('keystroke chips: shortcuts stand alone, typing runs merge', () => {
 test('formatting', () => {
   assert.deepEqual(M.ticks(50), { major: 2, minor: 0.5 })
   assert.equal(M.span(8.04), '8s')
+  assert.equal(M.span(1.5), '1.5s')
+  assert.equal(M.span(59.7), '1m 00s') // rounds up to the minute, never "60s"
   assert.equal(M.span(125), '2m 05s')
+  assert.equal(M.span(3720), '1h 02m')
   assert.equal(M.levelForDigit(2), 2)
   assert.equal(M.levelForDigit(0), 6)
 })

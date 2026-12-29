@@ -1,0 +1,681 @@
+{
+	"github-readme-video-size": {
+		"title": "Jak velké může být video v README na GitHubu?",
+		"description": "Limit na video v README na GitHubu je 10 MB v tarifu zdarma a 100 MB v placeném. GIF může mít 10 MB. Jak přidat MP4, které se vejde.",
+		"lede": "10 MB, když má vlastník repozitáře na GitHubu tarif zdarma. V placeném tarifu může mít video 100 MB. GIF končí na 10 MB v obou. To platí pro soubor, který vložíš přímo do textu. GIF, který commitneš přes Git, může být větší, jenže pak si ho musí stáhnout každý, kdo tvoje README otevře.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Seznam nasazení. Obraz se přibližuje, velký černý kurzor doklouže k tlačítku Deploy a klikne na něj, pak se přesune ke stavu buildu, který se mění na Ready.",
+			"caption": "Stejným demem začíná i naše README, jako soubor asi o 2 MB."
+		},
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Co GitHub vezme",
+				"body": [
+					{
+						"table": {
+							"head": ["Co vkládáš", "Limit"],
+							"rows": [
+								["Video, vlastník má tarif zdarma", "10 MB"],
+								["Video, vlastník má placený tarif", "100 MB"],
+								["Obrázek nebo GIF", "10 MB"]
+							],
+							"source": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files",
+							"checked": "2026-12-26"
+						}
+					},
+					"Video může být MP4, MOV nebo WebM. GitHub doporučuje [H.264](glossary/h264), protože u všeho ostatního záleží na prohlížeči, jestli to přehraje.",
+					"Pro soubor přímo v repozitáři platí jiné limity:",
+					{
+						"list": [
+							{
+								"text": "**Přidaný na github.com:** do 25 MiB.",
+								"source": "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github",
+								"checked": "2026-12-26"
+							},
+							{
+								"text": "**Pushnutý přes Git:** GitHub zablokuje všechno nad 100 MiB.",
+								"source": "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github",
+								"checked": "2026-12-26"
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "gif",
+				"title": "GIF, nebo video",
+				"body": [
+					"GIF se počítá jako obrázek. Commitneš ho, ukáže ho jeden řádek Markdownu a hýbe se bez kliknutí, pokud si čtenář [nevypnul automatické přehrávání](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings). Na pár tichých sekund bychom sáhli po GIFu a [takhle ho uděláš](use/readme-gif).",
+					"Video si vyber, když tě lidé mají slyšet, nebo když je demo delší než nějakých 15 sekund. GitHub [bere videa v README](https://github.blog/changelog/2021-05-13-video-uploads-now-generally-available/) od roku 2021.",
+					"Naše vlastní README to dělá jinak. Šest pohyblivých obrázků v něm jsou soubory AVIF, každý má 2 až 3 MB, vznikly přes `ffmpeg` a jsou commitnuté hned vedle textu. Dokumentace GitHubu AVIF mezi formáty neuvádí, takže než to po nás zopakuješ, zkus to ve větvi."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Udělej MP4 pod 10 MB",
+				"body": [
+					{
+						"steps": [
+							"Nahraj demo, zkratkou Gripu nahrávání zastav a na kartičce, která vyskočí, klikni na **Upravit**.",
+							"Stiskni `⇧⌘E`. „Formát“ nech na MP4, „Kodek“ na H.264 a „Limit velikosti“ nastav na 10 MB.",
+							"Vyber **Uložit jako** a ulož soubor na plochu.",
+							"Otevři README na github.com, klikni na tužku a přetáhni soubor tam, kde se má ukázat.",
+							"Adresu, kterou GitHub přidá, nech na samostatném řádku. Podívej se na náhled a commitni to."
+						]
+					},
+					"Na kartičce je i tlačítko **Zkopírovat**, jenže to je dělané na chaty. Drží se pod 20 MB, takže delší nahrávka může být na tarif zdarma moc velká."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "V aplikaci QuickTime Player",
+				"body": [
+					"Otevři nahrávku, vyber „Soubor > Exportovat“ a zvol 720p. Dostaneš .mov v H.264 a ten GitHub bere. Velikost zadat nejde, takže se na soubor podívej ve Finderu. Když má pořád přes 10 MB, zkrať ho a exportuj znovu.",
+					{
+						"link": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac",
+						"text": "Stránka Applu o exportu z aplikace QuickTime Player"
+					}
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Jak dlouhé může video být?",
+				"answer": "GitHub uvádí velikost, ale žádnou délku. S limitem 10 MB udrží Grip video v 1080p asi 1 minutu 20 sekund. Pak se obraz zmenšuje a po 5 a půl minutě [už se nevejde vůbec](features/file-size)."
+			},
+			{
+				"question": "Podívají se na něj i lidé bez účtu na GitHubu?",
+				"answer": "Ve veřejném repozitáři podívají. Soubory vložené do textu se tam otevřou i bez přihlášení. V neveřejném je uvidí jen ti, kdo mají k repozitáři přístup."
+			},
+			{
+				"question": "Můžu MP4 commitnout a jen na něj odkázat?",
+				"answer": "Commitnout ho můžeš, ale dokumentace GitHubu neříká, že se v README takhle přehraje. Že ho můžeš vložit přímo do textu, to říká, takže ho dej tam."
+			}
+		],
+		"related": ["use/readme-gif", "features/gif-export", "guides/video-size-limits"],
+		"audiences": ["open-source-maintainers", "developers"]
+	},
+	"github-pull-request-video-size": {
+		"title": "Jak velké může být video v pull requestu na GitHubu?",
+		"description": "Limit na video v pull requestu na GitHubu je 10 MB, nebo 100 MB, když vlastník repozitáře platí. Nahrávku obrazovky přiložíš k issue úplně stejně.",
+		"lede": "Když repozitář patří někomu, kdo má na GitHubu tarif zdarma, může mít video 10 MB. Když vlastník platí, může mít 100 MB, i když ne od každého, kdo tam píše komentáře. GIF nesmí mít přes 10 MB ani v jednom případě. V issues je to stejné, takže si to stačí zapamatovat jednou.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Co GitHub vezme",
+				"body": [
+					{
+						"table": {
+							"head": ["Co přikládáš", "Limit"],
+							"rows": [
+								["Video, vlastník má tarif zdarma", "10 MB"],
+								["Video, vlastník má placený tarif", "100 MB"],
+								["Obrázek nebo GIF", "10 MB"],
+								["Jiný soubor, třeba ZIP", "25 MB"]
+							],
+							"source": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files",
+							"checked": "2026-12-26"
+						}
+					},
+					"Víc než 10 MB přiloží v placeném repozitáři jen člen organizace, externí spolupracovník, nebo někdo, kdo si GitHub platí ze svého. Když posíláš firmě opravu z vlastního účtu zdarma, počítej s 10.",
+					"Projde MP4, MOV i WebM a GitHub doporučuje [H.264](glossary/h264). A ano, video o 20 MB můžeš zabalit do ZIPu a přiložit ten. Jenže reviewer by ho musel stáhnout a rozbalit, a to neudělá."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Přilož MP4, které se vejde",
+				"body": [
+					{
+						"steps": [
+							"Po nahrání klikni na kartičce, která vyskočí, na **Upravit**.",
+							"Stiskni `⇧⌘E` a „Limit velikosti“ nastav na 10 MB.",
+							"Vyber **Uložit jako** a ulož video na plochu.",
+							"Přetáhni soubor do popisu a počkej, až se v textu objeví jeho adresa."
+						]
+					},
+					"Od té doby `⌘E` zopakuje stejný export i s limitem.",
+					"Když je změna vidět za pár sekund, editor přeskoč. Klikni na kartičce na **GIF**, počkej na fajfku a přetáhni náhled do popisu. Pod 10 MB už je."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Nahrávka přímo z Macu",
+				"body": [
+					"Z `⇧⌘5` vyleze .mov, a když je dost malý, přetáhneš ho tam rovnou. Na macOS 26 nebo novějším si na některých Macích [vybereš formát](https://support.apple.com/102618). Zvol SDR, to je H.264. HDR se nahrává v [HEVC](glossary/hevc) a to prohlížeč tvého reviewera přehrát nemusí."
+				]
+			},
+			{
+				"id": "terminal",
+				"title": "Z terminálu, nebo přes agenta",
+				"body": [
+					{ "code": "gh pr comment 214 --attach demo.mp4" },
+					"Potřebuješ k tomu do repozitáře právo zápisu. Když má být video uprostřed textu, vlož tam tohle jako samostatný odstavec a přilož stejný soubor:",
+					{ "code": "![](demo.mp4)" },
+					"[GitHub z toho udělá přehrávač](https://docs.github.com/en/github-cli/github-cli/attaching-files-with-github-cli). Uvnitř věty z toho bude jen odkaz.",
+					"Agent, který má Grip, umí [změnu natočit](features/agent-demos) a ten příkaz spustit za tebe. Limit velikosti ale nastavit neumí, takže si řekni o jeden postup do 30 sekund a ať zkontroluje, jak je soubor velký.",
+					"Nebo mu řekni, ať dá odkaz na video hned na začátek popisu. Po review natočí opravu a nové video se objeví pod stejným odkazem. Ten odkaz vydrží 90 dní. Když bude chtít tuhle změnu někdo vidět i za rok, přilož soubor."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kdo uvidí video v neveřejném repozitáři?",
+				"answer": "Ti, kdo mají k repozitáři přístup, a nikdo jiný. Ve veřejném si soubor otevře kdokoliv, i bez přihlášení."
+			},
+			{
+				"question": "Zmizí soubor, když ho z textu smažu?",
+				"answer": "Nespoléhej na to. GitHub ho odešle hned, jak ho přiložíš, ještě než cokoliv zveřejníš, a jak ho vzít zpátky, na jeho stránce není. Tak si video jednou pusť, než ho tam přetáhneš."
+			},
+			{
+				"question": "Můžu k videu přidat alternativní text?",
+				"answer": "Nástrojem GitHubu pro příkazový řádek ne, ten to umí jen u obrázků. Napiš nad video větu o tom, co se v něm děje."
+			}
+		],
+		"related": ["use/pull-request-demo", "use/pull-request-walkthrough", "features/file-size"],
+		"audiences": ["developers", "agents"]
+	},
+	"linear-video-size": {
+		"title": "Jak velké může být video v tiketu v Linearu?",
+		"description": "Limit na soubor v Linearu je v tarifu Free 10 MB a placené tarify žádný nemají. Jak k tiketu přiložit video a udržet nahrávku obrazovky malou.",
+		"lede": "Ceník Linearu uvádí pro odesílání souborů 10 MB v tarifu Free a v placených neomezeně. Takže když vaše firma platí, přetáhni tam, co máš. Když neplatí, drž video pod 10 MB, což je asi 80 sekund obrazovky v 1080p. Na chybu to bohatě stačí, když začneš těsně předtím, než se ukáže.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Co Linear vezme",
+				"body": [
+					{
+						"table": {
+							"head": ["Tarif", "Odesílání souborů"],
+							"rows": [
+								["Free", "10 MB"],
+								["Basic, Business a Enterprise", "Neomezeně"]
+							],
+							"source": "https://linear.app/pricing",
+							"checked": "2026-12-26"
+						}
+					},
+					"Víc v ceníku není. Neříká, jestli je těch 10 MB na jeden soubor, nebo na všechny dohromady.",
+					"Když tikety zakládáš e-mailem, [může mít e-mail 25 MB](https://linear.app/docs/creating-issues). Větší nedorazí.",
+					"Dokumentace Linearu žádné formáty videa neuvádí. My bychom poslali MP4 v [H.264](glossary/h264), tedy to, co Grip dělá, dokud to nezměníš."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Dostaň klip pod 10 MB",
+				"body": [
+					{
+						"steps": [
+							"Nahraj chybu, zkratkou Gripu nahrávání zastav a na kartičce, která vyskočí, klikni na **Upravit**.",
+							"Vystřihni všechno, co je předtím, než se něco pokazí. `C` střihne na přehrávací hlavě a `X` smaže vybraný klip.",
+							"Stiskni `⇧⌘E`, „Limit velikosti“ nastav na 10 MB a vyber **Uložit jako**.",
+							"V tiketu napiš `/` a vyber **Insert media**."
+						]
+					},
+					{ "link": "https://linear.app/docs/editor", "text": "Stránka Linearu o jeho editoru" },
+					"Když se k chybě musíš čtyři minuty proklikávat, [pusť tu část rychlostí 8×](features/speed). Bude trvat 30 sekund a soubor se pořád vejde.",
+					"V tarifu Free pozor na **Zkopírovat** na kartičce. Může z něj vyjít soubor až o 20 MB. **GIF** zůstane pod 10 a ten vložit můžeš."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "V aplikaci QuickTime Player",
+				"body": [
+					"Zmenšit jde i nahrávka z `⇧⌘5`. Otevři ji v aplikaci QuickTime Player, vyber „Soubor > Exportovat“, zvol 720p a pak se ve Finderu podívej, kolik má. Je tam i volba 480p, ale [to je nejvýš 640 × 480 pixelů](https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac) a chybovou hlášku v tom nepřečteš."
+				]
+			},
+			{
+				"id": "who",
+				"title": "Kdo soubor otevře",
+				"body": [
+					"Soubory jdou do soukromého úložiště Linearu a [otevřou se jen po přihlášení](https://linear.app/developers/file-storage-authentication.md). V týmu si toho nikdo nevšimne. Ale když adresu souboru zkopíruješ a pošleš dodavateli, nepustí si ho.",
+					"Pošli mu samotné video, nebo [odkaz z Gripu](features/share-links). Ten si 90 dní otevře i bez účtu."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Můžu dát do tiketu místo videa odkaz?",
+				"answer": "Můžeš, a pak na těch 10 MB nezáleží. Klikni na kartičce na **Odkaz** a vlož ho. Lidé tam napíšou komentář k přesné sekundě, ale ten zůstane na stránce videa a v Linearu se neukáže."
+			},
+			{
+				"question": "Přehraje se v tiketu video z YouTube?",
+				"answer": "Přehraje. S [integrací YouTube v Linearu](https://linear.app/integrations/youtube) se z vloženého odkazu stane video, které si pustíš rovnou tam."
+			},
+			{
+				"question": "Jak dlouhé může video být?",
+				"answer": "Dokumentace Linearu žádnou délku neuvádí, takže v tarifu Free rozhoduje těch 10 MB. Grip do nich dostane asi 5 a půl minuty, s menším obrazem."
+			}
+		],
+		"related": ["use/show-the-flow-you-want", "guides/jira-video-size", "features/file-size"],
+		"audiences": ["product-managers", "developers"]
+	},
+	"jira-video-size": {
+		"title": "Jak velké může být video v tiketu v Jiře?",
+		"description": "Limit na přílohu v Jiře je ve výchozím nastavení 1 GB. Nahrávku obrazovky přilož jako MP4, MOV nebo WebM a v tarifu zdarma si hlídej 2 GB na všechno.",
+		"lede": "Video rozbité rozbalovací nabídky může mít v Jiře 1 GB, pokud to správce nezměnil. To tvoje se k tomu ani nepřiblíží. Narazit můžeš v tarifu zdarma, kde mají všechny přílohy dohromady 2 GB. Když má každý klip 20 MB, zaplní je ten stý, a to už si nikdo nepamatuje, kdo přidal první.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Co Jira vezme",
+				"body": [
+					{
+						"table": {
+							"head": ["Co", "Limit"],
+							"rows": [
+								["Jeden soubor", "1 GB, nebo kolik nastavil správce"],
+								["Všechny soubory, tarif Free", "2 GB na aplikaci"],
+								["Všechny soubory, tarif Standard", "250 GB na aplikaci"],
+								["Všechny soubory, tarif Premium", "Neomezeně"],
+								["Soubory u jednoho tiketu", "2\u00a0000"]
+							],
+							"source": "https://support.atlassian.com/jira-software-cloud/docs/add-an-attachment-to-an-issue/",
+							"checked": "2026-12-26"
+						}
+					},
+					"Správce může [první číslo zvednout na 2 GB](https://support.atlassian.com/jira-cloud-administration/docs/configure-file-attachments/) a výš už ne. „Na aplikaci“ znamená, že Jira a Jira Service Management mají každá svoje 2 GB.",
+					"MP4, MOV i WebM má Jira na seznamu typů videa. GIF je na něm jako obrázek."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Přilož nahrávku",
+				"body": [
+					{
+						"steps": [
+							"Nahraj chybu v Gripu a svou zkratkou nahrávání zastav.",
+							"Na kartičce, která vyskočí, klikni na **Zkopírovat** a počkej na fajfku.",
+							"Přetáhni náhled z kartičky na tiket."
+						]
+					},
+					"To je MP4 pod 20 MB a editor se vůbec neotevřel. V tarifu zdarma se ho ale vyplatí otevřít. Klikni na **Upravit**, stiskni `⇧⌘E` a „Limit velikosti“ nastav na 5 MB. Kam se vešlo 100 klipů, vejde se jich pak 400, a 39 sekund obrazovky je pořád v 1080p.",
+					"Přetáhnout můžeš i .mov, který `⇧⌘5` nechá na ploše. Jira ho vezme tak, jak je."
+				]
+			},
+			{
+				"id": "names",
+				"title": "Když se Jiře nelíbí název",
+				"body": [
+					"V názvu souboru nesmí být nic z tohohle: `%`, `:`, `$`, `?`, `*`, lomítko, zpětné lomítko ani uvozovky.",
+					"Nová nahrávka z Gripu se jmenuje podle data a času, s tečkami v čase, a to je v pořádku. Export ale převezme název projektu. Když projekt pojmenuješ „Sleva 50 % u pokladny?“, nechá Grip v názvu souboru `%` i `?`. Nahradí jen lomítka a dvojtečky. Takže soubor přejmenuj ve Finderu, než ho přiložíš."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Platí to i pro Jiru na našem vlastním serveru?",
+				"answer": "Tahle čísla platí pro Jira Cloud. Když si vaše firma provozuje Jiru sama, zeptej se toho, kdo se o ni stará."
+			},
+			{
+				"question": "Můžu někomu poslat video bez tiketu?",
+				"answer": "Můžeš zkopírovat odkaz na přílohu a kdo ho otevře, uvidí náhled. Jestli to funguje i lidem mimo vaši Jiru, stránka Atlassianu neříká. Dodavateli pošli [odkaz z Gripu](features/share-links), ten se otevře bez účtu."
+			},
+			{
+				"question": "Mám přiložit GIF, nebo MP4?",
+				"answer": "Na dvě sekundy problikávání GIF. Když v nahrávce mluvíš, musí to být MP4, protože GIF nemá zvuk."
+			}
+		],
+		"related": ["use/bug-report", "guides/linear-video-size"],
+		"audiences": ["qa", "product-managers"]
+	},
+	"slack-video-size": {
+		"title": "Jaký je limit velikosti videa ve Slacku?",
+		"description": "Soubor ve Slacku může mít 1 GB a klip nahraný přímo ve Slacku 5 minut. Jak poslat nahrávku obrazovky přes Slack a jak dlouho tam zůstane.",
+		"lede": "Do Slacku jde poslat soubor o 1 GB, jako člen i jako host. Ale prosím tě, nedělej to. Někdo to bude otevírat ve vlaku. MP4 pod 20 MB ukáže stejné dvě minuty tvojí obrazovky. A v pracovním prostoru zdarma mysli i na datum, protože soubory po 90 dnech zmizí z dohledu.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Co Slack vezme",
+				"body": [
+					{
+						"table": {
+							"head": ["Co", "Limit"],
+							"rows": [
+								["Jeden soubor", "1 GB"],
+								["Soubory v jedné zprávě", "10"],
+								[
+									"[Klip nahraný ve Slacku](https://slack.com/help/articles/4406235165587-Record-audio-and-video-clips-in-Slack)",
+									"5 minut"
+								],
+								[
+									"[Soubory, které v prostoru zdarma uvidíš](https://slack.com/help/articles/115002422943-Usage-limits-for-free-workspaces)",
+									"Posledních 90 dní"
+								],
+								[
+									"[Soubory, které Slack v prostoru zdarma drží](https://slack.com/help/articles/115002422943-Usage-limits-for-free-workspaces)",
+									"1 rok, pak se smažou"
+								]
+							],
+							"source": "https://slack.com/help/articles/201330736-Add-files-to-Slack",
+							"checked": "2026-12-26"
+						}
+					}
+				]
+			},
+			{
+				"id": "builtin",
+				"title": "Obrazovku nahraje i samotný Slack",
+				"body": [
+					"Na rychlé „koukni na tohle“ žádnou další aplikaci nepotřebuješ.",
+					{
+						"steps": [
+							"V kanálu klikni v poli pro zprávu na plus a pak na **Record video clip**.",
+							"Vyber okno, které chceš sdílet, a klikni na **Record**.",
+							"Klikni na **Stop Recording**, vyber miniaturu a klikni na **Done**.",
+							"Pošli to."
+						]
+					},
+					{
+						"link": "https://slack.com/help/articles/4406235165587-Record-audio-and-video-clips-in-Slack",
+						"text": "Stránka Slacku o klipech"
+					},
+					"V klipu můžeš být i ty na kameře a Slack k němu má titulky."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "S Gripem",
+				"body": [
+					{
+						"steps": [
+							"Stiskni zkratku Gripu, tažením vyber oblast kolem toho, co mají vidět, a stiskni `↩︎`.",
+							"Stejnou zkratkou nahrávání zastav.",
+							"Na kartičce, která vyskočí, klikni na **Zkopírovat**. Až uvidíš fajfku, přepni do Slacku a video vlož."
+						]
+					},
+					"Vyplatí se to, když chceš odstřihnout začátek nebo jednu věc přiblížit. Na to klikni na kartičce na **Upravit**, ještě než video pošleš. Kliknutí jsou v něm vidět tak jako tak.",
+					"**Zkopírovat** udělá MP4 pod 20 MB. Nahrávka do nějakých 2 minut 40 sekund zůstane v 1080p, delší má menší obraz a po jedenácti minutách už se nevejde. Poslat můžeš i GIF, ale [lidé si ve Slacku můžou animace zastavit](https://slack.com/help/articles/228023907-Manage-animated-images-and-emoji) a ten tvůj pak jen stojí."
+				]
+			},
+			{
+				"id": "free",
+				"title": "Jak dlouho tam zůstane",
+				"body": [
+					"Když máte pracovní prostor zdarma a video vysvětluje, jak se dělají měsíční faktury, nenechávej ho v kanálu. Dáš ho tam v lednu a v květnu už ho nikdo neuvidí.",
+					"Odkaz z Gripu ho nezachrání, ten vydrží taky 90 dní. Nech si MP4 tam, kde máte dokumentaci, a do kanálu pošli odkaz na tu stránku."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Jak dlouhé může být video ve Slacku?",
+				"answer": "Klip, který nahraješ ve Slacku, může mít 5 minut. U souboru, který do něj pošleš, uvádí Slack jen velikost."
+			},
+			{
+				"question": "Proč nejde poslat soubor do kanálu, který sdílíme s jinou firmou?",
+				"answer": "Slack uvádí, že v konverzacích přes Slack Connect může být odesílání souborů omezené. Zeptej se vlastníka nebo správce vašeho pracovního prostoru."
+			},
+			{
+				"question": "Dostanu komentáře k jednomu přesnému okamžiku?",
+				"answer": "Slack dává odpovědi do vlákna pod celou zprávu. Přes **Odkaz** na kartičce Gripu dostaneš [stránku s komentáři](features/share-links) přímo u té sekundy, které se týkají."
+			}
+		],
+		"related": ["features/result-card", "use/skip-the-status-meeting", "guides/discord-video-size"],
+		"audiences": ["remote-teams", "support"]
+	},
+	"discord-video-size": {
+		"title": "Jaké video se vejde do limitu 20 MB na Discordu?",
+		"description": "Limit velikosti videa na Discordu je 20 MB na účtu zdarma. Jak na Macu zmenšit video pod 20 MB a poslat přes Discord nahrávku obrazovky.",
+		"lede": "Asi 2 minuty 40 sekund nahrávky obrazovky v 1080p, když soubor udělá Grip. Když se smí zmenšit obraz, vejde se až 11 minut. Účet zdarma má 20 MB na soubor a do srpna 2026 to bylo 10. Discord se na velikost podívá dřív, než cokoliv zkomprimuje, takže soubor už musí být malý předem.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Co Discord vezme",
+				"body": [
+					{
+						"table": {
+							"head": ["Kdo", "Na soubor"],
+							"rows": [
+								["Účet zdarma", "20 MB"],
+								["Nitro Basic", "50 MB"],
+								["Nitro", "1 GB"],
+								[
+									"[Všichni na serveru s úrovní 2](https://support.discord.com/hc/en-us/articles/360028038352-Server-Boosting-FAQ)",
+									"50 MB"
+								],
+								[
+									"[Všichni na serveru s úrovní 3](https://support.discord.com/hc/en-us/articles/360028038352-Server-Boosting-FAQ)",
+									"100 MB"
+								]
+							],
+							"source": "https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ",
+							"checked": "2026-12-26"
+						}
+					},
+					"Discord navíc u některých uživatelů zkouší vyšší limity, takže ten tvůj může být větší, než říká tabulka.",
+					"MOV i MP4 má na seznamu běžných typů. MP4 může být v [H.264](glossary/h264), [HEVC](glossary/hevc) nebo AV1."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Pošli nahrávku z Gripu",
+				"body": [
+					{
+						"steps": [
+							"Stiskni zkratku Gripu, tažením vyber oblast kolem toho, co chceš ukázat, a stiskni `↩︎`.",
+							"Až budeš mít hotovo, stiskni zkratku znovu.",
+							"Na kartičce, která vyskočí, klikni na **Zkopírovat** a počkej na fajfku.",
+							"Vlož video do zprávy."
+						]
+					},
+					"**Zkopírovat** udělá MP4 v H.264 a udrží ho pod 20 MB. Když je nahrávka dlouhá, přejde nejdřív ze 60 snímků za sekundu na 30 a teprve pak se zmenší obraz. Po jedenácti minutách to Grip vzdá a řekne ti, ať ji zkrátíš.",
+					"Na serveru s boosty máš víc místa, než kolik nabízejí limity v Gripu, ty končí na 20 MB. Klikni na **Upravit**, stiskni `⇧⌘E`, pod „Limit velikosti“ vyber „Bez limitu“ a podívej se, jak velký soubor z toho vyjde."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Nahrávka, kterou už máš",
+				"body": [
+					"Otevři ji v aplikaci QuickTime Player, vyber „Soubor > Exportovat“ a zvol 720p. Dostaneš .mov v H.264. QuickTime se neptá, jak velký smí být, takže to zkontroluj ve Finderu, a když má pořád přes 20 MB, zkrať ho.",
+					{
+						"link": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac",
+						"text": "Stránka Applu o exportu z aplikace QuickTime Player"
+					},
+					"Ten .mov otevřeš i v Gripu a exportuješ ho s limitem 20 MB."
+				]
+			},
+			{
+				"id": "refused",
+				"title": "Proč Discord hlásí, že je moc velké",
+				"body": [
+					"Aplikace v telefonu dřív video nejdřív zmáčkla a na velikost se podívala až potom. Teď ji kontroluje hned, jak to vždycky dělala aplikace na počítači. Video o 30 MB proto na účtu zdarma neprojde, i kdyby ho Discord uměl zmenšit."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Proč moje video vypadá hůř, když ho pošlu z telefonu?",
+				"answer": "Aplikace v telefonu ho zkomprimuje, a to na 480p, pokud to nezměníš. [Best Quality v jejím nastavení](https://support.discord.com/hc/en-us/articles/9665451164951-Video-Upload-Quality-Settings-on-Mobile-FAQ) jde až na 720p, nebo na 1080p, když máš Nitro. Jestli v něm lidé mají číst text, pošli ho z Macu."
+			},
+			{
+				"question": "Můžu poslat WebM?",
+				"answer": "Discord ho mezi běžnými typy neuvádí a neříká ani to, jestli se přehraje. Exportuj MP4."
+			},
+			{
+				"question": "Co když ho pod 20 MB nedostanu?",
+				"answer": "Klikni na kartičce na **Odkaz** a vlož ten. Video se otevře v prohlížeči, [těch 20 MB se ho netýká](features/share-links) a odkaz funguje 90 dní."
+			}
+		],
+		"related": ["features/result-card", "guides/slack-video-size", "guides/how-to-make-a-screen-recording-smaller-on-mac"],
+		"audiences": ["creators", "open-source-maintainers"]
+	},
+	"notion-video-size": {
+		"title": "Jak velké může být video v Notionu?",
+		"description": "Limit v Notionu je 5 MB na soubor v tarifu Free a 5 GB v placeném. Jak vložit do Notionu nahrávku obrazovky a co s videem, které se nepřehraje.",
+		"lede": "Jsou dvě čísla a mezi nimi nic: do 5 MB na soubor v tarifu Free a až 5 GB v placeném. Pět megabajtů zní jako málo, ale většina nahrávky obrazovky se nehýbe. V 1080p se do nich vejde asi 40 sekund, a to je jeden krok návodu.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Co Notion vezme",
+				"body": [
+					{
+						"table": {
+							"head": ["Tarif", "Jeden soubor", "Všechny soubory dohromady"],
+							"rows": [
+								["Free", "5 MB", "512 MB"],
+								[
+									"Plus",
+									"5 GB",
+									"[256 GB a 5 GB za každého člena, kterého přidáš](https://www.notion.com/help/file-storage-limits-in-notion)"
+								],
+								[
+									"Business",
+									"5 GB",
+									"[512 GB a 10 GB za každého člena, kterého přidáš](https://www.notion.com/help/file-storage-limits-in-notion)"
+								]
+							],
+							"source": "https://www.notion.com/help/images-files-and-media",
+							"checked": "2026-12-26"
+						}
+					},
+					"O těch 512 MB se v pracovním prostoru zdarma dělíte všichni. Je to asi sto klipů po 5 MB."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Udělej klip pod 5 MB",
+				"body": [
+					{
+						"steps": [
+							"Nahraj jeden krok, zkratkou Gripu nahrávání zastav a na kartičce, která vyskočí, klikni na **Upravit**.",
+							"Odstřihni začátek a konec, ať zůstane jen ten krok.",
+							"Stiskni `⇧⌘E`, „Limit velikosti“ nastav na 5 MB a vyber **Uložit jako**.",
+							"V Notionu napiš `/video` a stiskni `↩︎`. Vyber **Upload** a najdi soubor."
+						]
+					},
+					"Po 39 sekundách se obraz začne zmenšovat a po 2 minutách 45 sekundách už se video nevejde. [Grip ti to řekne ještě před exportem](features/file-size). Když je moc dlouhé, udělej klipy dva. V dokumentu pak každý stojí pod větou, ke které patří."
+				]
+			},
+			{
+				"id": "playing",
+				"title": "Když se video nepřehraje",
+				"body": [
+					"Notion přehraje to, co umí tvůj prohlížeč a tvůj systém. Jeho nápověda taky upozorňuje, že některé soubory MP4 jsou zkomprimované způsobem, který nepodporuje. [H.264](glossary/h264) je jistota a Grip ho používá, dokud nezměníš „Kodek“.",
+					"Na .mov má Notion dvě odpovědi. [Stránka nápovědy](https://www.notion.com/help/images-files-and-media) uvádí pro video MP4 a nic jiného. [Stránka pro vývojáře](https://developers.notion.com/guides/data-apis/working-with-files-and-media) jmenuje i MOV, WebM a víc než tucet dalších, ale pro soubory, které odesílá program. My bychom se drželi nápovědy, protože je o aplikaci, na kterou koukáš.",
+					"Mac to komplikuje víc, než by musel. `⇧⌘5` uloží .mov a [QuickTime Player MP4 neexportuje](https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac). Ten .mov otevřeš v Gripu a MP4 exportuješ odtamtud."
+				]
+			},
+			{
+				"id": "link",
+				"title": "Kdy použít odkaz",
+				"body": [
+					"Pětiminutová ukázka se do tarifu Free nevejde. Dej ji na YouTube nebo Vimeo, vlož adresu a Notion ji ukáže přímo na stránce.",
+					"Vložit můžeš i [odkaz z Gripu](features/share-links) a lidé k videu napíšou komentáře. Vydrží 90 dní, takže je na připomínky, a ne do firemní příručky."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Můžu použít GIF?",
+				"answer": "Můžeš, Notion bere GIFy jako obrázky. I ty musí mít v tarifu Free pod 5 MB. V Gripu nastav „Formát“ na GIF a „Limit velikosti“ na 5 MB."
+			},
+			{
+				"question": "Soubor je malý. Proč ho Notion nevezme?",
+				"answer": "Možná je váš pracovní prostor plný. Od 512 MB [Notion pozastaví odesílání nových souborů](https://www.notion.com/help/file-storage-limits-in-notion), a to při nejbližší denní kontrole. Pár souborů smaž a po další kontrole to zase půjde."
+			},
+			{
+				"question": "Jak dlouhé může video být?",
+				"answer": "Nápověda Notionu žádnou délku neuvádí. V tarifu Free dostane Grip do těch 5 MB nejvýš 2 minuty 45 sekund."
+			}
+		],
+		"related": ["use/help-center-video", "features/file-size", "glossary/h264"],
+		"audiences": ["docs-writers", "product-managers"]
+	},
+	"email-video-size": {
+		"title": "Jak velké video se dá poslat e-mailem?",
+		"description": "Limit na přílohu v Gmailu je 25 MB a Mail na iCloudu bere 20 MB. Jak poslat nahrávku obrazovky z Macu e-mailem a kdy místo ní poslat odkaz.",
+		"lede": "Gmail vezme přílohu do 25 MB a zpráva z iCloudu může mít 20 MB. My bychom i tak mířili na 10. Soubory cestou e-mailem nabobtnají a nevíš, kolik vezme schránka na druhé straně. Deset megabajtů je asi 80 sekund obrazovky v 1080p. Když potřebuješ víc, pošli odkaz.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Kolik kdo vezme",
+				"body": [
+					{
+						"table": {
+							"head": ["Odkud posíláš", "Limit"],
+							"rows": [
+								["Gmail, osobní účet", "25 MB"],
+								["[Mail na iCloudu](https://support.apple.com/102198)", "20 MB na zprávu, nebo 5 GB s Mail Dropem"],
+								[
+									"[Outlook.com](https://support.microsoft.com/outlook/sending-limits-in-outlook-com)",
+									"25 MB na soubor, nebo 2 GB z OneDrivu"
+								],
+								[
+									"[Aplikace Outlook](https://support.microsoft.com/outlook/reduce-attachment-size-to-send-large-files-with-outlook) s účtem Outlook.com nebo Gmail",
+									"20 MB na e-mail"
+								]
+							],
+							"source": "https://support.google.com/mail/answer/6584?hl=en",
+							"checked": "2026-12-26"
+						}
+					},
+					"Microsoft má dvě čísla. Jedna stránka uvádí pro Outlook.com 25 MB na soubor. Druhá říká 20 MB na celý e-mail, když používáš aplikaci Outlook s účtem, jako je Outlook.com nebo Gmail. My bychom počítali s 20. Je to to nižší a počítá se do něj všechno, co v e-mailu je."
+				]
+			},
+			{
+				"id": "grows",
+				"title": "Proč může být moc velký i soubor o 19 MB",
+				"body": [
+					"E-mail soubor před cestou zabalí jako text a tím ho zvětší. Google uvádí, že [asi o 37 procent](https://knowledge.workspace.google.com/admin/gmail/gmail-receiving-limits-in-google-workspace). Video o 19 MB má pak 26 MB.",
+					"U pracovních účtů počítá Google těch 25 MB [ještě předtím](https://knowledge.workspace.google.com/admin/gmail/gmail-sending-limits-in-google-workspace), takže tam projde. U osobních to neříká a Apple to neříká ani u iCloudu. S 10 MB to řešit nemusíš."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Udělej soubor do 10 MB",
+				"body": [
+					{
+						"steps": [
+							"Nahraj odpověď, zkratkou Gripu nahrávání zastav a na kartičce, která vyskočí, klikni na **Upravit**.",
+							"Stiskni `⇧⌘E` a „Limit velikosti“ nastav na 10 MB.",
+							"Vyber **Zkopírovat do schránky** a video vlož do odpovědi v Mailu.",
+							"Napiš nad něj jeden řádek o tom, co v něm uvidí."
+						]
+					},
+					"Když posíláš z Gmailu, stačí **Zkopírovat** na kartičce. To je MP4 pod 20 MB a nic otevírat nemusíš."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Větší soubory s Mail Dropem",
+				"body": [
+					"Přilož video v Mailu jako vždycky. Když je zpráva moc velká, Mail se zeptá, jestli má použít Mail Drop. Odsouhlas to a soubor půjde přes iCloud, až do 5 GB. Do tvého úložiště na iCloudu se nepočítá. Druhá strana má na stažení 30 dní.",
+					{ "link": "https://support.apple.com/108329", "text": "Stránka Applu o Mail Dropu" },
+					"Gmail dělá něco podobného. Nad limitem soubor vyndá a vloží odkaz na Disk Google."
+				]
+			},
+			{
+				"id": "link",
+				"title": "Kdy je lepší odkaz",
+				"body": [
+					"Firma, které píšeš, může mít limit nižší a zvenku to nepoznáš. Odkaz je řádek textu, takže mu žádný limit na přílohy nestojí v cestě. Klikni na kartičce na **Odkaz** a vlož ho. Video si pustí v prohlížeči, bez účtu, a ty uvidíš, kolikrát se otevřelo. [Odkaz vydrží 90 dní](features/share-links)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Přehraje se video přímo v e-mailu?",
+				"answer": "To slíbit nemůžeme, protože to žádná ze stránek nápovědy, které jsme četli, neříká. Počítej s tím, že soubor budou muset otevřít, a v textu jim napiš proč."
+			},
+			{
+				"question": "Pomůže zabalit video do ZIPu?",
+				"answer": "Skoro ne. MP4 už zkomprimované je, takže ZIP bude skoro stejně velký. Video zkrať, nebo nastav nižší limit velikosti."
+			},
+			{
+				"question": "Jaký limit má v Gmailu pracovní účet?",
+				"answer": "Ten nastavuje váš správce, pro odesílání i pro příjem. Zeptej se ho, nebo zůstaň na 10 MB."
+			}
+		],
+		"related": ["use/answer-a-ticket", "use/follow-up-after-a-call", "features/share-links"],
+		"audiences": ["support", "sales"]
+	}
+}

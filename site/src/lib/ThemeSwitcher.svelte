@@ -1,12 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { t, type Key } from './text.ts';
 
 	type Theme = 'light' | 'system' | 'dark';
 
-	const THEMES: readonly Readonly<{ value: Theme; tip: string }>[] = [
-		{ value: 'light', tip: 'Light' },
-		{ value: 'system', tip: 'System' },
-		{ value: 'dark', tip: 'Dark' },
+	const THEMES: readonly Readonly<{ value: Theme; tip: Key }>[] = [
+		{ value: 'light', tip: 'theme.light' },
+		{ value: 'system', tip: 'theme.system' },
+		{ value: 'dark', tip: 'theme.dark' },
 	];
 
 	let theme = $state<Theme>('system');
@@ -74,7 +75,7 @@
 <div
 	class={['switch', { settled }]}
 	role="radiogroup"
-	aria-label="Theme"
+	aria-label={t('theme.label')}
 	tabindex="-1"
 	style:--at={index}
 	{onkeydown}
@@ -86,8 +87,8 @@
 			type="button"
 			role="radio"
 			aria-checked={item.value === theme}
-			aria-label="{item.tip} theme"
-			data-tip={item.tip}
+			aria-label={t('theme.pick', { theme: t(item.tip) })}
+			data-tip={t(item.tip)}
 			tabindex={i === index ? 0 : -1}
 			onclick={() => select(item.value)}
 		>

@@ -40,6 +40,7 @@
 //   shell:focus                   overlay: the pointer is on it, picking a display or window: it takes the keyboard
 //   shell:hover                   toolbar: the pointer is on it: it borrows the keyboard from the overlay that has it
 //   shell:handle(rect | null)     toolbar: where its drag handle is ({ x, y, w, h } in the page): a press there drags it
+//   shell:words(width, shared)    toolbar: the width its words need in this language, beside a shared screen or not
 //   shell:select(area | null)     overlay: the area picked so far ({ display, rect, aspect }), also kept as the last area
 //   shell:close-picker            hide toolbar, overlays, and the idle camera bubble
 //   shell:countdown(on, from?)    a countdown runs on an overlay, or on the toolbar (from 'toolbar'); Esc cancels it
@@ -66,6 +67,7 @@
 //                                 pushes each press with ⌘ or ⌃ (or an F key) as "shell:typed" (press), until
 //                                 keys come or the window blurs, closes, or crashes (false if it is not in front)
 //   shell:display(id)             display geometry for an overlay
+//   shell:latin -> bool           (ask) the keyboard layout in use types Latin letters (src/lib/letter.ts)
 //   shell:popup(items, x, y)      native menu at (x, y) in the sender window -> picked id | null (icon: PNG at 2x)
 //   shell:open-project(path?)     open a bundle in the editor (no path: Open dialog)
 //   shell:open-files(paths)       dropped files: bundles open, videos import first; rejects with a reason
@@ -97,9 +99,11 @@ import { log } from '../log.ts'
 import { addCapture, captures, linkProject, moveCapture, recentRows, shotsDir } from './captures.ts'
 import { restartingWhileAway, toolbarUpdate, updateListeners } from './update.ts'
 import { count, explained, loginSet, setupLeft, shortcutKind } from '../usage.ts'
-import { symbols } from '../../src/shared/shortcut.ts'
+import { localized } from '../../src/shared/messages.ts'
+import { notation } from '../../src/shared/shortcut.ts'
 import { STILL_FILE, type Shape } from '../../src/shared/project.ts'
 import { isShape } from '../../src/shared/migrate.ts'
+import { t } from '../../src/shared/i18n.ts'
 import { safeFileName, uniqueName } from '../../src/engine/export/options.ts'
 import type { Mode } from './url.ts'
 import type { RecState, Rect, Still } from '../../native/index.d.ts'
@@ -108,6 +112,9 @@ import type { RecState, Rect, Still } from '../../native/index.d.ts'
 export const SHORTCUTS = { pause: 'Alt+Shift+Command+P', cancel: 'Alt+Shift+Command+Backspace', prompter: 'Alt+Command+.', draw: 'Alt+Shift+Command+D' }
 const TOOLBAR = { width: 518, height: 64 }
 const SHARED = 104 // wider by this while the screen is shared: Present says so in words (Recorder.svelte .present.shared)
+/** What the toolbar's words need, as its page measured them (shell:words): the two widths above fit English, and
+ *  a longer language widens the bar. */
+const words = { apart: 0, shared: 0 }
 const WIDGET = { width: 316, height: 48 }
 const RESULT = { width: 300, height: 400 } // taller than any card, which fits its height to its content (shell:fit)
 const BUBBLE = 216 // camera bubble window; the circle inside leaves room for its shadow
@@ -120,7 +127,7 @@ let toolbar: BrowserWindow | null = null
 let spot: Rectangle | null = null
 /** The toolbar on display `d`: where the user last dragged it there, else bottom center. Keyed by display id,
  *  never its name: two monitors of one model share a name. */
-const toolbarSize = () => ({ ...TOOLBAR, width: TOOLBAR.width + (watched ? SHARED : 0) })
+const toolbarSize = () => ({ ...TOOLBAR, width: Math.max(TOOLBAR.width + (watched ? SHARED : 0), words[watched ? 'shared' : 'apart']) })
 const toolbarSpot = (d: Display) => (spot = spotOn(toolbarSize(), d, settings().windows[`recorder@${d.id}`], 20))
 /** The toolbar moved in the last 150 ms: a drag of its own under way (dragBy sets its origin each frame), or
  *  a move of ours settling. */
@@ -260,7 +267,7 @@ const calls: Record<Call, () => Promise<unknown>> = {
     return engine.restart()
   },
 }
-const failure = (err: unknown, title = 'Grip couldn’t record.'): PhaseEvent => {
+const failure = (err: unknown, title = t('Grip could not record.')): PhaseEvent => {
   const plain = plainError(err)
   return { type: 'fail', title, message: plain.message, permission: plain.permission }
 }
@@ -272,14 +279,14 @@ function run(f: Effect) {
     // A cancel of a stuck start resolves only once the engine is idle, up to 30 s after the picker came
     // back: a quit meanwhile waits for it, so the given-up take never comes back as a recovered one.
     if (call === 'cancel') {
-      const w = begin('starting', basename(engine.bundle() ?? '', '.grip'), { says: 'Grip is cancelling a recording.' })
+      const w = begin('starting', basename(engine.bundle() ?? '', '.grip'), { says: t('Grip is cancelling a recording.') })
       void done.then(() => w.end(), () => w.end())
     }
     // A start or restart that a cancel cut short rejects with CANCELLED: that is the cancel working, not a failure.
     return void done.catch((err: unknown) =>
       err instanceof Error && err.message === CANCELLED ? log(`[shell] the ${call} was cancelled`)
       : call === 'cancel' ? log(`[shell] cancel failed: ${plainError(err).message}`)
-      : dispatch(failure(err, call === 'stop' ? 'Grip couldn’t save your recording.' : undefined)),
+      : dispatch(failure(err, call === 'stop' ? t('Grip could not save your recording.') : undefined)),
     )
   }
   if ('send' in f) return void windowsOf('area').forEach((w) => w.webContents.send('shell:end-drag'))
@@ -363,7 +370,7 @@ function setRecordShortcut(keys: string): boolean {
   return claimRecordShortcut(keys, (k) => {
     releaseRecordKeys()
     if (!k) return ''
-    const shown = symbols(k)
+    const shown = notation(k)
     if (!shown) return 'not a shortcut'
     if (!hidden) borrowShortcuts(native.systemShortcuts(shown))
     if (!shortcut(k, record)) {
@@ -431,7 +438,7 @@ function borrowShortcuts(ids: number[]) {
 }
 
 /** A one-off message, in front of the floating windows (prompt). Hidden runs log it instead of blocking on a modal. */
-const alert = (message: string, detail: string) => prompt({ type: 'warning', message, detail, buttons: ['OK'] })
+const alert = (message: string, detail: string) => prompt({ type: 'warning', message, detail, buttons: [t('OK')] })
 
 /** The toolbar's bounds while the picker is open. Also while a drag or an overlay's countdown hides it, on
  *  purpose (D23): the overlays keep their cards clear of where it comes back, and a take's controls take its place. */
@@ -528,12 +535,16 @@ let followPoll: ReturnType<typeof setInterval> | undefined
 function askShared() {
   if (freezing || shared() === watched) return
   watched = !watched
-  const t = toolbar
-  if (t && !t.isDestroyed()) {
-    const b = t.getBounds()
-    t.setBounds((spot = inPlaceOf(toolbarSize(), b, screen.getDisplayMatching(b).workArea))) // spot: no drag to save
-  }
+  resizeToolbar()
   broadcast()
+}
+
+/** The bar at the width it needs now, about its middle. */
+function resizeToolbar() {
+  if (!toolbar || toolbar.isDestroyed()) return
+  const b = toolbar.getBounds()
+  const to = inPlaceOf(toolbarSize(), b, screen.getDisplayMatching(b).workArea)
+  if (to.width !== b.width) toolbar.setBounds((spot = to)) // spot: no drag to save
 }
 
 /** Present on the display under the mouse, frozen as it is now, to draw on at once. */
@@ -553,7 +564,7 @@ export function record() {
 export function recordFromUrl(m?: Mode) {
   if (!inTake(st.phase)) return showPicker(m)
   log('[shell] error: grip://record during a take refused')
-  notify('Grip is already recording. Finish this recording before you start another.')
+  notify(t('Grip is already recording. Finish this recording before you start another.'))
   dispatch({ type: 'open', mode: null })
 }
 
@@ -638,7 +649,7 @@ export const cancelRecording = () => command('delete')
 
 /** The Delete question. Keep is the default, and what a hidden run answers. */
 async function askDelete() {
-  const r = await prompt({ type: 'warning', message: 'Delete this recording?', detail: 'You will lose everything you recorded so far.', buttons: ['Keep Recording', 'Delete'], defaultId: 0, cancelId: 0 })
+  const r = await prompt({ type: 'warning', message: t('Delete this recording?'), detail: t('You will lose everything you recorded so far.'), buttons: [t('Keep Recording'), t('Delete')], defaultId: 0, cancelId: 0 })
   dispatch({ type: 'answer', delete: r === 1 }) // it may have ended meanwhile: then nothing happens
 }
 
@@ -1014,7 +1025,7 @@ const ours = (path: unknown): path is string =>
 /** A new screenshot file in `dir`, named like macOS names them. */
 async function writeShot(dir: string, png: Uint8Array): Promise<string> {
   await mkdir(dir, { recursive: true })
-  const file = join(dir, `${recordingName(new Date(), (n) => existsSync(join(dir, `${n}.png`)), 'Screenshot')}.png`)
+  const file = join(dir, `${recordingName(new Date(), (n) => existsSync(join(dir, `${n}.png`)), t('Screenshot'))}.png`)
   await writeFile(file, png)
   shots.add(file)
   return file
@@ -1044,7 +1055,7 @@ async function finishShot(png: Uint8Array, scale: number, marks?: { raw: Uint8Ar
  *  everything: it closes first. */
 export function reopenCapture(path: string) {
   const c = captures().find((c) => c.path === path)
-  if (!c) return notify('That capture is gone. It was moved or deleted.')
+  if (!c) return notify(t('That capture is gone. It was moved or deleted.'))
   closePicker()
   if (c.kind === 'recording') return showResult(`bundle=${encodeURIComponent(c.path)}&reopened`)
   showResult(`shot=${encodeURIComponent(c.path)}${dirname(c.path) === shotsDir() ? '' : '&saved'}&reopened`)
@@ -1066,7 +1077,7 @@ function updateNotes() {
     x: Math.round(area.x + (area.width - NOTES.width) / 2),
     y: area.y + 12,
     resizable: true,
-    minWidth: 300,
+    minWidth: 340, // its header holds the longest names, the German and the Swedish
     minHeight: 150,
     vibrancy: 'hud',
     visualEffectState: 'active',
@@ -1125,15 +1136,14 @@ export function openProject(path: string, { recovered = false, focus = true, at,
   if (focus) closePicker()
   path = resolve(path).replace(/\/+$/, '')
   if (!path.endsWith('.grip') || !existsSync(path) || !statSync(path).isDirectory()) {
-    const why = 'It is not a Grip project, or it was moved or deleted.'
-    if (offscreen) log(`[editor] not opened: “${basename(path)}”: ${why}`)
-    else alert(`“${basename(path)}” can’t be opened.`, why)
+    if (offscreen) log(`[editor] not opened: “${basename(path)}”: not a Grip project, or it was moved or deleted`)
+    else alert(t('“{name}” cannot be opened.', { name: basename(path) }), t('It is not a Grip project, or it was moved or deleted.'))
     return
   }
   const live = liveRecording(path)
   if (live) {
     log(`[editor] not opened: ${live}`)
-    if (!offscreen) alert('Grip can’t open that yet.', live)
+    if (!offscreen) alert(t('Grip cannot open that yet.'), live)
     return
   }
   const open = editorFor(path)
@@ -1174,7 +1184,7 @@ export async function openFiles(paths: string[]): Promise<void> {
 
 /** openFiles for callers with no window to report to: failures become an alert. */
 export function openFilesOrAlert(paths: string[]) {
-  openFiles(paths).catch((e: Error) => void alert('Grip couldn’t open that.', e.message))
+  openFiles(paths).catch((e: Error) => void alert(t('Grip could not open that.'), e.message))
 }
 
 /** A dialog the user asked for, in front: the picker, which floats above it, goes, and Grip comes
@@ -1190,10 +1200,10 @@ function inDialog(show: () => Promise<unknown>) {
 export const openProjectDialog = () =>
   inDialog(async () => {
     const r = await dialog.showOpenDialog({
-      title: 'Open Project',
+      title: t('Open Project'),
       // openDirectory too: where the .grip package type is not registered (dev), a bundle is a folder.
       properties: ['openFile', 'openDirectory'],
-      filters: [{ name: 'Grip Project', extensions: ['grip'] }],
+      filters: [{ name: t('Grip Project'), extensions: ['grip'] }],
     })
     for (const p of r.filePaths) openProject(p)
   })
@@ -1201,12 +1211,12 @@ export const openProjectDialog = () =>
 export const importDialog = () =>
   inDialog(async () => {
     const r = await dialog.showOpenDialog({
-      title: 'Import Video',
-      message: 'Each video becomes a new project.',
+      title: t('Import Video'),
+      message: t('Each video becomes a new project.'),
       properties: ['openFile', 'multiSelections'],
-      filters: [{ name: 'Videos', extensions: ['mp4', 'mov'] }],
+      filters: [{ name: t('Videos'), extensions: ['mp4', 'mov'] }],
     })
-    await openFiles(r.filePaths).catch(async (e: Error) => void (await alert('Grip couldn’t open that.', e.message)))
+    await openFiles(r.filePaths).catch(async (e: Error) => void (await alert(t('Grip could not open that.'), e.message)))
   })
 
 // An editor saves and refreshes its thumbnail before it goes (closing.ts): "editor:close" to the
@@ -1236,7 +1246,7 @@ function closeGracefully(win: BrowserWindow) {
  *  save now; the quit resumes when they are done. */
 export const editorsDone = () => windowsOf('editor').filter((w) => !w.webContents.isCrashed() && !editors.closing(w)).length === 0
 
-/** An editor's save failed: Save Again, Discard Edits, or Cancel, as a sheet on the project's own
+/** An editor's save failed: Save Again, Discard Changes, or Cancel, as a sheet on the project's own
  *  window (its title bar has the name). Hidden runs (agents, tests) never block on a modal: outside a
  *  quit they keep the window and its edits; a quit goes on without them, logged, and the bundle keeps
  *  its last save (and its .bak) to open again. */
@@ -1248,8 +1258,8 @@ async function unsaved(win: BrowserWindow, error: string): Promise<Choice> {
     log(`[editor] kept open during the away restart, its edits are not saved: ${error}`)
     return 'cancel'
   }
-  const buttons = ['Save Again', 'Cancel', 'Discard Edits']
-  const r = await prompt({ type: 'warning', message: 'Grip couldn’t save your edits.', detail: error, buttons, defaultId: 0, cancelId: 1 }, st.quitting ? 2 : 1, win)
+  const buttons = [t('Save Again'), t('Cancel'), t('Discard Changes')]
+  const r = await prompt({ type: 'warning', message: t('Grip could not save your edits.'), detail: error, buttons, defaultId: 0, cancelId: 1 }, st.quitting ? 2 : 1, win)
   return (['save', 'cancel', 'discard'] as const)[r]
 }
 
@@ -1414,10 +1424,16 @@ export function registerRecorder() {
   ipcMain.handle('shell:draw', (_e, on?: unknown) => dispatch({ type: 'draw', on: typeof on === 'boolean' ? on : undefined }))
   ipcMain.handle('shell:shot', (_e, png: unknown, scale: unknown, marks: unknown) => {
     const image = (b: unknown): b is Uint8Array => b instanceof Uint8Array && b.byteLength < 512 << 20 && !!pngInfo(b)
-    if (!image(png)) throw new Error('The screenshot is empty.')
+    if (!image(png)) throw new Error(t('The screenshot is empty.'))
     const m = marks as { raw?: unknown; shapes?: unknown } | undefined
     const valid = !!m && image(m.raw) && Array.isArray(m.shapes) && m.shapes.length > 0 && m.shapes.every(isShape)
     return finishShot(png, Math.min(Math.max(Number(scale) || 1, 1), 4), valid ? (m as { raw: Uint8Array; shapes: Shape[] }) : undefined)
+  })
+  ipcMain.handle('shell:words', (_e, width: unknown, shared: unknown) => {
+    const w = Math.ceil(Number(width))
+    if (!(w > 0 && w <= 2000)) return
+    words[shared ? 'shared' : 'apart'] = w
+    resizeToolbar()
   })
   ipcMain.handle('shell:fit', (e, height: unknown) => {
     const win = BrowserWindow.fromWebContents(e.sender)
@@ -1464,7 +1480,7 @@ export function registerRecorder() {
   ipcMain.handle('shell:image-copy', (_e, png: unknown, scale: unknown) => copyImage(styled(png, scale)))
   ipcMain.handle('shell:image-save', async (_e, png: unknown, scale: unknown, name: unknown) => {
     const dir = app.getPath('desktop')
-    const file = join(dir, uniqueName((typeof name === 'string' && safeFileName(name)) || 'Screenshot', 'png', (n) => existsSync(join(dir, n))))
+    const file = join(dir, uniqueName(safeFileName(typeof name === 'string' ? name : '', t('Screenshot')), 'png', (n) => existsSync(join(dir, n))))
     await writeFile(file, styled(png, scale), { flag: 'wx' })
     return file
   })
@@ -1478,6 +1494,13 @@ export function registerRecorder() {
   ipcMain.handle('shell:shortcut', (e, keys: unknown) => {
     if (keys === null) return startTyping(e.sender)
     return typeof keys === 'string' && setRecordShortcut(keys) && (settings().borrowedShortcuts.length ? 'macos' : true)
+  })
+  ipcMain.on('shell:latin', (e) => {
+    try {
+      e.returnValue = native.latinLayout()
+    } catch {
+      e.returnValue = null // an addon older than this code: with no answer at all, the window would hang
+    }
   })
   ipcMain.handle('shell:display', (_e, id: number) => {
     const d = screen.getAllDisplays().find((d) => d.id === Number(id)) ?? screen.getPrimaryDisplay()
@@ -1569,7 +1592,7 @@ export function registerRecorder() {
     if (st.quitting) return
     showResult(`bundle=${encodeURIComponent(bundle)}`, home)
     // It stopped on its own (disk full, display unplugged, a write failed): say why.
-    if (end?.reason && end.reason !== 'user') void alert('Grip had to stop recording.', end.message ?? 'Your recording is safe up to that point.')
+    if (end?.reason && end.reason !== 'user') void alert(t('Grip had to stop recording.'), end.message ? localized(end.message) : t('Your recording is safe up to that point.'))
   })
   recordingEvents.on('cancelled', () => {
     ended = true
@@ -1577,11 +1600,11 @@ export function registerRecorder() {
   })
   recordingEvents.on('error', (message: string) => {
     ended = true
-    dispatch({ type: 'fail', title: 'Grip couldn’t save your recording.', message })
+    dispatch({ type: 'fail', title: t('Grip could not save your recording.'), message: localized(message) })
     if (st.engine === 'idle') dispatch({ type: 'engine', state: 'idle', saving: false })
   })
   // Disk low, a device lost or failing: the recording goes on, and the user hears why.
-  recordingEvents.on('warning', (w: { code?: string; message?: string }) => w?.message && notify(w.message))
+  recordingEvents.on('warning', (w: { code?: string; message?: string }) => w?.message && notify(localized(w.message)))
   // The lock screen: none of our floating windows over it, and no countdown starting under it (D22).
   powerMonitor.on('lock-screen', () => dispatch({ type: 'lock', on: true }))
   powerMonitor.on('unlock-screen', () => dispatch({ type: 'lock', on: false }))

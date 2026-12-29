@@ -10,9 +10,13 @@
 //                                         path: an exported video, or a .grip bundle (sent as an archive).
 //                                         project: the bundle a video share belongs to (the Share button finds it).
 //                                         terms: the Terms date the Share button showed, which the share accepts.
+//                                         private: left out, as the project's last choice (share:choice).
 //   share:jobs() -> Job[]                 share:progress (event to every window) -> Job, on every change
 //   share:status(jobId) -> Job            refresh views, comments, and privacy from the server
 //   share:update(jobId, {private}) -> Job
+//   share:choice(project, private?) -> boolean | undefined    who could watch its last link, or what the user picked
+//                                         since, once given; undefined: never shared. An event to every window, with
+//                                         the project and the choice, each time it changes
 //   share:cancel(jobId)                   stop the upload and delete the link
 //   share:copy(text)                      share:open(jobId): the link in the browser
 //   share:import(url) -> bundle path      open a shared project link in the editor; grip://open?url=<link> does the same
@@ -27,12 +31,15 @@ import { pipeline } from 'node:stream/promises'
 import { promisify } from 'node:util'
 import { SERVER, accountToken, forget, refresh } from './account.ts'
 import { api, ShareError, upload, type Upload } from './upload.ts'
-import { projectsDir } from './projects.ts'
+import { bundleArg, followFile, locked, projectEvents, projectsDir, writeFileAtomic } from './projects.ts'
 import { hidden, prompt } from './windows.ts'
 import { openProject } from './shell/recorder.ts'
 import { count } from './usage.ts'
 import { begin } from './work.ts'
+import { plainError } from './shell/errors.ts'
 import { log } from './log.ts'
+import { t } from '../src/shared/i18n.ts'
+import { nextPrivate } from '../src/shared/share.ts'
 
 const exec = promisify(execFile)
 
@@ -60,13 +67,38 @@ const startedNow = new Map<string, boolean>()
 const lastEmit = new Map<string, number>()
 
 let saving = Promise.resolve()
+/** A link never leaves share.json before its project's choice is on disk: a quit in between would make the next one public. */
 function persist() {
-  saving = saving
+  saving = Promise.all([saving, choosing])
     .then(async () => {
       await writeFile(stateFile + '.tmp', JSON.stringify(state))
       await rename(stateFile + '.tmp', stateFile)
     })
     .catch((e) => log(`[share] could not save share.json: ${e}`))
+}
+
+/** Who can watch a project's next link (nextPrivate), in a file of its own in the bundle: it outlives the link and the
+ *  200 shares kept here, and goes along when the project is renamed or moved. undefined: never shared. */
+const choiceFile = (project: string) => followFile(join(project, 'share.json'))
+const readChoice = (project: string): Promise<boolean | undefined> =>
+  readFile(choiceFile(project), 'utf8').then((s) => { const v = JSON.parse(s)?.private; return typeof v === 'boolean' ? v : undefined }).catch(() => undefined)
+function writeChoice(project: string, isPrivate: boolean) {
+  for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send('share:choice', project, isPrivate)
+  return locked(() => writeFileAtomic(choiceFile(project), JSON.stringify({ private: isPrivate }))).catch((e) => log(`[share] could not keep who can watch “${basename(project)}”: ${e}`))
+}
+let choosing = Promise.resolve() // the choices on their way to disk, in order; share.json waits for them (persist)
+const choiceOf = (project: string) => choosing.then(() => readChoice(project))
+const choose = (project: string, isPrivate: boolean) => (choosing = choosing.then(() => writeChoice(project, isPrivate)))
+/** `job` is as private as the server says now: a change is the project's choice too. */
+function setPrivate(job: Job, isPrivate: boolean) {
+  if (job.project && job.private !== isPrivate) void choose(job.project, isPrivate)
+  job.private = isPrivate
+}
+/** Call as `job` leaves the list, before it does: a project shared before bundles kept the choice takes it from its
+ *  newest share. */
+function leave({ project }: Job) {
+  const last = project && state.jobs.findLast((j) => j.project === project)
+  if (last) choosing = choosing.then(async () => ((await readChoice(project)) === undefined ? writeChoice(project, last.private) : undefined))
 }
 
 const say = (job: Job, what: string) => log(`[share] ${job.kind} “${job.title}” ${what}`)
@@ -79,13 +111,12 @@ function emit(job: Job, throttle = false) {
 }
 
 const plain = (e: unknown) =>
-  (e as NodeJS.ErrnoException)?.code === 'ENOSPC' ? 'Your disk is full. Free some space and share again.'
-  : e instanceof Error ? e.message
-  : String(e)
+  (e as NodeJS.ErrnoException)?.code === 'ENOSPC' ? t('Your disk is full. Free up some space and share again.')
+  : plainError(e).message
 
 function find(id: string): Job {
   const job = state.jobs.find((j) => j.id === id)
-  if (!job) throw new Error('That share is gone.')
+  if (!job) throw new Error(t('That share is gone.'))
   return job
 }
 
@@ -102,22 +133,26 @@ export const shareFor = (path: string): Job | undefined => state.jobs.findLast((
 
 /** Upload a video or .grip bundle in the background; resolves to the job once its link exists, or null when canceled
  *  before (also used by export). versionOf: the link's item id to add the video to as its next version (electron/upload.ts).
+ *  private: left out, the project's last choice: the result card and an agent may not know of it.
  *  copy: false keeps the link off the clipboard, for an agent's share. signal: cancels the share while its link does not
  *  exist yet, as share:cancel does. heard: whether the caller still shows a failure before the link exists (export.ts
  *  and agents report theirs); one it would not show is a notification. */
 export async function shareFile(path: string, o: { title?: string; private?: boolean; project?: string; terms?: string; chapters?: Upload['chapters']; versionOf?: string; gif?: string; copy?: boolean; signal?: AbortSignal; heard?: () => boolean } = {}): Promise<Job | null> {
-  if (!accountToken()) throw new Error('Sign in to share links.')
+  if (!accountToken()) throw new Error(t('Sign in to share links.'))
   const s = await stat(path).catch(() => null)
-  if (!s) throw new Error('The file to share is gone.')
+  if (!s) throw new Error(t('The file to share is gone.'))
   const kind = s.isDirectory() ? 'project' : 'video'
+  const project = o.project ?? (kind === 'project' ? path : undefined)
+  const chosen = project ? await choiceOf(project) : undefined
+  const last = project ? state.jobs.findLast((j) => j.project === project && j.kind === kind) : undefined
   const job: Job = {
     id: randomUUID(),
     server: SERVER,
     path,
-    project: o.project ?? (kind === 'project' ? path : undefined),
+    project,
     kind,
     title: o.title?.trim() || basename(path).replace(/\.[^.]+$/, ''),
-    private: o.private === true,
+    private: o.private ?? nextPrivate(last, chosen),
     terms: o.terms,
     chapters: o.chapters,
     versionOf: o.versionOf,
@@ -129,6 +164,8 @@ export async function shareFile(path: string, o: { title?: string; private?: boo
     sent: 0,
     createdAt: Date.now(),
   }
+  if (project && job.private !== chosen) void choose(project, job.private)
+  for (const old of state.jobs.slice(0, -199)) leave(old)
   state.jobs = [...state.jobs.slice(-199), job]
   startedNow.set(job.id, o.copy !== false)
   persist()
@@ -167,7 +204,7 @@ async function drive(job: Job) {
       await mkdir(dir, { recursive: true })
       job.file = join(dir, `${job.id}.tar`)
       await exec('tar', ['-cf', job.file, '--exclude', '.DS_Store', '-C', dirname(job.path), basename(job.path)], { signal: ac.signal }).catch((e) => {
-        throw (e as NodeJS.ErrnoException).code === 'ENOSPC' || ac.signal.aborted ? e : new Error(`Could not pack the project: ${String(e.stderr || e.message).trim().split('\n')[0]}`)
+        throw (e as NodeJS.ErrnoException).code === 'ENOSPC' || ac.signal.aborted ? e : new Error(t('Could not pack the project: {reason}', { reason: String(e.stderr || e.message).trim().split('\n')[0] }))
       })
       const s = await stat(job.file)
       job.size = s.size
@@ -203,7 +240,8 @@ async function drive(job: Job) {
       },
       poster: job.kind === 'video' ? () => poster(job.path) : undefined,
     })
-    Object.assign(job, { state: 'done', link: item.link, private: item.private, sent: job.size, note: undefined })
+    setPrivate(job, item.private)
+    Object.assign(job, { state: 'done', link: item.link, sent: job.size, note: undefined })
     say(job, 'uploaded')
     if (job.kind === 'project') await rm(job.file, { force: true })
   } catch (e) {
@@ -237,7 +275,7 @@ let note: Notification | undefined // held: a collected notification no longer h
  *  project, where Share makes a new link. */
 function stopped(job: Job) {
   if (hidden || !Notification.isSupported()) return
-  note = new Notification({ title: 'Upload stopped', body: `“${job.title}”: ${job.note}` })
+  note = new Notification({ title: t('Upload stopped'), body: t('“{name}”: {reason}', { name: job.title, reason: job.note ?? '' }) })
   note.on('click', () => job.project && openProject(job.project))
   note.on('failed', (_e, err) => log(`[share] notification not shown: ${err}`))
   note.show()
@@ -251,6 +289,7 @@ async function cancel(job: Job) {
   say(job, 'canceled')
   running.get(job.id)?.abort()
   job.state = 'canceled'
+  leave(job)
   state.jobs = state.jobs.filter((j) => j !== job)
   waiters.get(job.id)?.resolve(null)
   waiters.delete(job.id)
@@ -308,10 +347,10 @@ async function poster(path: string): Promise<Buffer | null> {
 export async function importProject(link: string, ask: boolean): Promise<string | null> {
   const raw = link.startsWith('grip:') ? (new URL(link).searchParams.get('url') ?? '') : link
   const u = URL.canParse(raw) ? new URL(raw) : null
-  if (!u || !/^https?:$/.test(u.protocol)) throw new Error('That is not a project link.')
+  if (!u || !/^https?:$/.test(u.protocol)) throw new Error(t('That is not a project link.'))
   if (/^\/v\/[A-Za-z0-9]{12}$/.test(u.pathname)) u.pathname += '/project.tar' // the app origin sends it on to the media origin
   if (ask) {
-    const response = await prompt({ type: 'question', message: 'Open the shared project?', detail: `Grip downloads it from ${u.host} into your projects folder.`, buttons: ['Open', 'Cancel'], defaultId: 0, cancelId: 1 }, 0)
+    const response = await prompt({ type: 'question', message: t('Open the shared project?'), detail: t('Grip downloads it from {host} into your projects folder.', { host: u.host }), buttons: [t('Open'), t('Cancel')], defaultId: 0, cancelId: 1 }, 0)
     if (response !== 0) return null
   }
   const root = projectsDir()
@@ -319,9 +358,9 @@ export async function importProject(link: string, ask: boolean): Promise<string 
   await mkdir(tmp, { recursive: true })
   try {
     const r = await fetch(u).catch(() => null)
-    if (!r) throw new Error(`Can’t reach ${u.host}. Check your connection and try again.`)
+    if (!r) throw new Error(t('Cannot reach {host}. Check your internet connection and try again.', { host: u.host }))
     if (!r.ok || !r.body) {
-      throw new Error(r.status === 403 ? 'This project link is private. Ask for the full link.' : r.status === 404 ? 'This project link no longer exists.' : `The download failed (${r.status}).`)
+      throw new Error(r.status === 403 ? t('This project link is private. Ask for the full link.') : r.status === 404 ? t('This project link no longer exists.') : t('The download failed ({status}).', { status: String(r.status) }))
     }
     const tar = join(tmp, 'project.tar')
     await pipeline(Readable.fromWeb(r.body as any), createWriteStream(tar))
@@ -331,10 +370,10 @@ export async function importProject(link: string, ask: boolean): Promise<string 
     const kinds = (await list('-tvf').catch(() => [])).map((l) => l[0])
     const top = names[0]?.split('/')[0] ?? ''
     const ok = top.endsWith('.grip') && names.every((n) => n.split('/')[0] === top && !n.split('/').includes('..')) && kinds.every((k) => k === '-' || k === 'd')
-    if (!ok) throw new Error('That link is not a Grip project.')
+    if (!ok) throw new Error(t('That link is not a Grip project.'))
     await exec('tar', ['-xf', tar, '-C', tmp])
     await readFile(join(tmp, top, 'project.json'), 'utf8').then(JSON.parse).catch(() => {
-      throw new Error('That project is damaged: its project.json is missing or unreadable.')
+      throw new Error(t('That project is damaged: its project.json is missing or unreadable.'))
     })
     const name = top.slice(0, -'.grip'.length).normalize('NFC') // tar may hand back decomposed accents
     for (let i = 1; ; i++) {
@@ -356,7 +395,7 @@ export async function importProject(link: string, ask: boolean): Promise<string 
 
 /** grip://open?url=<project link>, routed here by the app shell (electron/main.ts) once the app is ready. */
 export function openSharedLink(url: string) {
-  importProject(url, true).catch((e) => prompt({ type: 'error', message: 'Could not open the shared project', detail: plain(e), buttons: ['OK'] }, 0))
+  importProject(url, true).catch((e) => prompt({ type: 'error', message: t('Could not open the shared project'), detail: plain(e), buttons: [t('OK')] }, 0))
 }
 
 export function registerShare() {
@@ -373,6 +412,16 @@ export function registerShare() {
       drive(job)
     }
 
+  // Shares are kept by their project's path: a rename in Grip takes them along, or the Share button loses the link.
+  projectEvents.on('renamed', (from: string, to: string) => {
+    for (const j of state.jobs.filter((j) => j.project === from)) {
+      j.project = to
+      if (j.path === from) j.path = to
+      emit(j)
+    }
+    persist()
+  })
+
   ipcMain.handle('share:upload', (e, path: string, o?: { title?: string; private?: boolean; project?: string; terms?: string }) => {
     // The Share button shows a failure while its editor is in front; one that comes later is a notification.
     const win = BrowserWindow.fromWebContents(e.sender)
@@ -384,7 +433,8 @@ export function registerShare() {
     if (!job.remote) return job
     try {
       const item = await api(job.server, accountToken(), 'GET', `/api/items/${job.remote.id}`)
-      Object.assign(job, { remote: item, private: item.private, link: item.link })
+      setPrivate(job, item.private)
+      Object.assign(job, { remote: item, link: item.link })
       persist()
       emit(job)
     } catch {
@@ -397,11 +447,17 @@ export function registerShare() {
     if (typeof patch.private !== 'boolean') return job
     if (job.remote) {
       const item = await api(job.server, accountToken(), 'PATCH', `/api/items/${job.remote.id}`, { private: patch.private })
-      Object.assign(job, { remote: item, private: item.private, link: item.link })
-    } else job.private = patch.private // applied when the upload creates the item
+      setPrivate(job, item.private)
+      Object.assign(job, { remote: item, link: item.link })
+    } else setPrivate(job, patch.private) // applied when the upload creates the item
     persist()
     emit(job)
     return job
+  })
+  ipcMain.handle('share:choice', async (_e, path: unknown, isPrivate?: unknown) => {
+    const project = bundleArg(path)
+    if (typeof isPrivate === 'boolean') await choose(project, isPrivate)
+    return choiceOf(project)
   })
   ipcMain.handle('share:cancel', (_e, id: string) => cancel(find(id)))
   ipcMain.handle('share:copy', (_e, text: string) => clipboard.writeText(String(text)))

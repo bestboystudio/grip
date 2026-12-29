@@ -38,7 +38,9 @@ import { count } from './usage.ts'
 import { begin, quitSettled } from './work.ts'
 import { log } from './log.ts'
 import type { Project } from '../src/shared/project.ts'
-import { DESTINATIONS, jobOptions, safeFileName, uniqueName, watch, type ExportOptions, type ExportRequest, type JobInfo, type JobSpec, type JobState } from '../src/engine/export/options.ts'
+import { percent, plural, t } from '../src/shared/i18n.ts'
+import { localized } from '../src/shared/messages.ts'
+import { DESTINATIONS, jobOptions, safeFileName, uniqueName, watch, type ExportOptions, type ExportRequest, type JobInfo, type JobSpec, type JobState, type Phase } from '../src/engine/export/options.ts'
 
 interface Job extends JobInfo {
   project?: Project // dropped once the job ends
@@ -47,7 +49,7 @@ interface Job extends JobInfo {
   tmp?: string // partial file, deleted unless renamed into place
   writes: Promise<unknown>
   owner?: BrowserWindow // the asking window of a quiet job, which shows its outcome (no notification while open), or of a temp one, which goes with it
-  private?: boolean // share: a private link
+  private?: boolean // share: a private link; left out, as the project's last one is
   agent?: boolean // an agent asked (exportWithoutAsking): its link stays off the clipboard
   work?: ReturnType<typeof begin> // in the quit prompt while queued or running
   silence?: NodeJS.Timeout // fails the job once its window says nothing for SILENT_MS
@@ -88,10 +90,10 @@ export function exportMenuItems(): MenuItemConstructorOptions[] {
   const s = exportStatus()
   if (!s) return []
   return [
-    { label: `Exporting “${s.name}” · ${Math.floor(s.progress * 100)}%`, enabled: false },
-    ...(s.waiting ? [{ label: `${s.waiting} more waiting`, enabled: false }] : []),
+    { label: t('Exporting “{name}” · {pct}', { name: s.name, pct: percent(s.progress) }), enabled: false },
+    ...(s.waiting ? [{ label: plural(s.waiting, '{n} more waiting', '{n} more waiting'), enabled: false }] : []),
     {
-      label: s.waiting ? 'Cancel All Exports' : 'Cancel Export',
+      label: s.waiting ? t('Cancel All Exports') : t('Cancel Export'),
       click: () => {
         for (const j of jobs.values()) if (j.state === 'queued' || j.state === 'running') void finish(j, 'canceled')
       },
@@ -120,9 +122,9 @@ function own(e: IpcMainInvokeEvent, id: string): Job {
 
 function fsMessage(err: unknown, path: string): string {
   const code = (err as NodeJS.ErrnoException)?.code
-  if (code === 'ENOSPC') return 'The disk is full. Free up some space and export again.'
-  if (code === 'EACCES' || code === 'EPERM' || code === 'EROFS') return `Grip cannot write to “${dirname(path)}”. Choose another folder.`
-  if (code === 'ENOENT') return `The folder “${dirname(path)}” no longer exists.`
+  if (code === 'ENOSPC') return t('The disk is full. Free up some space and export again.')
+  if (code === 'EACCES' || code === 'EPERM' || code === 'EROFS') return t('Grip cannot write to “{folder}”. Choose another folder.', { folder: dirname(path) })
+  if (code === 'ENOENT') return t('The folder “{folder}” no longer exists.', { folder: dirname(path) })
   return err instanceof Error ? err.message : String(err)
 }
 
@@ -213,15 +215,15 @@ async function pump() {
     j.phase = 'Starting'
   }
   const win = (j.win = exportWindow(`export?job=${encodeURIComponent(j.id)}`))
-  win.webContents.on('render-process-gone', (_e, d) => j.win === win && void finish(j, 'failed', `The export stopped unexpectedly (${d.reason}).`))
-  win.on('closed', () => j.win === win && void finish(j, 'failed', 'The export window closed.'))
+  win.webContents.on('render-process-gone', (_e, d) => j.win === win && void finish(j, 'failed', t('The export stopped unexpectedly ({reason}).', { reason: d.reason })))
+  win.on('closed', () => j.win === win && void finish(j, 'failed', t('The export window closed.')))
   // ponytail: the budget grows by 20 ms per recorded second (2 hours: 3.4 min), since opening a long recording's
   // sources and reading its mic's levels take longer; a message after each step before the first frame
   // (src/engine/export/index.ts) would let it stay at SILENT_MS.
   const quiet = SILENT_MS + (j.project?.sources?.duration || 0) * 20
   j.silence = setTimeout(() => {
     say(j, `said nothing for ${Math.round(quiet / 1000)} s at ${j.phase} ${Math.floor(j.progress * 100)}%`)
-    void finish(j, 'failed', 'The export stopped responding. Export it again.')
+    void finish(j, 'failed', t('The export stopped responding. Export it again.'))
   }, quiet)
   broadcast(j)
 }
@@ -238,12 +240,12 @@ function notifyIfIdle() {
   const j = last!
   const file = basename(j.path)
   const body =
-    done + failed > 1 ? (failed ? `${done} finished, ${failed} failed.` : `${done} exports are ready.`)
-    : failed ? `“${j.name}”: ${j.error}`
-    : j.url ? `The link to “${j.name}” is ready.`
-    : j.dest === 'clipboard' ? `“${file}” is on the clipboard, ready to paste.`
-    : `Saved “${file}” in ${basename(dirname(j.path))}.`
-  note = new Notification({ title: failed ? 'Export finished with errors' : 'Export finished', body })
+    done + failed > 1 ? (failed ? t('{done} finished, {failed} failed.', { done, failed }) : plural(done, '{n} export is ready.', '{n} exports are ready.'))
+    : failed ? t('“{name}”: {reason}', { name: j.name, reason: j.error ?? '' })
+    : j.url ? t('The link to “{name}” is ready.', { name: j.name })
+    : j.dest === 'clipboard' ? t('“{file}” is on the clipboard, ready to paste.', { file })
+    : t('Saved “{file}” in {folder}.', { file, folder: basename(dirname(j.path)) })
+  note = new Notification({ title: failed ? t('Export finished with errors') : t('Export finished'), body })
   note.on('click', () => {
     if (j.url) void shell.openExternal(j.url)
     else if (existsSync(j.path)) shell.showItemInFolder(j.path)
@@ -257,7 +259,7 @@ function notifyIfIdle() {
  *  ones an export still on its way will write. */
 function freePath(dir: string, name: string, ext: string, taken = new Set<string>()): string {
   const busy = (p: string) => taken.has(p) || existsSync(p) || [...jobs.values()].some((j) => active(j) && j.path === p)
-  const path = join(dir, uniqueName(safeFileName(name), ext, (f) => busy(join(dir, f))))
+  const path = join(dir, uniqueName(safeFileName(name, t('Untitled')), ext, (f) => busy(join(dir, f))))
   taken.add(path)
   return path
 }
@@ -267,12 +269,12 @@ function freePath(dir: string, name: string, ext: string, taken = new Set<string
 async function chooseFiles(parent: BrowserWindow | null, items: Array<{ name: string; ext: string; path?: string }>): Promise<boolean> {
   if (items.length === 1) {
     const it = items[0]
-    const opts = { defaultPath: join(exportFolder(), `${safeFileName(it.name)}.${it.ext}`), filters: [{ name: it.ext.toUpperCase(), extensions: [it.ext] }] }
+    const opts = { defaultPath: join(exportFolder(), `${safeFileName(it.name, t('Untitled'))}.${it.ext}`), filters: [{ name: it.ext.toUpperCase(), extensions: [it.ext] }] }
     const res = await (parent ? dialog.showSaveDialog(parent, opts) : dialog.showSaveDialog(opts))
     if (res.canceled || !res.filePath) return false
     it.path = res.filePath
   } else if (items.length > 1) {
-    const opts = { defaultPath: exportFolder(), properties: ['openDirectory', 'createDirectory'] as Array<'openDirectory' | 'createDirectory'>, buttonLabel: 'Export Here', message: `Choose a folder for ${items.length} exports` }
+    const opts = { defaultPath: exportFolder(), properties: ['openDirectory', 'createDirectory'] as Array<'openDirectory' | 'createDirectory'>, buttonLabel: t('Export Here'), message: plural(items.length, 'Choose a folder for {n} export', 'Choose a folder for {n} exports') }
     const res = await (parent ? dialog.showOpenDialog(parent, opts) : dialog.showOpenDialog(opts))
     if (res.canceled || !res.filePaths[0]) return false
     const dir = res.filePaths[0]
@@ -294,7 +296,7 @@ function prepare(reqs: ExportRequest[]) {
       const project = r.project ?? (await readProject(r.bundle))
       const dest = DESTINATIONS.includes(r.dest) ? r.dest : 'file'
       const options = jobOptions(dest, r.options)
-      return { project, options, dest, bundle: r.bundle, name: project.name || basename(r.bundle, '.grip'), ext: options.format, path: r.path, dir: r.dir, quiet: r.quiet === true, private: r.private === true }
+      return { project, options, dest, bundle: r.bundle, name: project.name || basename(r.bundle, '.grip'), ext: options.format, path: r.path, dir: r.dir, quiet: r.quiet === true, private: typeof r.private === 'boolean' ? r.private : undefined }
     }),
   )
 }
@@ -304,7 +306,7 @@ function queue(items: Awaited<ReturnType<typeof prepare>>, parent: BrowserWindow
   const out = items.map((it) => {
     const id = crypto.randomUUID()
     // Clipboard, share, and temp exports land in a per-job temp folder, so the file keeps the project's name.
-    const path = it.path ?? join(tmpRoot(), id, `${safeFileName(it.name)}.${it.ext}`)
+    const path = it.path ?? join(tmpRoot(), id, `${safeFileName(it.name, t('Untitled'))}.${it.ext}`)
     const j: Job = { id, name: it.name, bundle: it.bundle, options: it.options, dest: it.dest, path, project: it.project, state: 'queued', progress: 0, phase: 'Waiting', writes: Promise.resolve(), owner: ((it.quiet || it.dest === 'temp') && parent) || undefined, private: it.private, agent }
     jobs.set(id, j)
     j.work = begin('export', j.name, { abort: () => finish(j, 'canceled') })
@@ -390,17 +392,17 @@ export function registerExport() {
     const parent = BrowserWindow.fromWebContents(e.sender)
     // Bundles are packages in the built app and plain folders in development: allow both.
     const opts = {
-      title: 'Batch Export',
-      message: 'Choose the projects to export',
-      buttonLabel: 'Choose',
+      title: t('Batch Export'),
+      message: t('Choose the projects to export'),
+      buttonLabel: t('Choose'),
       defaultPath: projectsDir(),
       properties: ['openFile', 'openDirectory', 'multiSelections'] as Array<'openFile' | 'openDirectory' | 'multiSelections'>,
-      filters: [{ name: 'Grip Projects', extensions: ['grip'] }],
+      filters: [{ name: t('Grip Projects'), extensions: ['grip'] }],
     }
     const res = await (parent ? dialog.showOpenDialog(parent, opts) : dialog.showOpenDialog(opts))
     if (res.canceled) return null
     const bundles = res.filePaths.filter((p) => /\.grip\/?$/i.test(p))
-    if (!bundles.length) throw new Error('Choose one or more Grip projects.')
+    if (!bundles.length) throw new Error(t('Choose one or more Grip projects.'))
     return enqueue(parent, bundles.map((bundle) => ({ bundle, options, dest: 'file' as const })))
   })
 
@@ -438,12 +440,12 @@ export function registerExport() {
     )
   })
 
-  ipcMain.handle('export:progress', (e, id: string, p: number, phase: string) => {
+  ipcMain.handle('export:progress', (e, id: string, p: number, phase: Phase) => {
     const j = own(e, id)
     // Never backwards within a phase (a new GIF pass restarts its own). 1 is reserved for "complete
     // on disk" (export:done), so the bar never sits at 100% early.
-    const fresh = typeof phase === 'string' && phase !== j.phase
-    if (fresh) j.phase = phase.slice(0, 80)
+    const fresh = phase !== j.phase
+    j.phase = phase
     j.progress = Math.min(Math.max(Number(p) || 0, fresh ? 0 : j.progress), 0.99)
     broadcast(j)
   })
@@ -480,15 +482,15 @@ export function registerExport() {
     shareFile(j.path, { title: j.name, project: j.bundle, private: j.private, copy: !j.agent, signal: j.share.signal }).then((s) => s && s.link).then(
       (url: unknown) => {
         if (typeof url === 'string' && /^https?:\/\//.test(url)) return finish(Object.assign(j, { url }), 'done')
-        return url === null ? finish(j, 'canceled') : finish(j, 'failed', 'The upload finished without a link.')
+        return url === null ? finish(j, 'canceled') : finish(j, 'failed', t('The upload finished without a link.'))
       },
       // Refused at the monthly limit: the reason stands on its own, it is no failure to retry.
-      (err: unknown) => finish(j, 'failed', err instanceof ShareError && err.status === 402 ? err.message : `The video was saved, but the upload failed: ${String((err as Error)?.message ?? err)}`),
+      (err: unknown) => finish(j, 'failed', err instanceof ShareError && err.status === 402 ? err.message : t('The video was saved, but the upload failed: {reason}', { reason: String((err as Error)?.message ?? err) })),
     )
   })
 
   ipcMain.handle('export:fail', (e, id: string, message: string) => {
     const j = own(e, id)
-    return finish(j, 'failed', String(message || 'The export failed.').slice(0, 500))
+    return finish(j, 'failed', localized(String(message || t('The export failed.')).slice(0, 500)))
   })
 }

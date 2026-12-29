@@ -9,7 +9,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFile, execFileSync } from 'node:child_process'
 import { promisify } from 'node:util'
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -17,7 +17,7 @@ const root = join(import.meta.dirname, '../../..')
 
 if (process.versions.electron) {
   // ---- Electron main: open the lab, wait for window.__checks, print it ----
-  const { app, ipcMain } = await import('electron')
+  const { app, contentTracing, ipcMain } = await import('electron')
   const { registerMediaProtocol } = await import('../../../electron/media.ts')
   const { exportWindow, registerEncode } = await import('../../../electron/encode.ts')
   // The memory check measures the renderer heap: exact numbers, after a forced collection.
@@ -28,15 +28,34 @@ if (process.versions.electron) {
     registerMediaProtocol()
     ipcMain.handle('settings:get', () => ({})) // the editor's modules read settings when they load
     registerEncode()
+    // The longest task of the lab's main thread between the two calls, in ms of processor time. The page's own long
+    // task entries also count the wait for a core, which on a busy Mac is most of them.
+    ipcMain.handle('lab:trace', () => contentTracing.startRecording({ included_categories: ['toplevel', '__metadata'], excluded_categories: ['*'] }))
+    ipcMain.handle('lab:traced', async (e): Promise<number> => {
+      const file = await contentTracing.stopRecording()
+      const { traceEvents }: { traceEvents: Array<{ pid: number; tid: number; name: string; tdur?: number; args: { name?: string } }> } = JSON.parse(readFileSync(file, 'utf8'))
+      rmSync(file)
+      const page = traceEvents.filter((v) => v.pid === e.sender.getOSProcessId())
+      const main = page.find((v) => v.name === 'thread_name' && v.args.name === 'CrRendererMain')
+      const tasks = page.filter((v) => v.tid === main?.tid && v.tdur !== undefined)
+      if (!tasks.length) throw new Error('the trace has no task of the main thread')
+      return tasks.reduce((most, v) => Math.max(most, v.tdur! / 1000), 0)
+    })
     const win = exportWindow(process.env.STUDIO_CHECK_ROUTE!) // the export checks encode as an export window does
-    const deadline = Date.now() + 120_000
+    // For the next check, not for all of them: they take 15 s, and over 120 s while CI jobs run on the same Mac.
+    let deadline = Date.now() + 120_000
+    let finished = 0
     let result: unknown = null
     while (Date.now() < deadline && !result) {
       await new Promise((r) => setTimeout(r, 250))
       // A page that never loads, or whose renderer died, never answers: unraced, the deadline never came,
       // and the whole suite waited on this run for good.
-      result = await Promise.race([win.webContents.executeJavaScript('window.__checks ?? null').catch(() => null), new Promise((r) => setTimeout(r, 5_000, null))])
+      const page = await Promise.race([win.webContents.executeJavaScript('[window.__checks ?? null, window.__finished ?? 0]').catch(() => null), new Promise<null>((r) => setTimeout(r, 5_000, null))])
+      if (!page) continue
+      result = page[0]
+      if (page[1] > finished) (finished = page[1]), (deadline = Date.now() + 120_000)
     }
+    if (!result) process.stderr.write(`the lab finished ${finished} checks, then none for 120 s\n`)
     process.stdout.write(`CHECKS ${JSON.stringify(result)}\n`)
     app.exit(result ? 0 : 1)
   })
@@ -79,7 +98,7 @@ if (process.versions.electron) {
       '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac_at', '-b:a', '192k', '-shortest', 'av.mp4'])
   }
 
-  test('decoding and mixing in Electron (WebCodecs)', { timeout: 240_000 }, async (t) => {
+  test('decoding and mixing in Electron (WebCodecs)', { timeout: 600_000 }, async (t) => {
     const dir = mkdtempSync(join(tmpdir(), 'studio media '))
     // No HMR: an edit in the worktree mid-run would remount the lab, starting a second run of every
     // check in the same page, whose mixing sessions evict and re-prime the first run's.
@@ -93,7 +112,7 @@ if (process.versions.electron) {
       const electron = (await import('electron')).default as unknown as string
       const { stdout } = await promisify(execFile)(electron, [import.meta.filename], {
         env: { ...process.env, VITE_DEV_SERVER_URL: server.resolvedUrls!.local[0], STUDIO_HIDDEN: '1', STUDIO_CHECK_ROUTE: route },
-        timeout: 200_000,
+        timeout: 540_000,
         killSignal: 'SIGKILL', // a run stuck past its own deadline may not answer a polite signal either
       })
       const line = stdout.split('\n').find((l) => l.startsWith('CHECKS '))

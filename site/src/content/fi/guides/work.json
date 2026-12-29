@@ -1,0 +1,681 @@
+{
+	"github-readme-video-size": {
+		"title": "Kuinka iso video mahtuu GitHubin READMEen?",
+		"description": "Videon kokoraja GitHubin READMEssä on 10 MB ilmaispaketissa ja 100 MB maksullisessa. GIF voi olla 10 MB. Näin lisäät MP4:n, joka mahtuu.",
+		"lede": "10 MB, jos repon omistajalla on GitHubin ilmaispaketti. Maksullisessa paketissa video voi olla 100 MB. GIF:n raja on molemmissa 10 MB. Tämä koskee tiedostoa, jonka lähetät suoraan tekstiin. Gitillä commitoitu GIF voi olla isompi, mutta silloin jokainen, joka avaa READMEsi, joutuu lataamaan sen.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Lista deployista. Näkymä zoomaa lähemmäs, kun iso musta kursori liukuu Deploy-napille ja klikkaa sitä, ja siirtyy sitten buildin tilaan, joka vaihtuu Readyksi.",
+			"caption": "Oma READMEmme alkaa samalla demolla. Tiedosto on noin 2 MB."
+		},
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Mitä GitHub ottaa vastaan",
+				"body": [
+					{
+						"table": {
+							"head": ["Mitä lähetät", "Raja"],
+							"rows": [
+								["Video, omistajalla ilmaispaketti", "10 MB"],
+								["Video, omistajalla maksullinen paketti", "100 MB"],
+								["Kuva tai GIF", "10 MB"]
+							],
+							"source": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files",
+							"checked": "2026-12-26"
+						}
+					},
+					"Video voi olla MP4, MOV tai WebM. GitHub suosittelee [H.264:ää](glossary/h264), koska muiden toistuminen riippuu selaimesta.",
+					"Repossa olevalla tiedostolla on omat rajansa:",
+					{
+						"list": [
+							{
+								"text": "**Lisätty osoitteessa github.com:** enintään 25 MiB.",
+								"source": "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github",
+								"checked": "2026-12-26"
+							},
+							{
+								"text": "**Pushattu Gitillä:** GitHub estää kaiken, mikä on yli 100 MiB.",
+								"source": "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github",
+								"checked": "2026-12-26"
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "gif",
+				"title": "GIF vai video",
+				"body": [
+					"GIF lasketaan kuvaksi. Commitoit sen, yksi rivi Markdownia näyttää sen, ja se liikkuu ilman klikkausta, ellei lukija ole [ottanut automaattista toistoa pois](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings). Muutamaan äänettömään sekuntiin ottaisimme GIF:n, ja [täällä neuvomme, miten sellainen tehdään](use/readme-gif).",
+					"Ota video, kun äänesi pitää kuulua tai kun demo kestää yli 15 sekuntia tai sinnepäin. GitHub on [ottanut videoita vastaan READMEissä](https://github.blog/changelog/2021-05-13-video-uploads-now-generally-available/) vuodesta 2021.",
+					"Oma READMEmme tekee toisin. Sen kuusi liikkuvaa kuvaa ovat 2-3 MB:n AVIF-tiedostoja, jotka on tehty `ffmpeg`-ohjelmalla ja commitoitu tekstin viereen. GitHubin ohjeet eivät mainitse AVIFia, joten kokeile sitä branchissa, ennen kuin matkit meitä."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Tee alle 10 MB:n MP4",
+				"body": [
+					{
+						"steps": [
+							"Nauhoita demo, pysäytä nauhoitus Gripin pikanäppäimellä ja klikkaa esiin tulevassa kortissa **Muokkaa**.",
+							"Paina `⇧⌘E`. Jätä muodoksi MP4 ja koodekiksi H.264, ja valitse kohdasta ”Kokoraja” 10 MB.",
+							"Valitse **Tallenna nimellä…** ja tallenna tiedosto työpöydälle.",
+							"Avaa README osoitteessa github.com, klikkaa kynää ja raahaa tiedosto siihen kohtaan, jossa sen pitää näkyä.",
+							"Jätä GitHubin lisäämä osoite omalle rivilleen. Vilkaise esikatselua ja tee commit."
+						]
+					},
+					"Kortissa on myös **Kopioi**-nappi, mutta se on tehty chatteja varten. Se pitää tiedoston alle 20 megatavussa, joten pidempi nauhoitus voi jäädä liian isoksi ilmaispakettiin."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "QuickTime Playerilla",
+				"body": [
+					"Avaa nauhoitus, valitse Arkisto > Vie muodossa ja sitten 720p. Saat .mov-tiedoston, jossa on H.264, ja sellaiset kelpaavat GitHubille. Kokoa et voi kirjoittaa mihinkään, joten katso se Finderissa. Jos tiedosto on yhä yli 10 MB, trimmaa nauhoitusta ja vie se uudelleen.",
+					{
+						"link": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac",
+						"text": "Applen ohje viennistä QuickTime Playerissa"
+					}
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kuinka pitkä video voi olla?",
+				"answer": "GitHub kertoo koon muttei pituutta. Kun rajana on 10 MB, Grip pitää videon 1080p:nä noin 1 minuutin ja 20 sekunnin ajan. Sen jälkeen kuva pienenee, ja yli 5 ja puolen minuutin video [ei mahdu enää ollenkaan](features/file-size)."
+			},
+			{
+				"question": "Voiko videon katsoa ilman GitHub-tiliä?",
+				"answer": "Julkisessa repossa voi. Sinne lähetetyt tiedostot aukeavat ilman kirjautumista. Yksityisessä repossa ne näkevät vain ne, joilla on pääsy repoon."
+			},
+			{
+				"question": "Voinko commitoida MP4:n ja linkittää siihen?",
+				"answer": "Commitoida voit, mutta GitHubin ohjeissa ei lue, että video toistuisi READMEssä sillä tavalla. Niissä lukee, että voit lähettää videon tekstiin, joten tee niin."
+			}
+		],
+		"related": ["use/readme-gif", "features/gif-export", "guides/video-size-limits"],
+		"audiences": ["open-source-maintainers", "developers"]
+	},
+	"github-pull-request-video-size": {
+		"title": "Kuinka iso video mahtuu GitHubin pull requestiin?",
+		"description": "Videon kokoraja GitHubin pull requestissa on 10 MB, tai 100 MB, jos repon omistaja maksaa. Näytön nauhoituksen lisäät tikettiin samalla tavalla.",
+		"lede": "Jos repo kuuluu jollekulle, jolla on GitHubin ilmaispaketti, video voi olla 10 MB. Jos omistaja maksaa, se voi olla 100 MB, tosin ei kaikille, jotka siellä kommentoivat. GIF ei saa kummassakaan olla yli 10 MB. Tiketit (issues) toimivat samoin, joten tämä pitää muistaa vain kerran.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Mitä GitHub ottaa vastaan",
+				"body": [
+					{
+						"table": {
+							"head": ["Mitä lisäät", "Raja"],
+							"rows": [
+								["Video, omistajalla ilmaispaketti", "10 MB"],
+								["Video, omistajalla maksullinen paketti", "100 MB"],
+								["Kuva tai GIF", "10 MB"],
+								["Muu tiedosto, kuten ZIP", "25 MB"]
+							],
+							"source": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files",
+							"checked": "2026-12-26"
+						}
+					},
+					"Maksullisen paketin repossa pääset yli 10 MB:n vain, jos kuulut organisaatioon, olet sen ulkopuolinen yhteistyökumppani (outside collaborator) tai maksat itse GitHubista. Jos lähetät yritykselle korjauksen omalta ilmaiselta tililtäsi, pysy alle 10 megatavussa.",
+					"MP4, MOV ja WebM käyvät kaikki, ja GitHub suosittelee [H.264:ää](glossary/h264). Ja kyllä, voisit pakata 20 MB:n videon ZIPiksi ja lisätä sen. Katselmoijan pitäisi silloin ladata ja purkaa se, eikä hän sitä tee."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Lisää MP4, joka mahtuu",
+				"body": [
+					{
+						"steps": [
+							"Klikkaa nauhoituksen jälkeen esiin tulevassa kortissa **Muokkaa**.",
+							"Paina `⇧⌘E` ja valitse kohdasta ”Kokoraja” 10 MB.",
+							"Valitse **Tallenna nimellä…** ja tallenna tiedosto työpöydälle.",
+							"Raahaa tiedosto kuvaukseen ja odota, että sen osoite ilmestyy tekstiin."
+						]
+					},
+					"Siitä lähtien `⌘E` toistaa saman viennin, kokoraja mukaan lukien.",
+					"Jos muutos on ohi muutamassa sekunnissa, jätä editori väliin. Klikkaa kortissa **GIF**, odota valintamerkkiä ja raahaa esikatselukuva kuvaukseen. Se on valmiiksi alle 10 MB."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Macin oma nauhoitus",
+				"body": [
+					"`⇧⌘5` tallentaa .mov-tiedoston, ja jos se on tarpeeksi pieni, voit raahata sen mukaan sellaisenaan. macOS 26:ssa tai uudemmassa osa Maceista [antaa valita muodon](https://support.apple.com/102618). Ota SDR, joka on H.264:ää. HDR nauhoittuu [HEVC-muodossa](glossary/hevc), eikä katselmoijasi selain välttämättä toista sitä."
+				]
+			},
+			{
+				"id": "terminal",
+				"title": "Päätteestä tai agentin kautta",
+				"body": [
+					{ "code": "gh pr comment 214 --attach demo.mp4" },
+					"Tähän tarvitset pushausoikeuden repoon. Jos haluat videon keskelle tekstiäsi, laita tämä sinne omaksi kappaleekseen ja lisää sama tiedosto:",
+					{ "code": "![](demo.mp4)" },
+					"[GitHub tekee siitä soittimen](https://docs.github.com/en/github-cli/github-cli/attaching-files-with-github-cli). Lauseen keskellä siitä tulee pelkkä linkki.",
+					"Agentti, jolla on Grip käytössään, voi [nauhoittaa muutoksen](features/agent-demos) ja ajaa tuon komennon puolestasi. Kokorajaa se ei osaa asettaa, joten pyydä yhtä asiaa alle 30 sekunnissa ja käske sen tarkistaa tiedoston koko.",
+					"Tai käske sen laittaa jakolinkki kuvauksen alkuun. Katselmoinnin jälkeen se nauhoittaa korjauksen, ja uusi video tulee saman linkin taakse. Linkki toimii 90 päivää. Jos joku haluaa nähdä muutoksen vielä ensi vuonna, lisää tiedosto."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kuka näkee videon yksityisessä repossa?",
+				"answer": "Ne, joilla on pääsy repoon, eikä kukaan muu. Julkisessa repossa kuka tahansa voi avata tiedoston kirjautumatta."
+			},
+			{
+				"question": "Katoaako tiedosto, jos poistan sen tekstistä?",
+				"answer": "Älä luota siihen. GitHub lähettää tiedoston heti, kun lisäät sen, siis ennen kuin julkaiset mitään, eikä ohjesivu kerro, miten sen saa takaisin. Katso video siis kerran läpi, ennen kuin raahaat sen mukaan."
+			},
+			{
+				"question": "Voinko lisätä videoon vaihtoehtoisen tekstin?",
+				"answer": "Et GitHubin komentorivityökalulla. Siinä vaihtoehtoisen tekstin saa vain kuviin. Kirjoita videon yläpuolelle lause, joka kertoo, mitä siinä tapahtuu."
+			}
+		],
+		"related": ["use/pull-request-demo", "use/pull-request-walkthrough", "features/file-size"],
+		"audiences": ["developers", "agents"]
+	},
+	"linear-video-size": {
+		"title": "Kuinka iso video mahtuu Linearin tikettiin?",
+		"description": "Linearin tiedostojen kokoraja on Free-paketissa 10 MB, maksullisissa rajaa ei ole. Näin lisäät videon tikettiin ja pidät näytön nauhoituksen pienenä.",
+		"lede": "Linearin hinnaston mukaan tiedostojen raja on Free-paketissa 10 MB, ja maksullisissa sitä ei ole. Jos firmasi siis maksaa, raahaa mukaan mitä vain nauhoitit. Jos ei maksa, pidä video alle 10 megatavussa. Se on noin 80 sekuntia näyttöä 1080p:nä. Bugille se riittää hyvin, kun aloitat juuri ennen kuin se tapahtuu.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Mitä Linear ottaa vastaan",
+				"body": [
+					{
+						"table": {
+							"head": ["Paketti", "Tiedoston lähetys"],
+							"rows": [
+								["Free", "10 MB"],
+								["Basic, Business ja Enterprise", "Ei rajaa"]
+							],
+							"source": "https://linear.app/pricing",
+							"checked": "2026-12-26"
+						}
+					},
+					"Enempää hinnasto ei kerro. Siitä ei selviä, koskeeko 10 MB yhtä tiedostoa vai kaikkia yhteensä.",
+					"Jos teet tikettejä sähköpostilla, [viesti voi olla 25 MB](https://linear.app/docs/creating-issues). Isompi ei tule perille.",
+					"Linearin ohjeet eivät mainitse yhtään videomuotoa. Me lähettäisimme MP4:n, jossa on [H.264](glossary/h264). Sellaisen Grip tekee, ellet muuta asetusta."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Tee alle 10 MB:n klippi",
+				"body": [
+					{
+						"steps": [
+							"Nauhoita bugi, pysäytä nauhoitus Gripin pikanäppäimellä ja klikkaa esiin tulevassa kortissa **Muokkaa**.",
+							"Leikkaa pois alku, jossa kaikki vielä toimii. `C` katkaisee toistopaikan kohdalta, ja `X` poistaa valitsemasi klipin.",
+							"Paina `⇧⌘E`, valitse kohdasta ”Kokoraja” 10 MB ja sitten **Tallenna nimellä…**.",
+							"Kirjoita tikettiin `/` ja valitse **Insert media…**."
+						]
+					},
+					{ "link": "https://linear.app/docs/editor", "text": "Linearin ohje editorista" },
+					"Jos bugiin pääsee vasta neljän minuutin klikkailun jälkeen, [aja se kohta nopeudella 8×](features/speed). Silloin se kestää 30 sekuntia, ja tiedosto mahtuu yhä.",
+					"Ole Free-paketissa varovainen kortin **Kopioi**-napin kanssa. Siitä voi tulla jopa 20 MB:n tiedosto. **GIF** pysyy alle 10 megatavussa, ja sen voit liittää."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "QuickTime Playerilla",
+				"body": [
+					"Myös `⇧⌘5`-nauhoituksen saa pienemmäksi. Avaa se QuickTime Playerissa, valitse Arkisto > Vie muodossa ja sitten 720p, ja katso koko Finderissa. Tarjolla on myös 480p, mutta [se on enintään 640 kertaa 480 pikseliä](https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac), eikä virheilmoituksesta saa siinä selvää."
+				]
+			},
+			{
+				"id": "who",
+				"title": "Kuka saa tiedoston auki",
+				"body": [
+					"Tiedostot menevät Linearin yksityiseen tallennustilaan, ja [niiden avaaminen vaatii kirjautumisen](https://linear.app/developers/file-storage-authentication.md). Omassa tiimissä sitä ei huomaa kukaan. Mutta jos kopioit tiedoston osoitteen ja lähetät sen alihankkijalle, hän ei pääse katsomaan.",
+					"Lähetä hänelle itse video tai [jakolinkki](features/share-links). Se aukeaa ilman tiliä 90 päivän ajan."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Voinko laittaa tikettiin linkin videon sijaan?",
+				"answer": "Voit, ja silloin 10 MB:n rajalla ei ole väliä. Klikkaa kortissa **Linkki** ja liitä se. Videota voi kommentoida sekunnin tarkkuudella, mutta kommentit jäävät videon sivulle eivätkä näy Linearissa."
+			},
+			{
+				"question": "Toistuuko YouTube-video tiketissä?",
+				"answer": "Toistuu. [Linearin YouTube-integraatio](https://linear.app/integrations/youtube) tekee liittämästäsi linkistä videon, jonka voi katsoa siinä paikassa."
+			},
+			{
+				"question": "Kuinka pitkä video voi olla?",
+				"answer": "Linearin ohjeet eivät kerro pituutta, joten Free-paketissa ratkaisee 10 MB. Grip saa siihen mahtumaan noin 5 ja puoli minuuttia, kun kuva pienenee."
+			}
+		],
+		"related": ["use/show-the-flow-you-want", "guides/jira-video-size", "features/file-size"],
+		"audiences": ["product-managers", "developers"]
+	},
+	"jira-video-size": {
+		"title": "Kuinka iso video mahtuu Jiran tikettiin?",
+		"description": "Jiran liitteen kokoraja on oletuksena 1 GB tiedostoa kohti. Lisää näytön nauhoitus MP4:nä, MOV:na tai WebM:nä ja muista ilmaisen sivuston 2 GB.",
+		"lede": "Video rikkinäisestä pudotusvalikosta saa Jirassa painaa 1 GB, ellei ylläpitäjä ole muuttanut rajaa. Sinun videosi ei pääse lähellekään. Vastaan voi tulla ilmaispaketti, jossa kaikilla liitteillä on yhteensä 2 GB. Kun klipit ovat 20 MB:n kokoisia, sadas täyttää tilan, eikä kukaan siinä vaiheessa muista, kuka lähetti ensimmäisen.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Mitä Jira ottaa vastaan",
+				"body": [
+					{
+						"table": {
+							"head": ["Mikä", "Raja"],
+							"rows": [
+								["Yksi tiedosto", "1 GB tai ylläpitäjän asettama raja"],
+								["Kaikki tiedostot, Free-paketti", "2 GB ohjelmaa kohti"],
+								["Kaikki tiedostot, Standard-paketti", "250 GB ohjelmaa kohti"],
+								["Kaikki tiedostot, Premium-paketti", "Ei rajaa"],
+								["Tiedostoja yhdessä tiketissä", "2 000"]
+							],
+							"source": "https://support.atlassian.com/jira-software-cloud/docs/add-an-attachment-to-an-issue/",
+							"checked": "2026-12-26"
+						}
+					},
+					"Ylläpitäjä voi [nostaa ensimmäisen luvun 2 gigatavuun](https://support.atlassian.com/jira-cloud-administration/docs/configure-file-attachments/), muttei sen yli. ”Ohjelmaa kohti” tarkoittaa, että Jiralla ja Jira Service Managementilla on kummallakin omat 2 GB.",
+					"MP4, MOV ja WebM ovat kaikki Jiran videomuotojen luettelossa. GIF on siinä kuvana."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Lisää nauhoitus tikettiin",
+				"body": [
+					{
+						"steps": [
+							"Nauhoita bugi Gripillä ja pysäytä nauhoitus pikanäppäimelläsi.",
+							"Klikkaa esiin tulevassa kortissa **Kopioi** ja odota valintamerkkiä.",
+							"Raahaa esikatselukuva kortista tikettiin."
+						]
+					},
+					"Siinä on alle 20 MB:n MP4, etkä avannut editoria kertaakaan. Ilmaisella sivustolla se kannattaa avata. Klikkaa **Muokkaa**, paina `⇧⌘E` ja valitse kohdasta ”Kokoraja” 5 MB. Silloin 400 klippiä mahtuu sinne, minne ennen mahtui 100, ja 39 sekuntia näyttöä pysyy yhä 1080p:nä.",
+					"Voit raahata tikettiin myös sen .mov-tiedoston, jonka `⇧⌘5` jättää työpöydälle. Jira ottaa sen vastaan sellaisenaan."
+				]
+			},
+			{
+				"id": "names",
+				"title": "Kun nimi ei kelpaa Jiralle",
+				"body": [
+					"Tiedoston nimessä ei saa olla mitään näistä: `%`, `:`, `$`, `?`, `*`, vinoviiva, kenoviiva tai lainausmerkki.",
+					"Uusi Grip-nauhoitus saa nimekseen päivän ja kellonajan, jossa on pisteet, ja se käy hyvin. Vienti saa kuitenkin nimensä projektilta. Jos annat projektin nimeksi ”Kassalla 50\u00a0% pois?”, Grip jättää tiedoston nimeen sekä merkin `%` että merkin `?`. Se korvaa vain vinoviivat ja kaksoispisteet. Vaihda siis tiedoston nimi Finderissa, ennen kuin lisäät sen."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Päteekö sama Jiraan omalla palvelimellamme?",
+				"answer": "Nämä luvut pätevät Jira Cloudiin. Jos yrityksesi pyörittää Jiraa itse, kysy siltä, joka siitä huolehtii."
+			},
+			{
+				"question": "Voinko lähettää jollekulle videon ilman tikettiä?",
+				"answer": "Voit kopioida linkin liitteeseen, ja se, joka avaa linkin, näkee esikatselun. Atlassianin sivulla ei kerrota, toimiiko linkki sivustosi ulkopuolisille. Lähetä alihankkijalle [Grip-linkki](features/share-links), joka aukeaa ilman tiliä."
+			},
+			{
+				"question": "Kannattaako lisätä GIF vai MP4?",
+				"answer": "Kahden sekunnin välähdyksestä GIF. Jos puhut nauhoituksessa, sen on oltava MP4, koska GIF:ssä ei ole ääntä."
+			}
+		],
+		"related": ["use/bug-report", "guides/linear-video-size"],
+		"audiences": ["qa", "product-managers"]
+	},
+	"slack-video-size": {
+		"title": "Mikä on videon kokoraja Slackissa?",
+		"description": "Slackin tiedostojen kokoraja on 1 GB, ja Slackissa nauhoitettu klippi voi kestää 5 minuuttia. Näin lähetät näytön nauhoituksen, ja näin kauan se säilyy.",
+		"lede": "Voit lähettää 1 GB:n tiedoston, olit sitten jäsen tai vieras. Älä kuitenkaan viitsi. Joku avaa sen vielä junassa. Alle 20 MB:n MP4 näyttää samat kaksi minuuttia näytöltäsi. Ja jos työtila on ilmainen, mieti myös päivämäärää, sillä tiedostot katoavat näkyvistä 90 päivän jälkeen.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Mitä Slack ottaa vastaan",
+				"body": [
+					{
+						"table": {
+							"head": ["Mikä", "Raja"],
+							"rows": [
+								["Yksi tiedosto", "1 GB"],
+								["Tiedostoja yhdessä viestissä", "10"],
+								[
+									"[Slackissa nauhoitettu klippi](https://slack.com/help/articles/4406235165587-Record-audio-and-video-clips-in-Slack)",
+									"5 minuuttia"
+								],
+								[
+									"[Tiedostot, jotka näkyvät ilmaisessa työtilassa](https://slack.com/help/articles/115002422943-Usage-limits-for-free-workspaces)",
+									"Viimeiset 90 päivää"
+								],
+								[
+									"[Tiedostot, jotka Slack säilyttää ilmaisessa työtilassa](https://slack.com/help/articles/115002422943-Usage-limits-for-free-workspaces)",
+									"1 vuosi, sitten ne poistetaan"
+								]
+							],
+							"source": "https://slack.com/help/articles/201330736-Add-files-to-Slack",
+							"checked": "2026-12-26"
+						}
+					}
+				]
+			},
+			{
+				"id": "builtin",
+				"title": "Slack osaa nauhoittaa näytön",
+				"body": [
+					"Nopeaan ”katso tätä” -viestiin et tarvitse muuta ohjelmaa.",
+					{
+						"steps": [
+							"Klikkaa kanavan viestikentässä plusmerkkiä ja sitten **Record video clip**.",
+							"Valitse jaettava ikkuna ja klikkaa **Record**.",
+							"Klikkaa **Stop Recording**, valitse pikkukuva ja klikkaa **Done**.",
+							"Lähetä viesti."
+						]
+					},
+					{
+						"link": "https://slack.com/help/articles/4406235165587-Record-audio-and-video-clips-in-Slack",
+						"text": "Slackin ohje klipeistä"
+					},
+					"Kamerasi voi olla mukana, ja Slackissa on klipeille tekstitys."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Gripillä",
+				"body": [
+					{
+						"steps": [
+							"Paina Gripin pikanäppäintä, vedä alue sen kohdan ympärille, joka muiden pitää nähdä, ja paina `↩︎`.",
+							"Pysäytä nauhoitus samalla pikanäppäimellä.",
+							"Klikkaa esiin tulevassa kortissa **Kopioi**. Kun näet valintamerkin, siirry Slackiin ja liitä video."
+						]
+					},
+					"Tästä on hyötyä, kun haluat leikata alun pois tai zoomata yhteen kohtaan. Klikkaa silloin kortissa **Muokkaa**, ennen kuin lähetät videon. Klikkauksesi näkyvät videolla joka tapauksessa.",
+					"**Kopioi** tekee alle 20 MB:n MP4:n. Nauhoitus pysyy 1080p:nä noin 2 minuuttiin ja 40 sekuntiin asti, pidemmässä kuva pienenee, ja yhdentoista minuutin jälkeen se ei enää mahdu. GIF käy myös, mutta [Slackissa voi pysäyttää animaatiot](https://slack.com/help/articles/228023907-Manage-animated-images-and-emoji), ja silloin omasikin seisoo paikallaan."
+				]
+			},
+			{
+				"id": "free",
+				"title": "Kuinka kauan video säilyy",
+				"body": [
+					"Jos työtilasi on ilmainen ja video neuvoo, miten kuukauden laskut tehdään, älä jätä sitä kanavalle. Jos lähetät sen tammikuussa, toukokuussa sitä ei näe enää kukaan.",
+					"Grip-linkkikään ei pelasta sitä, koska sekin toimii 90 päivää. Säilytä MP4 siellä, missä muutkin ohjeenne ovat, ja lähetä kanavalle linkki sille sivulle."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kuinka pitkä video voi Slackissa olla?",
+				"answer": "Slackissa nauhoitettu klippi voi olla 5 minuuttia. Lähetetystä tiedostosta Slack kertoo vain koon."
+			},
+			{
+				"question": "Miksi en voi lähettää tiedostoa kanavalle, jonka jaamme toisen yrityksen kanssa?",
+				"answer": "Slackin mukaan lähetyksiä voidaan rajoittaa Slack Connect -keskusteluissa. Kysy työtilasi omistajalta tai ylläpitäjältä."
+			},
+			{
+				"question": "Saanko kommentit juuri tiettyyn kohtaan?",
+				"answer": "Slackissa vastaukset menevät ketjuun koko viestin alle. Grip-kortin **Linkki** antaa sinulle [sivun, jolla kommentit](features/share-links) ovat juuri siinä sekunnissa, jota ne koskevat."
+			}
+		],
+		"related": ["features/result-card", "use/skip-the-status-meeting", "guides/discord-video-size"],
+		"audiences": ["remote-teams", "support"]
+	},
+	"discord-video-size": {
+		"title": "Millainen video mahtuu Discordin 20 MB:n rajaan?",
+		"description": "Discordin videon kokoraja on ilmaisella tilillä 20 MB. Näin pakkaat videon alle 20 MB:n kokoon Macilla ja lähetät näytön nauhoituksen Discordiin.",
+		"lede": "Noin 2 minuuttia 40 sekuntia näytön nauhoitusta 1080p:nä, jos Grip tekee tiedoston. Jopa 11 minuuttia mahtuu, jos kuva saa pienentyä. Ilmaisella tilillä tiedosto voi olla 20 MB, ja elokuuhun 2026 asti raja oli 10. Discord katsoo koon, ennen kuin se pakkaa mitään, joten tiedoston pitää olla pieni jo valmiiksi.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Mitä Discord ottaa vastaan",
+				"body": [
+					{
+						"table": {
+							"head": ["Kuka", "Tiedosto"],
+							"rows": [
+								["Ilmainen tili", "20 MB"],
+								["Nitro Basic", "50 MB"],
+								["Nitro", "1 GB"],
+								[
+									"[Kaikki tason 2 palvelimella](https://support.discord.com/hc/en-us/articles/360028038352-Server-Boosting-FAQ)",
+									"50 MB"
+								],
+								[
+									"[Kaikki tason 3 palvelimella](https://support.discord.com/hc/en-us/articles/360028038352-Server-Boosting-FAQ)",
+									"100 MB"
+								]
+							],
+							"source": "https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ",
+							"checked": "2026-12-26"
+						}
+					},
+					"Discord myös kokeilee isompia rajoja osalla käyttäjistä, joten sinun rajasi voi olla korkeampi kuin taulukossa.",
+					"MOV ja MP4 ovat molemmat sen yleisten tiedostomuotojen luettelossa. MP4 voi olla [H.264](glossary/h264), [HEVC](glossary/hevc) tai AV1."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Lähetä nauhoitus Gripillä",
+				"body": [
+					{
+						"steps": [
+							"Paina Gripin pikanäppäintä, vedä alue sen ympärille, mitä haluat näyttää, ja paina `↩︎`.",
+							"Kun olet valmis, paina pikanäppäintä uudelleen.",
+							"Klikkaa esiin tulevassa kortissa **Kopioi** ja odota valintamerkkiä.",
+							"Liitä video viestiin."
+						]
+					},
+					"**Kopioi** tekee H.264-muotoisen MP4:n ja pitää sen alle 20 megatavussa. Jos nauhoitus on pitkä, kuvataajuus laskee ensin 60 ruudusta sekunnissa 30:een, ja sitten kuva pienenee. Yhdentoista minuutin jälkeen Grip luovuttaa ja pyytää trimmaamaan.",
+					"Boostatulla palvelimella tilaa on enemmän kuin Gripin kokorajoissa, jotka loppuvat 20 megatavuun. Klikkaa **Muokkaa**, paina `⇧⌘E`, valitse kohdasta ”Kokoraja” ”Ei rajaa” ja katso, minkä kokoinen tiedostosta tuli."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Nauhoitus, joka sinulla jo on",
+				"body": [
+					"Avaa se QuickTime Playerissa, valitse Arkisto > Vie muodossa ja sitten 720p. Saat .mov-tiedoston, jossa on H.264. QuickTime ei kysy, kuinka iso se saa olla, joten katso koko Finderissa ja trimmaa, jos se on yhä yli 20 MB.",
+					{
+						"link": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac",
+						"text": "Applen ohje viennistä QuickTime Playerissa"
+					},
+					"Voit avata .mov-tiedoston myös Gripissä ja viedä sen 20 MB:n rajalla."
+				]
+			},
+			{
+				"id": "refused",
+				"title": "Miksi Discord sanoo, että tiedosto on liian iso",
+				"body": [
+					"Ennen puhelimen Discord puristi videon ensin pienemmäksi ja katsoi koon vasta sitten. Nyt se tarkistaa koon heti, niin kuin tietokoneen Discord on aina tehnyt. Siksi 30 MB:n video ei mene läpi ilmaisella tilillä, vaikka Discord olisi voinut pienentää sen."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Miksi videoni näyttää huonommalta, kun lähetän sen puhelimesta?",
+				"answer": "Puhelimen Discord pakkaa sen, ja tarkkuus on 480p, ellet muuta sitä. [Asetusten Best Quality](https://support.discord.com/hc/en-us/articles/9665451164951-Video-Upload-Quality-Settings-on-Mobile-FAQ) nostaa sen 720p:hen, tai 1080p:hen, jos sinulla on Nitro. Jos videossa on luettavaa tekstiä, lähetä se Macilta."
+			},
+			{
+				"question": "Voinko lähettää WebM:n?",
+				"answer": "Discord ei mainitse sitä yleisten muotojen joukossa eikä kerro, toistuuko se. Vie MP4."
+			},
+			{
+				"question": "Entä jos en saa videota alle 20 MB:n?",
+				"answer": "Klikkaa kortissa **Linkki** ja liitä se. Video aukeaa selaimessa, [20 MB:n raja ei koske sitä](features/share-links), ja linkki toimii 90 päivää."
+			}
+		],
+		"related": ["features/result-card", "guides/slack-video-size", "guides/how-to-make-a-screen-recording-smaller-on-mac"],
+		"audiences": ["creators", "open-source-maintainers"]
+	},
+	"notion-video-size": {
+		"title": "Kuinka iso video mahtuu Notioniin?",
+		"description": "Notionin tiedoston kokoraja on Free-paketissa 5 MB ja maksullisessa 5 GB. Näin upotat näytön nauhoituksen ja korjaat videon, joka ei toistu.",
+		"lede": "Lukuja on kaksi, eikä niiden välissä ole mitään: alle 5 MB tiedostoa kohti Free-paketissa ja enintään 5 GB maksullisessa. Viisi megatavua kuulostaa mitättömältä, mutta näytön nauhoituksessa suurin osa kuvasta ei liiku. Siihen mahtuu noin 40 sekuntia 1080p:nä eli yksi ohjeen vaihe.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Mitä Notion ottaa vastaan",
+				"body": [
+					{
+						"table": {
+							"head": ["Paketti", "Yksi tiedosto", "Kaikki tiedostot yhteensä"],
+							"rows": [
+								["Free", "5 MB", "512 MB"],
+								[
+									"Plus",
+									"5 GB",
+									"[256 GB ja 5 GB jokaisesta lisätystä jäsenestä](https://www.notion.com/help/file-storage-limits-in-notion)"
+								],
+								[
+									"Business",
+									"5 GB",
+									"[512 GB ja 10 GB jokaisesta lisätystä jäsenestä](https://www.notion.com/help/file-storage-limits-in-notion)"
+								]
+							],
+							"source": "https://www.notion.com/help/images-files-and-media",
+							"checked": "2026-12-26"
+						}
+					},
+					"Kaikki ilmaisen työtilan jäsenet jakavat saman 512 MB:n tilan. Siihen mahtuu satakunta 5 MB:n klippiä."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Tee alle 5 MB:n klippi",
+				"body": [
+					{
+						"steps": [
+							"Nauhoita yksi vaihe, pysäytä nauhoitus Gripin pikanäppäimellä ja klikkaa esiin tulevassa kortissa **Muokkaa**.",
+							"Leikkaa alku ja loppu pois, niin että jäljelle jää vain se vaihe.",
+							"Paina `⇧⌘E`, valitse kohdasta ”Kokoraja” 5 MB ja sitten **Tallenna nimellä…**.",
+							"Kirjoita Notionissa `/video` ja paina `↩︎`. Valitse **Lähetä** ja etsi tiedosto."
+						]
+					},
+					"39 sekunnin jälkeen kuva pienenee, ja 2 minuutin 45 sekunnin jälkeen video ei enää mahdu. [Grip kertoo sen ennen vientiä](features/file-size). Jos menet yli, tee kaksi klippiä. Ohjeessa ne voivat olla niiden kahden lauseen alla, joihin ne kuuluvat."
+				]
+			},
+			{
+				"id": "playing",
+				"title": "Kun video ei toistu",
+				"body": [
+					"Notion toistaa sen, mitä selaimesi ja järjestelmäsi osaavat toistaa. Sen ohjesivu varoittaa myös, että osa MP4-tiedostoista on pakattu tavalla, jota se ei tue. [H.264](glossary/h264) on varma valinta, ja Grip käyttää sitä, ellet vaihda koodekkia.",
+					".mov-tiedostoista Notionilla on kaksi vastausta. [Ohjesivu](https://www.notion.com/help/images-files-and-media) mainitsee videoille MP4:n eikä muuta. [Kehittäjien sivu](https://developers.notion.com/guides/data-apis/working-with-files-and-media) luettelee MOV:n, WebM:n ja toistakymmentä muuta, mutta se koskee tiedostoja, jotka jokin ohjelma lähettää. Me uskoisimme ohjesivua, koska se kertoo siitä ohjelmasta, jota juuri katsot.",
+					"Macisi tekee tästä hankalampaa kuin pitäisi. `⇧⌘5` tallentaa .mov-tiedoston, eikä [QuickTime Player vie MP4-muotoon](https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac). Voit avata .mov-tiedoston Gripissä ja viedä sieltä MP4:n."
+				]
+			},
+			{
+				"id": "link",
+				"title": "Milloin linkki on parempi",
+				"body": [
+					"Viiden minuutin läpikäynti ei mahdu Free-pakettiin. Vie se YouTubeen tai Vimeoon ja liitä osoite, niin Notion voi upottaa sen.",
+					"Voit liittää myös [Grip-linkin](features/share-links), ja videota voi kommentoida. Se toimii 90 päivää, joten käytä sitä katselmointiin, älä käsikirjaan."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Voinko käyttää GIF:ä?",
+				"answer": "Voit, Notion ottaa GIF:t vastaan kuvina. Myös niiden pitää olla Free-paketissa alle 5 MB. Valitse Gripissä muodoksi GIF ja kohdasta ”Kokoraja” 5 MB."
+			},
+			{
+				"question": "Tiedostoni on pieni. Miksi en voi lähettää sitä?",
+				"answer": "Työtilasi voi olla täynnä. Kun 512 MB on käytetty, [Notion keskeyttää uudet lähetykset](https://www.notion.com/help/file-storage-limits-in-notion) seuraavassa päivittäisessä tarkistuksessaan. Poista tiedostoja, niin lähetys toimii taas sitä seuraavan tarkistuksen jälkeen."
+			},
+			{
+				"question": "Kuinka pitkä video voi olla?",
+				"answer": "Notionin ohjesivu ei kerro pituutta. Free-paketissa Grip saa 5 megatavuun mahtumaan enintään 2 minuuttia 45 sekuntia."
+			}
+		],
+		"related": ["use/help-center-video", "features/file-size", "glossary/h264"],
+		"audiences": ["docs-writers", "product-managers"]
+	},
+	"email-video-size": {
+		"title": "Kuinka ison videon voi lähettää sähköpostilla?",
+		"description": "Videoliitteen kokoraja on Gmailissa 25 MB ja iCloud Mailissa 20 MB. Katso, miten lähetät näytön nauhoituksen Macilta ja milloin linkki on parempi.",
+		"lede": "Gmailiin voi lisätä 25 MB, ja iCloud-viesti voi olla 20 MB. Me tähtäisimme silti 10 megatavuun. Tiedostot kasvavat matkalla, etkä tiedä, mitä vastaanottajan postilaatikko ottaa vastaan. Kymmenen megatavua on noin 80 sekuntia näyttöä 1080p:nä. Jos tarvitset enemmän, lähetä linkki.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Mitä mikin ottaa vastaan",
+				"body": [
+					{
+						"table": {
+							"head": ["Mistä lähetät", "Raja"],
+							"rows": [
+								["Gmail, oma tili", "25 MB"],
+								["[iCloud Mail](https://support.apple.com/102198)", "20 MB viestiltä, tai 5 GB Mail Dropilla"],
+								[
+									"[Outlook.com](https://support.microsoft.com/outlook/sending-limits-in-outlook-com)",
+									"25 MB tiedostolta, tai 2 GB OneDrivesta"
+								],
+								[
+									"[Outlook-ohjelma](https://support.microsoft.com/outlook/reduce-attachment-size-to-send-large-files-with-outlook), jossa on Outlook.com- tai Gmail-tili",
+									"20 MB koko viestiltä"
+								]
+							],
+							"source": "https://support.google.com/mail/answer/6584?hl=en",
+							"checked": "2026-12-26"
+						}
+					},
+					"Microsoftilla on kaksi lukua. Yhdellä sivulla Outlook.comin tiedosto voi olla 25 MB. Toisella koko viestin raja on 20 MB, jos käytät Outlook-ohjelmaa ja tilisi on esimerkiksi Outlook.com tai Gmail. Me menisimme luvun 20 mukaan. Se on pienempi, ja siihen lasketaan viestistä kaikki."
+				]
+			},
+			{
+				"id": "grows",
+				"title": "Miksi 19 MB:n tiedosto voi olla liian iso",
+				"body": [
+					"Sähköposti muuttaa tiedoston matkan ajaksi tekstiksi, ja siitä se kasvaa. Googlen mukaan [noin 37 prosenttia](https://knowledge.workspace.google.com/admin/gmail/gmail-receiving-limits-in-google-workspace). Silloin 19 MB:n video on 26 MB.",
+					"Työtileillä Google laskee 25 MB:n rajan [ennen tätä muutosta](https://knowledge.workspace.google.com/admin/gmail/gmail-sending-limits-in-google-workspace), joten niillä tiedosto menee läpi. Omista tileistä se ei kerro, eikä Apple kerro iCloudista. Kun pysyt 10 megatavussa, sillä ei ole väliä."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Tee 10 MB:n tiedosto",
+				"body": [
+					{
+						"steps": [
+							"Nauhoita vastauksesi, pysäytä nauhoitus Gripin pikanäppäimellä ja klikkaa esiin tulevassa kortissa **Muokkaa**.",
+							"Paina `⇧⌘E` ja valitse kohdasta ”Kokoraja” 10 MB.",
+							"Valitse **Kopioi leikepöydälle** ja liitä video vastaukseesi Mailissa.",
+							"Kirjoita sen yläpuolelle yksi rivi siitä, mitä videolla näkyy."
+						]
+					},
+					"Jos lähetät Gmailista, kortin **Kopioi** riittää. Siitä tulee alle 20 MB:n MP4, eikä sinun tarvitse avata mitään."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Isommat tiedostot Mail Dropilla",
+				"body": [
+					"Lisää video Mailissa niin kuin aina. Jos viesti on liian iso, Mail kysyy, käytetäänkö Mail Dropia. Vastaa kyllä, niin tiedosto kulkee iCloudin kautta, enintään 5 GB. Se ei kuluta iCloud-tilaasi. Vastaanottajalla on 30 päivää aikaa ladata se.",
+					{ "link": "https://support.apple.com/108329", "text": "Applen ohje Mail Dropista" },
+					"Gmail tekee jotain samantapaista. Kun raja ylittyy, se ottaa tiedoston pois ja laittaa tilalle Google Drive -linkin."
+				]
+			},
+			{
+				"id": "link",
+				"title": "Milloin linkki on parempi",
+				"body": [
+					"Yrityksellä, jolle kirjoitat, voi olla matalampi raja, eikä sitä näe ulkopuolelta. Linkki on yksi rivi tekstiä, joten liitteiden rajat eivät koske sitä. Klikkaa kortissa **Linkki** ja liitä se. Vastaanottaja katsoo videon selaimessa ilman tiliä, ja näet, kuinka monta kertaa se on avattu. [Linkki toimii 90 päivää](features/share-links)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Toistuuko video suoraan sähköpostissa?",
+				"answer": "Sitä emme voi luvata, koska yksikään lukemamme ohjesivu ei sano niin. Varaudu siihen, että vastaanottajan pitää avata tiedosto, ja kerro tekstissä, miksi se kannattaa."
+			},
+			{
+				"question": "Auttaako, jos pakkaan videon ZIPiksi?",
+				"answer": "Tuskin. MP4 on jo pakattu, joten ZIPistä tulee suunnilleen yhtä iso. Lyhennä videota tai valitse pienempi kokoraja."
+			},
+			{
+				"question": "Mikä on Gmailin raja työtilillä?",
+				"answer": "Sen asettaa järjestelmänvalvojasi, erikseen lähettämiselle ja vastaanottamiselle. Kysy häneltä tai pysy 10 megatavussa."
+			}
+		],
+		"related": ["use/answer-a-ticket", "use/follow-up-after-a-call", "features/share-links"],
+		"audiences": ["support", "sales"]
+	}
+}

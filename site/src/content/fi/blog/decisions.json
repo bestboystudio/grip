@@ -1,0 +1,296 @@
+{
+	"why-auto-zoom-is-off": {
+		"title": "Miksi automaattizoomaus on pois, kunnes pyydät sitä",
+		"description": "Automaattizoomaus oli päällä Gripin jokaisessa uudessa nauhoituksessa, ja yli puolessa se kytkettiin takaisin pois. Mikä siinä oli vikana ja mitä muutimme.",
+		"lede": "Nauhoitat, kuinka täytät lomakkeen, painat toistoa, ja kamera syöksyy Tallenna-napin kimppuun. Et pyytänyt sitä. Kahden ensimmäisen kuukautensa ajan Grip teki niin jokaiselle uudelle nauhoitukselle. Sitten katsoimme, kuinka usein automaattizoomaus oli kytketty takaisin pois. Yli puolessa niistä nauhoituksista, joihin se oli tehnyt zoomauksia.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "auto-zoom",
+			"alt": "Viikkokalenteri taustakuvan päällä. Uusi tapahtuma vedetään kalenteriin, ja kuva siirtyy lähelle ja pysyy paikallaan, kun otsikko Design review kirjoitetaan. Se siirtyy kerran kutsuttuihin ja väreihin ja loitontuu sitten koko viikkoon.",
+			"caption": "Joulukuun 1. päivän julkaisutiedoista, kahdeksan päivää ennen kuin kytkimme sen pois."
+		},
+		"sections": [
+			{
+				"id": "on",
+				"title": "Päällä kaikilla",
+				"body": [
+					"[Automaattizoomaus](features/auto-zoom) oli mukana jo ensimmäisessä versiossa 5. lokakuuta 2026. Grip pitää videon vieressä listaa klikkauksistasi ja näppäinpainalluksistasi ja tekee siitä nauhoituksen jälkeen zoomaukset. Sinun ei tarvinnut tietää siitä mitään. Klikkasit, ja video siirtyi lähelle.",
+					"Kolme päivää myöhemmin versio 0.7 toi asetuksiin kytkimen, ja jätimme kytkimen päälle. Sitä seuraavalla viikolla lähtölaskenta alkoi kertoa ennen nauhoitusta, onko automaattizoomaus päällä, ja `Z` kytki sen siinä samassa pois. Valmiille nauhoitukselle editorissa oli kytkin alusta asti."
+				]
+			},
+			{
+				"id": "wrong",
+				"title": "Mitä zoomaukset tekivät väärin",
+				"body": [
+					"”Yli puolet” ei kerro, miksi. Tässä siis se, mitä mittasimme itse zoomauksista:",
+					{
+						"list": [
+							"**Ne lähtivät liian aikaisin.** Neljä kymmenestä oli ohi 2,6 sekunnissa. Kamera kävi lähellä ja palasi, ennen kuin ehdit lukea, mitä se kävi katsomassa.",
+							"**Ne tulivat takaisin.** Joka viides meni uudelleen samaan paikkaan, alle kuusi sekuntia sen jälkeen, kun oli lähtenyt sieltä.",
+							"**Ne menivät liian lähelle.** 27 tuuman näyttö suureni 2,65-kertaiseksi. Silloin näytöstä näkyy niin vähän, että kursori on parissa sekunnissa kuvan ulkopuolella ja kameran on pakko perääntyä. Yhdessä 31 sekunnin työpätkässä zoomaus kesti siltä etäisyydeltä 7 sekuntia. Nykyiseltä etäisyydeltä se kestää 27.",
+							"**Ne zoomasivat tekstiin, josta sai jo selvää.** Kolmasosassa nauhoituksista kamera liikkui sellaisen tekstin takia, joka oli jo valmiiksi tarpeeksi isoa."
+						]
+					},
+					"Ja tämä oli sen jälkeen, kun olimme jo yrittäneet rauhoittaa sitä. Version 0.51 julkaisutiedot 1. joulukuuta alkavat sanoilla ”Rauhallisemmat zoomaukset”. Yllä olevassa klipissä on juuri se versio. Zoomaus pysyi nyt paikallaan eikä keinunut kursorin perässä. Yksittäinen klikkaus ei enää liikuttanut kameraa, mutta silloin ei nähnyt, mitä oli klikattu. Siksi klikkaus sai [pienen luupin](features/glass-loupe) eli pyöreän suurennuslasin.",
+					"Yhdeksän kymmenestä luupista oli esillä puolitoista sekuntia tai vähemmän. Kahden zoomauksen välissä se näytti siltä, kuin jokin olisi välähtänyt näytöllä. Automaattizoomausta kytkettiin yhä pois."
+				]
+			},
+			{
+				"id": "off",
+				"title": "Pois päältä 9. joulukuuta alkaen",
+				"body": [
+					"Kahdeksan päivää myöhemmin tuli versio 0.54. Senkin julkaisutiedoissa lukee ”Rauhallisemmat zoomaukset”, mutta vasta alempana. Ensimmäinen rivi on ”Pois päältä, kunnes laitat sen päälle”. Uusi nauhoitus näkyy sellaisena, kuin teit sen.",
+					"Koodissamme kytkimen vieressä on kommentti, joka sanoo asian näin: ”itsestään liikkuva kamera on käyttäjän valinta, ja video, jota kukaan ei ohjannut, näkyy sellaisena kuin se nauhoitettiin.” Jos automaattizoomaus oli asetuksissasi päällä ennen sitä päivää, se pysyi päällä.",
+					"Myös zoomaukset muuttuivat. Ne pysyvät lähellä vähintään 2,5 sekuntia. 27 tuuman näyttö suurenee 1,65-kertaiseksi, ja kun tekstistä saa selvää ilman zoomausta, kuva pysyy laajana. Yksittäiset klikkaukset eivät enää saa luuppia, ellet valitse tyyliä, jossa se on mukana.",
+					"Voit myös sanoa, kuinka lähelle mennään. Liukusäädin kysyisi, kuinka monta pikseliä korkeaa tekstin pitäisi olla, ja onko 16 parempi kuin 20? Siihen ei osaa vastata kukaan. Siksi vaihtoehdot ovat ”Kevyt”, ”Sopiva” ja ”Vahva”. Aluksi valittuna on ”Kevyt”, joka liikkuu vähiten."
+				]
+			},
+			{
+				"id": "clicks",
+				"title": "Klikkauksesi, kun se on pois päältä",
+				"body": [
+					"Grip kirjaa ne joka tapauksessa. [Klikkausefektit](features/click-effects) näkyvät yhä, ja lista pysyy projektissa.",
+					"Voit siis muuttaa mieltäsi vielä nauhoituksen jälkeen. Avaa editorissa Zoomaus-välilehti ja ota käyttöön **Zoomaa, kun klikkaat ja kirjoitat**. Grip suunnittelee zoomaukset klikkauksista, jotka jo teit, eikä mitään tarvitse nauhoittaa uudelleen. Tai jätä se pois ja paina `Z` siinä yhdessä kohdassa, joka kaipaa zoomausta."
+				]
+			},
+			{
+				"id": "cost",
+				"title": "Kääntöpuoli",
+				"body": [
+					"Ensimmäinen videosi on pelkistetympi kuin ennen. Nauhoita 27 tuuman näyttö, lähetä video jonkun puhelimeen, ja teksti on pikkuruista. Grip jättää sen sellaiseksi, kunnes sanot jotain muuta.",
+					"Koko ominaisuus voi myös jäädä huomaamatta. Lähtölaskennassa lukee ”Ei automaattizoomausta” ja vieressä on näppäin `Z`, ja asetusten kytkimellä on pieni esikatselu. Siinä se melkein onkin.",
+					"READMEkin piti muuttaa. Siinä luki ennen, että Gripin nauhoituksessa on zoomaukset valmiina. Sinä päivänä otimme zoomaukset siitä lauseesta pois."
+				]
+			}
+		],
+		"related": [
+			"features/auto-zoom",
+			"guides/mac-screen-recorders-with-auto-zoom",
+			"use/show-your-clicks"
+		]
+	},
+	"why-the-cursor-is-not-in-the-video": {
+		"title": "Miksi kursori ei ole nauhoituksessasi",
+		"description": "Grip nauhoittaa näytön ilman kursoria ja piirtää sen myöhemmin. Näin lista hiiren paikoista muuttuu sulavaksi kursoriksi, jonka voi suurentaa tai piilottaa.",
+		"lede": "Klikkaa Gripin nauhoitusta Finderissa hiiren oikealla, valitse ”Näytä pakkauksen sisältö” ja toista sisällä oleva raakavideo. Napit syttyvät ja valikot aukeavat, eikä kukaan näytä tekevän sitä. Kursoria ei ole. Jätämme sen pois tahallaan ja piirrämme sen takaisin jälkikäteen listasta, johon on kirjattu, missä hiiresi oli.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Sivu, jolla on luettelo deployista. Kursori liukuu Deploy-napille ja muuttuu kädeksi, kun se painaa. Kuva on silloin jo lähellä, ja se siirtyy kursorin mukana buildin tilaan, joka vaihtuu tekstistä Building tekstiin Ready.",
+			"caption": "Raakanauhoituksessa ei ole kursoria. Tämä piirrettiin siihen jälkikäteen."
+		},
+		"sections": [
+			{
+				"id": "baked-in",
+				"title": "Mikä kuvaan nauhoitetussa kursorissa on vikana",
+				"body": [
+					"Sanotaan, että selität yhtä tekstiriviä ja nuoli on pysäköity juuri sen päälle. Jos kursori nauhoitettiin näytön mukana, siihen se jää. Sitä ei voi vetää sanan päältä pois, koska sen alta ei nauhoitettu mitään. Suuremmaksikaan sitä ei saa. Ja jos piirtäisimme päälle hienomman, näkisit niitä kaksi.",
+					"Siksi Grip on pärjännyt ilman kursoria alusta asti. Rivi, joka ottaa kursorin pois, on jo koodin ensimmäisessä versiossa 5. lokakuuta 2026. Sen perustelu kuuluu näin: ”editori piirtää kursorin uudelleen tapahtumista”."
+				]
+			},
+			{
+				"id": "list",
+				"title": "Mitä Grip kirjaa sen sijaan",
+				"body": [
+					"Videon vieressä on tekstitiedosto nimeltä `events.jsonl`. Kun liikutat hiirtä, painat, päästät irti tai vierität, tiedostoon tulee rivi, jossa on aika ja paikka näytöllä. Ajat tulevat samasta kellosta kuin videon ajat.",
+					"Grip pitää kirjaa myös muodosta. Kun nuoli muuttuu linkin päällä kädeksi, Grip tallentaa kädestä kuvan ja merkitsee, milloin se ilmestyi. Se tarkistaa asian noin 30 kertaa sekunnissa, vaikka hiiresi olisi paikallaan. Muuten klikkaisit linkkiä, seuraava sivu latautuisi, ja videolla näkyisi yhä käsi, vaikka painettavaa ei ole."
+				]
+			},
+			{
+				"id": "smooth",
+				"title": "Tärisevästä listasta sulavaksi viivaksi",
+				"body": [
+					"Jos piirtäisimme listan sellaisenaan, saisit takaisin oman kätesi tärinöineen. Siksi Grip lukee kursorin paikan 120 kertaa jokaista videon sekuntia kohti ja laskee jokaiselle kohdalle keskiarvon niiden kanssa, jotka ovat juuri ennen ja juuri jälkeen. Se voi katsoa eteenpäin, koska nauhoitus on jo ohi. Siksi sulava kursori ei myöskään laahaa oikean perässä.",
+					"Keskiarvo kuitenkin oikaisee mutkissa. Heilautat kursorin napille, klikkaat ja heilautat takaisin, ja sulava viiva kääntyy, ennen kuin se ehtii perille. Siksi jokainen klikkaus kiinnittää viivan paikalleen. Sillä hetkellä, kun klikkasit, kursori on täsmälleen siellä, missä omasi oli, ja viiva alkaa taipua sitä kohti enintään 0,3 sekunnin päästä.",
+					"Vetäminen tarvitsee oman sääntönsä. Meillä on testi, joka piirtää nappi pohjassa siksakkia, ylös ja alas neljä kertaa sekunnissa. Pelkkä tasoitus litistäisi siksakin noin 100 pikselillä. Piirto-ohjelmassa näkisit viivan ilmestyvän yhteen paikkaan ja kursorin leijuvan toisessa. Kun vedät, Grip palaa oikealle reitillesi, ja kun päästät irti, se liukuu takaisin sulavalle. Jos käsi vain vapisee klikkauksen aikana, sitä ei lasketa vetämiseksi.",
+					"Sitten ovat leikkaukset. Kun otat videosta kymmenen sekuntia pois, hiiresi on yhtäkkiä jossain muualla. Kursori matkaa sinne 0,4 sekunnissa, joten se ei katoa yhdestä paikasta ja pomppaa esiin toisessa."
+				]
+			},
+			{
+				"id": "later",
+				"title": "Mitä voit vielä muuttaa",
+				"body": [
+					"Aika paljon, koska kursori piirretään viimeisenä. Pienin koko on puolet ja suurin 4×, ja aluksi se on 1.6×. Kursori häipyy, kun se on ollut paikallaan puolitoista sekuntia. Voit piilottaa sen yhdestä klipistä tai vaihtaa sen ympyrään, joka on kuin sormenpää. Kaikki tämä on [kursorin omalla sivulla](features/smooth-cursor).",
+					"Mikään siitä ei muuta listaa. Jos haluat ensi kuussa oikeat liikkeesi takaisin, ne ovat yhä tallessa."
+				]
+			},
+			{
+				"id": "cost",
+				"title": "Kääntöpuoli",
+				"body": [
+					"Raakavideosta ei ole yksinään paljon iloa. Jos joku tarvitsee tiedoston, vie video.",
+					"Grip ei myöskään voi tehdä mitään tästä toisella ohjelmalla tehdylle videolle. Siinä kursori on osa kuvaa, eikä listaa ole.",
+					"Sulava viiva ei ole sekään, mitä kätesi teki. Yleensä se on tarkoituskin. Mutta jos nauhoitat bugia siitä, miten jokin seuraa hiirtä, valitse kursorille Animaatio-välilehdellä ”Ei animaatiota”. Silloin saat oman reittisi vapinoineen kaikkineen.",
+					"Ja jos kursori nyt näyttää väärältä, vika on meidän. Lokakuussa kursori saattoi hetken olla viisi kertaa liian iso juuri silloin, kun sen muoto vaihtui. macOS:ltä saamassamme nuolessa on leveyssuunnassa viisi kertaa niin monta pikseliä kuin se vie näytöllä tilaa, ja kädessä vain yhden verran. [Liikesumennuksemme](glossary/motion-blur) piirsi toisen niistä toisen mittakaavassa. Korjasimme sen 18. lokakuuta.",
+					"Yhdestä asiasta olisimme mieluummin riippumattomia. Jotta muoto saadaan talteen, Grip pyytää macOS:ltä kuvan siitä kursorista, joka on näkyvissä. Apple on merkinnyt sen kutsun vanhentuneeksi, jotta järjestelmä nauhoittaisi kursorin videoon. Juuri sitä emme voi tehdä, eikä toisen ohjelman kursoria saa millään muulla julkisella tavalla. Käytämme siis yhä vanhaa kutsua."
+				]
+			}
+		],
+		"related": [
+			"features/smooth-cursor",
+			"features/click-effects",
+			"guides/how-to-make-the-cursor-bigger-in-a-recording",
+			"blog/one-time-map"
+		]
+	},
+	"why-we-left-the-compressor-out": {
+		"title": "Miksi jätimme kompressorin pois",
+		"description": "Lisäsimme Gripiin kompressorin puheelle, pisteytimme sen 30 nauhoituksella ja poistimme sen viiden päivän päästä. Mitä se teki melulle ja mitä teemme nyt.",
+		"lede": "Versio 0.16 ilmestyi 19. lokakuuta, ja sen julkaisutiedoissa luki, että hiljaiset sanat kuuluvat paremmin. Se oli kompressorin työtä. Viisi päivää myöhemmin otimme sen pois. Olimme pisteyttäneet sen 30 nauhoituksella yhdessä sitä edeltävän melunpoiston kanssa, eivätkä ne kaksi pärjänneet yhtään paremmin kuin pelkkä mikrofoni.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "before",
+				"title": "Ennen kompressoria",
+				"body": [
+					"Gripin ensimmäinen versio teki puheellesi kaksi asiaa. RNNoise, pieni avoimen lähdekoodin melunpoistaja, vaimensi melun. Sitten koko raita nostettiin tai laskettiin tiettyyn voimakkuuteen.",
+					"Se piti korjata jo päivä ensimmäisen julkaisun jälkeen. Jos mikrofoniin oli tarttunut vain hiljainen huone ja muutama ohjauslevyn naksaus, Grip luuli sitä hyvin hiljaiseksi puheeksi ja nosti sitä 24 desibeliä, naksaukset mukaan lukien. Siitä lähtien se on mitannut vain ne kohdat, joissa joku puhuu.",
+					"Jäljellä olivat hiljaiset kohdat. Useimmilla ääni hiipuu lauseen loppua kohti, ja kovempien kohtien vieressä niistä sanoista oli vaikea saada selvää. Siihen käytetään yleensä kompressoria, joten teimme sellaisen."
+				]
+			},
+			{
+				"id": "compressor",
+				"title": "Mitä kompressori tekee",
+				"body": [
+					"Se hiljentää kovat kohdat. Sitten kaikkea nostetaan sen verran, että menetetty voimakkuus palaa, joten hiljaiset kohdat ovat lopulta kovempia kuin alun perin.",
+					"Meillä suhde oli 3:1. Kun puhe meni rajan yli 3 desibeliä, siitä pääsi läpi 1. Kun puhuit, kompressori otti pois noin 6 desibeliä, ja puheen hiljaisin kymmenesosa nousi noin 4 desibeliä. Olimme säätäneet sen oikeiden läppärien ja USB-mikrofonien nauhoituksilla. Paperilla se teki työnsä."
+				]
+			},
+			{
+				"id": "test",
+				"title": "Testi",
+				"body": [
+					"Sitten tarkistimme, oliko puhe siitä yhtään parempaa. Otimme 12 oikeaa nauhoitusta ja 18 sellaista, joissa on oikeaa näppäilyn ja tuulettimen melua, ja pisteytimme ne kolmella tavalla:",
+					{
+						"list": [
+							"**DNSMOS** arvaa, millaisen arvosanan kuuntelija antaisi äänelle.",
+							"**PESQ** vertaa ääntä puhtaaseen nauhoitukseen samasta puheesta.",
+							"**STOI** arvioi, kuinka paljon puheesta vielä ymmärtää."
+						]
+					},
+					"RNNoise ja kompressori eivät saaneet yhdessä parempia pisteitä kuin mikrofoni, jolle ei ollut tehty mitään.",
+					"Vika on toisessa puoliskossa, siinä, jossa kaikkea nostetaan takaisin ylös. Huonekin on osa kaikkea. RNNoise oli juuri saanut tuulettimen hiljaiseksi, ja kompressori toi sen rippeet takaisin kuuluviin aivan puheen alle. Se teki myös s-äänteistä terävämpiä."
+				]
+			},
+			{
+				"id": "now",
+				"title": "Mitä puheellesi tapahtuu nyt",
+				"body": [
+					"Vaihdoimme samalla myös RNNoisen. Versiosta 0.24 eli 24. lokakuuta lähtien järjestys on ollut tämä:",
+					{
+						"steps": [
+							"DeepFilterNet3, toinen melunpoistaja, vaimentaa melua enintään 30 desibeliä.",
+							"Suodatin poistaa alle 80 Hz:n jyrinän.",
+							"[De-esser](glossary/de-esser) vaimentaa terävät s-äänteet.",
+							"Hidas tasaaja tuo hiljaiset kohdat lähemmäs tavallista voimakkuuttasi.",
+							"Puhe asetetaan tasolle -14 [LUFS](glossary/lufs), kuten nettivideoissa, ja [limitteri](glossary/limiter) pitää huolen, etteivät huiput säröydy."
+						]
+					},
+					"Tasaaja tekee kompressorin vanhaa työtä, ja sillä on paljon vähemmän kiire. Kompressori reagoi 5 tuhannesosasekunnissa. Tasaaja kuuntelee puheen viimeistä puoltatoista sekuntia eikä siirrä ääntäsi koskaan enempää kuin 6 desibeliä. Kun lakkaat puhumasta, se jää siihen, missä oli, joten se ei nosta huonetta kuuluviin taukojen aikana.",
+					"Sitä varten sen pitää tietää, milloin olet lakannut. Kummallakin melunpoistajalla on mielipide siitä, mikä on puhetta, ja kumpikin luuli näppäilyä puheeksi. Siksi annoimme sen työn erilliselle mallille nimeltä Silero, joka ei tee mitään muuta kuin kuuntelee, puhuuko joku."
+				]
+			},
+			{
+				"id": "more",
+				"title": "Miksi raja on 30 desibeliä",
+				"body": [
+					"Kokeilimme poistaa melua enemmänkin. Pisteet eivät nousseet, ja puheesta sai huonommin selvää. Kokeilimme myös valita määrän jokaiselle nauhoitukselle erikseen sen mukaan, kuinka meluisa se oli. Se ei pärjännyt sen paremmin kuin sama raja joka kerta, joten raja on sama joka kerta."
+				]
+			},
+			{
+				"id": "cost",
+				"title": "Kääntöpuoli",
+				"body": [
+					"Tuon rajan takia voit yhä kuulla vähän huonettasi.",
+					"Mitään ei enää tehdä livenä. Vanhat vaiheet pyörivät samalla, kun video toistui. Uudet ajetaan kerran nauhoituksen jälkeen, omalla Macillasi. Jos avaat editorin, ennen kuin ne ovat valmiit, kuulet ensin mikrofonin sellaisenaan.",
+					"Ja ehkä sinä pidät kompressorista. Radioääni on suurelta osin sen ansiota, ja sitä Grip ei voi sinulle antaa. Ääni-välilehdellä on yksi kytkin, **Paranna puheääntä**, eikä sen takana ole säätimiä. Kytke se pois, vie video ja lisää kompressori äänieditorissa.",
+					"Version 0.24 julkaisutiedoissa lukee ”Selkeämpi puheääni”. Kompressorin lähdöstä niissä ei sanottu sanaakaan."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/lufs",
+			"guides/how-to-remove-background-noise-on-mac"
+		]
+	},
+	"small-models-make-the-same-video": {
+		"title": "Näin pieni malli tekee saman videon",
+		"description": "Mitä opimme, kun teimme MCP-työkaluja pienille malleille: Grip etsii täytesanat ja tarkistaa zoomaukset, ja agentti vain kertoo, mitä se haluaa.",
+		"lede": "Pyydä agenttia leikkaamaan pois yksi ”um”. Sen pitää tietää sekunti, jolla sana alkaa, ja sekunti, jolla se loppuu, ja vielä arvioida, kuinka paljon hiljaisuutta lähtee mukana. Vähän ohi, ja puolet seuraavasta sanasta on mennyttä. Gripin agenttityökalujen ensimmäisessä versiossa se oli mallin ongelma. Päivää myöhemmin se oli meidän.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Päätteessä agenttia pyydetään leikkaamaan täytesanat pois Grip-projektista, zoomaamaan yhteen klikkaukseen ja ottamaan tekstitys käyttöön. Vieressä oleva editori näyttää, miten leikkaukset ja zoomaus ilmestyvät aikajanalle, ja sitten valmis video pyörii.",
+			"caption": "Vasemmalla agentti pyytää, ja oikealla editori tekee perässä."
+		},
+		"sections": [
+			{
+				"id": "first",
+				"title": "Ensimmäinen versio",
+				"body": [
+					"Marraskuun 3. päivänä Grip sai [MCP-palvelimen](glossary/mcp-server), jonka kautta agenttiohjelma pääsee käyttämään toisen ohjelman työkaluja. Työkaluja oli kahdeksan, ja niistä se, jolla muokataan, osasi kuudenlaisia muokkauksia. Leikkaa tästä sekunnista tuohon. Zoomaa lähelle täältä tuonne asti. Vaihda tekstityksen sana 212.",
+					"Ne tekivät täsmälleen sen, mitä käskettiin, eikä se riittänyt. Jos leikkaus osui keskelle sanaa, Grip leikkasi. Zoomaus, joka oli ohi, ennen kuin ehdit lukea mitään, kelpasi sekin. Mallin olisi pitänyt itse tietää paremmin."
+				]
+			},
+			{
+				"id": "moved",
+				"title": "Mitä siirsimme Gripin tehtäväksi",
+				"body": [
+					"Versio 0.30 ilmestyi seuraavana päivänä. Sen aikaisissa muistiinpanoissamme asia on yhdellä rivillä: ”malli sanoo, mitä se haluaa, ja Gripin viritetty koodi päättää, miten.”",
+					{
+						"list": [
+							"**Täytesanat.** Malli kutsuu työkalua `cut_fillers`. Grip etsii jokaisen ”um”-sanan, joka videossa vielä on, ja leikkaa sen pois ympärillä olevan tauon kanssa. Koodi on sama kuin Litterointi-välilehden napissa. Se tunnistaa täytesanat 14 kielellä, mutta suomenkieliset leikkaat itse litteroinnista.",
+							"**Tauot.** `shorten_pauses` lyhentää jokaisen yli sekunnin tauon puoleen sekuntiin. Jos klikkasit, kirjoitit tai vieritit sen aikana, tauko jää, koska se on juuri se demo.",
+							"**Leikkaukset.** Malli voi yhä leikata sekunnista toiseen. Jos leikkaus päättyisi sanan sisään, se siirtyy sen sanan reunaan.",
+							"**Tekstitys.** Malli antaa koko käsikirjoituksen, ja Grip sovittaa sen siihen, mitä sanottiin. Kenenkään ei tarvitse laskea sanaan 212 asti. Jos siitä täsmää alle puolet, Grip kieltäytyy ja kertoo syyn, esimerkiksi ”käsikirjoitus vastaa vain 3 sanaa tekstityksen 51 sanasta, joten siinä kohdassa ei sanota sitä.”",
+							"**Zoomaukset.** Grip luettelee jokaisen klikkauksen, sen ajan ja paikan. Malli voi tähdätä nappiin, jota painoit, eikä sen tarvitse arvata litteroinnista, missä nappi oli."
+						]
+					},
+					"Kun kaksi mallia kutsuu työkalua `cut_fillers` samalle nauhoitukselle, ne saavat samat leikkaukset, koska kumpikaan ei tehnyt niistä yhtäkään."
+				]
+			},
+			{
+				"id": "problems",
+				"title": "Jokainen vastaus kertoo, mikä on vielä pielessä",
+				"body": [
+					"Jokaisen muokkauskierroksen jälkeen Grip tarkistaa videon ja lähettää takaisin listan ongelmista. Esimerkiksi liian lyhyt kameran liike ”näyttää säpsähdykseltä. Pidä sitä vähintään 1 s.” Korjaava kutsu on heti vieressä valmiiksi täytettynä, ja mallin tarvitsee vain lähettää se takaisin.",
+					"Jopa pyöristys siinä kutsussa vaati miettimistä. Jos luku pyöristyisi väärään suuntaan, malli lähettäisi korjauksen, zoomaus olisi sekunnin sadasosan liian lyhyt, ja malli saisi saman valituksen uudelleen.",
+					"Malli voi myös pyytää minkä tahansa ruudun valmiista videosta ja katsoa sitä."
+				]
+			},
+			{
+				"id": "habits",
+				"title": "Mitä opimme malleista",
+				"body": [
+					"Pienillä on tapansa. Ne kirjoittavat `null` kaikkeen, minkä aikovat jättää pois, ja lähettävät listan yhtenä pitkänä tekstinä. Olisimme voineet vastata virheellä. Grip lukee kummankin niin kuin se olisi lähetetty oikein.",
+					"Jotkin agenttiohjelmat eivät koskaan näytä mallille ohjeita, jotka tulevat palvelimen mukana. Siksi kaikki, mitä mallin pitää työkalusta tietää, on myös sen työkalun kuvauksessa. Toiset ohjelmat välittävät datan ja pudottavat tekstin sen vierestä, joten jokainen tieto on molemmissa.",
+					"Ja sitten oli `auto_zoom`. Yksi sana mallilta, ja Grip olisi lisännyt zoomaukset kaikkiin klikkauksiin. Käskimme malleja jopa aloittamaan siitä. Ne eivät kutsuneet sitä kertaakaan, joten otimme sen pois jo ennen kuin 0.30 julkaistiin."
+				]
+			},
+			{
+				"id": "cost",
+				"title": "Kääntöpuoli",
+				"body": [
+					"Saat meidän makumme. `shorten_pauses` käy läpi koko videon, eikä se erota tehokeinona pidettyä taukoa siitä, jossa ajatus katkesi. Jos haluat säilyttää yhden, mallin pitää palata leikkaamaan sekuntien mukaan.",
+					"Mallin pitää yhä ymmärtää videosi. Grip huomaa, että zoomaus on liian lyhyt. Se ei huomaa, että zoomaus on väärän napin päällä tai että kaksi ensimmäistä minuuttia joutaisi pois.",
+					"Eikä meillä ole näyttää sinulle pisteitä. Tavoitteena on, että pieni malli saa saman lyhyen tehtävän kuin iso, vie videon, jossa ei ole yhtään ongelmaa siltä listalta, ja pääsee lähelle ison mallin videota. Jos haluat tietää, kuinka lähelle, anna pienimmälle mallillesi nauhoitus, jolla ei ole niin väliä, ja pyydä sitä leikkaamaan pois jokainen ”um”."
+				]
+			}
+		],
+		"related": [
+			"agents",
+			"features/agent-editing",
+			"features/agent-demos",
+			"use/agent-edits-your-video"
+		]
+	}
+}

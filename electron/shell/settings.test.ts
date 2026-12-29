@@ -80,6 +80,17 @@ test('a page sets only its own keys, each with a valid value', async (t) => {
   assert.equal(lines.filter((l) => l.includes('[settings] refused')).length, 6)
 })
 
+test('the language is the Mac’s own or one Grip ships, and Settings sets it', async (t) => {
+  scratch(t)
+  const { registerSettings, settings } = await launch()
+  registerSettings()
+  assert.equal(settings().language, 'system')
+  for (const [language, kept] of [['pl', 'pl'], ['xx', 'pl'], ['../pl', 'pl'], ['system', 'system']]) {
+    g.ipc['settings:set']({}, { language })
+    assert.equal(settings().language, kept)
+  }
+})
+
 test('auto zoom is off until Settings turns it on, and a recording takes its style and strength', async (t) => {
   scratch(t)
   const { forRecording, registerSettings } = await launch()

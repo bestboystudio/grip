@@ -1,0 +1,293 @@
+{
+	"how-a-take-survives-a-power-cut": {
+		"title": "Jak nahrávka přežije výpadek proudu",
+		"description": "Proč video po pádu nejde otevřít, jak to Grip obchází malým seznamem, který zapisuje každou sekundu, a co jsme zatím neměli jak vyzkoušet.",
+		"lede": "Vypadne proud a s ním i tvůj Mac. Za sebou máš hodinu nahrávání. Když Mac zase naběhne, na disku je soubor, a velký, takže ta hodina v něm musí být. Dvakrát na něj klikneš a přehrávač ho neotevře. Obraz je v pořádku. Chybí jen seznam, ve kterém stojí, co kde je.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "list",
+				"title": "Seznam na konci",
+				"body": [
+					"Soubor MP4 má dvě části. Jedna jsou data, dlouhá řada zkomprimovaných obrázků nebo zvuku. Druhá je seznam toho, co v těch datech je: snímek 1 začíná na tomhle bajtu a je takhle dlouhý, snímek 2 začíná tamhle. Norma tomu seznamu říká box `moov`. Bez něj přehrávač nepozná, kde jeden snímek končí a další začíná.",
+					"Celý seznam znáš, až když máš poslední snímek. Obvykle se proto zapíše, když stiskneš Stop. Jestli Mac umře dřív, nezapíše se nikdy a zbude ti hodina dobrého videa, které nic nepřečte."
+				]
+			},
+			{
+				"id": "fragments",
+				"title": "Krátký seznam každou sekundu",
+				"body": [
+					"Norma MP4 to umí obejít a říká tomu fragmenty. Zapíšeš kousek videa a k němu krátký seznam, pak další kousek a jeho seznam. Když se to celé zastaví, přehraje se každý kousek, který svůj seznam stihl dostat.",
+					"Naše soubory zapisuje `AVAssetWriter` od Applu a ten to udělá, když si o to řekneš. My chceme seznam každou sekundu:",
+					{
+						"code": "/// Seconds between movie fragments: the most a crash can lose.\nconst FRAGMENT_SECS: f64 = 1.0;\n\nw.setMovieFragmentInterval(CMTime::with_seconds(FRAGMENT_SECS, 600));"
+					},
+					"Obrazovka, kamera, mikrofon a zvuk Macu mají každý svůj soubor a všechny se zapisují takhle. Mohli jsme místo toho pokaždé založit nový malý soubor. Jenže ze tří hodin nahrávání by jich byly desítky tisíc a ty se pomalu kopírují i zálohují.",
+					"S myší a klávesami je to snazší. Jdou do textového souboru, co řádek, to jedna věc, kterou uděláš, a soubor se doplňuje čtyřikrát za sekundu. Když je poslední řádek utržený v půlce, Grip ho přeskočí."
+				]
+			},
+			{
+				"id": "still",
+				"title": "Když se nic nehýbe",
+				"body": [
+					"macOS pošle nový obraz, jen když se na obrazovce něco změní. Mluv deset minut nad jedním slidem a není co nového zapsat. Po pádu by video skončilo u poslední věci, která se pohnula, deset minut před koncem tvého hlasu.",
+					"Dokud obrazovka stojí, zapisuje proto Grip každou půlsekundu znovu poslední obraz. Soubor dál roste a je tak dlouhý, jak má být."
+				]
+			},
+			{
+				"id": "launch",
+				"title": "Co se stane, když Grip znovu otevřeš",
+				"body": [
+					"Nahrávka, která skončí normálně, dostane soubor `project.json`. Při spuštění hledá Grip nahrávky, které mají video nebo zvuk, ale tenhle soubor ne. To jsou ty, které něco utnulo.",
+					"Každý soubor čte od začátku, dokud nenarazí na něco utrženého, a zkrátí ho na poslední celý snímek. Když totiž poslední seznam ukazuje až za konec souboru, čtečka od Applu odmítne všechno a jedna utržená sekunda s sebou vezme celou hodinu.",
+					"Pak Grip snímky zkopíruje do normálního MP4 s jedním úplným seznamem. Nic se nekomprimuje podruhé, takže obraz je přesně ten, který se nahrál. Utržený soubor se nahradí, až když se kopie povede. Kdyby Mac umřel i během opravy, udělá se při dalším spuštění znovu.",
+					"Potom se nahrávka otevře v editoru a u ní stojí: „Tahle nahrávka se obnovila po nečekaném ukončení Gripu.“"
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Jak to zkoušíme",
+				"body": [
+					"Jeden test spustí nahrávání v druhém procesu, nechá ho běžet asi tři a půl sekundy a zabije ho přes `kill -9`. Proces po sobě nestihne nic uklidit. Co zbude, se musí dát přehrát a musí v tom být aspoň dvě sekundy.",
+					"Jiný test vyrábí utržené soubory schválně. Vezme utnutou nahrávku a utne ji znovu: na hraně každého boxu v souboru, o devět bajtů dál, v půlce a uprostřed snímku. Po každém řezu spustí opravu a počítá. Musí tam být každý celý snímek a žádný navíc.",
+					"Vlastní test mají i tvoje úpravy. Skript pořád dokola ukládá projekt a my ho v náhodném okamžiku zabijeme, stokrát po sobě. Soubor na disku musí být buď stará verze, nebo nová, nikdy směs. Funguje to proto, že Grip novou verzi zapíše do zvláštního souboru, nechá si od disku přes `F_FULLFSYNC` potvrdit, že tam opravdu je, a teprve pak je prohodí."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Co slíbit nemůže",
+				"body": [
+					"Kabel ze zásuvky jsme v testu ještě nikdy nevytáhli. Když umře jen Grip, macOS běží dál a dopíše, co od něj dostal. Když vypadne proud, neudělá to nikdo. Dostat video na disk necháváme na `AVAssetWriter` a neměřili jsme, o kolik může být pozadu. Takže „asi sekunda“ je to, co víme o pádu. Po výpadku proudu proběhne stejná oprava na tom, co na disk dorazilo, a chybět může víc.",
+					"Slabé místo je i úplný začátek. Dokud není zapsaný první seznam, není co opravovat.",
+					"A jak jemné pixely má tvoje obrazovka, to si Grip poznamená, až když nahrávání zastavíš, takže utnutá nahrávka to v sobě nemá. Oprava počítá s tvojí hlavní obrazovkou. Jestli se nahrávala jiná, může automatický zoom špatně odhadnout velikost textu a zoomy možná budeš chtít nastavit ručně.",
+					"A všechno je to na jednom disku. Když umře sám disk, nepomůžeme."
+				]
+			}
+		],
+		"related": [
+			"features/safe-takes",
+			"use/record-a-lesson",
+			"blog/one-time-map"
+		]
+	},
+	"one-time-map": {
+		"title": "Jedna mapa času a titulky, které neujíždějí",
+		"description": "Titulky se po střihu rozejdou s videem, když si každá část editoru počítá čas po svém. V Gripu se všechny ptají jednoho malého souboru. Tady je jak.",
+		"lede": "Vystřihneš zprostředka deset sekund a video je lepší. Jenže titulky za střihem naskočí o deset sekund později, pod špatnou větou. Zoom, který byl na tlačítku Uložit, teď ukazuje prázdný roh stránky. Všechno pořád sedí tam, kde to bylo před střihem.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Editor Gripu s otevřeným krátkým demem. V přepisu jsou přeškrtnutá dvě „um“ a jedno „ah“. Na časové ose jsou čtyři klipy a u každého ze tří střihů oranžová značka s nůžkami, nad klipy dva zoomy a v řadách pod nimi klávesy a slova.",
+			"caption": "Tři střihy, čtyři klipy. Zoomy, klávesy i slova se posunuly, aby mezery zmizely."
+		},
+		"sections": [
+			{
+				"id": "clocks",
+				"title": "Dvoje hodiny",
+				"body": [
+					"Sestříhané video má dvoje hodiny. „Klikni na Uložit“ zaznělo v nahrávce po minutě a půl a to bude platit vždycky. Když ale před tím vystřihneš deset sekund, divák to uslyší v 1:20. Pusť začátek dvojnásobnou rychlostí a uslyší to ještě dřív.",
+					"Všechno se tedy musí dostat z hodin nahrávky na hodiny videa: titulky, zoomy, klávesy na obrazovce, tvůj hlas. V editorech, jako je ten náš, si to každá z těch věcí obvykle počítá po svém a pěstuje si vlastní chybu. Soubor s titulky zapomene na střihy. Mikrofon se rozejde s obrazem, jakmile je střihů hodně. Zoomy se posunou, když se klip prodlouží."
+				]
+			},
+			{
+				"id": "recording",
+				"title": "Všechno si drží čas nahrávky",
+				"body": [
+					"Nic, co v Gripu přidáš, neví, kdy se to ve videu přehraje. Zoom je uložený jako „od 1:29 do 1:33 nahrávky“. Stejně je na tom každé slovo přepisu, každé rozmazané místo, každé kliknutí i každá stisknutá klávesa. Dokonce i přehrávací hlava se ukládá takhle.",
+					"Když stříháš, nic z toho se nezmění. Změní se seznam klipů, tedy kousků, které ve videu zůstaly. Každý má začátek a konec v nahrávce a k tomu rychlost. Na obrázku nahoře jsou čtyři a přeškrtnutá slova v přepisu pořád jsou, protože jsou pořád v nahrávce."
+				]
+			},
+			{
+				"id": "map",
+				"title": "Mapa",
+				"body": [
+					"Mezi těmi dvojími hodinami sedí malý soubor `timemap.ts`. Aby věděl, kam který klip ve videu padne, sečte ty před ním:",
+					{
+						"code": "for (const c of clips) {\n  outStarts.push(t)\n  t += (c.end - c.start) / c.speed\n}"
+					},
+					"Zeptat se ho můžeš na dvě věci. Aby Grip nakreslil video v čase 0:45, zeptá se, který okamžik nahrávky tam hraje. Aby umístil titulek, zeptá se obráceně: kdy hraje tohle slovo? Odpověď může být i „nikdy“, protože je vystřižené. A když klip zduplikuješ, je těch míst víc a každá kopie má svoje titulky, efekty kliknutí, klávesy i to, co do ní nakreslíš.",
+					"Náhled i export se ptají tohohle souboru. Ptají se ho i titulky, soubor `.srt`, zvuk, časová osa a AI agent, který za tebe video stříhá. Nahoře v něm je vzkaz pro každého, kdo o půlnoci dostane chytrý nápad: „Tohle mapování nikdy nepiš znovu nikde jinde.“"
+				]
+			},
+			{
+				"id": "edges",
+				"title": "Hned vedle střihu",
+				"body": [
+					"U kliknutí se ukázalo, že „nikdy“ je špatně. Když klikneš, umí Grip ukázat malý efekt, který trvá asi půl sekundy. Vystřihneš třeba kus, ve kterém tlačítko teprve hledáš, a střih skončí mrknutí oka po kliknutí. Okamžik kliknutí byl pryč, takže byl pryč i jeho efekt a ve videu se stránka otevřela sama od sebe.",
+					"Od listopadu doběhne zbytek efektu v záběru hned za střihem. Stejně to funguje i u stisknuté klávesy.",
+					"Slova potřebují jiné pravidlo. Když střih vede prostředkem slova, v titulku se ukáže, jen když je z něj slyšet víc než polovina. A když z věty vystřihneš „ehm“, řádek zůstane vcelku.",
+					"Musí to být taky rychlé. Když taháš za okraj klipu, dostává všechno na časové ose s každým snímkem nové místo. Mapa proto neprochází klipy jeden po druhém. Podívá se doprostřed seznamu, rozhodne, ve které půlce odpověď je, a dělá to znovu, dokud ji nemá. Stejně se hledá jméno v telefonním seznamu."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Jak to zkoušíme",
+				"body": [
+					"Jeden test udělá 200 kol náhodných střihů, mazání a změn rychlosti. Po každém kole vybere v každém titulku tři okamžiky a zeptá se mapy, co v nich hraje. Musí to být slovo z toho titulku.",
+					"Kvůli zvuku rozsekáme nahrávku se stovkou krátkých pípnutí na 300 klipů. Každé pípnutí se musí ozvat nejvýš dvě milisekundy od místa, kam ho dává mapa.",
+					"Máme taky vymyšlený projekt, který trvá dvě hodiny a má 500 klipů, 300 zoomů a asi 20\u00a0000 slov. Když přepočítání všech míst zabere 40 milisekund nebo víc, test selže."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kde to pořád drhne",
+				"body": [
+					"Hudba na pozadí mapu nepoužívá. Písnička patří k videu, takže hraje dál, zatímco pod ní stříháš obraz. Když máš úder sladěný s kliknutím, střih před tím místem kliknutí posune a úder nechá, kde byl."
+				]
+			}
+		],
+		"related": [
+			"features/keyboard-timeline",
+			"features/captions",
+			"glossary/ripple-delete",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"why-the-export-is-done-early": {
+		"title": "Proč export začne dřív, než stiskneš Exportovat",
+		"description": "Grip kóduje video po dvousekundových kouscích, zatímco stříháš, a ty, které pořád sedí, použije znovu. Jak je pozná a kdy musí začít od nuly.",
+		"lede": "Minuta videa ve 4K při 60 snímcích za sekundu je 3\u00a0600 obrázků. Enkodér v Macu jich v našich testech zvládne asi 80 za sekundu. To je 45 sekund koukání na ukazatel průběhu za každou minutu videa, které už mělo být hotové. Když je tedy Mac v zásuvce, začne Grip, ještě než dostříháš.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "work",
+				"title": "Na co se čeká",
+				"body": [
+					"Při exportu nakreslí Grip každý snímek videa, s tapetou, zoomem, kurzorem i titulky. Každý snímek pak jde do enkodéru, tedy do té části čipu v Macu, která z obrázků dělá H.264 nebo HEVC.",
+					"Zkoušeli jsme pustit několik enkodérů vedle sebe. Ať běžel jeden nebo čtyři, dohromady to bylo pořád asi 80 snímků za sekundu ve 4K, protože se dělí o stejný hardware. Práci jsme o moc zkrátit neuměli. Uměli jsme ale začít dřív."
+				]
+			},
+			{
+				"id": "pieces",
+				"title": "Dvousekundové kousky",
+				"body": [
+					"Změň v desetiminutovém videu jeden titulek a skoro celé je stejné jako předtím. Nejradši by si člověk nechal starý export a vyměnil jen tu část, která se změnila. Jenže většina snímků je ve videu uložená jako „jsem jako ten vedle, až na tohle“ a některé se opírají o snímky na obou stranách. Těm se říká [B-snímky](glossary/b-frame). Vytáhni kus zprostředka a může přijít o snímky, o které se opírá.",
+					"Grip proto dělá video po dvousekundových kouscích. Každý začíná snímkem, který je uložený celý, a nic v něm se neopírá o snímek mimo něj. Hotové kousky jdou do výsledného souboru jeden za druhým, zkopírované bajt po bajtu."
+				]
+			},
+			{
+				"id": "name",
+				"title": "Podle čeho pozná, že kousek pořád platí",
+				"body": [
+					"Mohli jsme si vést seznam tvých úprav: zoom se posunul, takže tyhle tři kousky už neplatí. Jenže stačí zapomenout na jeden případ a někdo exportuje video s titulkem z minulého týdne.",
+					"Kousek proto dostane jméno podle toho, co je v něm vidět. Pro každý jeho snímek si Grip zapíše všechno, co se bude kreslit: který okamžik nahrávky to je, kde je kamera, která slova jsou na obrazovce. Přidá nastavení enkodéru a soubory, ze kterých čte, a ze všeho udělá krátký otisk, hash SHA-256.",
+					{
+						"code": "for (let i = from; i < to; i++) {\n  const { t, ...scene } = sceneAt(p, i / fps)\n  parts.push(JSON.stringify([scene, motionAt(p, i / fps) ?? 0], steady))\n}"
+					},
+					"`sceneAt` řekne, jak snímek vypadá. To `t`, které vrátí, je čas, kdy se snímek ve videu přehraje, a schválně ho vyndáváme. Vystřihni první dvě sekundy a každý další kousek hraje o dvě sekundy dřív, ale ukazuje stejné obrázky. Jméno má pořád stejné, takže ho Grip použije znovu.",
+					"Změň okraje kolem okna a každý snímek vypadá jinak. Pak jsou všechna jména nová a všechno se dělá znovu."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Kdy to běží",
+				"body": [
+					"Práce začne tři sekundy po tom, co se uloží tvoje poslední změna, v okně, které nikdy neuvidíš. Bere si nastavení tvého posledního exportu. Jestli to byl GIF nebo měl limit velikosti, připraví verzi, jaká by šla pod odkaz ke sdílení.",
+					"Když nahráváš, exportuješ nebo si pouštíš náhled, uhne z cesty. Zastaví se taky, když Mac běží na baterii nebo se zahřeje. Hotové kousky zůstanou na disku.",
+					"Jakmile stiskneš Exportovat, vyhledá Grip jméno každého kousku, vezme ty, které má, a zbytek zakóduje. Zvuk se takhle nedělí. Změň v něm cokoliv a udělá se znovu celý. Jde to asi 90krát rychleji, než jak hraje, takže desetiminutové video potřebuje asi sedm sekund."
+				]
+			},
+			{
+				"id": "warm",
+				"title": "Kousky, které vypadaly hůř",
+				"body": [
+					"Když jsme kousky poskládali, ty, které vznikly až po úpravě, vypadaly hůř než ostatní. Kolik detailů snímku dopřeje, to enkodér rozhoduje i podle toho, co už viděl. Ten náš se zapnul uprostřed videa a neviděl nic. Šetřil moc a trvalo mu to 14 sekund.",
+					"Teď má rozběh. Než enkodér udělá kousek zprostředka, dostane osm sekund, které jsou před ním, a tu část zahodíme. Výsledek porovnáváme s videem, které vzniklo na jeden zátah. Slouží k tomu VMAF, skóre od 0 do 100, které říká, jak blízko má video k originálu. Ta dvě se liší nejvýš o 0,05."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kdy se stejně začíná od nuly",
+				"body": [
+					"Kousky leží na pevné mřížce, jeden každé dvě sekundy od začátku videa. Když vystřihneš 1,3 sekundy, padne všechno za střihem mezi čáry a ty kousky se dělají znovu. Spravila by to nová mřížka od každého klipu. Zatím jsme ji neudělali.",
+					"GIF začíná od nuly, až když stiskneš Exportovat, a video s [limitem velikosti](features/file-size) taky.",
+					"Kousky navíc zabírají místo. Grip si jich nechá nejvýš 20 GB, vyhazuje ty, které nejdéle nepoužil, a přestane přidávat, když na disku zbývá posledních 20 GB. Nová verze Gripu začíná bez kousků, protože může snímek nakreslit jinak."
+				]
+			}
+		],
+		"related": [
+			"glossary/b-frame",
+			"features/every-format",
+			"features/file-size",
+			"blog/one-time-map"
+		]
+	},
+	"why-screen-recordings-look-washed-out": {
+		"title": "Proč jsou nahrávky obrazovky vybledlé",
+		"description": "Sledujeme jednu šedou z obrazovky přes soubor až na web a najdeme štítek, který ji zesvětlí. I s opravou, kterou jsme v listopadu vydali a vzali zpátky.",
+		"lede": "Dej vedle sebe svoji aplikaci a její nahrávku. Šedá v postranním panelu je ve videu světlejší. Černá je pořád černá, bílá je pořád bílá a všechno mezi nimi vypadá, jako by to bylo o jedno praní víc, než mělo. Na barvu přitom nikdo nesáhl.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "label",
+				"title": "Číslo a štítek",
+				"body": [
+					"Šedý pixel je uložený jako číslo. Vezmi třeba 128, to je zhruba v půlce mezi černou, která je 0, a bílou, která je 255.",
+					"Samotné číslo neříká, jak má pixel svítit. To záleží na křivce a těch je víc. Aplikace na tvé obrazovce většinou používají tu, které se říká sRGB. Video má vlastní, z normy BT.709. Soubor s videem proto nese štítek, na kterém stojí, pro kterou křivku jeho čísla jsou.",
+					"V černé a v bílé se křivky potkají, mezi nimi ne. Dej na video špatný štítek a přehrávač udělá každou šedou o trochu světlejší nebo tmavší, než byla. Když všechny zesvětlají, vypadá obraz vybledle."
+				]
+			},
+			{
+				"id": "capture",
+				"title": "Špatný štítek hned na začátku",
+				"body": [
+					"Na Macu jde obraz tvé obrazovky ze ScreenCaptureKitu od Applu. Dává nám správná čísla se špatným štítkem. Tvoje 128 dorazí jako 128, ale označené jako BT.709. Když to tak uložíš, QuickTime štítku uvěří a ukáže 139.",
+					"Grip proto u každého snímku přepíše štítek na sRGB, ještě než se snímek uloží. Čísla nechá být.",
+					"Nahrávky z doby před touhle opravou mají pořád starý štítek a my ti soubory zpětně neměníme. Když takovou v Gripu přehráváš, projde na grafickém čipu každý pixel tímhle:",
+					{
+						"code": "let linear = select(pow((s + 0.055) / 1.055, vec3f(2.4)), s / 12.92, s <= vec3f(0.04045));\nreturn pow(linear, vec3f(1.0 / 1.961));"
+					},
+					"První řádek sundá křivku sRGB. Druhý zruší tu, se kterou macOS ukazuje BT.709, tedy číslo umocněné na 1,961. Dovnitř jde 139 a ven vyjde 128."
+				]
+			},
+			{
+				"id": "export",
+				"title": "Oprava, kterou jsme vzali zpátky",
+				"body": [
+					"Když poctivý štítek fungoval u nahrávek, měl by fungovat i u exportů. Ve verzi 0.28.1 jsme je 2. listopadu označili jako sRGB taky. V poznámkách k verzi stálo: „Barvy zůstávají přesné a v QuickTimu už nevypadají vybledle.“ V QuickTimu to byla pravda.",
+					"Pak na některých webech začala tmavá místa ve videích černat. Web, který si tvoje video vezme, si obvykle udělá vlastní kopii a tu chce mít v BT.709. Přečetl si náš štítek, uviděl sRGB a převáděl. Z tmavě šedé 17 vyšla 7, a to už je skoro nic.",
+					"Tenhle štítek má video na dvou místech, jednou v souboru a jednou uvnitř samotného proudu videa. My jsme změnili jen ten v souboru. Změnit i ten druhý nepomůže, protože některé weby čtou právě ten a převádějí úplně stejně.",
+					"Od verze 0.44 z 19. listopadu proto naše exporty říkají na obou místech BT.709 a čísla jsou pořád ta z tvé obrazovky. Přísně vzato je ten štítek špatně. Je to ale taky ten, který weby nechají na pokoji.",
+					"Něco to stojí. QuickTime šedé zase zesvětlí, takže 136 vypadá jako 146, stejně jako u ostatních videí z webu. Radši tohle než černé stíny. Přehrávač video jen ukáže světlejší a tvůj soubor je v pořádku. Když ho ale převede web, tmavé detaily jsou z jeho kopie pryč."
+				]
+			},
+			{
+				"id": "missing",
+				"title": "Když štítek odpadne",
+				"body": [
+					"Klip může vyblednout i z jiného důvodu. Ty v našem README nejdřív zmenšujeme a při tom kroku štítek odpadne. Prohlížeč, který na videu štítek nenajde, tipne BT.709, takže by naše tmavá okna zešedla, i když originály jsou v pořádku. Skript, který ty klipy dělá, proto štítek zase přilepí.",
+					"Jestli tvoje nahrávky blednou, až když projdou jiným nástrojem, podívej se nejdřív na tohle. Štítek se ztratí snadno a nikdo tě na to neupozorní."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Jak to zkoušíme",
+				"body": [
+					"Jeden test vyrobí šedou 128 se špatným štítkem, tak jak ji předává macOS, a nahraje ji. V souboru musí být 128 a musí v něm stát sRGB.",
+					"Další exportuje tři barvy: šedou ze staré nahrávky, šedou z nové a čistě červenou. Každá se musí vrátit nejvýš o tři stupně vedle, než kde začala, a na štítku musí být BT.709."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Co pořád nesedí",
+				"body": [
+					"Export vypadá v QuickTimu o trochu světlejší než v Gripu. Neznáme štítek, který by tam byl správně a na každém webu bezpečný.",
+					"Grip taky nahrává v sRGB a spousta obrazovek Maců umí ukázat sytější barvy, než se do sRGB vejde. Tomu většímu rozsahu se říká [Display P3](glossary/display-p3). Jestli má tvoje aplikace hodně zářivou barvu, v nahrávce o kousek síly přijde. Na snímku obrazovky jí zůstane."
+				]
+			}
+		],
+		"related": [
+			"glossary/display-p3",
+			"guides/youtube-export-settings",
+			"features/every-format"
+		]
+	}
+}

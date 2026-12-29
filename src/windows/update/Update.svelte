@@ -1,12 +1,12 @@
 <!-- The update card under the menu bar icon (#/update, electron/shell/update.ts showCard), laid out as the
      result card: what Check for Updates… found. Checking, the download with what's new, ready to install,
-     up to date (it goes by itself), what failed with Try Again, or whether to move Grip to Applications.
+     up to date (it goes by itself), what failed with Try again, or whether to move Grip to Applications.
      A click anywhere else, or Esc, closes it; a download goes on, and a waiting update keeps its blue dot. -->
 <script lang="ts">
   import { onMount } from 'svelte'
   import appIcon from '../../../build/icon.png'
   import { invoke, on } from '../../lib/ipc.ts'
-  import { formatBytes } from '../../engine/export/options.ts'
+  import { bytes, t } from '../../shared/i18n.ts'
   import Icon from '../../ui/Icon.svelte'
   import type { Card } from '../../../electron/shell/update.ts'
 
@@ -23,15 +23,15 @@
     if (!c) return ''
     const { done, total } = c.progress
     return {
-      checking: 'Checking for updates…',
+      checking: t('Checking for updates…'),
       // Squirrel checks the download's signature before it is ready.
-      downloading: loaded ? 'Checking the download…' : total ? `Downloading ${formatBytes(done)} of ${formatBytes(total)}` : 'Downloading…',
-      ready: 'Ready to install',
-      current: 'Up to date',
-      'check-failed': 'Couldn’t check for updates',
-      'download-failed': 'Couldn’t download the update',
-      move: 'From there, it keeps itself up to date.',
-      'move-failed': 'Couldn’t move Grip',
+      downloading: loaded ? t('Checking the download…') : total ? t('Downloading {done} of {total}', { done: bytes(done), total: bytes(total) }) : t('Downloading…'),
+      ready: t('Ready to install'),
+      current: t('Up to date'),
+      'check-failed': t('Could not check for updates'),
+      'download-failed': t('Could not download the update'),
+      move: t('From there, it keeps itself up to date.'),
+      'move-failed': t('Could not move Grip'),
     }[c.step]
   })
 
@@ -53,17 +53,17 @@
   // "Up to date" says so, then goes by itself, unless the pointer rests on it.
   $effect(() => {
     if (c?.step !== 'current' || hovered) return
-    const t = setTimeout(close, 2500)
-    return () => clearTimeout(t)
+    const timer = setTimeout(close, 2500)
+    return () => clearTimeout(timer)
   })
 </script>
 
-<main class="card hud" bind:this={card} aria-label="Grip updates" onpointerenter={() => (hovered = true)} onpointerleave={() => (hovered = false)}>
+<main class="card hud" bind:this={card} aria-label={t('Grip updates')} onpointerenter={() => (hovered = true)} onpointerleave={() => (hovered = false)}>
   {#if c}
     <div class="top">
       <img class="app-icon" src={appIcon} alt="" />
       <div class="titles">
-        <div class="title">{moving ? 'Move Grip to Applications?' : `Grip ${c.version}`}</div>
+        <div class="title">{moving ? t('Move Grip to Applications?') : `Grip ${c.version}`}</div>
         <div class="sub" class:failed role="status">
           {#if c.step === 'current'}<Icon name="check" size={14} />{/if}{sub}
         </div>
@@ -76,7 +76,7 @@
 
     {#if (c.step === 'downloading' || c.step === 'ready') && c.notes.length}
       <div class="notes">
-        <div class="label">What’s new</div>
+        <div class="label">{t('What’s new')}</div>
         <ul>
           {#each c.notes as note (note)}<li>{note}</li>{/each}
         </ul>
@@ -84,7 +84,7 @@
     {/if}
 
     {#if c.step === 'current'}
-      <p class="line">Grip checks again every few hours.</p>
+      <p class="line">{t('Grip checks again every few hours.')}</p>
     {:else if failed}
       <p class="line">{c.error}</p>
     {/if}
@@ -92,18 +92,18 @@
     {#if c.step === 'downloading' || c.step === 'ready'}
       <div class="actions">
         <!-- The toolbar's Later too: that version stays off the recording toolbar for a day. -->
-        <button class="btn" onclick={() => (invoke('update:later'), close())}>Later</button>
-        <button class="btn primary" disabled={c.step !== 'ready'} onclick={() => invoke('update:restart')}>Restart to Update</button>
+        <button class="btn" onclick={() => (invoke('update:later'), close())}>{t('Later')}</button>
+        <button class="btn primary" disabled={c.step !== 'ready'} onclick={() => invoke('update:restart')}>{t('Restart to update')}</button>
       </div>
     {:else if failed}
       <div class="actions">
-        <button class="btn" onclick={close}>Close</button>
-        <button class="btn primary" onclick={() => invoke(moving ? 'update:move' : 'update:check')}>Try Again</button>
+        <button class="btn" onclick={close}>{t('Close')}</button>
+        <button class="btn primary" onclick={() => invoke(moving ? 'update:move' : 'update:check')}>{t('Try again')}</button>
       </div>
     {:else if c.step === 'move'}
       <div class="actions">
-        <button class="btn" onclick={close}>Not Now</button>
-        <button class="btn primary" onclick={() => invoke('update:move')}>Move to Applications</button>
+        <button class="btn" onclick={close}>{t('Not now')}</button>
+        <button class="btn primary" onclick={() => invoke('update:move')}>{t('Move to Applications')}</button>
       </div>
     {/if}
   {/if}

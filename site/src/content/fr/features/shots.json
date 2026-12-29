@@ -1,0 +1,332 @@
+{
+	"one-shortcut": {
+		"title": "Un seul raccourci pour capturer et enregistrer",
+		"description": "Remplacez le raccourci de capture d’écran du Mac par un seul, qui enregistre aussi. Tracez une zone\u00a0: ⌘C copie une image et ↩︎ lance une vidéo.",
+		"lede": "L’erreur reste à l’écran une seconde, à peu près. Cette seconde, vous la passez à vous demander quelle app fait l’image et laquelle enregistre. Avec Grip, il n’y a qu’un raccourci, et ça peut être le `⇧⌘5` que vos doigts connaissent déjà. L’écran se fige, vous tracez une zone autour de l’erreur, et ensuite vous décidez\u00a0: `⌘C` copie une image, `↩︎` lance une vidéo.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "take",
+			"alt": "Une liste de clients sur un écran figé. Une zone est choisie, une flèche montre Payment failed, un e-mail est pixelisé, et l’image est copiée. Puis la même zone est enregistrée pendant qu’un cercle rouge se trace autour de Payment failed, et une carte apparaît avec Copy, GIF, Link et Edit.",
+			"caption": "D’abord une image, puis une vidéo du même endroit, avec le même raccourci."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Sur quoi appuyer",
+				"body": [
+					{
+						"steps": [
+							"Activez **Enregistrer avec `⇧⌘5`** dans Réglages, ou choisissez-y vos propres touches.",
+							"Appuyez sur le raccourci quand la chose est à l’écran.",
+							"Tracez une zone autour de ce que vous voulez.",
+							"Appuyez sur `⌘C` pour copier une image, ou sur `↩︎` pour enregistrer.",
+							"Si vous enregistrez, appuyez sur le même raccourci pour arrêter."
+						]
+					},
+					{
+						"list": [
+							"**Votre dernière zone est encore là.** Son contour porte l’étiquette «\u00a0Dernière zone\u00a0». Cliquez dessus, et elle est reprise telle quelle.",
+							"**Le calque de Grip s’ouvre comme vous l’avez laissé.** Si vous avez capturé une fenêtre la dernière fois, il commence par les fenêtres. Le bouton de la source, dans la barre d’outils, propose aussi les zones, les écrans et [un iPhone ou un iPad branché avec un câble](features/record-iphone).",
+							"**Pour une vidéo, appuyez sur `↩︎` avant de dessiner.** Dès que vous prenez un outil de dessin, c’est une image, et `↩︎` la copie.",
+							"**`Esc` ferme le calque,** et rien n’est sauvegardé."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "À qui ça sert",
+				"body": [
+					{
+						"list": [
+							"[**Développeurs**](for/developers). Une notification glisse à l’écran avec la stack trace, et dans un instant elle aura disparu. Vous appuyez sur les touches, et la voilà prise dans un écran figé. Tracez votre zone quand vous voulez.",
+							"[**Coder avec des agents**](for/agents). Cinquième tour sur la même carte cassée. Le contour de votre dernière zone est là où vous l’avez laissé\u00a0: un clic, `⌘C`, et vous collez dans le chat.",
+							"[**Équipes support**](for/support). Vous vouliez envoyer une image de la boîte de dialogue d’impression. Et là, vous voyez que le problème commence après le clic. Appuyez sur `↩︎` avec la zone que vous avez déjà, et montrez-leur le clic.",
+							"[**Testeurs et QA**](for/qa). Le menu déroulant se ferme dès que vous cliquez ailleurs. Ouvrez-le, placez le curseur sur la mauvaise ligne et appuyez sur le raccourci. Le menu est dans l’image, avec cette ligne encore en surbrillance."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Sous le capot",
+				"body": [
+					"Grip attend dans la barre des menus avec son calque déjà chargé, un par écran. C’est pour ça qu’il est là 8 ms après les touches. L’image figée arrive un instant plus tard, parce que macOS met environ 100 ms à donner un écran entier. Quand nous attendions cette image avant d’afficher quoi que ce soit, chaque ouverture prenait 200 ms.",
+					"Pendant ce premier instant, la souris passe à travers le calque, et il ne touche pas au clavier. L’app en dessous ne sait jamais que quelque chose s’est ouvert par-dessus. C’est pour ça que les menus restent ouverts pour l’image.",
+					"Votre dernière zone revient sous forme de contour, rien de plus. Les fenêtres bougent d’une fois à l’autre. Si la zone revenait déjà choisie, un `↩︎` trop rapide enregistrerait le mauvais endroit.",
+					"`⇧⌘5` appartient à macOS. L’interrupteur dans Réglages désactive le raccourci du Mac tant que Grip tourne, et il ne lui faut aucune autorisation pour ça. Quittez Grip ou choisissez d’autres touches, et le raccourci du Mac remarche. Si vous préférez taper les touches dans le champ du raccourci, donnez d’abord à Grip l’autorisation «\u00a0System & App Protection Override\u00a0» («\u00a0Accessibilité\u00a0» avant macOS 27, «\u00a0Contrôle de l’appareil et accès aux données\u00a0» avant 27.3). Sans elle, le champ n’entend pas les touches que macOS garde pour lui.",
+					"Il n’y a pas de raccourci par défaut, parce que chacun a ses touches à soi. Vous choisissez le vôtre pendant la configuration. Un raccourci court comme `⌘4` va très bien aussi, mais alors aucune autre app ne reçoit ces touches, et Grip vous le dit quand vous le choisissez."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Les autres raccourcis de capture du Mac marchent-ils encore\u00a0?",
+				"answer": "Oui. Grip ne prend que les touches que vous lui donnez, donc `⇧⌘3` et `⇧⌘4` restent à macOS. [Voici comment les changer](guides/how-to-change-screenshot-shortcuts-on-mac)."
+			},
+			{
+				"question": "La barre d’outils du Mac ne fait-elle pas déjà les deux\u00a0?",
+				"answer": "Si, celle de `⇧⌘5` fait des captures et enregistre. [Cette page](vs/macos-screenshot) met les deux côte à côte, et vous verrez si vous avez besoin de changer."
+			},
+			{
+				"question": "Et si j’ai deux écrans\u00a0?",
+				"answer": "Les deux se figent, et la barre d’outils suit votre curseur jusqu’à celui où vous travaillez."
+			},
+			{
+				"question": "Combien ça coûte, et que faut-il\u00a0?",
+				"answer": "C’est gratuit, même pour un usage pro, et sans compte. Il vous faut un Mac avec puce Apple, sous macOS 15 ou plus récent."
+			}
+		],
+		"related": ["guides/how-to-change-screenshot-shortcuts-on-mac", "guides/mac-screenshot-shortcuts", "use/show-your-agent"],
+		"audiences": ["developers", "agents", "support", "qa"]
+	},
+	"exact-area": {
+		"title": "Choisissez une zone au pixel près",
+		"description": "Faites une capture d’écran aux dimensions exactes sur Mac. Tapez une taille, verrouillez le ratio et lisez chaque écart en pixels pendant que vous tracez.",
+		"lede": "44 pixels de vide à droite, 26 en bas. Vous sentez que quelque chose cloche, alors vous recadrez, et maintenant ça cloche dans l’autre sens. Dans Grip, des lignes bleues comptent les pixels pendant que vous tracez. Maintenez `⇧` sur un coin, et les deux écarts deviennent égaux.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Une zone se trace autour d’une fenêtre et dépasse le bord de l’écran, et l’écran recule pour faire de la place. Une loupe en verre montre le coin de la fenêtre, avec des lignes bleues qui indiquent 44 et 26 pixels. Quand Maj est maintenue, les deux lignes indiquent le même nombre.",
+			"caption": "44 et 26. Puis `⇧` s’enfonce, et les deux sont égaux."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Comment tomber juste",
+				"body": [
+					{
+						"steps": [
+							"Appuyez sur votre raccourci et tracez une zone autour de la chose, à peu près.",
+							"Attrapez un coin et lisez les deux nombres.",
+							"Maintenez `⇧` pour les rendre égaux, et continuez à tirer jusqu’à avoir l’espace qui vous plaît.",
+							"Maintenez `Z` quand vous avez besoin de voir chaque pixel.",
+							"Appuyez sur `⌘C`."
+						]
+					},
+					{
+						"list": [
+							"**Vous pouvez taper la taille.** Il y a deux champs sous la zone. Mettez 1200 dans le premier et appuyez sur `↩︎`.",
+							"**Vous pouvez verrouiller la forme.** Choisissez 16:9, 4:3, 1:1 ou 9:16 à côté de la taille. La prochaine zone que vous tracez la garde.",
+							"**Une fenêtre aussi peut changer de taille.** Choisissez «\u00a0Fenêtre\u00a0» comme source, puis une forme sur la carte. Pour 16:9, Grip met la fenêtre à 1920 sur 1080 points, ou à la taille courante suivante qui tient sur votre écran.",
+							"**Une fenêtre collée au bord peut avoir une marge.** Poussez la zone contre le bord de l’écran et restez-y une demi-seconde. L’écran recule, et votre fond d’écran continue au-delà du bord."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "À qui ça sert",
+				"body": [
+					{
+						"list": [
+							"[**Designers**](for/designers). La carte penche d’un côté, et vous voulez savoir de combien. Mettez le coin de la zone juste à l’intérieur du coin de la carte. Les lignes vont jusqu’au texte et disent 44 et 26, et voilà votre commentaire écrit.",
+							"[**Écrire la doc**](for/docs-writers). Le chapitre 4 a onze images, et elles doivent toutes avoir la largeur de la colonne. Vous tapez 1200 une fois. Pour les dix autres, vous cliquez sur votre dernière zone.",
+							"[**Testeurs et QA**](for/qa). Cette bordure, elle fait un pixel ou deux\u00a0? Maintenez `Z` dessus et comptez, avant d’ouvrir un ticket.",
+							"[**Fondateurs solo**](for/founders). Votre app est collée au bord de l’écran, et l’image du lancement a besoin d’air. Poussez la zone contre ce bord, et la fenêtre gagne une marge qu’elle n’a jamais eue.",
+							"[**Développeurs**](for/developers). Il faut une seule fenêtre dans le README. Choisissez «\u00a0Fenêtre\u00a0», faites `⌘C`, et elle sort seule, avec des coins transparents. L’app de chat qui est derrière reste dehors."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Sous le capot",
+				"body": [
+					"Quand l’écran se fige, Grip parcourt l’image et marque chaque endroit où un pixel est nettement différent du suivant. Les lignes bleues s’arrêtent à ces marques. Une ombre douce change trop peu d’un pixel à l’autre pour compter\u00a0: la ligne traverse l’ombre et s’arrête à la carte qui la projette.",
+					"Vous n’avez de lignes que sur les côtés que vous tirez. Quatre à la fois, on n’y voit plus rien. Rien ne s’aimante non plus, parce qu’une zone qui saute toute seule vers un bord se bat contre votre main. `⇧` est là pour les fois où vous voulez de l’aide.",
+					"La loupe de la touche `Z` grossit tout six fois, et votre curseur reste sur le pixel que vous visez. Au début, elle s’ouvrait toute seule dès que vous ralentissiez. Elle cachait justement ce que vous cherchiez à cadrer, alors maintenant elle attend la touche.",
+					"L’espace au-delà du bord, c’est votre propre fond d’écran, en miroir pour qu’on ne voie pas le raccord. Si une fenêtre sort de l’écran, elle reste coupée là. Et cet espace ne sert qu’aux images. Un enregistrement s’arrête au bord de l’écran, et vous ajoutez de la place autour plus tard, dans l’éditeur.",
+					"Une taille que vous tapez n’est pas verrouillée. Tirez ensuite sur une poignée, et le nombre change avec elle. Pour déplacer la zone sans changer sa taille, faites-la glisser par le milieu."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ce sont de vrais pixels ou des points\u00a0?",
+				"answer": "De vrais pixels. Sur un écran Retina, il y en a deux par point, donc un écart qui affiche 24 fait 12 dans votre CSS."
+			},
+			{
+				"question": "Puis-je m’en servir comme d’une règle, sans faire d’image\u00a0?",
+				"answer": "Oui. Tracez, lisez le nombre, appuyez sur `Esc`. [Ce guide](guides/how-to-measure-pixels-on-a-mac-screen) explique tout ça."
+			},
+			{
+				"question": "Puis-je enregistrer à une taille exacte\u00a0?",
+				"answer": "Oui. Appuyez sur `↩︎` à la place de `⌘C`. La zone doit tenir dans l’écran, sans rien qui dépasse du bord."
+			},
+			{
+				"question": "Sur quels Mac ça tourne\u00a0?",
+				"answer": "Sur ceux qui ont une puce Apple, sous macOS 15 ou plus récent. C’est gratuit et sans compte."
+			}
+		],
+		"related": ["guides/how-to-measure-pixels-on-a-mac-screen", "use/docs-screenshots", "use/prove-a-layout-gap"],
+		"audiences": ["designers", "docs-writers", "qa", "founders", "developers"]
+	},
+	"screenshot-editor": {
+		"title": "Habillez une capture d’écran avant de la poster",
+		"description": "Mettez un dégradé ou un fond d’écran derrière une capture d’écran sur Mac. Ajoutez des coins arrondis et une ombre, et copiez une belle image à poster.",
+		"lede": "Votre app est blanche. Le fil d’actualité est blanc. Vous postez une capture, et personne ne voit où finit la page et où commence votre app. Sur la petite carte qui apparaît dans le coin après une capture, cliquez sur «\u00a0Modifier\u00a0», choisissez un fond d’écran et arrondissez les coins. `⌘C` copie le résultat, avec tous les pixels de départ.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "screenshot-background",
+			"alt": "La capture d’un agenda affiché par semaine est ouverte dans l’éditeur de Grip. Le curseur passe sur les fonds d’écran, et chacun s’affiche derrière la capture, jusqu’au clic qui en choisit un. Les coins s’arrondissent, une ombre s’ajoute, et le curseur s’arrête sur Copy.",
+			"caption": "Passez sur un fond d’écran pour l’essayer. Cliquez pour le garder."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Comment faire",
+				"body": [
+					{
+						"steps": [
+							"Faites une capture avec votre raccourci et `⌘C`.",
+							"Cliquez sur **Modifier** sur la carte, dans le coin.",
+							"Ouvrez l’onglet Arrière-plan, puis «\u00a0Fond d’écran\u00a0», et passez le curseur sur les vignettes.",
+							"Cliquez sur celle qui vous plaît, puis réglez «\u00a0Arrondi\u00a0» et «\u00a0Ombre\u00a0».",
+							"Appuyez sur `⌘C` pour copier l’image, ou sur `⌘S` pour la sauvegarder sur le bureau."
+						]
+					},
+					{
+						"list": [
+							"**Une vieille image marche aussi.** Déposez un PNG sur l’icône de Grip, dans la barre des menus ou dans le Dock.",
+							"**Choisissez la forme pour le fil d’actualité.** 16:9, 4:5, 1:1, 9:16 ou vos propres chiffres. «\u00a0Auto\u00a0» et 16:9 montrent une capture large en entier, avec le fond d’écran autour. En 4:5, 1:1 et 9:16, elle remplit la hauteur, et ses côtés sortent de l’image. Pour tout garder dans un de ces ratios, cliquez sur «\u00a0Recadrer\u00a0», choisissez la forme, puis «\u00a0Ajuster\u00a0». La capture est alors plus petite.",
+							"**Vous pouvez sauvegarder le style comme préréglage.** La capture suivante le prend en un clic.",
+							"**Vos dessins peuvent encore bouger.** Une flèche tracée avant la copie s’ouvre ici comme une flèche. Courbez-la, ou faites glisser un rectangle ailleurs."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "À qui ça sert",
+				"body": [
+					{
+						"list": [
+							"[**Fondateurs solo**](for/founders). Le post de lancement est écrit, il part dans une minute, et l’image est une fenêtre toute nue. Vous ajoutez un fond d’écran et une ombre, vous copiez, et vous cliquez sur «\u00a0Publier\u00a0».",
+							"[**Designers**](for/designers). On vous envoie un PNG de la nouvelle page d’inscription. Vous le déposez sur Grip, vous passez le curseur sur dix fonds d’écran, et l’image change sous votre main. Rien n’est choisi tant que vous ne cliquez pas.",
+							"[**Développeurs**](for/developers). L’image du README est finie, et c’est là que vous voyez que votre flèche cache le numéro de version. Vous poussez un peu la flèche et vous recopiez l’image. Pas besoin de remettre l’app dans le même état.",
+							"[**Vidéastes**](for/creators). Le fil d’actualité veut du 4:5, et votre capture est aussi large que votre écran. Cliquez sur «\u00a0Recadrer\u00a0», choisissez 4:5 et «\u00a0Remplir\u00a0», puis faites glisser le rectangle sur ce que les gens doivent voir."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Sous le capot",
+				"body": [
+					"Une capture s’ouvre dans le même éditeur qu’une vidéo, comme une vidéo qui ne bouge jamais. La timeline n’est plus là, et il reste deux onglets\u00a0: Préréglages et Arrière-plan. Le code qui met un fond d’écran derrière un enregistrement le met aussi derrière votre image. Le post et la vidéo du lancement peuvent donc aller ensemble.",
+					"Il y a [166 fonds d’écran](wallpapers), et aucun n’est un fichier image. La puce graphique de votre Mac dessine chacun à la taille qu’il vous faut\u00a0: il est aussi net derrière un écran 5K entier que derrière une toute petite boîte de dialogue. Un dégradé, une couleur unie ou une image à vous, ça marche aussi.",
+					"Votre capture n’est pas réduite pour rentrer. C’est l’image qui grandit autour, et vous voyez la taille finale au-dessus de l’aperçu. Il y a une limite\u00a0: 8000 pixels sur le grand côté. Mettez beaucoup de marge autour d’un écran immense, et passé ce point, c’est toute l’image qui rapetisse.",
+					"Choisissez un fond d’écran alors qu’il n’y a pas de marge, et Grip en ajoute une, sinon vous ne verriez jamais le fond d’écran. Une seule annulation enlève les deux.",
+					"Demain, cliquez sur «\u00a0Modifier\u00a0» pour la même capture, et vous retrouvez le même projet, avec tout ce que vous y avez fait. Si chaque clic en créait un nouveau, vos modifications auraient l’air perdues.",
+					"Grip lit des PNG et écrit des PNG, rien d’autre. Il n’y a pas non plus de lien de partage pour une image. Vous la copiez ou vous la sauvegardez."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Puis-je ouvrir un JPEG\u00a0?",
+				"answer": "Non, seulement un PNG. Ouvrez le JPEG dans Aperçu, exportez-le en PNG, et déposez ce PNG sur Grip."
+			},
+			{
+				"question": "Où se trouve l’image modifiée\u00a0?",
+				"answer": "Sur votre Mac, sous forme de projet, dans le dossier Grip de Vidéos. Vous la retrouvez aussi sous «\u00a0Récents\u00a0», dans la barre des menus."
+			},
+			{
+				"question": "Grip met-il son logo sur l’image\u00a0?",
+				"answer": "Non. Il n’y a pas de filigrane, et c’est gratuit, même pour un usage pro."
+			},
+			{
+				"question": "Puis-je la mettre dans un cadre d’ordinateur portable\u00a0?",
+				"answer": "Oui. Le même onglet a un MacBook, un iPhone et un iPad. Les détails sont dans la page sur [les cadres d’appareil](features/device-frames)."
+			},
+			{
+				"question": "Sur quoi ça tourne\u00a0?",
+				"answer": "Sur un Mac avec puce Apple, sous macOS 15 ou plus récent."
+			}
+		],
+		"related": ["guides/how-to-add-a-background-to-a-screenshot-on-mac", "use/post-your-progress", "guides/mac-screenshot-apps"],
+		"audiences": ["founders", "designers", "developers", "creators"]
+	},
+	"result-card": {
+		"title": "À la fin, une carte\u00a0: copier, GIF, lien, modifier",
+		"description": "Copiez un enregistrement d’écran dans le presse-papiers du Mac, ou faites-en un GIF ou un lien, depuis une petite carte. Récents rouvre les derniers.",
+		"lede": "Quand vous arrêtez un enregistrement dans Grip, aucun éditeur ne s’ouvre. Une petite carte apparaît dans le coin, avec quatre boutons\u00a0: «\u00a0Copier\u00a0», «\u00a0GIF\u00a0», «\u00a0Lien\u00a0» et «\u00a0Modifier\u00a0». Cliquez sur «\u00a0Copier\u00a0», collez la vidéo où il faut, et c’est fini. Ignorez la carte, et elle s’en va au bout de 4 secondes. L’enregistrement vous attend sous «\u00a0Récents\u00a0», dans la barre des menus.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "take",
+			"alt": "Une capture est copiée, et une carte dans le coin dit Copied to clipboard, avec un bouton Save to Desktop. Puis le même endroit est enregistré, et une deuxième carte montre l’enregistrement, long de 7 secondes, avec Copy, GIF, Link et Edit sur son image.",
+			"caption": "Une carte après l’image, et une autre après la vidéo."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Comment se servir de la carte",
+				"body": [
+					{
+						"steps": [
+							"Appuyez sur votre raccourci pour arrêter l’enregistrement.",
+							"Amenez la souris sur la carte. Les boutons apparaissent sur l’image.",
+							"Cliquez sur **Copier**, **GIF** ou **Lien**.",
+							"Attendez la coche, puis collez."
+						]
+					},
+					{
+						"list": [
+							"**Une capture est déjà copiée.** `⌘C` s’en est chargé. Sa carte a «\u00a0Sauvegarder sur le bureau\u00a0», et «\u00a0Modifier\u00a0» pour [ajouter un arrière-plan](features/screenshot-editor).",
+							"**L’aperçu est un fichier.** Faites-le glisser dans une autre app et lâchez-le. Pour un enregistrement, cliquez d’abord sur «\u00a0Copier\u00a0» ou «\u00a0GIF\u00a0», parce que le fichier n’existe pas avant.",
+							"**La carte reste tant que la souris est dessus,** et tant qu’elle prépare quelque chose. Si vous la fermez avant, Grip continue et vous prévient quand la vidéo est dans le presse-papiers.",
+							"**Trop tard\u00a0?** Faites un clic droit sur Grip dans la barre des menus et ouvrez «\u00a0Récents\u00a0». Cliquez sur un enregistrement, et sa carte revient."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "À qui ça sert",
+				"body": [
+					{
+						"list": [
+							"[**Équipes support**](for/support). Le client est encore dans le chat et ne trouve toujours pas l’export. Vous l’enregistrez une fois, vous cliquez sur «\u00a0Copier\u00a0» et vous collez un MP4 de moins de 20 MB avant son prochain message.",
+							"[**Développeurs**](for/developers). Le ticket doit montrer que ça clignote, et un GIF se lit directement dans la page. Vous cliquez sur «\u00a0GIF\u00a0» et vous collez un fichier de moins de 10 MB, sans convertisseur au milieu.",
+							"[**Équipes à distance**](for/remote-teams). L’envoi en a encore pour une minute, et le lien est déjà dans le presse-papiers. Vous envoyez le message maintenant, pendant que vous savez encore de quoi il s’agissait.",
+							"[**Testeurs et QA**](for/qa). «\u00a0Tu as encore celui d’hier\u00a0?\u00a0» Ouvrez «\u00a0Récents\u00a0» et regardez sous «\u00a0Hier\u00a0». C’est la troisième vignette, celle avec l’en-tête cassé.",
+							"[**Coder avec des agents**](for/agents). Votre agent veut un fichier, et vous avez une image dans le presse-papiers. Faites glisser l’aperçu de la carte dans la fenêtre de l’agent. Votre bureau reste aussi vide qu’avant."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Sous le capot",
+				"body": [
+					"Chaque bouton n’a qu’un réglage, et nous l’avons choisi pour vous. «\u00a0Copier\u00a0» fait un MP4 en 1080p qui doit [rester sous 20 MB](features/file-size). Un enregistrement de deux minutes et demie tient encore à cette taille. Après, l’image rapetisse, et quelque part au-delà de onze minutes, Grip vous dit que l’enregistrement est trop long.",
+					"[Un GIF](features/gif-export) est en 720p, à 15 images par seconde. S’il dépasse 10 MB, Grip réduit l’image et réessaie. Si vous voulez choisir les chiffres vous-même, «\u00a0Modifier\u00a0» est là pour ça.",
+					"Avec «\u00a0Lien\u00a0», Grip fait d’abord la vidéo, puis demande l’adresse avant d’envoyer quoi que ce soit. Vous pouvez donc coller le lien pendant l’envoi. Partager paraît long quand il faut rester là, à attendre une barre de progression.",
+					"Avant, la carte restait jusqu’à ce que vous la fermiez. Après chaque enregistrement, elle s’installait sur votre travail, alors maintenant elle s’en va toute seule.",
+					"«\u00a0Récents\u00a0» garde vos cent derniers enregistrements et captures, ainsi que vos projets, sous les mêmes dates que dans le Finder. La première version en gardait cinq, et les enregistrements du matin avaient disparu l’après-midi. Quand une capture sort de la liste, Grip supprime sa propre copie. Celles que vous avez sauvegardées sur le bureau restent, et tous les enregistrements aussi."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Qu’est-ce que je colle, une vidéo ou une image de la vidéo\u00a0?",
+				"answer": "La vidéo. «\u00a0Copier\u00a0» met un vrai fichier MP4 dans le presse-papiers, et il va dans un chat ou un e-mail comme n’importe quel fichier."
+			},
+			{
+				"question": "Où sont mes enregistrements\u00a0?",
+				"answer": "Sur votre Mac, dans le dossier Grip de Vidéos. Grip ne les supprime pas, alors jetez ceux dont vous n’avez plus besoin."
+			},
+			{
+				"question": "Faut-il un compte\u00a0?",
+				"answer": "Seulement pour «\u00a0Lien\u00a0». Vous vous connectez une fois, et les gens qui regardent n’ont pas besoin de compte. Les liens durent 90 jours, et [cette page](features/share-links) donne les limites."
+			},
+			{
+				"question": "Sur quoi ça tourne\u00a0?",
+				"answer": "Sur un Mac avec puce Apple, sous macOS 15 ou plus récent. C’est gratuit, même pour un usage pro."
+			}
+		],
+		"related": ["use/answer-a-ticket", "guides/slack-video-size", "guides/how-to-change-where-screenshots-save-on-mac"],
+		"audiences": ["support", "developers", "remote-teams", "qa", "agents"]
+	}
+}

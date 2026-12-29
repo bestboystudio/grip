@@ -1,0 +1,343 @@
+{
+	"how-we-drew-an-arrow": {
+		"title": "Bir ok çizdik, sonra bir daha çizdik",
+		"description": "Ekran görüntüsüne çizilen bir okun beş hâli: nasıl bükülüyor, incesi neden göze çarpmadı, Grip’in bugün çizdiği okun ölçüleri ne. Kodu da içinde.",
+		"lede": "Koca bir takvimin ekran görüntüsünü, üzerinde tek bir okla gönderiyorsun, cevap geliyor: “hangisini diyorsun?” Ok oradaydı. Ama inceydi, takvim dediğin de kutu dolu. O oku kasımda biz yayınladık, üçüncü denememizdi. Bugün Grip’teki beşincisi.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Üzerine iki ok çizilmiş haftalık bir takvim: Design review etkinliğini gösteren kısa, düz, kırmızı bir ok ve Launch day etkinliğini gösteren uzun, kavisli, mavi bir ok. İkisinin de ucu dolu, çizgisi uca doğru kalınlaşıyor.",
+			"caption": "Dördüncü ok. Beşincisi, mavi gibi uzun oklara daha büyük bir uç veriyor."
+		},
+		"sections": [
+			{
+				"id": "first",
+				"title": "Ucunda üçgen olan bir çizgi",
+				"body": [
+					"İlk ok 6 Ekim’de, 0.3 sürümüyle geldi. 4 nokta kalınlığında bir çizgiydi, ucunda da içi dolu bir üçgen vardı. (Nokta, macOS’in ekranı ölçtüğü birim. Retina ekranda iki piksel eder.) Önce çizgiyi boyuyorduk, sonra üçgeni, ikisi de ayrı ayrı yumuşak bir gölge düşürüyordu. Yani okun ucu kendi çizgisini gölgeliyordu.",
+					"O bir gün dayandı. Ertesi sabahki ok tek parçaydı, ince kuyruğu uca doğru kalınlaşıyordu. Tek parça olunca gölge de tek oldu. Ama yalnızca düz gidebiliyordu, yedi hafta da öyle kaldı."
+				]
+			},
+			{
+				"id": "bend",
+				"title": "Oku bükmek",
+				"body": [
+					"Köşedeki düğmeye düz bir ok çekersen yanındaki metnin üzerinden geçer. 28 Kasım’da çevresinden dolanan oklar yaptık.",
+					"İlk denemede tek bir tutamak vardı, ortada. Onu çekiyordun, ok bir çemberin parçası oluyordu. Böyle ancak bir kez bükersin. Yarım saat geçmeden onun yerine ara noktalar geldi: kaç tane koyarsan ok hepsinden geçiyor. Her iki noktanın arasında da küçük bir yuvarlak var, onu sürükleyince yeni bir nokta ekliyorsun.",
+					"O noktalardan geçen çizgi, uç uca eklenmiş kübik Bézier eğrilerinden oluşuyor, hani çizim programlarından bildiğin tutamaklı eğriler. Her noktada tutamak, bir önceki noktadan bir sonrakine çekilen doğruyla aynı yöne bakıyor. Böylece orada buluşan iki eğri nereye gittikleri konusunda anlaşıyor. Tutamağın uzunluğu, o doğrunun uzunluğu çarpı 1,25, bölü 6. 1,25 olmasa elinde ders kitaplarındaki Catmull-Rom eğrisi kalırdı. Bizimki biraz daha dolgun.",
+					"Kavisli bir okta uç biraz ilgi istiyor. Onu kuyruktan hedefe doğru çeviremezsin, çünkü çizgi oraya başka bir yönden geliyor. O yüzden okun değdiği yeri merkez al, bir çember çiz, yarıçapı da ucun boyu kadar olsun. Uç, çizginin bu çemberi kestiği yerde başlar, oradan da merkeze bakar.",
+					"Başta seçili ok bütün bu yuvarlakları sürekli gösteriyordu, okun üzeri kalabalıktan görünmüyordu. Artık nokta ekleyenler yalnızca imleç okun üzerindeyken çıkıyor."
+				]
+			},
+			{
+				"id": "thin",
+				"title": "İnce olan",
+				"body": [
+					"Aynı akşam görünüşünü de değiştirdik. Okla birlikte büyüyen bir uç denedik, boyu okun onda biri kadardı. On dört dakika sonra ondan vazgeçmiştik. Elimizde baştan sona aynı kalınlıkta bir çizgi, ucunda da açık bir V vardı, kalemle çizer gibi. İki dakika sonra V’yi büyüttük, çünkü koca bir ekran görüntüsünde, uzun bir okun ucunda cılız kalıyordu.",
+					{
+						"media": "arrow-before",
+						"alt": "Aynı haftalık takvim, aynı iki ok, ama bu kez baştan sona aynı kalınlıkta ince çizgiler, uçlarında da açık birer V var. Renkli etkinliklerin arasında daha zor seçiliyorlar.",
+						"caption": "Üçüncü ok, aynı takvimde."
+					},
+					"0.48’in sürüm notlarında “Daha temiz oklar.” yazıyordu. Temizdiler de. 13 Aralık’ta çizim kodunu yeniden açtık, nedenini de yazdık: tek kalınlıkta bir çizgiyle açık bir V, koca bir ekran görüntüsünde cılız duruyordu. 15 gün önceki şikâyetin aynısı. V’yi büyütmek işe yaramamıştı."
+				]
+			},
+			{
+				"id": "back",
+				"title": "Ucun arka kenarı",
+				"body": [
+					"Biz de içi dolu tek parçaya geri döndük. Kuyruk yuvarlak, 2,4 nokta kalınlığında, çizgi uçla birleştiği yerde 8 noktaya çıkıyor. Uç 24 nokta uzunluğunda, neredeyse bir o kadar da geniş, köşeleri yuvarlatılmış. Yani ikinci günün oku, ama neredeyse iki kat dolgun.",
+					"Bir de ucun arka kenarı vardı, hani kimsenin aklına gelmeyen yer. Dümdüz kesince küt duruyordu. İki köşeyi ucun boyunun beşte biri kadar kuyruğa doğru çektik, fazla geldi. Sekizde birde karar kıldık.",
+					"O akşam 0.59 olarak yayınlandı. Yaklaşık üç saat sonra yerine yenisini koyduk."
+				]
+			},
+			{
+				"id": "length",
+				"title": "Kısa oklar, uzun oklar",
+				"body": [
+					"0.59’da bütün okların ucu aynıydı, bu da uzun bir okta tuhaf duruyordu. Hepsini birden büyütürsün, olur biter sanıyorsun. Ama çizgi uçla aynı hızda büyüyünce ok şişman duruyordu. Büyük bir ucun köşeleri de daha geriye çekilmek istiyor.",
+					"O yüzden her parça kendi hızında büyüyor. 80 noktadan 640 noktaya kadar, okun boyu her ikiye katlandığında uç 6 nokta uzuyor, çizgi 1 nokta kalınlaşıyor.",
+					{
+						"table": {
+							"head": ["Okun boyu", "Uçtaki çizgi", "Ucun boyu", "Köşeler geride"],
+							"rows": [
+								["80 nokta", "8", "24", "ucun sekizde biri"],
+								["160 nokta", "9", "30", "ucun 0,15’i"],
+								["320 nokta", "10", "36", "ucun 0,175’i"],
+								["640 nokta ve üstü", "11", "42", "ucun beşte biri"]
+							]
+						}
+					},
+					"Son satırdaki beşte bir, küçük uca fazla gelen beşte birin ta kendisi. 80 noktadan kısa bir ok ise bütünüyle küçülüyor.",
+					"Bu arada okla birlikte büyüyen uç, kasımda 14 dakika sonra çöpe attığımız fikirdi."
+				]
+			},
+			{
+				"id": "shape",
+				"title": "Şekil burada, al götür",
+				"body": [
+					"Ölçüler bunlar, `len` bütün çizginin uzunluğu. Hepsi nokta cinsinden.",
+					{
+						"code": "const g = Math.min(3, Math.log2(Math.max(1, len / 80))) // doublings past 80\nconst base = 8 * Math.min(1, len / 80)                  // under 80, all of it shrinks\n\nconst head = 3 * base * (1 + g / 4)    // length of the head\nconst half = 0.48 * head               // half its width\nconst sweep = head * (0.125 + g / 40)  // how far the corners are pulled back\nconst shaft = base * (1 + g / 8)       // width of the line at the head\n\n// width of the line on the way: t is 0 at the tail and 1 at the head\nconst width = (t) => shaft * (0.3 + 0.7 * t)"
+					},
+					"Çizmek için eğri boyunca ilerle, iki yana da `width(t)` değerinin yarısını işaretle. İki kenarı uca bağla, ucun köşelerini boyunun 0,06’sı kadar yuvarlat, hepsini tek bir şekil olarak doldur.",
+					"Aslı, [Grip’in kaynak kodundaki](https://github.com/bestboystudio/grip) `arrowShape` adlı fonksiyon. O kod AGPL lisanslı, yani kapalı bir projeye yapıştırmadan önce lisansı oku."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Hâlâ yapamadıkları",
+				"body": [
+					"Kalınlığını ayarlayamazsın, kesikli ok da yok, çift uçlu ok da. Büyüme de 640 noktada duruyor. Büyük bir ekranda bunun iki katı uzunlukta bir ok çizebilirsin, ucu yine aynı 42 noktalık uç olur."
+				]
+			}
+		],
+		"related": ["features/arrow", "use/show-your-agent", "blog/how-we-made-glass-from-pixels"]
+	},
+	"how-we-made-glass-from-pixels": {
+		"title": "Piksellerden nasıl cam yaptık?",
+		"description": "Grip’in cam büyüteci nasıl çiziliyor: kenarda ne bükülüyor, buzlu cam neden 12 gün sonra gitti, bükme işini hangi shader satırları yapıyor.",
+		"lede": "Ekrandan bir daire kes, iki kat büyük göster, iş görür. Ama çıkartma gibi durur. Biz sayfanın üzerinde duran bir cam parçası istiyorduk. Ekimin ilk haftasında başladık, aralığın ilk gününde bitti, arada 12 gün de buzlu camdı.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "loupe",
+			"alt": "Bir gelir paneli, üzerinde yuvarlak bir cam büyüteç. Büyüteç grafik boyunca imleci takip edip her günün rakamını büyütüyor. Kenarına gelen çizgiler bükülüyor, uçlarında ince renkli saçaklar oluşuyor, altına da yumuşak bir gölge düşüyor.",
+			"caption": "Grafiğin çizgilerini camın kenarına geldikleri yerde izle."
+		},
+		"sections": [
+			{
+				"id": "sticker",
+				"title": "Beyaz halkalı bir daire",
+				"body": [
+					"Biz ona büyüteç diyoruz. 5 Ekim’deki ilk hâli büyütülmüş bir daireydi, üzerine de bir şeyler boyamıştık: beyaz bir halka, sol üstten gelen beyaz bir parlaklık, altına düşen bir gölge. İçindeki görüntü neredeyse dümdüzdü.",
+					"16 Ekim’de halkayı da gölgeyi de kaldırdık, ekranda duran bir su damlasını örnek aldık. Damlanın ortası düzdür, altındakini büyütür. Kenara doğru eğim başlar, görüntünün de orada bükülmesi gerekir.",
+					"Bükme işi bir shader’da oluyor, yani grafik işlemcisinin her piksel için bir kez çalıştırdığı küçük bir programda. Büyüteçte bu program tek bir soruya cevap veriyor: merkeze şu kadar uzağım, kaydın hangi noktasını göstereyim? 2× bir büyütecin düz ortasında cevap, merkeze yarısı kadar uzak olan nokta. Kenar ise bizi dört kez uğraştırdı."
+				]
+			},
+			{
+				"id": "rim",
+				"title": "Dört ayrı kenar",
+				"body": [
+					{
+						"list": [
+							"**Sıkışan.** Yarıçapın en dıştaki %22’sinde görüntü normal boyutuna kadar küçülüyordu, kenarda sayfayla birleşsin diye. İnce bir şeride bu kadar sayfa fazla geldi, görüntü çizgi çizgi dağıldı.",
+							"**Duran.** İki gün sonra görüntü kenar boyunca yavaşlıyor, en uçta da duruyordu. Bu sefer oraya kadar gelen her harf çizgisi dışarı doğru sıvanıyordu.",
+							"**Katlanan.** 3 Kasım’da görüntü en uca varmadan biraz önce durup geri dönmeye başladı. Kenarın dış kısmı, hemen içindekinin aynası oldu.",
+							"**Kancalı.** 15 Kasım’da son parçayı 4,5 kat hızlı geri döndürdük. Artık kenara varan bir çizgi küçük bir kancayla bitiyor, kalın camda olduğu gibi."
+						]
+					},
+					"Dördüncüsü kaldı. 1.5× ve üstü bir büyüteçte görüntü şöyle bükülüyor:",
+					{
+						"code": "// rho: how far this pixel is from the center, 1 at the edge of the lens\n// returns how far from the center to look in the recording\nfn look(rho: f32, mag: f32) -> f32 {\n  if (rho <= 0.85) { return rho / mag; } // the flat middle\n  let s = (rho - 0.85) / 0.15;           // 0 to 1 across the rim\n  let c = max(s - 0.72, 0.0);            // the hook, in its last part\n  return (0.85 + 0.15 * (s - 0.5 * s * s / 0.6 - 6.76 * c * c)) / mag;\n}"
+					},
+					"1.5× altında yavaş yavaş düz cama dönüyor, yani 1× düzeyinde büyüteç altında ne varsa aynen onu gösteriyor."
+				]
+			},
+			{
+				"id": "light",
+				"title": "Renk ve ışık",
+				"body": [
+					"Cam mavi ışığı kırmızıdan daha çok büker, kalın bir merceğin kenarında gördüğün renkli saçaklar bundandır. Önceleri biz bunu kırmızıyı biraz daha dışarıdan, maviyi biraz daha içeriden okuyarak yapıyorduk. Görüntü kenarda katlanmaya başlayınca renkler gökkuşağı gibi birbirinden koptu. Artık kırmızıyla mavi, cam görüntüyü o noktada ne kadar büküyorsa o oranda ayrılıyor. Düz ortada hiçbir şey bükülmüyor, oradaki yazıda da saçak olmuyor.",
+					"Parlaklığın dozu kolay kaçıyor. Kenar boyunca uzanan geniş, parlak hilaller büyüteci plastiğe benzetti. Çevresine çizgi çekmek de olmadı: koyusu açık renkli sayfada gri bir halka, parlağı koyu sayfada beyaz bir halka. Geriye üst kenarda ince bir ışık çizgisi kaldı. Işık eskiden sol üstten geliyordu, o zaman büyütecin gölgesi, pencerenin ve kameranın altındaki gölgelerden farklı bir açıyla düşüyordu. Artık tam tepeden geliyor."
+				]
+			},
+			{
+				"id": "frost",
+				"title": "On iki gün buzlu cam",
+				"body": [
+					"3 Kasım’da kenarı buzlu cam yaptık. En dışta gördüğün şeyin çoğu geniş bir bulanıklıktı, yani kenar sayfanın tonunu alıyordu. O gecenin notlarında nasıl göründüğü yazıyor: “açık arayüzde süt gibi, koyuda duman gibi.”",
+					"15 Kasım’da buzlu camdan vazgeçtik. O gecenin notları nesinin kötü olduğunu aynı kelimelerle anlatıyor: “açık arayüzde süt gibi, koyuda duman gibi.”",
+					"Cam artık en ucuna kadar berrak, kenarı da tertemiz kesilmiş."
+				]
+			},
+			{
+				"id": "around",
+				"title": "Çevresindeki sayfa",
+				"body": [
+					"Büyütecin sayfadan ayrılması gerekiyor, bir süre bunu geri kalan her şeyi karartarak yaptık. Her yeri eşit kararttığımız da oldu, büyütecin yanında en koyu olup dışarı doğru açılan bir karartma denediğimiz de. Açılanın [kendi derdi vardı](blog/why-gradients-break-into-rings). 2 Kasım akşamı eşit karartmaya dönmüştük, yaklaşık 12 dakikada %15’ten %10’a, oradan %8’e indik.",
+					"Sonunda karartmayı kaldırdık. Büyütecin artık geniş, yumuşak bir gölgesi var, o da yetiyor. Sayfanın geri kalanı, kayda aldığın aydınlıkta kalıyor."
+				]
+			},
+			{
+				"id": "arrive",
+				"title": "Ekrana gelişi",
+				"body": [
+					"17 Kasım’da büyüteç, göstereceği noktanın içinden büyüyerek çıkıyordu. İki gün öyle kaldı. Bir noktadan şişerek çıkan şey hata gibi duruyor.",
+					"Şimdi ise sayfadan alınıp kaldırıldığını görüyorsun. Önce 1× düzeyinde, boyutunun dörtte üçünden biraz fazlasıyla sayfanın üzerinde yatıyor. Sonra saniyenin yaklaşık üçte birinde 2× düzeyine yükseliyor, sayfadan uzaklaştıkça gölgesi de koyulaşıp genişliyor. Geri inişi %30 daha hızlı."
+				]
+			},
+			{
+				"id": "blur",
+				"title": "Okumaya çalıştığın o ipucu",
+				"body": [
+					"Grip hareket eden şeylere [hareket bulanıklığı](glossary/motion-blur) ekliyor, eskiden büyütecin içini de bulanıklaştırıyordu. Büyüteç ağır ağır giden bir imleci takip ederken, okunsun diye üzerine geldiği ipucu yazısı 7 piksel boyunca sıvanıyordu.",
+					"1 Aralık’tan beri büyüteç hareket ederken camın içinden gördüğün şey net kalıyor. Kenar ve ışık hâlâ bulanıklaşıyor. Harflere ayrıca biraz yardım ediyoruz, çünkü 2× düzeyinde kayıttaki pikseller onlara yetmiyor. O da [başka bir yazının konusu](blog/how-zoomed-text-stays-sharp)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Yapmadıkları",
+				"body": [
+					"Büyüteç yuvarlaktır, başka şekli de yok. (“Akışkan” onu hareket ederken esnetir.) Gösterdiğin şeyin hemen yanında ne varsa onu da kapatır. Oranın da görünmesi gerekiyorsa normal yakınlaştırmayı kullan."
+				]
+			}
+		],
+		"related": ["features/glass-loupe", "blog/how-zoomed-text-stays-sharp", "guides/how-to-zoom-in-on-a-screen-recording-on-mac"]
+	},
+	"how-zoomed-text-stays-sharp": {
+		"title": "Yakınlaşan yazıyı net tutan minik bir sinir ağı",
+		"description": "Ekran kaydına yaklaşınca yazı bulanıklaşır. Onu yeniden çizen 121 KB boyutundaki ağı uydurma uygulama sayfalarıyla nasıl eğittik, neyi hâlâ düzeltemiyor?",
+		"lede": "Bir kaydı iki katına büyüt, harfler çorbaya döner. Kayıtta yalnızca ekranındaki pikseller var. 2× düzeyinde her biri dört pikselin yerini doldurmak zorunda, oraya ne geleceğine de bir şeyin karar vermesi gerekiyor. Grip’te bu kararı bir sinir ağı veriyor. 121 KB boyutunda, üstelik hiçbir anlamı olmayan sayfalardan öğrendi.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "soup",
+				"title": "Çorba nereden geliyor?",
+				"body": [
+					"Boşluğu doldurmanın bilinen yolu, çevredeki piksellerin ortalamasını almak. Buna çift doğrusal (bilinear) ölçekleme deniyor, her grafik işlemcisinde hazır geliyor. Fotoğrafta neredeyse fark etmezsin. Ama harf dediğin keskin bir kenardır, beyazın yanında siyah, siyahla beyazın ortalaması da gridir. Yani her çizginin çevresinde yumuşak, gri bir kenarlık oluşur.",
+					"Bunun için yakınlaştırman bile gerekmiyor. 1.526 piksel genişliğinde bir alanı kayda al, 1440p olarak dışa aktar, kayıttaki her piksel videoda 1,7 piksele yayılır.",
+					"Grip de kasım sonundaki 0.45 sürümüne kadar böyle yapıyordu."
+				]
+			},
+			{
+				"id": "pages",
+				"title": "Okuduğu sayfalar",
+				"body": [
+					"Ağ bu işi çiftlerden öğreniyor: küçük bir resim ve aynı resmin bütün pikselleri yerinde olan hâli. Uygulama ekranları için bu çiftleri kendin üretebilirsin, çünkü tarayıcı aynı sayfayı istediğin yoğunlukta çizer.",
+					"Bizim de sayfa uyduran bir script’imiz var. Sayfalarda kenar çubukları, araç çubukları, tablolar, formlar, menüler, sohbetler ve kod var. Kelimeler her Mac’le gelen sözlük dosyasından rastgele seçiliyor, kod ise Grip’in kendi kodu. Sayfaların yarısından biraz azı koyu. Bir formu sözlüğe doldurtmuşsun gibi düşün.",
+					"Her sayfa normal boyutta, 2× ve 4× olarak çiziliyor. Daha yoğun çizim doğru cevap. Ağa aynı çizimin ortalaması alınıp küçültülmüş hâli veriliyor, geri dönüş yolunu kendisi bulmak zorunda.",
+					"Küçük resim, her iki seferin birinde önce kaydedicinin kendi [HEVC](glossary/hevc) sıkıştırmasından geçiyor. Gerçek bir kayıt da oradan geçiyor çünkü, ağ bunun harflere ne yaptığını bilmeli.",
+					"O sayfalarda resimler, gradyanlar ve kumlanma da var. Ağ onlara dokunmamayı böyle öğreniyor."
+				]
+			},
+			{
+				"id": "network",
+				"title": "O 121 KB içinde ne var?",
+				"body": [
+					"Dosyada iki ağ var, biri resmi iki katına, öteki dört katına çıkarıyor. İkisinin de dört katmanı var, her katman 3’e 3’lük karelere bakıyor. Birincisi yaklaşık 5.400 sayıdan oluşuyor, ikincisi yaklaşık 7.100 sayıdan.",
+					"Yalnızca parlaklığa bakıyorlar. Kayıt, rengi zaten yarı çözünürlükte saklıyor, o yüzden renkte düz ortalama yetiyor.",
+					"Ağ harfi yoktan da var etmiyor. İşe ortalaması alınmış yumuşak resimle başlıyor, eksik olanı üzerine ekliyor."
+				]
+			},
+			{
+				"id": "score",
+				"title": "Ne kadar işe yarıyor?",
+				"body": [
+					"24 sayfayı eğitimin dışında tutuyoruz ki ağı hiç görmediği bir şeyle deneyebilelim. Puan desibel cinsinden. Bir resmin doğrusuna ne kadar yakın olduğunu söylüyor, 10 desibel fazlası da karesel hatanın onda bire inmesi demek.",
+					{
+						"table": {
+							"head": ["Hiç görmediği sayfalarda", "Düz ortalamadan ne kadar iyi"],
+							"rows": [
+								["Bikübik (bicubic) ölçekleme, ortalamanın daha akıllısı", "1,5 desibel"],
+								["Sinir ağı", "yaklaşık 10 desibel"]
+							]
+						}
+					},
+					"Bir de testimiz var: 11 ile 20 piksel arası yazılar çiziyor, bunları 2× düzeyinde gösteriyor, ağ düz ortalamayı en az 4 desibel geçemezse de başarısız oluyor."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Ne zaman çalışıyor?",
+				"body": [
+					"Grafik işlemcisinde çalışıyor, hem önizlemede hem dışa aktarırken, o da yalnızca ekranın görünen kısmında. Görüntü kıpırdamadan dururken işini bir kez yapıp sonucu saklıyor.",
+					"Bir de fark ettirmeden devreye girmesi lazım. Harfler tek bir karede yumuşaktan keskine geçseydi yakınlaştırmanın ortasında bir sıçrama görürdün. O yüzden görüntü yaklaştıkça keskin resim yumuşak olanın üzerinde yavaş yavaş beliriyor.",
+					"Açman gereken bir ayar yok. [Yakınlaştırmalarda](features/auto-zoom) da çalışıyor, [cam büyütecin](blog/how-we-made-glass-from-pixels) altında da."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Neler hâlâ yumuşak kalıyor?",
+				"body": [
+					"Renk. Kırmızı harfler kendileri kadar parlak bir grinin üzerindeyse ağın görebileceği bir kenar yok, o yüzden eskisi kadar yumuşak kalıyorlar.",
+					"Kayıt çok büyükse Grip 4× ağdan 2× ağa dönüyor, yoksa yeniden çizilecek piksel fazla gelirdi. Bunu 3× yakınlaştırılmış 8K bir ekranla test ediyoruz."
+				]
+			}
+		],
+		"related": ["features/auto-zoom", "glossary/punch-in", "blog/how-we-made-glass-from-pixels"]
+	},
+	"why-gradients-break-into-rings": {
+		"title": "Yumuşak bir gölge neden halka halka olur?",
+		"description": "Gölge önizlemede pürüzsüz, dışa aktardığın videoda halka halka. Kodlayıcı bilinen çareyi neden bozuyor, yumuşak bir kenar ne kadar geniş olabilir?",
+		"lede": "Ekimde büyütecimizin, yani yuvarlak cam merceğimizin çevresindeki yumuşak karartı halkalara bölündü, hedef tahtası gibi. Nedenini bulduk, düzelttik, görüntü pürüzsüz oldu. İki hafta sonra halkalar hâlâ oradaydı, dışa aktarılan her videoda. Meğer biz önizlemeyi düzeltmişiz.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Halkalar nereden geliyor?",
+				"body": [
+					"Videoda parlaklık düzeylerinin sayısı bellidir. Çoğu videonun formatı olan [H.264](glossary/h264) için bu sayı 220. Yumuşak bir kenar bu düzeylerden birkaçını alıp bir sürü piksele yayar. Mesafeye göre düzey az kalırsa her biri düz bir banda dönüşür. Yuvarlak bir büyütecin çevresinde de bantlar halka olur. Bunun adı [renk bantlanması (banding)](glossary/color-banding).",
+					"Bizimki bir karartmadan geliyordu. Büyüteç açıkken görüntünün geri kalanı biraz koyulaşıyordu, en çok da büyütecin hemen yanı. Uzun bir mesafeye yayılan belli belirsiz bir eğimdi, o yüzden halkaların genişliği 10 ile 30 piksel arasındaydı."
+				]
+			},
+			{
+				"id": "noise",
+				"title": "Önizlemeyi düzelten çare",
+				"body": [
+					"Bunun bilinen çaresine dithering deniyor. Göze görünmeyecek kadar ince bir kumlanma eklersin, iki düzeyin sınırı da çizgi olacağına dağılır. Grip bunu zaten yapıyordu, ama kayda alınmış görüntüye dokunmuyordu. 18 Ekim’de, dışarı doğru açılan karartma geldikten dokuz saat sonra, kumlanmayı karartmanın altında da açtık. Önizleme pürüzsüz oldu.",
+					"Kodlayıcı, eksikliğini fark etmeyeceğin şeyleri atarak videoyu küçültür. Görülmeyecek kadar ince bir kumlanma da tam öyle bir şey. Onu atar, bantlar geri gelir.",
+					"Sonradan ölçtük. İki düzey gücünde, 2 piksellik tanelerden oluşan bir kumlanma, bu sitede kullandığımız kalitede H.264’ten sağ çıkmıyor. Daha yüksek kalitede dosya birkaç katına çıkıyor, bantlar yine de içinde.",
+					"2 Kasım’da eğimden vazgeçtik. Karartma bütün görüntüde eşit %8 oldu. Düz bir şeyin basamağı olmaz."
+				]
+			},
+			{
+				"id": "dark",
+				"title": "Koyu ekranlarda neden daha kötü?",
+				"body": [
+					"15 Kasım’da karartma gitti, [büyütece](blog/how-we-made-glass-from-pixels) geniş, yumuşak bir gölge geldi. Açık renkli bir sayfada sorun yok. Koyu bir sayfada ise dışa aktarınca yine halkalar çıktı, hem de onlarca piksel genişliğinde.",
+					"Gölge ışığın bir kısmını alır, koyu bir sayfada da alınacak pek ışık yoktur. Üstelik karanlıkta her basamağı daha iyi görürsün.",
+					{
+						"table": {
+							"head": ["Bizim gölgemiz", "Beyaz sayfada", "Koyu sayfada"],
+							"rows": [
+								["Elindeki düzey sayısı", "137", "9"],
+								["Bir basamağın ışığa etkisi", "yaklaşık %1", "yaklaşık %8"]
+							]
+						}
+					},
+					"137 düzeyle çok geniş bir gölge yapabilirsin. Açık renkli bir sayfada 30 pikselde bir basamak bile göze çarpmaz. 9 düzeyle olmaz."
+				]
+			},
+			{
+				"id": "width",
+				"title": "Yumuşak bir kenar ne kadar geniş olabilir?",
+				"body": [
+					"O yüzden gölge artık neyin üzerine düştüğüne bakıyor. Her piksel için sayfanın orada ne kadar parlak olduğunu okuyor, orayı kaç düzey karartacağını hesaplıyor. Bu düzeylerin her biri için 2 piksel yayılabiliyor (1080p bir videoda), fazlası yok. Açık renkli bir sayfada geniş gölgeyi görürsün. Koyu sayfada gölge büyütecin dibinden ayrılmaz.",
+					"Bu 16 Kasım’da 0.41 ile yayınlandı, kuralı da her videoda işine yarar. Yumuşak kenarının en koyu yeriyle çevresindeki sayfa arasında kaç düzey olduğunu say. Her düzeye birkaç pikselden geniş bir bant düşüyorsa kenarı daralt.",
+					"Kaydının ve kameranın altındaki gölgeler ise hiçbir şeye bakmıyor, çünkü zaten yeterince darlar. Koyu bir duvar kâğıdında en kötü ihtimalle 9 pikselde bir basamak yapıyorlar."
+				]
+			},
+			{
+				"id": "gif",
+				"title": "GIF’in halkaları başkaydı",
+				"body": [
+					"GIF daha da zor, çünkü [256 renkle](glossary/gif-palette) idare etmesi gerekiyor. Ama orada gölgelerimizi bozan bu değildi. Grip paletteki en yakın rengi ararken renkleri önce dörder düzeylik kovalara ayırıyordu. Koyu bir gölgenin 12, 13, 14 ve 15 numaralı düzeyleri hep aynı renk çıkıyordu, dördü de palette olsa bile.",
+					"Onu da gölgeyle aynı gün düzelttik. Artık rengin tam kendisini arıyor."
+				]
+			},
+			{
+				"id": "check",
+				"title": "Basamak arayan bir script",
+				"body": [
+					"Önizleme bizi bir kez kandırmıştı, o yüzden aynı gün, dışa aktarılan dosyayı okuyan küçük bir script de yazdık. Karenin koyu yerlerinde arka arkaya üç ya da daha fazla düz bant arıyor: her biri bir öncekinden bir iki düzey farklı, her biri en az 24 piksel kalınlığında. Bulursa ne kadar geniş olduklarını yazıp hata veriyor."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Nerede hâlâ bant çıkabilir?",
+				"body": [
+					"Kayda aldığın sayfanın kendi gradyanı varsa Grip ona dokunmaz, kodlayıcı da onu yine bantlara bölebilir. GIF’teki bir duvar kâğıdında da bant çıkabilir. Bir de video ikinci kez sıkıştırılırsa, ki yüklediğin birçok site bunu yapar, dosyanda olmayan halkalar belirebilir."
+				]
+			}
+		],
+		"related": ["glossary/color-banding", "wallpapers/midnight", "features/backgrounds"]
+	}
+}

@@ -1,0 +1,677 @@
+{
+	"bug-report": {
+		"title": "Tee bugiraportti, jota ei voi ymmärtää väärin",
+		"description": "Näytön nauhoitus bugiraporttiin Macilla. Nauhoita ne kymmenen sekuntia, joissa bugi iskee, vaiheet mukaan lukien, ja liitä video tikettiin.",
+		"lede": "”Ei toistu” on kohtelias tapa sanoa, että raporttisi oli kolmen lauseen mittainen. Älä siis kirjoita neljättä. Lataa sivu uudelleen, paina pikanäppäintäsi ja riko se uudestaan, kun Grip nauhoittaa. Klikkauksesi ja pikanäppäimesi näkyvät videolla. Liitä se tikettiin, niin kehittäjä näkee itse, mitä tapahtuu.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Riko se uudestaan, nyt nauhalle",
+				"body": [
+					{
+						"steps": [
+							"Palaa kohtaan, jossa kaikki vielä toimii, ja lataa sivu uudelleen.",
+							"Paina pikanäppäintäsi ja vedä alue sivun ympärille. Jätä osoiterivi mukaan, niin muut näkevät, missä olet.",
+							"Paina `↩︎`. Tee 3-2-1:n jälkeen sama uudelleen, normaalia vauhtiasi.",
+							"Kun se hajoaa, odota kaksi sekuntia. Pysäytä sitten pikanäppäimelläsi.",
+							"Klikkaa **Kopioi** [pienessä kortissa, joka ilmestyy näytölle](features/result-card), ja liitä video tikettiin."
+						]
+					}
+				]
+			},
+			{
+				"id": "begin",
+				"title": "Mistä nauhoitus kannattaa aloittaa",
+				"body": [
+					"Jos video alkaa virheilmoituksesta, kehittäjän täytyy silti kysyä, miten päädyit siihen. Siksi lataat sivun ensin uudelleen. Silloin videolla on puhdas sivu ja sitten jokainen vaihe sen ja sotkun välillä.",
+					"Jos sinulla on vielä kymmenen sekuntia, riko se samassa nauhoituksessa kahdesti. Yksi kerta voi olla huonoa tuuria."
+				]
+			},
+			{
+				"id": "seen",
+				"title": "Mitä videolla näkyy",
+				"body": [
+					"[Jokainen klikkaus](features/click-effects) saa sivun sykähtämään hetkeksi. Jos painoit Maksa-nappia kahdesti, klikkaukset voi laskea.",
+					"Pikanäppäimet näkyvät [näppäinkuvina](features/keystrokes), kun annat Gripille luvan ”System & App Protection Override” (ennen macOS 27:ää ”Käyttöapu”, ennen versiota 27.3 ”Laitehallinta ja tietojen käyttö”). Kenttään kirjoitettu teksti ei näy näppäinkuvina, joten jos bugi vaatii tietyn sanan, kirjoita se tikettiin."
+				]
+			},
+			{
+				"id": "words",
+				"title": "Mitä sinun täytyy silti kirjoittaa",
+				"body": [
+					{
+						"list": [
+							"**Otsikko, joka kertoo oireen.** ”Kassa veloittaa kahdesti tuplaklikkauksen jälkeen” löytää oikean ihmisen. ”Kassa rikki” ei löydä ketään.",
+							"**Mitä odotit.** Videolla on vain se toinen puoli.",
+							"**Selain, sen versio ja millainen tili.** Grip ei kerää näistä mitään.",
+							"**Virheilmoitus tekstinä.** Seuraava, joka saa sen, hakee sillä, eikä haku osaa lukea videotasi."
+						]
+					}
+				]
+			},
+			{
+				"id": "size",
+				"title": "Jos tiedosto ei kelpaa tikettiin",
+				"body": [
+					"**Kopioi** antaa MP4-tiedoston, joka on alle 20 MB. Jira ottaa vastaan [enintään 1 GB tiedostoa kohti](guides/jira-video-size), ellei ylläpitäjänne ole muuttanut rajaa. Linearin ilmaispaketin raja on [10 MB](guides/linear-video-size), ja sama raja on [GitHub-repossa, jos paketti on ilmainen](guides/github-pull-request-video-size). Klikkaa niihin **GIF**, joka jää alle 10 MB:n, tai vie MP4, jolla on [kokoraja](features/file-size)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mitä nauhoitukseen ei tallennu",
+				"body": [
+					"Grip nauhoittaa siitä hetkestä, kun käsket. Sitä edeltäviä kolmeakymmentä sekuntia se ei voi antaa, joten jos bugi tulee esiin kahdesti päivässä, nauhoituksen täytyy olla silloin käynnissä.",
+					"Konsolin virheet ja verkkokutsut eivät myöskään ole mukana, ellet avaa kehittäjätyökaluja ja jätä niitä alueen sisään.",
+					"Ja napin kirjoitusvirheeseen ei tarvita videota. Ota kuvakaappaus näppäimillä `⇧⌘4` ja kirjoita yksi lause."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Bugiin pääsee vasta neljän minuutin päästä. Lähetänkö koko videon?",
+				"answer": "Älä. Klikkaa kortissa **Muokkaa** ja leikkaa keskikohta pois tai toista se [8×-nopeudella](features/speed). Siitä näkee yhä, ettei matkalla tapahtunut mitään outoa."
+			},
+			{
+				"question": "Pitääkö minun puhua?",
+				"answer": "Vain jos jokin jäisi muuten huomaamatta, kuten nurkassa oleva summa, joka ei muutu. Mikrofoni on pois päältä, kunnes valitset sen työkalupalkista."
+			},
+			{
+				"question": "Sivulla näkyy asiakkaan nimi. Voinko silti lähettää videon?",
+				"answer": "Voit, kun peität nimen ensin. Tässä on [ohje](use/hide-customer-data) sekä kuvakaappaukseen että videoon."
+			}
+		],
+		"related": ["guides/jira-video-size", "features/click-effects", "use/show-the-keys-that-break-it"],
+		"audiences": ["qa", "developers", "support", "open-source-maintainers"],
+		"close": "Kokeile tikettiin, joka ehdittiin jo sulkea"
+	},
+	"show-the-keys-that-break-it": {
+		"title": "Näytä, mitkä näppäimet sen rikkovat",
+		"description": "Nauhoita näppäimistöbugi Macilla niin, että näppäimet näkyvät. Pikanäppäimet ja klikatessa pohjassa pidetyt näppäimet tulevat videolle näppäinkuvina.",
+		"lede": "Se hajoaa vain, kun pidät `⇧`-näppäintä pohjassa ja klikkaat. Olet kirjoittanut sen lauseen neljään tikettiin, ja joka kerta joku klikkasi ilman `⇧`-näppäintä ja vastasi ”minulla toimii”. Nauhoita se kerran Gripillä. Näppäin näkyy videolla samalla, kun klikkaat, eikä sitä voi enää olla huomaamatta.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Ikkunan ympärille vedetään alue kulmasta. Kun vaihtonäppäin on pohjassa, videon alareunassa on näppäinkuva, jossa on vaihtonäppäimen symboli, ja se katoaa, kun näppäin vapautetaan.",
+			"caption": "Katso alareunaa. `⇧` näkyy siellä niin kauan kuin näppäin on vetäessä pohjassa."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Näin saat näppäimet videolle",
+				"body": [
+					{
+						"steps": [
+							"Avaa ensimmäisellä kerralla Gripin asetuksista ”Luvat” ja anna lupa ”System & App Protection Override” (ennen macOS 27:ää ”Käyttöapu”, ennen versiota 27.3 ”Laitehallinta ja tietojen käyttö”). Ilman sitä videolla ei näy näppäimiä.",
+							"Paina pikanäppäintäsi, vedä alue ohjelman ympärille ja paina `↩︎`.",
+							"Tee se ilman näppäintä, niin kaikki näkevät sen toimivan.",
+							"Tee se uudelleen näppäin pohjassa ja anna sen hajota.",
+							"Pysäytä pikanäppäimelläsi, klikkaa kortissa **Kopioi** ja liitä video tikettiin."
+						]
+					}
+				]
+			},
+			{
+				"id": "pair",
+				"title": "Miksi teet sen molemmilla tavoilla",
+				"body": [
+					"Yksi klikkaus toimii. Viiden sekunnin päästä sama klikkaus ei toimi, ja ainoa uusi asia videolla on `⇧`. Tiketin saaja tietää, mitä pitää pohjassa ja mihin klikata, ja voi alkaa etsiä syytä.",
+					"Itse klikkaus [näkyy myös](features/click-effects), joten videolta näkee, että osuit molemmilla kerroilla samaan nappiin."
+				]
+			},
+			{
+				"id": "shows",
+				"title": "Mikä näkyy ja mikä ei",
+				"body": [
+					{
+						"table": {
+							"head": ["Teet näin", "Videolla näkyy"],
+							"rows": [
+								["Pidät `⌥`-näppäintä pohjassa ja vedät", "`⌥`, vielä hetken sen jälkeen, kun päästät irti"],
+								["Painat `⌘Z` kolme kertaa", "`⌘Z` ja pieni ×3"],
+								["Painat `Esc`, `F5` tai nuolinäppäintä", "Se näppäin"],
+								["Painat `↩︎` heti kirjoittamisen perään", "Ei mitään, koska se lasketaan kirjoittamiseksi"],
+								["Valitset työkalun näppäimellä `V`", "Ei mitään, koska yksi kirjainkin näyttää kirjoittamiselta"],
+								["Kirjoitat salasanan", "Ei mitään, eikä Grip myöskään tallenna sitä"]
+							]
+						}
+					},
+					"Jos bugi siis tarvitsee lomakkeessa näppäimen `↩︎`, kirjoita, odota kaksi sekuntia ja paina sitä vasta sitten. Yksittäisen kirjaimen voit sanoa ääneen mikrofoni päällä."
+				]
+			},
+			{
+				"id": "layout",
+				"title": "Kun vika on näppäimistössä",
+				"body": [
+					"Pikanäppäimesi toimii Helsingin toimistolla eikä missään muualla, tai toisinpäin. [Näppäinkuvat](features/keystrokes) noudattavat omaa näppäinasetteluasi. Suomalaisessa näppäimistössä on Ö siinä, missä amerikkalaisessa on puolipiste, ja videolla lukee Ö. Kehittäjä näkee sen ja tietää, mistä etsiä."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mihin näppäinkuvat eivät pysty",
+				"body": [
+					"Ne ovat keskellä lähellä alareunaa, eikä niitä voi siirtää. Jos bugi asuu siellä, vedä alue vähän alemmas kuin tarvitset, niin ne osuvat jonkin muun päälle.",
+					"Ajoitus ei näy niistä. Jos se hajoaa, kun kaksi näppäintä painetaan 40 millisekunnin välein, kirjoita luku tikettiin.",
+					"Macin oma nauhoitustyökalu osaa näyttää klikkaukset, mutta [Applen luettelossa valinnoista](https://support.apple.com/102618) ei ole mitään näppäimille. Ja jos `⌘S` ei tee yhtään mitään, tuo lause on koko raportti. Jätä video väliin."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Nauhoitin sen, eikä videolla ole näppäimiä. Mitä tapahtui?",
+				"answer": "Gripiltä puuttui lupa ”System & App Protection Override”. Anna se ja nauhoita uudelleen. Vanhaan nauhoitukseen näppäimet eivät tallentuneet, joten niitä ei saa sieltä esiin."
+			},
+			{
+				"question": "Näkeekö kehittäjä kaiken, mitä kirjoitin?",
+				"answer": "Ei näe videolta. Macillasi oleva projekti kyllä säilyttää luettelon siitä, mitä kirjoitit, salasanoja lukuun ottamatta. Lähetä siis MP4, älä projektia."
+			},
+			{
+				"question": "Näppäinkuva katoaa liian nopeasti. Voiko sen pitää näkyvissä?",
+				"answer": "Voi, kun pidät näppäimiä pohjassa pidempään. Jos klikkaat `⇧` pohjassa, pidä hiiren nappikin pohjassa. Näppäinkuva pysyy, kunnes päästät irti, ja vielä 1,2 sekuntia sen jälkeen."
+			}
+		],
+		"related": ["features/keystrokes", "use/bug-report", "guides/mac-keyboard-symbols"],
+		"audiences": ["qa", "developers"],
+		"close": "Nauhoita se ennen viidettä tikettiä"
+	},
+	"hide-customer-data": {
+		"title": "Näytä bugi ilman asiakkaan nimeä",
+		"description": "Näin piilotat asiakkaan tiedot kuvakaappauksesta ja näytön nauhoituksesta Macilla. Peitä nimi ensin ja jaa kuva tai video vasta sitten.",
+		"lede": "Testitileissäsi kaikki on tietysti kunnossa. Lasku, jonka summa ei täsmää, on oikean asiakkaan, ja sen lopussa on oikea osoite. Voit silti näyttää sen tiimille. Paina kuvakaappauksessa `B` ja vedä nimen yli, ennen kuin kopioit. Peitä nimi videosta editorissa, ennen kuin lähetät sen.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "capture",
+			"alt": "Gripissä jäädytetty verkkosovellus. Punainen suorakulmio ja nuoli merkitsevät lomakkeen kentän ja napin, ja kaksi projektiluettelon nimeä on peitetty palikoilla.",
+			"caption": "Kaksi luettelon nimeä on pelkkiä palikoita. Suorakulmio ja nuoli kertovat silti asiansa."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Kuvakaappauksessa",
+				"body": [
+					{
+						"steps": [
+							"Paina pikanäppäintäsi ja vedä pienin alue, jossa bugi vielä näkyy.",
+							"Paina `B` ja vedä nimen yli.",
+							"Lue, mitä jäi näkyviin, kulmasta kulmaan.",
+							"Paina `⌘C` ja liitä kuva tikettiin."
+						]
+					},
+					"Jos nimen saa jätettyä alueen ulkopuolelle, tee mieluummin niin. Silloin ei ole mitään [pikselöitävää](features/pixelate).",
+					{
+						"link": "guides/how-to-hide-part-of-a-screenshot-on-mac",
+						"text": "Onko sinulla Mac mutta ei Gripiä? Tee se Esikatselussa"
+					}
+				]
+			},
+			{
+				"id": "video",
+				"title": "Nauhoituksessa",
+				"body": [
+					{
+						"steps": [
+							"Pysäytä nauhoitus ja klikkaa kortissa **Muokkaa**. **Kopioi** antaisi videon, jossa nimi on yhä näkyvissä.",
+							"Siirry kohtaan, jossa nimi näkyy ensimmäisen kerran, paina `B` ja vedä nimen yli esikatselussa.",
+							"Venytä maskia aikajanalla päistä, kunnes se kattaa jokaisen sekunnin, jolla nimi näkyy. Aluksi se kestää 3 sekuntia.",
+							"Toista video kerran ja katso vain sitä kohtaa.",
+							"Paina `⌘E`, vie video ja lähetä se tiedosto."
+						]
+					},
+					"[Maski](features/video-blur) pysyy paikallaan, kun video zoomaa. Vierivää sivua se ei seuraa, joten yritä olla vierittämättä siinä nauhoituksessa. Vain yksi maski näkyy kerrallaan, joten jos nimiä on kaksi, vedä yksi maski molempien yli."
+				]
+			},
+			{
+				"id": "places",
+				"title": "Missä muualla nimi on",
+				"body": [
+					{
+						"list": [
+							"**Selaimen välilehti ja osoiterivi.** Moni ylläpitotyökalu laittaa asiakkaan sähköpostin molempiin.",
+							"**Oma äänesi.** Jos sanoit nimen, se kuuluu äänessä ja näkyy tekstityksessä, jos teit sellaisen. [Poista sana](features/edit-by-transcript) litteroinnista, niin se katoaa molemmista."
+						]
+					}
+				]
+			},
+			{
+				"id": "stays",
+				"title": "Mitä Macillesi jää",
+				"body": [
+					"Liittämässäsi kuvassa on vain yksi taso. Nimen paikalla on pelkkiä palikoita, eikä niiden alta voi kuoria mitään esiin.",
+					"Kuva ilman palikoita jää kuitenkin Macillesi, kansioon nimeltä Unmarked. Grip tarvitsee sen, jotta voit siirtää palikoita myöhemmin, ja poistaa sen, kun olet ottanut noin sata uudempaa kuvakaappausta tai nauhoitusta. Jos klikkasit kortissa **Muokkaa**, kuva on myös projektissa, joka silloin avautui. Nauhoituksen projektissa on koko nauhoitus, nimi mukaan lukien, kunnes heität projektin pois. **Jaa** voi lähettää myös koko projektin, joten tarkista, että lähetät videon."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Milloin peittäminen ei riitä",
+				"body": [
+					"Grip ei etsi nimiä. Se peittää sen, minkä yli vedät, ja nimi, jota et huomannut, lähtee tiketin mukana.",
+					"Palikat ovat keskiarvo siitä, mitä niiden alla oli, ja lyhyen luvun voi joskus arvata siitä. Jätä korttinumerot ja salasanat alueen ulkopuolelle.",
+					"Verkkosivulla peittämistä ei tarvita. Avaa selaimen kehittäjätyökalut, kaksoisklikkaa nimeä ja kirjoita ”Maija Esimerkki”. Se pysyy, kunnes lataat sivun uudelleen."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Lähetin jo linkin, ja nimi näkyy videolla. Mitä nyt?",
+				"answer": "Avaa nauhoitus editorissa, klikkaa **Jaa** ja sitten **Poista linkki**. Kaikki, jotka ehtivät katsoa videon, ovat nähneet nimen, joten kerro asiasta sille, jonka täytyy tietää."
+			},
+			{
+				"question": "Lähetetäänkö kuvakaappaus jonnekin?",
+				"answer": "Ei lähetetä. `⌘C` vie sen leikepöydälle. Siitä eteenpäin päätät sinä."
+			},
+			{
+				"question": "Riittääkö tämä tietosuojasääntöihimme?",
+				"answer": "Kysy siltä, joka ne kirjoitti, ja mainitse Unmarked-kansio. Jos tiedot eivät saa olla läppärillä lainkaan, älä ota niistä kuvaa äläkä nauhoita niitä."
+			}
+		],
+		"related": ["features/pixelate", "features/video-blur", "guides/how-to-hide-part-of-a-screenshot-on-mac"],
+		"audiences": ["support", "qa", "privacy-first-teams", "sales"],
+		"close": "Peitä seuraava nimi, ennen kuin liität"
+	},
+	"iphone-bug": {
+		"title": "Näytä puhelimen bugi, ei valokuvaa puhelimesta",
+		"description": "Nauhoita iPhonen bugi kehittäjille Macilla. Kytke puhelin kaapelilla, nauhoita kaatuminen suoraan sen näytöltä ja liitä video iOS-bugiraporttiin.",
+		"lede": "Joku kuvasi puhelintaan toisella puhelimella, ja heijastus on juuri bugin kohdalla. Voisit pyytää kokeilemaan uudelleen valot sammutettuina. Tai kytke se puhelin Maciisi ja valitse se Gripissä. Saat puhelimen näytön pikselilleen, ja äänet päälle.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Nauhoita puhelimen oma näyttö",
+				"body": [
+					{
+						"steps": [
+							"Kytke iPhone kaapelilla ja näppäile sen pääsykoodi.",
+							"Pysähdy puhelimessa yhtä näkymää ennen bugia.",
+							"Paina Macilla pikanäppäintäsi, klikkaa lähdenappia ja valitse puhelin kohdasta ”Laite”. 3-2-1 alkaa saman tien.",
+							"Saa bugi esiin.",
+							"Pysäytä Macin pikanäppäimellä, klikkaa **Kopioi** [pienessä kortissa, joka ilmestyy näytölle](features/result-card), ja liitä video tikettiin."
+						]
+					},
+					"Myös QuickTime Player nauhoittaa kytketyn iPhonen, ja se on jo Macillasi. [Näin se käy](guides/how-to-record-an-iphone-screen-on-mac). Gripistä saat lisäksi alle 20 MB:n tiedoston leikepöydällesi ja editorin, jos bugi on pieni tai nopea."
+				]
+			},
+			{
+				"id": "taps",
+				"title": "Sano, mihin napautat",
+				"body": [
+					"Puhelin lähettää kuvansa ja äänensä. Sormeasi se ei lähetä. Videolla näkymä vaihtuu itsestään, eikä kehittäjä tiedä, napautitko, pyyhkäisitkö vai odotitko vain.",
+					"Valitse siis mikrofoni työkalupalkista, ennen kuin valitset puhelimen, ja selosta samalla, kun teet. ”Napautan Tallenna. Ei mitään. Napautan uudelleen.” Äänesi nauhoittuu [samalla kertaa puhelimen kanssa](features/record-iphone)."
+				]
+			},
+			{
+				"id": "before",
+				"title": "Ennen lähtölaskentaa",
+				"body": [
+					{
+						"list": [
+							"**Ota Keskity-tila käyttöön.** Grip pitää Macisi ilmoitukset poissa videolta, mutta puhelimen ilmoitukset kuuluvat sen omaan kuvaan.",
+							"**Käännä puhelin ensin.** Jos bugi vaatii puhelimen vaakatasoon, käännä se, ennen kuin valitset sen. Jos käännät sen kesken kaiken, loppu videosta on kyljellään.",
+							"**Katso puhelinta.** Macilla ei näy livekuvaa nauhoituksen aikana."
+						]
+					}
+				]
+			},
+			{
+				"id": "crash",
+				"title": "Jos ohjelma kaatuu",
+				"body": [
+					"Jatka nauhoitusta. Ohjelma katosi ja olet Koti-valikossa, ja siinä on todisteesi. Avaa ohjelma uudelleen ja näytä, mitä on jäljellä. Onko luonnos vielä tallella? Sitä sinulta kysytään seuraavaksi.",
+					"Jos kaapeli irtoaa, nauhoitus päättyy siihen, ja Grip tallentaa kaiken siihen asti."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Milloin kaapelista ei ole apua",
+				"body": [
+					"Jos puhelin on toisessa kaupungissa, et voi kytkeä sitä. Pyydä nauhoittamaan iPhonen omalla näytön tallennuksella ja lähettämään tiedosto sinulle. Voit raahata sen Gripiin, jos siitä pitää leikata jotain pois.",
+					"Grip näkee iPhonet ja iPadit, mutta ei Android-puhelimia. Video ei myöskään kerro, miksi ohjelma kaatui. Jos sinulla on kaatumisloki, lisää se tikettiin."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Miksi macOS kysyy kamerasta?",
+				"answer": "Macin silmissä kytketty iPhone on kamera. Salli se, vaikka oma kamerasi pysyisi pois päältä."
+			},
+			{
+				"question": "Bugi on pikkuruinen. Voiko siihen zoomata?",
+				"answer": "Voi, käsin. Klikkaa kortissa **Muokkaa**, paina `Z` ja klikkaa kohtaa esikatselussa. Itsestään Grip ei tässä zoomaa, koska se ei näe napautuksiasi."
+			},
+			{
+				"question": "Voinko lähettää vain yhden kuvan?",
+				"answer": "Voit, kun otat kuvakaappauksen puhelimella. Grip nauhoittaa siitä vain videota."
+			}
+		],
+		"related": ["features/record-iphone", "guides/how-to-record-an-iphone-screen-on-mac", "use/bug-report"],
+		"audiences": ["qa", "developers", "support"],
+		"close": "Etsi se kaapeli"
+	},
+	"catch-a-glitch": {
+		"title": "Nappaa häiriö, joka kestää puoli sekuntia",
+		"description": "Nauhoita käyttöliittymän välähdys, hidasta videota niin, että bugi näkyy, ja pysähdy siihen yhteen ruutuun. Tässä on, mitä painat Macilla.",
+		"lede": "”Tuossa.” ”Missä?” ”Meni jo.” Tämä oli kolmas kerta, ja kehittäjä jaksaa olla kovin ystävällinen. Nauhoita välähdys, leikkaa irti pätkä, jossa se tapahtuu, ja toista pätkä nopeudella 0.25×. Puoli sekuntia kestää nyt kaksi, ja voitte molemmat katsoa samaa kohtaa.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "trim-lens",
+			"alt": "Klipin loppua vedetään Gripin aikajanalla. Sen ylle avautuu luuppi, jossa näkyvät ruudut leikkauskohdan molemmin puolin, ja kursori siirtyy ylös luuppiin ja trimmaa ruutu kerrallaan.",
+			"caption": "Siirrä kursori vetäessäsi ylös luuppiin, niin klipin loppu liikkuu ruutu kerrallaan."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Välähdyksestä hidastukseksi",
+				"body": [
+					{
+						"steps": [
+							"Paina pikanäppäintäsi, vedä alue välkkyvän kohdan ympärille ja paina `↩︎`.",
+							"Saa se tapahtumaan muutaman kerran. Yksi hyvä riittää.",
+							"Pysäytä nauhoitus pikanäppäimelläsi ja klikkaa näytölle ilmestyvästä kortista **Muokkaa**.",
+							"Paina `C` juuri ennen välähdystä ja uudelleen `C` heti sen jälkeen.",
+							"Klikkaa väliin jäävää klippiä hiiren oikealla, avaa ”Nopeus” ja valitse 0.25×.",
+							"Paina `⌘E` ja vie MP4."
+						]
+					}
+				]
+			},
+			{
+				"id": "frame",
+				"title": "Pysähdy vialliseen ruutuun",
+				"body": [
+					"Paina `⌘+` muutaman kerran, niin aikajana venyy pidemmäksi. Vedä sitten sen yläreunan viivainta pitkin, kunnes rikkinäinen ruutu näkyy esikatselussa. Nuolinäppäimistä ei ole tähän. Ne hyppäävät puoli sekuntia, ja siinä on koko häiriösi.",
+					"Jos haluat videon päättyvän siihen ruutuun, vedä klipin loppu takaisin sen kohdalle ja [käytä luuppia](features/keyboard-timeline) viimeisellä pätkällä. Poista sen jälkeiset klipit.",
+					"Haluatko sen myös kuvana? Ota esikatselusta kuva Macin omilla näppäimillä `⇧⌘4`. Grip jättää omat ikkunansa pois omista kuvakaappauksistaan."
+				]
+			},
+			{
+				"id": "numbers",
+				"title": "Kuinka lyhyt on liian lyhyt",
+				"body": [
+					"Grip nauhoittaa enintään 60 ruutua sekunnissa, joten puolesta sekunnista saat noin 30 ruutua katsottavaksi. Yhden ruudun mittaisesta välähdyksestä saat yhden. Nopeudella 0.25× se näkyy sekunnin viidestoistaosan. Sen ehtii nähdä, mutta haluat silti pysähtyä siihen.",
+					"[Hidastus](features/speed) nykii vähän, koska Grip ei keksi ruutuja väliin. Tässä hommassa se on hyvä. Kaikki, mitä siinä näet, oli oikeasti näytölläsi."
+				]
+			},
+			{
+				"id": "send",
+				"title": "Mitä lähetät",
+				"body": [
+					"Lähetä MP4. Kortin GIF-tiedostossa on 15 ruutua sekunnissa, ja hyvin lyhyt välähdys voi jäädä kahden ruudun väliin.",
+					"Kehittäjäkin voi käydä sen läpi. QuickTime Playerissa `→` siirtyy ruudun eteenpäin ja `←` ruudun taaksepäin. [Apple luettelee näppäimet tässä](https://support.apple.com/guide/quicktime-player/keyboard-shortcuts-and-gestures-qtpa4808515d/mac)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mitä nauhoitus ei näytä",
+				"body": [
+					"Grip ei voi palata ajassa taaksepäin. Jos häiriö tulee kerran tunnissa, aloita nauhoitus, jatka töitä ja leikkaa loput myöhemmin pois. Pidä silmällä levytilaa.",
+					"120 Hz:n näytöllä vain yhden ruudun kestävä asia voi livahtaa ohi, kun nauhoitat 60 ruutua sekunnissa.",
+					"Ja jos näet välkkymisen näytölläsi mutta et koskaan videolla, tutki näyttö ja sen kaapeli. Grip nauhoittaa sen, mitä Macisi piirtää, ennen kuin kuva päätyy näytölle."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Pääseekö hitaammin kuin 0.25×?",
+				"answer": "Ei pääse, se on klipin hitain nopeus. Sen jälkeen pysähdy ruutuun."
+			},
+			{
+				"question": "Mitä äänelle tapahtuu?",
+				"answer": "Se venyy neljä kertaa pidemmäksi, mutta sen korkeus säilyy. Jos et halua ääntä, valitse klippi ja paina `M`."
+			},
+			{
+				"question": "Häiriö on iPhonessani. Toimiiko tämä?",
+				"answer": "Toimii. [Nauhoita puhelin kaapelilla](use/iphone-bug), ja leikkaa ja hidasta se sitten samalla tavalla."
+			}
+		],
+		"related": ["features/speed", "features/keyboard-timeline", "guides/how-to-speed-up-a-video-on-mac"],
+		"audiences": ["qa", "designers", "developers"],
+		"close": "Nappaa se tällä kertaa videolle"
+	},
+	"prove-a-layout-gap": {
+		"title": "Todista, että väli on 12 pikseliä eikä 16",
+		"description": "Tarkista käyttöliittymän välit Macilla. Mittaa väli näytöltä pikseleinä, kirjoita luku kuvakaappaukseen ja päätä keskustelu designista.",
+		"lede": "Designissa lukee 16. Sivulla on jotain muuta, ja neljän kommentin päästä väitellään jo näkökyvystä. Vedä Gripissä alueen reuna välin yli, niin sininen viiva laskee pikselit puolestasi. Kirjoita luku kuvakaappaukseen ja liitä se viimeisen kommentin alle.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Ikkunan ympärille vedetään alue. Luuppi näyttää ikkunan kulman läheltä, ja kaksi sinistä viivaa laskee tilan sen vieressä ja alla: 44 ja 26 pikseliä.",
+			"caption": "Kumpikin sininen viiva kulkee reunasta, jota vedät, ensimmäiseen asiaan, johon se osuu."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Mittaa se",
+				"body": [
+					{
+						"steps": [
+							"Paina selaimessa `⌘0`, niin sivu on 100 prosentin koossa.",
+							"Paina Gripin pikanäppäintä ja vedä alue välin alla olevan kortin ympärille.",
+							"Tartu alueen yläreunaan ja vedä se välin yli melkein yläpalkkiin asti.",
+							"Lue sininen luku, ennen kuin päästät irti. Viiva katoaa, kun vapautat hiiren napin.",
+							"Paina `T`, klikkaa välin viereen, kirjoita ”12, pitäisi olla 16” ja paina `↩︎`.",
+							"Paina `⌘C` ja liitä."
+						]
+					},
+					"Luku ei tule kopioimaasi kuvaan, joten älä jätä kirjoittamista väliin. Jos tarvitset vain luvun, [mittausopas](guides/how-to-measure-pixels-on-a-mac-screen) päättyy siihen."
+				]
+			},
+			{
+				"id": "retina",
+				"title": "Miksi siinä lukee 24",
+				"body": [
+					"Grip laskee oikeita pikseleitä, ja [Retina-näytössä](features/exact-area) niitä on kaksi jokaista CSS:n pikseliä kohti. 12 pikselin väli näyttää lukemaa 24, ja 16, jonka halusit, näyttäisi 32. Puolita luku, ennen kuin kirjoitat sen. Jos näyttösi ei ole Retina, luku on oikein sellaisenaan."
+				]
+			},
+			{
+				"id": "edges",
+				"title": "Näin osut reunoihin",
+				"body": [
+					{
+						"list": [
+							"**Pidä `Z` pohjassa, kun vedät.** Luuppi suurentaa kaiken kuusinkertaiseksi, joten näet, minkä pikselin kohdalla olet.",
+							"**Putosiko luku yhtäkkiä, ja nyt se on 1 tai 2?** Vedit alueen yläpalkin puolelle. Palaa vähän takaisin.",
+							"**Varaudu siihen, että yksi pikseli puuttuu.** Kun pysähdyt pikseliä ennen yläpalkkia, 24 pikselin väli näyttää lukemaa 23. Kukaan ei luule sitä 32:ksi.",
+							"**Älä mittaa tekstiin.** Grip laskee kirjainten yläreunaan. Designtiedostosi laskee kirjainten ympärillä olevaan laatikkoon, ja siinä on ilmaa. Käytä korttia, nappia tai kuvaketta."
+						]
+					}
+				]
+			},
+			{
+				"id": "picture",
+				"title": "Kuva, jonka voi tarkistaa",
+				"body": [
+					"Vedä ennen kirjoittamista muita reunoja ulospäin, kunnes kuvasta tunnistaa sivun. Sitten [nuoli](features/arrow) näppäimellä `A` näyttää, mitä väliä tarkoitat.",
+					"Tee sama designille 100 prosentin koossa ja liitä molemmat. Kun on kaksi kuvaa ja kaksi lukua, keskusteltavaa jää vähän.",
+					"Jos agentti korjaa välin, [liitä kuva sille](use/show-your-agent), samat sanat mukana."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Milloin kehittäjätyökalut ovat parempi valinta",
+				"body": [
+					"Jos kyse on verkkosivusta ja voit avata selaimen kehittäjätyökalut, aloita niistä. Ne kertovat marginaalin ja säännön, joka sen asetti.",
+					"Grip on sitä varten, mitä ei niillä näe: natiivi ohjelma, PNG-kuvana lähetetty design tai buildi, joka toimii vain edessäsi olevalla testikoneella.",
+					"Grip ei vertaa sivua designiin, eikä sillä ole aavistustakaan, että pidät 8:n kerrannaisista. Se laskee yhden välin kerrallaan, ja väittely jää sinulle."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Tarttuuko alue korttiin itsestään?",
+				"answer": "Ei tartu, sinä asetat sen. Kun vedät kulmasta `⇧` pohjassa, kulman viereisistä kahdesta välistä tulee yhtä suuret."
+			},
+			{
+				"question": "Onko pakko ottaa kuvakaappaus?",
+				"answer": "Ei ole. Lue luku ja paina `Esc`."
+			},
+			{
+				"question": "Lasketaanko varjo reunaksi?",
+				"answer": "Pehmeää ei lasketa. Viiva kulkee sen läpi ja pysähtyy korttiin. Reunaviiva lasketaan, ohut harmaakin."
+			}
+		],
+		"related": ["features/exact-area", "guides/how-to-measure-pixels-on-a-mac-screen", "use/show-your-agent"],
+		"audiences": ["designers", "qa", "agents"],
+		"close": "Mene ja mittaa se väli"
+	},
+	"pull-request-walkthrough": {
+		"title": "Esittele pull requestisi katselmoijalle",
+		"description": "Selitä koodimuutokset videolla. Nauhoita diffi Macilla, ympyröi rivi, jolla on väliä, ja liitä linkki. Koodikatselmointi ei vaadi palaveria.",
+		"lede": "Tiedosto 28. Se on 41 tiedostosta se, jolla on väliä, ja katselmoijasi on juuri aloittamassa tiedostosta 1. Kun hän pääsee perille, hän on jo väsynyt. Nauhoita kahden minuutin kierros diffissä. Mene suoraan tiedostoon 28, kerro, miksi muutit sitä, ympyröi rivi ja laita linkki kuvauksen alkuun.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Kaksi minuuttia diffissä",
+				"body": [
+					{
+						"steps": [
+							"Avaa diffi siitä tiedostosta, jolla on väliä, ja suurenna sivua, kunnes sen voisi lukea viereisen pöydän äärestä.",
+							"Paina pikanäppäintäsi, valitse mikrofoni työkalupalkista ja vedä alue diffin ympärille.",
+							"Paina `↩︎` ja kerro, miksi muutos on olemassa, ennen kuin näytät yhtään koodia.",
+							"Kun tulet riville, jolla on väliä, paina `⌥⇧⌘D` ja ympyröi se.",
+							"Paina `Esc`, niin saat hiiren takaisin, ja vieritä eteenpäin.",
+							"Pysäytä pikanäppäimelläsi, klikkaa kortissa **Linkki** ja liitä linkki kuvaukseen."
+						]
+					}
+				]
+			},
+			{
+				"id": "say",
+				"title": "Mitä sanot",
+				"body": [
+					"Katselmoija osaa itse lukea, että nimesit funktion uudelleen. Kerro se, mitä diffi ei kerro:",
+					{
+						"list": [
+							"Mitkä tiedostot voi vain silmäillä. ”Tiedostoissa 1-27 vaihtui vain nimi.”",
+							"Mitä kokeilit ensin ja miksi se ei ole mukana.",
+							"Rivi, josta olet vähiten varma. Sano se ääneen, niin katselmoija katsoo juuri siihen."
+						]
+					}
+				]
+			},
+			{
+				"id": "pen",
+				"title": "Kun kynä on päällä",
+				"body": [
+					"[Viivat](features/draw-while-recording) pysyvät 3 sekuntia viimeisen vedon jälkeen ja häipyvät sitten, joten tiedosto 29 alkaa puhtaalta pöydältä. Ne ovat näytön päällä, eivät koodissa. Jos vierität liian aikaisin, ympyräsi jää väärän funktion ympärille.",
+					"Kasvojasi ei tähän tarvita. Jos ette ole koskaan tavanneet, laita kamera silti päälle. [Kupla](features/camera-bubble) ei näy videolla. Kasvosi ovat aluksi oikeassa alakulmassa, ja jos ne peittävät siinä koodia, voit siirtää ne editorissa."
+				]
+			},
+			{
+				"id": "link",
+				"title": "Kuinka kauan linkki toimii",
+				"body": [
+					"[Grip-linkki](features/share-links) toimii 90 päivää, ja saat 25 lähetystä kuussa, kun Grip on ennakkokäytössä. Kahden vuoden päästä joku ajaa sille riville komennon `git blame` ja löytää kuolleen linkin. Kirjoita syy siis myös kuvaukseen. Kaksi lausetta riittää.",
+					"Jos haluat videon mieluummin itse GitHubiin, lisää MP4 kuvaukseen. Video voi olla [10 MB ilmaispaketin repossa ja 100 MB maksullisen paketin repossa](guides/github-pull-request-video-size). **Kopioi** lupaa vain alle 20 MB, joten vie video ilmaispakettia varten 10 MB:n rajalla."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Milloin kommentti riittää",
+				"body": [
+					"Kolme tiedostoa ja hyvä otsikko eivät kaipaa videota.",
+					"Myös itse katselmointi kuuluu GitHubiin, rivin viereen. Videota voi kommentoida juuri sen sekunnin kohdalta, jota tarkoittaa, mutta pull requestia ei voi hyväksyä sieltä.",
+					{
+						"link": "use/pull-request-demo",
+						"text": "Haluatko näyttää koodin sijaan muutoksen toiminnassa? Anna agenttisi nauhoittaa se"
+					}
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Repo on yksityinen. Kuka voi avata linkin?",
+				"answer": "Kuka tahansa, jolla on linkki. Editorissa voit **Jaa**-napista [tehdä siitä yksityisen](use/send-a-private-link): silloin sen saavat auki tiimisi ja ne, joille lähetät juuri sen linkin. Linkki vaihtuu samalla, joten tee se, ennen kuin liität. Jos koodi ei saa lähteä Maciltasi, älä tee linkkiä lainkaan."
+			},
+			{
+				"question": "Näkyvätkö muut välilehteni?",
+				"answer": "Eivät, jos ne jäävät alueen ulkopuolelle. Vedä alue diffin ympärille ja jätä välilehtipalkki pois."
+			},
+			{
+				"question": "Sanoin joka lauseessa ”um”. Pitääkö aloittaa alusta?",
+				"answer": "Ei pidä. Klikkaa kortissa **Muokkaa**, avaa Litterointi-välilehti ja [poista täytesanat](features/filler-words). Jaa video sitten sieltä. Grip tunnistaa täytesanat 14 kielellä, mutta suomenkieliset leikkaat itse litteroinnista."
+			}
+		],
+		"related": ["features/draw-while-recording", "use/pull-request-demo", "guides/github-pull-request-video-size"],
+		"audiences": ["developers", "remote-teams", "open-source-maintainers"],
+		"close": "Aloita tiedostosta 28"
+	},
+	"hand-over-across-time-zones": {
+		"title": "Siirrä työt kollegalle, ennen kuin lopetat",
+		"description": "Nauhoita päivän päätteeksi video kollegalle toisella aikavyöhykkeellä. Näytä Macilla, missä mennään, kerro, mitä seuraavaksi, ja liitä yksi linkki.",
+		"lede": "Kollegasi aloittaa, kun sinä nukut, ja hänellä on vain viestisi: ”melkein toimii, katso branchi”. Seuraavaan kahdeksaan tuntiin kukaan ei voi kysyä, mitä ”melkein” tarkoittaa. Käytä kolme minuuttia, ennen kuin suljet läppärin. Nauhoita, mikä toimii ja mikä ei, kerro, mitä tekisit seuraavaksi, ja jätä linkki.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Päiväsi viimeiset kolme minuuttia",
+				"body": [
+					{
+						"steps": [
+							"Pushaa branchisi. Jos koodi on vain läppärilläsi, siitä tehty video ei auta ketään.",
+							"Jätä ikkunat auki niin kuin ne ovat. Paina pikanäppäintäsi, valitse [lähteeksi](features/record-any-source) ”Näyttö” ja laita mikrofoni päälle.",
+							"Paina `↩︎` ja käynnistä se, mitä teit. Näytä ensin osa, joka toimii, ja sitten se, joka ei toimi.",
+							"Kerro lopuksi, mitä tekisit ensimmäisenä, jos sinulla olisi vielä tunti.",
+							"Pysäytä pikanäppäimelläsi ja klikkaa kortissa **Linkki**.",
+							"Liitä se sinne, mistä kollegasi katsoo ensimmäisenä."
+						]
+					}
+				]
+			},
+			{
+				"id": "lid",
+				"title": "Odota, että lähetys valmistuu",
+				"body": [
+					"Linkki on leikepöydälläsi, ennen kuin video on perillä. Keskipäivällä se on mukavaa, kuudelta se on ansa. Jos Macisi nukahtaa kesken lähetyksen, lähetys jatkuu vasta, kun avaat kannen uudelleen. Siihen mennessä kollegasi on tehnyt puoli päivää töitä ilman videota. Odota siis, että se on valmis."
+				]
+			},
+			{
+				"id": "type",
+				"title": "Mitä kirjoitat linkin alle",
+				"body": [
+					"Branchin nimeä ei voi kopioida videosta. Kirjoita se, ja sen lisäksi tiketti ja komento, jonka ajoit.",
+					"Kerro sitten videolla se, mitä et ikinä viitsisi kirjoittaa, kuten korjaus, jota kokeilit neljältä ja joka vain pahensi asiaa. Silloin kollegasi ei kokeile sitä yhdeksältä."
+				]
+			},
+			{
+				"id": "follow",
+				"title": "Tee videosta helppo seurata",
+				"body": [
+					{
+						"list": [
+							"**Ota tekstitys käyttöön, jos puhut nopeasti.** Klikkaa **Muokkaa**, avaa Tekstitys-välilehti ja klikkaa **Litteroi**. [Tekstitys](features/captions) tulee sillä kielellä, jota puhuit. Ensimmäisellä kerralla Grip lataa noin 670 MB, joten tee se lounaalla.",
+							"**Nopeuta buildia.** Kolme minuuttia edistymispalkkia kestää [8×-nopeudella](features/speed) noin 23 sekuntia.",
+							"**Katso linkkiä aamulla.** Kollegasi voi jättää kommentin siihen sekuntiin, jossa hän putosi kärryiltä."
+						]
+					},
+					"Jos muokkaat videota, jaa se editorin yläreunan **Jaa**-napista. Kortin linkki on tehty ennen muutoksiasi."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Illat ilman videota",
+				"body": [
+					"Kun Grip on ennakkokäytössä, saat 25 lähetystä kuussa. Jos teet videon joka työpäivä, niistä kuluu noin 21. Klikkaa tavallisena päivänä **Kopioi** ja liitä MP4 Slack-ketjuunne. Se on alle 20 MB, ja kollegasi voi yhä katsoa sen uudelleen.",
+					"[Linkit](features/share-links) myös lakkaavat toimimasta 90 päivän jälkeen. Jos jokin videolla on tärkeää sitä pidempään, se kuuluu tikettiin.",
+					"Ja kun työ on valmis, ”mergetty, mitään ei jäänyt auki” on täydellinen viesti. Lähde kotiin."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Tarvitseeko kollegani Gripin tai tilin?",
+				"answer": "Ei tarvitse. Linkki aukeaa selaimessa, ja siellä voi kommentoida ilman tiliä. Sinä kirjaudut sisään kerran, kun teet ensimmäisen linkkisi."
+			},
+			{
+				"question": "Päätteessäni näkyi salasana. Voinko silti lähettää videon?",
+				"answer": "Voit, kun klikkaat **Muokkaa** ja [peität sen](use/hide-customer-data), ennen kuin jaat. Jos salasana toimii yhä, vaihda sekin."
+			},
+			{
+				"question": "Alan jaaritella, kun olen väsynyt. Mikä auttaa?",
+				"answer": "Kirjoita kolme riviä [puhujan muistiinpanoihin](features/speaker-notes), ennen kuin aloitat. Näet ne nauhoituksen aikana, eivätkä ne näy videolla."
+			}
+		],
+		"related": ["features/share-links", "use/skip-the-status-meeting", "guides/slack-video-size"],
+		"audiences": ["remote-teams", "developers", "support"],
+		"close": "Nauhoita tämän päivän video, ennen kuin lopetat"
+	}
+}

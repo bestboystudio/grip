@@ -15,6 +15,7 @@
 
 <script lang="ts">
 	import { follow, start } from './Media.svelte';
+	import { t } from './text.ts';
 
 	let { alt }: { alt: string } = $props();
 
@@ -169,15 +170,15 @@
 		class="transport"
 		type="button"
 		style={place(transport.box)}
-		aria-label={held ? 'Play' : 'Pause'}
+		aria-label={t(held ? 'editor.play' : 'editor.pause')}
 		onclick={toggle}
 	></button>
 	<div
 		class="scrub"
-		style={place(timeline.box)}
+		style="{place(timeline.box)};outline-offset:-2px"
 		role="slider"
 		tabindex="0"
-		aria-label="Playhead"
+		aria-label={t('editor.playhead')}
 		aria-valuemin={0}
 		aria-valuemax={frames - 1}
 		aria-valuenow={frame}
@@ -193,7 +194,7 @@
 			class="tile"
 			type="button"
 			style={place(wallpaper.box)}
-			aria-label="{wallpaper.name} wallpaper"
+			aria-label={t('editor.wallpaper', { name: wallpaper.name })}
 			aria-pressed={chosen === i}
 			onclick={() => pick(i)}
 		></button>

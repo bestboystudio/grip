@@ -1,0 +1,244 @@
+{
+	"agent-demos": {
+		"title": "Az ügynököd felveszi, amit módosított",
+		"description": "Az AI-ügynököd demót vesz fel a webappodról. A Grip MCP-szerver, és a record_demo eszköze végigkattintja az oldalt, aztán MP4-et és GIF-et készít.",
+		"lede": "A pull requestben az áll, hogy „javítottam a szűrőn”. Hogy kiderüljön, ez mit jelent, félreteszed, amin dolgozol, átváltasz a branchre, és elindítod az appot. Vagy mutassa meg az ügynök, amelyik írta. Kérj tőle egy demót, és a Grip `record_demo` eszközével megnyitja az oldalt, végigkattintja az új szűrőt, és hoz neked egy MP4-et meg egy GIF-et.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Hogyan kérj tőle demót",
+				"body": [
+					{
+						"steps": [
+							"Add hozzá a Gripet az ügynöködhöz, elég egyszer. A sort, amit ki kell másolnod, a Beállítások Ügynökök részében találod.",
+							"Indítsd el az appodat, például localhoston.",
+							"Kérd ezt: „Vedd fel az új szűrőt a Grippel, és tedd be a videót a pull requestbe.”",
+							"Nézd meg, mielőtt bárki más látná."
+						]
+					},
+					"A Claude Code-hoz ez az a sor:",
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					{
+						"list": [
+							"**Egyetlen dolgot mutasson.** Egy demó legfeljebb 30 lépés, és egy módosításhoz fél perc bőven elég.",
+							"**Javítottál valamit a review után?** Add oda az ügynöknek az első demó linkjét. Az új videó ugyanamögé a link mögé kerül, így a pull requesthez nem kell új hozzászólás.",
+							"**A lépéseknek nevük is lehet.** A linken fejezetek lesznek belőlük, például „Szűrés dátum szerint”.",
+							"**A zoom a beállításaidat követi.** A demó akkor közelít, ha a Beállításokban be van kapcsolva az [automatikus zoom](features/auto-zoom), márpedig az alapból ki van kapcsolva. Az „Enyhe” erősséggel indul, és azzal egy alapméretű, 1440 × 900-as oldal végig teljes szélességében látszik. A „Közepes” 1.3×-ra közelít, a „Közeli” 1.65×-ra. Ha ki van kapcsolva, akkor is megkérheted az ügynököt, hogy tegyen be egy zoomot, és exportálja újra a videót."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kinek jön jól",
+				"body": [
+					{
+						"list": [
+							"[**AI-ügynökkel kódolók**](for/agents). Az ügynök azt mondja, kész. Tizenkét másodpercig nézed, ahogy a szűrő teszi a dolgát, aztán elolvasod a diffet, és közben ki sem léptél a chatből.",
+							"[**Fejlesztők**](for/developers). Nyakig vagy egy másik fájlban. Az oldal, amit az ügynök felvesz, meg sem jelenik a képernyődön, és saját kurzora van, így a tiéd ott marad, ahol hagytad.",
+							"[**Nyílt forráskódú projektek karbantartói**](for/open-source-maintainers). Valaki, akivel sosem találkoztál, új dátumválasztót küld. Legfelül ott egy klip, és már azelőtt látod, hogy a heti nézetben rossz, hogy egyetlen sort is letöltöttél volna.",
+							"[**Tesztelők**](for/qa). A demó egy lista: kattints ide, írd be ezt, várd meg, hogy „Mentve”. A javítás után az ügynök ugyanazt a listát futtatja le, és két videót vethetsz össze ugyanazokról a lépésekről."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Hogyan működik belülről",
+				"body": [
+					"A Grip egy olyan ablakban nyitja meg az oldalt, ami sosem látszik, és a képet egyenesen onnan veszi. Az íróasztalod, az üzeneteid és a többi lapod nem kerülhet bele, mert nem a képernyőt veszi fel. Ezért nem kell hozzá a „Képernyő- és rendszerhangfelvétel” engedély sem.",
+					"A kattintás és a gépelés valódi. A kurzor úgy mozog, ahogy egy kéz vinné: egy távoli gombhoz tovább tart odaérni, mint egy közelihez, és az útja kicsit ívelt. Másodpercenként nagyjából tizenkét betűt gépel, nem teljesen egyenletesen.",
+					"Kattintás előtt a Grip odagörget a gombhoz, és megvárja, hogy semmi se takarja, és ne mozogjon. Ha ez 10 másodpercnél tovább tart, a demó leáll. Az ügynök megkapja a lépést, az okot és egy képet az oldalról, a Grip pedig semmit sem tart meg abból a felvételből. Ha minden sikerül, az ügynök minden lépésről kap egy képkockát, így meg tudja nézni, mit vett fel.",
+					"Minden demó kijelentkezve indul, mert az ablak minden alkalommal elfelejti a sütiket. Ha az appodba be kell jelentkezni, az is a lépések közé tartozik, úgyhogy csinálj hozzá egy tesztfiókot.",
+					"Csak weboldalakat vesz fel. Egy maces app, az íróasztalod vagy egy telefon továbbra is rád vár. Hang sincs benne, de a demó rendes Grip-projekt, így megnyithatod, és [rámondhatod a szöveget](features/voiceover)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Melyik ügynökök tudják ezt?",
+				"answer": "A Claude Code, a Codex, a Grok Build (korábban Cursor) és bármelyik másik app, amelyik ismeri az [MCP-t](glossary/mcp-server). Ha a tiédnek csak shellje van, futtathatja [a grip parancsot](features/automation)."
+			},
+			{
+				"question": "Felkerül a videó a netre?",
+				"answer": "Csak akkor, ha linket kérsz, és ahhoz a Gripnek bejelentkezve kell lennie. Link nélkül két fájlt kapsz a Maceden, abban a mappában, ahová legutóbb exportáltál, vagy az íróasztalon, ha még nem exportáltál."
+			},
+			{
+				"question": "Mi történik, ha az oldal megkérdezi, hogy „Biztos vagy benne?”",
+				"answer": "Ha ez a böngésző saját ablaka, a válasz nem, és az ablak a videón sem látszik. Ha az oldaladhoz tartozik, a gombjai ugyanúgy működnek, mint bármelyik másik."
+			},
+			{
+				"question": "Mi kell hozzá?",
+				"answer": "Egy Apple-chipes Mac, macOS 15 vagy újabb rendszerrel. A Grip ingyenes és nyílt forráskódú."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "features/agent-editing"],
+		"audiences": ["agents", "developers", "open-source-maintainers", "qa"]
+	},
+	"agent-editing": {
+		"title": "Kérd meg az ügynöködet, hogy vágja meg a videót",
+		"description": "Képernyőfelvétel szerkesztése Claude-dal vagy más AI-ügynökkel, Macen. MCP-n át vág, közelít és feliratoz, te pedig minden kört visszavonhatsz.",
+		"lede": "Te már nem fogod megszerkeszteni azt a felvételt. Kedd óta ott van, tizenegy „um”-mal és egy hosszú várakozással, amíg betölt egy oldal. Szólj hát az ügynöködnek: vágd ki a töltelékszavakat, közelíts rá az exportálás gombjára, és tegyél rá feliratot. A módosítások a szemed előtt jelennek meg a nyitott szerkesztőben, és a `⌘Z` az egész kört visszavonja.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Egy terminálban valaki arra kér egy ügynököt, hogy vágja ki a töltelékszavakat egy Grip-projektből, közelítsen rá egy kattintásra, és kapcsolja be a feliratot. Mellette, a szerkesztőben a vágások és a zoom megjelennek az idővonalon, aztán elindul a kész videó.",
+			"caption": "Bal oldalt a kérés. Jobb oldalt az idővonal azt csinálja, amit kértek."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Hogyan bízd rá",
+				"body": [
+					{
+						"steps": [
+							"Add hozzá a Gripet az ügynöködhöz, elég egyszer. A sort, amit ki kell másolnod, a Beállítások Ügynökök részében találod.",
+							"Nyisd meg a felvételt a Grip szerkesztőjében, és hagyd nyitva.",
+							"Mondd el, mit szeretnél: „Vágd ki a töltelékszavakat, rövidítsd le a szüneteket, közelíts rá az exportálás gombjára, és tegyél rá feliratot.”",
+							"Játszd le. Ha nem tetszik, nyomj `⌘Z`-t, vagy mondd meg, min változtasson.",
+							"Kérd el az MP4-et vagy egy linket."
+						]
+					},
+					{
+						"list": [
+							"**Ha van forgatókönyved, add oda neki.** A felirat akkor azt követi, a nevekben és a vesszőkben is.",
+							"**Szavakkal mutass rá.** Elég annyi, hogy „közelíts rá, amikor az árakról beszélek”. Az ügynök minden szót az idejével, minden kattintást a helyével együtt kap meg.",
+							"**Az első felirat tovább tart.** A Grip egyszer letölti a beszédmodellt, nagyjából 670 MB-ot, és utána a Maceden írja a feliratot."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kinek jön jól",
+				"body": [
+					{
+						"list": [
+							"[**AI-ügynökkel kódolók**](for/agents). Írsz egy sort a töltelékszavakról meg az exportálás gombjáról, és visszamész a kódhoz. Mire legközelebb felnézel, meg van vágva a klip.",
+							"[**Egyszemélyes startupok**](for/founders). A változásnaplóba szánt klip elkészül, amíg az e-mailjeidre válaszolsz. Az egyik vágást utálod, hát visszakéred, és megvan, mert maga a felvétel soha nem változott.",
+							"[**Product managerek**](for/product-managers). Kilenc hozzászólás van a linken, és három közülük ugyanarról az elírásról szól a feliratban. Az ügynököd mindet elolvassa, kijavítja a feliratot, megosztja az új változatot, és mindegyikre válaszol.",
+							"[**Videósok**](for/creators). Szó szerint felolvastad a szöveget, a felirat mégis kétféleképpen írta a vendéged nevét. Illeszd be a szöveget, és minden feliratban egyforma lesz."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Hogyan működik belülről",
+				"body": [
+					"Az ügynök megmondja, mit szeretne, a Grip pedig kitalálja, hogyan. A „vágd ki a töltelékszavakat” ugyanazt a kódot futtatja, mint a gomb az Átirat fülön, úgyhogy 14 nyelven találja meg a töltelékszavakat: az angol „um”-ot igen, a magyar „ööö”-t nem. Ha egy vágás egy szó közepén érne véget, a szó szélére kerül.",
+					"Azért osztottuk el így, hogy egy kis modell kevesebbet ronthasson el. Nem kell szavakat számolnia ahhoz, hogy megtaláljon egy „um”-ot. A saját vágásaihoz és zoomjaihoz továbbra is ő választja ki a másodperceket. [Erről írtunk egy posztot](blog/small-models-make-the-same-video).",
+					"Minden kör után a Grip megírja, mi nem jó még: egy zoom túl rövid ahhoz, hogy el lehessen olvasni, vagy a kamera még mozog, amikor jön a vágás. Ott van mellette a javítás is, és az ügynök rögtön visszaküldheti. A kész videó bármelyik képkockáját is elkérheti, hogy megnézze a saját munkáját.",
+					"Egy kör módosításai egyszerre kerülnek be. Ha az egyiknek nincs értelme, egyik sem kerül be, és az ügynök megtudja, melyik volt az.",
+					"A szerkesztőt tényleg hagyd nyitva. Ha a projekt be van zárva, az ügynök egyenesen a fájljába ír, és a `⌘Z` később nem tud mit visszavonni.",
+					"Vágni, sebességet váltani, közelíteni és feliratozni tud. A háttérkép, a zene, a maszkok és a kameraelrendezés továbbra is rád marad. Felvételt törölni pedig nem tud."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Eljut a felvételem az AI-céghez?",
+				"answer": "A Grip odaadja az ügynöknek az átiratot, a kattintásaidat és azokat a képkockákat, amiket kér, az ügynökapp pedig elküldi ezeket a modelljének. Ha azt a képernyőt kívülálló nem láthatja, vágd meg te."
+			},
+			{
+				"question": "Melyik ügynökökkel működik?",
+				"answer": "A Claude Code-dal, a [Claude Desktoppal](agents/claude-desktop), a Codexszel, a Grok Builddel (korábban Cursor) és más appokkal, amelyek ismerik az [MCP-t](glossary/mcp-server)."
+			},
+			{
+				"question": "Fel tudja venni helyettem a képernyőmet?",
+				"answer": "Nem, a felvételt te indítod. Egyetlen dolgot vesz fel egyedül: [egy weboldalt](features/agent-demos)."
+			},
+			{
+				"question": "Kell hozzá Grip-fiók?",
+				"answer": "A szerkesztéshez és az exportáláshoz nem. Akkor kell bejelentkezned, ha linket szeretnél, vagy ha az ügynöknek a linkhez írt hozzászólásokra kell válaszolnia."
+			},
+			{
+				"question": "Min fut?",
+				"answer": "Apple-chipes Macen, macOS 15 vagy újabb rendszerrel. A Grip ingyenes, az ügynököd árát pedig a készítője szabja meg."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "agents/claude-desktop", "blog/small-models-make-the-same-video"],
+		"audiences": ["agents", "founders", "product-managers", "creators"]
+	},
+	"automation": {
+		"title": "Indítsd a Gripet szkriptből, Raycastből vagy shellből",
+		"description": "Képernyőfelvevő Macre, parancssorral. A grip parancs egy JSON-fájl alapján vesz fel egy weboldalt, egy grip:// link pedig a Raycastből nyitja meg a felvevőt.",
+		"lede": "Ugyanaz az oldal, ugyanaz a kilenc kattintás, minden verziónál. A negyediknél már kicsit gyorsabban kattintasz, a hatodiknál kihagysz egy lépést. Írd le egyszer a kattintásokat. A `grip` parancs egy fájlból veszi fel őket, ami a repódban van, egy `grip://` link pedig a Raycastből, a Parancsok appból vagy egy teszttervből nyitja meg a felvevőt.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Mit írj be",
+				"body": [
+					"A parancsot az appal együtt kapod. Ez kiírja, mit tud:",
+					{ "code": "/Applications/Grip.app/Contents/Resources/grip" },
+					{
+						"steps": [
+							"Tegyél rá egy linket a `PATH`-odra, hogy elég legyen annyit beírnod: `grip`.",
+							"Mentsd el az oldalt és a kattintásokat `demo.json` néven.",
+							"Futtasd le ezt: `grip record_demo < demo.json`.",
+							"Az MP4 és a GIF útvonalát megtalálod abban, amit kiír."
+						]
+					},
+					"Egy kis `demo.json` így néz ki:",
+					{ "code": "{\n  \"url\": \"http://localhost:5173\",\n  \"steps\": [\n    { \"type\": \"Ship it\", \"into\": \"#task\", \"say\": \"Add a task\" },\n    { \"click\": \"text=Add task\" },\n    { \"wait\": \"text=\\\"Ship it\\\"\" }\n  ]\n}" },
+					"A linkek mindenhol működnek, ahol meg lehet nyitni egy URL-t. Egy shellben erre való az `open`:",
+					{ "code": "open \"grip://record?mode=area\"\nopen \"grip://stop\"\nopen \"grip://open?path=/Users/me/Movies/Demo.grip\"" },
+					{
+						"list": [
+							"**A `grip://record` a kijelölőt nyitja meg.** Az induláshoz továbbra is neked kell `↩︎`-t nyomnod. A mód lehet `area`, `window`, `display` vagy `device`, és ha nem adsz meg egyet sem, a legutóbbit kapod.",
+							"**A `grip://stop` leállítja a felvételt,** ugyanúgy, mint a gyorsbillentyűd."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kinek jön jól",
+				"body": [
+					{
+						"list": [
+							"[**Fejlesztők**](for/developers). Az új verziót a kiadást végző szkript veszi fel. Valaki átnevezte a gombot, így a 3. lépés nem találja, és a szkript hibával leáll. Jobb, ha ott derül ki, mint a kiadási megjegyzésekben.",
+							"[**AI-ügynökkel kódolók**](for/agents). Az ügynöködnek shellje van, MCP-je nincs. Lefuttatja ezt: `grip get_project`, elolvassa a JSON-t, és nekiáll vágni.",
+							"[**Tesztelők**](for/qa). A tesztterv 1. lépése eddig azt magyarázta, melyik módot kell választani. Most egy link van ott, benne az, hogy `mode=window`. Rákattintanak, és már vehetik is fel.",
+							"[**Nyílt forráskódú projektek karbantartói**](for/open-source-maintainers). A README-dben lévő demó egy JSON-fájl a kód mellett. Ha változik az eszköztár, újra lefuttatod a parancsot, és már cserélheted is a GIF-et."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Hogyan működik belülről",
+				"body": [
+					"A `grip` egy rövid shellszkript az appon belül. Ugyanúgy adja át a hívásodat a Gripnek, ahogy egy ügynöké érkezik, így mindkettő ugyanazokat az eszközöket kapja. Csak olyat használ, ami minden Macen megvan, és Node sem kell hozzá.",
+					"Ha a Grip nem fut, a parancs elindítja a menüsoron, és legfeljebb 20 másodpercet vár rá. Ablak nem nyílik.",
+					"Kiírja a választ, utána pedig az adatokat JSON-ként. A képek egy ideiglenes mappába kerülnek, és az útvonalukat kapod meg. A kilépési kód 0, ha a hívás sikerült, 1, ha nem, és 2, ha elírás van a JSON-ben.",
+					"Van egy dolog, ami egy szkriptben meg fog viccelni. Egy hívás sosem tart 45 másodpercnél tovább, mert az ügynökappok nagyjából egy perc után nem várnak tovább. Egy hosszabb demónál egy `id`-t és a `running` állapotot kapod vissza, és a kilépési kód ilyenkor is 0. Hívd meg a `grip export_status` parancsot ezzel az `id`-vel, amíg az állapot `done` nem lesz.",
+					"Az útvonalat is a válaszból olvasd ki. Az exportálás soha nem ír felül egy fájlt sem, így a második `Demo.mp4` kap a nevébe egy számot.",
+					"Olyan parancs nincs, amelyik felvenné a képernyődet, amikor senki sincs ott. A `record_demo` weboldalakat vesz fel, a `grip://record` pedig megvár téged."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Elindíthat egy felvételt egy link valamelyik weboldalon?",
+				"answer": "Nem. A `grip://record` legfeljebb a kijelölőt nyitja meg. Amíg nem nyomsz `↩︎`-t, a Grip semmit sem vesz fel."
+			},
+			{
+				"question": "Hogyan állítom be a Raycastben?",
+				"answer": "Elmented benne a `grip://` linket, és adsz neki egy gyorsbillentyűt. [Ez az útmutató](guides/how-to-start-a-screen-recording-from-raycast) megmutatja a lépéseket."
+			},
+			{
+				"question": "Fut linuxos buildszerveren?",
+				"answer": "Nem. Apple-chipes Mac kell hozzá, macOS 15 vagy újabb rendszerrel, és rajta a Grip."
+			},
+			{
+				"question": "Vágni és exportálni is tud?",
+				"answer": "Igen. Amit egy ügynök meg tud csinálni, az mind parancs is, például a `grip export_project`. [Az ügynökös szerkesztés oldalán](features/agent-editing) ott van, mit tudnak a vágások."
+			}
+		],
+		"related": ["guides/how-to-start-a-screen-recording-from-raycast", "guides/how-to-record-a-web-demo-from-the-terminal", "features/agent-demos"],
+		"audiences": ["developers", "agents", "qa", "open-source-maintainers"]
+	}
+}

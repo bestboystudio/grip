@@ -1,0 +1,250 @@
+{
+	"color-banding": {
+		"title": "色彩斷層（color banding）",
+		"metaTitle": "色彩斷層是什麼？漸層為什麼變成一條一條",
+		"description": "色彩斷層就是本來該平滑的漸層，變成一條一條的色帶。影片裡的深色漸層和陰影為什麼會這樣，又要怎麼消除。",
+		"lede": "平滑的漸層變成一條一條的，就叫色彩斷層（color banding）。你在很暗的電影裡看過：有人拿手電筒照牆壁，光的周圍出現一圈一圈的環。",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "why",
+				"title": "漸層裡為什麼會有線",
+				"body": [
+					"大多數影片從黑到白，只有 [220 階亮度](blog/why-gradients-break-into-rings)。深色背景可能只用到其中十階。把這十階攤在 2,000 像素寬的螢幕上，每一階就是一條 200 像素寬的色帶。",
+					"淺色背景其實也有階梯，只是你看不出來。同樣差一階，在暗的地方變化大得多。",
+					"色帶常常匯出之後才跑出來。編輯器可以用很細的雜點蓋住階梯，匯出時為了省空間，會把雜點丟掉，色帶就回來了。貼出去之前，要看做好的檔案，別只看預覽。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "怎麼改善，用不用 Grip 都一樣",
+				"body": [
+					"選亮一點的[背景](features/backgrounds)，或兩個顏色差得遠一點的漸層。能分的階數變多，每一條色帶就變窄。",
+					"陰影也會這樣。我們的陰影以前又寬又淡，結果裂成一圈一圈的，現在已經收窄了。"
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "GIF 裡的色彩斷層",
+				"body": [
+					"影片能調出幾百萬種顏色。GIF [最多只有 256 種](glossary/gif-palette)，所以漸層到了 GIF 裡，更容易斷成一條一條。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "把位元率調高，能解決嗎？",
+				"answer": "不太能。我們試過，檔案大了好幾倍，色帶還是在。要改的是漸層。"
+			}
+		],
+		"related": [
+			"blog/why-gradients-break-into-rings",
+			"features/backgrounds",
+			"glossary/gif-palette"
+		]
+	},
+	"display-p3": {
+		"title": "Display P3",
+		"metaTitle": "Display P3 是什麼？跟 sRGB 差在哪裡",
+		"description": "Display P3 是 Apple 訂的色域，顏色範圍比 sRGB 更廣。同一個紅色，為什麼到了別人的螢幕上就比較暗沉，放進影片裡又會怎樣。",
+		"lede": "Display P3 是一種色域，也就是一組顏色的範圍，比網頁上常用的 sRGB 更廣。如果同一個紅色，在你的 Mac 上比在同事的螢幕上更紅，可能就是這個原因。那種紅，你的螢幕顯示得出來，同事的不行。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "什麼時候看得出來",
+				"body": [
+					"Display P3 是 [Apple 訂的](https://developer.apple.com/documentation/coregraphics/cgcolorspace/displayp3)，[比 sRGB 大了大約 50%](https://webkit.org/blog/10042/wide-gamut-color-in-css-with-display-p3/)。多出來的全是鮮豔的顏色。灰色的設定頁面，在兩種色域裡看起來一樣。亮綠色的按鈕就不一定了。",
+					"P3 的圖片還帶著一張字條，寫明自己是 P3。有些 App 不看這張字條，把裡面的數字當成 sRGB 來顯示，整張圖就變得有點平淡。如果截圖貼到某個地方以後，顏色沒那麼亮眼了，很可能就是這個原因。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Grip 的截圖和影片",
+				"body": [
+					"Grip 的[截圖](features/one-shortcut)會保留 Display P3，跟 macOS 的截圖一樣，什麼都不用設。",
+					"影片是 sRGB，所以很鮮豔的顏色會打一點折扣。如果有人要看準確的顏色，傳影片時就附一張截圖。如果整部影片都變淡，不只是鮮豔的顏色，[那是另一回事](blog/why-screen-recordings-look-washed-out)。"
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Display P3 和 LUT",
+				"body": [
+					"Display P3 決定一張圖可以有哪些顏色。[LUT](glossary/lut) 改的是它已經有的顏色。"
+				]
+			}
+		],
+		"related": [
+			"blog/why-screen-recordings-look-washed-out",
+			"features/one-shortcut",
+			"glossary/lut"
+		]
+	},
+	"lut": {
+		"title": "LUT",
+		"metaTitle": "LUT 是什麼？.cube 檔案怎麼用",
+		"description": "LUT 是一張對照表，把畫面裡的每個顏色換成另一個。什麼是 .cube 檔案，又怎麼在螢幕錄影裡套到相機畫面上。",
+		"lede": "LUT 是一張表，寫著畫面裡的每個顏色要換成哪個顏色。這三個字母是 lookup table 的縮寫，也就是對照表。它就像手機裡的暖色濾鏡：白色進去，出來是帶點黃的白。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "螢幕錄影用它做什麼",
+				"body": [
+					"用在你的臉上。晚上開著黃光的檯燈錄影，旁邊是乾淨的白色 App，你的臉卻是橘的。換個冷一點的色調，跟旁邊的 App 就搭多了。",
+					"螢幕本身就別動了。那些顏色是有人挑過的，大家應該看到它原本的樣子。",
+					"如果有人傳給你一個 `.cube` 檔案，那就是這張表，存成文字檔。很多 LUT 是給故意拍得又灰又平的攝影機用的，套在一般的網路攝影機上可能會太重，所以先看看膚色對不對。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "在 Grip 裡怎麼用",
+				"body": [
+					{
+						"steps": [
+							"在編輯器裡打開錄影，到「相機」頁籤。",
+							"打開「顏色」，試試「暖色」、「冷色」、「鮮豔」、「底片」或「黑白」。",
+							"要用自己的檔案，就選清單最下面的**載入 .cube LUT⋯**。"
+						]
+					},
+					"它只會改[相機畫面](features/camera-layouts)，別的都不動。強度沒有滑桿可以調。如果某個效果太重，就換一個，或選回「自然」。",
+					"Grip 讀的是 3D LUT。如果它說你的是 1D，就跟傳給你的人要 3D 版。"
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUT 和 Display P3",
+				"body": [
+					"LUT 會改掉畫面裡的顏色。[Display P3](glossary/display-p3) 決定的是，畫面一開始可以有哪些顏色。"
+				]
+			}
+		],
+		"related": [
+			"features/camera-layouts",
+			"glossary/display-p3",
+			"features/backgrounds"
+		]
+	},
+	"motion-blur": {
+		"title": "動態模糊（motion blur）",
+		"metaTitle": "動態模糊（motion blur）是什麼？",
+		"description": "動態模糊就是東西動得很快時，在畫面上留下的殘影。少了它，錄下來的游標為什麼像在跳，要調強、調弱或關掉又該去哪裡。",
+		"lede": "鏡頭拍下畫面的那一刻，東西正好在動，就會拖出一道殘影，這就是動態模糊。對著網路攝影機揮揮手，再把影片暫停。你的手糊成一道，可是播放起來，看著就是在揮手。",
+		"updated": "2026-12-27",
+		"media": {
+			"media": "hero",
+			"alt": "部署清單。游標飛向 Deploy 按鈕，畫面同時放大，一路上兩者都帶著殘影。按下按鈕時，又都變清楚了。",
+			"caption": "畫面推近的時候，盯著文字看。它會糊一下，你卻幾乎不會發現。"
+		},
+		"sections": [
+			{
+				"id": "why",
+				"title": "螢幕錄影為什麼需要它",
+				"body": [
+					"Mac 會在一個位置畫出清楚的游標，再到下一個位置畫一個一樣清楚的。慢慢移動時，兩個位置靠得很近，看起來沒問題。用力一甩，橫越整個螢幕，就只剩幾個分開的箭頭，中間都是空的。游標看起來就像在跳。",
+					"沿著路線加上殘影，這些箭頭又會連成一個動作。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Grip 加在哪裡",
+				"body": [
+					"加在游標上、縮放上，還有移動中的放大鏡上。透過玻璃看到的內容，還是清晰的。動得越快，殘影越長，一停下來就是清楚的。Grip 是錄完之後，才照著一份滑鼠位置的清單，把[游標](features/smooth-cursor)畫上去，所以知道它走了哪條路線。[錄影裡沒有游標，就是因為這樣](blog/why-the-cursor-is-not-in-the-video)。",
+					"動態模糊一開始就是開著的。想調整，就打開「動畫」頁籤，拖「動態模糊」下面的「強度」。拉到最小就是關掉。"
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "動態模糊和影格速率",
+				"body": [
+					"[影格速率](glossary/frame-rate)是一秒有幾張畫面。動態模糊補的是畫面之間的空隙，所以 30 的時候比 60 更需要它。"
+				]
+			}
+		],
+		"related": [
+			"features/smooth-cursor",
+			"glossary/frame-rate",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"gif-palette": {
+		"title": "GIF 調色盤",
+		"metaTitle": "GIF 調色盤是什麼？為什麼只有 256 色",
+		"description": "GIF 調色盤就是 GIF 能用的顏色清單，最多 256 種。把你的 App 做成 GIF，畫面為什麼會有顆粒，又可以怎麼辦。",
+		"lede": "GIF 的顏色都從一份清單裡挑，最多 256 種，這份清單就是它的調色盤（palette）。所以照片存成 GIF，看起來就像從報紙上剪下來的。清單上沒有的顏色，只好用小點湊出來。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "你的 App 會變成什麼樣子",
+				"body": [
+					"大多數 App 的視窗都沒問題。白色、幾種灰色，加一個藍色按鈕，256 色很夠用了。然後出現一張照片、一片漸層，或一道柔和的陰影。這時候，GIF 只好拿手邊有的顏色，用小點混出來。",
+					"如果從頭到尾只有一份清單，就更糟了。清單要是照登入頁面做的，後面的相簿也只能用登入頁面的顏色。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Grip 怎麼挑顏色",
+				"body": [
+					"換場景的時候，[Grip 會做一份新的調色盤](features/gif-export)，只要還適合畫面，就一直用下去。所以你打字的時候，顏色不會閃。白色頁面這種大片單色，會最先拿到一模一樣的顏色。",
+					"顏色不能自己設定。如果 GIF 還是有顆粒，就是畫面裡的東西太多了。把桌布拿掉，或別讓照片入鏡。兩種都沒用的話，就傳 MP4。"
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "小點還是色帶",
+				"body": [
+					"小點是用來掩飾少了某個顏色的。沒有小點，漸層就會變成一條一條，那就是[色彩斷層](glossary/color-banding)。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "GIF 為什麼只有 256 色？",
+				"answer": "因為 GIF 存的不是每個像素的顏色，而是一個編號，指向清單裡的顏色。[這個格式](https://www.w3.org/Graphics/GIF/spec-gif89a.txt)的清單，最多就只放得下 256 個。"
+			}
+		],
+		"related": [
+			"features/gif-export",
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif"
+		]
+	},
+	"mask": {
+		"title": "遮罩（mask）",
+		"metaTitle": "遮罩（mask）是什麼？",
+		"description": "遮罩就是畫面裡單獨套用效果的一塊，例如蓋住姓名的模糊。影片一放大，模糊為什麼會跑掉，又該怎麼避免。",
+		"lede": "遮罩是在畫面上框出一塊，效果只落在那裡，別的地方都不動。新聞裡模糊掉的車牌就是一個例子。車牌在遮罩底下，周圍的街道還是拍到的樣子。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "為什麼需要遮罩，它又怎麼會跑掉",
+				"body": [
+					"側邊欄裡有客戶的電子郵件，偏偏這一段你不想再錄一次。你把它弄模糊，看起來沒問題。接著影片放大，電子郵件往左上角移動，模糊卻還留在原地。",
+					"遮罩如果蓋在做好的畫面上，就會這樣。它得蓋在錄影上，而且要在放大之前，兩個才會一起動。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Grip 裡的遮罩",
+				"body": [
+					"按 `B`，從要遮的地方拖過去。遮罩[釘在錄下來的螢幕上](features/video-blur)，所以放大時姓名變大，模糊也會跟著變大。在時間軸上對它按右鍵，還有另外兩種。「馬賽克」把那塊變成一格格的色塊，「突顯」讓周圍全部變暗。",
+					"頁面捲動時，遮罩不會跟著走。[這篇教學](guides/how-to-blur-part-of-a-video-on-mac)會告訴你這時該怎麼辦。還有，姓名仍然在你的專案裡，就在遮罩底下，所以要傳給別人的，是匯出的影片。"
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "該用遮罩還是裁切",
+				"body": [
+					"[裁切](guides/how-to-crop-a-screen-recording-on-mac)會切掉整部影片的邊。用遮罩，畫面還是一樣大，只蓋住一個地方，要蓋多久由你決定。"
+				]
+			}
+		],
+		"related": [
+			"features/video-blur",
+			"guides/how-to-blur-part-of-a-video-on-mac",
+			"use/hide-customer-data"
+		]
+	}
+}

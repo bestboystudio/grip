@@ -14,6 +14,7 @@ import { BrowserWindow, ipcMain, powerSaveBlocker, type IpcMainInvokeEvent, type
 import type { EncoderConfig, Packet } from '../native/index.d.ts'
 import { native } from './native.ts'
 import { openWindow } from './windows.ts'
+import { t } from '../src/shared/i18n.ts'
 
 /** Px under the frame for its index (native/src/encode.rs STRIP). */
 const STRIP = 8
@@ -106,7 +107,7 @@ function arm(s: Session) {
   clearTimeout(s.timer)
   s.timer = setTimeout(() => {
     if (!s.waiters.length) return
-    if (Date.now() - s.painted > DEAD_MS) s.error = new Error(`The export window stopped drawing: no frame in ${DEAD_MS / 1000} s.`)
+    if (Date.now() - s.painted > DEAD_MS) s.error = new Error(t('The export window stopped drawing: no frame in {s} s.', { s: DEAD_MS / 1000 }))
     s.missed = true
     answer(s)
   }, MISSED_MS)
@@ -140,7 +141,7 @@ function end(id: number): Packet[] {
   if (!s) return []
   windows.set(id, null)
   clearTimeout(s.timer)
-  s.error ??= new Error('The video encoder closed.')
+  s.error ??= new Error(t('The video encoder closed.'))
   answer(s) // a frame still waited on never comes
   if (awake >= 0 && ![...windows.values()].some(Boolean)) {
     powerSaveBlocker.stop(awake)

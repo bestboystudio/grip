@@ -16,6 +16,7 @@ import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { basename, dirname, extname, join, relative, resolve } from 'node:path'
 import { log } from './log.ts'
 import { native } from './native.ts'
+import { localized } from '../src/shared/messages.ts'
 import type { AudioSource, Project } from '../src/shared/project.ts'
 import { bundleArg, projectEvents, readProject, updateProject } from './projects.ts'
 import { begin } from './work.ts'
@@ -104,7 +105,7 @@ async function pass(bundle: string, src: AudioSource, find: (p: Project) => Audi
   const before = retry ? null : await failedBefore(bundle, src.file, 'voice')
   if (before !== null) {
     said(`skipped, it failed before: ${before}`)
-    if (mic) broadcast('audio:analyzed', { bundle, error: before })
+    if (mic) broadcast('audio:analyzed', { bundle, error: localized(before) })
     return
   }
   if (signal.aborted) return // aborted before it began (a quit already confirmed)
@@ -134,7 +135,7 @@ async function pass(bundle: string, src: AudioSource, find: (p: Project) => Audi
     const error = e instanceof Error ? e.message : String(e)
     said(`failed: ${error}`)
     await rememberFailure(bundle, src.file, 'voice', error)
-    if (mic) broadcast('audio:analyzed', { bundle, error })
+    if (mic) broadcast('audio:analyzed', { bundle, error: localized(error) })
   }
 }
 

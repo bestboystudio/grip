@@ -37,6 +37,7 @@
 
 <script lang="ts">
   import { edit, selection } from '../../../lib/doc.svelte.ts'
+  import { number, percent, t } from '../../../shared/i18n.ts'
   import type { Voiceover } from '../../../shared/project.ts'
   import * as A from '../timeline/actions.svelte.ts'
   import Section from '../../../ui/Section.svelte'
@@ -48,7 +49,7 @@
 
   const project = $derived(doc.project!)
   const a = $derived(project.audio)
-  const pct = (v: number) => `${Math.round(v * 100)}%`
+  const pct = (v: number) => number(v, { style: 'percent' })
   // The voiceovers selected on the timeline: the first one's settings show, and changes go to all of them.
   const vos = $derived(project.voiceovers.filter((v) => selection.ids.includes(v.id)))
   const vo = $derived(vos[0])
@@ -66,9 +67,9 @@
   let error = $state('')
   // The voice track plays as soon as it exists; a newer pass replacing it reports progress too.
   const enhanceHint = $derived(
-    !a.mic.enhance || (project.sources.mic?.voice && voice.progress === null) ? 'Removes background noise, softens harsh S sounds, and evens out your level.'
-    : voice.failed ? `Voice enhancement failed: ${voice.failed}`
-    : `Enhancing your voice… ${Math.round((voice.progress ?? 0) * 100)}%`,
+    !a.mic.enhance || (project.sources.mic?.voice && voice.progress === null) ? t('Removes background noise, softens harsh S sounds, and evens out your level.')
+    : voice.failed ? t('Voice enhancement failed: {reason}', { reason: voice.failed })
+    : t('Enhancing your voice… {pct}', { pct: percent(voice.progress ?? 0) }),
   )
 
   async function addMusic() {
@@ -83,60 +84,60 @@
 </script>
 
 {#if vo}
-  <Section title="Voiceover">
+  <Section title={t('Voiceover')}>
     {#snippet aside()}
-      <button class="icon-btn mute" aria-pressed={!!vo.muted} onclick={A.toggleVoiceovers} {@attach tooltip(vo.muted ? 'Unmute voiceover' : 'Mute voiceover')}>
+      <button class="icon-btn mute" aria-pressed={!!vo.muted} onclick={A.toggleVoiceovers} {@attach tooltip(vo.muted ? t('Unmute voiceover') : t('Mute voiceover'))}>
         <Icon name={vo.muted ? 'muted' : 'sound'} size={16} />
       </button>
     {/snippet}
-    <Slider label="Volume" value={vo.volume} min={0} max={2} step={0.01} initial={1} disabled={vo.muted} format={pct} onchange={(v, m) => setVo({ volume: v }, m)} />
+    <Slider label={t('Volume')} value={vo.volume} min={0} max={2} step={0.01} initial={1} disabled={vo.muted} format={pct} onchange={(v, m) => setVo({ volume: v }, m)} />
     {#if project.sources.mic}
-      <Toggle label="Mute the recording’s mic under it" checked={vo.duck} disabled={vo.muted} onchange={(v) => setVo({ duck: v })} />
+      <Toggle label={t('Mute the recording’s mic under it')} checked={vo.duck} disabled={vo.muted} onchange={(v) => setVo({ duck: v })} />
     {/if}
-    <Toggle label="Enhance voice" checked={vo.enhance} disabled={vo.muted} onchange={(v) => setVo({ enhance: v })} />
+    <Toggle label={t('Enhance voice')} checked={vo.enhance} disabled={vo.muted} onchange={(v) => setVo({ enhance: v })} />
     <div class="vo-buttons">
-      <button class="btn" disabled={vos.length > 1} onclick={A.recordAgain}><Icon name="mic" size={15} />Record again</button>
-      <button class="btn" onclick={deleteVo}><Icon name="trash" size={15} />Delete</button>
+      <button class="btn" disabled={vos.length > 1} onclick={A.recordAgain}><Icon name="mic" size={15} />{t('Record again')}</button>
+      <button class="btn" onclick={deleteVo}><Icon name="trash" size={15} />{t('Delete')}</button>
     </div>
   </Section>
 {/if}
 
 {#if project.sources.mic}
-  <Section title="Microphone">
+  <Section title={t('Microphone')}>
     {#snippet aside()}
-      <button class="icon-btn mute" aria-pressed={a.mic.muted} onclick={() => edit((p) => (p.audio.mic.muted = !p.audio.mic.muted))} {@attach tooltip(a.mic.muted ? 'Unmute microphone' : 'Mute microphone')}>
+      <button class="icon-btn mute" aria-pressed={a.mic.muted} onclick={() => edit((p) => (p.audio.mic.muted = !p.audio.mic.muted))} {@attach tooltip(a.mic.muted ? t('Unmute microphone') : t('Mute microphone'))}>
         <Icon name={a.mic.muted ? 'muted' : 'sound'} size={16} />
       </button>
     {/snippet}
-    <Slider label="Volume" value={a.mic.volume} min={0} max={2} step={0.01} initial={1} disabled={a.mic.muted} format={pct} onchange={(v, m) => edit((p) => (p.audio.mic.volume = v), m)} />
-    <Toggle label="Enhance voice" hint={enhanceHint} checked={a.mic.enhance} disabled={a.mic.muted} onchange={(v) => (edit((p) => (p.audio.mic.enhance = v)), v && ensureVoice(true))} />
+    <Slider label={t('Volume')} value={a.mic.volume} min={0} max={2} step={0.01} initial={1} disabled={a.mic.muted} format={pct} onchange={(v, m) => edit((p) => (p.audio.mic.volume = v), m)} />
+    <Toggle label={t('Enhance voice')} hint={enhanceHint} checked={a.mic.enhance} disabled={a.mic.muted} onchange={(v) => (edit((p) => (p.audio.mic.enhance = v)), v && ensureVoice(true))} />
   </Section>
 {/if}
 
 {#if project.sources.system}
-  <Section title="System audio">
+  <Section title={t('System audio')}>
     {#snippet aside()}
-      <button class="icon-btn mute" aria-pressed={a.system.muted} onclick={() => edit((p) => (p.audio.system.muted = !p.audio.system.muted))} {@attach tooltip(a.system.muted ? 'Unmute system audio' : 'Mute system audio')}>
+      <button class="icon-btn mute" aria-pressed={a.system.muted} onclick={() => edit((p) => (p.audio.system.muted = !p.audio.system.muted))} {@attach tooltip(a.system.muted ? t('Unmute system audio') : t('Mute system audio'))}>
         <Icon name={a.system.muted ? 'muted' : 'sound'} size={16} />
       </button>
     {/snippet}
-    <Slider label="Volume" value={a.system.volume} min={0} max={2} step={0.01} initial={1} disabled={a.system.muted} format={pct} onchange={(v, m) => edit((p) => (p.audio.system.volume = v), m)} />
+    <Slider label={t('Volume')} value={a.system.volume} min={0} max={2} step={0.01} initial={1} disabled={a.system.muted} format={pct} onchange={(v, m) => edit((p) => (p.audio.system.volume = v), m)} />
   </Section>
 {/if}
 
-<Section title="Music">
+<Section title={t('Music')}>
   {#if a.music}
     {@const music = a.music}
     <div class="file">
       <Icon name="music" size={16} />
       <span title={music.file}>{music.file.split('/').pop()}</span>
-      <button class="icon-btn small" onclick={addMusic} {@attach tooltip('Replace music')}><Icon name="upload" size={14} /></button>
-      <button class="icon-btn small" onclick={() => edit((p) => delete p.audio.music)} {@attach tooltip('Remove music')}><Icon name="trash" size={14} /></button>
+      <button class="icon-btn small" onclick={addMusic} {@attach tooltip(t('Replace music'))}><Icon name="upload" size={14} /></button>
+      <button class="icon-btn small" onclick={() => edit((p) => delete p.audio.music)} {@attach tooltip(t('Remove music'))}><Icon name="trash" size={14} /></button>
     </div>
-    <Slider label="Volume" value={music.volume} min={0} max={1} step={0.01} initial={0.25} format={pct} onchange={(v, m) => edit((p) => p.audio.music && (p.audio.music.volume = v), m)} />
+    <Slider label={t('Volume')} value={music.volume} min={0} max={1} step={0.01} initial={0.25} format={pct} onchange={(v, m) => edit((p) => p.audio.music && (p.audio.music.volume = v), m)} />
   {:else}
-    <button class="btn wide" onclick={addMusic}><Icon name="plus" size={15} />Add background music…</button>
-    <p class="hint">Plays under the whole video, in sync with the timeline.</p>
+    <button class="btn wide" onclick={addMusic}><Icon name="plus" size={15} />{t('Add background music…')}</button>
+    <p class="hint">{t('Plays under the whole video, in sync with the timeline.')}</p>
   {/if}
   {#if error}<p class="error" role="alert">{error}</p>{/if}
 </Section>
@@ -148,8 +149,8 @@
   .file span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg-default); font-size: 12.5px; }
   .small { width: 24px; height: 24px; }
   .wide { width: 100%; }
-  .vo-buttons { display: flex; gap: 6px; margin-top: 8px; }
-  .vo-buttons .btn { flex: 1; min-width: 0; }
+  .vo-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .vo-buttons .btn { flex: 1; }
   .hint { margin: 6px 0 0; font-size: 11.5px; color: var(--fg-faint); }
   .error { margin: 6px 0 0; font-size: 12px; color: var(--error-content); }
 </style>

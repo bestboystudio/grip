@@ -19,7 +19,7 @@
 // Checks run every few hours, less often after the feed answers with an error (a day at most), and
 // never in the first minute after a wake, while the network comes back. One log line per decision.
 //
-// IPC: update:restart     the toolbar's and the card's Restart to Update
+// IPC: update:restart     the toolbar's and the card's Restart to update
 //      update:later       the toolbar's and the card's Later: that version off the toolbar for a day,
 //                         across restarts (settings.updateLater); a newer one shows at once
 //      update:state -> Card   the card's content, pushed as "update:state" on change
@@ -47,6 +47,7 @@ import { awayRefusal, cue, heldWhileAway, nextCheck, offered, readCue, readLater
 import { inFlight, quitCancelled, quitConfirmed, quitSettled } from '../work.ts'
 import { log } from '../log.ts'
 import { count } from '../usage.ts'
+import { t } from '../../src/shared/i18n.ts'
 
 /** Loaded by startUpdates: its ~20 ms of modules stay out of the launch. */
 let autoUpdater: AppUpdater
@@ -175,7 +176,7 @@ export const readyVersion = () => (state === 'ready' ? version : '')
 /** The update the recording toolbar offers: the ready one, unless that version was put off (Later). */
 export const toolbarUpdate = () => offered(readyVersion(), later(), Date.now())
 /** The check or download under way while no update waits, for the menu bar icon; '' otherwise. */
-export const updateActivity = () => (state === 'checking' ? 'Checking for updates…' : state === 'downloading' ? 'Downloading an update…' : '')
+export const updateActivity = () => (state === 'checking' ? t('Checking for updates…') : state === 'downloading' ? t('Downloading an update…') : '')
 
 const hoursTo = (t: number) => `${((t - Date.now()) / 3_600_000).toFixed(1)} h`
 
@@ -233,7 +234,7 @@ function watch() {
   clearTimeout(stall)
   stall = setTimeout(() => {
     log(`[update] download of ${next} given up: nothing from it for ${STALL / 1000} s`)
-    outcome = { step: 'download-failed', version: next, error: 'The download stopped responding. Try again.' }
+    outcome = { step: 'download-failed', version: next, error: t('The download stopped responding. Try again.') }
     settle()
   }, STALL)
 }
@@ -313,8 +314,8 @@ export function restartedToUpdate(): boolean {
 
 export function updateMenuItems(): MenuItemConstructorOptions[] {
   if (!app.isPackaged) return []
-  if (state === 'ready') return [{ label: 'Restart to Update', click: restartToUpdate }]
-  const label = { idle: 'Check for Updates…', checking: 'Checking for Updates…', downloading: 'Downloading Update…' }[state]
+  if (state === 'ready') return [{ label: t('Restart to Update'), click: restartToUpdate }]
+  const label = { idle: t('Check for Updates…'), checking: t('Checking for Updates…'), downloading: t('Downloading Update…') }[state]
   return [{ label, click: ask }]
 }
 

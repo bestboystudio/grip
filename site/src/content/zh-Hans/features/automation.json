@@ -1,0 +1,244 @@
+{
+	"agent-demos": {
+		"title": "智能体改了什么，让它自己录给你看",
+		"description": "AI 智能体可以给你的网页应用录一段演示。Grip 是 MCP 服务器，智能体用 record_demo 在页面里一步步点过去，做出 MP4 和 GIF。",
+		"lede": "Pull Request（PR）上写着：优化了筛选器。到底优化了什么？你得放下手头的事，拉下分支，把 App 跑起来。或者，让写它的智能体演示给你看。跟它要一段演示，它就用 Grip 的 `record_demo` 打开页面，把新筛选器点一遍，再交给你一个 MP4 和一个 GIF。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "怎么让它录",
+				"body": [
+					{
+						"steps": [
+							"把 Grip 加到智能体里，加一次就行。要复制的那一行，在“设置”的“智能体”里。",
+							"让你的 App 跑着，比如在 localhost 上。",
+							"跟它说：“用 Grip 把新筛选器录下来，视频放进 PR。”",
+							"先自己看一遍，再给别人看。"
+						]
+					},
+					"Claude Code 用的是这一行：",
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					{
+						"list": [
+							"**一段只讲一件事。**一段演示最多 30 步，讲一处改动，半分钟足够了。",
+							"**审完又改了？**把第一段演示的链接给智能体。新视频会放到同一个链接后面，PR 里不用再发一条评论。",
+							"**步骤可以起名字。**在链接页面上，它们会变成章节，比如“按日期筛选”。",
+							"**放不放大，看你的设置。**在“设置”里打开[自动缩放](features/auto-zoom)，演示才会放大；你不去打开，它就一直关着。打开后，一开始是“轻微”，这一档下，默认大小 1440 × 900 的页面会一直完整显示。“适中”放大到 1.3×，“特写”放大到 1.65×。没开自动缩放，也可以让智能体加一个缩放，再导出一次。"
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "谁用得上",
+				"body": [
+					{
+						"list": [
+							"[**用智能体写代码的人**](for/agents)：智能体说做完了。你花十二秒，看着筛选器好好地干活，再去读 diff，从头到尾没离开这个对话。",
+							"[**开发者**](for/developers)：你正埋头改另一个文件。它录的页面不会出现在你的屏幕上，它还有自己的光标，所以你的光标停在哪儿，就还在哪儿。",
+							"[**开源项目维护者**](for/open-source-maintainers)：一个素不相识的人提交了新的日期选择器。最上面就有一段视频，代码一行都还没拉下来，你就看出它在周视图里不对。",
+							"[**测试和 QA**](for/qa)：演示就是一张清单：点这里，输入那个，等“已保存”出现。改完以后，智能体照着同一张清单再跑一遍，两段视频步骤一样，正好对比。"
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "背后的原理",
+				"body": [
+					"Grip 在一个从不显示的窗口里打开页面，画面直接从窗口里取。录的不是屏幕，所以你的桌面、消息和其他浏览器标签页都进不去。也正因为这样，它不需要“录屏与系统录音”权限。",
+					"点击和按键都是真实的输入。光标像手一样移动：按钮远，就比近的多走一会儿，路线也带点弧度。打字大约每秒十二个字母，快慢略有不匀。",
+					"点击之前，Grip 会把按钮滚动到看得见的地方，等到没有东西挡着它，它自己也停稳了。要是 10 秒还等不到，演示就停下。智能体会知道是哪一步、什么原因，还会拿到一张页面的截图，而这一遍录的，Grip 一点都不留。全部顺利的话，智能体每一步都会拿到一帧，可以看看自己录了什么。",
+					"每段演示开始时都没有登录，因为那个窗口每次都会忘掉 cookie。你的 App 要是得登录，登录就是步骤的一部分，所以给它建一个测试账户。",
+					"它只录网页。Mac App、桌面和手机，还是得你自己录。也没有声音，不过演示就是一个普通的 Grip 项目，打开它，[对着画面讲](features/voiceover)就行。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "哪些智能体能用？",
+				"answer": "Claude Code、Codex、Grok Build（原 Cursor），以及其他支持 [MCP](glossary/mcp-server) 的 App。要是你的智能体只有 shell，可以运行 [grip 命令](features/automation)。"
+			},
+			{
+				"question": "视频会传到网上吗？",
+				"answer": "你要链接时才会，而且 Grip 得先登录。不要链接，得到的就是你 Mac 上的两个文件，放在上次导出用的文件夹里；还没导出过，就在桌面上。"
+			},
+			{
+				"question": "页面弹出“确定吗？”，会怎么样？",
+				"answer": "要是浏览器自己的对话框，回答一律是“否”，视频里也看不到这个框。要是你页面里的对话框，就和别的按钮一样点。"
+			},
+			{
+				"question": "用 Grip 需要什么？",
+				"answer": "需要搭载 Apple 芯片的 Mac，系统是 macOS 15 或更高版本。Grip 免费，而且开源。"
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "features/agent-editing"],
+		"audiences": ["agents", "developers", "open-source-maintainers", "qa"]
+	},
+	"agent-editing": {
+		"title": "视频让 AI 智能体来剪",
+		"description": "在 Mac 上让 Claude 或别的 AI 智能体剪录屏：通过 MCP 剪掉 um 这类语气词，放大重点，加上字幕，每一轮改动都能撤销。",
+		"lede": "那段录屏，你本来就没打算剪。它从星期二放到现在，里面有十一个“um”，还有一大段在等页面加载。那就交给智能体：剪掉语气词，放大导出按钮，加上字幕（不支持中文语音）。改动直接落在打开的编辑器里，你看着就行。不满意，按一下 `⌘Z`，这一轮全都撤回来。",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "终端里，有人让智能体剪掉一个 Grip 项目里的语气词，在一次点击处放大，再打开字幕。旁边的编辑器里，剪辑和缩放一个个落到时间线上，接着播放剪好的视频。",
+			"caption": "左边是要求，右边的时间线照着做。"
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "怎么交给它",
+				"body": [
+					{
+						"steps": [
+							"把 Grip 加到智能体里，加一次就行。要复制的那一行，在“设置”的“智能体”里。",
+							"在 Grip 的编辑器里打开录屏，别关。",
+							"说你要什么：“剪掉语气词，缩短停顿，放大导出按钮，再加上字幕。”",
+							"放一遍。不满意就按 `⌘Z`，或者说说要改哪里。",
+							"跟它要 MP4，或者要一个链接。"
+						]
+					},
+					{
+						"list": [
+							"**有稿子就给它。**字幕会照着稿子来，名字和逗号都一样。",
+							"**用话来指。**说一句“我讲到价格时放大”就够了。每个词的时间、每次点击的位置，智能体都拿得到。",
+							"**第一次加字幕要久一点。**Grip 会下载一次语音模型，约 670 MB，之后就在你的 Mac 上生成字幕。"
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "谁用得上",
+				"body": [
+					{
+						"list": [
+							"[**用智能体写代码的人**](for/agents)：你打一行字，说清语气词和导出按钮的事，就回去写代码。再一抬头，视频已经剪好了。",
+							"[**独立创业者**](for/founders)：你在回邮件，更新日志的视频在一旁剪着。有一刀你很不喜欢，就让它找回来，它就回来了，因为录屏从来没变过。",
+							"[**产品经理**](for/product-managers)：链接上有九条评论，其中三条说的是字幕里同一个错字。智能体把评论全看完，改好字幕，分享新剪的视频，再逐条回复。",
+							"[**做视频的人**](for/creators)：你是照着稿子念的，可嘉宾的名字，字幕里还是有两种拼法。把稿子贴进去，每条字幕里就都一样了。"
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "背后的原理",
+				"body": [
+					"要什么，由智能体来说；怎么做，由 Grip 来算。“剪掉语气词”运行的代码，和“文字稿”标签页里的按钮是同一段。要是一刀会落在某个词中间，切点就挪到这个词的边上。",
+					"这样分工，小模型就少出错。它不用数着词去找 um。不过，它自己想剪一刀，或者加一个缩放，还是得由它来选时间。[这件事我们写了一篇](blog/small-models-make-the-same-video)。",
+					"每一轮结束，Grip 都会回答还有哪里不对：某个缩放太短，看不清；或者切点到了，镜头还在动。该怎么改就写在旁边，智能体可以直接发回来。它也可以要成片里的任何一帧，看看自己剪得怎么样。",
+					"一轮里的改动是一起落下的。只要有一项说不通，就一项都不做，智能体也会知道是哪一项。",
+					"编辑器记得开着。项目要是关着，智能体就直接写进它的文件，之后按 `⌘Z` 也没东西可撤销。",
+					"它能剪，能变速，能缩放，也能加字幕。壁纸、音乐、遮罩和摄像头布局，还是得你来。它也没有办法删掉任何一段录屏。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "我的录屏会发给 AI 公司吗？",
+				"answer": "Grip 会把文字稿、你的点击和智能体要的那几帧交给它，智能体 App 再发给自己的模型。要是那个画面不能给外人看，就自己剪。"
+			},
+			{
+				"question": "哪些智能体能用？",
+				"answer": "Claude Code、[Claude Desktop](agents/claude-desktop)、Codex、Grok Build（原 Cursor），以及其他支持 [MCP](glossary/mcp-server) 的 App。"
+			},
+			{
+				"question": "它能替我录屏吗？",
+				"answer": "不能，开始录制得你来按。它能自己录的只有一样，就是[网页](features/agent-demos)。"
+			},
+			{
+				"question": "要注册 Grip 账户吗？",
+				"answer": "剪辑和导出都不用。想要链接，或者想让智能体回复链接上的评论，才要登录。"
+			},
+			{
+				"question": "Grip 能在哪些 Mac 上用？",
+				"answer": "搭载 Apple 芯片、系统是 macOS 15 或更高版本的 Mac。Grip 免费，智能体要花多少钱，看它的开发商。"
+			}
+		],
+		"related": ["use/agent-edits-your-video", "agents/claude-desktop", "blog/small-models-make-the-same-video"],
+		"audiences": ["agents", "founders", "product-managers", "creators"]
+	},
+	"automation": {
+		"title": "用脚本、Raycast 或 shell 控制 Grip",
+		"description": "带命令行的 Mac 录屏软件：grip 命令照着 JSON 文件录下网页操作，grip:// 链接从 Raycast 打开录制浮层。",
+		"lede": "同一个页面，同样的九次点击，每次发布都来一遍。到第四次发布，你点得快了一点；到第六次，你漏了一步。把这些点击写下来，写一次就够。`grip` 命令照着仓库里的文件来录，`grip://` 链接可以从 Raycast、快捷指令或测试计划里打开录制浮层。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "要输入什么",
+				"body": [
+					"这个命令随 App 一起装好了。运行下面这行，它会列出自己能做什么：",
+					{ "code": "/Applications/Grip.app/Contents/Resources/grip" },
+					{
+						"steps": [
+							"在你的 `PATH` 里放一个指向它的软链接，以后输入 `grip` 就行。",
+							"把页面和点击存成 `demo.json`。",
+							"运行 `grip record_demo < demo.json`。",
+							"MP4 和 GIF 的路径，就在它打印出来的内容里。"
+						]
+					},
+					"一个小的 `demo.json` 长这样：",
+					{ "code": "{\n  \"url\": \"http://localhost:5173\",\n  \"steps\": [\n    { \"type\": \"Ship it\", \"into\": \"#task\", \"say\": \"Add a task\" },\n    { \"click\": \"text=Add task\" },\n    { \"wait\": \"text=\\\"Ship it\\\"\" }\n  ]\n}" },
+					"链接放在哪里都行，只要那里能打开 URL。在 shell 里，用 `open`：",
+					{ "code": "open \"grip://record?mode=area\"\nopen \"grip://stop\"\nopen \"grip://open?path=/Users/me/Movies/Demo.grip\"" },
+					{
+						"list": [
+							"**`grip://record` 打开浮层。**要开始录，还是得按 `↩︎`。模式可以是 `area`、`window`、`display` 或 `device`，不写就用你上次的。",
+							"**`grip://stop` 停止录制，**和按你的快捷键一样。"
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "谁用得上",
+				"body": [
+					{
+						"list": [
+							"[**开发者**](for/developers)：发布脚本会录下新版本。有人给按钮改了名字，第 3 步找不到它，脚本就报错停下了。在这里发现，总比写进更新说明才发现好。",
+							"[**用智能体写代码的人**](for/agents)：你的智能体有 shell，没有 MCP。它运行 `grip get_project`，读完 JSON 就动手剪。",
+							"[**测试和 QA**](for/qa)：测试计划的第 1 步，以前得解释该选哪种模式。现在换成一个带 `mode=window` 的链接，点一下就能录。",
+							"[**开源项目维护者**](for/open-source-maintainers)：README 里的演示，就是代码旁边的一个 JSON 文件。工具栏改了，把命令再跑一遍，新的 GIF 就有了。"
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "背后的原理",
+				"body": [
+					"`grip` 是 App 里的一个小 shell 脚本。它把你的调用交给 Grip，走的路和智能体的调用一样，所以两边的工具也一样。它只用每台 Mac 都有的东西，不用装 Node。",
+					"Grip 没在运行的话，这个命令会在菜单栏里启动它，最多等 20 秒，不会打开任何窗口。",
+					"它先打印回答，再把数据打印成 JSON。图片存进临时文件夹，你拿到的是路径。调用成功，退出码是 0；失败是 1；你的 JSON 写错了，就是 2。",
+					"写脚本时，有一处会坑到你。一次调用绝不会超过 45 秒，因为智能体 App 等上一分钟左右就不等了。演示再长一点，回答就是一个 `id` 加上状态 `running`，退出码也是 0。拿这个 `id` 去调用 `grip export_status`，直到状态变成 `done`。",
+					"路径也要从回答里读。导出从不覆盖已有的文件，所以第二个 `Demo.mp4` 会带上编号。",
+					"没有哪个命令能在没人的时候开始录你的屏幕。`record_demo` 录的是网页，`grip://record` 会等你来按。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "某个网站上的链接，能让 Grip 开始录制吗？",
+				"answer": "不能。`grip://record` 最多只能打开浮层。你不按 `↩︎`，什么都不会录。"
+			},
+			{
+				"question": "怎么在 Raycast 里设置？",
+				"answer": "把 `grip://` 链接保存在那里，再给它设一组快捷键。[这篇教程](guides/how-to-start-a-screen-recording-from-raycast)写了每一步。"
+			},
+			{
+				"question": "能在 Linux 构建服务器上运行吗？",
+				"answer": "不能。需要搭载 Apple 芯片的 Mac，系统是 macOS 15 或更高版本，还要装好 Grip。"
+			},
+			{
+				"question": "也能剪辑和导出吗？",
+				"answer": "能。智能体能做的，都有对应的命令，比如 `grip export_project`。具体能剪些什么，看[智能体剪辑](features/agent-editing)。"
+			}
+		],
+		"related": ["guides/how-to-start-a-screen-recording-from-raycast", "guides/how-to-record-a-web-demo-from-the-terminal", "features/agent-demos"],
+		"audiences": ["developers", "agents", "qa", "open-source-maintainers"]
+	}
+}

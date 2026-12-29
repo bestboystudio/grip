@@ -5,11 +5,11 @@
 // prepareOverlays maps every item through the one time map once per project revision and output size;
 // clicksAt / drawingsAt / keystrokesAt / captionAt are pure lookups, so any frame renders alone, in any order.
 
-import { carryToOutput, mapRange, toOutput, type TimeMap } from '../../shared/timemap.ts'
+import { carryToOutputs, mapRange, toOutputs, type TimeMap } from '../../shared/timemap.ts'
 import type { InputEvent, Modifier } from '../../shared/events.ts'
 import type { Style } from '../../shared/project.ts'
 import { outputSize, type Caption, type Click, type Drawing, type Keystroke, type Scene, type SceneInput } from '../scene.ts'
-import { screenAt, type prepareLayout } from '../layout.ts'
+import { fitScale, screenAt, type prepareLayout } from '../layout.ts'
 import { easeOut } from '../motion/spring.ts'
 import { captionCues } from '../transcript/index.ts'
 import { paintStroke, strokesFromEvents, visibleStrokes, type Stroke } from './drawings.ts'
@@ -118,6 +118,7 @@ export function prepareOverlays(input: SceneInput, map: TimeMap, layout: ReturnT
     layout,
     unit,
     clicks: clickTimes(input.events, map),
+    clickUnit: unit * fitScale(layout), // px per unit of a click effect
     strokes: drawnStrokes(input.events, map),
     keys,
     keyReach, // max visible-until over keys[0..i], so lookups can stop scanning back early
@@ -139,15 +140,12 @@ function scan(events: InputEvent[]) {
 }
 
 const LONGEST = Math.max(...Object.values(CLICK_FX).map((fx) => fx.life))
-/** Output start of each click's effect, and `from`, where it shows: a click inside a cut still plays the
- *  rest of its effect over the footage kept right after it, as that footage showed it before the cut. */
+/** Output start of each click's effect, in every copy of its clip, and `from`, where it shows: a click inside a cut
+ *  still plays the rest of its effect over the footage kept right after it, as that footage showed it before the cut. */
 function clickTimes(events: InputEvent[], map: TimeMap) {
-  const out: Array<{ start: number; from: number; x: number; y: number }> = []
-  for (const e of scan(events).downs) {
-    const at = carryToOutput(map, e.t, LONGEST)
-    if (at) out.push({ start: at.out, from: at.from, x: e.x, y: e.y }) // else cut out with its whole effect
-  }
-  return out.sort((a, b) => a.start - b.start)
+  return scan(events)
+    .downs.flatMap((e) => carryToOutputs(map, e.t, LONGEST).map((at) => ({ start: at.out, from: at.from, x: e.x, y: e.y }))) // none: cut out with its whole effect
+    .sort((a, b) => a.start - b.start)
 }
 
 export function clicksAt(o: Prepared, t: number): Click[] {
@@ -161,27 +159,24 @@ export function clicksAt(o: Prepared, t: number): Click[] {
   const r = live.length && s ? screenAt(o.layout, t)?.screen : null
   if (!r || !s) return []
   const k = r.w / s.width
-  return live.map((c) => ({ x: r.x + c.x * k, y: r.y + c.y * k, age: t - c.start, style }))
+  return live.map((c) => ({ x: r.x + c.x * k, y: r.y + c.y * k, age: t - c.start, style, unit: o.clickUnit }))
 }
 
 // ---- Drawings ----
 
-/** Strokes in output time. Points inside cuts are dropped; a stroke cut out entirely is gone. */
+/** Strokes in output time. Points inside cuts are dropped; a stroke cut out entirely is gone. Where the source
+ *  goes back, as into a duplicated clip, the stroke is drawn again: a stroke of its own. */
 function drawnStrokes(events: InputEvent[], map: TimeMap): Stroke[] {
   const out: Stroke[] = []
   for (const s of scan(events).strokes) {
-    const points: Stroke['points'] = []
-    // Min and max, not first and last: reordered clips can play a stroke's points out of order.
-    let start = Infinity
-    let end = -Infinity
-    for (const p of s.points) {
-      const t = toOutput(map, p.t)
-      if (t === null) continue
-      points.push({ t, x: p.x, y: p.y })
-      start = Math.min(start, t)
-      end = Math.max(end, t)
+    let last = Infinity // index of the point drawn before
+    for (const { t, i } of s.points.flatMap((p, i) => toOutputs(map, p.t).map((t) => ({ t, i }))).sort((a, b) => a.t - b.t || a.i - b.i)) {
+      if (i <= last) out.push({ ...s, points: [], start: t, end: t })
+      const stroke = out.at(-1)!
+      stroke.points.push({ ...s.points[i], t })
+      stroke.end = t
+      last = i
     }
-    if (points.length) out.push({ ...s, points, start, end })
   }
   return out.sort((a, b) => a.start - b.start)
 }
@@ -311,20 +306,20 @@ function keyGroups(events: InputEvent[], map: TimeMap): Group[] {
   }
 
   const groups: Group[] = []
-  for (const p of presses) {
+  // In the order they play: a duplicated clip plays its presses again. Presses carried over one cut enter
+  // together there, in the order they were made.
+  const plays = presses.flatMap((p) => carryToOutputs(map, p.t, LINGER + KEY_OUT).map((at) => ({ p, at }))).sort((a, b) => a.at.from - b.at.from)
+  for (const { p, at } of plays) {
     // A press cut out still shows over the footage kept after the cut while its label would be showing there:
     // it enters there, so the stack slides rather than jumps, with its count and press as they were.
     // ponytail: reach counts from each press, so a key held down from further back than that is lost; pair
     // downs with their ups if long holds across a cut need to show.
-    const at = carryToOutput(map, p.t, LINGER + KEY_OUT)
-    if (!at) continue // inside a cut, gone before the footage kept after it
     const { out, from } = at
     // A grip shows to its release, on through the cuts inside it, and stops where the footage jumps elsewhere.
     let end = out
     for (const [a, b] of p.until === undefined ? [] : mapRange(map, p.t, p.until)) if (a <= Math.max(end, from) + 1e-9) end = Math.max(end, b)
     const g = groups.at(-1)
-    // `from`, not `out`: a press carried over a cut joins the same shortcut pressed just before the cut.
-    const live = g && from >= g.presses.at(-1)!.out && out <= g.end + LINGER ? g : null
+    const live = g && out <= g.end + LINGER ? g : null // a press carried over a cut joins the same shortcut pressed just before the cut
     if (p.up || p.repeat) {
       // Release or key repeat while held: keeps the shortcut on screen, never counts as a press.
       if (live && live.main === p.id) {
@@ -477,6 +472,9 @@ export function captionAt(o: Prepared, t: number): Caption | null {
  *  size. Drawings are drawn in zoomed space (apply scene.view) inside the screen's viewport, like
  *  the cursor; keystrokes and captions unzoomed. */
 export function drawOverlays(ctx: Ctx, scene: Scene): void {
+  // A canvas picks Han glyphs by its page's language, which is the app's: the picture never follows that one.
+  // ponytail: Japanese captions keep the glyphs they always had; the transcript's language would pick better ones.
+  Object.assign(ctx, { lang: 'en' })
   if (scene.drawings.length) {
     const v = scene.view
     const s = scene.screen

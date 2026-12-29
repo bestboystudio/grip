@@ -1,0 +1,681 @@
+{
+	"github-readme-video-size": {
+		"title": "GitHub README 可以放多大的影片？",
+		"description": "GitHub README 的影片大小限制：免費方案 10 MB，付費方案 100 MB，GIF 最大 10 MB。怎麼放進一個大小剛好的 MP4，步驟都在這裡。",
+		"lede": "如果 repo 的擁有者用的是 GitHub 免費方案，最大 10 MB。付費方案的影片可以到 100 MB。GIF 在兩種方案都只能到 10 MB。這裡說的是直接上傳到文字裡的檔案。用 Git commit 進去的 GIF 可以更大，但每個打開 README 的人，都得把它下載下來。",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "部署清單。大大的黑色游標滑向 Deploy 按鈕，畫面跟著推近，按下去，再移到建置狀態，看它變成 Ready。",
+			"caption": "我們自己的 README，一打開也是這段示範，檔案大約 2 MB。"
+		},
+		"sections": [
+			{
+				"id": "limits",
+				"title": "GitHub 的上限",
+				"body": [
+					{
+						"table": {
+							"head": ["上傳的檔案", "上限"],
+							"rows": [
+								["影片，擁有者用免費方案", "10 MB"],
+								["影片，擁有者用付費方案", "100 MB"],
+								["圖片或 GIF", "10 MB"]
+							],
+							"source": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files",
+							"checked": "2026-12-26"
+						}
+					},
+					"影片可以是 MP4、MOV 或 WebM。GitHub 建議用 [H.264](glossary/h264)，因為其他的能不能播，要看瀏覽器。",
+					"直接放在 repo 裡的檔案，限制又不一樣：",
+					{
+						"list": [
+							{
+								"text": "**在 github.com 上加的：**最多 25 MiB。",
+								"source": "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github",
+								"checked": "2026-12-26"
+							},
+							{
+								"text": "**用 Git push 的：**超過 100 MiB 的檔案，GitHub 一律擋下來。",
+								"source": "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github",
+								"checked": "2026-12-26"
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "gif",
+				"title": "用 GIF 還是影片",
+				"body": [
+					"GIF 算是圖片。commit 進去，一行 Markdown 就能顯示，不用點，它自己就會動，除非讀者[把自動播放關掉了](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings)。只有幾秒、又不需要聲音，我們會用 GIF，[做法在這裡](use/readme-gif)。",
+					"要讓人聽到你講話，或示範超過 15 秒左右，就用影片。GitHub 從 2021 年開始，[README 裡就能上傳影片](https://github.blog/changelog/2021-05-13-video-uploads-now-generally-available/)。",
+					"我們自己的 README 又是另一種做法。裡面有六個會動的畫面，都是 2 到 3 MB 的 AVIF 檔，用 `ffmpeg` 做好，跟文字一起 commit。GitHub 文件列出的格式裡沒有 AVIF，所以想學我們，先在分支上試試看。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "做一個 10 MB 以內的 MP4",
+				"body": [
+					{
+						"steps": [
+							"錄好示範，按 Grip 的快速鍵停止，在跳出來的小卡片上按**編輯**。",
+							"按 `⇧⌘E`。「格式」留在 MP4，「編解碼器」留在 H.264，「檔案大小上限」設成 10 MB。",
+							"選**儲存為**，把檔案存到桌面。",
+							"在 github.com 上打開 README，點鉛筆圖示，把檔案拖到要顯示的地方。",
+							"GitHub 會加上一個網址，讓它自己佔一行。看一下預覽，再 commit。"
+						]
+					},
+					"小卡片上也有**複製**按鈕，不過那是給聊天用的。它的上限是 20 MB，所以錄得長一點，檔案對免費方案來說可能就太大了。"
+				]
+			},
+			{
+				"id": "mac",
+				"title": "用 QuickTime Player",
+				"body": [
+					"打開錄影，選「檔案」>「輸出為」，再選 720p。這樣會得到 H.264 的 .mov，GitHub 也收。這裡不能指定檔案大小，所以要到 Finder 看一下。如果還是超過 10 MB，就修剪一下，再輸出一次。",
+					{
+						"link": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac",
+						"text": "Apple 官方說明：從 QuickTime Player 輸出影片"
+					}
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "影片可以多長？",
+				"answer": "GitHub 只寫了大小，沒有寫長度。上限設成 10 MB 的話，大約 1 分 20 秒以內，Grip 都能維持 1080p。再長，畫面就會變小。超過 5 分半，就[怎麼樣都放不下了](features/file-size)。"
+			},
+			{
+				"question": "沒有 GitHub 帳號也能看嗎？",
+				"answer": "公開的 repo 可以，上傳的檔案不用登入就打得開。私人的 repo，只有進得去那個 repo 的人看得到。"
+			},
+			{
+				"question": "可以把 MP4 commit 進去，再連過去嗎？",
+				"answer": "commit 可以，但這樣能不能在 README 裡播，GitHub 的文件沒有寫。直接上傳可以，這點文件有寫，所以就用上傳的。"
+			}
+		],
+		"related": ["use/readme-gif", "features/gif-export", "guides/video-size-limits"],
+		"audiences": ["open-source-maintainers", "developers"]
+	},
+	"github-pull-request-video-size": {
+		"title": "GitHub pull request 可以放多大的影片？",
+		"description": "GitHub pull request 的影片上傳上限是 10 MB，repo 的擁有者有付費的話是 100 MB。在 GitHub issue 附上螢幕錄影，也是同樣的做法。",
+		"lede": "repo 的擁有者用 GitHub 免費方案，影片最大 10 MB。擁有者有付費，就能到 100 MB，但不是每個在那裡留言的人都可以。GIF 在哪一種都不能超過 10 MB。issue 的規則一模一樣，所以記一次就夠了。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "GitHub 的上限",
+				"body": [
+					{
+						"table": {
+							"head": ["附上的檔案", "上限"],
+							"rows": [
+								["影片，擁有者用免費方案", "10 MB"],
+								["影片，擁有者用付費方案", "100 MB"],
+								["圖片或 GIF", "10 MB"],
+								["其他檔案，例如 ZIP", "25 MB"]
+							],
+							"source": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files",
+							"checked": "2026-12-26"
+						}
+					},
+					"想在付費的 repo 裡放超過 10 MB 的影片，你得是組織的成員或外部協作者，或自己有付費給 GitHub。如果你是用自己的免費帳號，送一個修正給某家公司，就照 10 MB 準備。",
+					"MP4、MOV 和 WebM 都可以，GitHub 建議用 [H.264](glossary/h264)。對，20 MB 的影片也能壓成 ZIP 再附上去。只是 reviewer 得先下載、再解壓縮，才看得到，沒有人會這麼做的。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "附上一個放得下的 MP4",
+				"body": [
+					{
+						"steps": [
+							"錄完後，在跳出來的小卡片上按**編輯**。",
+							"按 `⇧⌘E`，把「檔案大小上限」設成 10 MB。",
+							"選**儲存為**，存到桌面。",
+							"把檔案拖進 pull request 的說明，等網址出現在文字裡。"
+						]
+					},
+					"之後按 `⌘E`，就會照同樣的設定再匯出一次，連上限都一樣。",
+					"如果改動幾秒就看完了，不用打開編輯器。在小卡片上按 **GIF**，等勾號出現，再把預覽圖拖進說明。它本來就在 10 MB 以內。"
+				]
+			},
+			{
+				"id": "mac",
+				"title": "用 Mac 內建功能錄的影片",
+				"body": [
+					"`⇧⌘5` 存的是 .mov，檔案夠小的話，直接拖進去就好。在 macOS 26 以上，有些 Mac [可以選格式](https://support.apple.com/102618)。選 SDR，它就是 H.264。HDR 會錄成 [HEVC](glossary/hevc)，reviewer 的瀏覽器不一定能播。"
+				]
+			},
+			{
+				"id": "terminal",
+				"title": "從終端機，或交給 AI 代理",
+				"body": [
+					{ "code": "gh pr comment 214 --attach demo.mp4" },
+					"你要有這個 repo 的 push 權限才能用。如果想把影片放在文字中間，就在那裡加上這一行，自成一段，再附上同一個檔案：",
+					{ "code": "![](demo.mp4)" },
+					"[GitHub 會把它變成播放器](https://docs.github.com/en/github-cli/github-cli/attaching-files-with-github-cli)。夾在句子裡的話，就只會變成連結。",
+					"有 Grip 的 AI 代理，可以[把改動錄成影片](features/agent-demos)，再替你執行那行指令。它不能設檔案大小上限，所以只請它錄一個流程，30 秒以內，再叫它看一下檔案有多大。",
+					"或叫它把分享連結放在說明的最上面。review 完，它會把修好的樣子錄下來，新影片就放在同一個連結上。那個連結有效 90 天。如果明年還有人會想看這個改動，就附上檔案。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "私人 repo 裡的影片，誰看得到？",
+				"answer": "只有進得去那個 repo 的人看得到。公開的 repo，任何人不用登入都能打開檔案。"
+			},
+			{
+				"question": "把它從文字裡刪掉，檔案就不見了嗎？",
+				"answer": "別指望。檔案一附上去，GitHub 就上傳了，那時候你什麼都還沒送出，而它的說明頁沒有寫怎麼收回。所以拖進去之前，先把影片看一遍。"
+			},
+			{
+				"question": "影片可以加替代文字嗎？",
+				"answer": "用 GitHub 的命令列工具不行，它只支援圖片的替代文字。在影片上面寫一句話，說明裡面發生了什麼。"
+			}
+		],
+		"related": ["use/pull-request-demo", "use/pull-request-walkthrough", "features/file-size"],
+		"audiences": ["developers", "agents"]
+	},
+	"linear-video-size": {
+		"title": "Linear issue 可以附多大的影片？",
+		"description": "Linear 的上傳限制：免費方案 10 MB，付費方案沒有上限。怎麼把影片附到 Linear 的 issue，又怎麼讓螢幕錄影的檔案小一點。",
+		"lede": "Linear 的價目表寫著，免費方案的檔案上傳是 10 MB，付費方案不限。所以公司有付費的話，錄了什麼就直接拖進去。沒付費的話，影片要在 10 MB 以內，用 1080p 錄螢幕，大約是 80 秒。只要從出錯前一刻開始錄，用來講一個 bug 綽綽有餘。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Linear 的上限",
+				"body": [
+					{
+						"table": {
+							"head": ["方案", "檔案上傳"],
+							"rows": [
+								["Free", "10 MB"],
+								["Basic、Business 和 Enterprise", "不限"]
+							],
+							"source": "https://linear.app/pricing",
+							"checked": "2026-12-26"
+						}
+					},
+					"價目表就只寫了這些。10 MB 是指一個檔案，還是全部加起來，它沒有說。",
+					"如果你用電子郵件建立 issue，[那封信最大 25 MB](https://linear.app/docs/creating-issues)。再大就寄不到了。",
+					"Linear 的文件沒有提到影片格式。我們會傳 [H.264](glossary/h264) 的 MP4，你沒改設定的話，Grip 做出來的就是這種。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "做一段 10 MB 以內的影片",
+				"body": [
+					{
+						"steps": [
+							"錄下 bug，按 Grip 的快速鍵停止，在跳出來的小卡片上按**編輯**。",
+							"把還沒出錯的部分剪掉。`C` 會在播放磁頭的位置分割，`X` 會刪掉選取的片段。",
+							"按 `⇧⌘E`，把「檔案大小上限」設成 10 MB，再選**儲存為**。",
+							"在 issue 裡輸入 `/`，選 **Insert media…**。"
+						]
+					},
+					{ "link": "https://linear.app/docs/editor", "text": "Linear 官方說明：編輯器" },
+					"如果要先點上四分鐘，bug 才會出現，就[把那段用 8 倍速帶過](features/speed)。這樣只剩 30 秒，檔案還是放得下。",
+					"用免費方案的話，按小卡片上的**複製**要小心，它做出來的檔案可能到 20 MB。**GIF** 會在 10 MB 以內，也能直接貼上。"
+				]
+			},
+			{
+				"id": "mac",
+				"title": "用 QuickTime Player",
+				"body": [
+					"用 `⇧⌘5` 錄的影片也能縮小。在 QuickTime Player 打開，選「檔案」>「輸出為」，再選 720p，然後到 Finder 看檔案有多大。也有 480p 可以選，但[最多只有 640 × 480 像素](https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac)，錯誤訊息會看不清楚。"
+				]
+			},
+			{
+				"id": "who",
+				"title": "誰打得開檔案",
+				"body": [
+					"上傳的檔案放在 Linear 的私人儲存空間，[要登入才打得開](https://linear.app/developers/file-storage-authentication.md)。團隊裡的人不會發現有差別。但如果你複製檔案的網址，傳給外面的廠商，對方就看不到。",
+					"直接傳影片檔過去，或傳[分享連結](features/share-links)。90 天內，對方不用註冊就打得開。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "可以改成在 issue 裡放連結嗎？",
+				"answer": "可以，這樣就不用管 10 MB 了。在小卡片上按**連結**，再貼進去。大家可以在影片的某一秒留言，不過留言只會留在影片的頁面上，不會出現在 Linear 裡。"
+			},
+			{
+				"question": "YouTube 影片能在 issue 裡播放嗎？",
+				"answer": "能。有了 [Linear 的 YouTube 整合](https://linear.app/integrations/youtube)，貼上的連結會變成影片，在那裡就能播放。"
+			},
+			{
+				"question": "影片可以多長？",
+				"answer": "Linear 的文件沒有寫長度，所以在免費方案，就看那 10 MB 放得下多少。Grip 大約能塞進 5 分半，只是畫面會變小。"
+			}
+		],
+		"related": ["use/show-the-flow-you-want", "guides/jira-video-size", "features/file-size"],
+		"audiences": ["product-managers", "developers"]
+	},
+	"jira-video-size": {
+		"title": "Jira issue 可以附多大的影片？",
+		"description": "Jira 的附件大小限制，預設是一個檔案 1 GB。螢幕錄影可以附 MP4、MOV 或 WebM，用免費方案的話，要留意總共只有 2 GB。",
+		"lede": "一段下拉式選單壞掉的影片，在 Jira 裡可以有 1 GB，除非你們的管理員改過。你的影片離那裡還很遠。真正可能碰到的，是免費方案：所有附件加起來只有 2 GB。一段影片 20 MB，放到第一百段就滿了，到時候已經沒有人記得，第一段是誰上傳的。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Jira 的上限",
+				"body": [
+					{
+						"table": {
+							"head": ["項目", "上限"],
+							"rows": [
+								["一個檔案", "1 GB，或管理員設的大小"],
+								["全部檔案，Free 方案", "每個 App 2 GB"],
+								["全部檔案，Standard 方案", "每個 App 250 GB"],
+								["全部檔案，Premium 方案", "不限"],
+								["一個 issue 的檔案數", "2,000"]
+							],
+							"source": "https://support.atlassian.com/jira-software-cloud/docs/add-an-attachment-to-an-issue/",
+							"checked": "2026-12-26"
+						}
+					},
+					"第一個數字，管理員[最多能調到 2 GB](https://support.atlassian.com/jira-cloud-administration/docs/configure-file-attachments/)，再上去就不行了。「每個 App」的意思是，Jira 和 Jira Service Management 各有自己的 2 GB。",
+					"MP4、MOV 和 WebM 都在 Jira 的影片格式清單上。GIF 也在清單上，算是圖片。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "附上錄影",
+				"body": [
+					{
+						"steps": [
+							"用 Grip 錄下 bug，按快速鍵停止。",
+							"在跳出來的小卡片上按**複製**，等勾號出現。",
+							"把小卡片上的預覽圖拖到 issue 上。"
+						]
+					},
+					"這樣就有一個 20 MB 以內的 MP4，連編輯器都沒打開過。用免費方案的話，倒是值得打開一下。按**編輯**，再按 `⇧⌘E`，把「檔案大小上限」設成 5 MB。原本放 100 段的空間，就放得下 400 段，而且 39 秒以內的錄影還是 1080p。",
+					"`⇧⌘5` 留在桌面上的 .mov，也能直接拖進去。Jira 照收。"
+				]
+			},
+			{
+				"id": "names",
+				"title": "Jira 不接受檔名的時候",
+				"body": [
+					"檔名裡不能有這些符號：`%`、`:`、`$`、`?`、`*`，還有斜線、反斜線和引號。",
+					"Grip 的新錄影會用日期和時間取名，時間中間用的是點，沒有問題。但匯出的檔案，名稱跟著專案走。專案叫「結帳頁 50% off?」，Grip 就會把 `%` 和 `?` 都留在檔名裡，它只會換掉斜線和冒號。所以附上去之前，先在 Finder 裡改個名字。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "我們的 Jira 架在自己的伺服器上，也一樣嗎？",
+				"answer": "這些是 Jira Cloud 的數字。如果公司自己架 Jira，就問負責管理的人。"
+			},
+			{
+				"question": "可以不傳 issue，只把影片傳給別人嗎？",
+				"answer": "可以複製附件的連結，打開的人會看到預覽。不過站外的人能不能用，Atlassian 的說明頁沒有寫。要傳給外面的廠商，就用 [Grip 連結](features/share-links)，不用註冊就打得開。"
+			},
+			{
+				"question": "該附 GIF 還是 MP4？",
+				"answer": "只閃兩秒的，附 GIF。錄影裡有你在講話，就要附 MP4，因為 GIF 沒有聲音。"
+			}
+		],
+		"related": ["use/bug-report", "guides/linear-video-size"],
+		"audiences": ["qa", "product-managers"]
+	},
+	"slack-video-size": {
+		"title": "Slack 的影片檔案大小上限是多少？",
+		"description": "Slack 的檔案大小限制是 1 GB，在 Slack 裡錄的短片最長 5 分鐘。螢幕錄影怎麼傳到 Slack，傳上去又會留多久。",
+		"lede": "一個檔案可以傳到 1 GB，成員和訪客都一樣。但拜託不要，總會有人在捷運上打開它。20 MB 以內的 MP4，一樣能讓人看到你螢幕上的那兩分鐘。如果用的是免費的工作空間，還要留意日期，因為檔案過了 90 天就看不到了。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Slack 的上限",
+				"body": [
+					{
+						"table": {
+							"head": ["項目", "上限"],
+							"rows": [
+								["一個檔案", "1 GB"],
+								["一則訊息的檔案數", "10"],
+								[
+									"[在 Slack 裡錄的短片](https://slack.com/help/articles/4406235165587-Record-audio-and-video-clips-in-Slack)",
+									"5 分鐘"
+								],
+								[
+									"[免費工作空間看得到的檔案](https://slack.com/help/articles/115002422943-Usage-limits-for-free-workspaces)",
+									"最近 90 天"
+								],
+								[
+									"[免費工作空間保留的檔案](https://slack.com/help/articles/115002422943-Usage-limits-for-free-workspaces)",
+									"1 年，之後刪除"
+								]
+							],
+							"source": "https://slack.com/help/articles/201330736-Add-files-to-Slack",
+							"checked": "2026-12-26"
+						}
+					}
+				]
+			},
+			{
+				"id": "builtin",
+				"title": "Slack 自己就能錄螢幕",
+				"body": [
+					"只是想說一句「你看這個」，不用另外裝 App。",
+					{
+						"steps": [
+							"在頻道的訊息欄位按加號，再按 **Record video clip**。",
+							"選一個要分享的視窗，按 **Record**。",
+							"按 **Stop Recording**，選一張縮圖，再按 **Done**。",
+							"送出。"
+						]
+					},
+					{
+						"link": "https://slack.com/help/articles/4406235165587-Record-audio-and-video-clips-in-Slack",
+						"text": "Slack 官方說明：錄製短片"
+					},
+					"相機可以一起入鏡，短片也能顯示 Slack 的字幕。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "用 Grip",
+				"body": [
+					{
+						"steps": [
+							"按 Grip 的快速鍵，拖一個框，框住要給大家看的部分，再按 `↩︎`。",
+							"再按一次快速鍵停止。",
+							"在跳出來的小卡片上按**複製**。勾號一出現，就到 Slack 貼上。"
+						]
+					},
+					"想剪掉開頭，或想放大某個地方，就值得用 Grip。傳出去之前，先在小卡片上按**編輯**。就算什麼都不剪，影片裡也看得到你點了哪裡。",
+					"**複製**做出來的是 20 MB 以內的 MP4。大約 2 分 40 秒以內的錄影會維持 1080p，再長畫面就會變小，超過十一分鐘就放不下了。GIF 也可以，但[大家能在 Slack 裡關掉動畫](https://slack.com/help/articles/228023907-Manage-animated-images-and-emoji)，那你的 GIF 就不會動了。"
+				]
+			},
+			{
+				"id": "free",
+				"title": "會留多久",
+				"body": [
+					"如果你們的工作空間是免費的，影片又是在教每個月的發票怎麼開，就不要只留在頻道裡。一月貼的，到五月就沒有人看得到了。",
+					"Grip 的連結也救不了它，因為一樣只有 90 天。把 MP4 放到你們平常放文件的地方，再把那一頁的連結貼出來。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Slack 裡的影片可以多長？",
+				"answer": "在 Slack 裡錄的短片，最長 5 分鐘。自己上傳的檔案，Slack 只寫了大小。"
+			},
+			{
+				"question": "跟別家公司共用的頻道，為什麼我不能上傳檔案？",
+				"answer": "Slack 說，在 Slack Connect 的對話裡，上傳可能會受到限制。去問你們工作空間的擁有者或管理員。"
+			},
+			{
+				"question": "可以針對某一刻留言嗎？",
+				"answer": "在 Slack 裡，回覆都放在整則訊息下面的討論串。在 Grip 的小卡片上按**連結**，就會有[一個可以留言的頁面](features/share-links)，每則留言都放在它說的那一秒。"
+			}
+		],
+		"related": ["features/result-card", "use/skip-the-status-meeting", "guides/discord-video-size"],
+		"audiences": ["remote-teams", "support"]
+	},
+	"discord-video-size": {
+		"title": "Discord 的 20 MB 上限，放得下多長的影片？",
+		"description": "Discord 的檔案大小限制，免費帳號是 20 MB。在 Mac 上怎麼把影片壓縮到 20 MB 以內，再把螢幕錄影傳到 Discord。",
+		"lede": "如果用 Grip 做檔案，1080p 的螢幕錄影大約放得下 2 分 40 秒。願意讓畫面變小的話，最長 11 分鐘。免費帳號一個檔案最大 20 MB，2026 年 8 月之前是 10。Discord 會先看大小，才開始壓縮，所以你的檔案一開始就要夠小。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Discord 的上限",
+				"body": [
+					{
+						"table": {
+							"head": ["誰", "一個檔案"],
+							"rows": [
+								["免費帳號", "20 MB"],
+								["Nitro Basic", "50 MB"],
+								["Nitro", "1 GB"],
+								[
+									"[Level 2 伺服器的所有人](https://support.discord.com/hc/en-us/articles/360028038352-Server-Boosting-FAQ)",
+									"50 MB"
+								],
+								[
+									"[Level 3 伺服器的所有人](https://support.discord.com/hc/en-us/articles/360028038352-Server-Boosting-FAQ)",
+									"100 MB"
+								]
+							],
+							"source": "https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ",
+							"checked": "2026-12-26"
+						}
+					},
+					"Discord 也正在讓一部分使用者試用更大的上限，所以你的上限可能比表上的高。",
+					"MOV 和 MP4 都在它的常見格式清單上。MP4 可以是 [H.264](glossary/h264)、[HEVC](glossary/hevc) 或 AV1。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "用 Grip 錄一段傳過去",
+				"body": [
+					{
+						"steps": [
+							"按 Grip 的快速鍵，拖一個框，框住想給人看的地方，再按 `↩︎`。",
+							"錄完了，再按一次快速鍵。",
+							"在跳出來的小卡片上按**複製**，等勾號出現。",
+							"貼到訊息裡。"
+						]
+					},
+					"**複製**會做出 H.264 的 MP4，大小在 20 MB 以內。錄得比較長的話，會先從每秒 60 格降到 30 格，然後才縮小畫面。超過十一分鐘，它就投降，請你修剪影片。",
+					"在有加成的伺服器裡，你能傳的比 Grip 的上限還大，因為 Grip 的選單只到 20 MB。按**編輯**，再按 `⇧⌘E`，把「檔案大小上限」設成「不限」，再看看做出來的檔案有多大。"
+				]
+			},
+			{
+				"id": "mac",
+				"title": "已經錄好的影片",
+				"body": [
+					"在 QuickTime Player 打開影片，選「檔案」>「輸出為」，再選 720p。這樣會得到 H.264 的 .mov。QuickTime 不會問你檔案最大可以多大，所以到 Finder 看一下，如果還是超過 20 MB，就修剪一下。",
+					{
+						"link": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac",
+						"text": "Apple 官方說明：從 QuickTime Player 輸出影片"
+					},
+					"那個 .mov 也能在 Grip 裡打開，再用 20 MB 的上限匯出。"
+				]
+			},
+			{
+				"id": "refused",
+				"title": "為什麼 Discord 說檔案太大",
+				"body": [
+					"手機 App 以前會先壓縮影片，再看大小。現在它一開始就檢查，桌面版 App 則是一直都這樣。所以免費帳號傳不了 30 MB 的影片，就算 Discord 本來能把它壓小也一樣。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "為什麼從手機傳出去，影片就變差了？",
+				"answer": "因為手機 App 會壓縮影片，沒改設定的話，會壓到 480p。[設定裡的 Best Quality](https://support.discord.com/hc/en-us/articles/9665451164951-Video-Upload-Quality-Settings-on-Mobile-FAQ) 最高到 720p，有 Nitro 的話是 1080p。如果影片裡有字要讀，就從 Mac 傳。"
+			},
+			{
+				"question": "可以傳 WebM 嗎？",
+				"answer": "Discord 的常見格式裡沒有列出 WebM，也沒說能不能播。匯出成 MP4 吧。"
+			},
+			{
+				"question": "怎麼壓都超過 20 MB，怎麼辦？",
+				"answer": "在小卡片上按**連結**，改貼連結。影片會在瀏覽器裡打開，[不受 20 MB 的限制](features/share-links)，連結有效 90 天。"
+			}
+		],
+		"related": ["features/result-card", "guides/slack-video-size", "guides/how-to-make-a-screen-recording-smaller-on-mac"],
+		"audiences": ["creators", "open-source-maintainers"]
+	},
+	"notion-video-size": {
+		"title": "Notion 可以放多大的影片？",
+		"description": "Notion 的上傳限制：免費方案一個檔案 5 MB，付費方案 5 GB。怎麼把螢幕錄影嵌入 Notion，影片無法播放又該怎麼辦。",
+		"lede": "只有兩個數字，中間什麼都沒有：免費方案一個檔案要在 5 MB 以內，付費方案最大 5 GB。免費的那個聽起來很小，但螢幕錄影大部分的畫面都不會動。用 1080p 大約放得下 40 秒，剛好是教學裡的一個步驟。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Notion 的上限",
+				"body": [
+					{
+						"table": {
+							"head": ["方案", "一個檔案", "全部檔案"],
+							"rows": [
+								["Free", "5 MB", "512 MB"],
+								[
+									"Plus",
+									"5 GB",
+									"[256 GB，每加一位成員多 5 GB](https://www.notion.com/help/file-storage-limits-in-notion)"
+								],
+								[
+									"Business",
+									"5 GB",
+									"[512 GB，每加一位成員多 10 GB](https://www.notion.com/help/file-storage-limits-in-notion)"
+								]
+							],
+							"source": "https://www.notion.com/help/images-files-and-media",
+							"checked": "2026-12-26"
+						}
+					},
+					"免費的工作空間，是所有人一起用這 512 MB。大約是一百段 5 MB 的影片。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "做一段 5 MB 以內的影片",
+				"body": [
+					{
+						"steps": [
+							"錄下一個步驟，按 Grip 的快速鍵停止，在跳出來的小卡片上按**編輯**。",
+							"剪掉開頭和結尾，只留下那個步驟。",
+							"按 `⇧⌘E`，把「檔案大小上限」設成 5 MB，再選**儲存為**。",
+							"在 Notion 輸入 `/video`，按 `↩︎`。選**上傳**，再選那個檔案。"
+						]
+					},
+					"超過 39 秒，畫面會變小。超過 2 分 45 秒，就放不下了。[匯出之前，Grip 就會告訴你](features/file-size)。放不下的話，就做成兩段。在文件裡，正好各自放在對應的那句話下面。"
+				]
+			},
+			{
+				"id": "playing",
+				"title": "影片不能播的時候",
+				"body": [
+					"你的瀏覽器和系統能播什麼，Notion 就能播什麼。它的說明頁也提醒，有些 MP4 的壓縮方式，它不支援。選 [H.264](glossary/h264) 最保險，只要你沒改「編解碼器」，Grip 用的就是它。",
+					"至於 .mov，Notion 有兩種說法。[說明頁](https://www.notion.com/help/images-files-and-media)講到影片，只寫了 MP4。[給開發者看的頁面](https://developers.notion.com/guides/data-apis/working-with-files-and-media)列了 MOV、WebM 和另外十幾種，不過那是指程式上傳的檔案。我們會照說明頁，因為它說的就是你眼前的這個 App。",
+					"偏偏你的 Mac 又讓這件事更麻煩。`⇧⌘5` 存的是 .mov，[QuickTime Player 又不能輸出 MP4](https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac)。你可以在 Grip 打開那個 .mov，再匯出成 MP4。"
+				]
+			},
+			{
+				"id": "link",
+				"title": "什麼時候用連結",
+				"body": [
+					"五分鐘的講解，免費方案放不下。那就放到 YouTube 或 Vimeo，貼上網址，Notion 就能嵌入。",
+					"也可以貼 [Grip 連結](features/share-links)，大家還能在上面留言。它有效 90 天，所以適合拿來 review，不適合放進員工手冊。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "可以用 GIF 嗎？",
+				"answer": "可以，Notion 把 GIF 當成圖片。用免費方案的話，GIF 一樣要在 5 MB 以內。在 Grip 裡，把「格式」設成 GIF，「檔案大小上限」設成 5 MB。"
+			},
+			{
+				"question": "檔案明明很小，為什麼不能上傳？",
+				"answer": "可能是你的工作空間滿了。用到 512 MB，[Notion 會在下一次的每日檢查暫停上傳](https://www.notion.com/help/file-storage-limits-in-notion)。刪掉一些檔案，等再下一次檢查過後，就又能上傳了。"
+			},
+			{
+				"question": "影片可以多長？",
+				"answer": "Notion 的說明頁沒有寫長度。用免費方案的話，Grip 最多能把 2 分 45 秒塞進那 5 MB。"
+			}
+		],
+		"related": ["use/help-center-video", "features/file-size", "glossary/h264"],
+		"audiences": ["docs-writers", "product-managers"]
+	},
+	"email-video-size": {
+		"title": "電子郵件可以附多大的影片？",
+		"description": "Gmail 的附件大小限制是 25 MB，iCloud郵件是 20 MB。在 Mac 上怎麼用電子郵件寄螢幕錄影，什麼時候該改傳連結。",
+		"lede": "Gmail 可以附 25 MB，iCloud郵件一封最大 20 MB。不過我們還是會抓 10。檔案在寄送的路上會變大，而且對方的信箱收得下多少，你也不知道。這樣的大小，用 1080p 錄螢幕大約是 80 秒。需要更長，就傳連結。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "各家的上限",
+				"body": [
+					{
+						"table": {
+							"head": ["從哪裡寄", "上限"],
+							"rows": [
+								["Gmail，個人帳號", "25 MB"],
+								["[iCloud郵件](https://support.apple.com/102198)", "整封信 20 MB，用「郵包投送」5 GB"],
+								[
+									"[Outlook.com](https://support.microsoft.com/outlook/sending-limits-in-outlook-com)",
+									"一個檔案 25 MB，從 OneDrive 2 GB"
+								],
+								[
+									"[Outlook App](https://support.microsoft.com/outlook/reduce-attachment-size-to-send-large-files-with-outlook)，用 Outlook.com 或 Gmail 帳號",
+									"整封信 20 MB"
+								]
+							],
+							"source": "https://support.google.com/mail/answer/6584?hl=en",
+							"checked": "2026-12-26"
+						}
+					},
+					"Microsoft 有兩個數字。一頁說，Outlook.com 的一個檔案可以有 25 MB。另一頁說，在 Outlook App 裡用 Outlook.com 或 Gmail 這類帳號，整封信最大 20 MB。我們會照 20 來算。這個數字比較低，信裡的東西也全部算在內。"
+				]
+			},
+			{
+				"id": "grows",
+				"title": "為什麼 19 MB 的檔案也可能太大",
+				"body": [
+					"電子郵件寄出去之前，會先把檔案轉成文字，檔案就變大了。Google 說，[大約會大 37%](https://knowledge.workspace.google.com/admin/gmail/gmail-receiving-limits-in-google-workspace)。所以 19 MB 的影片，會變成 26 MB。",
+					"公司帳號的 25 MB，Google 算的是[變大之前的大小](https://knowledge.workspace.google.com/admin/gmail/gmail-sending-limits-in-google-workspace)，所以寄得出去。個人帳號怎麼算，Google 沒說，iCloud 怎麼算，Apple 也沒說。只要在 10 MB 以內，這些都不用管。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "做一個 10 MB 的檔案",
+				"body": [
+					{
+						"steps": [
+							"錄下你的回答，按 Grip 的快速鍵停止，在跳出來的小卡片上按**編輯**。",
+							"按 `⇧⌘E`，把「檔案大小上限」設成 10 MB。",
+							"選**複製到剪貼簿**，貼進「郵件」的回信裡。",
+							"在影片上面寫一行字，說說裡面會看到什麼。"
+						]
+					},
+					"如果用 Gmail 寄，按小卡片上的**複製**就夠了。那是 20 MB 以內的 MP4，什麼都不用打開。"
+				]
+			},
+			{
+				"id": "mac",
+				"title": "更大的檔案，用「郵包投送」",
+				"body": [
+					"在「郵件」裡照平常那樣附上影片。如果信太大，「郵件」會問你要不要用「郵包投送」。答應它，檔案就會透過 iCloud 寄出去，最大 5 GB，也不佔你的 iCloud 儲存空間。對方有 30 天可以下載。",
+					{ "link": "https://support.apple.com/108329", "text": "Apple 官方說明：郵包投送" },
+					"Gmail 也有類似的做法。超過上限，它就把檔案拿出來，換成一個 Google 雲端硬碟的連結。"
+				]
+			},
+			{
+				"id": "link",
+				"title": "什麼時候傳連結比較好",
+				"body": [
+					"你寫信過去的那家公司，上限可能更低，而你從外面看不出來。連結只是一行字，附件的上限擋不了它。在小卡片上按**連結**，再貼進信裡。對方在瀏覽器裡看，不用註冊，你也看得到影片被打開幾次。[連結有效 90 天](features/share-links)。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "影片會直接在信裡播放嗎？",
+				"answer": "這我們不敢保證，因為我們讀過的說明頁，沒有一頁這樣寫。就當對方得自己打開檔案，在信裡說清楚為什麼值得一看。"
+			},
+			{
+				"question": "把影片壓成 ZIP 有用嗎？",
+				"answer": "幾乎沒用。MP4 本來就壓縮過了，所以 ZIP 差不多一樣大。把影片剪短，或把檔案大小上限設低一點。"
+			},
+			{
+				"question": "Gmail 公司帳號的上限是多少？",
+				"answer": "由你們的管理員決定，寄信和收信都是。去問一下，或維持在 10 MB 以內。"
+			}
+		],
+		"related": ["use/answer-a-ticket", "use/follow-up-after-a-call", "features/share-links"],
+		"audiences": ["support", "sales"]
+	}
+}

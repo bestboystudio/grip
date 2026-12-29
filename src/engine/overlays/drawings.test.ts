@@ -68,3 +68,14 @@ test('drawings in a scene: through cuts, locked to the screen, off when hidden',
   project.style.drawings.visible = false
   assert.deepEqual(scene(5).drawings, [])
 })
+
+test('drawings: a stroke is drawn again where the source goes back, and only there', () => {
+  const project = createProject('Twice', { duration: 30, screen: { file: 'sources/screen.mp4', width: 2880, height: 1800, fps: 30, scale: 2 } })
+  const clip = (start: number, end: number) => ({ id: `${start}`, start, end, speed: 1, volume: 1 })
+  const points = (clips: typeof project.clips, t: number) => sceneAt(prepare({ project: { ...project, clips }, events: EVENTS, transcript: null, width: 1920, height: 1080 }), t).drawings.map((d) => d.points.length)
+  const twice = [clip(0, 9), clip(0, 9), clip(9, 30)] // the strokes at 1-2 and 4-4.5 play again at 10-11 and 13-13.5
+  assert.deepEqual([0.5, 1.6, 5, 9.5, 10.6, 14].map((t) => points(twice, t)), [[], [2], [3, 2], [], [2], [3, 2]])
+  // Its end moved before its start: each part shows as it plays and fades, not one stroke held from one to the other.
+  const swapped = [clip(1.2, 9), clip(0, 1.2)] // 1.5 and 2 play at 0.3 and 0.8, 1 at 8.8
+  assert.deepEqual([0.9, 7.7, 8.9].map((t) => points(swapped, t)), [[2], [], [1]])
+})

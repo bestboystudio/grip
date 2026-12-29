@@ -15,6 +15,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path'
 import { failedBefore, rememberFailure } from './audio.ts'
 import { log } from './log.ts'
 import { native } from './native.ts'
+import { localized } from '../src/shared/messages.ts'
 import type { Project } from '../src/shared/project.ts'
 import { bundleArg, projectEvents, readProject, updateProject } from './projects.ts'
 import { begin } from './work.ts'
@@ -65,7 +66,7 @@ async function analyze(bundle: string, retry: boolean) {
     const before = retry ? null : await failedBefore(bundle, file, 'camera')
     if (before !== null) {
       said(`skipped, it failed before: ${before}`)
-      return broadcast('camera:analyzed', { bundle, error: before })
+      return broadcast('camera:analyzed', { bundle, error: localized(before) })
     }
     work = begin('analysis', name, { path: bundle, abort: () => abort.abort() })
     // Work that begins after a confirmed quit is aborted on the next microtask, and the addon never
@@ -98,7 +99,7 @@ async function analyze(bundle: string, retry: boolean) {
     const error = e instanceof Error ? e.message : String(e)
     said((outcome = `failed: ${error}`))
     if (file) await rememberFailure(bundle, file, 'camera', error)
-    broadcast('camera:analyzed', { bundle, error })
+    broadcast('camera:analyzed', { bundle, error: localized(error) })
   } finally {
     work?.end(outcome)
   }

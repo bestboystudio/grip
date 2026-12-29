@@ -2,6 +2,7 @@
 // the user is away, what the relaunched version reads from the marker, when the toolbar's Later is over,
 // and when the next automatic check runs. Pure: no electron imports, so node:test can run them.
 import { plainError } from './errors.ts'
+import { t } from '../../src/shared/i18n.ts'
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -87,12 +88,12 @@ export const offered = (ready: string, later: Later | null, now: number) => (rea
  *  failure at every check and every wake. */
 export const nextCheck = (fails: number, now: number, every: number) => now + Math.min(every * 2 ** Math.max(0, fails - 1), Math.max(DAY, every))
 
-export const FEED_GONE = 'Grip can’t find its updates. Download the latest Grip from bestboy.dev/grip.'
+export const feedGone = () => t('Grip cannot find its updates. Download the latest Grip from bestboy.dev/grip.')
 
 /** What a failed check or download says on the card. A feed that answers 404 is gone (a moved or
  *  private repository), which no retry fixes, unlike an outage or being offline. */
 export function updateError(err: unknown): string {
   const status = Number((err as { statusCode?: unknown } | null)?.statusCode)
-  if (status === 404 || /\bHttpError: 404\b/.test(String(err))) return FEED_GONE
+  if (status === 404 || /\bHttpError: 404\b/.test(String(err))) return feedGone()
   return plainError(err).message
 }

@@ -53,17 +53,20 @@ export async function openVideo(url: string): Promise<FrameSource> {
   try {
     const track = await input.getPrimaryVideoTrack()
     if (!track) throw new Error(`${name} has no video track`)
-    if (!(await track.canDecode())) throw new Error(`${name} uses ${(await track.getCodec()) ?? 'an unknown'} video, which this Mac cannot decode`)
-    const [width, height, first, duration, rotation, flip] = await Promise.all([
+    const codec = await track.getCodec()
+    if (!(await track.canDecode())) throw new Error(`${name} uses ${codec ? codec + ' video' : 'an unknown video format'}, which this Mac cannot decode`)
+    const [width, height, first, duration, rotation, flip, color] = await Promise.all([
       track.getDisplayWidth(), // as shown: a portrait phone video stores landscape frames plus a rotation
       track.getDisplayHeight(),
       track.getFirstTimestamp(),
       track.computeDuration(), // end of the last frame; container metadata can disagree on VFR files
       track.getRotation(),
       track.getFlip(),
+      track.getColorSpace(),
     ])
     const file = new VideoFile(name, input, new VideoSampleSink(track), new EncodedPacketSink(track), width, height, first, duration)
     file.turned = rotation !== 0 || flip
+    file.srgb = color.transfer === SRGB
     return file
   } catch (e) {
     input.dispose()
@@ -118,6 +121,7 @@ async function openStill(url: string, name: string): Promise<FrameSource> {
 }
 
 const EPS = 1e-6
+const SRGB = 'iec61966-2-1'
 const REACH = 1 // seconds: decoding forward this far is never slower than a seek
 const BEHIND = 30 // frames kept for scrubbing backward, at most...
 const BEHIND_BYTES = 128e6 // ...and at most this much decoded video (9 frames of 4K)
@@ -151,6 +155,7 @@ class VideoFile implements FrameSource {
   private queue: Promise<unknown> = Promise.resolve()
   private closed = false
   turned = false // frames need their rotation or flip applied to show upright
+  srgb = false // the file says its pixels are sRGB, as recordings do
 
   constructor(name: string, input: Input, sink: VideoSampleSink, packets: EncodedPacketSink, width: number, height: number, first: number, duration: number) {
     this.name = name
@@ -263,9 +268,26 @@ class VideoFile implements FrameSource {
       l.ended = true
       return
     }
-    l.frames.push(r.value)
+    l.frames.push(await this.labeled(r.value))
     // Keep the frame shown at t, `behind` frames before it, and what follows; close everything older.
     while (l.frames.length > 2 + l.behind && l.frames[1 + l.behind].timestamp <= t + EPS) l.frames.shift()!.close()
+  }
+
+  /** `s`, or the same frame decoded again when the decoder labeled it sRGB and the file does not say so. Around a cut,
+   *  while a second decoder starts, some BT.709 frames come out so: none in one export, one in 200 in another. The GPU
+   *  converts a frame by its label, so those showed other colors than their neighbors, and an export differed from the
+   *  next. Frames of a file that says sRGB always come out right.
+   *  A file whose frames say it every time (its stream and its container disagree) is taken at its word.
+   *  When a new decode fails, the frame at hand stays: one frame a shade off beats a failed export. */
+  private async labeled(s: VideoSample): Promise<VideoSample> {
+    for (let i = 0; i < 3 && !this.srgb && s.colorSpace.transfer === SRGB; i++) {
+      const again = await this.sink.getSample(s.timestamp).catch(() => null)
+      if (!again) return s
+      s.close()
+      s = again
+    }
+    this.srgb ||= s.colorSpace.transfer === SRGB
+    return s
   }
 
   private async reset(l: Lane) {

@@ -169,6 +169,9 @@ export interface KeyPress {
   metaKey: boolean
 }
 
+/** Whether the keyboard layout in use, as it is now, types Latin letters: AZERTY does, Greek and Korean do not. */
+export declare function latinLayout(): boolean
+
 /**
  * Webcams, Continuity Cameras, and iPhone/iPad screens connected over USB. Off the JS thread:
  * AVFoundation's first discovery in a process takes ~60 ms.

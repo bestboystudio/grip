@@ -1,0 +1,343 @@
+{
+	"how-we-drew-an-arrow": {
+		"title": "Hoe we een pijl tekenden, en daarna nog een keer",
+		"description": "Een pijl op een screenshot, in vijf versies: hoe hij buigt, waarom de dunne niet opviel en welke getallen achter de pijl van nu zitten. Met de code erbij.",
+		"lede": "Je stuurt een screenshot van een hele agenda met één pijl erop, en je krijgt terug: ‘Welke bedoel je?’ De pijl stond er wel. Hij was alleen dun, en een agenda bestaat uit een heleboel vakjes. Die pijl brachten we in november uit. Het was onze derde. In Grip zit nu de vijfde.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Een weekagenda met twee pijlen erop: een korte, rechte rode naar de afspraak Design review en een lange, gebogen blauwe naar Launch day. Allebei hebben ze een dichte punt en een lijn die naar de punt toe breder wordt.",
+			"caption": "De vierde pijl. Bij de vijfde krijgen lange pijlen, zoals de blauwe, een grotere punt."
+		},
+		"sections": [
+			{
+				"id": "first",
+				"title": "Een lijn met een driehoek eraan",
+				"body": [
+					"De eerste pijl kwam met versie 0.3, op 6 oktober. Het was een lijn van 4 punten breed met een dichte driehoek aan het eind. (Een punt is de maat waarin macOS een scherm meet. Op een Retina-scherm zijn dat twee pixels.) We tekenden eerst de lijn en toen de driehoek, en allebei wierpen ze een zachte schaduw. De pijlpunt gooide dus een schaduw op zijn eigen lijn.",
+					"Die hield het één dag vol. De volgende ochtend was de pijl één vorm, met een dunne staart die naar de pijlpunt toe breder werd. Eén vorm werpt één schaduw. Hij kon alleen maar rechtdoor, en dat bleef zeven weken zo."
+				]
+			},
+			{
+				"id": "bend",
+				"title": "Leren buigen",
+				"body": [
+					"Een rechte pijl naar de knop in de hoek loopt dwars over de tekst ernaast. Op 28 november maakten we pijlen die eromheen gaan.",
+					"De eerste poging had één greep, in het midden. Trok je eraan, dan werd de pijl een stuk van een cirkel. Zo krijg je één bocht. Binnen een halfuur waren het punten geworden: de pijl loopt door zoveel punten als jij erin zet, en tussen elke twee zit een stip die je versleept om er nog een toe te voegen.",
+					"De lijn door die punten is een ketting van kubische bézierkrommen, die met de handgrepen die je kent uit tekenprogramma’s. Bij elk punt loopt de handgreep in dezelfde richting als een lijn van het punt ervoor naar het punt erna. Zo zijn de twee krommen die daar samenkomen het eens over waar ze heen gaan. De handgreep is zo lang als die lijn, keer 1,25, gedeeld door 6. Laat je die 1,25 weg, dan heb je een kromme uit het leerboek, die Catmull-Rom heet. Die van ons is iets voller.",
+					"Op een kromme heeft de pijlpunt wat aandacht nodig. Je kunt hem niet van de staart naar het uiteinde richten, want de lijn komt ergens anders vandaan. Trek dus een cirkel om het uiteinde, met de lengte van de pijlpunt als straal. De pijlpunt begint waar de lijn die cirkel snijdt, en wijst vandaar naar het uiteinde.",
+					"Eerst liet een geselecteerde pijl al die stippen de hele tijd zien, en dat werd dringen. Nu verschijnen de stippen waarmee je een punt toevoegt pas als je met de cursor op de pijl staat."
+				]
+			},
+			{
+				"id": "thin",
+				"title": "De dunne",
+				"body": [
+					"Diezelfde avond gaven we hem ook een ander uiterlijk. We probeerden een pijlpunt die met de pijl meegroeide, een tiende van de lengte. Veertien minuten later was die er weer uit, en hadden we een lijn die overal even dik was, met een open V aan het eind, zoals je hem met een pen zou tekenen. Twee minuten daarna maakten we de V groter, want aan het eind van een lange pijl op een hele screenshot zag hij er slap uit.",
+					{
+						"media": "arrow-before",
+						"alt": "Dezelfde weekagenda met dezelfde twee pijlen, nu als dunne lijnen die overal even dik zijn, met een open V als punt. Tussen de gekleurde afspraken vind je ze minder snel.",
+						"caption": "De derde pijl, op dezelfde agenda."
+					},
+					"In de release notes van 0.48 stond ‘Strakkere pijlen.’ Strak waren ze. Op 13 december deden we de tekencode weer open en schreven we op wat eraan schortte: een lijn van één breedte met een open V zag er op een hele screenshot slap uit. Dat was dezelfde klacht als 15 dagen eerder, en een grotere V had er niets aan verholpen."
+				]
+			},
+			{
+				"id": "back",
+				"title": "De achterkant van de pijlpunt",
+				"body": [
+					"Dus gingen we terug naar één gevulde vorm. De staart is rond en 2,4 punten breed, en de lijn groeit tot 8 punten waar hij de pijlpunt raakt. De pijlpunt is 24 punten lang en bijna net zo breed, met afgeronde hoeken. Het is de pijl van dag twee, maar dan bijna twee keer zo zwaar.",
+					"En dan de achterkant van de pijlpunt, het deel waar je nooit over nadenkt. Recht afgesneden zag die er bot uit. We trokken de twee hoeken naar achteren, richting de staart, met een vijfde van de lengte van de pijlpunt. Dat was te veel. Het werd een achtste.",
+					"Die avond kwam hij uit als 0.59. Ongeveer drie uur later vervingen we hem."
+				]
+			},
+			{
+				"id": "length",
+				"title": "Korte pijlen en lange pijlen",
+				"body": [
+					"In 0.59 had elke pijl dezelfde pijlpunt, en op een lange pijl zag dat er raar uit. Dan maak je toch het hele ding groter, zou je denken. Maar toen de lijn net zo hard groeide als de pijlpunt, werd hij te dik. En bij een grotere pijlpunt moeten de hoeken verder naar achteren.",
+					"Dus groeit elk deel in zijn eigen tempo. Elke keer dat de pijl twee keer zo lang wordt, van 80 punten tot 640, wordt de pijlpunt 6 punten langer en de lijn 1 punt breder.",
+					{
+						"table": {
+							"head": ["Lengte pijl", "Lijn bij de pijlpunt", "Lengte pijlpunt", "Hoeken naar achteren"],
+							"rows": [
+								["80 punten", "8", "24", "een achtste van de pijlpunt"],
+								["160 punten", "9", "30", "0,15 van de pijlpunt"],
+								["320 punten", "10", "36", "0,175 van de pijlpunt"],
+								["640 punten en meer", "11", "42", "een vijfde van de pijlpunt"]
+							]
+						}
+					},
+					"In de laatste rij staat hetzelfde vijfde deel dat bij de kleine pijlpunt te veel was. Een pijl van minder dan 80 punten krimpt in zijn geheel.",
+					"En een pijlpunt die met de pijl meegroeit, is het idee dat we er in november na 14 minuten uit gooiden."
+				]
+			},
+			{
+				"id": "shape",
+				"title": "De vorm, om mee te nemen",
+				"body": [
+					"Dit zijn de getallen, met `len` als de lengte van de hele lijn. Alles is in punten.",
+					{
+						"code": "const g = Math.min(3, Math.log2(Math.max(1, len / 80))) // doublings past 80\nconst base = 8 * Math.min(1, len / 80)                  // under 80, all of it shrinks\n\nconst head = 3 * base * (1 + g / 4)    // length of the head\nconst half = 0.48 * head               // half its width\nconst sweep = head * (0.125 + g / 40)  // how far the corners are pulled back\nconst shaft = base * (1 + g / 8)       // width of the line at the head\n\n// width of the line on the way: t is 0 at the tail and 1 at the head\nconst width = (t) => shaft * (0.3 + 0.7 * t)"
+					},
+					"Om hem te tekenen loop je de kromme langs en zet je aan elke kant de helft van `width(t)` uit. Verbind beide randen met de pijlpunt, rond de hoeken van de pijlpunt af met 0,06 van zijn lengte, en vul alles als één pad.",
+					"In het echt is het een functie met de naam `arrowShape`, in [de broncode van Grip](https://github.com/bestboystudio/grip). Die code valt onder de AGPL, dus lees de licentie voordat je hem in iets geslotens plakt."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Wat hij nog steeds niet kan",
+				"body": [
+					"Je kunt de dikte niet instellen, en stippellijnen of pijlen met twee punten zijn er niet. Het groeien stopt ook bij 640 punten. Op een groot scherm kun je er een tekenen die twee keer zo lang is, en die krijgt dezelfde pijlpunt van 42 punten."
+				]
+			}
+		],
+		"related": ["features/arrow", "use/show-your-agent", "blog/how-we-made-glass-from-pixels"]
+	},
+	"how-we-made-glass-from-pixels": {
+		"title": "Hoe we glas maakten van pixels",
+		"description": "Hoe Grip zijn glazen loep tekent: wat er aan de rand buigt, waarom het matglas er na 12 dagen af ging, en de regels shadercode die het buigwerk doen.",
+		"lede": "Knip een cirkel uit het scherm, laat hem twee keer zo groot zien, en hij doet wat hij moet doen. Hij ziet er ook uit als een sticker. Wij wilden een klomp glas die op de pagina ligt. Dat duurde van de eerste week van oktober tot de eerste dag van december, en 12 dagen daartussenin was het matglas.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "loupe",
+			"alt": "Een omzetdashboard met een ronde glazen loep erop. De loep volgt de cursor langs een grafiek en vergroot het bedrag van elke dag. Lijnen die de rand raken, buigen om en krijgen dunne kleurrandjes, en onder de loep valt een zachte schaduw.",
+			"caption": "Let op de lijnen van de grafiek waar ze de rand raken."
+		},
+		"sections": [
+			{
+				"id": "sticker",
+				"title": "Een schijf met een witte ring",
+				"body": [
+					"Wij noemen het de loep. De eerste, op 5 oktober, was een vergrote cirkel waar van alles op geschilderd was: een witte ring, een witte glans van linksboven, een slagschaduw. Het beeld erin was bijna vlak.",
+					"Op 16 oktober haalden we de ring en de schaduw weg, en namen we een waterdruppel op een scherm als voorbeeld. Het midden van zo’n druppel is vlak en maakt alles groter. Naar de rand toe loopt hij af, en daar moet het beeld buigen.",
+					"Dat buigen gebeurt in een shader, een klein programma dat de grafische chip voor elke pixel één keer uitvoert. Voor de loep beantwoordt het één vraag: ik zit zo ver van het midden, dus welke plek van de opname laat ik zien? In het vlakke midden van een loep van 2× is dat de plek die half zo ver naar buiten ligt. Voor de rand hadden we vier pogingen nodig."
+				]
+			},
+			{
+				"id": "rim",
+				"title": "Vier randen",
+				"body": [
+					{
+						"list": [
+							"**Samengeperst.** Over de buitenste 22% van de straal kromp het beeld terug naar zijn gewone grootte, zodat het aan de buitenkant op de pagina aansloot. Dat is een heleboel pagina in een smalle band, en die viel uiteen in strepen.",
+							"**Gestopt.** Twee dagen later werd het beeld in de rand steeds trager en stond het aan de buitenkant stil. Nu werd elk pootje van een letter dat zo ver kwam, helemaal naar buiten uitgesmeerd.",
+							"**Omgevouwen.** Op 3 november stopte het beeld iets voor de buitenkant en keerde het om. Het buitenste deel van de rand werd een spiegel van wat er net binnen ligt.",
+							"**Met een haakje.** Op 15 november lieten we het laatste stukje 4,5 keer zo snel teruglopen. Een lijn die de buitenkant haalt, eindigt nu in een klein haakje, zoals in dik glas."
+						]
+					},
+					"De vierde is gebleven. Zo buigt een loep van 1.5× of meer:",
+					{
+						"code": "// rho: how far this pixel is from the center, 1 at the edge of the lens\n// returns how far from the center to look in the recording\nfn look(rho: f32, mag: f32) -> f32 {\n  if (rho <= 0.85) { return rho / mag; } // the flat middle\n  let s = (rho - 0.85) / 0.15;           // 0 to 1 across the rim\n  let c = max(s - 0.72, 0.0);            // the hook, in its last part\n  return (0.85 + 0.15 * (s - 0.5 * s * s / 0.6 - 6.76 * c * c)) / mag;\n}"
+					},
+					"Onder 1.5× gaat dat geleidelijk over in vlak glas, dus op 1× laat de loep precies zien wat eronder ligt."
+				]
+			},
+			{
+				"id": "light",
+				"title": "Kleur en licht",
+				"body": [
+					"Glas buigt blauw licht sterker dan rood, en daarom heeft een dikke lens kleurrandjes langs de buitenkant. Eerst maakten we die van ons door rood en blauw iets verder naar buiten en iets verder naar binnen te lezen. Toen het beeld in de rand eenmaal omvouwde, scheurde dat de kleuren uiteen tot regenbogen. Nu hangt het verschil tussen rood en blauw af van hoe ver het glas het beeld op die plek buigt. In het vlakke midden buigt niets, dus de tekst daar heeft geen kleurrandjes.",
+					"Met glans ga je al snel te ver. Brede, felle sikkels langs de rand maakten de loep van plastic. Een omlijning werkte ook niet: een donkere is een grijze ring op een lichte pagina, en een lichte is een witte ring op een donkere pagina. Wat overblijft, is een dunne streep licht langs de bovenkant. Het licht kwam vroeger van linksboven, en dan viel de schaduw van de loep raar schuin naast die onder je venster en je camera. Nu komt het recht van boven."
+				]
+			},
+			{
+				"id": "frost",
+				"title": "Twaalf dagen matglas",
+				"body": [
+					"Op 3 november maakten we de rand mat. Aan de buitenkant zag je vooral een brede vervaging, dus die nam de tint van de pagina over. In onze notities van die avond staat hoe dat eruitzag: ‘melkachtig op lichte schermen, rokerig op donkere’.",
+					"Op 15 november haalden we het matglas weg. In de notities van die avond staat wat er mis mee was, in dezelfde woorden: ‘melkachtig op lichte schermen, rokerig op donkere’.",
+					"Nu is het glas helder tot aan de buitenkant, en daar houdt het strak op."
+				]
+			},
+			{
+				"id": "around",
+				"title": "De pagina eromheen",
+				"body": [
+					"De loep moet loskomen van de pagina, en een tijdlang deden we dat door al het andere donkerder te maken. We probeerden het overal even donker, en we probeerden het met het donkerste stuk bij de loep, naar buiten toe steeds lichter. Die tweede had [een eigen probleem](blog/why-gradients-break-into-rings). Op de avond van 2 november waren we terug bij overal even donker, en gingen we in zo’n 12 minuten van 15% naar 10% naar 8%.",
+					"Uiteindelijk hebben we het geschrapt. De loep heeft nu een brede, zachte schaduw, en dat is genoeg. De rest van de pagina blijft zo licht als je hem hebt opgenomen."
+				]
+			},
+			{
+				"id": "arrive",
+				"title": "Hoe hij in beeld komt",
+				"body": [
+					"Op 17 november groeide de loep uit de plek die hij ging laten zien. Dat hebben we twee dagen zo gelaten. Iets wat uit een stipje opzwelt, lijkt op een glitch.",
+					"Nu zie je dus hoe hij wordt opgepakt. Hij ligt eerst plat op de pagina, op 1× en op iets meer dan driekwart van zijn grootte. Dan stijgt hij in ongeveer een derde van een seconde naar 2×, en zijn schaduw wordt donkerder en breder terwijl hij loskomt van de pagina. Terug naar beneden gaat 30% sneller."
+				]
+			},
+			{
+				"id": "blur",
+				"title": "De tooltip die je wilde lezen",
+				"body": [
+					"Grip geeft dingen die bewegen [bewegingsonscherpte](glossary/motion-blur), en vroeger kreeg wat er in de loep zat die ook. De loep volgde dan een trage cursor, en de tooltip die hij moest laten zien, was over 7 pixels uitgesmeerd.",
+					"Sinds 1 december blijft wat je door het glas ziet scherp terwijl de loep beweegt. De rand en het licht worden nog wel onscherp. De letters krijgen ook wat extra hulp, want op 2× heeft de opname er niet genoeg pixels voor. Dat is [een andere post](blog/how-zoomed-text-stays-sharp)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Wat hij niet doet",
+				"body": [
+					"De loep is rond, en een andere vorm is er niet. (Met ‘Vloeibaar’ rekt hij uit terwijl hij beweegt.) Hij bedekt ook wat er pal naast staat. Moeten mensen de buren kunnen zien, neem dan een gewone zoom."
+				]
+			}
+		],
+		"related": ["features/glass-loupe", "blog/how-zoomed-text-stays-sharp", "guides/how-to-zoom-in-on-a-screen-recording-on-mac"]
+	},
+	"how-zoomed-text-stays-sharp": {
+		"title": "Een piepklein netwerk houdt ingezoomde tekst scherp",
+		"description": "Zoom in op een schermopname en de tekst wordt wazig. Hoe een netwerk van 121 KB van verzonnen app-pagina’s leerde om hem scherp te tekenen, en wat het niet kan.",
+		"lede": "Zoom in op een opname tot alles twee keer zo groot is, en de letters veranderen in soep. De opname heeft alleen de pixels die je scherm had. Op 2× moet elke pixel de plek van vier vullen, en iets moet beslissen wat daar komt. In Grip is dat een neuraal netwerk. Het is 121 KB groot, en het leerde van pagina’s waar geen touw aan vast te knopen is.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "soup",
+				"title": "Waar de soep vandaan komt",
+				"body": [
+					"Meestal vul je dat gat met het gemiddelde van de pixels eromheen. Dat heet bilineair schalen, en elke grafische chip heeft het ingebouwd. Bij een foto zie je het nauwelijks. Maar een letter is een harde rand, zwart naast wit, en het gemiddelde van zwart en wit is grijs. Dus krijgt elk pootje van een letter een zacht grijs randje.",
+					"Je hebt er niet eens een zoom voor nodig. Neem een gebied van 1.526 pixels breed op en exporteer het in 1440p, en elke pixel die je hebt opgenomen, wordt uitgesmeerd over 1,7 pixels van de video.",
+					"Grip deed het ook zo, tot versie 0.45 eind november."
+				]
+			},
+			{
+				"id": "pages",
+				"title": "Pagina’s om van te leren",
+				"body": [
+					"Een netwerk leert dit van paren: een klein plaatje, en hetzelfde plaatje met al zijn pixels. Voor appschermen kun je die zelf maken, want een browser tekent dezelfde pagina net zo fijn als je wilt.",
+					"Dus hebben we een script dat pagina’s verzint, met zijbalken, werkbalken, tabellen, formulieren, menu’s, chats en code. De woorden komen willekeurig uit het woordenboekbestand dat op elke Mac staat, en de code is die van Grip zelf. Iets minder dan de helft van de pagina’s is donker. Denk aan een formulier dat is ingevuld door een woordenboek.",
+					"Elke pagina wordt getekend op normale grootte, op 2× en op 4×. De fijnere tekening is het goede antwoord. Het netwerk krijgt diezelfde tekening, maar dan kleiner gemaakt door te middelen, en moet de weg terug vinden.",
+					"De helft van de tijd gaat het kleine plaatje eerst ook nog door de [HEVC](glossary/hevc)-compressie van de recorder zelf. Een echte opname heeft dat ook meegemaakt, dus het netwerk moet weten wat dat met letters doet.",
+					"Op die pagina’s staan ook foto’s, verlopen en ruis. Zo leert het om daarvan af te blijven."
+				]
+			},
+			{
+				"id": "network",
+				"title": "Wat er in die 121 KB zit",
+				"body": [
+					"Er zitten twee netwerken in het bestand, een dat het beeld twee keer zo groot maakt en een dat het vier keer zo groot maakt. Elk heeft vier lagen, en elke laag kijkt naar vierkantjes van 3 bij 3. Het eerste komt uit op ongeveer 5.400 getallen en het tweede op ongeveer 7.100.",
+					"Ze kijken alleen naar helderheid. Een opname bewaart kleur toch al op halve resolutie, dus kleur houdt het gewone gemiddelde.",
+					"En het netwerk tekent een letter niet uit het niets. Het begint met het wazige, gemiddelde beeld en voegt toe wat er ontbreekt."
+				]
+			},
+			{
+				"id": "score",
+				"title": "Hoeveel het scheelt",
+				"body": [
+					"We houden 24 pagina’s buiten de training, zodat we kunnen testen op iets wat het netwerk nog nooit heeft gezien. De score is in decibel. Die zegt hoe dicht een beeld bij het goede in de buurt komt, en 10 erbij betekent een tiende van de kwadratische fout.",
+					{
+						"table": {
+							"head": ["Op pagina’s die het nooit heeft gezien", "Beter dan het gewone gemiddelde"],
+							"rows": [
+								["Bicubisch schalen, een slimmer soort gemiddelde", "1,5 decibel"],
+								["Het netwerk", "ongeveer 10 decibel"]
+							]
+						}
+					},
+					"We hebben ook een test die tekst van 11 tot 20 pixels tekent, die op 2× laat zien, en faalt als het netwerk minder dan 4 decibel beter is dan het gewone gemiddelde."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Wanneer het draait",
+				"body": [
+					"Het draait op de grafische chip, in de preview en in de export, en alleen op het deel van het scherm dat je ziet. Staat het beeld stil, dan doet het zijn werk één keer en bewaart het de uitkomst.",
+					"Het moet ook ongemerkt beginnen. Zouden de letters in één frame van wazig naar scherp gaan, dan zag je midden in een zoom een sprong. Dus verschijnt het scherpe beeld geleidelijk over het wazige heen terwijl het beeld dichterbij komt.",
+					"Je hoeft niets aan te zetten. Het werkt net zo goed in [zooms](features/auto-zoom) als onder [de glazen loep](blog/how-we-made-glass-from-pixels)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Wat wazig blijft",
+				"body": [
+					"Kleur. Rode letters op een grijs dat precies even licht is, hebben geen rand die het netwerk kan zien, dus die blijven net zo wazig als eerst.",
+					"En is een opname enorm, dan stapt Grip over van het netwerk voor 4× op dat voor 2×, omdat er anders te veel pixels opnieuw getekend moeten worden. Onze test daarvoor is een 8K-scherm, ingezoomd tot 3×."
+				]
+			}
+		],
+		"related": ["features/auto-zoom", "glossary/punch-in", "blog/how-we-made-glass-from-pixels"]
+	},
+	"why-gradients-break-into-rings": {
+		"title": "Waarom een zachte schaduw in ringen verandert",
+		"description": "In de preview is een schaduw vloeiend, en uit de export komt hij als ringen. Waarom de encoder de bekende truc tenietdoet en hoe breed een zachte rand mag zijn.",
+		"lede": "In oktober viel de zachte, donkere gloed rond onze loep, een ronde glazen lens, uiteen in ringen, als een schietschijf. We zochten uit hoe dat kwam en losten het op, en het beeld was vloeiend. Twee weken later zaten de ringen er nog steeds, in elke video die uit de export kwam. Wat we hadden opgelost, was de preview.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Waar ringen vandaan komen",
+				"body": [
+					"Video heeft een vast aantal helderheidsniveaus. In [H.264](glossary/h264), het formaat van de meeste video’s, zijn dat er 220. Een zachte rand neemt een paar van die niveaus en smeert ze uit over een heleboel pixels. Zijn het er te weinig voor die afstand, dan wordt elk niveau een vlakke strook. Rond een ronde loep zijn die stroken ringen. Dat heet [color banding](glossary/color-banding).",
+					"Die van ons kwamen doordat we het beeld dimden. Zolang de loep er was, werd de rest iets donkerder, en pal naast de loep het meest. Het was een flauwe helling over een lange afstand, dus de ringen waren 10 tot 30 pixels breed."
+				]
+			},
+			{
+				"id": "noise",
+				"title": "De oplossing die de preview oploste",
+				"body": [
+					"Het bekende middel heet dithering. Je voegt ruis toe, zo fijn dat je hem niet ziet, en de grens tussen twee niveaus valt uiteen in korrels in plaats van een lijn te vormen. Grip deed dat al, maar bleef daarbij van opgenomen video af. Op 18 oktober, negen uur nadat we het dimmen met een verloop hadden toegevoegd, zetten we de ruis ook daar aan. De preview was vloeiend.",
+					"Een encoder maakt een video klein door weg te gooien wat je toch niet mist. Ruis die te fijn is om te zien, is precies dat. Dus haalt hij de ruis eruit, en zijn de stroken terug.",
+					"Later hebben we het gemeten. Ruis van twee niveaus sterk, in korrels van 2 pixels, overleeft H.264 niet op de kwaliteit die we voor deze website gebruiken. Op een hogere kwaliteit is het bestand een paar keer zo groot, en er zitten nog steeds stroken in.",
+					"Op 2 november gaven we de helling op. We dimden het hele beeld voortaan even sterk, met 8%. Wat vlak is, heeft geen trapjes."
+				]
+			},
+			{
+				"id": "dark",
+				"title": "Waarom het op donkere schermen erger is",
+				"body": [
+					"Op 15 november ging het dimmen eruit, en kreeg [de loep](blog/how-we-made-glass-from-pixels) een brede, zachte schaduw. Op een lichte pagina gaat dat prima. Op een donkere kwam die weer als ringen uit de export, tientallen pixels breed.",
+					"Een schaduw haalt een deel van het licht weg, en op een donkere pagina valt er niet veel licht weg te halen. In het donker zie je elk trapje ook nog eens beter.",
+					{
+						"table": {
+							"head": ["Onze schaduw", "Op een witte pagina", "Op een donkere pagina"],
+							"rows": [
+								["Niveaus die hij kan gebruiken", "137", "9"],
+								["Hoeveel één trapje het licht verandert", "ongeveer 1%", "ongeveer 8%"]
+							]
+						}
+					},
+					"Met 137 niveaus kun je heel breed gaan. Zelfs een trapje om de 30 pixels valt op een lichte pagina niet op. Met 9 niveaus kan dat niet."
+				]
+			},
+			{
+				"id": "width",
+				"title": "Hoe breed een zachte rand mag zijn",
+				"body": [
+					"Dus kijkt de schaduw nu waar hij op valt. Voor elke pixel leest hij hoe licht de pagina daar is en rekent hij uit hoeveel niveaus donkerder hij die plek gaat maken. Voor elk van die niveaus mag hij over 2 pixels vervagen (in een video van 1080p), en niet verder. Op een lichte pagina krijg je de brede schaduw. Op een donkere blijft hij dicht bij de loep.",
+					"Dat kwam uit als 0.41, op 16 november, en het is een regel die je voor elke video kunt lenen. Tel de niveaus tussen het donkerste deel van je zachte rand en de pagina eromheen. Krijgt elk niveau een strook van meer dan een paar pixels breed, maak de rand dan smaller.",
+					"De schaduwen onder je opname en je camera kijken nergens naar, want die zijn smal genoeg. Op een donkere wallpaper zit er in het ergste geval om de 9 pixels een trapje."
+				]
+			},
+			{
+				"id": "gif",
+				"title": "De GIF had zijn eigen ringen",
+				"body": [
+					"Een GIF is nog lastiger, want die moet het doen met [256 kleuren](glossary/gif-palette). Maar daar gingen onze schaduwen niet aan kapot. Als Grip in het palet de kleur zocht die het dichtst in de buurt kwam, verdeelde het de kleuren eerst over bakjes van vier niveaus. De niveaus 12, 13, 14 en 15 van een donkere schaduw werden zo allemaal één kleur, ook als het palet ze alle vier had.",
+					"Dat hebben we op dezelfde dag opgelost als de schaduw. Grip zoekt nu de exacte kleur op."
+				]
+			},
+			{
+				"id": "check",
+				"title": "Een script dat trapjes zoekt",
+				"body": [
+					"De preview had ons al een keer beetgenomen, dus schreven we die dag ook een klein script dat het geëxporteerde bestand leest. Het zoekt in het donkere deel van een frame naar drie of meer vlakke stroken op een rij, die telkens een of twee niveaus verschillen en elk minstens 24 pixels dik zijn. Vindt het die, dan meldt het hoe breed ze zijn en faalt het."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Wat nog steeds stroken kan krijgen",
+				"body": [
+					"Heeft de pagina die je opneemt zelf een verloop, dan laat Grip dat zoals het is, en kan de encoder er nog steeds stroken van maken. Een wallpaper in een GIF kan ze ook krijgen. En in een video die een tweede keer wordt gecomprimeerd, zoals veel sites doen waar je naar uploadt, kunnen ringen groeien die niet in jouw bestand zaten."
+				]
+			}
+		],
+		"related": ["glossary/color-banding", "wallpapers/midnight", "features/backgrounds"]
+	}
+}

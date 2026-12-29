@@ -1,0 +1,172 @@
+{
+	"lufs": {
+		"title": "LUFS",
+		"description": "LUFS, bir kaydın bütününün insana ne kadar yüksek geldiğini ölçer. -14 LUFS ne demek, Grip’le yaptığın videoda sesin ne kadar yüksek?",
+		"lede": "LUFS, bir kaydın insana ne kadar yüksek geldiğinin birimidir, genelde kaydın tamamı üzerinden ölçülür. Bir video fısıldar, sesini açarsın, bir sonraki sana bağırır. İşte o ikisinin LUFS değeri farklı.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Sayı nasıl okunur?",
+				"body": [
+					"LUFS sayıları sıfırın altındadır, sıfıra yakın olan daha yüksektir. Yani -14, -20’den daha yüksek. Bir basamak bir desibeldir.",
+					"Karşılaştırmak gerekirse, Avrupa’daki yayıncılar televizyonda ve radyoda [-23 LUFS hedefliyor](https://tech.ebu.ch/docs/r/r128.pdf). -14 düzeyindeki bir konuşma ondan 9 desibel daha yüksek."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Ekran kaydında neden önemli?",
+				"body": [
+					"İlk yarıyı pazartesi günü, mikrofonun dibinde kayda aldın. Kalanını perşembe günü, sandalyende geriye yaslanarak yaptın. İkisini birleştir, videonun ortasında herkesin eli ses düğmesine gider. İki yarıyı da aynı LUFS düzeyine getir, kimse düğmeye dokunmaz.",
+					"Bunu sesin tepe noktalarından anlayamazsın. Bir öksürük, söylediğin her şeyden daha yükseğe çıkabilir, video yine de yüksek sesli bir video olmaz."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Grip bununla ne yapıyor?",
+				"body": [
+					"Grip sesini, internetteki diğer videolar gibi -14 LUFS düzeyine getirir. Yalnızca konuştuğun yerleri ölçer, yani uzun bir sessizlik sayıyı bozmaz. Bu, [ses iyileştirmenin](features/clean-voice) bir parçası, o da kayda aldığın her şeyde açık. LUFS yazacağın bir kutu yok. Sesin daha yüksek ya da daha alçak olsun istersen Ses sekmesinde “Ses düzeyi” kaydırıcısını sürükle."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUFS ve sınırlayıcı",
+				"body": [
+					"LUFS kaydın bütününü anlatır. [Sınırlayıcı (limiter)](glossary/limiter) ise tek tek anlarla uğraşır, sığmayacak kadar yüksek olanlarla. Alçak bir konuşmanın sesini açınca sınırlayıcı lazım olur, çünkü arkanda çarpan kapının sesi de açılmıştır."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "-14 LUFS ne demek?",
+				"answer": "Kaydın bütünü sıfırın 14 basamak altında demek, sıfır da bir ses dosyasının alabileceği en yüksek değer. Yani rahat duyduğun, üstünde de daha yüksek anlara biraz yer kalan bir ses."
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"blog/why-we-left-the-compressor-out",
+			"glossary/limiter"
+		]
+	},
+	"limiter": {
+		"title": "Sınırlayıcı (limiter)",
+		"description": "Sınırlayıcı sesin tavanıdır. Tavanı aşacak anları kısar, ses patlamaz. Bir kayıtta neyi kurtarabilir, neyi kurtaramaz?",
+		"lede": "Sınırlayıcı sesin tavanıdır: onu aşacak ne varsa kısar, gerisine dokunmaz. Alçak bir konuşmanın sesini aç, içindeki tek kahkaha çatırtıya dönebilir. Sınırlayıcı varsa o yalnızca yüksek bir kahkahadır.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "O çatırtı nereden geliyor?",
+				"body": [
+					"Bir ses dosyasının en yüksek değeri bellidir, ondan yukarısı sığmaz. Ses daha yükseğe çıkmaya kalkınca tepesi dümdüz kesilir. Bunun adı ses patlaması (clipping), sen onu çatırtı ya da cızırtı olarak duyarsın.",
+					"Ekran kaydında bunu çoğu zaman tek bir ses yapmaz. Sen konuşuyorsun, uygulamandan bir “ding” geliyor, ikisinin altında da müzik var. Her biri tek başına sorunsuz. Üst üste binince tavanı aşıyorlar."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Grip’te nerede var?",
+				"body": [
+					"Grip’ten dışa aktardığın her videoda var, önizlemede de. En sonda durur, yani sesin, uygulamalarının sesi ve müzik çoktan birbirine karışmışken. Ondan önce sesin -14 [LUFS](glossary/lufs) düzeyine gelir. Sınırlayıcıyı sen açmazsın, ayarlayacak bir şeyi de yok. Ondan önceki adımlar [ses iyileştirme](features/clean-voice) sayfasında.",
+					"Mikrofona bile fazla gelen bir kahkahayı kurtaramaz. O zaman çatırtı kaydın kendisindedir, hiçbir sınırlayıcı onu çıkaramaz. Biraz geriye yaslan, [o cümleyi bir daha söyle](features/voiceover)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Sınırlayıcı mı, kompresör mü?",
+				"body": [
+					"Kompresör belli bir düzeyin üstündeki her şeyi kısar, yani konuşmanın büyük kısmında iş başındadır. Sınırlayıcı ise ancak bir şey tavanı aşacakken devreye girer. Grip’te bir süre kompresör vardı, [sonra onu çıkardık](blog/why-we-left-the-compressor-out)."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/lufs",
+			"glossary/de-esser"
+		]
+	},
+	"de-esser": {
+		"title": "De-esser",
+		"description": "De-esser, kayıttaki konuşmanın sert S seslerini yumuşatır, gerisine dokunmaz. S neden tıslar, kayıttan önce bunu nasıl azaltırsın?",
+		"lede": "De-esser, konuşmandaki keskin S seslerini kısar, onu da yalnızca S sürdüğü sürece yapar. “Sessiz sistem sesi” sözü kulaklıkta sana bir kez bile tısladıysa neyle uğraştığını biliyorsun.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "S neden tıslar?",
+				"body": [
+					"S, dişlerinin arasından ittiğin havadır. Tiz ve keskin bir sestir, bazı mikrofonlar onu daha da keskinleştirir. Bir demoda birkaç saniyede bir “sekme”, “seç”, “sonra” dersin, izleyen de seni tam kulağının içinde duyar.",
+					"Bütün videonun tizlerini kısabilirsin. Tıslama gider, ama bütün T’lerin, K’lerin keskinliği de onunla gider, atkının arkasından konuşuyor gibi olursun. De-esser ise S sesini bekler.",
+					"Tıslamanın bir kısmından daha kayıt yapmadan kurtulabilirsin. Mikrofonu ağzının biraz yanına al, hava yanından geçip gitsin."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Grip ne yapıyor?",
+				"body": [
+					"De-esser, [ses iyileştirmenin](features/clean-voice) adımlarından biri, o da kayda aldığın her şeyde açık. Kendine ait bir kaydırıcısı yok. Farkı duymak için içinde bol bol S geçen bir cümle bul, Ses sekmesini aç, “Sesi iyileştir” anahtarını kapatıp aç. Arka plan gürültüsü de aynı anda değişir, o yüzden kulağın S seslerinde olsun."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "De-esser mi, gürültü azaltma mı?",
+				"body": [
+					"Gürültü azaltma, senden çıkmayan seslerin peşindedir, mesela bir fanın. S ise senin sesinin parçası, o yüzden ona ayrı bir araç lazım. Senin derdin fansa [bu rehberi](guides/how-to-remove-background-noise-on-mac) oku."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/limiter",
+			"guides/how-to-remove-background-noise-on-mac"
+		]
+	},
+	"time-stretch": {
+		"title": "Zaman esnetme (time-stretch)",
+		"description": "Zaman esnetme, sesi tonunu değiştirmeden hızlandırır ya da yavaşlatır. Hızlanan ses neden sincaba döner, seninki nasıl aynı kalır?",
+		"lede": "Zaman esnetme bir sesi kısaltır ya da uzatır, tonuna ise dokunmaz. Bir podcast’i 1.5× hızda aç, sunucu daha hızlı konuşur ama hâlâ aynı kişidir. Zaman esnetme olmasa bir sincap dinliyor olurdun.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Hızlanan ses neden incelir?",
+				"body": [
+					"Ton, ses dalgasının saniyede kaç kez tekrarlandığıdır. Kaseti iki kat hızlı çalarsan dalgalar da iki kat sık geçer, ses bir oktav tizleşir. Yarı hızda bir oktav kalınlaşır, herkes uyku sersemi gibi konuşur.",
+					"Zaman esnetme sesin ne kadar süreceğini değiştirir, dalgaları olduğu gibi bırakır. Kötü yapılırsa ses robota benzer."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Ne zaman lazım olur?",
+				"body": [
+					"Bir formu anlatıyorsun, ardından bir sayfa 20 saniye yükleniyor. Video ağır akmasın diye sayfayı 8×, kendi konuşmanı 1.25× hızda istersin. Hızlı yüklenen bir sayfa kimseyi rahatsız etmez. Sesinin yarı yolda değiştiğini ise herkes fark eder."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Grip ne yapıyor?",
+				"body": [
+					"Grip’te her klibin [kendi hızı](features/speed) var, 0.25× ile 8× arasında. Ton da hiçbir ayar istemeden yerinde kalır. Bu, senin sesin için de Mac’inin sesi için de geçerli.",
+					"Tonu korur, ama insanları daha hızlı dinletemez. 8× hızda kimse tek kelime anlamaz, o yüzden `M` tuşuna bas, o klibin sesini kapat."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Zaman esnetme ve kare hızı",
+				"body": [
+					"Zaman esnetme yalnızca ses içindir. Videoyu yavaşlatınca görüntüde esnetecek bir şey yok: saniyede 60 karelik bir kayıtta, 0.25× hızda her saniyeye 15 kare kalır. O sayının adı [kare hızı](glossary/frame-rate)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Hızlandırdığım ses neden ince çıkıyor?",
+				"answer": "Uygulama sesi hızlı çalıp tonunu düzeltmediği için ince çıkıyor. Tonla ilgili bir ayar ara. iMovie’de bu bir onay kutusu, [adı da “Tonu Koru”](https://support.apple.com/guide/imovie/change-clip-speed-mov6c442b2eb/mac)."
+			}
+		],
+		"related": [
+			"features/speed",
+			"guides/how-to-speed-up-a-video-on-mac",
+			"glossary/frame-rate"
+		]
+	}
+}

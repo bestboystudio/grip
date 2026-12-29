@@ -13,6 +13,7 @@
 import { doc, edit, save, selection } from './doc.svelte.ts'
 import { invoke, listen } from './ipc.ts'
 import { atEnd, ensureAudio, heardAt, pause, play, player, recordingTake, seek } from './player.svelte.ts'
+import { t } from '../shared/i18n.ts'
 import { uid } from '../shared/project.ts'
 import { mapRange, timeMap, toOutput } from '../shared/timemap.ts'
 import { MIN_TAKE, land, place, trim, type Span } from '../shared/voiceover.ts'
@@ -70,13 +71,13 @@ export async function startTake(again?: string) {
   const late = new Promise<'late'>((r) => (timer = setTimeout(() => r('late'), MIC_WAIT)))
   const got = await Promise.race([ready.catch(() => []), late])
   clearTimeout(timer)
-  if (got === 'late') return fail(me, new Error('The microphone did not open. If macOS asks for microphone access, allow it, then record again.'))
+  if (got === 'late') return fail(me, new Error(t('The microphone did not open. If macOS asks for microphone access, allow it, then record again.')))
   const [, offset] = got
   if (cur !== me || offset === undefined || !doc.project) return
   take.phase = 'recording'
   recordingTake(from)
   play()
-  if (!player.playing) return fail(me, new Error('The video can’t play yet. Try again in a moment.'))
+  if (!player.playing) return fail(me, new Error(t('The video cannot play yet. Try again in a moment.')))
   const at = performance.now()
   me.zero = live.zero = heardAt(at)
   me.spans = place(timeMap(doc.project.clips), me.zero, from)
@@ -138,7 +139,7 @@ function reset() {
 
 const message = (e: unknown) => {
   const m = e instanceof Error ? e.message : String(e)
-  return /No audio/.test(m) ? 'The microphone sent no sound, so no voiceover was added.' : m
+  return m === t('No audio was captured.') ? t('The microphone sent no sound, so no voiceover was added.') : m // in the words invoke rejects with
 }
 
 /** Host ms minus performance.now() ms, from the fastest of a few round trips to the main process. */

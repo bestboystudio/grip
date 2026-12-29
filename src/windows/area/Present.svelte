@@ -9,10 +9,13 @@
      changes: a tool that cannot work on a backdrop keeps its place, off. -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { COLORS, ERASER, letter, P3, paintShapes, TOOLS, type Shape, type Tool } from '../../engine/overlays/annotate.ts'
+  import { COLORS, ERASER, P3, paintShapes, TOOLS, type Shape, type Tool } from '../../engine/overlays/annotate.ts'
   import { DRAW_FADE, DRAW_HOLD } from '../../engine/overlays/drawings.ts'
   import { invoke } from '../../lib/ipc.ts'
+  import { digit, letter } from '../../lib/letter.ts'
+  import { t } from '../../shared/i18n.ts'
   import UiIcon from '../../ui/Icon.svelte'
+  import { consumesKey } from '../editor/commands/registry.ts'
   import Icon from '../recorder/Icon.svelte'
   import Segmented from '../../ui/Segmented.svelte'
   import Marks from './Marks.svelte'
@@ -36,11 +39,11 @@
     freeze: () => Promise<ImageData | null> // the display as it is now, without this overlay
   } = $props()
 
-  const BACKDROPS: Array<{ value: Backdrop; label: string }> = [
-    { value: 'frozen', label: 'Frozen' },
-    { value: 'blank', label: 'Blank' },
-    { value: 'live', label: 'Live' },
-  ]
+  const BACKDROPS: Array<{ value: Backdrop; label: string }> = $derived([
+    { value: 'frozen', label: t('Frozen') },
+    { value: 'blank', label: t('Blank') },
+    { value: 'live', label: t('Live') },
+  ])
 
   let frame = $state.raw(untrack(() => first)) // what Frozen shows
   let backdrop = $state<Backdrop>(untrack(() => (first ? 'frozen' : 'live'))) // a freeze that failed opens live
@@ -122,11 +125,11 @@
   }
 
   function key(e: KeyboardEvent) {
-    if (e.target instanceof HTMLElement && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return
+    if (consumesKey(e.target, e.key)) return
     const k = letter(e)
     if (e.metaKey && !e.ctrlKey && !e.altKey && k === 'z') return (e.preventDefault(), undo())
     if (e.metaKey || e.ctrlKey || e.altKey) return
-    const b = BACKDROPS[Number(e.key) - 1]
+    const b = BACKDROPS[Number(e.shiftKey ? e.key : digit(e)) - 1]
     const t = TOOLSET.find((t) => t.key === k && !off.includes(t.id))
     if (b) show(b.value)
     else if (k === 'v') tool = null
@@ -214,15 +217,15 @@
       <Marks shapes={ink[backdrop]} {tool} {color} {width} {height} onchange={draw} />
     </div>
   {/if}
-  <div class="bar" role="group" aria-label="Presentation" bind:offsetWidth={barWidth} style:left="{place.x}px" style:top="{place.y}px" onpointerenter={() => (bar = true)} onpointerleave={() => (bar = false)}>
+  <div class="bar" role="group" aria-label={t('Presentation')} bind:offsetWidth={barWidth} style:left="{place.x}px" style:top="{place.y}px" onpointerenter={() => (bar = true)} onpointerleave={() => (bar = false)}>
     <span class="handle" class:held={!!grab} role="presentation" onpointerdown={grabBar} onpointermove={dragBar} onpointerup={dropBar} onpointercancel={dropBar} onlostpointercapture={dropBar}><Icon name="handle" width={8} height={14} /></span>
-    <button class="capture" onclick={() => invoke('shell:pick', null)}><UiIcon name="frame" size={16} />Capture</button>
+    <button class="capture" onclick={() => invoke('shell:pick', null)}><UiIcon name="frame" size={16} />{t('Capture')}</button>
     <span class="rule"></span>
-    <Segmented ariaLabel="Backdrop" options={BACKDROPS} value={backdrop} onchange={show} />
+    <Segmented ariaLabel={t('Backdrop')} options={BACKDROPS} value={backdrop} onchange={show} />
     <span class="rule"></span>
     <Tools {tool} {color} tools={TOOLSET} {off} onpick={(t) => (tool = t)} onpointer={() => (tool = null)} oncolor={(c) => (color = c)} onundo={undo} undoable={past[backdrop].length > 0} onclear={clear} clearable={ink[backdrop].length > 0} />
     <span class="rule"></span>
-    <button class="close" aria-label="Close" onclick={() => invoke('shell:close-picker')}><span class="circle"><UiIcon name="close" size={12} /></span></button>
+    <button class="close" aria-label={t('Close')} onclick={() => invoke('shell:close-picker')}><span class="circle"><UiIcon name="close" size={12} /></span></button>
   </div>
 </div>
 

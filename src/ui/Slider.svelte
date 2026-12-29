@@ -2,6 +2,7 @@
      onchange(v, merge): `merge` is the same for every value of one drag or one held key, so callers can
      pass it to edit() and get one undo step per gesture. Double-click or the reset button restores `initial`. -->
 <script lang="ts">
+  import { locale, number, t } from '../shared/i18n.ts'
   import Icon from './Icon.svelte'
   import { tooltip } from './tooltip.ts'
 
@@ -12,7 +13,7 @@
     max = 1,
     step = 0.01,
     initial,
-    format = (v: number) => String(Math.round(v)),
+    format = (v: number) => number(Math.round(v)),
     disabled = false,
     onchange,
   }: {
@@ -32,6 +33,7 @@
   const pct = $derived(Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100)))
   const modified = $derived(initial !== undefined && Math.abs(value - initial) > step / 2)
   let input = $state<HTMLInputElement>()
+  const name = $derived(locale() === 'en' ? label.toLowerCase() : label) // mid-sentence; German nouns keep their capital
   const reset = () => initial !== undefined && onchange(initial)
   // The reset button hides once the value is back to its default: focus returns to the slider.
   const resetFromButton = () => (reset(), input?.focus())
@@ -55,7 +57,7 @@
     oninput={(e) => onchange(Number(e.currentTarget.value), `${id}:${gesture}`)}
     ondblclick={reset}
   />
-  <button class="reset" class:shown={modified} tabindex={modified ? 0 : -1} aria-hidden={!modified} {disabled} onclick={resetFromButton} {@attach tooltip(`Reset ${label.toLowerCase()}`)}>
+  <button class="reset" class:shown={modified} tabindex={modified ? 0 : -1} aria-hidden={!modified} {disabled} onclick={resetFromButton} {@attach tooltip(t('Reset {label}', { label: name }))}>
     <Icon name="reset" size={13} />
   </button>
   <output for={id}>{format(value)}</output>
@@ -64,7 +66,7 @@
 <style>
   .row { display: flex; align-items: center; gap: 6px; min-height: 28px; }
   .row.disabled { opacity: 0.4; }
-  label { flex: none; width: var(--label-w, 92px); color: var(--fg-secondary); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  label { flex: none; width: var(--label-w, 92px); color: var(--fg-secondary); font-size: 12px; overflow-wrap: anywhere; hyphens: auto; } /* a long name takes a second line */
   input { flex: 1; min-width: 0; height: 18px; margin: 0; background: transparent; appearance: none; -webkit-appearance: none; }
   input:focus-visible { outline: none; }
   input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--brand) var(--p), var(--surface-200) var(--p)); }
@@ -78,5 +80,5 @@
   .reset.shown { pointer-events: auto; }
   .row:hover .reset.shown, .reset.shown:focus-visible { opacity: 1; }
   .reset:hover { color: var(--fg-default); background: var(--surface-hover); }
-  output { flex: none; width: 38px; text-align: right; font-size: 12px; color: var(--fg-default); font-variant-numeric: tabular-nums; }
+  output { flex: none; min-width: 38px; white-space: nowrap; text-align: right; font-size: 12px; color: var(--fg-default); font-variant-numeric: tabular-nums; }
 </style>

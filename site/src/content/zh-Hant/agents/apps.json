@@ -1,0 +1,524 @@
+{
+	"claude-code": {
+		"title": "Claude Code 改了什麼，叫它錄給你看",
+		"description": "Grip 是能錄螢幕的 MCP 伺服器，一行指令就能加進 Claude Code。接著叫 Claude Code 把剛改好的地方，錄成一段示範影片。",
+		"lede": "「選單現在可以用了。」Claude Code 這麼說。也許吧。你可以放下手邊的事，自己去點一遍，也可以回它一句「錄給我看」。加了 Grip，Claude Code 會在你看不到的地方打開頁面，把自己做的選單點一遍，再帶一個 MP4 回來。",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "部署儀表板：游標滑向 Deploy 按鈕，畫面跟著放大；點下去，畫面鼓起來一下，建置狀態從 Building 變成 Ready。",
+			"caption": "一段 Deploy 按鈕的示範。自動縮放設成「適中」或「貼近」，你的影片也會放大。"
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "加一次就好",
+				"body": [
+					{
+						"steps": [
+							"把 Grip 拖進「應用程式」資料夾，已經在裡面就不用。",
+							"在終端機執行下面這一行。每個部分是什麼意思，[Claude Code 的 MCP 說明頁](https://code.claude.com/docs/en/mcp)都有解釋。",
+							"執行 `claude mcp list`，看 `grip` 旁邊有沒有 `✔ Connected`。",
+							"開一個新的 session。想看有哪些工具，就輸入 `/mcp`。"
+						]
+					},
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"`--scope user` 那一段要留著。少了它，Claude Code 只會把 Grip 加進你現在的專案，別的專案都沒有。哪天找不到這一頁，同一行也在 Grip 的「設定」裡，在「AI 代理」區段。",
+					"Grip 不用先打開。Claude Code 要用的時候，選單列上會多一個圖示，不會跳出視窗。"
+				]
+			},
+			{
+				"id": "ask",
+				"title": "先叫它做什麼",
+				"body": [
+					{
+						"list": [
+							"**「用 Grip 把帳號選單錄下來。打開它，再點到 Billing。」**Claude Code 會呼叫 `record_demo`。你會拿到一個 MP4 和一個 GIF，放在桌面，除非你之前匯出到別的資料夾。Claude Code 會拿到每一步的畫面，所以選單如果根本沒打開，它自己看得出來。",
+							"**「用 390 像素的寬度再錄一次。」**同樣的點擊，頁面窄得跟手機一樣。看看選單會跑到哪裡。",
+							"**「點 Billing 的時候放大，再匯出一次。」**Claude Code 用 `edit_project` 加上縮放，`export_project` 就在第一個檔案旁邊，再寫一個新的。"
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "它錄不到的",
+				"body": [
+					"`record_demo` 只錄網頁。終端機或 Mac App，就按[你自己的快速鍵](features/one-shortcut)來錄。",
+					"Grip 錄頁面之前，什麼都不會問。macOS 也不會，因為錄的不是你的螢幕。會問的是 Claude Code，第一次呼叫 Grip 時，它可能要你先答應。趁這時候看清楚，它要去點的是哪個頁面。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "可以叫它別每次都問嗎？",
+				"answer": "可以。在 Claude Code 的[權限規則](https://code.claude.com/docs/en/permissions)裡，`mcp__grip__*` 代表 Grip 的所有工具，會上傳的那幾個也算在內。所以上傳如果想自己決定，就別加這一條。"
+			},
+			{
+				"question": "把 Grip 放進 repo，整個團隊都能用嗎？",
+				"answer": "能。用 `--scope project`，設定就會寫進專案裡的 `.mcp.json`。每個人還是需要一台 Mac，「應用程式」裡要有 Grip，而且 Claude Code 用這個伺服器之前，會各自問過每個人。"
+			},
+			{
+				"question": "也能給 Claude Code 看截圖嗎？",
+				"answer": "能，而且要說「是這個按鈕，不是那個」，截圖比影片快。[畫個箭頭，貼進去](use/show-your-agent)。在終端機裡是按 `Ctrl+V`，在 iTerm2 裡是 `⌘V`。"
+			}
+		],
+		"related": ["use/show-your-agent", "use/pull-request-demo", "agents/codex"],
+		"audiences": ["agents", "developers"],
+		"close": "下次它說「做好了」，就叫它秀給你看"
+	},
+	"claude-desktop": {
+		"title": "跟 Claude Desktop 聊天，就能剪錄影",
+		"description": "把 Grip 加進 Mac 上 Claude Desktop 的設定檔，跟它聊天就能剪螢幕錄影：剪掉停頓、改好英文字幕，再把 MP4 給你，全都透過 MCP。",
+		"lede": "十四個「um」。你數過了，現在怎麼聽都是 um。你可以在時間軸上一個一個找出來，也可以叫 Claude Desktop 把它們拿掉。只要在它的設定檔裡加一段，它就能剪你的 Grip 錄影（贅詞和字幕不支援中文語音），哪裡聽了不順，打字跟它說就好。",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "終端機裡，有人叫 AI 代理剪掉 Grip 專案裡的贅詞，放大一次點擊，再開啟字幕。旁邊開著的編輯器，跟著每一個更動變化。",
+			"caption": "這段是在終端機裡打字。用 Claude Desktop 就打在對話裡，編輯器會做一樣的事。"
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "設定檔怎麼改",
+				"body": [
+					{
+						"steps": [
+							"把 Grip 放進「應用程式」資料夾。",
+							"在 Claude Desktop 打開 **Settings > Developer**，按 **Edit Config**。要找到 `claude_desktop_config.json`，[Anthropic 教的就是這個方法](https://claude.com/docs/connectors/building/mcp-apps/getting-started)。",
+							"把下面這幾行貼進去，存檔。檔案裡如果已經有 `mcpServers`，就只加 `grip` 那一段，跟原本的用逗號隔開。",
+							"在 **Developer** 選單裡，選 **Reload MCP Configuration**。",
+							"按聊天輸入框下面的 **+**，再選 **Connectors**。清單裡應該會有 Grip。"
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "先試這三句",
+				"body": [
+					"先在 Grip 的編輯器裡打開錄影，讓它開著。你會看著它一刀一刀剪下去，按 `⌘Z` 就收回一整輪。",
+					{
+						"list": [
+							"**「我的 Grip 裡有什麼？」**Claude 會執行 `list_projects`，告訴你每個專案的名稱、長度，還有上次編輯的時間。什麼都不會改到，所以第一句問這個很安全。",
+							"**「把 Pricing walkthrough 裡的 um 和太長的停頓剪掉。現在多長？」**要做這件事，Claude 得知道你說了什麼，所以 Grip 會在你的 Mac 上轉成逐字稿。第一次還會下載語音模型，大約 670 MB。接著用 `edit_project` 剪下去，再告訴你新的長度。",
+							"**「這是我的腳本。把字幕改成跟它一樣，開啟字幕，再給我 MP4。」**腳本就貼在這句話底下。Grip 會拿腳本對照你說的話，所以你的產品名稱會照你的寫法拼。你原本就有的檔案，MP4 絕不會蓋掉。"
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "還是要你自己來的",
+				"body": [
+					"Claude 不能錄你的螢幕。錄影由你來按，錄完才輪到它。它唯一能自己錄的是[網頁](features/agent-demos)，而且錄之前，Grip 不會停下來問你。",
+					"不過 Claude Desktop 可能會問。它如果問了，先選 **Allow once**，別選 **Always allow**，等你看過一輪剪接，覺得滿意再說。",
+					"桌布、音樂和相機也沒有工具可以用，要你自己在編輯器裡調。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Claude 會看我的影片嗎？",
+				"answer": "不會，它是用讀的。Grip 給它你說的話、你點過的位置，它要的話，再給它一格靜止的畫面。如果有段錄影一定要留在你的 Mac 上，就自己剪。"
+			},
+			{
+				"question": "它剪的時候，專案是關著的。剪掉的還拿得回來嗎？",
+				"answer": "拿得回來，但按 `⌘Z` 沒有用。跟 Claude 說你想找回哪一段。底下的錄影還是完整的，`restore_cut` 會把那一段放回來。"
+			},
+			{
+				"question": "有擴充功能可以直接安裝嗎？",
+				"answer": "沒有。在本機跑的伺服器，Anthropic 的說明中心推薦用[桌面擴充功能](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)，但 Grip 沒有出那一種。就是改設定檔。"
+			}
+		],
+		"related": ["use/agent-edits-your-video", "features/agent-editing", "agents/claude-code"],
+		"audiences": ["agents", "founders", "creators"],
+		"close": "就從那些 um 剪起"
+	},
+	"codex": {
+		"title": "叫 Codex 把影片放進 pull request",
+		"description": "用 codex mcp add 把 Grip 加進 Codex CLI。Grip 是能錄螢幕的 MCP 伺服器，Codex 可以錄下介面的示範，把影片放進 pull request。",
+		"lede": "會開了一個小時，Codex 趁這段時間把 issue 做完了。diff 有 900 行，講的全是你 App 裡的同一個頁面。那就先看那個頁面。Codex 有了 Grip，你就能叫它把做好的東西錄下來，連結放在說明的最上面。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "怎麼設定",
+				"body": [
+					{
+						"steps": [
+							"把 Grip 放進「應用程式」，打開它。在選單列的 Grip 圖示上按右鍵，選**登入以分享連結**，因為沒登入，Codex 就沒辦法建立連結。",
+							"執行下面這一行。寫法出自 [Codex 的 MCP 文件](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)。",
+							"執行 `codex mcp list`，裡面應該會有 Grip。",
+							"重新啟動 Codex，輸入 `/mcp`，確認它已經啟用。"
+						]
+					},
+					{ "code": "codex mcp add grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Codex 的伺服器都記在 `~/.codex/config.toml`。想自己動手寫的話，就是這一段：",
+					{ "code": "[mcp_servers.grip]\ncommand = \"/Applications/Grip.app/Contents/Resources/grip-mcp\"\nargs = []" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "什麼時候，說什麼",
+				"body": [
+					{
+						"list": [
+							"**做完的時候：**「用 Grip 把這個分支的改動錄下來，連結放在說明最上面，加一個『示範』標題。」Codex 會呼叫 `record_demo`，開啟 `share`，拿回一個連結。你的 App 這時候要跑著，所以把網址告訴它。",
+							"**少了什麼的時候：**「再錄一次，這次從空的清單開始，用同一個連結。」新影片會變成那個連結的第 2 版，說明誰都不用改。",
+							"**大家看過的時候：**「大家在那個連結上說了什麼？」`get_feedback` 會帶回每一則留言，附上是影片的第幾秒、指著哪個位置。Codex 也能回覆，用的是 Grip 登入的那個帳號，所以送出之前，先把它的回覆讀過。"
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "連結傳出去之前",
+				"body": [
+					"Grip 在這裡什麼都不會問。你要連結，它就一口氣錄影、匯出、上傳，你看到影片的時候，別人也看得到了。想比團隊先看到，就先只跟它要影片，看過 MP4，再說「分享出去」。",
+					"標示為有破壞性的工具，[Codex 一定會先問](https://learn.chatgpt.com/docs/agent-approvals-security)。Grip 的工具沒有一個這樣標，因為沒有一個能刪除東西。其他的工具，看你幫每個伺服器設的 `default_tools_approval_mode`。",
+					"還有，錄的一定要是網頁。如果 issue 講的是 Mac App 或命令列工具，就[自己錄](use/pull-request-walkthrough)。",
+					"連結也不是用不完的。Grip 搶先體驗期間，每個月可以上傳 25 次，每個新版本都算一次。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "可以附檔案，不用連結嗎？",
+				"answer": "可以。每段示範也都會在你的 Mac 上存成 MP4 和 GIF，沒登入也一樣。GitHub 收的 GIF 最大 10 MB，[影片的上限](guides/github-pull-request-video-size)要看方案。"
+			},
+			{
+				"question": "可以只把 Grip 加進一個專案嗎？",
+				"answer": "可以。把那一段寫進專案裡的 `.codex/config.toml`。只有你標成信任的專案，Codex 才會讀這個檔案。"
+			},
+			{
+				"question": "reviewer 需要帳號嗎？",
+				"answer": "不需要。連結在瀏覽器裡就能播，也能用訪客身分留言。如果 repo 不公開，就跟 Codex 要一個私人連結。"
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "guides/github-pull-request-video-size"],
+		"audiences": ["agents", "developers", "remote-teams"],
+		"close": "先看頁面，再讀那 900 行"
+	},
+	"cursor": {
+		"title": "用 Grok Build 錄下你的 App 示範",
+		"metaTitle": "用 Grok Build（原名 Cursor）錄示範影片",
+		"description": "把 Grip 這個 MCP 螢幕錄影工具加進 Grok Build（原名 Cursor）。mcp.json 裡加一段，AI 代理就能錄下 localhost 上的 App 示範。",
+		"lede": "你的 App 就在 localhost 上跑，在對話的旁邊，到現在只有你一個人看過。讓 AI 代理把它錄下來。它會在註冊表單裡打字，按下按鈕，你就有一段影片可以傳給別人。這一頁講的是 Grok Build，[原名 Cursor](https://cursor.com/changelog)。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "在 mcp.json 裡加一段",
+				"body": [
+					{
+						"steps": [
+							"把 Grip 放進「應用程式」資料夾。",
+							"打開 `~/.cursor/mcp.json`，沒有這個檔案就建一個。資料夾還是舊的名字，[Grok Build 的文件](https://docs.grok.com/build/agents-window/mcp)裡也是。",
+							"把下面這一段貼進去，存檔。原本有的伺服器都可以留著，`grip` 加在旁邊就好。",
+							"重新啟動 Grok Build。",
+							"打開側邊欄的 **Customize**，確認 Grip 是開啟的。"
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" },
+					"文件裡還有一個指令，`grok mcp add`。那是給 Terminal UI 用的，會寫進另一個檔案。"
+				]
+			},
+			{
+				"id": "ask",
+				"title": "先錄什麼",
+				"body": [
+					{
+						"list": [
+							"**「用 Grip 錄下 localhost:3000 的註冊流程。用 sam@example.com，按 Create account，等歡迎頁面出現。」**AI 代理會把這句話變成 `record_demo` 的步驟。字母一個一個打進去，速度跟真人差不多，最後你會拿到一個 MP4 和一個 GIF。",
+							"**「現在把 @ 拿掉，錄下錯誤訊息。」**能用的那一版，你已經看過一百遍了。該看的是這一段。",
+							"**「把這些步驟存成 demos/signup.json。」**下個月要再錄，就不用找 AI 代理了。[`grip` 指令](features/automation)會照那個檔案，把頁面再錄一次。"
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "真的頁面，真的點下去",
+				"body": [
+					"Grok Build 用 MCP 工具之前會先問，除非你改過設定。Grip 自己不會問，錄的時候，你的螢幕上也什麼都看不到。所以答應之前，先看一下網址。在 localhost 上，點一下通常沒事。在你正式營運的商店裡，按了「Place order」，就是真的下單。",
+					"每一步有 10 秒可以找到按鈕。找不到，示範就停在那裡。AI 代理會知道是哪一步，拿到一張頁面的圖，可以再試一次。你不會拿到半段影片。",
+					"它錄不到 Grok Build 本身，也錄不到你桌面上的其他東西。那些[還是要你自己錄](features/one-shortcut)。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "我在這個 App 改名之前就加了 Grip，要重來嗎？",
+				"answer": "不用。如果加在 `~/.cursor/mcp.json` 裡，那個檔案現在還是對的。"
+			},
+			{
+				"question": "我的 App 要登入，怎麼辦？",
+				"answer": "每段示範都從登出的狀態開始，所以登入要寫進步驟裡。給 AI 代理一個測試帳號，因為它輸入的密碼，它自己看得到。"
+			},
+			{
+				"question": "為什麼我的影片沒有放大？",
+				"answer": "因為自動縮放一開始是關著的，要你到 Grip 的「設定」裡開啟。開啟後先是「輕微」，這時預設大小的頁面會維持全景。選「適中」或「貼近」，就會放大。只想放大某一次點擊，就跟 AI 代理說，它會加上去。"
+			}
+		],
+		"related": ["use/agent-answers-comments", "agents/vscode-copilot", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "localhost 上的東西，也該給別人看看了"
+	},
+	"vscode-copilot": {
+		"title": "把 Grip 加進 VS Code 的 Copilot",
+		"description": "把 Grip 這個 Mac 用的 MCP 螢幕錄影工具加進 VS Code：寫進 Copilot 的檔案，或用 code --add-mcp，兩種都有範例。之後 Copilot 就能錄示範影片。",
+		"lede": "光看 diff，誰都想像不出一個設定頁面。所以 pull request 底下的第一則留言，就是問它現在長什麼樣子。讓 Copilot 來回答，反正重做的就是 Copilot。加了 Grip，它會一邊撥開關、按儲存，一邊把頁面錄下來，你把 GIF 拖進討論串就好。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "先從 Copilot 的檔案開始",
+				"body": [
+					"VS Code 會從好幾個地方讀取伺服器。新加的伺服器，[它的文件](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)要你寫進 Copilot 自己的檔案。",
+					{
+						"steps": [
+							"把 Grip 放進「應用程式」資料夾。",
+							"打開 `~/.copilot/mcp-config.json`，沒有就建一個。如果你設過 `COPILOT_HOME`，檔案就放在那個資料夾裡。",
+							"把下面這一段貼進去，存檔。",
+							"開一個新的對話，跟它說：「列出我的 Grip 專案。」看看回答裡有沒有呼叫 `list_projects`。"
+						]
+					},
+					{ "code": "{\n    \"mcpServers\": {\n        \"grip\": {\n            \"type\": \"stdio\",\n            \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n            \"args\": [],\n            \"tools\": [\"*\"]\n        }\n    }\n}" },
+					"也可以加在你的 VS Code profile 裡，這個有指令可以用：",
+					{ "code": "code --add-mcp '{\"name\":\"grip\",\"type\":\"stdio\",\"command\":\"/Applications/Grip.app/Contents/Resources/grip-mcp\",\"args\":[]}'" },
+					"這樣要打的字比較少，但不會動到 Copilot 的檔案。如果你跑過這一行，Copilot 卻像從來沒聽過 Grip，可能就是這個原因。"
+				]
+			},
+			{
+				"id": "ask",
+				"title": "可以叫 Copilot 做什麼",
+				"body": [
+					{
+						"list": [
+							"**「用 Grip 錄下設定頁面。開啟每週電子郵件，按 Save，等 Saved 出現。」**這樣只要呼叫一次 `record_demo`。你會拿到一個 MP4 和一個 GIF。",
+							"**「按下 Save 之後那一秒，用一半的速度播，再匯出一次。」**有些訊息還沒有人讀完就不見了，這時候很好用。`edit_project` 只放慢那一段，其他的都不動。",
+							"**「幫我做一個小一點的 GIF，480 像素，每秒 10 格。」**`export_project` 會寫一個新檔案，第一個還留在原來的地方。"
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "錄之前，是誰會問你",
+				"body": [
+					"是 VS Code。伺服器啟動之前、工具執行之前，它都可能停下來問，[**Allow Once**](https://code.visualstudio.com/docs/agents/run/approvals) 只放行那一次呼叫。Grip 什麼都不會問，它在你看不到的地方打開頁面，就開始點了。",
+					"它錄不到 VS Code，也錄不到你正在幫 VS Code 寫的擴充功能。`record_demo` 只會打開網頁，其他都不行。編輯器的話，就[自己錄一段](use/pull-request-walkthrough)，邊做邊講。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Copilot 說做好了，卻沒有影片，為什麼？",
+				"answer": "在對話裡找找看有沒有工具呼叫。沒有的話，就是 Copilot 只寫了一段回答，根本沒去找 Grip。執行 **MCP: List Servers**，選 Grip，再選 **Show Output**，看看伺服器說了什麼。"
+			},
+			{
+				"question": "它說「running」，是卡住了嗎？",
+				"answer": "沒有卡住。Grip 最慢 45 秒就會回應，比較長的示範，回應之後還會繼續錄。Copilot 可以用 `export_status` 再問，問到檔案好了為止。它忘了問，就叫它問。"
+			},
+			{
+				"question": "Intel 的 Mac 能用嗎？",
+				"answer": "VS Code 能用，Grip 不能。Grip 需要 Apple 晶片和 macOS 15 以上。"
+			}
+		],
+		"related": ["agents/cursor", "use/pull-request-walkthrough", "features/automation"],
+		"audiences": ["agents", "developers"],
+		"close": "那則留言，就回一個 GIF"
+	},
+	"windsurf": {
+		"title": "把 Grip 加進 Devin Desktop",
+		"metaTitle": "把 Grip 加進 Devin Desktop（原名 Windsurf）",
+		"description": "在 Mac 上設定 Devin Desktop 的 MCP 伺服器，寫給以前叫它 Windsurf 的人：它現在讀哪個設定檔，怎麼把 Grip 這個螢幕錄影工具加進去。",
+		"lede": "你照著教學做了，App 卻一副你什麼都沒做的樣子。看一下那篇教學用的是哪個名字。Windsurf [現在叫 Devin Desktop](https://devin.ai/desktop)，舊的網頁指的可能是另一個檔案。這裡是現在的文件寫的那一個，Grip 也寫好在裡面，你就能叫 Devin 錄你的頁面。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "它現在讀的檔案",
+				"body": [
+					{
+						"steps": [
+							"把 Grip 放進「應用程式」資料夾。",
+							"打開 `~/.config/devin/mcp_config.json`，沒有就建一個。[Devin 的文件](https://docs.devin.ai/desktop/devin-local/customizations)把它列為使用者的檔案，所以每個專案裡都有 Grip。",
+							"把下面這幾行貼進去，存檔。",
+							"在 Agents 視窗打開 **Customize**，按 **MCPs**。Grip 應該會在 **This computer** 底下。"
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"Devin CLI 用的格式也一樣。如果你有裝，用[這一行](https://docs.devin.ai/cli/extensibility/mcp/configuration)就不用自己改檔案：",
+					{ "code": "devin mcp add -s user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"`-s user` 要留著。少了它，就只會加進你現在的專案。"
+				]
+			},
+			{
+				"id": "ask",
+				"title": "你的第一段示範",
+				"body": [
+					{
+						"list": [
+							"**「用 Grip 錄 localhost:5173。按 New project，輸入名稱，再按 Enter。」**Devin 會呼叫 `record_demo`，你會拿到一個 MP4 和一個 GIF。Grip 如果還沒打開，會先啟動，所以給它幾秒鐘。你只會看到選單列上多了一個圖示。",
+							"**「現在把滑鼠移到圖表的 March 上，停三秒。」**示範也能停在某個地方、捲動和等待。這樣提示文字在影片裡就會停得夠久，讓人讀完。",
+							"**「在 Grip 裡打開那一段。」**`open_project` 會把編輯器帶到最前面，裡面就是你的影片。錄的時候不會打擾你，這個會，所以別在會開到一半的時候叫它做。"
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Devin 會問你什麼",
+				"body": [
+					"Devin 呼叫 MCP 工具之前會先問。你可以允許那一個工具，或允許整個 Grip，[只限這個 session，或以後都允許](https://docs.devin.ai/desktop/devin-local/permissions)。你答應之後，Grip 就開始錄，不會再問一次。",
+					"它錄的是有網址的頁面，所以你的桌面和 Mac App 都不行。影片也沒有聲音。如果需要有人說明，就到編輯器裡[錄上你的旁白](features/voiceover)。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "在雲端跑的 Devin 能用嗎？",
+				"answer": "不能。Grip 是你 Mac 上的 App，所以 AI 代理也要在你的 Mac 上跑，也就是 **This computer** 那份清單。"
+			},
+			{
+				"question": "該把 Grip 寫進專案的設定檔嗎？",
+				"answer": "最好不要。`.devin/mcp_config.json` 會跟著程式碼一起 commit，而這一段指向的是你 Mac 上的 App。用 Linux 的同事，那個路徑上什麼都沒有。"
+			},
+			{
+				"question": "我只有一個 HTML 檔，沒有伺服器，能錄嗎？",
+				"answer": "能。`record_demo` 也收 `file://` 開頭的網址，跟 Devin 說檔案在哪裡就好。"
+			}
+		],
+		"related": ["agents/zed", "agents/cursor", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "加好了，就錄點什麼吧"
+	},
+	"gemini-cli": {
+		"title": "在 Gemini CLI 裡錄影、剪影片",
+		"description": "用 gemini mcp add 加進 Grip，Gemini CLI 就能錄下網頁的操作畫面，剪好影片再匯出。附一個從頭做到尾的例子。",
+		"lede": "你什麼事都在終端機裡做，直到有人要一段示範影片。然後你就坐在影片剪輯軟體前面，找哪個按鈕可以修掉開頭。叫 Gemini CLI 做吧。加了 Grip，它會錄下頁面，剪掉開頭，把 GIF 放進你的 repo，而你一步都沒離開命令列。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "加進 Grip",
+				"body": [
+					"[Google 的 README](https://github.com/google-gemini/gemini-cli) 寫明，Gemini CLI 現在是給有 Gemini Code Assist Standard 或 Enterprise 授權的人用的。免費使用、Google AI Pro 和 Google AI Ultra，都在 2026 年 6 月 18 日移到 Antigravity CLI。如果你是其中之一，就直接跳到最後面的第一個問題。",
+					{
+						"steps": [
+							"把 Grip 放進「應用程式」資料夾。",
+							"執行下面這一行。這就是[文件的 MCP 頁面](https://geminicli.com/docs/tools/mcp-server/)上寫的 `gemini mcp add`。",
+							"啟動 Gemini CLI，輸入 `/mcp`。`grip` 旁邊要看到 `CONNECTED`。"
+						]
+					},
+					{ "code": "gemini mcp add --scope user grip /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"加了 `--scope user`，就會寫進 `~/.gemini/settings.json`，到哪裡都能用。沒加的話，就寫進你現在那個專案的設定裡。"
+				]
+			},
+			{
+				"id": "ask",
+				"title": "一段示範，從頭到尾",
+				"body": [
+					{
+						"steps": [
+							"**「用 Grip 錄 localhost:3000。搜尋 invoice，打開第一個結果。」**`record_demo` 會一路點、一路打字，最後回你 MP4 和 GIF 的路徑。",
+							"**「剪掉第一秒，載入的那段用 4 倍速。」**`edit_project` 一次做完兩件事，再告訴 Gemini CLI 新的長度。每次點擊在第幾秒，Grip 都會告訴 Gemini CLI，所以你不用自己查。",
+							"**「匯出成這個 repo 裡的 docs/search.gif。」**只要 `docs` 資料夾存在，`export_project` 就會寫到那裡。如果已經有 `search.gif`，新的檔名會加上編號，絕不會蓋掉舊的。"
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "哪些它能自己開始，哪些不行",
+				"body": [
+					"Grip 錄網頁之前不會問你，所以會問的只有 Gemini CLI。選了 **Always allow this server**，就等於 Grip 的每個工具都答應了，會上傳的也算。",
+					"你自己的螢幕就不一樣了，沒有一個 Grip 工具會錄它。shell 最多只能執行 `open grip://record`，打開[選取畫面](features/one-shortcut)，然後等你按 `↩︎`。要錄你正在用的這個終端機，就是這樣錄。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "我已經換到 Antigravity CLI 了，還能用 Grip 嗎？",
+				"answer": "在那裡怎麼加伺服器，我們還沒查證過，所以不會給你一行可能是錯的指令。如果它收本機的 MCP 伺服器，要給它的就是 `/Applications/Grip.app/Contents/Resources/grip-mcp`。如果它能執行 shell 指令，就能用 [`grip` 指令](features/automation)。"
+			},
+			{
+				"question": "可以先給它看一張截圖嗎？",
+				"answer": "可以。把截圖存成檔案，拖進終端機。Gemini CLI 會在你的提示裡放上 `@` 和路徑。"
+			},
+			{
+				"question": "做這件事，一定要有 AI 代理嗎？",
+				"answer": "不用。同樣的工具，在你的 shell 裡就能跑，點擊步驟寫在 JSON 檔裡。怎麼做，[這篇教學](guides/how-to-record-a-web-demo-from-the-terminal)都有。"
+			}
+		],
+		"related": ["guides/how-to-record-a-web-demo-from-the-terminal", "agents/codex", "features/agent-editing"],
+		"audiences": ["agents", "developers"],
+		"close": "下一段示範，就在命令列上做"
+	},
+	"zed": {
+		"title": "把 Grip 加進 Zed 的 AI 代理",
+		"description": "Mac 版 Zed 的 context_servers 設定範例。Grip 是附 MCP 伺服器的螢幕錄影軟體，加進去就能叫 Zed 的 AI 代理錄下你頁面的介面示範。",
+		"lede": "要寫的是 `context_servers`。你從別的 App 複製來的那一段寫著 `mcpServers`，而 Zed 的伺服器放在它自己取的名稱底下。把 Grip 加在那裡，就能叫 Zed 的 AI 代理錄下你正在做的對話框，看焦點怎麼一欄一欄移過去。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "寫進設定檔",
+				"body": [
+					{
+						"steps": [
+							"把 Grip 放進「應用程式」資料夾。",
+							"打開 `~/.config/zed/settings.json`。原本的內容都留著，再加上下面 `context_servers` 那一段。",
+							"存檔，打開 **Settings > AI > MCP Servers**。",
+							"找 `grip` 旁邊的圓點。綠色就是正在執行，[提示文字會寫「Server is active」](https://zed.dev/docs/ai/mcp)。"
+						]
+					},
+					{ "code": "{\n  \"context_servers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"有沒有終端機指令能做這件事，我們找過，在 Zed 的文件裡沒找到。你也可以在那個設定頁面上加伺服器，最後都會寫進同一個檔案。"
+				]
+			},
+			{
+				"id": "ask",
+				"title": "可以叫 AI 代理做什麼",
+				"body": [
+					{
+						"list": [
+							"**「點 Invite，用 Grip 錄下對話框。用 Tab 走過每一欄，再按 Escape 關掉。」**`record_demo` 會真的按下那些鍵，所以你看得到焦點移到哪裡。如果它跑到對話框後面去了，你也看得到。最後你會拿到一個 MP4 和一個 GIF。",
+							"**「在你點 Invite 的地方加上放大鏡，再匯出一次。」**圓形的放大鏡會把那個地方放大，[頁面的其他部分都還看得到](features/glass-loupe)。AI 代理會用 `get_project` 查出自己點在哪裡，所以不用你來指。",
+							"**「用私人連結分享。」**`share_project` 會上傳影片，回你一個網址。你的團隊打得開，從你這裡拿到完整連結的人也打得開。Grip 要先登入：在選單列的 Grip 圖示上按右鍵，選**登入以分享連結**。"
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "你答應之後，會發生什麼",
+				"body": [
+					"Zed 用每個工具之前都會問，除非你叫它別問。Grip 不會再問第二次。它在一個你看不到的視窗裡打開頁面，照著步驟做，一段示範最多 30 個步驟。",
+					"那個視窗完全不認識你。你自己有登入你的 App，示範裡卻沒有，所以要登入才看得到的頁面，最前面幾個步驟就得是登入。",
+					"那個視窗也只能開網頁。AI 代理錄不到 Zed，也錄不到你用 Zed 在寫的 Mac App。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "圓點不是綠色的，怎麼辦？",
+				"answer": "看看 Grip 在不在「應用程式」裡，路徑有沒有打錯字。然後自己打開 Grip，再重新啟動 Zed。如果是由 Zed 來啟動 Grip，Grip 大約只有 20 秒。它已經開著，就沒有這個問題。"
+			},
+			{
+				"question": "可以只在一個專案裡用嗎？",
+				"answer": "可以，寫在那個專案的 `.zed/settings.json` 裡。你[信任那個資料夾](https://zed.dev/docs/worktree-trust)之後，Zed 才會啟動寫在裡面的伺服器。"
+			},
+			{
+				"question": "可以只允許錄影，其他都不准嗎？",
+				"answer": "可以，Zed 的權限規則是一個工具一個工具設的，這個叫 `mcp:grip:record_demo`。不過要記得，AI 代理跟它要連結的時候，它也會上傳。"
+			}
+		],
+		"related": ["agents/windsurf", "agents/claude-code", "use/pull-request-demo"],
+		"audiences": ["agents", "developers"],
+		"close": "看看 Tab 會走到哪裡"
+	}
+}

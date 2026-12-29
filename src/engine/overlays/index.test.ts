@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createProject, type Clip, type Transcript } from '../../shared/project.ts'
+import { createProject, type Aspect, type Clip, type Project, type Transcript } from '../../shared/project.ts'
 import type { InputEvent, Modifier } from '../../shared/events.ts'
 import { removeSourceRange, setSpeed, timeMap } from '../../shared/timemap.ts'
 import { captionCues } from '../transcript/index.ts'
@@ -107,6 +107,16 @@ test('keystrokes: a shortcut cut out shows over the footage kept after it, as it
   assert.ok(Math.abs(c.opacity - easeOut(0.5)) < 1e-9 && Math.abs(c.age - 0.16) < 1e-9, `⌘C enters at the cut, pressed before it: ${c.opacity} ${c.age}`)
 })
 
+test('keystrokes and clicks: footage that plays again shows again what was showing as it started', () => {
+  const events = [...key(9.5, 's', ['⌘']), ...key(14, 's', ['⌘']), click(9.9, 0, 0)].sort((a, b) => a.t - b.t)
+  const c = (id: string, start: number, end: number): Clip => ({ id, start, end, speed: 1, volume: 1 })
+  const p = prepare(input([c('a', 0, 10), c('b', 10, 20), c('copy', 10, 20), c('d', 20, 30)], 1920, 1080, events))
+  const shown = (t: number) => keystrokesAt(p.overlays, t).filter((k) => k.opacity > 0.01).map((k) => k.keys.join('') + k.count)
+  for (const [t, keys, clicks] of [[10.2, ['⌘S1'], 1], [20.2, ['⌘S1'], 1], [14.1, ['⌘S1'], 0], [24.1, ['⌘S1'], 0], [18, [], 0], [28, [], 0], [30.2, [], 0]] as const) {
+    assert.deepEqual([shown(t), clicksAt(p.overlays, t).length], [keys, clicks], `at ${t}`)
+  }
+})
+
 test('keystrokes: a modifier held while the mouse is down shows until either lets go, and alone shows nothing', () => {
   const mod = (t: number, k: Modifier, down: boolean): InputEvent => ({ t, type: 'key', down, key: k, code: 0, mods: down ? [k] : [] })
   const press = (t: number, type: 'down' | 'up'): InputEvent => ({ t, type, x: 0, y: 0, button: 'left' })
@@ -154,6 +164,29 @@ test('clicks: mapped through cuts, positioned on the screen rect, gone after the
   assert.equal(clicksAt(p.overlays, 14).length, 0)
   p.input.project.style.cursor.click = 'none'
   assert.equal(clicksAt(p.overlays, 2.1).length, 0)
+})
+
+test('a click effect covers the same share of the recording in Crop’s Fit as in a 16:9 video, and keeps its size anywhere else', () => {
+  type Output = [aspect: Aspect, width: number, height: number]
+  const wide: Output = ['16:9', 1920, 1080]
+  const at = ([aspect, width, height]: Output, edit: (p: Project) => void) => {
+    const i = input(undefined, width, height, [click(2, 1440, 900)])
+    Object.assign(i.project.style, { aspect, padding: 80, inset: 12 })
+    edit(i.project)
+    const s = sceneAt(prepare(i), 2.1)
+    return { px: s.clicks[0].unit, unit: s.unit, share: s.clicks[0].unit / s.screen!.rect.w }
+  }
+  const near = (a: number, b: number, what: string) => assert.ok(Math.abs(a / b - 1) < 1e-9, `${what}: ${a}, not ${b}`)
+  const fit = (p: Project) => void (p.style.fit = true)
+  for (const o of [['9:16', 1080, 1920], ['9:16', 2160, 3840], ['4:5', 1080, 1350], ['1:1', 1080, 1080], wide] as Output[]) {
+    const name = `${o[0]} at ${o[1]}`
+    near(at(o, fit).share, at(wide, () => {}).share, name)
+    near(at(o, () => {}).px, at(o, () => {}).unit, `${name}, no Fit`)
+    near(at(o, (p) => (fit(p), (p.crop = { x: 0.3, y: 0, w: 0.35, h: 1 }))).px, at(o, fit).unit, `${name}, a crop`)
+  }
+  // A phone's recording fills a tall frame better than a wide one: its effects never grow past their size.
+  const phone = at(['9:16', 1080, 1920], (p) => (fit(p), Object.assign(p.sources.screen!, { width: 1206, height: 2622 })))
+  near(phone.px, phone.unit, 'a phone')
 })
 
 test('click effects grow from nothing and are gone by the end of their life', () => {

@@ -1,0 +1,524 @@
+{
+	"claude-code": {
+		"title": "Yaptığı değişikliği Claude Code kayda alsın",
+		"description": "Ekran kaydı yapan MCP sunucusu Grip’i Claude Code’a tek satırla ekle. Sonra Claude Code’dan az önce yaptığı değişikliğin demo videosunu iste.",
+		"lede": "“Menü artık çalışıyor” diyor Claude Code. Belki de çalışıyordur. Elindeki işi bırakıp menüye kendin tıklayabilirsin ya da “bana kayda al” diye cevap yazarsın. Grip ekliyse Claude Code sayfayı senin görmediğin bir yerde açar, kendi yaptığı menüye tıklar ve bir MP4’le döner.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Bir deploy paneli: imleç Deploy düğmesine süzülürken görüntü yaklaşıyor, tıklama ekranda kabarıp yayılıyor, build de Building durumundan Ready durumuna geçiyor.",
+			"caption": "Bir Deploy düğmesinin demosu. Otomatik yakınlaştırma “Dengeli” ya da “Yakın” ise seninki de yaklaşır."
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Bir kez ekle",
+				"body": [
+					{
+						"steps": [
+							"Grip henüz orada değilse onu Uygulamalar klasörüne sürükle.",
+							"Aşağıdaki satırı terminalde çalıştır. Her parçasının ne yaptığı [Claude Code’un MCP sayfasında](https://code.claude.com/docs/en/mcp) yazıyor.",
+							"`claude mcp list` komutunu çalıştır, `grip` yanında `✔ Connected` yazıyor mu, bak.",
+							"Yeni bir oturum başlat. Araçları görmek istersen `/mcp` yaz."
+						]
+					},
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"`--scope user` kısmını silme. O olmazsa Claude Code, Grip’i yalnızca içinde bulunduğun projeye ekler, başka hiçbirine eklemez. Bu sayfayı kaybedersen aynı satır Grip’in ayarlarında, Ajanlar bölümünde de var.",
+					"Grip’in açık olması gerekmez. Claude Code’a lazım olunca menü çubuğunda bir simge belirir, hiçbir pencere açılmaz."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Önce ne istemelisin?",
+				"body": [
+					{
+						"list": [
+							"**“Hesap menüsünü Grip’le kayda al. Menüyü aç, sonra Faturalar’a git.”** Claude Code `record_demo` aracını çağırır. Eline bir MP4 ve bir GIF geçer, daha önce başka bir klasöre dışa aktarmadıysan masaüstünde. Claude Code’a her adımın bir resmi gelir, yani menü hiç açılmadıysa bunu kendisi de görür.",
+							"**“Bir daha yap, 390 piksel genişlikte.”** Aynı tıklamalar, telefon kadar dar bir sayfada. Menü nereye gidiyor, ona bak.",
+							"**“Faturalar’a tıkladığında yaklaş, sonra yeniden dışa aktar.”** Claude Code yakınlaştırmayı `edit_project` ile ekler, `export_project` de ilkinin yanına ikinci bir dosya yazar."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Neleri kayda alamaz?",
+				"body": [
+					"`record_demo` web sayfalarını kayda alır. Terminalin ya da bir Mac uygulaması için [kendi kısayoluna](features/one-shortcut) bas, kaydı kendin yap.",
+					"Grip bir sayfayı kayda almadan önce sana hiçbir şey sormaz. macOS da sormaz, çünkü kayda alınan senin ekranın değil. Soruyu Claude Code sorar, Grip’i ilk çağırdığında senden bir evet isteyebilir. Hangi sayfada tıklamaya başlayacağına o anda bak."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Her seferinde sormasının önüne geçebilir miyim?",
+				"answer": "Geçebilirsin. Claude Code’un [izin kurallarında](https://code.claude.com/docs/en/permissions) `mcp__grip__*`, Grip’in bütün araçları demek. Yükleme yapanlar da buna dahil, onlarda son sözü sen söylemek istiyorsan bu kuralı ekleme."
+			},
+			{
+				"question": "Ekibim Grip’i repoyla birlikte alabilir mi?",
+				"answer": "Alabilir. `--scope project` kullanırsan Grip, projedeki `.mcp.json` dosyasına yazılır. Yine de herkese, Uygulamalar klasöründe Grip olan bir Mac lazım. Claude Code da sunucuyu kullanmadan önce her birine sorar."
+			},
+			{
+				"question": "Claude Code’a ekran görüntüsü de gösterebilir miyim?",
+				"answer": "Gösterebilirsin, “o düğme değil, bu düğme” demek için videodan daha hızlıdır. [Oku çiz, yapıştır](use/show-your-agent). Terminalde tuşu `Ctrl+V`, iTerm2’de `⌘V`."
+			}
+		],
+		"related": ["use/show-your-agent", "use/pull-request-demo", "agents/codex"],
+		"audiences": ["agents", "developers"],
+		"close": "Bir daha “bitti” derse görmek iste"
+	},
+	"claude-desktop": {
+		"title": "Ekran kaydını Claude Desktop’la yazışarak düzenle",
+		"description": "Grip’i Mac’inde Claude Desktop’ın yapılandırma dosyasına ekle, ekran kaydını MCP ile düzenle: duraklamalar gitsin, altyazı düzelsin, MP4 gelsin.",
+		"lede": "On dört “um”. Saydın, artık onlardan başka bir şey duymuyorsun. Zaman çizelgesinde tek tek peşlerine düşebilirsin ya da Claude Desktop’a hepsini çıkarmasını söylersin. Bunun için yapılandırma dosyasına birkaç satır eklemen yeter. Ondan sonra Grip kayıtlarını düzenleyebilir, sen de nesinden rahatsızsan onu yazarsın.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Terminaldeki bir ajandan bir Grip projesindeki dolgu kelimelerini çıkarması, bir tıklamaya yaklaşması ve altyazıyı açması isteniyor, yanında açık duran düzenleyici de her değişikliği takip ediyor.",
+			"caption": "Bu, terminalde yazıldı. Claude Desktop’ta aynısını sohbete yazarsın, düzenleyici de aynı şeyi yapar."
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Yapılandırma dosyası",
+				"body": [
+					{
+						"steps": [
+							"Grip’i Uygulamalar klasörüne koy.",
+							"Claude Desktop’ta **Settings > Developer** sayfasını aç, **Edit Config** düğmesine tıkla. `claude_desktop_config.json` dosyasına giden yolu [Anthropic böyle gösteriyor](https://claude.com/docs/connectors/building/mcp-apps/getting-started).",
+							"Aşağıdaki satırları yapıştır ve kaydet. Dosyada zaten `mcpServers` varsa yalnızca `grip` kısmını ekle, ikisinin arasına da bir virgül koy.",
+							"**Developer** menüsünde **Reload MCP Configuration** seçeneğini seç.",
+							"Sohbet kutusunun altındaki **+** düğmesine, sonra **Connectors** seçeneğine tıkla. Grip listede olmalı."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Denemek için üç mesaj",
+				"body": [
+					"Önce kaydı Grip’in düzenleyicisinde aç, öyle bırak. Kesimler gözünün önünde yerine oturur, `⌘Z` de bir turun hepsini geri alır.",
+					{
+						"list": [
+							"**“Grip’te nelerim var?”** Claude `list_projects` aracını çalıştırır, projelerin adlarını, uzunluklarını ve her birini en son ne zaman düzenlediğini söyler. Hiçbir şey değişmez, yani ilk mesaj olarak güvenlidir.",
+							"**“Pricing walkthrough projesinden ‘um’ları ve uzun duraklamaları çıkar. Şimdi ne kadar sürüyor?”** Bunun için Claude’a söylediğin kelimeler lazım, o yüzden Grip Mac’inde transkript oluşturur (Türkçe konuşmanın transkripti yok). İlk seferinde konuşma modelini de indirir, yaklaşık 670 MB. Sonra kesimler `edit_project` ile yapılır, sana da yeni süre gelir.",
+							"**“Okuduğum metin aşağıda. Altyazıyı ona uydur, aç, bana MP4’ü ver.”** Metni bunun altına yapıştır. Grip onu söylediklerinle eşleştirir, ürününün adı da senin yazdığın gibi çıkar. MP4 hiçbir zaman elindeki bir dosyanın yerine geçmez."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Hâlâ sende olan işler",
+				"body": [
+					"Claude ekranını kayda alamaz. Kaydı sen başlatırsın, o sonradan devreye girer. Tek başına kayda alabildiği tek şey [bir web sayfası](features/agent-demos), Grip de bundan önce durup sana sormaz.",
+					"Ama Claude Desktop sorabilir. Sorarsa, bir tur kesimi izleyip beğenene kadar **Always allow** yerine **Allow once** seç.",
+					"Duvar kâğıdı, müzik ve kamera için de bir araç yok. Onları düzenleyicide sen ayarlarsın."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Claude videomu izliyor mu?",
+				"answer": "İzlemiyor, okuyor. Grip ona söylediğin kelimeleri, tıkladığın yerleri, isterse de tek bir kareyi verir. Kaydın Mac’inden çıkmaması gerekiyorsa kendin kes."
+			},
+			{
+				"question": "Claude kesimleri yaparken proje kapalıydı. Geri alabilir miyim?",
+				"answer": "`⌘Z` ile alamazsın. Aradığın yeri geri getirmesini Claude’dan iste. Kaydın altta hâlâ eksiksiz duruyor, `restore_cut` da o kısmı yerine koyar."
+			},
+			{
+				"question": "Bunun yerine kurabileceğim bir eklenti var mı?",
+				"answer": "Yok. Anthropic’in yardım merkezi yerel sunucular için [masaüstü eklentilerini](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop) öneriyor, ama Grip’in öyle bir eklentisi yok. Yolu yapılandırma dosyasından geçiyor."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "features/agent-editing", "agents/claude-code"],
+		"audiences": ["agents", "founders", "creators"],
+		"close": "“Um”lardan başla"
+	},
+	"codex": {
+		"title": "Codex pull request’e video koysun",
+		"description": "Grip’i codex mcp add ile Codex CLI’ye ekle. Grip ekran kaydı yapan bir MCP sunucusu, Codex de arayüz demosunu kayda alıp pull request’e koyar.",
+		"lede": "Toplantı bir saat sürdü, Codex de bu arada issue’yu bitirdi. Diff 900 satır, hepsi uygulamanın tek bir sayfasıyla ilgili. O zaman önce sayfaya bak. Codex’te Grip varsa yaptığını kayda almasını, bağlantıyı da açıklamanın en üstüne koymasını isteyebilirsin.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Kurulum",
+				"body": [
+					{
+						"steps": [
+							"Grip’i Uygulamalar klasörüne koy ve aç. Menü çubuğundaki menüsünden **Bağlantı Paylaşmak İçin Giriş Yap** seçeneğini seç, çünkü Codex onsuz bağlantı oluşturamaz.",
+							"Aşağıdaki satırı çalıştır. Kalıbı [Codex’in MCP dokümanlarından](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) aldık.",
+							"`codex mcp list` komutunu çalıştır. Grip orada olmalı.",
+							"Codex’i yeniden başlat, etkin olduğunu görmek için `/mcp` yaz."
+						]
+					},
+					{ "code": "codex mcp add grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Codex sunucularını `~/.codex/config.toml` dosyasında tutar. Satırları oraya kendin yazmak istersen bunlar:",
+					{ "code": "[mcp_servers.grip]\ncommand = \"/Applications/Grip.app/Contents/Resources/grip-mcp\"\nargs = []" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Ne zaman ne dersin?",
+				"body": [
+					{
+						"list": [
+							"**İşini bitirince:** “Bu branch’in neyi değiştirdiğini Grip’le kayda al, bağlantıyı açıklamanın en üstüne, Demo başlığının altına koy.” Codex `record_demo` aracını `share` açık olarak çağırır, bir bağlantı alır. Bunun için uygulamanın çalışıyor olması gerekir, o yüzden adresini de söyle.",
+							"**Bir şey eksikse:** “Bir daha kayda al, bu kez boş bir listeyle başla, aynı bağlantıyı kullan.” Yeni video, o bağlantının 2. sürümü olur. Açıklamaya kimsenin dokunması gerekmez.",
+							"**İzleyenler olunca:** “O bağlantıya neler yazmışlar?” `get_feedback` her yorumu videodaki saniyesiyle ve gösterdiği noktayla birlikte getirir. Codex cevap da yazabilir, hem de Grip’te giriş yapılan hesaptan, o yüzden cevapları gitmeden önce oku."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Bağlantı gitmeden önce",
+				"body": [
+					"Grip burada sana hiçbir şey sormaz. Bağlantı istersen kayda alır, dışa aktarır ve yükler, hepsi tek seferde, videoyu da herkesle aynı anda görürsün. Ekibinden önce görmek istiyorsan yalnızca klibi iste, MP4’ü izle, sonra “paylaş” de.",
+					"Bir araç yıkıcı (destructive) diye işaretliyse [Codex ondan önce her zaman sorar](https://learn.chatgpt.com/docs/agent-approvals-security). Grip’in araçlarından hiçbiri öyle işaretli değil, çünkü hiçbiri bir şey silemez. Gerisi, her sunucu için ayrı yaptığın bir ayara bağlı: `default_tools_approval_mode`.",
+					"Bir de bunun web sayfası olması gerekir. Issue bir Mac uygulamasıyla ya da komut satırı aracıyla ilgiliyse [onu kendin kayda al](use/pull-request-walkthrough).",
+					"Bağlantılar da sınırsız değil. Grip erken erişimdeyken ayda 25 yükleme hakkın var, yeni bir sürüm de bunlardan biri sayılır."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Bağlantı yerine dosyayı ekleyebilir miyim?",
+				"answer": "Ekleyebilirsin. Her demo Mac’ine MP4 ve GIF olarak da kaydedilir, bunun için giriş yapman gerekmez. GitHub 10 MB boyutuna kadar GIF kabul eder, [video sınırı](guides/github-pull-request-video-size) ise plana göre değişir."
+			},
+			{
+				"question": "Grip’i tek bir projeye ekleyebilir miyim?",
+				"answer": "Ekleyebilirsin. Satırları o projenin içindeki `.codex/config.toml` dosyasına koy. Codex bu dosyayı yalnızca güvenilir diye işaretlediğin projelerde okur."
+			},
+			{
+				"question": "İnceleyen kişinin hesap açması gerekiyor mu?",
+				"answer": "Gerekmiyor. Bağlantı tarayıcıda oynar, misafir olarak yorum da yazabilir. Repo herkese açık değilse Codex’ten gizli bağlantı iste."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "guides/github-pull-request-video-size"],
+		"audiences": ["agents", "developers", "remote-teams"],
+		"close": "Önce sayfayı izle, sonra 900 satırı oku"
+	},
+	"cursor": {
+		"title": "Uygulamanın demosunu Grok Build kayda alsın",
+		"metaTitle": "Grok Build’le demo kaydı (eski adıyla Cursor)",
+		"description": "MCP ekran kaydedici Grip’i Grok Build’e (eski adıyla Cursor) ekle. mcp.json dosyasına birkaç satır yaz, ajan localhost’taki uygulamanı kayda alsın.",
+		"lede": "Uygulaman localhost’ta, sohbetin hemen yanında çalışıyor, şimdiye kadar da senden başka gören olmadı. Bırak, ajan kayda alsın. Üyelik formunu doldurur, düğmeye basar, senin de birine gönderecek bir videon olur. Bu sayfa Grok Build için, [eski adıyla Cursor](https://cursor.com/changelog).",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "mcp.json dosyasına birkaç satır",
+				"body": [
+					{
+						"steps": [
+							"Grip’i Uygulamalar klasörüne koy.",
+							"`~/.cursor/mcp.json` dosyasını aç, yoksa oluştur. Klasörün eski adı duruyor, [Grok Build’in dokümanlarında](https://docs.grok.com/build/agents-window/mcp) da öyle.",
+							"Aşağıdaki satırları yapıştır ve kaydet. Önceden eklediğin sunucular kalabilir, `grip` onların yanına gelir.",
+							"Grok Build’i yeniden başlat.",
+							"Kenar çubuğunda **Customize** sayfasını aç, Grip açık mı, bak."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" },
+					"Dokümanlarda bir de komut var, `grok mcp add`. O komut Terminal UI için ve başka bir dosyaya yazıyor."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Önce neyi kayda almalı?",
+				"body": [
+					{
+						"list": [
+							"**“localhost:3000 adresinde üye olmayı Grip’le kayda al. sam@example.com yaz, Hesap oluştur düğmesine bas, karşılama sayfasını bekle.”** Ajan bunu `record_demo` için adımlara çevirir. Harfler aşağı yukarı bir insanın yazdığı hızda girilir, eline bir MP4 ve bir GIF geçer.",
+							"**“Şimdi @ işaretini yazma, hatayı kayda al.”** Çalışan hâlini yüz kere gördün. Asıl bakman gereken klip bu.",
+							"**“Bu adımları demos/signup.json olarak kaydet.”** Gelecek ay bunun için ajan gerekmez. [`grip` komutu](features/automation) sayfayı o dosyadan yeniden kayda alır."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Gerçek sayfada gerçek tıklamalar",
+				"body": [
+					"Sen değiştirmediysen Grok Build, bir MCP aracını kullanmadan önce sorar. Grip’in kendi sorusu yok, kayıt sürerken ekranında da hiçbir şey görünmez. O yüzden evet demeden önce adrese bak. localhost’ta bir tıklama genelde zararsızdır. Canlıdaki mağazanda ise “Sipariş ver” gerçekten sipariş verir.",
+					"Her adımın, düğmesini bulmak için 10 saniyesi var. Bulamazsa demo orada durur. Ajan hangi adım olduğunu öğrenir, sayfanın bir resmini alır, yeniden deneyebilir. Elinde yarım bir video kalmaz.",
+					"Grok Build’in kendisini ya da masaüstündeki başka bir şeyi kayda alamaz. [O iş hâlâ sende](features/one-shortcut)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Grip’i, uygulamanın adı değişmeden önce eklemiştim. Baştan mı başlayayım?",
+				"answer": "Gerek yok. Grip `~/.cursor/mcp.json` dosyasındaysa doğru dosya hâlâ o."
+			},
+			{
+				"question": "Uygulamam giriş istiyor. O zaman ne olacak?",
+				"answer": "Her demo giriş yapılmamış bir sayfayla başlar, o yüzden giriş de adımların arasında olmalı. Ajana bir test hesabı ver, çünkü yazdığı parolayı görür."
+			},
+			{
+				"question": "Klibim neden yaklaşmıyor?",
+				"answer": "Otomatik yakınlaştırma, sen Grip’in ayarlarında açana kadar kapalıdır. Başta “Hafif” seçilidir, o düzeyde varsayılan boyuttaki bir sayfa hiç yaklaşmadan oynar. “Dengeli” ya da “Yakın” seçersen yaklaşır. Yalnızca tek bir tıklamaya yaklaşsın istiyorsan ajana söyle, o ekler."
+			}
+		],
+		"related": ["use/agent-answers-comments", "agents/vscode-copilot", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "localhost’takini birine göster"
+	},
+	"vscode-copilot": {
+		"title": "Grip’i VS Code’da Copilot’a ekle",
+		"description": "Mac’te MCP ekran kaydedici Grip’i VS Code’a ekle: Copilot dosyasıyla ya da code --add-mcp ile, ikisi de örnekli. Sonra demoyu Copilot kayda alsın.",
+		"lede": "Kimse bir ayarlar sayfasını diff’e bakarak gözünde canlandıramaz. O yüzden pull request’ine gelen ilk yorum, sayfanın şimdi nasıl göründüğünü soruyor. Bırak, Copilot cevaplasın, sayfayı yeniden yapan da o zaten. Grip ekliyse anahtarı açar, Kaydet’e basar, sayfayı da o sırada kayda alır, sen de GIF’i o yorumun altına bırakırsın.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Copilot dosyasından başla",
+				"body": [
+					"VS Code, sunucuları birden fazla yerden okur. Yeni ekleyeceklerin için [dokümanları](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) seni Copilot’un kendi dosyasına gönderiyor.",
+					{
+						"steps": [
+							"Grip’i Uygulamalar klasörüne koy.",
+							"`~/.copilot/mcp-config.json` dosyasını aç ya da oluştur. `COPILOT_HOME` ayarladıysan dosya o klasöre gider.",
+							"Aşağıdaki satırları yapıştır ve kaydet.",
+							"Yeni bir sohbet başlat, şunu iste: “Grip projelerimi listele.” Cevapta bir `list_projects` çağrısı ara."
+						]
+					},
+					{ "code": "{\n    \"mcpServers\": {\n        \"grip\": {\n            \"type\": \"stdio\",\n            \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n            \"args\": [],\n            \"tools\": [\"*\"]\n        }\n    }\n}" },
+					"Bir başka yer de VS Code profilin, onun için bir komut var:",
+					{ "code": "code --add-mcp '{\"name\":\"grip\",\"type\":\"stdio\",\"command\":\"/Applications/Grip.app/Contents/Resources/grip-mcp\",\"args\":[]}'" },
+					"Daha az yazarsın, ama bu komut Copilot dosyasına dokunmaz. Komutu çalıştırdıysan ve Copilot, Grip’i hiç duymamış gibiyse nedeni bu olabilir."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Copilot’tan ne istemelisin?",
+				"body": [
+					{
+						"list": [
+							"**“Ayarlar sayfasını Grip’le kayda al. Haftalık e-postayı aç, Kaydet’e bas, Kaydedildi yazısını bekle.”** Bu, tek bir `record_demo` çağrısı. Eline bir MP4 ve bir GIF geçer.",
+							"**“Kaydet’ten sonraki saniyeyi yarı hızda oynat, yeniden dışa aktar.”** Kimse okuyamadan kaybolan mesajlar için birebir. `edit_project` o kısmı yavaşlatır, gerisine dokunmaz.",
+							"**“Bundan küçük bir GIF yap, 480 piksel, saniyede 10 kare.”** `export_project` yeni bir dosya yazar, ilki olduğu yerde kalır."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kayıttan önce sana kim sorar?",
+				"body": [
+					"VS Code sorar. Sunucu başlamadan önce de bir araç çalışmadan önce de durabilir, [**Allow Once**](https://code.visualstudio.com/docs/agents/run/approvals) yalnızca o çağrıya izin verir. Grip sana hiçbir şey sormaz. Sayfayı göremeyeceğin bir yerde açar ve tıklamaya başlar.",
+					"VS Code’u ya da onun için yazdığın eklentiyi kayda alamaz. `record_demo` web sayfası açar, başka bir şey açmaz. Kod editörünü [kendin kayda al](use/pull-request-walkthrough), ne yaptığını da anlat."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Copilot bitirdiğini söylüyor ama video yok. Neden?",
+				"answer": "Sohbette araç çağrısını ara. Çağrı yoksa Copilot sana bir cevap yazmış ama Grip’i hiç çağırmamıştır. **MCP: List Servers** komutunu çalıştır, Grip’i seç, sunucunun ne dediğini görmek için **Show Output** seçeneğine tıkla."
+			},
+			{
+				"question": "“running” yazıyor. Takıldı mı?",
+				"answer": "Takılmadı. Grip en geç 45 saniyede cevap verir, daha uzun bir demo o cevaptan sonra da sürer. Copilot, dosyalar gelene kadar `export_status` ile yeniden sorabilir. Unutursa sormasını söyle."
+			},
+			{
+				"question": "Intel işlemcili Mac’te çalışıyor mu?",
+				"answer": "VS Code çalışıyor, Grip çalışmıyor. Grip için Apple silicon işlemci ve en az macOS 15 lazım."
+			}
+		],
+		"related": ["agents/cursor", "use/pull-request-walkthrough", "features/automation"],
+		"audiences": ["agents", "developers"],
+		"close": "O yoruma bir GIF’le cevap ver"
+	},
+	"windsurf": {
+		"title": "Grip’i Devin Desktop’a ekle",
+		"metaTitle": "Grip’i Devin Desktop’a ekle (eski adıyla Windsurf)",
+		"description": "Mac’te Devin Desktop MCP sunucusu kurulumu, onu Windsurf diye bilenler için: bugün okuduğu yapılandırma dosyası, içinde de ekran kaydedicin Grip.",
+		"lede": "Rehber ne dediyse yaptın, uygulama ise hiçbir şey yapmamışsın gibi davranıyor. Rehberde hangi ad geçiyor, ona bak. Windsurf’ün [adı artık Devin Desktop](https://devin.ai/desktop), eski bir sayfa başka bir dosyayı gösteriyor olabilir. Bugünkü dokümanlarda yazan dosya burada, içinde Grip’le, yani Devin’den sayfanı kayda almasını isteyebilirsin.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Bugün okuduğu dosya",
+				"body": [
+					{
+						"steps": [
+							"Grip’i Uygulamalar klasörüne koy.",
+							"`~/.config/devin/mcp_config.json` dosyasını aç ya da oluştur. [Devin’in dokümanlarında](https://docs.devin.ai/desktop/devin-local/customizations) kullanıcı dosyası olarak geçiyor, yani Grip her projende olur.",
+							"Aşağıdaki satırları yapıştır ve kaydet.",
+							"Agents penceresinde **Customize** sayfasını aç, **MCPs** seçeneğine tıkla. Grip’in **This computer** altında olması lazım."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"Devin CLI de aynı biçimi kullanıyor. Sende varsa [bu satır](https://docs.devin.ai/cli/extensibility/mcp/configuration) seni dosyayla uğraşmaktan kurtarır:",
+					{ "code": "devin mcp add -s user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"`-s user` kısmını silme. O olmazsa Grip yalnızca içinde bulunduğun projeye eklenir."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "İlk demo",
+				"body": [
+					{
+						"list": [
+							"**“localhost:5173 adresini Grip’le kayda al. Yeni proje düğmesine bas, bir ad yaz, Enter’a bas.”** Devin `record_demo` aracını çağırır, eline bir MP4 ve bir GIF geçer. Grip çalışmıyorsa önce açılır, o yüzden birkaç saniye bekle. Senin gördüğün tek şey, menü çubuğunda yeni bir simge.",
+							"**“Şimdi grafikte Mart’ın üzerine gel, orada üç saniye kal.”** Demo bir şeyin üzerine gelebilir, sayfayı kaydırabilir, bekleyebilir de. Bir ipucunu, okunacak kadar uzun süre videoda böyle tutarsın.",
+							"**“Onu Grip’te aç.”** `open_project` düzenleyiciyi öne getirir, içinde de klibin olur. Kayıt sana ayak bağı olmaz ama bu olur, o yüzden bir görüşmenin ortasında isteme."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Devin sana ne sorar?",
+				"body": [
+					"Devin bir MCP aracını çağırmadan önce sorar. O araca ya da Grip’in tamamına, [yalnızca bu oturum için ya da kalıcı olarak](https://docs.devin.ai/desktop/devin-local/permissions) izin verebilirsin. Sen evet deyince Grip kayda alır. Bir daha sormaz.",
+					"Grip adresi olan bir sayfayı kayda alır, yani masaüstün ve Mac uygulamaların bunun dışında. Klipte ses de olmaz. Neler olduğunu birinin anlatması gerekiyorsa düzenleyicide [üzerine sen konuş](features/voiceover)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Bulutta çalışan bir Devin bunu kullanabilir mi?",
+				"answer": "Kullanamaz. Grip, Mac’indeki bir uygulama, yani ajanın da orada çalışması gerekir. **This computer** adlı liste tam olarak bu."
+			},
+			{
+				"question": "Grip’i projenin yapılandırmasına koymalı mıyım?",
+				"answer": "Koymasan daha iyi. `.devin/mcp_config.json` kodla birlikte repoya girer, bu satırlar ise senin Mac’indeki bir uygulamayı gösterir. Linux kullanan ekip arkadaşında o yolda hiçbir şey yok."
+			},
+			{
+				"question": "Elimde yalnızca bir HTML dosyası var, sunucu yok. Onu kayda alabilir mi?",
+				"answer": "Alabilir. `record_demo` bir `file://` adresini de kabul eder. Devin’e dosyanın nerede olduğunu söyle."
+			}
+		],
+		"related": ["agents/zed", "agents/cursor", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "Devin’e bir şey kayda aldır"
+	},
+	"gemini-cli": {
+		"title": "Gemini CLI’den video çek ve kes",
+		"description": "Grip’i gemini mcp add ile ekle, Gemini CLI web sayfasının ekran kaydını yapsın, videoyu düzenlesin, dışa aktarsın. Baştan sona bir örnekle.",
+		"lede": "Her işini terminalde görürsün, ta ki biri demo isteyene kadar. Sonra bir bakmışsın, bir video düzenleyicisinde başı kısaltan düğmeyi arıyorsun. Bunu Gemini CLI’den iste. Grip ekliyse sayfayı kayda alır, başını keser, repona bir GIF koyar, sen de hâlâ komut satırındasındır.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Grip’i ekle",
+				"body": [
+					"[Google’ın README’sine](https://github.com/google-gemini/gemini-cli) göre Gemini CLI artık Gemini Code Assist Standard ya da Enterprise lisansı olanlar için. Ücretsiz erişim, Google AI Pro ve Google AI Ultra 18 Haziran 2026’da Antigravity CLI’ye geçti. Sen de onlardansan en sondaki ilk soruya atla.",
+					{
+						"steps": [
+							"Grip’i Uygulamalar klasörüne koy.",
+							"Aşağıdaki satırı çalıştır. Bu, [dokümanların MCP sayfasındaki](https://geminicli.com/docs/tools/mcp-server/) `gemini mcp add` komutu.",
+							"Gemini CLI’yi başlat, `/mcp` yaz. `grip` yanında `CONNECTED` yazısını görmen lazım."
+						]
+					},
+					{ "code": "gemini mcp add --scope user grip /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"`--scope user` ile `~/.gemini/settings.json` dosyasına yazılır ve her yerde çalışır. Bunu yazmazsan içinde bulunduğun projenin ayarlarına gider."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Tek bir demo, baştan sona",
+				"body": [
+					{
+						"steps": [
+							"**“localhost:3000 adresini Grip’le kayda al. Aramaya fatura yaz, ilk sonucu aç.”** `record_demo` tıklar, yazar, sonunda da bir MP4 ile bir GIF’in yolunu cevap olarak verir.",
+							"**“İlk saniyeyi kes, sayfanın açılmasını beklediğin yeri 4x hızda oynat.”** `edit_project` ikisini birden yapar, Gemini CLI’ye yeni süreyi söyler. Gemini CLI her tıklamanın saniyesini Grip’ten alır, yani senin hiçbirine bakman gerekmez.",
+							"**“Videoyu bu repoda docs/search.gif olarak dışa aktar.”** `docs` klasörü varsa `export_project` oraya yazar. Orada zaten bir `search.gif` varsa yenisi bir numara alır. Eskisinin yerine hiçbir zaman geçmez."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Neyi başlatır, neyi başlatamaz?",
+				"body": [
+					"Grip web sayfalarını sana sormadan kayda alır, yani sana gelen tek soru Gemini CLI’nin sorusu. **Always allow this server** bunu Grip’in bütün araçları için cevaplar, yükleme yapanlar dahil.",
+					"Senin ekranın ise ayrı. Onu hiçbir Grip aracı kayda almaz. Bir kabuğun en fazla yapabileceği `open grip://record`, o da [seçim ekranını](features/one-shortcut) açar, sonra sen `↩︎` tuşuna basana kadar bekler. İçinde çalıştığın terminali de böyle kayda alırsın."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Antigravity CLI’ye geçtim. Grip’i orada kullanabilir miyim?",
+				"answer": "Orada sunucu nasıl ekleniyor, bakmadık, o yüzden sana yanlış çıkabilecek bir komut vermeyelim. Yerel bir MCP sunucusu kabul ediyorsa ona vereceğin yol `/Applications/Grip.app/Contents/Resources/grip-mcp`. Kabuk komutu çalıştırabiliyorsa [`grip` komutunu](features/automation) kullanabilir."
+			},
+			{
+				"question": "Önce Gemini CLI’ye bir ekran görüntüsü gösterebilir miyim?",
+				"answer": "Gösterebilirsin. Ekran görüntüsünü dosya olarak kaydet, terminale sürükle. Gemini CLI yazdığın isteğe bir `@` ile dosyanın yolunu ekler."
+			},
+			{
+				"question": "Bunun için ajan şart mı?",
+				"answer": "Şart değil. Aynı araçlar kabuğundan da çalışır, tıklamalar bir JSON dosyasında durur. Nasıl yapıldığı [bu rehberde](guides/how-to-record-a-web-demo-from-the-terminal)."
+			}
+		],
+		"related": ["guides/how-to-record-a-web-demo-from-the-terminal", "agents/codex", "features/agent-editing"],
+		"audiences": ["agents", "developers"],
+		"close": "Sıradaki demoyu komut satırından çek"
+	},
+	"zed": {
+		"title": "Grip’i Zed’in ajanına ekle",
+		"description": "Mac’te Zed için bir context_servers örneği. MCP sunucusu olan ekran kaydedici Grip’i ekle, Zed’in ajanından sayfanın arayüz demosunu iste.",
+		"lede": "Adı `context_servers`. Başka bir uygulamadan kopyaladığın satırlarda `mcpServers` yazıyor, Zed ise sunucularını kendine özgü bir adın altında tutuyor. Grip’i oraya koy, sonra üzerinde çalıştığın iletişim kutusunu Zed’in ajanına kayda aldır, odak alandan alana geçerken.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Ayar dosyanda",
+				"body": [
+					{
+						"steps": [
+							"Grip’i Uygulamalar klasörüne koy.",
+							"`~/.config/zed/settings.json` dosyasını aç. İçinde ne varsa kalsın, aşağıdaki `context_servers` kısmını ekle.",
+							"Kaydet, **Settings > AI > MCP Servers** sayfasını aç.",
+							"`grip` yanındaki noktayı bul. Yeşilse çalışıyor demektir, [ipucunda da “Server is active” yazar](https://zed.dev/docs/ai/mcp)."
+						]
+					},
+					{ "code": "{\n  \"context_servers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"Bunu yapan bir terminal komutu aradık, Zed’in dokümanlarında bulamadık. Sunucuyu o Settings sayfasından da ekleyebilirsin, sonunda aynı dosyaya yazılır."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Ajandan ne istemelisin?",
+				"body": [
+					{
+						"list": [
+							"**“Davet et’e tıkla, açılan iletişim kutusunu Grip’le kayda al. Alanları Tab ile gez, sonra Escape ile kapat.”** `record_demo` gerçek tuşlara basar, yani odağın nereye gittiğini görürsün. İletişim kutusunun arkasına kaçıyorsa onu da görürsün. Eline bir MP4 ve bir GIF geçer.",
+							"**“Davet et’e tıkladığın yere büyüteç koy, yeniden dışa aktar.”** Yuvarlak bir büyüteç orayı büyütür, [sayfanın gerisi görünmeye devam eder](features/glass-loupe). Ajan tıklamasının nereye denk geldiğini `get_project` ile öğrenir, yani senin göstermen gerekmez.",
+							"**“Gizli bağlantı olarak paylaş.”** `share_project` videoyu yükler, cevap olarak adresini verir. Onu ekibin açabilir, bir de bağlantının tamamını gönderdiğin kişiler. Bunun için Grip’te giriş yapılmış olmalı, **Bağlantı Paylaşmak İçin Giriş Yap** menü çubuğundaki menüsünde."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Sen evet deyince ne oluyor?",
+				"body": [
+					"Sen “sorma” demediysen Zed her araçtan önce sorar. Grip ikinci kez sormaz. Sayfayı senin hiç görmediğin bir pencerede açar, adımlara başlar. Tek bir demoda en fazla 30 adım olur.",
+					"O pencere seni hiç tanımaz. Sen uygulamanda giriş yapmışsındır, demo ise yapmamıştır. Yani girişin arkasındaki bir sayfada ilk adımlar giriş olmalı.",
+					"Üstelik o pencere yalnızca web sayfaları için. Ajan Zed’i de Zed’de yazdığın bir Mac uygulamasını da kayda alamaz."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Nokta yeşil değil. Şimdi ne yapayım?",
+				"answer": "Grip Uygulamalar klasöründe mi, yolda yazım hatası var mı, bak. Sonra Grip’i kendin aç, Zed’i yeniden başlat. Grip’i Zed’in açması gerekirse Grip’in yaklaşık 20 saniyesi olur. Grip zaten açıksa bunun önemi kalmaz."
+			},
+			{
+				"question": "Grip yalnızca tek bir projede olabilir mi?",
+				"answer": "Olabilir, o projenin içindeki `.zed/settings.json` dosyasıyla. Zed oradaki bir sunucuyu ancak [klasöre güvendiğini](https://zed.dev/docs/worktree-trust) söylediysen başlatır."
+			},
+			{
+				"question": "Yalnızca kayda izin verip gerisine vermesem olur mu?",
+				"answer": "Olur. Zed’in izin kuralları araç araç işler, bu aracın adı da `mcp:grip:record_demo`. Yalnız aklında olsun, ajan ondan bağlantı isterse o araç yükleme de yapar."
+			}
+		],
+		"related": ["agents/windsurf", "agents/claude-code", "use/pull-request-demo"],
+		"audiences": ["agents", "developers"],
+		"close": "Tab nereye gidiyor, bir bak"
+	}
+}

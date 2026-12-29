@@ -1,0 +1,681 @@
+{
+	"github-readme-video-size": {
+		"title": "Jakie wideo zmieści się w README na GitHubie?",
+		"description": "Limit rozmiaru wideo w README na GitHubie to 10 MB w darmowym planie i 100 MB w płatnym. GIF może mieć 10 MB. Zobacz, jak dodać MP4, które się zmieści.",
+		"lede": "10 MB, jeśli właściciel repozytorium ma na GitHubie darmowy plan. W płatnym wideo może mieć 100 MB. GIF w obu kończy się na 10 MB. Tak jest z plikiem, który wrzucasz prosto do tekstu. GIF dodany commitem może być większy, ale wtedy musi go pobrać każdy, kto otworzy Twoje README.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Lista wdrożeń. Widok przybliża się, gdy duży czarny kursor sunie do przycisku Deploy i go klika, a potem przechodzi na status buildu, który zmienia się na Ready.",
+			"caption": "To samo demo otwiera nasze README, jako plik na jakieś 2 MB."
+		},
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Co przyjmuje GitHub",
+				"body": [
+					{
+						"table": {
+							"head": ["Co wrzucasz", "Limit"],
+							"rows": [
+								["Wideo, właściciel z darmowym planem", "10 MB"],
+								["Wideo, właściciel z płatnym planem", "100 MB"],
+								["Obrazek albo GIF", "10 MB"]
+							],
+							"source": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files",
+							"checked": "2026-12-26"
+						}
+					},
+					"Wideo może być w MP4, MOV albo WebM. GitHub poleca [H.264](glossary/h264), bo to, czy odtworzy się coś innego, zależy od przeglądarki.",
+					"Plik w samym repozytorium ma inne limity:",
+					{
+						"list": [
+							{
+								"text": "**Dodany na github.com:** do 25 MiB.",
+								"source": "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github",
+								"checked": "2026-12-26"
+							},
+							{
+								"text": "**Wypchnięty Gitem:** GitHub blokuje wszystko powyżej 100 MiB.",
+								"source": "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github",
+								"checked": "2026-12-26"
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "gif",
+				"title": "GIF czy wideo",
+				"body": [
+					"GIF liczy się jako obrazek. Dodajesz go commitem, pokazuje go jedna linijka Markdowna i rusza się bez klikania, chyba że ktoś [wyłączył autoodtwarzanie](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings). Na kilka niemych sekund wzięlibyśmy GIF-a, a [tutaj jest, jak go zrobić](use/readme-gif).",
+					"Wideo bierz wtedy, gdy trzeba Cię słyszeć albo gdy demo trwa dłużej niż jakieś 15 sekund. GitHub [przyjmuje pliki wideo w README](https://github.blog/changelog/2021-05-13-video-uploads-now-generally-available/) od 2021 roku.",
+					"W naszym README jest jeszcze inaczej. Sześć ruchomych obrazków to pliki AVIF po 2 do 3 MB, zrobione w `ffmpeg` i dodane commitem obok tekstu. Dokumentacja GitHuba nie wymienia AVIF wśród formatów, więc zanim zrobisz tak jak my, sprawdź to na branchu."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Zrób MP4 poniżej 10 MB",
+				"body": [
+					{
+						"steps": [
+							"Nagraj demo, zatrzymaj je swoim skrótem do Gripa i kliknij **Edytuj** na karcie.",
+							"Naciśnij `⇧⌘E`. Format zostaw na MP4, kodek na H.264, a limit rozmiaru ustaw na 10 MB.",
+							"Wybierz **Zapisz jako** i zapisz plik na biurku.",
+							"Otwórz README na github.com, kliknij ołówek i przeciągnij plik tam, gdzie ma się pokazać.",
+							"Adres, który doda GitHub, zostaw w osobnej linijce. Zajrzyj do podglądu i zrób commit."
+						]
+					},
+					"Na karcie jest też przycisk **Kopiuj**, ale on jest do czatów. Pilnuje, żeby plik miał poniżej 20 MB, więc dłuższe nagranie może wyjść za duże na darmowy plan."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "W QuickTime Player",
+				"body": [
+					"Otwórz nagranie, wybierz Plik > Eksportuj jako, a potem 720p. Dostaniesz .mov w H.264, a takie pliki GitHub przyjmuje. Rozmiaru nie wpiszesz, więc sprawdź go w Finderze. Jeśli nadal jest ponad 10 MB, przytnij nagranie i wyeksportuj jeszcze raz.",
+					{
+						"link": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac",
+						"text": "Strona Apple o eksportowaniu z QuickTime Player"
+					}
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Jak długie może być wideo?",
+				"answer": "GitHub podaje rozmiar, a o długości nic nie mówi. Przy limicie 10 MB Grip trzyma 1080p przez mniej więcej 1 minutę i 20 sekund. Potem obraz robi się mniejszy, a po 5 i pół minuty wideo [nie zmieści się już wcale](features/file-size)."
+			},
+			{
+				"question": "Czy obejrzy je ktoś bez konta na GitHubie?",
+				"answer": "W publicznym repozytorium tak. Wrzucone tam pliki otwierają się bez logowania. W prywatnym widzą je tylko osoby, które mają dostęp do repozytorium."
+			},
+			{
+				"question": "Czy mogę dodać MP4 commitem i tylko je podlinkować?",
+				"answer": "Dodać możesz, ale dokumentacja GitHuba nie mówi, że takie wideo odtworzy się w README. Mówi za to, że możesz je wrzucić do tekstu, więc zrób właśnie tak."
+			}
+		],
+		"related": ["use/readme-gif", "features/gif-export", "guides/video-size-limits"],
+		"audiences": ["open-source-maintainers", "developers"]
+	},
+	"github-pull-request-video-size": {
+		"title": "Jakie wideo zmieści się w pull requeście na GitHubie?",
+		"description": "Limit rozmiaru wideo w pull requeście na GitHubie to 10 MB albo 100 MB, gdy właściciel repozytorium płaci. Tak samo dołączysz nagranie ekranu do zgłoszenia.",
+		"lede": "Jeśli właściciel repozytorium ma na GitHubie darmowy plan, wideo może mieć 10 MB. Jeśli płaci, może mieć 100 MB, choć nie od każdego, kto tam komentuje. GIF ani tu, ani tam nie przekroczy 10 MB. W zgłoszeniach jest tak samo, więc wystarczy zapamiętać to raz.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Co przyjmuje GitHub",
+				"body": [
+					{
+						"table": {
+							"head": ["Co dołączasz", "Limit"],
+							"rows": [
+								["Wideo, właściciel z darmowym planem", "10 MB"],
+								["Wideo, właściciel z płatnym planem", "100 MB"],
+								["Obrazek albo GIF", "10 MB"],
+								["Każdy inny plik, na przykład ZIP", "25 MB"]
+							],
+							"source": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files",
+							"checked": "2026-12-26"
+						}
+					},
+					"Żeby w płatnym repozytorium przekroczyć 10 MB, trzeba należeć do organizacji, mieć status outside collaborator albo własny płatny plan. Jeśli wysyłasz firmie poprawkę ze swojego darmowego konta, licz na 10.",
+					"MP4, MOV i WebM przechodzą wszystkie, a GitHub poleca [H.264](glossary/h264). I tak, wideo na 20 MB możesz spakować i dołączyć jako ZIP. Tylko że ktoś, kto robi review, musiałby je pobrać i rozpakować, a tego nie zrobi."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Dołącz MP4, które się zmieści",
+				"body": [
+					{
+						"steps": [
+							"Po nagraniu kliknij **Edytuj** na karcie.",
+							"Naciśnij `⇧⌘E` i ustaw limit rozmiaru na 10 MB.",
+							"Wybierz **Zapisz jako** i zapisz plik na biurku.",
+							"Przeciągnij plik do opisu i poczekaj, aż w tekście pojawi się jego adres."
+						]
+					},
+					"Od tej pory `⌘E` powtarza ten sam eksport, razem z limitem.",
+					"Jeśli zmianę widać w parę sekund, edytor sobie daruj. Kliknij **GIF** na karcie, poczekaj na ptaszka i przeciągnij podgląd do opisu. Ma już poniżej 10 MB."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Nagranie prosto z Maca",
+				"body": [
+					"`⇧⌘5` zapisuje .mov i jeśli plik jest dość mały, możesz go przeciągnąć tak, jak jest. W macOS 26 lub nowszym niektóre Maki [pozwalają wybrać format](https://support.apple.com/102618). Weź SDR, bo to H.264. HDR nagrywa się w [HEVC](glossary/hevc), a tego przeglądarka po drugiej stronie może nie odtworzyć."
+				]
+			},
+			{
+				"id": "terminal",
+				"title": "Z terminala albo rękami agenta",
+				"body": [
+					{ "code": "gh pr comment 214 --attach demo.mp4" },
+					"Do tego trzeba mieć prawo do pushowania w tym repozytorium. Jeśli wideo ma być w środku tekstu, wstaw tam to jako osobny akapit i dołącz ten sam plik:",
+					{ "code": "![](demo.mp4)" },
+					"[GitHub zamieni to w odtwarzacz](https://docs.github.com/en/github-cli/github-cli/attaching-files-with-github-cli). W środku zdania zrobi się z tego tylko link.",
+					"Agent, który ma Gripa, [nagra zmianę](features/agent-demos) i sam uruchomi tę komendę. Limitu rozmiaru nie ustawi, więc poproś o jedną ścieżkę, krótszą niż 30 sekund, i każ mu sprawdzić, ile waży plik.",
+					"Albo każ mu wkleić link na początku opisu. Po review agent nagra poprawkę, a nowy film trafi pod ten sam link. Działa on 90 dni. Jeśli ktoś będzie chciał zobaczyć tę zmianę za rok, dołącz plik."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kto zobaczy wideo w prywatnym repozytorium?",
+				"answer": "Osoby, które mają dostęp do repozytorium, i nikt poza nimi. W publicznym każdy otworzy plik bez logowania."
+			},
+			{
+				"question": "Czy plik zniknie, gdy usunę go z tekstu?",
+				"answer": "Nie licz na to. GitHub wysyła plik od razu, gdy go dołączasz, jeszcze zanim cokolwiek opublikujesz, a jego strona nie mówi, jak to cofnąć. Obejrzyj więc wideo raz, zanim je tam przeciągniesz."
+			},
+			{
+				"question": "Czy mogę dodać do wideo tekst alternatywny?",
+				"answer": "Narzędziem GitHuba do wiersza poleceń nie, bo ma to tylko dla obrazków. Napisz nad wideo zdanie o tym, co się na nim dzieje."
+			}
+		],
+		"related": ["use/pull-request-demo", "use/pull-request-walkthrough", "features/file-size"],
+		"audiences": ["developers", "agents"]
+	},
+	"linear-video-size": {
+		"title": "Jakie wideo zmieści się w zgłoszeniu w Linear?",
+		"description": "Limit rozmiaru pliku w Linear to 10 MB w planie Free, a w płatnych planach go nie ma. Jak dodać wideo do zgłoszenia i zrobić małe nagranie ekranu.",
+		"lede": "Cennik Linear podaje 10 MB na wysyłanie plików w planie Free i brak limitu w płatnych. Jeśli więc firma płaci, przeciągnij tam, co masz. Jeśli nie, pilnuj, żeby film miał poniżej 10 MB, czyli jakieś 80 sekund ekranu w 1080p. Na błąd to aż nadto, o ile zaczniesz nagrywać tuż przed nim.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Co przyjmuje Linear",
+				"body": [
+					{
+						"table": {
+							"head": ["Plan", "Wysyłanie plików"],
+							"rows": [
+								["Free", "10 MB"],
+								["Basic, Business i Enterprise", "Bez limitu"]
+							],
+							"source": "https://linear.app/pricing",
+							"checked": "2026-12-26"
+						}
+					},
+					"I to cały cennik w tej sprawie. Nie mówi, czy 10 MB dotyczy jednego pliku, czy wszystkich razem.",
+					"Jeśli tworzysz zgłoszenia mailem, [wiadomość może mieć 25 MB](https://linear.app/docs/creating-issues). Większa nie dojdzie.",
+					"Dokumentacja Linear nie wymienia żadnych formatów wideo. My wysłalibyśmy MP4 w [H.264](glossary/h264), czyli to, co Grip robi, dopóki tego nie zmienisz."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Zrób klip poniżej 10 MB",
+				"body": [
+					{
+						"steps": [
+							"Nagraj błąd, zatrzymaj nagranie swoim skrótem do Gripa i kliknij **Edytuj** na karcie.",
+							"Wytnij wszystko, co było, zanim coś poszło nie tak. `C` tnie przy głowicy, a `X` usuwa zaznaczony klip.",
+							"Naciśnij `⇧⌘E`, ustaw limit rozmiaru na 10 MB i wybierz **Zapisz jako**.",
+							"W zgłoszeniu wpisz `/` i wybierz **Insert media**."
+						]
+					},
+					{ "link": "https://linear.app/docs/editor", "text": "Strona Linear o edytorze" },
+					"Jeśli do błędu trzeba klikać cztery minuty, [puść ten kawałek z prędkością 8×](features/speed). Zrobi się z tego 30 sekund i plik nadal się zmieści.",
+					"W planie Free uważaj na **Kopiuj** na karcie. Plik może wyjść nawet na 20 MB. **GIF** trzyma się poniżej 10 i też możesz go wkleić."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "W QuickTime Player",
+				"body": [
+					"Nagranie spod `⇧⌘5` też da się zmniejszyć. Otwórz je w QuickTime Player, wybierz Plik > Eksportuj jako, a potem 720p, i sprawdź rozmiar w Finderze. Jest też 480p, ale [to najwyżej 640 na 480 pikseli](https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac) i komunikatu o błędzie już na tym nie przeczytasz."
+				]
+			},
+			{
+				"id": "who",
+				"title": "Kto otworzy plik",
+				"body": [
+					"Pliki trafiają do prywatnego magazynu Linear i żeby je otworzyć, [trzeba się zalogować](https://linear.app/developers/file-storage-authentication.md). W zespole nikt tego nie zauważy. Ale jeśli skopiujesz adres pliku i wyślesz go dostawcy, on już nic nie obejrzy.",
+					"Wyślij mu samo wideo albo [link](features/share-links). Otworzy go bez konta, przez 90 dni."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Czy zamiast pliku mogę wkleić do zgłoszenia link?",
+				"answer": "Tak, i wtedy te 10 MB nie ma znaczenia. Kliknij **Link** na karcie i wklej go. Można tam komentować konkretną sekundę, ale komentarze zostają na stronie wideo i w Linear ich nie będzie."
+			},
+			{
+				"question": "Czy film z YouTube odtworzy się w zgłoszeniu?",
+				"answer": "Tak. Dzięki [integracji Linear z YouTube](https://linear.app/integrations/youtube) wklejony link zamienia się w film, który odtworzysz na miejscu."
+			},
+			{
+				"question": "Jak długie może być wideo?",
+				"answer": "Dokumentacja Linear nie podaje długości, więc w planie Free wszystko zależy od tych 10 MB. Grip zmieści w nich jakieś 5 i pół minuty, z mniejszym obrazem."
+			}
+		],
+		"related": ["use/show-the-flow-you-want", "guides/jira-video-size", "features/file-size"],
+		"audiences": ["product-managers", "developers"]
+	},
+	"jira-video-size": {
+		"title": "Jakie wideo zmieści się w zgłoszeniu w Jirze?",
+		"description": "Limit rozmiaru załącznika w Jirze to domyślnie 1 GB na plik. Nagranie ekranu dodasz jako MP4, MOV albo WebM, a w darmowym planie pilnuj 2 GB na całość.",
+		"lede": "Wideo z zepsutą listą rozwijaną może w Jirze ważyć 1 GB, chyba że administrator to zmienił. Twoje nawet się do tego nie zbliży. Prędzej zabraknie Ci miejsca w darmowym planie, bo tam wszystkie załączniki razem mają 2 GB. Przy klipach po 20 MB kończy się ono na setnym, a wtedy nikt już nie pamięta, kto wrzucił pierwszy.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Co przyjmuje Jira",
+				"body": [
+					{
+						"table": {
+							"head": ["Co", "Limit"],
+							"rows": [
+								["Jeden plik", "1 GB albo tyle, ile ustawi administrator"],
+								["Wszystkie pliki, plan Free", "2 GB na aplikację"],
+								["Wszystkie pliki, plan Standard", "250 GB na aplikację"],
+								["Wszystkie pliki, plan Premium", "Bez limitu"],
+								["Pliki w jednym zgłoszeniu", "2000"]
+							],
+							"source": "https://support.atlassian.com/jira-software-cloud/docs/add-an-attachment-to-an-issue/",
+							"checked": "2026-12-26"
+						}
+					},
+					"Administrator może [podnieść pierwszą liczbę do 2 GB](https://support.atlassian.com/jira-cloud-administration/docs/configure-file-attachments/) i ani trochę wyżej. „Na aplikację” znaczy, że Jira i Jira Service Management mają po 2 GB, każda swoje.",
+					"MP4, MOV i WebM są w Jirze na liście typów wideo. GIF jest na niej jako obrazek."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Dołącz nagranie",
+				"body": [
+					{
+						"steps": [
+							"Nagraj błąd w Gripie i zatrzymaj nagranie swoim skrótem.",
+							"Kliknij **Kopiuj** na karcie i poczekaj na ptaszka.",
+							"Przeciągnij podgląd z karty na zgłoszenie."
+						]
+					},
+					"To MP4 poniżej 20 MB, a edytor nawet się nie otworzył. W darmowym planie warto go jednak otworzyć. Kliknij **Edytuj**, naciśnij `⇧⌘E` i ustaw limit rozmiaru na 5 MB. Tam, gdzie mieściło się 100 klipów, zmieści się 400, a 39 sekund ekranu nadal wychodzi w 1080p.",
+					"Możesz też przeciągnąć .mov, który `⇧⌘5` zostawia na biurku. Jira przyjmie go tak, jak jest."
+				]
+			},
+			{
+				"id": "names",
+				"title": "Gdy Jirze nie podoba się nazwa",
+				"body": [
+					"W nazwie pliku nie może być żadnego z tych znaków: `%`, `:`, `$`, `?`, `*`, ukośnika, ukośnika wstecznego ani cudzysłowu.",
+					"Nowe nagranie w Gripie ma w nazwie datę i godzinę z kropkami, więc przejdzie. Ale eksport bierze nazwę od projektu. Nazwij projekt „Koszyk 50% taniej?”, a Grip zostawi w nazwie pliku i `%`, i `?`. Zamienia tylko ukośniki i dwukropki. Zmień więc nazwę pliku w Finderze, zanim go dołączysz."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Czy w Jirze na naszym własnym serwerze jest tak samo?",
+				"answer": "Te liczby dotyczą Jira Cloud. Jeśli Wasza firma trzyma Jirę u siebie, zapytaj osobę, która się nią opiekuje."
+			},
+			{
+				"question": "Czy mogę wysłać komuś wideo bez zgłoszenia?",
+				"answer": "Możesz skopiować link do załącznika, a kto go otworzy, zobaczy podgląd. Strona Atlassian nie mówi, czy działa to też u osób spoza Waszej Jiry. Dostawcy wyślij [link z Gripa](features/share-links), który otwiera się bez konta."
+			},
+			{
+				"question": "Dołączyć GIF-a czy MP4?",
+				"answer": "Na dwie sekundy migotania wystarczy GIF. Jeśli na nagraniu mówisz, zostaje MP4, bo GIF nie ma dźwięku."
+			}
+		],
+		"related": ["use/bug-report", "guides/linear-video-size"],
+		"audiences": ["qa", "product-managers"]
+	},
+	"slack-video-size": {
+		"title": "Jaki jest limit rozmiaru wideo na Slacku?",
+		"description": "Limit rozmiaru pliku na Slacku to 1 GB, a klip nagrany w Slacku trwa do 5 minut. Jak wysłać tam nagranie ekranu i jak długo będzie je widać.",
+		"lede": "Slack przyjmuje 1 GB na plik, od członków zespołu i od gości. Proszę, nie korzystaj z tego. Ktoś otworzy to w pociągu. MP4 poniżej 20 MB pokaże te same dwie minuty Twojego ekranu. A w darmowym Slacku pamiętaj też o dacie, bo po 90 dniach pliki znikają z widoku.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Co przyjmuje Slack",
+				"body": [
+					{
+						"table": {
+							"head": ["Co", "Limit"],
+							"rows": [
+								["Jeden plik", "1 GB"],
+								["Pliki w jednej wiadomości", "10"],
+								[
+									"[Klip, który nagrywasz w Slacku](https://slack.com/help/articles/4406235165587-Record-audio-and-video-clips-in-Slack)",
+									"5 minut"
+								],
+								[
+									"[Pliki, które widać w darmowym Slacku](https://slack.com/help/articles/115002422943-Usage-limits-for-free-workspaces)",
+									"Ostatnie 90 dni"
+								],
+								[
+									"[Pliki, które darmowy Slack przechowuje](https://slack.com/help/articles/115002422943-Usage-limits-for-free-workspaces)",
+									"1 rok, potem je usuwa"
+								]
+							],
+							"source": "https://slack.com/help/articles/201330736-Add-files-to-Slack",
+							"checked": "2026-12-26"
+						}
+					}
+				]
+			},
+			{
+				"id": "builtin",
+				"title": "Slack sam nagra ekran",
+				"body": [
+					"Na szybkie „zobacz to” nie potrzebujesz drugiej aplikacji.",
+					{
+						"steps": [
+							"Na kanale kliknij plus w polu wiadomości, a potem **Record video clip**.",
+							"Wybierz okno, które chcesz pokazać, i kliknij **Record**.",
+							"Kliknij **Stop Recording**, wybierz miniaturę i kliknij **Done**.",
+							"Wyślij."
+						]
+					},
+					{
+						"link": "https://slack.com/help/articles/4406235165587-Record-audio-and-video-clips-in-Slack",
+						"text": "Strona Slacka o klipach"
+					},
+					"Na klipie może być też obraz z Twojej kamery, a Slack ma do klipów napisy."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "W Gripie",
+				"body": [
+					{
+						"steps": [
+							"Naciśnij swój skrót do Gripa, zaznacz to, co inni mają zobaczyć, i naciśnij `↩︎`.",
+							"Naciśnij skrót jeszcze raz, żeby zatrzymać.",
+							"Kliknij **Kopiuj** na karcie. Gdy zobaczysz ptaszka, przejdź do Slacka i wklej."
+						]
+					},
+					"Warto, gdy chcesz obciąć początek albo przybliżyć jedną rzecz. Wtedy przed wysłaniem kliknij **Edytuj** na karcie. Kliknięcia widać na wideo tak czy inaczej.",
+					"**Kopiuj** robi MP4 poniżej 20 MB. Nagranie do mniej więcej 2 minut i 40 sekund zostaje w 1080p, dłuższe dostaje mniejszy obraz, a po jedenastu minutach już się nie mieści. GIF też zadziała, ale [na Slacku można zatrzymać animacje](https://slack.com/help/articles/228023907-Manage-animated-images-and-emoji) i wtedy Twój stoi w miejscu."
+				]
+			},
+			{
+				"id": "free",
+				"title": "Jak długo tam zostanie",
+				"body": [
+					"Jeśli macie darmowego Slacka, a wideo tłumaczy, jak co miesiąc robić faktury, nie zostawiaj go na kanale. Wrzuć je w styczniu, a w maju nikt go już nie zobaczy.",
+					"Link z Gripa też go nie uratuje, bo działa tyle samo, 90 dni. Trzymaj MP4 tam, gdzie macie dokumentację, a na kanał wrzuć link do tej strony."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Jak długie może być wideo na Slacku?",
+				"answer": "Klip nagrany w Slacku może mieć 5 minut. Dla pliku, który wysyłasz, Slack podaje tylko rozmiar."
+			},
+			{
+				"question": "Czemu nie mogę wysłać pliku na kanał wspólny z inną firmą?",
+				"answer": "Slack pisze, że w rozmowach Slack Connect wysyłanie plików może być ograniczone. Zapytaj właściciela albo administratora Waszego Slacka."
+			},
+			{
+				"question": "Czy ktoś może skomentować konkretną chwilę?",
+				"answer": "Na Slacku odpowiedzi lądują w wątku pod całą wiadomością. Kliknij **Link** na karcie Gripa, a dostaniesz [stronę z komentarzami](features/share-links) przy tej sekundzie, której dotyczą."
+			}
+		],
+		"related": ["features/result-card", "use/skip-the-status-meeting", "guides/discord-video-size"],
+		"audiences": ["remote-teams", "support"]
+	},
+	"discord-video-size": {
+		"title": "Jakie wideo zmieści się w 20 MB na Discordzie?",
+		"description": "Limit rozmiaru pliku na Discordzie to 20 MB na darmowym koncie. Jak zmniejszyć film do 20 MB na Macu i wysłać nagranie ekranu na Discordzie.",
+		"lede": "Jakieś 2 minuty i 40 sekund nagrania ekranu w 1080p, jeśli plik robi Grip. A jeśli obraz może się zmniejszyć, to nawet 11 minut. Darmowe konto ma 20 MB na plik, a do sierpnia 2026 miało 10. Discord patrzy na rozmiar, zanim cokolwiek skompresuje, więc plik musi być mały już na starcie.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Co przyjmuje Discord",
+				"body": [
+					{
+						"table": {
+							"head": ["Kto", "Na plik"],
+							"rows": [
+								["Darmowe konto", "20 MB"],
+								["Nitro Basic", "50 MB"],
+								["Nitro", "1 GB"],
+								[
+									"[Każdy na serwerze z poziomem 2](https://support.discord.com/hc/en-us/articles/360028038352-Server-Boosting-FAQ)",
+									"50 MB"
+								],
+								[
+									"[Każdy na serwerze z poziomem 3](https://support.discord.com/hc/en-us/articles/360028038352-Server-Boosting-FAQ)",
+									"100 MB"
+								]
+							],
+							"source": "https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ",
+							"checked": "2026-12-26"
+						}
+					},
+					"U części osób Discord testuje też większe limity, więc Twój może być wyższy niż w tabeli.",
+					"MOV i MP4 są na jego liście popularnych typów. MP4 może być w [H.264](glossary/h264), [HEVC](glossary/hevc) albo AV1."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Wyślij nagranie z Gripa",
+				"body": [
+					{
+						"steps": [
+							"Naciśnij swój skrót do Gripa, zaznacz to, co chcesz pokazać, i naciśnij `↩︎`.",
+							"Gdy skończysz, naciśnij skrót jeszcze raz.",
+							"Kliknij **Kopiuj** na karcie i poczekaj na ptaszka.",
+							"Wklej do wiadomości."
+						]
+					},
+					"**Kopiuj** robi MP4 w H.264 i pilnuje, żeby miało poniżej 20 MB. Przy długim nagraniu najpierw schodzi z 60 klatek na sekundę do 30, a dopiero potem zmniejsza obraz. Po jedenastu minutach się poddaje i mówi, żeby przyciąć.",
+					"Na serwerze z boostami masz więcej miejsca, niż sięgają limity w Gripie, bo te kończą się na 20 MB. Kliknij **Edytuj**, naciśnij `⇧⌘E`, przy limicie rozmiaru wybierz Bez limitu i zobacz, jak duży plik wyjdzie."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Nagranie, które już masz",
+				"body": [
+					"Otwórz je w QuickTime Player, wybierz Plik > Eksportuj jako, a potem 720p. Dostaniesz .mov w H.264. QuickTime nie pyta, jak duży może być plik, więc zajrzyj do Findera, a jeśli nadal jest ponad 20 MB, przytnij nagranie.",
+					{
+						"link": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac",
+						"text": "Strona Apple o eksportowaniu z QuickTime Player"
+					},
+					"Ten .mov otworzysz też w Gripie i wyeksportujesz z limitem 20 MB."
+				]
+			},
+			{
+				"id": "refused",
+				"title": "Czemu Discord mówi, że plik jest za duży",
+				"body": [
+					"Aplikacja na telefon najpierw ściskała wideo, a dopiero potem patrzyła na rozmiar. Teraz sprawdza go od razu, tak jak aplikacja na komputer robiła to zawsze. Dlatego wideo na 30 MB nie przejdzie na darmowym koncie, nawet jeśli Discord umiałby je zmniejszyć."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Czemu wideo wysłane z telefonu wygląda gorzej?",
+				"answer": "Bo aplikacja na telefon je kompresuje, do 480p, dopóki tego nie zmienisz. [Najlepsza jakość w jej ustawieniach](https://support.discord.com/hc/en-us/articles/9665451164951-Video-Upload-Quality-Settings-on-Mobile-FAQ) daje do 720p, a z Nitro do 1080p. Jeśli na wideo trzeba przeczytać tekst, wyślij je z Maca."
+			},
+			{
+				"question": "Czy mogę wysłać WebM?",
+				"answer": "Discord nie wymienia go wśród popularnych typów i nie mówi, czy się odtworzy. Wyeksportuj MP4."
+			},
+			{
+				"question": "A jeśli nie zejdę poniżej 20 MB?",
+				"answer": "Kliknij **Link** na karcie i wklej link. Wideo otwiera się w przeglądarce, [limit 20 MB już go nie dotyczy](features/share-links), a link działa 90 dni."
+			}
+		],
+		"related": ["features/result-card", "guides/slack-video-size", "guides/how-to-make-a-screen-recording-smaller-on-mac"],
+		"audiences": ["creators", "open-source-maintainers"]
+	},
+	"notion-video-size": {
+		"title": "Jak duże wideo wrzucisz do Notion?",
+		"description": "Limit rozmiaru pliku w Notion to 5 MB w planie Free i 5 GB w płatnym. Jak wstawić nagranie ekranu do Notion i co zrobić, gdy wideo się nie odtwarza.",
+		"lede": "Są dwie liczby i nic pomiędzy: poniżej 5 MB na plik w planie Free i do 5 GB w płatnym. Pięć megabajtów brzmi jak nic, ale na nagraniu ekranu prawie wszystko stoi w miejscu. W 1080p mieści się go jakieś 40 sekund, czyli jeden krok instrukcji.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Co przyjmuje Notion",
+				"body": [
+					{
+						"table": {
+							"head": ["Plan", "Jeden plik", "Wszystkie pliki razem"],
+							"rows": [
+								["Free", "5 MB", "512 MB"],
+								[
+									"Plus",
+									"5 GB",
+									"[256 GB i po 5 GB za każdą dodaną osobę](https://www.notion.com/help/file-storage-limits-in-notion)"
+								],
+								[
+									"Business",
+									"5 GB",
+									"[512 GB i po 10 GB za każdą dodaną osobę](https://www.notion.com/help/file-storage-limits-in-notion)"
+								]
+							],
+							"source": "https://www.notion.com/help/images-files-and-media",
+							"checked": "2026-12-26"
+						}
+					},
+					"W darmowej przestrzeni roboczej 512 MB jest wspólne dla wszystkich. To jakieś sto klipów po 5 MB."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Zrób klip poniżej 5 MB",
+				"body": [
+					{
+						"steps": [
+							"Nagraj jeden krok, zatrzymaj nagranie swoim skrótem do Gripa i kliknij **Edytuj** na karcie.",
+							"Obetnij początek i koniec, żeby został sam krok.",
+							"Naciśnij `⇧⌘E`, ustaw limit rozmiaru na 5 MB i wybierz **Zapisz jako**.",
+							"W Notion wpisz `/video` i naciśnij `↩︎`. Wybierz **Upload** i wskaż plik."
+						]
+					},
+					"Powyżej 39 sekund obraz robi się mniejszy, a powyżej 2 minut i 45 sekund wideo już się nie mieści. [Grip mówi o tym jeszcze przed eksportem](features/file-size). Jeśli wyszło za długie, zrób dwa klipy. W dokumencie każdy może stać pod zdaniem, do którego należy."
+				]
+			},
+			{
+				"id": "playing",
+				"title": "Gdy wideo się nie odtwarza",
+				"body": [
+					"Notion odtwarza to, co umieją odtworzyć Twoja przeglądarka i Twój system. Strona pomocy ostrzega też, że niektóre pliki MP4 są skompresowane w sposób, którego Notion nie obsługuje. Bezpieczny wybór to [H.264](glossary/h264) i Grip używa właśnie jego, dopóki nie zmienisz kodeka.",
+					"W sprawie .mov Notion ma dwie odpowiedzi. [Strona pomocy](https://www.notion.com/help/images-files-and-media) wymienia dla wideo MP4 i nic poza tym. [Strona dla programistów](https://developers.notion.com/guides/data-apis/working-with-files-and-media) wymienia MOV, WebM i ponad tuzin innych, ale dla plików, które wysyła program. My trzymalibyśmy się strony pomocy, bo mówi o aplikacji, na którą patrzysz.",
+					"Mac wcale tego nie ułatwia. `⇧⌘5` zapisuje .mov, a [QuickTime Player nie eksportuje MP4](https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac). Możesz otworzyć ten .mov w Gripie i stamtąd wyeksportować MP4."
+				]
+			},
+			{
+				"id": "link",
+				"title": "Kiedy wystarczy link",
+				"body": [
+					"Pięć minut oprowadzania po aplikacji nie zmieści się w planie Free. Wrzuć je na YouTube albo Vimeo i wklej adres, a Notion może osadzić film na stronie.",
+					"Możesz też wkleić [link z Gripa](features/share-links), a inni zostawią pod nim komentarze. Działa 90 dni, więc daj go do sprawdzenia, a nie do firmowego podręcznika."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Czy mogę wstawić GIF-a?",
+				"answer": "Tak, Notion przyjmuje GIF-y jako obrazki. W planie Free też muszą mieć poniżej 5 MB. W Gripie ustaw format na GIF, a limit rozmiaru na 5 MB."
+			},
+			{
+				"question": "Mój plik jest mały. Czemu nie mogę go wysłać?",
+				"answer": "Może skończyło się miejsce. Przy 512 MB [Notion wstrzymuje wysyłanie nowych plików](https://www.notion.com/help/file-storage-limits-in-notion) przy najbliższym codziennym sprawdzeniu. Usuń część plików, a po kolejnym sprawdzeniu znów da się wysyłać."
+			},
+			{
+				"question": "Jak długie może być wideo?",
+				"answer": "Strona pomocy Notion nie podaje długości. W planie Free Grip zmieści w 5 MB do 2 minut i 45 sekund."
+			}
+		],
+		"related": ["use/help-center-video", "features/file-size", "glossary/h264"],
+		"audiences": ["docs-writers", "product-managers"]
+	},
+	"email-video-size": {
+		"title": "Jak duży film można wysłać mailem?",
+		"description": "Limit załącznika w Gmailu to 25 MB, a Poczta w iCloud przyjmuje 20 MB. Jak wysłać nagranie ekranu mailem z Maca i kiedy lepiej wysłać link.",
+		"lede": "W Gmailu załączysz 25 MB, a wiadomość z Poczty w iCloud może mieć 20 MB. My i tak celowalibyśmy w 10. Pliki w mailu rosną po drodze, a Ty nie wiesz, ile przyjmie skrzynka po drugiej stronie. Dziesięć megabajtów to jakieś 80 sekund ekranu w 1080p. Jeśli potrzebujesz więcej, wyślij link.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Co przyjmuje która poczta",
+				"body": [
+					{
+						"table": {
+							"head": ["Skąd wysyłasz", "Limit"],
+							"rows": [
+								["Gmail, konto osobiste", "25 MB"],
+								["[Poczta w iCloud](https://support.apple.com/102198)", "20 MB na wiadomość albo 5 GB z Mail Drop"],
+								[
+									"[Outlook.com](https://support.microsoft.com/outlook/sending-limits-in-outlook-com)",
+									"25 MB na plik albo 2 GB z OneDrive"
+								],
+								[
+									"[Aplikacja Outlook](https://support.microsoft.com/outlook/reduce-attachment-size-to-send-large-files-with-outlook) z kontem Outlook.com albo Gmail",
+									"20 MB na cały mail"
+								]
+							],
+							"source": "https://support.google.com/mail/answer/6584?hl=en",
+							"checked": "2026-12-26"
+						}
+					},
+					"Microsoft ma dwie liczby. Jedna strona daje Outlook.com 25 MB na plik. Druga mówi o 20 MB na cały mail, jeśli używasz aplikacji Outlook z kontem takim jak Outlook.com albo Gmail. My trzymalibyśmy się 20. To ta niższa liczba i liczy się do niej wszystko, co jest w mailu."
+				]
+			},
+			{
+				"id": "grows",
+				"title": "Czemu plik na 19 MB bywa za duży",
+				"body": [
+					"Zanim plik ruszy w drogę, poczta pakuje go jako tekst, a od tego rośnie. Google pisze, że [o jakieś 37 procent](https://knowledge.workspace.google.com/admin/gmail/gmail-receiving-limits-in-google-workspace). Wideo na 19 MB ma wtedy 26 MB.",
+					"Przy kontach służbowych Google liczy te 25 MB [przed pakowaniem](https://knowledge.workspace.google.com/admin/gmail/gmail-sending-limits-in-google-workspace), więc tam plik przejdzie. Jak jest przy osobistych, nie pisze, a Apple nie pisze tego o iCloud. Przy 10 MB nie musisz się tym przejmować."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Zrób plik na 10 MB",
+				"body": [
+					{
+						"steps": [
+							"Nagraj swoją odpowiedź, zatrzymaj nagranie skrótem do Gripa i kliknij **Edytuj** na karcie.",
+							"Naciśnij `⇧⌘E` i ustaw limit rozmiaru na 10 MB.",
+							"Wybierz **Kopiuj do schowka** i wklej wideo do odpowiedzi w Poczcie.",
+							"Dopisz nad nim jedno zdanie o tym, co na nim widać."
+						]
+					},
+					"Jeśli wysyłasz z Gmaila, wystarczy **Kopiuj** na karcie. To MP4 poniżej 20 MB i nie musisz niczego otwierać."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Większe pliki przez Mail Drop",
+				"body": [
+					"Załącz wideo w Poczcie tak jak zawsze. Jeśli wiadomość jest za duża, Poczta zapyta, czy użyć Mail Drop. Zgódź się, a plik pójdzie przez iCloud, do 5 GB. Nie zajmie Ci tam miejsca. Druga osoba ma 30 dni, żeby go pobrać.",
+					{ "link": "https://support.apple.com/108329", "text": "Strona Apple o Mail Drop" },
+					"Gmail robi coś podobnego. Powyżej limitu wyjmuje plik i wstawia link do Dysku Google."
+				]
+			},
+			{
+				"id": "link",
+				"title": "Kiedy lepiej wysłać link",
+				"body": [
+					"Firma, do której piszesz, może mieć niższy limit, a z zewnątrz tego nie widać. Link to linijka tekstu, więc żaden limit załączników mu nie przeszkodzi. Kliknij **Link** na karcie i wklej go. Druga strona obejrzy wideo w przeglądarce, bez konta, a Ty zobaczysz, ile razy ktoś je otworzył. [Link działa 90 dni](features/share-links)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Czy wideo odtworzy się w samym mailu?",
+				"answer": "Tego nie obiecamy, bo nie mówi o tym żadna ze stron pomocy, które czytaliśmy. Załóż, że trzeba będzie otworzyć plik, i napisz w mailu, po co."
+			},
+			{
+				"question": "Czy pomoże spakowanie wideo?",
+				"answer": "Prawie wcale. MP4 jest już skompresowane, więc ZIP wyjdzie mniej więcej tak samo duży. Przytnij wideo albo ustaw niższy limit rozmiaru."
+			},
+			{
+				"question": "Jaki limit ma służbowe konto w Gmailu?",
+				"answer": "Ustawia go Wasz administrator, i dla wysyłania, i dla odbierania. Zapytaj go albo trzymaj się 10 MB."
+			}
+		],
+		"related": ["use/answer-a-ticket", "use/follow-up-after-a-call", "features/share-links"],
+		"audiences": ["support", "sales"]
+	}
+}

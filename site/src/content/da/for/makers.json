@@ -1,0 +1,512 @@
+{
+	"agents": {
+		"title": "Til dig, der koder med agenter",
+		"description": "Screenshots og skærmoptagelser på Mac til AI-kodning. Vis din agent skærmen med en pil på, og lad den optage en demo af det, den har bygget.",
+		"lede": "Din agent flyttede den forkerte knap. Du skrev ”den anden”, så den flyttede også den, og nu sidder du og beskriver knapper som en advokat. Vis den skærmen. Tryk på din genvej, træk et rektangel, tegn en pil hen til knappen, tryk på `⌘C`, og sæt billedet ind i chatten med `⌘V`. Og når den siger, at den er færdig, så lad den filme det, den har bygget.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "En ugekalender med to pile tegnet på. En kort rød peger på begivenheden Design review, og en lang blå buer op forbi Farmers market til Launch day.",
+			"caption": "Brug to farver, så er ”flyt den røde, lad den blå være” en hel besked."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Det kan du vise den, og det kan du bede om",
+				"body": [
+					{
+						"list": [
+							"**Den ændrede det forkerte.** Tryk på `A`, og [tegn en pil](features/arrow) hen til det, du mente. [Hele rutinen](use/show-your-agent) er på fire trin.",
+							"**To ting er galt, og den ene kan vente.** Sæt [et rektangel](features/markup) om den, der haster, med `R`, og skriv ”den her først” ved siden af med `T`.",
+							"**Der er en kunde med på billedet.** [Dæk navnet](features/pixelate) med `B`, før du kopierer, for det, du sætter ind, går også videre til modellen. En adgangskode holder du helt uden for rektanglet.",
+							"**Den siger, at den er færdig.** Bed om en video. Så klikker den sig gennem ændringen i din webapp og [sætter klippet ind i pull requesten](use/pull-request-demo).",
+							"**Dit team har kommenteret klippet.** Agenten kan [læse kommentarerne, rette siden og svare](use/agent-answers-comments). Få den til at vise dig svarene først.",
+							"**Du har selv optaget noget, og det er for langt.** Sig til agenten, [hvad der skal klippes væk](use/agent-edits-your-video), og se snittene falde på plads i den åbne editor."
+						]
+					}
+				]
+			},
+			{
+				"id": "words",
+				"title": "Det skal du skrive under billedet",
+				"body": [
+					"Pilen viser hvor, men du må stadig selv sige, hvad der skal ske. ”Gør den her blå” er nok, for agenten kan se, hvilken du mener. Med ”fiks det her” må den gætte, hvad der generer dig.",
+					"Lad lidt af siden omkring stedet komme med. En overskrift eller navnet på et felt giver agenten noget at lede efter i din kode.",
+					"Handler det om en menu, der lukker, når du klikker et andet sted, så åbn menuen først, og tryk så på din genvej. Skærmen fryser [med menuen åben](guides/how-to-screenshot-an-open-menu-on-mac).",
+					"En fejlmeddelelse, du kan kopiere, sætter du ind som tekst, og det hele skal med. Gem billedet til det, du ikke kan kopiere."
+				]
+			},
+			{
+				"id": "film",
+				"title": "Når agenten holder kameraet",
+				"body": [
+					"Grip er [en MCP-server](glossary/mcp-server), så din agent kan bruge Grip på samme måde som sine andre værktøjer. I [Claude Code](agents/claude-code) tilføjer du Grip med én linje:",
+					{
+						"code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp"
+					},
+					"[Codex](agents/codex) har en linje, der ligner. [Grok Build](agents/cursor) (tidligere Cursor) og [Devin Desktop](agents/windsurf) (tidligere Windsurf) skal have et par linjer JSON. Har din agent kun en shell, så har [kommandoen `grip`](features/automation) de samme værktøjer.",
+					"Så beder du om det: ”Film den nye invitationsformular med Grip, og sæt linket ind i pull requesten.” Agenten [skriver trinnene](features/agent-demos), og Grip filmer dem i et vindue, du ikke ser, så du kan arbejde videre imens. Du får en MP4 og en GIF, og også et link, hvis Grip er logget ind.",
+					"Tager en demo mere end 45 sekunder, får agenten svaret `running` og må spørge igen. Vender den tilbage uden en video, så bed den om at spørge.",
+					"Få den også til at gemme trinnene i dit repository. Efter det næste redesign [kører du den fil](use/refresh-a-demo) og har ikke brug for agenten."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Det skal du vide, før du bruger Grip",
+				"body": [
+					"Grip viser ikke agenten din skærm. Grip filmer websider for den, og resten sætter du selv ind. En Mac-app, din terminal eller en telefon må du selv optage.",
+					"Til gengæld kan agenten komme til de optagelser, du allerede har i Grip, når du har forbundet den. De ord og billeder, den læser dér, [går videre til dens model](features/agent-editing).",
+					"Hver demo starter logget ud. Har din app et login, så giv agenten en testkonto.",
+					"Diffen skal du stadig læse. Klippet fortæller dig, om den er værd at læse endnu.",
+					"Og links slipper op. De holder op med at virke efter 90 dage, og du får 25 uploads om måneden, mens Grip er i tidlig adgang. Til en lille ændring er GIF’en nok."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Hvilke agenter virker det med?",
+				"answer": "Skærmbilleder virker med alle, der tager imod et billede, du sætter ind. I en terminal kan tasten være `Ctrl+V`, som den er i [Claude Code](agents/claude-code). At filme og klippe virker med alle, der taler MCP eller kan køre en kommando i en shell. [Denne side](agents) viser, hvordan du sætter hver af dem op."
+			},
+			{
+				"question": "Spørger Grip mig, før der bliver filmet?",
+				"answer": "Nej, det gør Grip ikke. Men den app, din agent kører i, spørger måske, før den kalder Grip. Klikkene er ægte, så se på adressen, før du siger ja."
+			},
+			{
+				"question": "Skal jeg have en konto?",
+				"answer": "Kun til links. Grip er gratis, også på arbejdet, og kræver en Mac med Apple silicon og macOS 15 eller nyere. Hvad din agent koster, bestemmer dens producent."
+			}
+		],
+		"related": [
+			"use/show-your-agent",
+			"features/agent-demos",
+			"agents"
+		]
+	},
+	"developers": {
+		"title": "Til udviklere",
+		"description": "Skærmoptager og screenshot-værktøj til udviklere og programmører på Mac. Optag en kodedemo, en fejl eller en pull request, og sæt den ind.",
+		"lede": "Du er tre afsnit inde i beskrivelsen af en pull request, og du er stadig ved at forklare, hvilken rullemenu det er. En video af den ville vare fire sekunder. Med Grip trykker du på en genvej, trækker et rektangel, åbner rullemenuen og sætter klippet ind dér, hvor afsnittene stod. Resten af siden her handler om, hvilken fil der skal hvorhen.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "capture",
+			"alt": "En webapp, der er frosset under Grips overlay. Et rødt rektangel markerer et formularfelt, en pil med en note peger på knappen Create project, og ved siden af området er der en kolonne med tegneværktøjer.",
+			"caption": "Her er skærmen frosset, og intet er kopieret endnu. Du tegner først."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Det kan du optage, og her skal det hen",
+				"body": [
+					"Der er [én genvej](features/one-shortcut) til det hele, og det kan være den `⇧⌘5`, du allerede kender. Træk et rektangel, og tryk så på `⌘C` for et billede eller `↩︎` for en video. Den samme genvej stopper optagelsen.",
+					{
+						"list": [
+							"**En fejl i en andens kode.** Genindlæs siden, og [få det til at gå galt på video](use/bug-report). Klik på **Kopier** på det lille kort, der dukker op, og sæt MP4’en ind i sagen.",
+							"**En stor pull request.** Slå mikrofonen til, åbn diffen, og [gå direkte til den fil, det handler om](use/pull-request-walkthrough). `⌥⇧⌘D` giver dig en pen, så du kan sætte en ring om linjen.",
+							"**Din README.** Lille vindue, stor skrift, kør kommandoen, klik på **GIF**. [Filen](features/gif-export) holder sig under 10 MB, og [her er hele opskriften](use/readme-gif) med den Markdown, du skal bruge.",
+							"**En knap, hvor der står det forkerte ord.** Det er et skærmbillede. `A` tegner [en pil](features/arrow) hen til knappen, og med `T` skriver du det rigtige ord ved siden af."
+						]
+					}
+				]
+			},
+			{
+				"id": "keys",
+				"title": "Det ser folk, mens du koder",
+				"body": [
+					"Dine genveje dukker op [som små taster](features/keystrokes), når du har givet Grip tilladelsen System & App Protection Override (Tilgængelighed før macOS 27, Styring af enhed og adgang til data før 27.3). Åbn en fil med `⌘P`, og ingen behøver at spørge, hvordan du gjorde. Det, du skriver, bliver ikke til små taster, og ét bogstav tæller som at skrive. Så viser du Vim frem, ser folk `Esc` en hel del gange og ikke ret meget andet.",
+					"Er et build langsomt, så tryk på `C` i editoren, hvor det begynder, og på `C`, hvor det slutter. Højreklik på det klip, og sæt [Hastighed](features/speed) til 8×. To minutter med en statuslinje er overstået på femten sekunder.",
+					"Kig efter en terminal med et token i, før du sender noget. På et skærmbillede [pixelerer du det](features/pixelate) med `B`. I en video [lægger du en maske over det](features/video-blur) i editoren. Skift så tokenet alligevel."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Den demo, du ellers skulle filme igen",
+				"body": [
+					"Er din app en webside, kan klikkene ligge i dit repository. Skriv adressen og trinnene i en JSON-fil, og læg [kommandoen `grip`](features/automation) i din `PATH`, så filmer den siden i et vindue, du aldrig ser.",
+					{
+						"code": "grip record_demo < demos/invite.json"
+					},
+					"Du får en MP4 og en GIF. Har nogen omdøbt knappen, stopper kørslen og fortæller dig, hvilket trin det var. [Denne guide](guides/how-to-record-a-web-demo-from-the-terminal) viser, hvordan du sætter det op. Eller lad [din agent](features/agent-demos) skrive trinnene. Den skrev jo også knappen, og den kan [sætte videoen ind i pull requesten](use/pull-request-demo)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Det skal du stadig skrive ned",
+				"body": [
+					"Grip optager din skærm, dine klik og dine taster. Konsollen og netværksfanen er ikke med, medmindre du har dem åbne inden for rektanglet. Sæt også stack tracen ind som tekst, for ingen kan kopiere et linjenummer ud af en video.",
+					"Se på størrelsen, før du vedhæfter en video til en pull request. **Kopier** lover kun at holde sig under 20 MB, og i et repository på GitHubs gratisplan [er grænsen 10](guides/github-pull-request-video-size). Når du eksporterer fra editoren, kan du [sætte den til 10](features/file-size).",
+					"Og et link er til denne uges review. Det holder op med at virke efter 90 dage. Det gør din commitbesked ikke, så skriv forklaringen dér."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kan jeg starte Grip fra Raycast eller et script?",
+				"answer": "Ja. `open \"grip://record?mode=window\"` åbner overlayet, og så starter du selv optagelsen. Et script kan ikke få Grip til at optage din skærm bag din ryg. [Sådan sætter du det op i Raycast](guides/how-to-start-a-screen-recording-from-raycast)."
+			},
+			{
+				"question": "Bliver min kode uploadet?",
+				"answer": "Kun hvis du laver et link, eller hvis en agent, du har forbundet, gør det. Du optager, redigerer og eksporterer på din egen Mac, og **Kopier** lægger en fil i udklipsholderen."
+			},
+			{
+				"question": "Kan jeg selv bygge Grip?",
+				"answer": "Ja. Koden ligger [på GitHub](https://github.com/bestboystudio/grip) under AGPL-3.0, og du skal bruge Node 24, Rust og Xcodes kommandolinjeværktøjer. Den færdige app er gratis, også på arbejdet. I begge tilfælde kræver det en Mac med Apple silicon og macOS 15 eller nyere."
+			}
+		],
+		"related": [
+			"use/pull-request-walkthrough",
+			"features/automation",
+			"guides/github-pull-request-video-size"
+		]
+	},
+	"founders": {
+		"title": "Til soloiværksættere",
+		"description": "En gratis skærmoptager til Mac til iværksættere og startups. Lav selv demovideoen, loopet til landingssiden og supportklippet, uden en designer.",
+		"lede": "Siden i mandags er du også videoafdelingen. Ingen spurgte, om du havde lyst. Landingssiden har en grå boks dér, hvor demoen skal være, og du har gået uden om den boks i en uge. Optag dit produkt én gang, som du ville vise det til en ven, og lad billedet zoome ind, hvor du klikker. Grip er gratis, så der er i det mindste ingen faktura at bogføre.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "En side med en liste over deployments. Musemarkøren glider hen til knappen Deploy, billedet rykker tættere på ved klikket, og et nyt build øverst på listen går fra Building til Ready.",
+			"caption": "Fem sekunder, hvor nogen bruger et produkt. Autozoom var slået til, så ingen har sat det zoom ind i hånden."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Det skal du lave først",
+				"body": [
+					"Begynd med den grå boks, for den ser folk hver dag. Gør én ting i din app, og slut på den side, du begyndte på, så [klippet kan køre i loop](use/landing-page-loop). Ser det lidt bart ud, så sæt [en MacBook](features/device-frames) omkring det på fanen Baggrund.",
+					"Så kommer lanceringsvideoen. Slå [autozoom](features/auto-zoom) til i Indstillinger, for det er slået fra, indtil du gør det. Gå gennem den ene ting, dit produkt er til, og fortæl, mens du klikker. [Her er trinnene](use/launch-video), fra det første klik til filen.",
+					"Den næste er slet ikke markedsføring. Nogen skriver og spørger, hvor eksporten er, og det har du svaret på før. Optag dig selv, mens du gør det, klik på **Kopier** på det lille kort, der dukker op, og [sæt videoen ind i dit svar](use/answer-a-ticket). Editoren behøver du ikke at åbne til det.",
+					"I en uge, hvor intet bliver lanceret, er [ét skærmbillede af det, du har bygget](use/post-your-progress), også et opslag."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Så det ligner ét firma",
+				"body": [
+					"Der går måneder mellem dem, og ved den tredje kan du ikke huske, hvilken blå det var. Så når den første ser rigtig ud, går du til fanen Presets og klikker på **Gem nuværende udseende**. I menuen ⋯ ved siden af det nye preset vælger du **Brug til nye optagelser**. Den næste video begynder med [det samme baggrundsbillede, de samme hjørner og den samme skygge](features/backgrounds).",
+					"Vil et feed have en kvadratisk eller høj video, så [eksporter den samme optagelse i det format](use/one-take-every-feed). Billedet [følger din musemarkør](features/every-format), og siderne af en bred optagelse falder udenfor. Skal folk se hele vinduet, så klik på **Beskær**, vælg formatet, og vælg **Tilpas**. I en høj video bliver vinduet lille af det. Står der noget med småt i det, så læg den brede op."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Når du skal bruge en anden app eller et menneske",
+				"body": [
+					"Grip har ingen titelskilte, der følger ingen musik med, og Grip kan ikke sætte to optagelser sammen. Vil du begynde med dit logo på en sort skærm, så tilføj det bagefter i iMovie.",
+					"Grip kan heller ikke fortælle dig, hvad du skal sige. Stiller alle, du har vist produktet til, det samme spørgsmål, så begynd videoen med svaret.",
+					"Og byg ikke dit site på [links fra Grip](features/share-links). De er gratis, mens Grip er i tidlig adgang, men du får 25 uploads om måneden, og hvert link holder op med at virke efter 90 dage. Host selv MP4’en. Et link er godt til den investor, der vil [tages med gennem månedens tal](use/walk-investors-through-numbers)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Er det også gratis for et firma?",
+				"answer": "Ja, det er gratis til kommerciel brug. Der er intet abonnement og intet vandmærke, og du skal kun have en konto for at lave et link. Du skal bruge en Mac med Apple silicon og macOS 15 eller nyere. [Denne guide](guides/free-screen-recorders-mac) sammenligner de gratis skærmoptagere til Mac."
+			},
+			{
+				"question": "Mit produkt er en iPhone-app. Virker det så også?",
+				"answer": "Ja, via et kabel. Du optager telefonens egen skærm og [sætter en iPhone omkring den](use/show-your-iphone-app) bagefter. Telefonen fortæller ikke din Mac, hvor du trykker, så zoomene sætter du selv ind."
+			},
+			{
+				"question": "Jeg har aldrig redigeret en video. Hvor begynder jeg?",
+				"answer": "Med de to ender. Træk begyndelsen af klippet hen, hvor der sker noget, og gør det samme i den anden ende. Blev en sætning i midten forkert, så [slet den i transskriptionen](features/edit-by-transcript). `⌘Z` kan fortryde det alt sammen."
+			}
+		],
+		"related": [
+			"use/launch-video",
+			"use/landing-page-loop",
+			"guides/free-screen-recorders-mac"
+		]
+	},
+	"designers": {
+		"title": "Til designere",
+		"description": "Skærmoptager til designere på Mac. Optag en gennemgang af prototypen, få designfeedback på selve videoen, og mål det mellemrum, der blev forkert.",
+		"lede": "”Kan vi få det til at poppe lidt mere?” Det er den eneste kommentar under et design, du har justeret én pixel ad gangen hele eftermiddagen. Du kan ikke forhindre folk i at skrive den slags. Men du kan sende dem en video af prototypen, hvor en kommentar hører til ét sekund og kan pege på et sted. Så ved du i det mindste, hvad ”det” er.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Et område bliver trukket rundt om et vindue. En rund lup forstørrer vinduets hjørne, og blå linjer viser, hvor mange pixels der er mellem vinduet og områdets kanter.",
+			"caption": "De blå linjer tæller pladsen omkring vinduet, mens du trækker. Holder du `⇧` nede, bliver begge sider ens."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Fra prototypen til det færdige build",
+				"body": [
+					"Vil du høre, hvad andre synes, så optag dig selv, mens du går gennem prototypen med mikrofonen slået til. Når du kommer til det, du er i tvivl om, trykker du på `⌥⇧⌘D`, [sætter en ring om det](features/draw-while-recording) og stiller dit spørgsmål. Klik så på **Link** på det lille kort, der dukker op, og send [linket](features/share-links) rundt. [Denne side](use/design-review) har et par spørgsmål, der virker bedre end ”hvad siger du?”.",
+					"Når buildet kommer tilbage, og et kort sidder for højt, så mål det. Tryk på din genvej, træk et rektangel, og træk den ene side af det hen over mellemrummet. [En blå linje](features/exact-area) tæller pixels. På en Retina-skærm [halverer du tallet](use/prove-a-layout-gap), før du sammenligner det med din designfil. Skriv det ved siden af mellemrummet med `T`, tryk på `⌘C`, og sæt billedet ind i sagen.",
+					"Findes siden ikke endnu, og sidder I alle sammen i et møde, så tryk på `2` i Præsenter, og [skitser den på en tom tavle](use/sketch-on-a-blank-board)."
+				]
+			},
+			{
+				"id": "motion",
+				"title": "Når det handler om, hvordan det bevæger sig",
+				"body": [
+					"Du bad om en menu, der bremser blødt op, når den lander. Den, du fik, ser forkert ud, og det er overstået, før du kan sige hvorfor. Optag den, mens den åbner, trim klippet til det halve sekund, og [afspil det i 0.25×](use/catch-a-glitch). Nu kan I begge to se, om den bremser op eller stopper brat.",
+					"Gør det samme med din prototype, og læg de to klip på én sag."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Til dine slides og din portfolio",
+				"body": [
+					"Et højt rektangel på et slide kan være hvad som helst. Vælg iPhone under [Enhedsramme](features/device-frames) efter optagelsen, så [er det en telefon](use/show-your-iphone-app). Der er også en iPad og en MacBook, og du kan lægge [dit eget baggrundsbillede](features/backgrounds) bag dem.",
+					"Kører prototypen på en rigtig telefon, så [forbind den med et kabel](features/record-iphone), og optag dens skærm derfra. Tekst, der er let at læse i et browservindue, kan være lillebitte på telefonen, og på den her måde ser kunden det også."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Det, der bliver i dit designværktøj",
+				"body": [
+					"Vil du vide, om folk kan finde menuen, så giv dem prototypen, og se på. En video viser kun, at du kan.",
+					"Grip tæller det, der er på skærmen, og har aldrig set din fil. Grip siger 12, og så skal du selv vide, at det skulle være 16.",
+					"Enhedsrammerne vender lige mod dig, og der er én model af hver. Skal en bærbar svæve på skrå, skal du bruge et 3D-værktøj. Og den pen, du optager med, er rød. Du kan skjule alle stregerne i editoren, men du kan ikke fjerne en enkelt ring."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Er farverne rigtige?",
+				"answer": "Ja, på et skærmbillede, du kopierer med `⌘C`. Det beholder de farver i Display P3, som din Mac viser. Video er sRGB, og det er et skærmbillede, du pynter på i editoren, også, så en accentfarve uden for sRGB mister noget af sin kraft. Hvert billede i en GIF har højst 256 farver, så døm ikke en gradient ud fra sådan en."
+			},
+			{
+				"question": "Skal kunden have en konto for at kommentere?",
+				"answer": "Nej. Kunden åbner linket i en browser og skriver. Til en ny optagelse laver kortet et link, der åbner for alle, der har det. Er det kun kunden, der må se den, så klik på **Rediger**, og lav [et privat link](use/send-a-private-link) under **Del**."
+			},
+			{
+				"question": "Virker det med mit designværktøj?",
+				"answer": "Ja, for Grip optager skærmen og er ligeglad med, hvilken app der er på den. Derfor kan Grip heller ikke læse dine lag eller skrive en kommentar i din fil. Grip er gratis, også på arbejdet, og kræver en Mac med Apple silicon og macOS 15 eller nyere."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"use/prove-a-layout-gap",
+			"features/device-frames"
+		]
+	},
+	"product-managers": {
+		"title": "Til product managers",
+		"description": "Skærmoptager til product managers på Mac. Optag en gennemgang af en funktion, tegn det, der skal ændres, og lav videoen om nyheden, når den er ude.",
+		"lede": "Indtil videre har funktionen haft én forpremiere. Den foregik i dit hoved, og den gik strålende. Alle andre fik en sag. Åbn flowet, som det virker i dag, optag dig selv, mens du går gennem det, og tegn det, der skal være anderledes. Den video er til dem, der bygger det. Når det er ude, optager du den rigtige udgave til dem, der betaler for det.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "En optagelse er åben i Grips editor. I transskriptionen til venstre er tre fyldord streget over, forhåndsvisningen til højre viser en lup af glas over en knap, og tidslinjen ligger langs bunden.",
+			"caption": "En gennemgang i editoren. De ord, der er streget over, er også væk fra videoen."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Til dem, der bygger det",
+				"body": [
+					"Sæt klippet ind [øverst i specifikationen](use/show-the-flow-you-want), over punkterne. Mens du optager, giver `⌥⇧⌘D` dig [en rød pen](features/draw-while-recording). Streg det trin ud, der skal væk, og sig, hvad der kommer i stedet.",
+					"Gå så gennem det igen som den kunde, der lader et felt stå tomt. Det er den kunde, en sag plejer at glemme.",
+					"Er den nye side stadig en wireframe, er der ikke noget at filme. Tryk på din genvej, træk hen over den, og [skriv på billedet](features/markup) med `T`."
+				]
+			},
+			{
+				"id": "customers",
+				"title": "Til dem, der betaler for det",
+				"body": [
+					"”Hurtigere filtre”, står der i udgivelsesnoterne. Optag en, der filtrerer, trim videoen til [det øjeblik, hvor det virker](use/changelog-clip), og sæt den ind ved siden af linjen. Den er også et godt svar til den kunde, der bad om det i foråret.",
+					"Nogle gange er nyheden ét tal i en stor tabel. Tryk på `Z` i editoren, og sæt Type til [Lup](features/glass-loupe). Det tal bliver større, og tabellen omkring det bliver stående, så folk kan se, hvilken række de er i."
+				]
+			},
+			{
+				"id": "cut",
+				"title": "Når du kom til at snakke for længe",
+				"body": [
+					"Den skulle vare tre minutter, og den varer ni, fordi du blev ved med at svare på spørgsmål, som ingen havde stillet. Klik på **Rediger** på det lille kort, der dukker op, åbn [fanen Transskription](features/edit-by-transcript), og klik på **Transskriber**. Nu kan du [klippe videoen ved at læse den](use/cut-the-rambling): Marker en sætning, tryk på `Delete`, og så er den del af videoen væk.",
+					"**Fjern fyldord** finder alle øh’erne, og **Klip væk** fjerner dem. Første gang du transskriberer, henter Grip en talemodel på omkring 670 MB, så vent ikke med at prøve det, til der er fem minutter til reviewet."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Det kan en video ikke gøre for dig",
+				"body": [
+					"Behold punkterne. Ingen finder ”maks. 50 rækker” ved at spole frem og tilbage i en video, så tal og tekst på knapper hører til i specifikationen.",
+					"Når salg og udvikling vil hver sin vej, afgør et klip det ikke. Få dem med i et møde, og [tegn på den delte skærm](use/draw-on-a-call), mens de taler.",
+					"Og du får ikke at vide, hvem der så den. [Et link](features/share-links) tæller visninger uden navne. Skal du vide, om en bestemt person har set den, må du spørge."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Skal hele teamet have en Mac?",
+				"answer": "Kun dem, der optager, og den skal have Apple silicon og macOS 15 eller nyere. Grip er gratis for dem alle, også på arbejdet. Alle andre åbner et link i browseren. Dér kan de kommentere uden en konto."
+			},
+			{
+				"question": "Kan jeg skifte videoen ud bag et link, jeg allerede har sendt?",
+				"answer": "Ikke hvis du selv har optaget den. En ny udgave får et nyt link. Er det [din agent, der har filmet demoen](features/agent-demos), kan den [tage sig af kommentarerne](use/agent-answers-comments) og lægge den næste version bag det gamle link."
+			},
+			{
+				"question": "Funktionen er ikke annonceret endnu. Er et link sikkert nok?",
+				"answer": "Til en ny optagelse laver kortet et link, der åbner for alle, der har det. I editoren kan du under **Del** lave [et privat link](use/send-a-private-link) til dit team og dem, du sender det til. Det er stadig en upload til bestboy.dev. Er det for meget, så eksporter MP4’en, og læg den dér, hvor jeres specifikationer ligger."
+			}
+		],
+		"related": [
+			"use/show-the-flow-you-want",
+			"use/changelog-clip",
+			"features/edit-by-transcript"
+		]
+	},
+	"qa": {
+		"title": "Til testere og QA",
+		"description": "Skærmoptager til testere og QA på Mac. Optag en fejl med dine klik og taster i, eller tegn på et screenshot, og sæt det ind i fejlrapporten.",
+		"lede": "Sagen er tilbage i din kolonne med ”virker hos mig” på. Du prøver igen for at være sikker. Sæt filteret, gå tilbage, sæt det igen, og listen er tom. Det tog seks sekunder. Optag de seks sekunder med Grip, med hvert eneste klik, og sæt dem ind under kommentaren. Det er svært at skrive ”virker hos mig” under en video af, at det ikke virker.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Nogen trækker et område rundt om et vindue i hjørnet. Når Skift holdes nede, dukker en lille tast med Skift-symbolet op nederst i billedet, og den forsvinder, når tasten slippes.",
+			"caption": "`⇧` står nederst, fordi nogen holdt tasten nede. I din sag er det netop det trin, folk overser."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Hvad du skal bruge til hvilken fejl",
+				"body": [
+					{
+						"table": {
+							"head": [
+								"Fejlen",
+								"Det sætter du ind i sagen"
+							],
+							"rows": [
+								[
+									"Der er fire trin derhen",
+									"[En video, der begynder på en ren side](use/bug-report)"
+								],
+								[
+									"En tast skal holdes nede",
+									"[Tasten på skærmen](use/show-the-keys-that-break-it), ved siden af klikket"
+								],
+								[
+									"Den blinker og er væk",
+									"[Det samme halve sekund i 0.25×](use/catch-a-glitch)"
+								],
+								[
+									"Noget sidder fire pixels forkert",
+									"[Et skærmbillede med tallet på](use/prove-a-layout-gap)"
+								],
+								[
+									"Den sker kun på telefonen",
+									"[Skærmen på selve iPhonen](use/iphone-bug), via et kabel"
+								],
+								[
+									"Den er på en kundes konto",
+									"Et af de andre, [med navnet dækket](use/hide-customer-data)"
+								]
+							]
+						}
+					},
+					"De fire pixels tæller [en blå linje](features/exact-area) for dig, mens du trækker området. Tager det flere minutter at nå frem til fejlen, så behold vejen derhen, og [kør den i 8×](features/speed).",
+					"[Klik](features/click-effects) kan ses i videoen fra den første optagelse. [Taster](features/keystrokes) kan først ses, når du har givet Grip tilladelsen System & App Protection Override (Tilgængelighed før macOS 27, Styring af enhed og adgang til data før 27.3), så gør det den første dag. Var den slået fra under en optagelse, er der ingen taster i den at hente frem igen."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Når rettelsen kommer",
+				"body": [
+					"Find din første optagelse under **Seneste** på menulinjen, hvor dine sidste hundrede skærmbilleder og optagelser ligger. Se den én gang, så du gør det samme i samme rækkefølge, og optag det så igen. Nu har sagen et før og et efter.",
+					"Er det en webside, behøver du ikke selv at klikke hver gang. [Kommandoen `grip`](features/automation) filmer en side ud fra en liste med trin og stopper med en fejl, når en knap ikke er der. Det er dog ikke en testsuite. Kommandoen ved, at den kunne klikke. Om totalen er rigtig, må du stadig selv se efter."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Det fanger Grip ikke",
+				"body": [
+					"Grip har kun det, der skete, efter at du startede optagelsen. Kommer en fejl én gang om dagen, så start en optagelse, tag din normale runde, og [klip resten væk](features/keyboard-timeline). Hold øje med diskpladsen. Grip advarer dig, når der er ved at være for lidt, og starter ikke med mindre end 1 GB ledig plads.",
+					"Grip skriver ikke buildnummeret, browseren eller konsolloggen ned og opretter heller ikke sagen. Du sætter videoen ind og skriver selv resten.",
+					"Og Grip kræver en Mac med Apple silicon og macOS 15 eller nyere. Grip optager den Mac eller [en iPhone eller iPad via et kabel](features/record-iphone). En fejl på Windows eller Android kræver en anden skærmoptager."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Tager Jira imod filen?",
+				"answer": "**Kopier** giver dig en MP4 på under 20 MB, og Jira tager imod op til 1 GB, medmindre jeres administrator har ændret det. [Denne side](guides/jira-video-size) har detaljerne."
+			},
+			{
+				"question": "Kommer adgangskoden til min testkonto med i videoen?",
+				"answer": "Ikke som små taster, og Grip gemmer ikke det, du skriver i et adgangskodefelt. Anden tekst, du skriver, bliver gemt i projektet på din Mac. Så vedhæft MP4’en, og send ikke projektet."
+			},
+			{
+				"question": "Kan jeg sætte det ind i vores testplan?",
+				"answer": "Ja. Linket `grip://record?mode=window` åbner overlayet, så testeren ikke behøver at vide, hvilken tilstand der skal vælges. Testeren starter stadig selv optagelsen og skal have Grip på sin Mac. Det er gratis for alle testere, også på arbejdet."
+			}
+		],
+		"related": [
+			"use/bug-report",
+			"use/catch-a-glitch",
+			"guides/jira-video-size"
+		]
+	},
+	"open-source-maintainers": {
+		"title": "Til open source-maintainere",
+		"description": "Optag en demo af dit GitHub-projekt på Mac, og sæt den i din README som GIF. En skærmoptager til maintainere, der selv er open source.",
+		"lede": "Dit værktøj skriver hele afhængighedstræet ud, i farver og med de tunge pakker i rødt. I din README står der ”en CLI til at undersøge afhængigheder”. For at opdage, hvor godt det er, skal nogen installere det først. Eller de kunne se det køre. Optag ti sekunder af din terminal, og sæt GIF’en over installationskommandoen. Skærmoptageren er også open source.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Demoen fra Grips egen README. Musemarkøren går hen til knappen Deploy og trykker på den, billedet følger med, og et build øverst på listen skifter fra Building til Ready, før billedet zoomer ud igen.",
+			"caption": "Det her er optagelsen øverst i vores egen README. Den varer fem sekunder og slutter dér, hvor den begynder, så den kan køre i loop."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Når et billede sparer dig for at skrive",
+				"body": [
+					"Din README kommer først. Gør terminalen lille og skriften stor, kør dit værktøj én gang, og klik på **GIF** på det lille kort, der dukker op. [Den holder sig under 10 MB](features/gif-export), og så meget [tager GitHub imod](guides/github-readme-video-size), når du vedhæfter et billede. [Siden om README](use/readme-gif) har alle trinnene, helt ned til linjen med Markdown.",
+					"Så er der det spørgsmål, der bliver ved med at komme tilbage som et nyt issue. De kan ikke finde indstillingen, og du ved præcis, hvor den er. Tryk på din genvej, træk et rektangel, og tegn en pil hen til den med `A`. [Tekst og rektangler](features/markup) har også hver sin tast. `⌘C` kopierer billedet, og du sætter det ind i kommentaren. Næste gang linker du til den kommentar.",
+					"I udgivelsesnoterne vælger du den ændring, folk havde bedt om, og [viser den](use/changelog-clip). De opdaterede afhængigheder kan blive ved med at være tekst.",
+					"Du kan også bede andre om billeder. Skriv en linje i din skabelon til pull requests: ”Ændrer det her noget på skærmen, så læg en optagelse ved.” Det er lige meget, hvilken app de laver den med."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Hav demoen ved siden af koden",
+				"body": [
+					"Er dit projekt en webapp, kan demoen være en fil i repositoryet. I den står siden og klikkene, og [kommandoen `grip`](features/automation) filmer det.",
+					{
+						"code": "grip record_demo < demos/quickstart.json"
+					},
+					"Når du flytter værktøjslinjen, kører du den igen og committer den nye GIF. [Her kan du se, hvad der skal stå i filen](use/refresh-a-demo). Din agent kan også [skrive den og filme den](features/agent-demos). Et kommandolinjeværktøj eller en Mac-app må du stadig selv optage."
+				]
+			},
+			{
+				"id": "license",
+				"title": "Vores egen open source",
+				"body": [
+					"Grip ligger [på GitHub](https://github.com/bestboystudio/grip) under AGPL-3.0, så du kan læse koden, bygge den og forke den. Licensen gælder ikke navnene Grip og Bestboy eller deres logoer, så en fork skal have sit eget navn.",
+					"Vi tager ikke imod pull requests udefra. Er Grip så ikke noget for dig, er det bedre at vide det nu, og [denne guide](guides/open-source-screen-recorders-mac) har de andre skærmoptagere til Mac, der er open source. Issues er åbne, og vi vil gerne høre om et zoom, der lander det forkerte sted."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Hvem der ikke kan bruge Grip",
+				"body": [
+					"Dine bidragydere på Linux og Windows. Grip kræver en Mac med Apple silicon og macOS 15 eller nyere. Det gør kommandoen også, så en runner med Linux kan ikke filme din demo ved hvert push.",
+					"Og behold teksten under GIF’en. En søgning finder ikke det, der står i et billede, og på GitHub kan folk [slå animerede billeder fra](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ringer Grip hjem?",
+				"answer": "Grip sender tal, for eksempel ”en optagelse er slut”, og aldrig det, du har optaget. Slå det fra i Indstillinger, eller sæt `DO_NOT_TRACK=1`. Koden til det ligger i `electron/usage.ts`, og [denne side](features/private-by-design) nævner alt det andet, der går på nettet."
+			},
+			{
+				"question": "Er der et vandmærke på GIF’en?",
+				"answer": "Nej. Du skal heller ikke have en konto for at lave en, og det er gratis, også når dit projekt tjener penge."
+			},
+			{
+				"question": "Skal det være en video i stedet for en GIF?",
+				"answer": "Ja, hvis du taler i den, eller den varer over et minut. En GIF har ingen lyd og bliver hurtigt stor. [Denne guide](guides/github-readme-video-size) har grænserne for begge dele."
+			}
+		],
+		"related": [
+			"use/readme-gif",
+			"guides/open-source-screen-recorders-mac",
+			"guides/github-readme-video-size"
+		]
+	}
+}

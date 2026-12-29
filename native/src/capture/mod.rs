@@ -540,13 +540,13 @@ impl Recording {
                             warn(
                                 "mic-disconnected",
                                 format!(
-                                    "The microphone \"{}\" was disconnected. The recording goes on without it.",
+                                    "The microphone “{}” was disconnected. The recording goes on without it.",
                                     m.name
                                 ),
                             );
                         } else if m.silent() {
                             let why = if m.built_in { " Is the lid closed?" } else { " Is it muted?" };
-                            warn("mic-silent", format!("The microphone \"{}\" is sending no sound.{why}", m.name));
+                            warn("mic-silent", format!("The microphone “{}” is sending no sound.{why}", m.name));
                         }
                     }
                     if let Some(why) = lock(&camera).as_ref().and_then(|c| c.problem()) {
@@ -733,7 +733,7 @@ fn remove(dir: &Path) {
 /// Why a recording has no screen track: Grip repairs a screen file it still has at its next launch.
 fn unsaved(dir: &Path) -> &'static str {
     if dir.join("screen.mp4").exists() {
-        "The recording could not be saved yet. Grip tries again the next time it opens."
+        "The recording could not be saved yet. Grip tries again the next time you open the app."
     } else {
         "Nothing was recorded."
     }

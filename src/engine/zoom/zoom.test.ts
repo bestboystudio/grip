@@ -394,6 +394,60 @@ test('a recording wider than a landscape output shows whole at rest; a square ou
   }
 })
 
+/** A 16:10 recording in a tall shape, its cursor crossing from the left edge to the right. */
+function tall(aspect: '9:16' | '4:5' | '1:1', edit: (p: Project) => void, zooms: Zoom[] = []) {
+  const project = createProject('t', { duration: 10, screen: SCREEN, events: 'sources/events.jsonl' })
+  project.style.aspect = aspect
+  edit(project)
+  const size = outputSize(project, 1080)
+  return { ...size, ...setup(zooms, moves([[0, 100, 900], [10, 2780, 900]]), { project, duration: 10, ...size }) }
+}
+
+test('Crop’s Fit shows the whole recording in a tall shape, over the background; the format menu’s pick fills it and follows', () => {
+  for (const aspect of ['9:16', '4:5', '1:1'] as const) {
+    for (const padding of [0, 80]) {
+      const fit = tall(aspect, (p) => Object.assign(p.style, { padding, fit: true }))
+      for (const t of [0, 5, 9.9]) {
+        const v = fit.view(t)
+        near(v.scale, 1, 1e-6, `${aspect} padding ${padding} at ${t}`)
+        near(v.center.x, fit.width / 2, 1e-3)
+        near(v.center.y, fit.height / 2, 1e-3)
+      }
+      const r = fit.screen(5) // as a landscape output lays it out: up to the padding, whole, in the middle
+      near(r.x, padding, 0.01)
+      near(r.w, fit.width - 2 * padding, 0.01)
+      near(r.w / r.h, 1.6, 1e-6)
+      near(r.y + r.h / 2, fit.height / 2, 0.01)
+
+      const menu = tall(aspect, (p) => (p.style.padding = padding))
+      assert.ok(menu.view(5).scale > 1.5, `${aspect} from the menu fills the height`)
+      assert.ok(menu.covered(5, menu.width, menu.height))
+      assert.ok(menu.view(9).center.x > menu.view(1).center.x + 50, 'and follows the cursor')
+    }
+  }
+})
+
+test('Fit counts only while the project has no crop: a crop shows as it does without it', () => {
+  const crop = { x: 0.3, y: 0.05, w: 0.5, h: 0.9 }
+  const [plain, both] = [{}, { fit: true }].map((o) => tall('9:16', (p) => (Object.assign(p.style, o), (p.crop = crop)), [zoom({ start: 3, end: 5, target: point(0.5, 0.3) })]))
+  for (let t = 0; t < 10; t += 0.25) assert.deepEqual(sceneAt(both.p, t), sceneAt(plain.p, t))
+  assert.ok(plain.view(8).scale > 1.3, 'a crop wider than the output still fills it')
+})
+
+test('a click zoom in Fit goes in on the click and back out to the whole recording, as in a landscape output', () => {
+  const at = point(0.8, 0.3)
+  const { p, view, screen, width: W, height: H } = tall('9:16', (p) => Object.assign(p.style, { padding: 80, fit: true }), [zoom({ start: 4, end: 7, target: at })])
+  near(view(2).scale, 1, 1e-6)
+  near(view(6).scale, 2, 0.01)
+  near(view(9.5).scale, 1, 1e-3)
+  const r = screen(6)
+  const v = visible(view(6), W, H)
+  const share = (x: number, a: number, b: number) => (x - a) / (b - a)
+  const [x, y] = [share(r.x + at.x * r.w, v.x0, v.x1), share(r.y + at.y * r.h, v.y0, v.y1)]
+  assert.ok(x > 0.2 && x < 0.8 && y > 0.2 && y < 0.8, `the click sits at ${x}, ${y} of the frame`)
+  assert.equal(zoomProblems({ ...p.zoom.layout.input.project }, p.map, p.layout).length, 0)
+})
+
 test('a device with big rounded corners on a screen as wide as the output does not zoom in', () => {
   const project = createProject('t', { duration: 10, screen: SCREEN })
   project.style.device = 'iphone' // a large display radius: the part clear of the corners is wider than the screen

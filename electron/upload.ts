@@ -27,6 +27,7 @@ import { createReadStream, openAsBlob } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { basename } from 'node:path'
 import { Readable, Transform } from 'node:stream'
+import { date, t } from '../src/shared/i18n.ts'
 
 /** What the server says about an item (as its team sees it). */
 export interface RemoteItem {
@@ -88,8 +89,12 @@ export class ShareError extends Error {
 export function usedUp(resetsAt: unknown): ShareError {
   const at = new Date(typeof resetsAt === 'string' ? resetsAt : NaN)
   const valid = !isNaN(at.getTime())
-  const when = valid ? `on ${at.toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' })}` : 'next month'
-  const e = new ShareError(`This month’s uploads are used. Your links keep playing, and uploads open again ${when}.`, 402)
+  const e = new ShareError(
+    valid
+      ? t('This month’s uploads are used. Your links keep playing, and uploads open again on {date}.', { date: date(at, { month: 'long', day: 'numeric', timeZone: 'UTC' }) })
+      : t('This month’s uploads are used. Your links keep playing, and uploads open again next month.'),
+    402,
+  )
   if (valid) e.opensAt = at.toISOString()
   return e
 }
@@ -98,7 +103,7 @@ export class RemoteError extends Error {
   status: number
   data: any
   constructor(status: number, data: any) {
-    super(data?.error ?? `The share server answered ${status}.`)
+    super(data?.error ?? t('The share server answered {status}.', { status: String(status) }))
     this.status = status
     this.data = data
   }
@@ -137,7 +142,7 @@ export async function api(server: string, token: string, method: string, path: s
   const r = client.fake && path.startsWith('/api/items') ? fakeAnswer(client.fake) : await fetch(server.replace(/\/+$/, '') + path, init)
   const data = r.status === 204 ? null : await r.json().catch(() => null)
   if (r.ok) return data
-  if (r.status === 401) throw new ShareError('Sign in to share links.', 401)
+  if (r.status === 401) throw new ShareError(t('Sign in to share links.'), 401)
   if (r.status === 402) throw usedUp(data?.resetsAt)
   if (r.status < 500 && ![408, 409, 425, 429].includes(r.status)) throw new ShareError(new RemoteError(r.status, data).message, r.status)
   throw new RemoteError(r.status, data)
@@ -163,8 +168,8 @@ export async function upload(server: string, token: () => string, job: Upload, h
 
   async function attempt(): Promise<RemoteItem> {
     const s = await stat(job.file).catch(() => null)
-    if (!s) throw new ShareError('The file to share is gone. Share it again.')
-    if (s.size !== job.size || s.mtimeMs !== job.mtimeMs) throw new ShareError('The file changed during the upload. Share it again.')
+    if (!s) throw new ShareError(t('The file to share is gone. Share it again.'))
+    if (s.size !== job.size || s.mtimeMs !== job.mtimeMs) throw new ShareError(t('The file changed during the upload. Share it again.'))
     if (!job.remote) {
       const fields = { kind: job.kind, title: job.title, private: job.private, size: job.size, name: basename(job.file), terms: job.terms, chapters: job.chapters, versionOf: job.versionOf, ...job.meta }
       // A 409 has no offset to resume from: the link's first version still uploads, and retrying would never end.
@@ -186,7 +191,7 @@ export async function upload(server: string, token: () => string, job: Upload, h
     }
     let item: RemoteItem = await call('GET', `/api/items/${id}`)
     // A version reads as another once it was dropped (a newer one started, or it waited a week): its bytes are unwanted.
-    if (job.versionOf && item.version !== job.remote!.version) throw new ShareError('This version was dropped before its upload finished. Share it again.')
+    if (job.versionOf && item.version !== job.remote!.version) throw new ShareError(t('This version was dropped before its upload finished. Share it again.'))
     let offset = item.offset
     while (item.state === 'uploading' && offset < job.size) {
       report(offset, 'uploading')
@@ -229,9 +234,9 @@ export async function upload(server: string, token: () => string, job: Upload, h
       // Signed out and in again while the call was out: the old token's 401 says nothing of the new one.
       if (e instanceof ShareError && e.status === 401 && token() && token() !== used) continue
       if (e instanceof ShareError) throw e
-      const reason = e instanceof RemoteError ? e.message : `Can’t reach ${new URL(server).host}.`
-      if (++failures >= retry.tries) throw new ShareError(`${reason} Grip stopped retrying. Share it again.`)
-      report(Math.min(sent, job.size), 'waiting', `${reason} Retrying in ${Math.round(delay / 1000)} s.`)
+      const reason = e instanceof RemoteError ? e.message : t('Cannot reach {host}.', { host: new URL(server).host })
+      if (++failures >= retry.tries) throw new ShareError(t('{reason} Grip stopped retrying. Share it again.', { reason }))
+      report(Math.min(sent, job.size), 'waiting', t('{reason} Retrying in {s} s.', { reason, s: Math.round(delay / 1000) }))
       await sleep(delay, signal)
       delay = Math.min(delay * 2, retry.max)
     }

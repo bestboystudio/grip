@@ -1,0 +1,172 @@
+{
+	"lufs": {
+		"title": "LUFS",
+		"description": "LUFS mittaa, kuinka kovalta koko nauhoitus kuulostaa ihmisen korvaan. Mitä -14 LUFS tarkoittaa ja kuinka kovalla puheesi on Gripin videossa.",
+		"lede": "LUFS on yksikkö, joka kertoo, kuinka kovalta nauhoitus kuulostaa ihmisen korvaan. Yleensä se mitataan koko nauhoituksesta. Yksi video kuiskaa, joten lisäät ääntä, ja seuraava huutaa sinulle. Niillä kahdella on eri LUFS-lukema.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Miten lukua luetaan",
+				"body": [
+					"LUFS-luvut ovat nollan alapuolella, ja se, joka on lähempänä nollaa, on kovempi. Siis -14 on kovempi kuin -20. Yksi askel on yksi desibeli.",
+					"Vertailun vuoksi: Euroopan tv- ja radioyhtiöt [tähtäävät lähetyksissään tasolle -23 LUFS](https://tech.ebu.ch/docs/r/r128.pdf). Puhe, joka on tasolla -14, on 9 desibeliä kovempi."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Miksi sillä on väliä näytön nauhoituksessa",
+				"body": [
+					"Nauhoitit ensimmäisen puoliskon maanantaina, lähellä mikrofonia. Torstaina teit loput tuolissa taaksepäin nojaten. Kun puoliskot laittaa peräkkäin, katsojat hamuavat puolivälissä äänensäädintä. Aseta molemmat samaan LUFS-lukemaan, niin sen voi jättää rauhaan.",
+					"Huipuista tätä ei näe. Yskäisyn huippu voi olla korkeampi kuin minkään, mitä sanot, eikä video ole silti kovaääninen."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Mitä Grip tekee sillä",
+				"body": [
+					"Grip asettaa puheesi tasolle -14 LUFS, kuten muissakin nettivideoissa. Se mittaa vain ne kohdat, joissa puhut, joten pitkä hiljaisuus ei sotke lukua. Tämä on yksi osa siitä, mitä [Paranna puheääntä](features/clean-voice) tekee, ja se on päällä kaikessa, minkä nauhoitat. LUFS-lukua ei voi kirjoittaa mihinkään. Jos haluat puheesi kovemmalle tai hiljemmalle, vedä Ääni-välilehdellä säädintä ”Äänenvoimakkuus”."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUFS ja limitteri",
+				"body": [
+					"LUFS kuvaa koko nauhoitusta. [Limitteri](glossary/limiter) puuttuu yksittäisiin hetkiin, niihin, jotka ovat liian kovia mahtuakseen. Tarvitset sitä, kun olet nostanut hiljaista puhetta, koska samalla nousi myös takanasi paukahtanut ovi."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Mitä -14 LUFS tarkoittaa?",
+				"answer": "Koko nauhoitus on keskimäärin 14 askelta nollan alapuolella, ja nolla on suurin, mitä äänitiedostoon mahtuu. Käytännössä se on puhetta, jonka kuulee hyvin, ja kovemmille hetkille jää vielä vähän tilaa."
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"blog/why-we-left-the-compressor-out",
+			"glossary/limiter"
+		]
+	},
+	"limiter": {
+		"title": "Limitteri",
+		"description": "Limitteri on äänen katto. Se hiljentää kohdat, jotka menisivät siitä läpi, jotta ne eivät säröydy. Mitä se voi pelastaa nauhoituksesta ja mitä ei.",
+		"lede": "Limitteri on äänen katto: se hiljentää kaiken, mikä menisi siitä läpi, ja jättää muun rauhaan. Kun nostat hiljaista puhetta, sen ainoa nauru voi särähtää ikävästi. Limitterin kanssa se on vain kova nauru.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Mistä särö tulee",
+				"body": [
+					"Äänitiedostolla on suurin arvo, eikä mikään sitä kovempi mahdu mukaan. Kun ääni yrittää korkeammalle, sen huippu leikkautuu tasaiseksi. Se on särö (clipping), ja kuulet sen rätinänä tai pärinänä.",
+					"Näytön nauhoituksessa syynä ei useinkaan ole yksi ääni. Sinä puhut, ohjelmasi kilahtaa, ja molempien alla soi musiikki. Yksinään jokainen niistä mahtuu. Yhdessä ne menevät yli."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Missä Gripissä on limitteri",
+				"body": [
+					"Jokainen Gripistä viety video kulkee limitterin läpi, ja niin kulkee esikatselukin. Se on viimeisenä, kun puheesi, ohjelmiesi äänet ja musiikki on jo miksattu yhteen. Ennen sitä puheesi on asetettu tasolle -14 [LUFS](glossary/lufs). Limitteriä ei tarvitse laittaa päälle, eikä siinä ole mitään säädettävää. [Puheäänen parannuksen](features/clean-voice) sivulla ovat vaiheet, jotka tulevat ennen sitä.",
+					"Naurua, joka oli liian kova jo mikrofonille, se ei voi pelastaa. Silloin särö on itse nauhoituksessa, eikä mikään limitteri saa sitä pois. Istu vähän kauempana ja [sano se kohta uudelleen](features/voiceover)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Limitteri vai kompressori",
+				"body": [
+					"Kompressori hiljentää kaiken, mikä ylittää tietyn tason, joten se tekee töitä melkein koko puheen ajan. Limitteri puuttuu asiaan vasta, kun jokin on menossa katosta läpi. Gripissä oli jonkin aikaa kompressori, ja [otimme sen pois](blog/why-we-left-the-compressor-out)."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/lufs",
+			"glossary/de-esser"
+		]
+	},
+	"de-esser": {
+		"title": "De-esser",
+		"description": "De-esser pehmentää puheen terävät s-äänteet ja jättää muun rauhaan. Miksi s suhisee ja miten suhinaa saa vähemmäksi jo ennen nauhoitusta.",
+		"lede": "De-esser hiljentää puheen terävät s-äänteet, ja vain niin kauan kuin s kestää. Jos sanat ”uusissa asetuksissa” ovat joskus suhisseet kuulokkeissasi, tiedät, mitä varten se on tehty.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Miksi s suhisee",
+				"body": [
+					"S on ilmaa, joka puristuu hampaiden välistä. Ääni on korkea ja terävä, ja jotkin mikrofonit tekevät siitä vielä terävämmän. Demossa sanot muutaman sekunnin välein ”asetukset”, ”seuraava” tai ”valitse”, ja katsojilla olet suoraan korvissa.",
+					"Voisit vähentää diskanttia koko videosta. Suhina lähtee, mutta sen mukana lähtee terä jokaisesta t:stä ja k:sta, ja kuulostat siltä kuin puhuisit kaulaliinan läpi. De-esser odottaa s:ää.",
+					"Osan suhinasta saat pois jo ennen nauhoitusta. Siirrä mikrofoni vähän suusi sivulle, niin ilma menee siitä ohi."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Mitä Grip tekee",
+				"body": [
+					"De-esser on yksi vaihe siinä, mitä [Paranna puheääntä](features/clean-voice) tekee, ja se on päällä kaikessa, minkä nauhoitat. Omaa säädintä sillä ei ole. Jos haluat kuulla sen, etsi lause, jossa on paljon s-kirjaimia, avaa Ääni-välilehti ja käännä ”Paranna puheääntä” pois ja takaisin päälle. Taustamelu muuttuu samalla, joten kuuntele juuri s:ää."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "De-esser vai melunpoisto",
+				"body": [
+					"Melunpoisto käy niiden äänten kimppuun, jotka eivät lähde sinusta, kuten tuulettimen huminan. S on osa ääntäsi, joten se tarvitsee oman työkalunsa. Jos ongelmasi on tuuletin, [tämä opas](guides/how-to-remove-background-noise-on-mac) on se, joka kannattaa lukea."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/limiter",
+			"guides/how-to-remove-background-noise-on-mac"
+		]
+	},
+	"time-stretch": {
+		"title": "Aikavenytys (time-stretch)",
+		"description": "Aikavenytys nopeuttaa tai hidastaa ääntä muuttamatta sen korkeutta. Miksi nopeutettu puhe kuulostaa Pikkuoravilta ja miten pidät oman äänesi.",
+		"lede": "Aikavenytys lyhentää tai pidentää ääntä ja jättää sen korkeuden ennalleen. Toista podcast nopeudella 1.5×, niin juontaja puhuu nopeammin ja on yhä sama ihminen. Ilman aikavenytystä kuuntelisit Pikkuoravia.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Miksi nopeutettu puhe nousee",
+				"body": [
+					"Äänen korkeus on se, montako kertaa sekunnissa ääniaalto toistuu. Kun kasetin soittaa tuplanopeudella, aallot menevät ohi kaksi kertaa tiheämmin, joten puhe on oktaavin korkeampi. Puolella nopeudella se on oktaavin matalampi, ja kaikki kuulostavat puoliunisilta.",
+					"Aikavenytys muuttaa sitä, kauanko ääni kestää, ja jättää aallot sellaisiksi kuin ne ovat. Huonosti tehtynä se saa puheen kuulostamaan robotilta."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Milloin tarvitset sitä",
+				"body": [
+					"Selität lomaketta, ja sitten sivu latautuu 20 sekuntia. Haluat sivulle nopeuden 8× ja omalle osuudellesi 1.25×, jotta video ei laahaa. Nopeasti latautuva sivu ei haittaa ketään. Sen kyllä huomaa, jos äänesi muuttuu kesken kaiken."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Mitä Grip tekee",
+				"body": [
+					"Gripissä jokaisella klipillä on [oma nopeutensa](features/speed) 0.25×:n ja 8×:n väliltä, ja äänen korkeus pysyy ennallaan ilman mitään asetusta. Se koskee sekä puhettasi että Macisi ääntä.",
+					"Korkeuden se säilyttää, mutta ihmisiä se ei saa kuuntelemaan nopeammin. Nopeudella 8× puheesta ei saa mitään selvää, joten mykistä se klippi painamalla `M`."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Aikavenytys ja kuvataajuus",
+				"body": [
+					"Aikavenytys koskee vain ääntä. Kun hidastat videota, kuvassa ei ole mitään venytettävää: jos nauhoituksessa on 60 ruutua sekunnissa, nopeudella 0.25× niitä jää 15 jokaista sekuntia kohti. Se luku on [kuvataajuus](glossary/frame-rate)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Miksi nopeutettu puheeni kuulostaa kimeältä?",
+				"answer": "Ohjelma toisti äänen nopeammin eikä korjannut sen korkeutta. Etsi asetus, jossa puhutaan äänen korkeudesta. iMoviessa se on valintaneliö [nimeltä ”Säilytä korkeus”](https://support.apple.com/guide/imovie/change-clip-speed-mov6c442b2eb/mac)."
+			}
+		],
+		"related": [
+			"features/speed",
+			"guides/how-to-speed-up-a-video-on-mac",
+			"glossary/frame-rate"
+		]
+	}
+}

@@ -1,32 +1,30 @@
-<!-- The questions of a page that reads as a document (app.css `.page-part`): its title beside them, the first one open,
-     and an optional link under an answer. The home page has its own, Faq.svelte. -->
+<!-- The questions of a page that reads as a document (app.css `.page-part`): its title beside them, the first one open.
+     An answer may hold the marks of `schema.ts`. The home page has its own, Faq.svelte. -->
 <script lang="ts">
-	import Arrow from './Arrow.svelte';
+	import Inline from './Inline.svelte';
+	import type { Link } from './schema.ts';
 
-	type Question = Readonly<{
-		question: string;
-		answer: string;
-		link?: Readonly<{ href: string; label: string }>;
-	}>;
+	type Props = {
+		faqs: readonly Readonly<{ question: string; answer: string }>[];
+		title: string;
+		links: Readonly<Record<string, Link>>;
+	};
 
-	let { faqs }: { faqs: readonly Question[] } = $props();
+	let { faqs, title, links }: Props = $props();
 </script>
 
 <section id="faq" class="wrap page-part" aria-labelledby="faq-title">
 	<div class="faq">
-		<h2 id="faq-title">Good questions.</h2>
+		<h2 id="faq-title">{title}</h2>
 		<div>
-			{#each faqs as { question, answer, link }, i (question)}
+			{#each faqs as { question, answer }, i (i)}
 				<details open={i === 0}>
 					<summary>
 						<span class="idx" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
 						<span class="q">{question}</span>
 						<span class="plus" aria-hidden="true"></span>
 					</summary>
-					<p>{answer}</p>
-					{#if link}
-						<a class="arrow-link" href={link.href}>{link.label}<Arrow class="ahead" /></a>
-					{/if}
+					<p><Inline text={answer} {links} /></p>
 				</details>
 			{/each}
 		</div>
@@ -39,6 +37,13 @@
 		grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
 		gap: 24px 64px;
 		align-items: start;
+	}
+
+	/* The first question's padding would leave its title below its parts' titles. */
+	@media (min-width: 1024px) {
+		.faq > div {
+			margin-top: -17px;
+		}
 	}
 
 	details + details {
@@ -113,11 +118,6 @@
 		font-size: 15px;
 		line-height: 1.65;
 		text-wrap: pretty;
-	}
-
-	.arrow-link {
-		margin: -8px 0 24px 40px;
-		font-size: 14px;
 	}
 
 	@media (max-width: 1023px) {

@@ -19,6 +19,7 @@ import { copyFile, mkdir, readFile, readdir, rm, stat } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join } from 'node:path'
 import { defaultStyle, type Style } from '../src/shared/project.ts'
 import { normalizeStyle } from '../src/shared/migrate.ts'
+import { t } from '../src/shared/i18n.ts'
 import { bundleArg, locked, writeFileAtomic } from './projects.ts'
 
 const FORMAT = 'grip-preset'
@@ -132,22 +133,22 @@ export async function deletePreset(id: string, dir = presetsDir()): Promise<void
 
 /** Read and validate a preset file. Presets from other people are untrusted input. */
 async function readPreset(file: string): Promise<PresetFile> {
-  const size = (await stat(file).catch(() => { throw new Error('This preset file was not found.') })).size
-  if (size > MAX_BYTES) throw new Error('This preset is too large.')
+  const size = (await stat(file).catch(() => { throw new Error(t('This preset file was not found.')) })).size
+  if (size > MAX_BYTES) throw new Error(t('This preset is too large.'))
   let p: any
   try {
     p = JSON.parse(await readFile(file, 'utf8'))
   } catch {
-    throw new Error('This is not a Grip preset file.')
+    throw new Error(t('This is not a Grip preset file.'))
   }
-  if (p?.format !== FORMAT || !Number.isInteger(p.version)) throw new Error('This is not a Grip preset file.')
-  if (p.version > VERSION) throw new Error('This preset was made by a newer version of Grip. Update Grip to use it.')
+  if (p?.format !== FORMAT || !Number.isInteger(p.version)) throw new Error(t('This is not a Grip preset file.'))
+  if (p.version > VERSION) throw new Error(t('This preset was made by a newer version of Grip. Update Grip to use it.'))
   const assets = p.assets ?? {}
-  if (typeof assets !== 'object' || Array.isArray(assets) || !Object.values(assets).every((v) => typeof v === 'string')) throw new Error('This preset is damaged.')
+  if (typeof assets !== 'object' || Array.isArray(assets) || !Object.values(assets).every((v) => typeof v === 'string')) throw new Error(t('This preset is damaged.'))
   try {
     return { format: FORMAT, version: VERSION, name: presetName(p.name), style: normalizeStyle(p.style), assets }
   } catch {
-    throw new Error('This preset is damaged.')
+    throw new Error(t('This preset is damaged.'))
   }
 }
 
@@ -176,7 +177,7 @@ function presetFile(id: unknown, dir: string) {
   return join(dir, id + EXT)
 }
 
-const presetName = (name: unknown) => (typeof name === 'string' && name.trim() ? [...name.trim()].slice(0, 100).join('') : 'Untitled preset')
+const presetName = (name: unknown) => (typeof name === 'string' && name.trim() ? [...name.trim()].slice(0, 100).join('') : t('Untitled preset'))
 
 export function registerPresets() {
   const { ipcMain, dialog, BrowserWindow } = electron
@@ -188,7 +189,7 @@ export function registerPresets() {
   ipcMain.handle('projects:presets:import', async (e, file?: unknown) => {
     if (file === undefined) {
       const win = BrowserWindow.fromWebContents(e.sender)
-      const opts = { properties: ['openFile' as const], filters: [{ name: 'Grip Preset', extensions: [EXT.slice(1)] }] }
+      const opts = { properties: ['openFile' as const], filters: [{ name: t('Grip Preset'), extensions: [EXT.slice(1)] }] }
       const r = await (win ? dialog.showOpenDialog(win, opts) : dialog.showOpenDialog(opts))
       if (r.canceled || !r.filePaths[0]) return null
       file = r.filePaths[0]
@@ -198,9 +199,9 @@ export function registerPresets() {
   })
   ipcMain.handle('projects:presets:export', async (e, id: unknown, file?: unknown) => {
     if (file === undefined) {
-      const name = (await listPresets()).find((p) => p.id === id)?.name ?? 'Preset'
+      const name = (await listPresets()).find((p) => p.id === id)?.name ?? t('Preset')
       const win = BrowserWindow.fromWebContents(e.sender)
-      const opts = { defaultPath: join(electron.app.getPath('documents'), name.replace(/[/:]/g, '-') + EXT), filters: [{ name: 'Grip Preset', extensions: [EXT.slice(1)] }] }
+      const opts = { defaultPath: join(electron.app.getPath('documents'), name.replace(/[/:]/g, '-') + EXT), filters: [{ name: t('Grip Preset'), extensions: [EXT.slice(1)] }] }
       const r = await (win ? dialog.showSaveDialog(win, opts) : dialog.showSaveDialog(opts))
       if (r.canceled || !r.filePath) return null
       file = r.filePath

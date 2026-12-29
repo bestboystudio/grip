@@ -5,9 +5,12 @@
 
 import { uid, type CameraLayout, type Clip, type Mask, type Transcript, type Voiceover, type Zoom } from '../../../shared/project.ts'
 import type { InputEvent } from '../../../shared/events.ts'
-import { clipAt, clipLimits, cuts, mapRange, removeOutputRange, splitAt, timeMap, toOutput, toSource, type Cut, type TimeMap } from '../../../shared/timemap.ts'
+import { clipAt, clipLimits, cuts, mapRange, removeOutputRange, splitAt, timeMap, toOutputs, toSource, type Cut, type TimeMap } from '../../../shared/timemap.ts'
 export { clipLimits, cuts, restoreCut, type Cut } from '../../../shared/timemap.ts'
 import { reach, slid, type Span } from '../../../shared/voiceover.ts'
+import { number, t } from '../../../shared/i18n.ts'
+import { localKeys } from '../../../shared/shortcut.ts'
+import { keep } from '../helpers.ts'
 import { easeOut } from '../../../ui/motion.ts'
 
 export type ItemTrack = 'zooms' | 'layouts' | 'masks' | 'voiceovers'
@@ -340,11 +343,19 @@ export function slotFor(clips: Clip[], i: number, at: number): number {
 }
 
 /** Where output time t of `before` is after an edit: the same source moment, or the next one that
- *  survives when it was cut out. Timing edits put the playhead there. */
-export const sameMoment = (before: TimeMap, after: TimeMap, t: number) => momentAt(after, toSource(before, t))
-
-/** Output time of source moment `src`, or of the next one that survives when it was cut out. */
-export const momentAt = (map: TimeMap, src: number) => toOutput(map, src) ?? mapRange(map, src, Infinity)[0]?.[0] ?? map.duration
+ *  survives when it was cut out. Timing edits put the playhead there. A moment that plays more than once stays
+ *  in its own copy: in the clip it was in, in the part of it a split gave a new id, or at the end that clip was cut to. */
+export function sameMoment(before: TimeMap, after: TimeMap, t: number): number {
+  const src = toSource(before, t)
+  const own = before.clips[clipAt(before, t)]?.id
+  const had = new Set(before.clips.map((c) => c.id))
+  const plays = toOutputs(after, src).map((out) => ({ out, id: after.clips[clipAt(after, out)].id }))
+  const play = plays.find((p) => p.id === own) ?? plays.find((p) => !had.has(p.id))
+  if (play) return play.out
+  const i = after.clips.findIndex((c) => c.id === own)
+  if (i >= 0) return after.outStarts[i] + (clamp(src, after.clips[i].start, after.clips[i].end) - after.clips[i].start) / after.clips[i].speed
+  return plays[0]?.out ?? mapRange(after, src, Infinity)[0]?.[0] ?? after.duration
+}
 
 // ---- Zooms, layouts, masks, voiceovers: items in source time; with `overlap` (zooms) they pass over each other ----
 
@@ -451,11 +462,11 @@ export function keyChips(events: InputEvent[]): Chip[] {
       continue
     }
     if (!shortcut && ((e.key.length === 1 && !SYMBOL_KEY.test(e.key)) || e.key === 'Space')) {
-      out.push((run = { start: e.t, end: e.t + 0.3, label: 'Typing', dim: true }))
+      out.push((run = { start: e.t, end: e.t + 0.3, label: t('Typing'), dim: true }))
       continue
     }
     run = null
-    out.push({ start: e.t, end: e.t + 0.8, label: e.mods.join('') + (e.key.length === 1 ? e.key.toUpperCase() : e.key) })
+    out.push({ start: e.t, end: e.t + 0.8, label: e.mods.join('') + (e.key.length === 1 ? e.key.toUpperCase() : localKeys(e.key)) })
   }
   return out
 }
@@ -480,10 +491,13 @@ export function ticks(pps: number, px = 72): { major: number; minor: number } {
 
 /** Short duration for badges: "8s", "1.5s", "2m 05s", "1h 02m". */
 export function span(sec: number): string {
-  if (sec < 10) return `${Math.round(sec * 10) / 10}s`
-  if (sec < 60) return `${Math.round(sec)}s`
-  if (sec < 3600) return `${Math.floor(sec / 60)}m ${String(Math.round(sec % 60)).padStart(2, '0')}s`
-  return `${Math.floor(sec / 3600)}h ${String(Math.floor((sec % 3600) / 60)).padStart(2, '0')}m`
+  const s = sec < 10 ? Math.round(sec * 10) / 10 : Math.round(sec) // rounded first: 59.7 is a minute, not "60s"
+  const part = (n: number, unit: string, digits = 1) => number(n, { style: 'unit', unit, unitDisplay: 'narrow', minimumIntegerDigits: digits })
+  return keep(`span ${s}`, () =>
+    s < 60 ? part(s, 'second')
+    : s < 3600 ? `${part(Math.floor(s / 60), 'minute')} ${part(s % 60, 'second', 2)}`
+    : `${part(Math.floor(s / 3600), 'hour')} ${part(Math.floor((s % 3600) / 60), 'minute', 2)}`,
+  )
 }
 
 export const clamp = (x: number, lo: number, hi: number) => Math.min(Math.max(x, lo), hi)

@@ -7,6 +7,7 @@
 // shows a panel's native tooltips late or never: its events go to the shell's tip window instead
 // (electron/shell/tip.ts), whose page runs them here on stand-ins at the same spots (relay).
 import type { Attachment } from 'svelte/attachments'
+import { localKeys } from '../shared/shortcut.ts'
 
 type Side = 'bottom' | 'right'
 type Request = { text: string; shortcut?: string; side: Side }
@@ -228,8 +229,9 @@ export function relay(id: string, box: Box, op: Op | 'dismiss', r: Request) {
 
 export function tooltip(text: string, shortcut?: string, side: Side = 'bottom'): Attachment<HTMLElement> {
   return (node) => {
-    if (!node.hasAttribute('aria-label') && !node.textContent?.trim()) node.setAttribute('aria-label', text)
-    const r: Request = { text, shortcut, side }
+    const names = !node.hasAttribute('aria-label') && !node.textContent?.trim()
+    if (names) node.setAttribute('aria-label', text)
+    const r: Request = { text, shortcut: shortcut && localKeys(shortcut), side }
     const to = PANELS.has(document.documentElement.dataset.window ?? '') ? send : act
     const enter = (e: PointerEvent) => e.pointerType !== 'touch' && to(node, 'show', r)
     const focus = () => node.matches(':focus-visible') && to(node, 'focus', r)
@@ -242,6 +244,7 @@ export function tooltip(text: string, shortcut?: string, side: Side = 'bottom'):
     node.addEventListener('blur', leave)
     to(node, 'rerun', r)
     return () => {
+      if (names) node.removeAttribute('aria-label') // a re-run names it by the new text
       node.removeEventListener('pointerenter', enter)
       node.removeEventListener('pointerleave', leave)
       node.removeEventListener('pointerdown', press)

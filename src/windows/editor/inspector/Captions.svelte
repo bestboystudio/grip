@@ -1,6 +1,7 @@
 <!-- Caption style. The words come from the transcript (Transcript tab); fixes to them live there too. -->
 <script lang="ts">
   import { doc, edit } from '../../../lib/doc.svelte.ts'
+  import { percent, t } from '../../../shared/i18n.ts'
   import { CAPTION_FONTS, defaultStyle, type Style } from '../../../shared/project.ts'
   import Section from '../../../ui/Section.svelte'
   import Segmented from '../../../ui/Segmented.svelte'
@@ -22,40 +23,44 @@
     transcribe()
   }
 
-  const known = $derived(CAPTION_FONTS.some((f) => f.value === c.font) ? CAPTION_FONTS : [...CAPTION_FONTS, { value: c.font, label: c.font }])
+  // A font goes by its own name, but for the two that Grip names.
+  const named: Record<string, string> = $derived({ 'system-ui': t('System', 'font'), 'Arial Rounded MT Bold': t('Rounded', 'font') })
+  const fonts = $derived(CAPTION_FONTS.map((f) => ({ ...f, label: named[f.value] ?? f.label })))
+  const known = $derived(fonts.some((f) => f.value === c.font) ? fonts : [...fonts, { value: c.font, label: c.font }])
 </script>
 
 <Section>
-  <Toggle label="Show captions" checked={c.visible} onchange={set('visible')} />
+  <Toggle label={t('Show captions')} checked={c.visible} onchange={set('visible')} />
   {#if !doc.transcript}
     {@const s = doc.project!.sources}
     {#if job.bundle === doc.path && job.phase && job.phase !== 'error'}
       <p class="note">
-        {job.phase === 'download' ? 'Downloading the speech model' : 'Transcribing'}{job.progress ? ` · ${Math.round(job.progress * 100)}%.` : '…'}
-        Captions appear when it is done.
+        {#if job.phase === 'download'}{job.progress ? t('Downloading the speech model · {pct}.', { pct: percent(job.progress) }) : t('Downloading the speech model…')}
+        {:else}{job.progress ? t('Transcribing · {pct}.', { pct: percent(job.progress) }) : t('Transcribing…')}{/if}
+        {t('Captions appear when it is done.')}
       </p>
     {:else if s.mic || s.system || s.imported || s.takes?.length}
-      <p class="note">Captions come from the transcript, made on this Mac. Fix their words in the Transcript tab.</p>
+      <p class="note">{t('Captions come from the transcript, made on this Mac. Fix their words in the Transcript tab.')}</p>
       {#if job.bundle === doc.path && job.phase === 'error'}<p class="note error" role="alert">{job.error}</p>{/if}
-      <button class="btn" onclick={generate}>Transcribe</button>
+      <button class="btn" onclick={generate}>{t('Transcribe')}</button>
     {:else}
-      <p class="note">This recording has no voice to caption.</p>
+      <p class="note">{t('This recording has no voice to caption.')}</p>
     {/if}
   {:else if !doc.transcript.words.length}
-    <p class="note">Grip heard no words in this recording, so there is nothing to caption.</p>
+    <p class="note">{t('Grip heard no words in this recording, so there is nothing to caption.')}</p>
   {/if}
 </Section>
 
-<Section title="Text">
-  <Select label="Font" value={c.font} options={known} disabled={off} onchange={set('font')} />
-  <Slider label="Size" value={c.size} min={20} max={120} step={1} initial={init.size} disabled={off} onchange={set('size')} />
-  <ColorPicker label="Color" value={c.color} disabled={off} swatches={['#ffffff', '#ffd60a', '#64d2ff', '#30d158', '#ff9f0a', '#000000']} onchange={(v, m) => set('color')(v, m)} />
+<Section title={t('Text')}>
+  <Select label={t('Font')} value={c.font} options={known} disabled={off} onchange={set('font')} />
+  <Slider label={t('Size')} value={c.size} min={20} max={120} step={1} initial={init.size} disabled={off} onchange={set('size')} />
+  <ColorPicker label={t('Color')} value={c.color} disabled={off} swatches={['#ffffff', '#ffd60a', '#64d2ff', '#30d158', '#ff9f0a', '#000000']} onchange={(v, m) => set('color')(v, m)} />
 </Section>
 
-<Section title="Layout">
-  <Segmented label="Position" value={c.position} disabled={off} onchange={set('position')} options={[{ value: 'bottom', label: 'Bottom' }, { value: 'top', label: 'Top' }]} />
-  <Segmented label="Show" value={c.mode} disabled={off} onchange={set('mode')} options={[{ value: 'line', label: 'Line' }, { value: 'word', label: 'Word' }]} />
-  <Segmented label="Animation" value={c.animation} disabled={off} onchange={set('animation')} options={[{ value: 'appear', label: 'Appear' }, { value: 'fade', label: 'Fade' }, { value: 'slide', label: 'Slide' }]} />
+<Section title={t('Layout')}>
+  <Segmented label={t('Position')} value={c.position} disabled={off} onchange={set('position')} options={[{ value: 'bottom', label: t('Bottom') }, { value: 'top', label: t('Top') }]} />
+  <Segmented label={t('Show')} value={c.mode} disabled={off} onchange={set('mode')} options={[{ value: 'line', label: t('Line') }, { value: 'word', label: t('Word') }]} />
+  <Segmented label={t('Animation')} value={c.animation} disabled={off} onchange={set('animation')} options={[{ value: 'appear', label: t('Appear') }, { value: 'fade', label: t('Fade') }, { value: 'slide', label: t('Slide') }]} />
 </Section>
 
 <style>

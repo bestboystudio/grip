@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createProject, type Project, type Rect } from '../shared/project.ts'
+import { SIZE } from '../shared/demo.ts'
+import { AUTO_STRENGTH, createProject, type Project, type Rect } from '../shared/project.ts'
 import { mapRange, timeMap } from '../shared/timemap.ts'
 import { nativeHeight, outputSize, readableLevel } from './scene.ts'
 import { prepareLayout, layoutAt, fitScreen, deviceGeometry, deviceBounds, cameraCrop, faceAt, silentRanges, voiceRanges, coverRatio } from './layout.ts'
@@ -208,6 +209,7 @@ test('auto zooms go as deep as body text needs: 13 pt at 16 px in a 1080p export
   // Settings' strengths aim at larger text: a laptop that plays wide at Subtle zooms at Balanced and Close.
   assert.deepEqual([20, 26].map((px) => readableLevel(screen(2560, 1440, 2), px)), [2.05, 2.65], '27" display, Balanced and Close')
   assert.deepEqual([20, 26].map((px) => readableLevel(screen(1512, 982, 2), px)), [1.4, 1.8], '14" laptop, Balanced and Close')
+  assert.deepEqual(Object.values(AUTO_STRENGTH).map((px) => readableLevel(screen(SIZE.width[2], SIZE.height[2], 2), px)), [1, 1.3, 1.65], 'a demo at its default size, as record_demo’s description says')
 })
 
 test('auto hugs the framed recording with even padding; a cover crop fills a fixed shape up to its padding', () => {

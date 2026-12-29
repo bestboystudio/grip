@@ -136,10 +136,3 @@ export async function ensurePermission(p: Permission): Promise<boolean> {
 
 /** Mic meter value 0..1 from the engine's linear peak, on a -60..0 dB scale (how loudness feels). */
 export const meterLevel = (peak: number) => Math.min(1, Math.max(0, (20 * Math.log10(Math.max(peak, 1e-6)) + 60) / 60))
-
-export function formatTime(seconds: number): string {
-  const s = Math.max(0, Math.floor(seconds))
-  const mm = String(Math.floor(s / 60) % 60).padStart(2, '0')
-  const ss = String(s % 60).padStart(2, '0')
-  return s >= 3600 ? `${Math.floor(s / 3600)}:${mm}:${ss}` : `${mm}:${ss}`
-}

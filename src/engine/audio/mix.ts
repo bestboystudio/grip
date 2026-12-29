@@ -9,7 +9,7 @@
 import type { Source } from 'mediabunny'
 import type { Clip, Project } from '../../shared/project.ts'
 import type { InputEvent } from '../../shared/events.ts'
-import { mapRange, timeMap, toOutput, type TimeMap } from '../../shared/timemap.ts'
+import { mapRange, timeMap, toOutputs, type TimeMap } from '../../shared/timemap.ts'
 import { pieces, type Piece } from '../../shared/voiceover.ts'
 import { fileUrl } from '../media/index.ts'
 import { Limiter, SR, Stretcher, clickSound, voiceGain } from './dsp.ts'
@@ -56,7 +56,7 @@ export function planOf(project: Project, events: InputEvent[], bundle: string, t
   }
   if (src.system && !system.muted && system.volume > 0) tracks.push({ url: url(src.system.file), label: src.system.file, volume: system.volume, system: true })
   const clicks = project.style.cursor.clickSound
-    ? events.flatMap((e) => (e.type === 'down' ? [toOutput(map, e.t)] : [])).filter((t): t is number => t !== null).sort((a, b) => a - b)
+    ? events.flatMap((e) => (e.type === 'down' ? toOutputs(map, e.t) : [])).sort((a, b) => a - b)
     : []
   const { voices, duck } = take === undefined ? voicesOf(project, map, url) : { voices: [], duck: [[take, map.duration] as [number, number]] }
   return {

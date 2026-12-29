@@ -1,7 +1,21 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { dropped, KEEP, period, recents, remember, type Capture } from './captures.ts'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { register } from 'node:module'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import type { Capture } from './captures.ts'
 import type { RecentProject } from '../projects.ts'
+
+// captures.ts runs in Electron's main process: stand in for Electron.
+const stub = (code: string) => `data:text/javascript,${encodeURIComponent(code)}`
+const electron = stub(`export const app = { getPath: () => globalThis.userData, on() {} }
+  export const ipcMain = { handle() {} }, BrowserWindow = { getAllWindows: () => [] }
+  export default { app }`)
+register(stub(`export async function resolve(specifier, context, next) {
+  return specifier === 'electron' ? { url: ${JSON.stringify(electron)}, shortCircuit: true } : next(specifier, context)
+}`))
+const { addCapture, captures, dropped, KEEP, linkProject, moveCapture, period, recents, remember, shotsDir } = await import('./captures.ts')
 
 test('recent captures: newest first, once per path, KEEP at most, and only Grip’s own files go', () => {
   const own = '/Users/me/Library/Application Support/Grip/Screenshots'
@@ -40,6 +54,39 @@ test('a drawn screenshot’s image as taken goes with it, and stays while it mov
   assert.deepEqual(dropped([shot], [], own), [shot.path, raw])
 })
 
+test('a drawn screenshot deleted in Finder takes its image as taken with it at the next capture', (t) => {
+  const dir = ((globalThis as any).userData = mkdtempSync(join(tmpdir(), 'grip captures #1 ✨ ')))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  let n = 0
+  const shoot = (): Capture => {
+    const path = join(shotsDir(), `Screenshot #${++n} ✨ café.png`)
+    const raw = join(shotsDir(), 'Unmarked', `Screenshot #${n} ✨ café.png`)
+    mkdirSync(dirname(raw), { recursive: true })
+    for (const f of [path, raw]) writeFileSync(f, 'png')
+    const c: Capture = { kind: 'shot', path, at: n, marks: { raw, shapes: [] } }
+    addCapture(c)
+    return c
+  }
+  const gone = shoot()
+  const saved = shoot()
+  const kept = shoot()
+  const desktop = join(dir, 'Desktop.png') // Save to Desktop, then deleted there
+  writeFileSync(desktop, 'png')
+  moveCapture(saved.path, desktop)
+  rmSync(gone.path)
+  rmSync(desktop)
+  linkProject(kept.path, join(dir, 'Still.grip')) // the list is saved again before the next capture
+
+  const orphan = join(shotsDir(), 'Unmarked', 'Screenshot #0.png') // a version that kept it dropped its entry
+  writeFileSync(orphan, 'png')
+
+  const last = shoot()
+  assert.ok(!existsSync(orphan))
+  assert.deepEqual([gone, saved].map((c) => existsSync(c.marks!.raw)), [false, false])
+  assert.deepEqual(captures().map((c) => c.path), [last.path, kept.path])
+  for (const f of [last, kept].flatMap((c) => [c.path, c.marks!.raw])) assert.ok(existsSync(f), f)
+})
+
 test('Recent: Finder’s date headers, one row per capture or project, newest first', () => {
   const now = new Date(2026, 10, 29, 9) // Sun Nov 29, 09:00
   const at = (m: number, d: number, h = 12, y = 2026) => new Date(y, m, d, h).getTime()
@@ -48,7 +95,7 @@ test('Recent: Finder’s date headers, one row per capture or project, newest fi
   assert.equal(period(at(10, 23), now), 'Previous 7 Days')
   assert.equal(period(at(10, 22), now), 'Previous 30 Days')
   assert.equal(period(at(9, 31), now), 'Previous 30 Days')
-  assert.equal(period(at(9, 30), now), new Date(at(9, 30)).toLocaleDateString([], { month: 'long' }))
+  assert.equal(period(at(9, 30), now), new Date(at(9, 30)).toLocaleDateString('en', { month: 'long' }))
   assert.equal(period(at(11, 31, 12, 2025), now), '2025')
   // A spring day lasts 23 hours (Mar 29, 2026 in Europe, Mar 8 in the US): it is still a whole day.
   for (const d of [29, 8]) assert.equal(period(at(2, d, 0), new Date(2026, 2, d + 1, 0)), 'Yesterday')
@@ -67,8 +114,8 @@ test('Recent: Finder’s date headers, one row per capture or project, newest fi
     project('Screenshot 2026-11-20 at 09.00.00', 0, at(10, 21)),
     project('Old talk', 600, 0, at(9, 1)), // opened before Grip kept open times: its last save
   ]
-  const time = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-  const day = (ms: number) => `${new Date(ms).toLocaleDateString([], { month: 'short', day: 'numeric' })}, ${time(ms)}`
+  const time = (ms: number) => new Date(ms).toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit' })
+  const day = (ms: number) => `${new Date(ms).toLocaleDateString('en', { month: 'short', day: 'numeric' })}, ${time(ms)}`
   const items = recents(caps, projects, now)
   assert.deepEqual(items.map((r) => [r.label, r.card, r.group]), [
     [`Screenshot, ${time(at(10, 29, 8))}`, true, 'Today'],
@@ -76,7 +123,7 @@ test('Recent: Finder’s date headers, one row per capture or project, newest fi
     [`Demo #1 ✨ café (01:02), ${time(at(10, 29, 6))}`, false, 'Today'],
     [`Recording (00:24), ${time(at(10, 28, 10))}`, true, 'Yesterday'],
     [`Screenshot, ${day(at(10, 21))}`, false, 'Previous 30 Days'],
-    [`Old talk (10:00), ${day(at(9, 1))}`, false, new Date(at(9, 1)).toLocaleDateString([], { month: 'long' })],
+    [`Old talk (10:00), ${day(at(9, 1))}`, false, new Date(at(9, 1)).toLocaleDateString('en', { month: 'long' })],
   ])
   assert.equal(new Set(items.map((r) => r.path)).size, items.length)
 })

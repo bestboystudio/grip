@@ -145,6 +145,7 @@
 *, ::before, ::after { -electron-corner-smoothing: system-ui; }
 html, body { margin: 0; height: 100%; font: 13px/1.4 var(--font); color: var(--fg-default); background: transparent; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; font-optical-sizing: auto; user-select: none; overflow: hidden; }
 button, input, select, textarea { font: inherit; color: inherit; }
+:root:lang(ko) { word-break: keep-all; } /* Korean breaks its lines between words, not inside them */
 input, textarea { user-select: text; }
 /* Everything that acts on a click shows the pointing hand; disabled controls don't. */
 button, select, [role='option'], input:is([type='checkbox'], [type='radio'], [type='color']), label:has(> input:is([type='checkbox'], [type='radio'])) { cursor: pointer; }
@@ -198,7 +199,7 @@ button:disabled, select:disabled, input:disabled, label:has(> input:disabled), [
 .tooltip-bubble {
   position: absolute; bottom: 0; left: 0; width: max-content; max-width: min(20rem, calc(100vw - 16px));
   padding: 4px 8px; border-radius: var(--radius-sm); background: var(--surface-150); box-shadow: var(--hairline), var(--shadow-pop);
-  color: var(--fg-default); font-size: 12px; line-height: 16px; white-space: nowrap; text-align: center; user-select: none;
+  color: var(--fg-default); font-size: 12px; line-height: 16px; text-align: center; text-wrap: balance; user-select: none;
   transform-origin: bottom center; visibility: hidden; opacity: 0; transform: translateX(-50%) translateY(4px) scale(0.96);
   transition: opacity 160ms var(--ease-enter), transform 160ms var(--ease-enter), visibility 0s linear 160ms;
 }

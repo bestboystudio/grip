@@ -35,6 +35,7 @@
 
 <script lang="ts">
   import { edit } from '../../../lib/doc.svelte.ts'
+  import { number, percent, t } from '../../../shared/i18n.ts'
   import { defaultStyle, type CameraPosition, type Style } from '../../../shared/project.ts'
   import Section from '../../../ui/Section.svelte'
   import Segmented from '../../../ui/Segmented.svelte'
@@ -52,12 +53,12 @@
   const init = defaultStyle().camera
   const set = <K extends keyof C>(k: K) => (v: C[K], merge?: string) => edit((p) => { p.style.camera[k] = v }, merge)
   const off = $derived(c.visible === false)
-  const corners: Array<[CameraPosition, string]> = [
-    ['top-left', 'Top left'],
-    ['top-right', 'Top right'],
-    ['bottom-left', 'Bottom left'],
-    ['bottom-right', 'Bottom right'],
-  ]
+  const corners: Array<[CameraPosition, string]> = $derived([
+    ['top-left', t('Top left')],
+    ['top-right', t('Top right')],
+    ['bottom-left', t('Bottom left')],
+    ['bottom-right', t('Bottom right')],
+  ])
   const name = $props.id()
   let error = $state('')
 
@@ -70,11 +71,12 @@
 
   // Color: none, a built-in grade, or a .cube in the bundle (shown by its file name).
   const LOAD = 'load'
+  const grades: Record<string, string> = $derived({ warm: t('Warm'), cool: t('Cool'), vivid: t('Vivid'), film: t('Film'), mono: t('Black & white') })
   const colors = $derived([
-    { value: '', label: 'Natural' },
-    ...Object.entries(GRADES).map(([id, g]) => ({ value: GRADE + id, label: g.label })),
+    { value: '', label: t('Natural') },
+    ...Object.entries(GRADES).map(([id, g]) => ({ value: GRADE + id, label: grades[id] ?? g.label })),
     ...(c.lut && !c.lut.startsWith(GRADE) ? [{ value: c.lut, label: c.lut.split('/').pop()! }] : []),
-    { value: LOAD, label: 'Load .cube LUT…' },
+    { value: LOAD, label: t('Load .cube LUT…') },
   ])
 
   function color(v: string) {
@@ -86,9 +88,9 @@
   const analyzed = $derived(!!source?.matte && !!source?.faces)
   const analysisHint = (done?: string) =>
     analyzed ? done
-    : analysis.failed ? `Camera analysis failed: ${analysis.failed}`
-    : analysis.progress !== null ? `Analyzing the camera… ${Math.round(analysis.progress * 100)}%`
-    : 'Applies once the camera analysis finishes.'
+    : analysis.failed ? t('Camera analysis failed: {reason}', { reason: analysis.failed })
+    : analysis.progress !== null ? t('Analyzing the camera… {pct}', { pct: percent(analysis.progress) })
+    : t('Applies once the camera analysis finishes.')
 
   async function loadLut() {
     error = ''
@@ -106,26 +108,26 @@
 </script>
 
 {#if !source}
-  <p class="note">This recording has no camera.</p>
+  <p class="note">{t('This recording has no camera.')}</p>
 {:else}
   <Section>
-    <Toggle label="Show camera" checked={!off} onchange={(v) => set('visible')(v)} />
-    <Slider label="Size" value={c.size} min={120} max={720} step={1} initial={init.size} disabled={off} onchange={set('size')} />
+    <Toggle label={t('Show camera')} checked={!off} onchange={(v) => set('visible')(v)} />
+    <Slider label={t('Size')} value={c.size} min={120} max={720} step={1} initial={init.size} disabled={off} onchange={set('size')} />
     <Segmented
-      label="Shape"
+      label={t('Shape')}
       iconOnly
       value={c.shape}
       disabled={off}
       onchange={shape}
       options={[
-        { value: 'circle', label: 'Circle', icon: 'circle' },
-        { value: 'rounded', label: 'Rounded', icon: 'rounded' },
-        { value: 'square', label: 'Square', icon: 'square' },
+        { value: 'circle', label: t('Circle', 'camera shape'), icon: 'circle' },
+        { value: 'rounded', label: t('Rounded', 'camera shape'), icon: 'rounded' },
+        { value: 'square', label: t('Square'), icon: 'square' },
       ]}
     />
     {#if c.shape !== 'circle'}
       <Segmented
-        label="Aspect"
+        label={t('Aspect')}
         value={c.aspect}
         disabled={off}
         onchange={set('aspect')}
@@ -138,15 +140,15 @@
       />
     {/if}
     {#if c.shape === 'rounded'}
-      <Slider label="Roundness" value={c.radius} min={0} max={Math.round(c.size / 2)} step={1} initial={init.radius} disabled={off} onchange={set('radius')} />
+      <Slider label={t('Roundness')} value={c.radius} min={0} max={Math.round(c.size / 2)} step={1} initial={init.radius} disabled={off} onchange={set('radius')} />
     {/if}
-    <Slider label="Shadow" value={c.shadow} initial={init.shadow} disabled={off} format={(v) => `${Math.round(v * 100)}%`} onchange={set('shadow')} />
-    <Toggle label="Mirror" checked={c.mirror} disabled={off} onchange={set('mirror')} />
+    <Slider label={t('Shadow')} value={c.shadow} initial={init.shadow} disabled={off} format={(v) => number(v, { style: 'percent' })} onchange={set('shadow')} />
+    <Toggle label={t('Mirror')} checked={c.mirror} disabled={off} onchange={set('mirror')} />
   </Section>
 
-  <Section title="Position">
+  <Section title={t('Position')}>
     <div class="row" class:off>
-      <span class="label" id="{name}-pos">Corner</span>
+      <span class="label" id="{name}-pos">{t('Corner')}</span>
       <div class="corners" role="radiogroup" aria-labelledby="{name}-pos">
         {#each corners as [pos, label] (pos)}
           <label class="corner {pos}" class:on={c.position === pos} {@attach tooltip(label)}>
@@ -154,28 +156,28 @@
           </label>
         {/each}
       </div>
-      <span class="tip">or drag it in the preview</span>
+      <span class="tip">{t('or drag it in the preview')}</span>
     </div>
-    <Slider label="Margin" value={c.inset} min={0} max={200} step={1} initial={init.inset} disabled={off} onchange={set('inset')} />
+    <Slider label={t('Margin')} value={c.inset} min={0} max={200} step={1} initial={init.inset} disabled={off} onchange={set('inset')} />
   </Section>
 
-  <Section title="Effects">
+  <Section title={t('Effects')}>
     <Toggle
-      label="Remove background"
+      label={t('Remove background')}
       hint={analysisHint()}
       checked={c.removeBackground}
       disabled={off}
       onchange={(v) => (set('removeBackground')(v), ensureCameraAnalysis(true))}
     />
     <Toggle
-      label="Follow face"
-      hint={analysisHint('Keeps your face centered in the frame.')}
+      label={t('Follow face')}
+      hint={analysisHint(t('Keeps your face centered in the frame.'))}
       checked={c.followFace}
       disabled={off}
       onchange={(v) => (set('followFace')(v), ensureCameraAnalysis(true))}
     />
-    <Toggle label="Hide when silent" hint="Shows the camera only while you speak." checked={c.hideWhenSilent} disabled={off || !doc.project!.sources.mic} onchange={set('hideWhenSilent')} />
-    <Select label="Color" value={c.lut ?? ''} options={colors} disabled={off} onchange={color} />
+    <Toggle label={t('Hide when silent')} hint={t('Shows the camera only while you speak.')} checked={c.hideWhenSilent} disabled={off || !doc.project!.sources.mic} onchange={set('hideWhenSilent')} />
+    <Select label={t('Color')} value={c.lut ?? ''} options={colors} disabled={off} onchange={color} />
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   </Section>
 {/if}

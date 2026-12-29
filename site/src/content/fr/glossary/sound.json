@@ -1,0 +1,172 @@
+{
+	"lufs": {
+		"title": "LUFS",
+		"description": "Les LUFS disent si tout un enregistrement paraît fort à l’oreille. Ce que veut dire -14 LUFS, et à quel volume se trouve votre voix dans une vidéo Grip.",
+		"lede": "Le LUFS est l’unité du volume perçu\u00a0: il dit si un enregistrement paraît fort à l’oreille, en général du début à la fin. Une vidéo chuchote, alors vous montez le son, et la suivante vous crie dessus. Ces deux-là n’ont pas les mêmes LUFS.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Comment lire le nombre",
+				"body": [
+					"Les LUFS sont en dessous de zéro, et plus on est près de zéro, plus c’est fort. Donc -14 est plus fort que -20. Un cran, c’est un décibel.",
+					"Pour comparer, la télé et la radio européennes [visent -23 LUFS](https://tech.ebu.ch/docs/r/r128.pdf). Une voix à -14 est plus forte de 9 décibels."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Pourquoi ça compte dans un enregistrement d’écran",
+				"body": [
+					"Vous avez enregistré la première moitié lundi, tout près du micro. Jeudi, vous avez fait le reste, bien au fond de votre chaise. Collez les deux, et en plein milieu, tout le monde cherche le bouton du volume. Mettez les deux moitiés aux mêmes LUFS, et plus personne n’y touche.",
+					"Les pics ne vous le diront pas. Une toux peut monter plus haut que tout ce que vous dites, et la vidéo n’est pas forte pour autant."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Ce que Grip en fait",
+				"body": [
+					"Grip règle votre voix à -14 LUFS, comme les autres vidéos en ligne. Il mesure seulement les passages où vous parlez, alors un long silence ne fausse pas le nombre. Ça fait partie d’[«\u00a0Améliorer la voix\u00a0»](features/clean-voice), qui est activé pour tout ce que vous enregistrez. Il n’y a pas de case où taper des LUFS. Si vous voulez votre voix plus forte ou moins forte, faites glisser «\u00a0Volume\u00a0» dans l’onglet Audio."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUFS et limiteur",
+				"body": [
+					"Les LUFS décrivent tout l’enregistrement. Un [limiteur](glossary/limiter) s’occupe de quelques instants, ceux qui sont trop forts pour tenir. Il en faut un quand on a monté une voix trop basse, parce que la porte qui a claqué derrière vous est montée aussi."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Que veut dire -14 LUFS\u00a0?",
+				"answer": "Que l’enregistrement, dans son ensemble, se trouve 14 crans sous zéro, et zéro est le maximum que peut contenir un fichier audio. En pratique, c’est une voix qu’on entend bien, avec un peu de place au-dessus pour les moments plus forts."
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"blog/why-we-left-the-compressor-out",
+			"glossary/limiter"
+		]
+	},
+	"limiter": {
+		"title": "Limiteur",
+		"description": "Un limiteur est un plafond pour le son. Il baisse les moments trop forts, et ils ne craquent pas. Ce qu’il peut rattraper, et ce qu’il ne peut pas.",
+		"lede": "Un limiteur est un plafond pour le son\u00a0: il baisse ce qui passerait au-dessus et laisse le reste tranquille. Montez une voix trop basse, et le seul éclat de rire qu’il y a dedans peut sortir comme un craquement. Avec un limiteur, c’est juste un rire bruyant.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "D’où vient le craquement",
+				"body": [
+					"Un fichier audio a une valeur maximum, et rien ne tient au-dessus. Quand un son essaie de monter plus haut, son sommet est coupé net. C’est la saturation (clipping), et à l’oreille, c’est un craquement ou un grésillement.",
+					"Dans un enregistrement d’écran, ce n’est souvent pas un seul son qui la provoque. Vous parlez, votre app joue un petit carillon, et il y a de la musique en dessous. Chacun passe très bien tout seul. Additionnés, ils débordent."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Où Grip en met un",
+				"body": [
+					"Chaque vidéo que vous exportez de Grip passe par un limiteur, et l’aperçu aussi. Il vient en dernier, quand votre voix, le son de vos apps et la musique ne font déjà plus qu’un seul mixage. Avant ça, votre voix est réglée à -14 [LUFS](glossary/lufs). Vous n’avez pas à activer le limiteur, et il n’y a rien à régler. Les étapes d’avant sont sur la page [Une voix nette](features/clean-voice).",
+					"Il ne peut pas sauver un rire qui était trop fort pour le micro. Là, le craquement est dans l’enregistrement lui-même, et aucun limiteur ne l’enlève. Reculez un peu et [redites la phrase](features/voiceover)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Limiteur ou compresseur",
+				"body": [
+					"Un compresseur baisse tout ce qui dépasse un certain niveau, alors il travaille pendant presque tout ce que vous dites. Un limiteur n’intervient que quand quelque chose va déborder. Grip a eu un compresseur pendant un moment, et [nous l’avons enlevé](blog/why-we-left-the-compressor-out)."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/lufs",
+			"glossary/de-esser"
+		]
+	},
+	"de-esser": {
+		"title": "Dé-esseur (de-esser)",
+		"description": "Un dé-esseur adoucit les «\u00a0s\u00a0» agressifs d’une voix enregistrée, et rien d’autre. Pourquoi un «\u00a0s\u00a0» siffle, et comment en avoir moins avant d’enregistrer.",
+		"lede": "Un dé-esseur baisse les «\u00a0s\u00a0» qui sifflent dans une voix, et seulement le temps du «\u00a0s\u00a0». Si les mots «\u00a0six sessions\u00a0» vous ont déjà sifflé dans les oreilles au casque, vous savez de quel son il s’occupe.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Pourquoi un «\u00a0s\u00a0» siffle",
+				"body": [
+					"Un «\u00a0s\u00a0», c’est de l’air qu’on pousse entre ses dents. Le son est aigu et perçant, et certains micros en rajoutent. Dans une démo, vous dites sans arrêt «\u00a0ici\u00a0», «\u00a0ensuite\u00a0» et «\u00a0sélectionnez\u00a0», et les gens qui regardent vous ont juste dans l’oreille.",
+					"Vous pourriez baisser les aigus de toute la vidéo. Le sifflement s’en va, et l’attaque de chaque «\u00a0t\u00a0» et de chaque «\u00a0k\u00a0» avec lui, alors on dirait que vous parlez à travers une écharpe. Un dé-esseur, lui, attend le «\u00a0s\u00a0».",
+					"Une partie du sifflement peut disparaître avant même d’enregistrer. Décalez un peu le micro sur le côté de votre bouche, pour que l’air passe à côté."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Ce que fait Grip",
+				"body": [
+					"Un dé-esseur fait partie des étapes d’[«\u00a0Améliorer la voix\u00a0»](features/clean-voice), qui est activé pour tout ce que vous enregistrez. Il n’a pas de réglage à lui. Pour l’entendre, trouvez une phrase pleine de «\u00a0s\u00a0», ouvrez l’onglet Audio, puis désactivez et réactivez «\u00a0Améliorer la voix\u00a0». Le bruit de fond change en même temps, alors écoutez bien les «\u00a0s\u00a0»."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Dé-esseur ou réduction du bruit",
+				"body": [
+					"La réduction du bruit s’attaque aux sons qui ne viennent pas de vous, comme un ventilateur. Le «\u00a0s\u00a0» fait partie de votre voix, alors il lui faut un outil à lui. Si c’est le ventilateur qui vous embête, lisez plutôt [ce guide](guides/how-to-remove-background-noise-on-mac)."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/limiter",
+			"guides/how-to-remove-background-noise-on-mac"
+		]
+	},
+	"time-stretch": {
+		"title": "Time-stretch",
+		"description": "Le time-stretch accélère ou ralentit un son sans changer sa hauteur. Pourquoi une voix accélérée devient une voix de Schtroumpf, et comment garder la vôtre.",
+		"lede": "Le time-stretch, ou étirement temporel, raccourcit ou rallonge un son et laisse sa hauteur où elle était. Passez un podcast à 1.5×, et la personne au micro parle plus vite, mais c’est toujours elle. Sans ça, vous écouteriez un Schtroumpf.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Pourquoi une voix accélérée monte",
+				"body": [
+					"La hauteur d’un son, c’est le nombre de fois où son onde se répète en une seconde. Passez une cassette deux fois plus vite, et les ondes défilent deux fois plus souvent, alors la voix monte d’une octave. À la moitié de la vitesse, elle descend d’une octave, et tout le monde a l’air de dormir debout.",
+					"Le time-stretch change la durée du son et laisse les ondes comme elles sont. Mal fait, il donne une voix de robot."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Quand il vous en faut",
+				"body": [
+					"Vous expliquez un formulaire, et puis une page met 20 secondes à charger. Vous voulez la page à 8× et le passage où vous parlez à 1.25×, pour que la vidéo traîne moins. Une page qui charge vite, ça ne dérange personne. Une voix qui change en cours de route, ça s’entend."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Ce que fait Grip",
+				"body": [
+					"Dans Grip, chaque clip a [sa propre vitesse](features/speed), de 0.25× à 8×, et la hauteur ne bouge pas, sans rien à régler. C’est vrai pour votre voix et pour le son de votre Mac.",
+					"Grip garde la hauteur, mais il ne peut pas faire écouter les gens plus vite. À 8×, personne ne suit plus un mot, alors appuyez sur `M` pour désactiver le son de ce clip."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Time-stretch et fréquence d’images",
+				"body": [
+					"Le time-stretch, c’est seulement pour le son. Quand vous ralentissez une vidéo, l’image n’a rien à étirer\u00a0: à 0.25×, un enregistrement à 60 images par seconde n’en a plus que 15 pour chaque seconde. Ce nombre, c’est la [fréquence d’images](glossary/frame-rate)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Pourquoi ma voix accélérée est-elle si aiguë\u00a0?",
+				"answer": "L’app a joué le son plus vite et n’a pas corrigé la hauteur. Cherchez un réglage qui parle de hauteur ou de tonalité. Dans iMovie, c’est une case [qui s’appelle «\u00a0Garder la tonal.\u00a0»](https://support.apple.com/guide/imovie/change-clip-speed-mov6c442b2eb/mac)."
+			}
+		],
+		"related": [
+			"features/speed",
+			"guides/how-to-speed-up-a-video-on-mac",
+			"glossary/frame-rate"
+		]
+	}
+}

@@ -1,0 +1,244 @@
+{
+	"color-banding": {
+		"title": "Color banding",
+		"description": "Benzi acolo unde culoarea ar trebui să treacă lin. De ce apar într-un video, la gradiente și umbre închise, și cum scapi de ele.",
+		"lede": "Color banding e când o trecere lină de culoare iese în benzi. L-ai văzut într-un film întunecat, când cineva luminează un perete cu lanterna și în jurul luminii apar inele.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "why",
+				"title": "De ce are linii gradientul tău",
+				"body": [
+					"Cele mai multe videouri au [220 de niveluri de luminozitate](blog/why-gradients-break-into-rings) între negru și alb. Un fundal închis folosește poate zece dintre ele. Întinde-le pe toate zece pe un ecran lat de 2.000 de pixeli, și fiecare devine o bandă de 200 de pixeli.",
+					"Au trepte și fundalurile deschise, dar nu le vezi. Aceeași treaptă e o schimbare mult mai mare pe ceva închis.",
+					"De multe ori, benzile apar abia după export. Un editor poate ascunde treptele sub un zgomot foarte fin. Exportul trebuie să facă economie de loc, așa că aruncă zgomotul, iar benzile se întorc. Uită-te la fișierul final înainte să-l publici, nu doar la previzualizare."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Ce ajută, în Grip și în alte aplicații",
+				"body": [
+					"Alege un [fundal](features/backgrounds) mai deschis sau un gradient cu două culori mai depărtate una de alta. Atunci sunt mai multe niveluri de împărțit, iar fiecare bandă se subțiază.",
+					"Pățesc asta și umbrele. A noastră era cândva lată și slabă și s-a rupt în inele. Acum e strânsă."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Benzile dintr-un GIF",
+				"body": [
+					"Un video poate amesteca milioane de culori. Un GIF are [cel mult 256](glossary/gif-palette), așa că acolo o trecere lină se rupe mult mai repede."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Scap de benzi cu un bitrate mai mare?",
+				"answer": "Nu prea. Când am încercat noi, fișierul a ieșit de câteva ori mai mare și tot avea benzi. Schimbă mai bine gradientul."
+			}
+		],
+		"related": [
+			"blog/why-gradients-break-into-rings",
+			"features/backgrounds",
+			"glossary/gif-palette"
+		]
+	},
+	"display-p3": {
+		"title": "Display P3",
+		"description": "O gamă de culori mai largă decât sRGB, făcută de Apple. De ce un roșu pare mai șters pe ecranul altcuiva și ce se întâmplă cu el într-un video.",
+		"lede": "Display P3 e o gamă de culori care merge mai departe decât sRGB, cea obișnuită pe web. Dacă roșul de pe Macul tău e mai roșu decât pe monitorul unui coleg, asta poate fi explicația. Ecranul tău poate arăta roșul acela, iar al lui nu.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Când o observi",
+				"body": [
+					"[A creat-o Apple](https://developer.apple.com/documentation/coregraphics/cgcolorspace/displayp3) și e [cu vreo 50 la sută mai mare decât sRGB](https://webkit.org/blog/10042/wide-gamut-color-in-css-with-display-p3/). Tot ce are în plus sunt culori puternice. O pagină gri de setări arată la fel în amândouă. Un buton verde aprins, poate că nu.",
+					"O imagine P3 mai poartă și un bilețel pe care scrie că e P3. Unele aplicații nu citesc bilețelul. Arată numerele ca și cum ar fi sRGB, și totul pare puțin șters. Dacă o captură își pierde din forță după ce o lipești undeva, probabil de aici vine."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Capturi și videouri în Grip",
+				"body": [
+					"O [captură de ecran](features/one-shortcut) păstrează Display P3, la fel ca una făcută din macOS. N-ai nimic de setat.",
+					"Un video e sRGB, așa că o culoare foarte puternică pierde puțin pe drum. Dacă trebuie să judece cineva nuanța exactă, trimite și o captură pe lângă video. Iar dacă tot videoul pare spălăcit, nu doar culorile puternice, [e altceva la mijloc](blog/why-screen-recordings-look-washed-out)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Display P3 și un LUT",
+				"body": [
+					"Display P3 spune ce culori poate avea o imagine. [Un LUT](glossary/lut) le schimbă pe cele pe care le are."
+				]
+			}
+		],
+		"related": [
+			"blog/why-screen-recordings-look-washed-out",
+			"features/one-shortcut",
+			"glossary/lut"
+		]
+	},
+	"lut": {
+		"title": "LUT",
+		"description": "Un tabel care schimbă fiecare culoare dintr-o imagine cu alta. Ce e un fișier .cube și cum îl folosești pe camera ta într-o înregistrare de ecran.",
+		"lede": "Un LUT e un tabel care spune, pentru fiecare culoare dintr-o imagine, ce culoare se vede în locul ei. Literele vin de la „lookup table”, adică tabel de căutare. Merge ca filtrul cald de pe telefon: intră alb și iese un alb puțin gălbui.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "La ce e bun într-o înregistrare de ecran",
+				"body": [
+					"E pentru fața ta. Înregistrezi seara, cu o lampă caldă aprinsă, și fața îți iese portocalie lângă o aplicație albă și curată. Culorile mai reci o aduc mai aproape de ea.",
+					"Ecranul lasă-l în pace. Culorile acelea le-a ales cineva, iar lumea trebuie să le vadă așa cum sunt.",
+					"Dacă ți-a trimis cineva un fișier `.cube`, acela e tabelul, salvat ca text. Multe sunt făcute pentru camere care filmează dinadins cenușiu și șters. Pe o cameră web obișnuită pot fi mult prea puternice, așa că uită-te întâi la piele."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Cum folosești un LUT în Grip",
+				"body": [
+					{
+						"steps": [
+							"Deschide înregistrarea în editor și mergi la fila Cameră.",
+							"Deschide „Culoare” și încearcă „Cald”, „Rece”, „Intens”, „Film” sau „Alb-negru”.",
+							"Pentru fișierul tău, alege **Încarcă un LUT .cube…** la capătul listei."
+						]
+					},
+					"Se schimbă [camera](features/camera-layouts) și nimic altceva. Nu există un glisor pentru intensitate. Dacă efectul e prea tare, alege altul sau întoarce-te la „Natural”.",
+					"Grip citește LUT-uri 3D. Dacă îți spune că al tău e 1D, cere varianta 3D de la cine ți l-a trimis."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUT și Display P3",
+				"body": [
+					"Un LUT schimbă culorile dintr-o imagine. [Display P3](glossary/display-p3) spune ce culori poate avea imaginea de la bun început."
+				]
+			}
+		],
+		"related": [
+			"features/camera-layouts",
+			"glossary/display-p3",
+			"features/backgrounds"
+		]
+	},
+	"motion-blur": {
+		"title": "Estompare la mișcare (motion blur)",
+		"description": "Dâra pe care o lasă în imagine o mișcare rapidă. De ce pare că sare cursorul fără ea și de unde o mărești, o micșorezi sau o oprești.",
+		"lede": "Când ceva se mișcă în timp ce camera face poza, lasă o dâră, iar asta e estomparea la mișcare (motion blur). Fă cu mâna la cameră și pune videoul pe pauză. Mâna e o dâră, dar când îl pornești din nou, se vede că faci cu mâna.",
+		"updated": "2026-12-27",
+		"media": {
+			"media": "hero",
+			"alt": "O listă de deploy-uri. Cursorul zboară până la butonul Deploy în timp ce imaginea se apropie, iar pe drum amândouă lasă dâre. Sunt clare din nou când se dă clic pe buton.",
+			"caption": "Uită-te la text cât se apropie imaginea. E mânjit o clipă, iar tu abia observi."
+		},
+		"sections": [
+			{
+				"id": "why",
+				"title": "De ce îi trebuie unei înregistrări de ecran",
+				"body": [
+					"Macul desenează cursorul clar într-un loc, apoi clar în următorul. Dacă îl miști încet, locurile sunt atât de apropiate, că arată bine. Dacă îl arunci dintr-o parte în alta a ecranului, rămân câteva săgeți separate, cu goluri între ele. Cursorul pare că sare.",
+					"Pune o dâră de-a lungul drumului, și săgețile redevin o singură mișcare."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Unde o pune Grip",
+				"body": [
+					"Pe cursor, pe zoomuri și pe lupa de sticlă, cât timp se plimbă. Ce e sub sticlă rămâne clar. Cu cât mișcarea e mai rapidă, cu atât dâra e mai lungă, iar ce se oprește e clar. Grip desenează [cursorul](features/smooth-cursor) după înregistrare, dintr-o listă cu locurile prin care a trecut mouse-ul, așa că știe drumul. [De asta nu e cursorul în înregistrare](blog/why-the-cursor-is-not-in-the-video).",
+					"La început e pornită. Ca s-o schimbi, deschide fila Animație și trage de „Intensitate” de sub „Estompare la mișcare”. La minimum, e oprită."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Estomparea la mișcare și rata de cadre",
+				"body": [
+					"[Rata de cadre](glossary/frame-rate) spune câte imagini sunt într-o secundă. Estomparea la mișcare acoperă golurile dintre ele, așa că îți trebuie mai mult la 30 decât la 60."
+				]
+			}
+		],
+		"related": [
+			"features/smooth-cursor",
+			"glossary/frame-rate",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"gif-palette": {
+		"title": "Paletă GIF",
+		"description": "Lista de culori din care poate alege un GIF, cel mult 256. De ce iese plin de puncte un GIF cu aplicația ta și ce poți face.",
+		"lede": "Un GIF își ia culorile dintr-o listă de cel mult 256, iar lista aceea e paleta lui. Din cauza ei, o poză salvată ca GIF arată de parcă ai fi tăiat-o din ziar. Culorile care nu sunt pe listă sunt imitate din puncte.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Ce îi face aplicației tale",
+				"body": [
+					"Cele mai multe ferestre trec cu bine. Au alb, câteva nuanțe de gri și un buton albastru, iar pentru asta ajung 256. Apoi apare o poză, un gradient sau o umbră moale. Acum GIF-ul trebuie să amestece puncte din culorile pe care le are.",
+					"E și mai rău când o singură listă trebuie să țină cât tot GIF-ul. Dacă a fost făcută pentru pagina de conectare, galeria foto de după ea primește culorile paginii de conectare."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Cum alege Grip culorile",
+				"body": [
+					"[Grip face o paletă nouă](features/gif-export) când se schimbă scena și o păstrează cât timp se potrivește. Așa că nu pâlpâie culorile cât scrii. Zonele uniforme, ca o pagină albă, își primesc culoarea exactă înaintea tuturor.",
+					"Culorile nu le poți alege tu. Dacă GIF-ul e tot plin de puncte, sunt prea multe în imagine. Scoate wallpaperul sau ține poza în afara cadrului. Dacă nu ajută niciuna, trimite un MP4."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Puncte sau benzi",
+				"body": [
+					"Punctele sunt acolo ca să ascundă lipsa unei culori. Fără ele, o trecere lină se face benzi, iar asta înseamnă [color banding](glossary/color-banding)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "De ce au GIF-urile doar 256 de culori?",
+				"answer": "Un GIF nu salvează câte o culoare pentru fiecare pixel. Salvează un număr care arată spre un loc din listă, iar [formatul](https://www.w3.org/Graphics/GIF/spec-gif89a.txt) nu are loc pentru o listă mai lungă de 256."
+			}
+		],
+		"related": [
+			"features/gif-export",
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif"
+		]
+	},
+	"mask": {
+		"title": "Mască",
+		"description": "O parte din imagine care primește propriul efect, de exemplu o estompare peste un nume. De ce fuge estomparea când videoul dă zoom și cum eviți asta.",
+		"lede": "O mască izolează o parte din imagine, pentru ca un efect să cadă acolo și nicăieri altundeva. La știri, un număr de mașină estompat e o mască. Numărul e sub ea, iar strada din jur rămâne așa cum a fost filmată.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "De ce îți trebuie și cum fuge de la locul ei",
+				"body": [
+					"În bara laterală se vede e-mailul unui client, într-o înregistrare pe care n-ai chef s-o faci din nou. Îl estompezi și arată bine. Apoi videoul dă zoom, e-mailul se mută în sus și spre stânga, iar estomparea rămâne unde era.",
+					"Asta se întâmplă când masca stă pe imaginea finală. Trebuie să stea pe înregistrare, sub zoom, ca să se miște amândouă odată."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Măștile în Grip",
+				"body": [
+					"Apasă `B` și trage peste locul acela. Masca e [prinsă de ecranul înregistrat](features/video-blur), așa că, atunci când un zoom mărește numele, se mărește și estomparea. Pentru celelalte două tipuri, dă clic dreapta pe ea pe timeline. „Pixelare” acoperă locul acela cu pătrățele, iar „Evidențiere” întunecă tot ce e în jurul lui.",
+					"Masca nu se ține după o pagină care se derulează. [Ghidul](guides/how-to-blur-part-of-a-video-on-mac) arată ce faci atunci. Iar numele e în continuare în proiect, sub mască, așa că trimite videoul exportat."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Mască sau decupare",
+				"body": [
+					"[O decupare](guides/how-to-crop-a-screen-recording-on-mac) taie marginile întregului video. O mască lasă imaginea la fel de mare și acoperă un singur loc, cât timp spui tu."
+				]
+			}
+		],
+		"related": [
+			"features/video-blur",
+			"guides/how-to-blur-part-of-a-video-on-mac",
+			"use/hide-customer-data"
+		]
+	}
+}

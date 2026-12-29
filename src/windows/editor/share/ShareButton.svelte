@@ -10,19 +10,22 @@
   import type { Job } from '../../../../electron/share.ts'
   import { doc, save } from '../../../lib/doc.svelte.ts'
   import { invoke, on } from '../../../lib/ipc.ts'
+  import { bytes, percent, plural, t } from '../../../shared/i18n.ts'
+  import { nextPrivate } from '../../../shared/share.ts'
+  import Rich from '../../../ui/Rich.svelte'
   import Select from '../../../ui/Select.svelte'
 
-  const VISIBILITY: { value: 'public' | 'private'; label: string }[] = [
-    { value: 'public', label: 'Anyone with the link' },
-    { value: 'private', label: 'Private link' },
-  ]
+  const VISIBILITY: { value: 'public' | 'private'; label: string }[] = $derived([
+    { value: 'public', label: t('Anyone with the link') },
+    { value: 'private', label: t('Private link') },
+  ])
 
   let { exportVideo }: { exportVideo?: (progress?: (p: number) => void, signal?: AbortSignal) => Promise<string> } = $props()
 
   const uid = $props.id()
   let jobs = $state.raw<Job[]>([])
   let kind = $state<'video' | 'project'>('video')
-  let wantPrivate = $state(false) // privacy of the next share
+  let chosen = $state<boolean>() // who could watch the project's last link, or what was picked since; the bundle keeps it
   let exporting = $state<{ p: number; stop: AbortController } | null>(null)
   let error = $state('')
   let toast = $state('')
@@ -39,6 +42,12 @@
       jobs = j.state === 'canceled' ? rest : [...rest, j]
     }),
   )
+  $effect(() => {
+    const path = doc.path
+    if (!path) return
+    invoke('share:choice', path).then((v?: boolean) => path === doc.path && (chosen = v))
+    return on('share:choice', (project: string, v: boolean) => project === path && (chosen = v))
+  })
   $effect(() => on('account:changed', (a: Account | null) => (account = a)))
 
   async function signIn() {
@@ -62,11 +71,9 @@
   // Refused at the monthly limit: trying again before uploads open would only be refused again.
   const refused = (j: Job) => j.state === 'failed' && !!j.opensAt && now < Date.parse(j.opensAt)
   const active = $derived([latest('video'), latest('project')].find(busy))
-  const isPrivate = $derived(job && job.state !== 'failed' ? job.private : wantPrivate)
-  const pct = (j: Job) => (j.size ? Math.min(100, Math.floor((j.sent / j.size) * 100)) : 0)
-  const ring = $derived(exporting ? Math.floor(exporting.p * 100) : active ? pct(active) : null) // the trigger's progress
-  const mb = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(2)} GB` : `${(n / 1e6).toFixed(1)} MB`) // decimal, like Finder
-  const count = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`
+  const isPrivate = $derived(nextPrivate(job, chosen)) // of the link that shows, and of the next one
+  const sent = (j: Job) => (j.size ? Math.min(1, j.sent / j.size) : 0)
+  const ring = $derived(exporting ? exporting.p : active ? sent(active) : null) // the trigger's progress
   const plain = (e: unknown) => String((e as Error)?.message ?? e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
 
   function flash(text: string) {
@@ -85,9 +92,10 @@
         path = await exportVideo!((p) => exporting && (exporting.p = p), stop.signal)
         exporting = null
       } else await save()
-      const opts = { title: doc.project?.name, private: wantPrivate, project: doc.path, terms }
+      const opts = { title: doc.project?.name, private: isPrivate, project: doc.path, terms }
       // The link exists (and is on the clipboard) as soon as the server knows the upload; null = canceled first.
-      if (await invoke('share:upload', path, opts)) flash('Link copied')
+      if (!(await invoke('share:upload', path, opts))) return
+      flash(t('Link copied'))
     } catch (e) {
       const msg = plain(e)
       // Canceled here: nothing to report. A failed job already says why.
@@ -100,18 +108,18 @@
   async function copy() {
     if (!job?.link) return
     await invoke('share:copy', job.link)
-    flash('Link copied')
+    flash(t('Link copied'))
   }
 
   async function setPrivate(value: boolean) {
     error = ''
-    if (!job || job.state === 'failed') return void (wantPrivate = value)
     try {
+      if (!job || job.state === 'failed') return void (await invoke('share:choice', doc.path, (chosen = value)))
       const next: Job = await invoke('share:update', job.id, { private: value })
       // Going private retires the old link: hand out the new one right away.
       if (value && next.link) {
         await invoke('share:copy', next.link)
-        flash('Private link copied')
+        flash(t('Private link copied'))
       }
     } catch (e) {
       error = plain(e)
@@ -121,7 +129,7 @@
   async function remove() {
     if (!job) return
     const done = job.state === 'done'
-    if (done && !confirm('Delete this link? Anyone who has it will no longer be able to open it.')) return
+    if (done && !confirm(t('Delete this link? Anyone who has it will no longer be able to open it.'))) return
     try {
       await invoke('share:cancel', job.id)
     } catch (e) {
@@ -137,11 +145,11 @@
   }
 </script>
 
-<button class="trigger" popovertarget="{uid}-share" style:anchor-name="--{uid}-share" aria-label={ring !== null ? `Sharing, ${ring}%` : 'Share'}>
+<button class="trigger" popovertarget="{uid}-share" style:anchor-name="--{uid}-share" aria-label={ring !== null ? t('Sharing, {progress}', { progress: percent(ring) }) : t('Share')}>
   {#if ring !== null}
     <svg class="ring" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
       <circle cx="7" cy="7" r="5.5" />
-      <circle cx="7" cy="7" r="5.5" class="fill" pathLength="100" stroke-dasharray="{ring} 100" />
+      <circle cx="7" cy="7" r="5.5" class="fill" pathLength="100" stroke-dasharray="{ring * 100} 100" />
     </svg>
   {:else}
     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
@@ -149,66 +157,70 @@
       <path d="M9.4 6.6a3 3 0 0 0-4.2 0L2.9 8.9a3 3 0 0 0 4.2 4.2l.9-.9" />
     </svg>
   {/if}
-  Share
+  {t('Share')}
 </button>
 
 <div id="{uid}-share" class="pop drop" popover ontoggle={toggled} style:position-anchor="--{uid}-share">
   <div class="head">
-    <h2>Share</h2>
+    <h2>{t('Share')}</h2>
     {#if toast}<span class="toast" role="status">{toast}</span>{/if}
   </div>
 
-  <div class="seg" role="tablist" aria-label="What to share">
-    <button role="tab" aria-selected={kind === 'video'} onclick={() => (kind = 'video')}>Video</button>
-    <button role="tab" aria-selected={kind === 'project'} onclick={() => (kind = 'project')}>Project</button>
+  <div class="seg" role="tablist" aria-label={t('What to share')}>
+    <button role="tab" aria-selected={kind === 'video'} onclick={() => (kind = 'video')}>{t('Video')}</button>
+    <button role="tab" aria-selected={kind === 'project'} onclick={() => (kind = 'project')}>{t('Project')}</button>
   </div>
 
   <div class="body">
     {#if exporting}
       <div class="row status">
-        <span>Exporting the video…</span>
-        <span class="num">{Math.floor(exporting.p * 100)}%</span>
+        <span>{t('Exporting the video…')}</span>
+        <span class="num">{percent(exporting.p)}</span>
       </div>
       <div class="bar"><div style:width="{exporting.p * 100}%"></div></div>
-      <div class="row actions"><button class="text" onclick={() => exporting?.stop.abort()}>Cancel</button></div>
+      <div class="row actions"><button class="text" onclick={() => exporting?.stop.abort()}>{t('Cancel')}</button></div>
     {:else if !job && account === null}
-      <p class="lead">Links live on bestboy.dev and need an account. Sign in once, in your browser.</p>
-      <button class="primary wide" onclick={signIn} disabled={signing}>{signing ? 'Finish signing in in your browser…' : 'Sign in'}</button>
+      <p class="lead">{t('Links live on bestboy.dev and need an account. Sign in once, in your browser.')}</p>
+      <button class="primary wide" onclick={signIn} disabled={signing}>{signing ? t('Finish signing in with your browser…') : t('Sign in')}</button>
     {:else if !job}
-      {#if kind === 'project'}<p class="lead">Send the editable project. It opens in Grip with every edit intact.</p>{/if}
-      <button class="primary wide" onclick={share} disabled={kind === 'video' && !exportVideo}>Create link</button>
-      {#if kind === 'video' && !exportVideo}<p class="hint">Video export is not available yet.</p>{/if}
+      {#if kind === 'project'}<p class="lead">{t('Send the editable project. It opens in Grip with every edit intact.')}</p>{/if}
+      <button class="primary wide" onclick={share} disabled={kind === 'video' && !exportVideo}>{t('Create link')}</button>
+      {#if kind === 'video' && !exportVideo}<p class="hint">{t('Video export is not available yet.')}</p>{/if}
     {:else}
       <!-- A failed upload's link never plays: the server dropped the item or never got all of it. -->
       {#if job.link && job.state !== 'failed'}
         <div class="link">
           <span class="url" title={job.link}>{job.link.replace(/^https?:\/\//, '')}</span>
-          <button class="primary" onclick={copy}>Copy</button>
+          <button class="primary" onclick={copy}>{t('Copy')}</button>
         </div>
       {/if}
 
       {#if job.state === 'preparing'}
-        <p class="status">Packing the project…</p>
+        <p class="status">{t('Packing the project…')}</p>
         <div class="bar indeterminate"><div></div></div>
       {:else if job.state === 'uploading' || job.state === 'waiting'}
         <div class="row status">
-          <span>{job.state === 'waiting' ? 'Paused' : 'Uploading'} · {mb(job.sent)} of {mb(job.size)}</span>
-          <span class="num">{pct(job)}%</span>
+          <span>
+            {job.state === 'waiting'
+              ? t('Paused · {sent} of {size}', { sent: bytes(job.sent), size: bytes(job.size) })
+              : t('Uploading · {sent} of {size}', { sent: bytes(job.sent), size: bytes(job.size) })}
+          </span>
+          <span class="num">{percent(sent(job))}</span>
         </div>
-        <div class="bar" class:paused={job.state === 'waiting'}><div style:width="{pct(job)}%"></div></div>
+        <div class="bar" class:paused={job.state === 'waiting'}><div style:width="{sent(job) * 100}%"></div></div>
         {#if job.note}<p class="hint">{job.note}</p>{/if}
-        <p class="hint">The link already works and shows the progress. Keep editing; the upload continues in the background.</p>
+        <p class="hint">{t('The link already works and shows the progress. Keep editing; the upload continues in the background.')}</p>
       {:else if job.state === 'processing'}
-        <p class="status">Finishing…</p>
+        <p class="status">{t('Finishing…')}</p>
         <div class="bar indeterminate"><div></div></div>
       {:else if job.state === 'done'}
         <div class="row status">
           <span>
             {job.kind === 'video' && job.remote
-              ? `${count(job.remote.views ?? 0, 'view')} · ${count(job.remote.comments ?? 0, 'comment')}`
-              : `Ready · ${mb(job.size)}`}
+              ? `${plural(job.remote.views ?? 0, '{n} view', '{n} views')} · ${plural(job.remote.comments ?? 0, '{n} comment', '{n} comments')}`
+              : t('Ready · {size}', { size: bytes(job.size) })}
           </span>
-          <button class="text" onclick={() => invoke('share:open', job.id)}>Open in browser</button>
+          <button class="text" onclick={() => invoke('share:open', job.id)}>{t('Open in browser')}</button>
         </div>
       {:else if job.state === 'failed'}
         <p class="error">{job.note}</p>
@@ -217,23 +229,28 @@
       {#if !refused(job)}
         <div class="row actions">
           {#if busy(job)}
-            <button class="text" onclick={remove}>Cancel upload</button>
+            <button class="text" onclick={remove}>{t('Cancel upload')}</button>
           {:else}
-            <button class="text" onclick={share} disabled={kind === 'video' && !exportVideo}>{job.state === 'failed' ? 'Try again' : 'New link'}</button>
-            {#if job.state === 'done'}<button class="text danger" onclick={remove}>Delete link</button>{/if}
+            <button class="text" onclick={share} disabled={kind === 'video' && !exportVideo}>{job.state === 'failed' ? t('Try again') : t('New link')}</button>
+            {#if job.state === 'done'}<button class="text danger" onclick={remove}>{t('Delete link')}</button>{/if}
           {/if}
         </div>
       {/if}
     {/if}
     {#if terms && !exporting && !(job && (busy(job) || refused(job)))}
-      <p class="hint">Sharing accepts the <a href="https://bestboy.dev/terms" target="_blank">Terms</a> and <a href="https://bestboy.dev/privacy" target="_blank">Privacy Policy</a>.</p>
+      <p class="hint">
+        <Rich text={t('Sharing accepts the <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.')}>
+          {#snippet terms(text)}<a href="https://bestboy.dev/terms" target="_blank">{text}</a>{/snippet}
+          {#snippet privacy(text)}<a href="https://bestboy.dev/privacy" target="_blank">{text}</a>{/snippet}
+        </Rich>
+      </p>
     {/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   </div>
 
   <div class="visibility">
-    <Select label="Visibility" icon={isPrivate ? 'lock' : 'globe'} value={isPrivate ? 'private' : 'public'} options={VISIBILITY} onchange={(v) => setPrivate(v === 'private')} />
-    <small>{isPrivate ? 'Only your team, and people you send this exact link to.' : 'Anyone you send the link to can watch, no account needed.'}</small>
+    <Select label={t('Visibility')} icon={isPrivate ? 'lock' : 'globe'} value={isPrivate ? 'private' : 'public'} options={VISIBILITY} onchange={(v) => setPrivate(v === 'private')} />
+    <small>{isPrivate ? t('Only your team, and people you send this exact link to.') : t('Anyone you send the link to can watch, no account needed.')}</small>
   </div>
 </div>
 
@@ -249,6 +266,7 @@
     background: var(--surface-100);
     box-shadow: var(--hairline);
     font-weight: 500;
+    white-space: nowrap;
   }
   .trigger:hover {
     background: var(--surface-hover);
@@ -284,6 +302,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     padding: 12px 14px 8px;
   }
   h2 {
@@ -307,7 +326,7 @@
     box-shadow: var(--hairline);
   }
   .seg button {
-    height: 24px;
+    min-height: 24px;
     border: 0;
     border-radius: var(--radius-sm);
     background: none;
@@ -339,9 +358,10 @@
   }
   .row {
     display: flex;
+    flex-wrap: wrap; /* a button too long for its line takes the next one */
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 2px 8px;
   }
   .num {
     font-variant-numeric: tabular-nums;
@@ -367,8 +387,8 @@
   }
 
   button.primary {
-    height: 28px;
-    padding: 0 12px;
+    min-height: 28px;
+    padding: 4px 12px;
     border: 0;
     border-radius: var(--radius-sm);
     background: var(--surface-inverse);
@@ -393,6 +413,7 @@
     background: none;
     color: var(--fg-default);
     font-weight: 500;
+    white-space: nowrap;
   }
   button.text:hover:not(:disabled) {
     background: var(--surface-hover);
@@ -405,7 +426,7 @@
   }
   .actions {
     justify-content: flex-start;
-    gap: 16px;
+    gap: 2px 16px;
   }
 
   .link {

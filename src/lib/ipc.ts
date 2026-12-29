@@ -1,25 +1,31 @@
 // Renderer side of IPC. Channels are "<domain>:<name>", handled in electron/<domain>.ts.
+import { localized } from '../shared/messages.ts'
 
 declare global {
   interface Window {
     studio: {
       invoke(channel: string, ...args: unknown[]): Promise<any>
+      /** The answer at once. The window hangs until its handler sets one, so only for what main has at hand. */
+      ask(channel: string, ...args: unknown[]): any
       on(channel: string, cb: (...args: any[]) => void): () => void
       /** Absolute path of a dropped File. */
       pathForFile(file: File): string
-      /** The major macOS version, such as 26: window corners differ by release (src/ui/theme.css). */
-      macos: number
+      /** The macOS version, such as "26.4": window corners (src/ui/theme.css) and a permission's name
+       *  (src/shared/permission.ts) differ by release. */
+      macos: string
       /** GPU frames main sends (sharedTexture.sendSharedTexture), each with what main sent beside it. Close each. */
       onFrame(cb: (frame: VideoFrame, ...args: any[]) => Promise<void>): void
     }
   }
 }
 
-/** Rejects with the handler's own message, without Electron's "Error invoking remote method" wrapper. */
+/** Rejects with the handler's own message, in the reader's language and without Electron's "Error invoking
+ *  remote method" wrapper. */
 export const invoke = (channel: string, ...args: unknown[]) =>
   window.studio.invoke(channel, ...args).catch((e: unknown) => {
-    throw new Error(String((e as Error)?.message ?? e).replace(/^Error invoking remote method '[^']+': (\w*Error: )?/, ''))
+    throw new Error(localized(String((e as Error)?.message ?? e).replace(/^Error invoking remote method '[^']+': (\w*Error: )?/, '')))
   })
+export const ask = (channel: string, ...args: unknown[]) => window.studio.ask(channel, ...args)
 /** Returns the unsubscribe function: return it from the component's $effect or onMount. */
 export const on = (channel: string, cb: (...args: any[]) => void) => window.studio.on(channel, cb)
 

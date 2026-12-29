@@ -1,0 +1,343 @@
+{
+	"how-we-drew-an-arrow": {
+		"title": "Näin piirsimme nuolen, ja sitten sama uudestaan",
+		"description": "Nuoli kuvakaappaukseen, viisi versiota: miten se taipuu, miksi ohut nuoli hukkui kuvaan ja millä luvuilla Grip piirtää nykyisen. Koodi on mukana.",
+		"lede": "Lähetät kuvakaappauksen koko kalenterista, ja siinä on yksi nuoli. Vastaus kuuluu: ”Siis mitä näistä tarkoitat?” Olihan se nuoli siinä. Se oli vain ohut, ja kalenterissa on paljon laatikoita. Julkaisimme sen nuolen marraskuussa, ja se oli jo kolmas. Gripin nykyinen on viides.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Viikkokalenteri, johon on piirretty kaksi nuolta: lyhyt ja suora punainen osoittaa tapahtumaa Design review, ja pitkä ja kaareva sininen tapahtumaa Launch day. Kummassakin on umpinainen kärki ja viiva, joka levenee kärkeä kohti.",
+			"caption": "Neljäs nuoli. Viides antaa pitkille nuolille, kuten tälle siniselle, isomman kärjen."
+		},
+		"sections": [
+			{
+				"id": "first",
+				"title": "Viiva, jonka päässä on kolmio",
+				"body": [
+					"Ensimmäinen nuoli tuli version 0.3 mukana 6. lokakuuta. Se oli 4 pisteen paksuinen viiva, jonka päässä oli umpinainen kolmio. (Piste on yksikkö, jolla macOS mittaa näyttöä. Retina-näytöllä se on kaksi pikseliä.) Maalasimme ensin viivan ja sitten kolmion, ja kummallakin oli oma pehmeä varjonsa. Kärjen varjo siis lankesi nuolen omalle viivalle.",
+					"Se nuoli kesti päivän. Seuraavan aamun versio oli yksi ainoa muoto: ohut häntä, joka leveni kärkeen asti. Yhdestä muodosta tulee yksi varjo. Se osasi kuitenkin kulkea vain suoraan, ja sellaisena se pysyi seitsemän viikkoa."
+				]
+			},
+			{
+				"id": "bend",
+				"title": "Nuoli oppii taipumaan",
+				"body": [
+					"Kun nurkassa olevaan nappiin piirtää suoran nuolen, se kulkee viereisen tekstin yli. Marraskuun 28. päivänä teimme nuolet, jotka osaavat kiertää.",
+					"Ensimmäisessä yrityksessä oli yksi kahva, keskellä. Kun siitä veti, nuolesta tuli pala ympyrän kaarta. Sillä saa yhden mutkan. Ei mennyt puolta tuntiakaan, kun kahvan tilalla oli pisteitä: nuoli kulkee niin monen kautta kuin haluat, ja aina kahden pisteen välissä on täplä, josta vetämällä saat uuden.",
+					"Viiva noiden pisteiden läpi on ketju kuutiollisia Bézier-käyriä, niitä kahvallisia, jotka tunnet piirto-ohjelmista. Jokaisessa pisteessä kahva kulkee samaan suuntaan kuin viiva, joka vedettäisiin edellisestä pisteestä seuraavaan. Näin kaksi käyrää, jotka kohtaavat siinä, ovat samaa mieltä suunnasta. Kahvan pituus on tuon viivan pituus kertaa 1,25 jaettuna luvulla 6. Jätä 1,25 pois, niin saat oppikirjoista tutun käyrän nimeltä Catmull-Rom. Meidän käyrämme on vähän pulleampi.",
+					"Kaarevassa nuolessa kärjen kanssa pitää olla tarkkana. Sitä ei voi suunnata hännästä huippuun, siis terävimpään kohtaan, koska viiva tulee sinne jostain muualta. Piirrä siis huipun ympärille ympyrä, jonka säde on kärjen pituus. Kärki alkaa siitä, missä viiva ylittää ympyrän, ja osoittaa siitä huippuun.",
+					"Aluksi valitussa nuolessa näkyivät kaikki nuo täplät koko ajan, ja sillä oli ahdasta. Nyt täplät, joilla lisätään piste, näkyvät vain, kun kursori on nuolen päällä."
+				]
+			},
+			{
+				"id": "thin",
+				"title": "Se ohut",
+				"body": [
+					"Samana iltana vaihdoimme myös ulkonäön. Kokeilimme kärkeä, joka kasvaa nuolen mukana ja on kymmenesosa sen pituudesta. Neljätoista minuuttia myöhemmin se sai lähteä, ja meillä oli tasapaksu viiva ja sen päässä avoin V, niin kuin kynällä piirtäisi. Kaksi minuuttia siitä suurensimme V:tä, koska se näytti heiveröiseltä pitkän nuolen päässä koko näytön kuvakaappauksessa.",
+					{
+						"media": "arrow-before",
+						"alt": "Sama viikkokalenteri ja samat kaksi nuolta, nyt ohuina, tasapaksuina viivoina, joiden kärkenä on avoin V. Värikkäiden tapahtumien seasta niitä on vaikeampi löytää.",
+						"caption": "Kolmas nuoli samassa kalenterissa."
+					},
+					"Version 0.48 julkaisutiedoissa luki ”Siistimmät nuolet.” Siistejä ne olivatkin. Joulukuun 13. päivänä avasimme piirtokoodin taas ja kirjoitimme ylös, mikä oli vikana: tasapaksu viiva ja avoin V näyttivät heiveröisiltä koko näytön kuvakaappauksessa. Valitus oli sama kuin 15 päivää aiemmin, eikä isompi V ollut auttanut."
+				]
+			},
+			{
+				"id": "back",
+				"title": "Nuolen takaraivo",
+				"body": [
+					"Palasimme siis yhteen täytettyyn muotoon. Häntä on pyöreä ja 2,4 pistettä leveä, ja viiva kasvaa 8 pisteeseen siinä, missä se kohtaa kärjen. Kärki on 24 pistettä pitkä ja melkein yhtä leveä, ja sen kulmat on pyöristetty. Se on toisen päivän nuoli, lähes tuplasti tukevampana.",
+					"Sitten oli kärjen takareuna, se osa, jota kukaan ei ikinä mieti. Suoraan katkaistuna se näytti tylpältä. Vedimme sen kahta kulmaa häntää kohti viidesosan kärjen pituudesta, ja se oli liikaa. Päädyimme kahdeksasosaan.",
+					"Nuoli lähti maailmalle samana iltana versiossa 0.59. Vaihdoimme sen uuteen noin kolmen tunnin päästä."
+				]
+			},
+			{
+				"id": "length",
+				"title": "Lyhyet nuolet ja pitkät nuolet",
+				"body": [
+					"Versiossa 0.59 jokaisella nuolella oli samanlainen kärki, ja pitkässä nuolessa se näytti oudolta. Luulisi, että koko nuolen voi vain suurentaa. Mutta kun viiva kasvoi yhtä nopeasti kuin kärki, nuoli näytti lihavalta. Ja mitä isompi kärki on, sitä kauemmas taakse sen kulmat pitää vetää.",
+					"Siksi jokainen osa kasvaa omaa tahtiaan. Aina kun nuolen pituus tuplaantuu, 80 pisteestä 640 pisteeseen asti, kärki pitenee 6 pistettä ja viiva levenee 1 pisteen.",
+					{
+						"table": {
+							"head": ["Nuolen pituus", "Viiva kärjen kohdalla", "Kärjen pituus", "Kulmia vedetty taakse"],
+							"rows": [
+								["80 pistettä", "8", "24", "kahdeksasosa kärjestä"],
+								["160 pistettä", "9", "30", "0,15 kärjestä"],
+								["320 pistettä", "10", "36", "0,175 kärjestä"],
+								["640 pistettä tai yli", "11", "42", "viidesosa kärjestä"]
+							]
+						}
+					},
+					"Viimeisellä rivillä on se sama viidesosa, joka pienessä kärjessä oli liikaa. Alle 80 pisteen nuoli kutistuu kokonaisena.",
+					"Ja kärki, joka kasvaa nuolensa mukana, on juuri se ajatus, jonka heitimme marraskuussa pois 14 minuutin jälkeen."
+				]
+			},
+			{
+				"id": "shape",
+				"title": "Muoto mukaan otettavaksi",
+				"body": [
+					"Tässä ovat luvut. `len` on koko viivan pituus, ja kaikki on pisteinä.",
+					{
+						"code": "const g = Math.min(3, Math.log2(Math.max(1, len / 80))) // doublings past 80\nconst base = 8 * Math.min(1, len / 80)                  // under 80, all of it shrinks\n\nconst head = 3 * base * (1 + g / 4)    // length of the head\nconst half = 0.48 * head               // half its width\nconst sweep = head * (0.125 + g / 40)  // how far the corners are pulled back\nconst shaft = base * (1 + g / 8)       // width of the line at the head\n\n// width of the line on the way: t is 0 at the tail and 1 at the head\nconst width = (t) => shaft * (0.3 + 0.7 * t)"
+					},
+					"Kun piirrät nuolen, kulje käyrää pitkin ja merkitse sen kummallekin puolelle puolet arvosta `width(t)`. Yhdistä molemmat reunat kärkeen, pyöristä kärjen kulmat säteellä, joka on 0,06 kertaa kärjen pituus, ja täytä kaikki yhtenä polkuna.",
+					"Oikea toteutus on funktio nimeltä `arrowShape` [Gripin lähdekoodissa](https://github.com/bestboystudio/grip). Sen lisenssi on AGPL, joten lue lisenssi, ennen kuin liität koodia mihinkään suljettuun."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mitä se ei vieläkään osaa",
+				"body": [
+					"Paksuutta ei voi valita, eikä tarjolla ole katkoviivaa tai nuolta, jossa on kaksi kärkeä. Kasvukin loppuu 640 pisteeseen. Isolle näytölle voi piirtää kaksi kertaa niin pitkän nuolen, ja se saa saman 42 pisteen kärjen."
+				]
+			}
+		],
+		"related": ["features/arrow", "use/show-your-agent", "blog/how-we-made-glass-from-pixels"]
+	},
+	"how-we-made-glass-from-pixels": {
+		"title": "Näin teimme lasia pikseleistä",
+		"description": "Miten Gripin lasiluuppi piirretään: mikä reunassa taittuu, miksi huurre lähti 12 päivän jälkeen ja mitkä shaderin rivit hoitavat taittamisen.",
+		"lede": "Leikkaa näytöstä ympyrä ja näytä se kaksi kertaa isompana, niin homma on hoidettu. Se näyttää myös tarralta. Me halusimme möykyn lasia, joka lepää sivun päällä. Siihen meni aika lokakuun ensimmäisestä viikosta joulukuun ensimmäiseen päivään, ja siinä välissä lasi oli 12 päivää huurteessa.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "loupe",
+			"alt": "Tulojen hallintapaneeli, jonka päällä on pyöreä lasiluuppi. Luuppi seuraa kursoria kaaviota pitkin ja suurentaa jokaisen päivän luvun. Viivat taittuvat sen reunassa ja saavat ohuet värireunat, ja luupin alla on pehmeä varjo.",
+			"caption": "Katso kaavion viivoja siinä kohdassa, missä ne osuvat reunaan."
+		},
+		"sections": [
+			{
+				"id": "sticker",
+				"title": "Kiekko, jolla oli valkoinen rengas",
+				"body": [
+					"Me sanomme sitä luupiksi. Ensimmäinen, 5. lokakuuta, oli suurennettu ympyrä, jonka päälle oli maalattu kaikenlaista: valkoinen rengas, valkoinen kiilto vasemmasta yläkulmasta ja varjo. Kuva sen sisällä oli melkein litteä.",
+					"Lokakuun 16. päivänä poistimme renkaan ja varjon ja lähdimme tavoittelemaan vesipisaraa näytön pinnalla. Pisara on keskeltä litteä, ja se suurentaa. Laitaa kohti se viettää alas, ja siinä kuvan on pakko taittua.",
+					"Taittaminen tapahtuu shaderissa, pienessä ohjelmassa, jonka grafiikkapiiri ajaa kerran jokaiselle pikselille. Luupissa se vastaa yhteen kysymykseen: olen näin kaukana keskipisteestä, joten minkä kohdan nauhoituksesta näytän? Luupin litteässä keskiosassa, kun suurennos on 2×, se kohta on puolet lähempänä keskipistettä. Reunaan tarvittiin neljä yritystä."
+				]
+			},
+			{
+				"id": "rim",
+				"title": "Neljä reunaa",
+				"body": [
+					{
+						"list": [
+							"**Puristettu.** Säteen uloimman 22 prosentin matkalla kuva kutistui takaisin tavalliseen kokoonsa, jotta se osuisi laidassa yhteen sivun kanssa. Kapealle kaistaleelle tuli paljon sivua, ja se hajosi juoviksi.",
+							"**Pysäytetty.** Kaksi päivää myöhemmin kuva hidastui reunan matkalla ja seisoi laidassa paikallaan. Nyt jokainen kirjaimen viiva, joka ylsi sinne asti, suttaantui ulos saakka.",
+							"**Käännetty.** Marraskuun 3. päivänä kuva pysähtyi vähän ennen laitaa ja kääntyi takaisin. Reunan ulommasta osasta tuli peili sille, mitä on heti sen sisäpuolella.",
+							"**Koukattu.** Marraskuun 15. päivänä panimme viimeisen pätkän juoksemaan takaisin 4,5 kertaa niin nopeasti. Nyt laitaan osuva viiva päättyy pieneen koukkuun, niin kuin paksussa lasissa."
+						]
+					},
+					"Neljäs jäi. Näin kuva taittuu luupissa, kun suurennos on 1.5× tai enemmän:",
+					{
+						"code": "// rho: how far this pixel is from the center, 1 at the edge of the lens\n// returns how far from the center to look in the recording\nfn look(rho: f32, mag: f32) -> f32 {\n  if (rho <= 0.85) { return rho / mag; } // the flat middle\n  let s = (rho - 0.85) / 0.15;           // 0 to 1 across the rim\n  let c = max(s - 0.72, 0.0);            // the hook, in its last part\n  return (0.85 + 0.15 * (s - 0.5 * s * s / 0.6 - 6.76 * c * c)) / mag;\n}"
+					},
+					"Kun suurennos on alle 1.5×, taittuminen häipyy vähitellen litteäksi lasiksi. Suurennoksella 1× luuppi näyttää siis täsmälleen sen, mitä sen alla on."
+				]
+			},
+			{
+				"id": "light",
+				"title": "Väri ja valo",
+				"body": [
+					"Lasi taittaa sinistä valoa enemmän kuin punaista, ja siksi paksulla linssillä on laidassaan värireunat. Aluksi saimme omamme lukemalla punaisen ja sinisen vähän ulompaa ja vähän sisempää. Kun kuva alkoi kääntyä reunassa takaisin, värit repesivät sateenkaariksi. Nyt punaisen ja sinisen ero riippuu siitä, kuinka paljon lasi siinä kohdassa taittaa kuvaa. Litteässä keskiosassa mikään ei taitu, joten siellä tekstillä ei ole värireunoja.",
+					"Kiiltoa tulee helposti liikaa. Leveät, kirkkaat sirpit reunaa pitkin saivat luupin näyttämään muovilta. Ääriviivakaan ei toiminut: tumma on vaalealla sivulla harmaa rengas, ja kirkas on tummalla sivulla valkoinen rengas. Jäljelle jäi ohut valoviiva yläreunassa. Ennen valo tuli vasemmalta ylhäältä, ja silloin luupin varjo lankesi oudosti eri suuntaan kuin ikkunasi ja kamerasi varjot. Nyt se tulee suoraan ylhäältä."
+				]
+			},
+			{
+				"id": "frost",
+				"title": "Kaksitoista päivää huurretta",
+				"body": [
+					"Marraskuun 3. päivänä huurrutimme reunan. Se, mitä laidassa näkyi, oli enimmäkseen leveää sumennusta, joten se otti sivun sävyn. Sen yön muistiinpanoissamme lukee, miltä se näytti: ”maitoinen vaalean käyttöliittymän päällä, savuinen tumman päällä.”",
+					"Marraskuun 15. päivänä otimme huurteen pois. Sen yön muistiinpanoissa lukee samoin sanoin, mikä siinä oli vikana: ”maitoinen vaalean käyttöliittymän päällä, savuinen tumman päällä.”",
+					"Nyt lasi on kirkas laitaan asti ja loppuu siihen kuin veitsellä leikattuna."
+				]
+			},
+			{
+				"id": "around",
+				"title": "Sivu luupin ympärillä",
+				"body": [
+					"Luupin pitää erottua sivusta, ja jonkin aikaa hoidimme sen himmentämällä kaiken muun. Kokeilimme tasaista himmennystä, ja kokeilimme sellaista, joka oli tummin luupin vieressä ja vaaleni ulospäin. Vaalenevalla oli [omat ongelmansa](blog/why-gradients-break-into-rings). Marraskuun 2. päivän iltana olimme taas tasaisessa, ja laskimme sen noin 12 minuutissa 15 prosentista 10 prosenttiin ja siitä 8 prosenttiin.",
+					"Lopulta jätimme sen pois. Nyt luupilla on leveä, pehmeä varjo, ja se riittää. Muu sivu pysyy yhtä kirkkaana kuin nauhoittaessasi."
+				]
+			},
+			{
+				"id": "arrive",
+				"title": "Näin luuppi saapuu",
+				"body": [
+					"Marraskuun 17. päivänä luuppi kasvoi esiin siitä kohdasta, jonka se aikoi näyttää. Pidimme sen niin kaksi päivää. Pisteestä paisuva möykky näyttää häiriöltä.",
+					"Siksi näet nyt, kuinka luuppi nostetaan sivulta. Se lähtee litteänä sivun pinnasta, suurennoksella 1× ja vähän yli kolmen neljäsosan kokoisena. Sitten se nousee noin kolmasosasekunnissa suurennokseen 2×, ja varjo tummenee ja levenee, kun luuppi irtoaa sivusta. Takaisin alas se menee 30\u00a0% nopeammin."
+				]
+			},
+			{
+				"id": "blur",
+				"title": "Työkaluvihje, jota yritit lukea",
+				"body": [
+					"Grip lisää liikkuviin asioihin [liikesumennuksen](glossary/motion-blur), ja ennen se sumensi senkin, mitä luupissa näkyi. Luuppi seurasi hidasta kursoria, ja työkaluvihje, jota sen piti näyttää, suttaantui 7 pikselin matkalle.",
+					"Joulukuun 1. päivästä lähtien kaikki, mitä lasin läpi näet, on pysynyt terävänä luupin liikkuessa. Laita ja valo sumenevat yhä. Kirjaimet saavat vielä vähän lisäapua, koska suurennoksella 2× nauhoituksessa ei ole niille tarpeeksi pikseleitä. Siitä on [toinen juttu](blog/how-zoomed-text-stays-sharp)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mitä luuppi ei tee",
+				"body": [
+					"Luuppi on pyöreä, eikä muita muotoja ole. (Joustava luuppi venyy liikkuessaan.) Se myös peittää sen, mitä näytettävän kohdan vieressä on. Jos naapuritkin pitää nähdä, käytä tavallista zoomausta."
+				]
+			}
+		],
+		"related": ["features/glass-loupe", "blog/how-zoomed-text-stays-sharp", "guides/how-to-zoom-in-on-a-screen-recording-on-mac"]
+	},
+	"how-zoomed-text-stays-sharp": {
+		"title": "Pieni neuroverkko pitää zoomatun tekstin terävänä",
+		"description": "Zoomaa näytön nauhoitukseen, ja teksti pehmenee. Näin 121 KB:n verkko oppi keksityistä sivuista piirtämään sen uudelleen, ja tätä se ei vielä korjaa.",
+		"lede": "Zoomaa nauhoitus kaksinkertaiseksi, ja kirjaimet muuttuvat puuroksi. Nauhoituksessa on vain ne pikselit, jotka näytölläsikin oli. Suurennoksella 2× jokaisen niistä pitää täyttää neljän paikka, ja jonkun on päätettävä, mitä siihen tulee. Gripissä sen päättää neuroverkko. Sen koko on 121 KB, ja se on oppinut kaiken sivuista, joissa ei ole mitään järkeä.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "soup",
+				"title": "Mistä puuro tulee",
+				"body": [
+					"Tavallisesti aukko täytetään ympärillä olevien pikselien keskiarvolla. Sitä sanotaan bilineaariseksi skaalaukseksi, ja jokainen grafiikkapiiri osaa sen valmiiksi. Valokuvassa sitä tuskin huomaa. Mutta kirjaimessa on jyrkkä raja, musta valkoisen vieressä, ja mustan ja valkoisen keskiarvo on harmaa. Niin jokainen viiva saa ympärilleen pehmeän harmaan reunan.",
+					"Siihen ei tarvita edes zoomausta. Nauhoita alue, jonka leveys on 1\u00a0526 pikseliä, ja vie se koossa 1440p, niin jokainen nauhoittamasi pikseli leviää videossa 1,7 pikselille.",
+					"Niin Gripkin teki versioon 0.45 asti, marraskuun loppuun."
+				]
+			},
+			{
+				"id": "pages",
+				"title": "Sivuja, joista oppia",
+				"body": [
+					"Verkko oppii tämän pareista: pieni kuva ja sama kuva kaikkine pikseleineen. Ohjelmien näkymistä niitä voi tehdä itse, koska selain osaa piirtää saman sivun niin tiheänä kuin haluat.",
+					"Meillä on siis skripti, joka keksii sivuja. Niissä on sivupalkkeja, työkalupalkkeja, taulukoita, lomakkeita, valikoita, chatteja ja koodia. Sanat arvotaan sanakirjatiedostosta, joka on jokaisessa Macissa, ja koodi on Gripin omaa. Vähän alle puolet sivuista on tummia. Ajattele lomaketta, jonka on täyttänyt sanakirja.",
+					"Jokainen sivu piirretään tavallisessa koossa sekä koossa 2× ja 4×. Tiheämpi piirros on oikea vastaus. Verkko saa saman piirroksen keskiarvoiksi kutistettuna, ja sen pitää löytää tie takaisin.",
+					"Joka toisella kerralla pieni kuva kulkee ensin myös Gripin oman [HEVC-pakkauksen](glossary/hevc) läpi. Oikealle nauhoituksellekin on käynyt niin, joten verkon on hyvä tietää, mitä pakkaus tekee kirjaimille.",
+					"Sivuilla on myös kuvia, väriliukuja ja kohinaa. Niistä verkko oppii, että ne jätetään rauhaan."
+				]
+			},
+			{
+				"id": "network",
+				"title": "Mitä 121 KB pitää sisällään",
+				"body": [
+					"Tiedostossa on kaksi verkkoa. Toinen tekee kuvasta kaksi kertaa ja toinen neljä kertaa isomman. Kummassakin on neljä kerrosta, ja jokainen kerros katsoo kuvaa neliöinä, joiden koko on 3 kertaa 3. Edellisessä on yhteensä noin 5\u00a0400 lukua ja jälkimmäisessä noin 7\u00a0100.",
+					"Ne katsovat vain kirkkautta. Nauhoitukseen väri tallentuu joka tapauksessa puolella tarkkuudella, joten värit saavat pitää tavallisen keskiarvonsa.",
+					"Eikä verkko piirrä kirjainta tyhjästä. Se ottaa pohjaksi pehmeän keskiarvokuvan ja lisää siihen sen, mikä puuttuu."
+				]
+			},
+			{
+				"id": "score",
+				"title": "Kuinka paljon se auttaa",
+				"body": [
+					"Pidämme 24 sivua erossa opetuksesta, jotta voimme testata sivuilla, joita verkko ei ole koskaan nähnyt. Pisteet ovat desibelejä. Ne kertovat, kuinka lähellä kuva on oikeaa, ja 10 lisää tarkoittaa, että neliövirhe putoaa kymmenesosaan.",
+					{
+						"table": {
+							"head": ["Sivuilla, joita se ei ole nähnyt", "Parempi kuin keskiarvo"],
+							"rows": [
+								["Bikuutiollinen skaalaus, viisaampi keskiarvo", "1,5 desibeliä"],
+								["Verkko", "noin 10 desibeliä"]
+							]
+						}
+					},
+					"Meillä on myös testi, joka piirtää tekstiä 11-20 pikselin koossa, näyttää sen suurennoksella 2× ja epäonnistuu, jos verkko voittaa tavallisen keskiarvon alle 4 desibelillä."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Milloin verkko on töissä",
+				"body": [
+					"Verkko toimii grafiikkapiirillä, sekä esikatselussa että viennissä, ja vain siinä osassa näyttöä, joka on näkyvissä. Kun kuva pysyy paikallaan, se tekee työnsä kerran ja pitää tuloksen tallessa.",
+					"Sen pitää myös aloittaa huomaamatta. Jos kirjaimet muuttuisivat pehmeistä teräviksi yhdessä ruudussa, näkisit hypähdyksen kesken zoomauksen. Siksi terävä kuva häivytetään esiin pehmeän päälle sitä mukaa, kun kuva siirtyy lähemmäs.",
+					"Mitään ei tarvitse ottaa käyttöön. Verkko toimii yhtä lailla [zoomauksissa](features/auto-zoom) kuin [lasiluupin](blog/how-we-made-glass-from-pixels) alla."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mikä jää pehmeäksi",
+				"body": [
+					"Väri jää. Kun punaiset kirjaimet ovat yhtä kirkkaalla harmaalla, verkko ei näe niissä mitään reunaa, joten ne jäävät yhtä pehmeiksi kuin ennenkin.",
+					"Ja jos nauhoitus on valtava, Grip vaihtaa 4×-verkosta 2×-verkkoon, koska uudelleen piirrettäviä pikseleitä olisi liikaa. Testaamme sen 8K-näytöllä, johon on zoomattu 3×."
+				]
+			}
+		],
+		"related": ["features/auto-zoom", "glossary/punch-in", "blog/how-we-made-glass-from-pixels"]
+	},
+	"why-gradients-break-into-rings": {
+		"title": "Miksi pehmeä varjo hajoaa renkaiksi",
+		"description": "Varjo voi olla esikatselussa tasainen ja viedyssä videossa pelkkää rengasta. Miksi enkooderi kumoaa tavallisen korjauksen ja kuinka leveä varjo saa olla.",
+		"lede": "Lokakuussa pehmeä, tumma hehku luuppimme eli pyöreän suurennuslasin ympärillä hajosi renkaiksi kuin maalitaulu. Selvitimme syyn ja korjasimme sen, ja kuva oli tasainen. Kaksi viikkoa myöhemmin renkaat olivat yhä siellä, jokaisessa videossa, joka tuli viennistä. Olimme korjanneet esikatselun.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Mistä renkaat tulevat",
+				"body": [
+					"Videossa on vain tietty määrä kirkkaustasoja. [H.264-muodossa](glossary/h264), joka useimmissa videoissa on, niitä on 220. Pehmeä reuna ottaa niistä muutaman ja levittää ne monen pikselin matkalle. Jos tasoja on matkaan nähden liian vähän, jokaisesta tulee tasainen kaistale. Pyöreän luupin ympärillä kaistaleet ovat renkaita. Ilmiön nimi on [värien porrastuminen (banding)](glossary/color-banding).",
+					"Meillä renkaat tulivat himmennyksestä. Kun luuppi oli esillä, muu kuva tummeni vähän, eniten aivan luupin vieressä. Se oli loiva rinne pitkällä matkalla, joten renkaat olivat 10-30 pikseliä leveitä."
+				]
+			},
+			{
+				"id": "noise",
+				"title": "Korjaus, joka korjasi esikatselun",
+				"body": [
+					"Tavallinen lääke on nimeltään dithering. Kuvaan lisätään niin hienoa kohinaa, ettei sitä näe, ja kahden tason raja rikkoutuu eikä piirry viivaksi. Grip teki niin jo, mutta nauhoitetun videon se jätti rauhaan. Lokakuun 18. päivänä, yhdeksän tuntia sen jälkeen, kun vaaleneva himmennys oli tullut mukaan, laitoimme kohinan päälle myös himmennyksen alla. Esikatselu oli tasainen.",
+					"Enkooderi tekee videosta pienen heittämällä pois sen, mitä et jää kaipaamaan. Kohina, joka on liian hienoa nähtäväksi, on juuri sellaista. Enkooderi siis poistaa kohinan, ja kaistaleet palaavat.",
+					"Mittasimme sen myöhemmin. Kun kohina on kahden tason vahvuista ja sen rakeet 2 pikselin kokoisia, se ei selviä H.264:stä sillä laadulla, jota käytämme tällä sivustolla. Paremmalla laadulla tiedosto on monta kertaa isompi, ja portaat ovat silti siinä.",
+					"Marraskuun 2. päivänä luovuimme rinteestä. Himmennys oli siitä lähtien tasaiset 8\u00a0% koko kuvan päällä. Tasaisessa ei ole portaita."
+				]
+			},
+			{
+				"id": "dark",
+				"title": "Miksi tumma näyttö on pahempi",
+				"body": [
+					"Marraskuun 15. päivänä himmennys lähti, ja [luuppi](blog/how-we-made-glass-from-pixels) sai leveän, pehmeän varjon. Vaalealla sivulla se toimii. Tummalla sivulla se tuli viennistä taas renkaina, kymmenien pikselien levyisinä.",
+					"Varjo ottaa valosta osan pois, eikä tummalla sivulla ole paljon valoa, josta ottaa. Pimeässä myös näkee jokaisen portaan paremmin.",
+					{
+						"table": {
+							"head": ["Meidän varjomme", "Valkoinen sivu", "Tumma sivu"],
+							"rows": [
+								["Tasoja käytössä", "137", "9"],
+								["Kuinka paljon yksi porras muuttaa valoa", "noin 1\u00a0%", "noin 8\u00a0%"]
+							]
+						}
+					},
+					"Kun tasoja on 137, varjosta voi tehdä todella leveän. Vaalealla sivulla kukaan ei huomaa, vaikka porras tulisi 30 pikselin välein. Kun tasoja on 9, se ei onnistu."
+				]
+			},
+			{
+				"id": "width",
+				"title": "Kuinka leveä pehmeä reuna voi olla",
+				"body": [
+					"Siksi varjo katsoo nyt, minkä päälle se lankeaa. Se lukee jokaisen pikselin kohdalla, kuinka kirkas sivu siinä on, ja laskee, kuinka monta tasoa se aikoo sitä tummentaa. Jokaista tasoa kohti se saa sumentua 2 pikselin matkalle (1080p-videossa) eikä yhtään enempää. Vaalealla sivulla saat leveän varjon. Tummalla se pysyy lähellä luuppia.",
+					"Varjo julkaistiin versiossa 0.41 marraskuun 16. päivänä, ja sääntöä saat lainata mihin tahansa videoon. Laske tasot pehmeän reunasi tummimman kohdan ja ympäröivän sivun välillä. Jos kaistaleet ovat leveämpiä kuin muutama pikseli tasoa kohti, tee reunasta kapeampi.",
+					"Nauhoituksesi ja kamerasi varjot eivät katso mitään, koska ne ovat tarpeeksi kapeita. Tummalla taustakuvalla niihin tulee pahimmillaan porras 9 pikselin välein."
+				]
+			},
+			{
+				"id": "gif",
+				"title": "GIF:llä oli omat renkaansa",
+				"body": [
+					"GIF on vielä hankalampi, koska sen pitää pärjätä [256 värillä](glossary/gif-palette). Mutta se ei rikkonut varjojamme siellä. Kun Grip etsi paletista lähintä väriä, se lajitteli värit ensin neljän tason lokeroihin. Tumman varjon tasot 12, 13, 14 ja 15 tulivat kaikki ulos yhtenä värinä, vaikka paletissa oli niistä jokainen.",
+					"Korjasimme sen samana päivänä kuin varjon. Nyt Grip hakee täsmälleen oikean värin."
+				]
+			},
+			{
+				"id": "check",
+				"title": "Skripti, joka etsii portaita",
+				"body": [
+					"Esikatselu oli huijannut meitä jo kerran, joten samana päivänä kirjoitimme myös pienen skriptin, joka lukee viedyn tiedoston. Se etsii ruudun tummasta osasta vähintään kolmea tasaista kaistaletta peräkkäin, jokainen yhden tai kahden tason päässä edellisestä ja jokainen vähintään 24 pikseliä paksu. Jos se löytää ne, se tulostaa niiden leveyden ja epäonnistuu."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mikä voi vielä porrastua",
+				"body": [
+					"Jos nauhoittamallasi sivulla on oma väriliukunsa, Grip jättää sen sellaiseksi kuin se on, ja enkooderi voi yhä pilkkoa sen portaiksi. Myös taustakuva voi porrastua GIF:ssä. Ja kun video pakataan toisen kerran, kuten monella sivustolla käy lähetyksen jälkeen, siihen voi ilmestyä renkaita, joita tiedostossasi ei ollut."
+				]
+			}
+		],
+		"related": ["glossary/color-banding", "wallpapers/midnight", "features/backgrounds"]
+	}
+}

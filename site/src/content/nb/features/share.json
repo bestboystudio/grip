@@ -1,0 +1,349 @@
+{
+	"file-size": {
+		"title": "Velg en størrelse, så holder videoen seg under den",
+		"description": "Eksporter en video på under 20 MB på Mac, eller under 5, 10 eller 15. Velg størrelsesgrensen først. Uten grense går det opp til 4K i 60 fps.",
+		"lede": "Opplastingsfeltet tar 10 MB, og filen din er på 61. Så du eksporterer den på nytt, mindre, og får 14. Så 11. I Grip velger du grensen før du eksporterer, og det som kommer ut, er under den. Er videoen for lang til det, sier menyen ifra med en gang, før du har ventet på noe som helst.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Slik setter du grensen",
+				"body": [
+					{
+						"steps": [
+							"Trykk på `⇧⌘E` i editoren.",
+							"Velg 5, 10, 15 eller 20 MB under «Størrelsesgrense».",
+							"Se på linjen som dukker opp hvis noe må vike. Den sier hvilken størrelse du får, og hvilken bildefrekvens hvis den også går ned.",
+							"Lagre videoen i en mappe, eller kopier den til utklippstavlen."
+						]
+					},
+					"Neste gang gjør `⌘E` den samme eksporten om igjen, med grensen og alt. Med H.264 får omtrent dette plass:",
+					{
+						"table": {
+							"head": ["Grense", "I 1080p opptil", "Får plass opptil"],
+							"rows": [
+								["5 MB", "39 sekunder", "2 min 45 s"],
+								["10 MB", "1 min 20 s", "5 og et halvt minutt"],
+								["15 MB", "2 minutter", "8 min 20 s"],
+								["20 MB", "2 min 40 s", "11 minutter"]
+							]
+						}
+					},
+					{
+						"list": [
+							"**Trenger du litt mer?** Bytt kodek til HEVC. Da varer 1080p rundt 40\u00a0% lenger, men eldre avspillere kan ikke åpne filen.",
+							"**Vil du bare lime den inn?** «Kopier» på kortet etter et opptak lager en MP4 på under 20 MB uten å spørre deg om noe."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Hvem det passer for",
+				"body": [
+					{
+						"list": [
+							"[**Kundestøtte**](for/support). Skjemaet til leverandøren deres tar 10 MB. Du legger ved 50 sekunder av feilen, og den første filen går gjennom.",
+							"[**Videoskapere**](for/creators). Den i 4K og 60 fps er til kanalen din. Den lille går til en venn som alltid finner skrivefeilen. Du starter begge eksportene og klipper videre.",
+							"[**Utviklere**](for/developers). På gratisplanen til GitHub kan en video i en pull request være på 10 MB. Du velger det én gang, og fra da av lager `⌘E` en fil GitHub godtar. [De andre grensene](guides/github-pull-request-video-size) har vi også skrevet ned.",
+							"[**Testere og QA**](for/qa). Langtidstesten gikk i en time, og en time får ikke plass i 20 MB. Sett den til [8× hastighet](features/speed), så varer den i sju og et halvt minutt, og det får plass."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Slik virker det under panseret",
+				"body": [
+					"Grip gir slipp på så lite som mulig. Først får videoen lavere bitrate. Så går den fra 60 bilder i sekundet til 30, og først etter det blir bildet mindre, ned til 360p.",
+					"På et punkt slutter Grip å senke bitraten. Lavere enn det blir teksten til grøt med en gang du ruller, og da er et mindre bilde som er skarpt, lettere å lese.",
+					"Grip sikter 10\u00a0% under grensen din, for en enkoder treffer ikke alltid der du peker. Er filen fortsatt for stor, lager Grip den på nytt med lavere bitrate, to ganger på det meste.",
+					"Det kan ta lengre tid enn en vanlig eksport. Når Macen er koblet til strøm, er kjølig og har plass på disken, [gjør Grip klar videoen i pausene mens du redigerer](blog/why-the-export-is-done-early), så en del av den kan være ferdig når du ber om den. Med en grense avhenger hvert sekund av hvor lang hele videoen er, så da må Grip begynne fra null.",
+					"Du kan ikke skrive inn ditt eget tall, og listen stopper på 20 MB. En grense gjør heller aldri en fil større. Blir klippet ditt på 3 MB, forblir det på 3 MB."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Hva om videoen min er for lang til grensen?",
+				"answer": "Da sier menyen ifra. Du kan trimme videoen, sette opp hastigheten på den trege delen eller sende [en lenke](features/share-links), som ikke bryr seg om grensen."
+			},
+			{
+				"question": "Må jeg vite hva en kodek er?",
+				"answer": "Nei. H.264 er allerede valgt, og den kan spilles av overalt. HEVC-filer er rundt en tredel mindre, for deg som vet at mottakeren kan åpne dem."
+			},
+			{
+				"question": "Kan jeg virkelig eksportere 4K i 60 fps?",
+				"answer": "Ja, når du ikke har satt noen grense. H.264 stopper på 4096 piksler i bredden eller høyden, så velg HEVC hvis videoen er bredere enn det."
+			},
+			{
+				"question": "Hva koster det?",
+				"answer": "Ingenting, uansett størrelse, og du får ikke vannmerke. Du trenger en Mac med Apple-chip og macOS 15 eller nyere."
+			}
+		],
+		"related": [
+			"guides/video-size-limits",
+			"guides/how-to-make-a-screen-recording-smaller-on-mac",
+			"glossary/bitrate"
+		],
+		"audiences": ["support", "creators", "developers", "qa"]
+	},
+	"gif-export": {
+		"title": "En GIF som holder på fargene og størrelsesgrensen",
+		"description": "Gjør et skjermopptak om til en GIF på Mac, og bestem selv hvor stor den får bli. Du får en GIF i høy kvalitet på under 10 MB, i loop og uten flimmer.",
+		"lede": "Et bilde i en GIF kan ha 256 farger. Appen din har noen flere enn det. Så GIF-en flimrer, skyggene blir til ringer, og nettstedet avviser filen uansett, for den er på 38 MB. Grip velger nye farger når bildet skifter, og holder dem i ro imellom. Du sier hvor mange megabyte GIF-en får være på, og bildet blir laget så det får plass.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Slik lager du en GIF",
+				"body": [
+					{
+						"steps": [
+							"Stopp opptaket. Da dukker det opp et kort.",
+							"Klikk på «GIF» på kortet. Da får du 720p med 15 bilder i sekundet, på under 10 MB.",
+							"Lim den inn. Den ligger allerede på utklippstavlen."
+						]
+					},
+					"Vil du bestemme mer enn det, klikker du på «Rediger», trykker på `⇧⌘E` og setter formatet til GIF.",
+					{
+						"list": [
+							"**Størrelsesgrensen** kan være 5, 10, 15 eller 20 MB, eller ingen.",
+							"**Gjentakelsen** går uendelig, én gang, to ganger eller tre ganger.",
+							"**Bildefrekvensen** går fra 10 til 30. Til et skjema eller en meny holder det med 10, og da kan bildet være større.",
+							"**Er den lengre enn et minutt?** Menyen advarer deg om at den blir stor og treg. Stol på det, og send en MP4."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Hvem det passer for",
+				"body": [
+					{
+						"list": [
+							"[**Vedlikeholdere av åpen kildekode**](for/open-source-maintainers). Noen åpner README-en din og gir den fire sekunder. Da er demoen allerede i gang, og den er under de [10 MB GitHub tar imot](guides/github-readme-video-size).",
+							"[**Utviklere**](for/developers). Feilen er en meny som lukker seg for tidlig. I pull requesten lukker den seg om og om igjen, og revieweren slapp å trykke på noe for å se det.",
+							"[**Dokumentasjonsforfattere**](for/docs-writers). Trinn 3 er «dra kolonnen forbi kanten», og det skjønner ingen av den setningen. Nå går bevegelsen i loop rett ved siden av.",
+							"[**Designere**](for/designers). Toppen av siden din går mykt over fra fersken til rosa. Det gjør den i GIF-en også, der du ellers kunne telt fem striper."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Slik virker det under panseret",
+				"body": [
+					"Det meste av jobben er å velge fargene. Grip beholder ett sett så lenge det passer til det som er på skjermen. Når du går til en annen side, eller det dukker opp en farge som ikke er i settet, lager Grip et nytt. Mens du skriver i et felt, er fargene de samme, så ingenting flimrer.",
+					"Ensfargede flater, som en hvit side eller et grått sidepanel, får den nøyaktige fargen sin først. Gradienter blir blandet av bittesmå prikker i et fast mønster. En prikk som står stille, trenger ikke å lagres på nytt, og Grip lagrer bare den delen av bildet som har endret seg. Tre sekunder der du leser, veier nesten ingenting.",
+					"For å treffe en størrelse lager Grip først hele GIF-en veldig liten, i 240p, og veier den. Det holder ikke å måle begynnelsen, for skjermopptak kommer i rykk og napp. Ingenting skjer på ti sekunder, og så ruller du gjennom et bildegalleri. Etter prøven lager Grip bildet så stort som grensen din tillater.",
+					"Mørke skygger ble til ringer her også før. Vi rundet av fargene for grovt, og det gjør vi ikke lenger.",
+					"Det er ingen lyd, for det har ikke formatet. Du kan ikke skrive inn din egen størrelse eller finjustere fargene. Og hvis bildet måtte ha krympet til under 120 piksler, stopper Grip og ber deg gjøre klippet kortere."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "GIF eller MP4?",
+				"answer": "En GIF til noen få sekunder som skal gå i loop uten at noen trykker på spill av. En MP4 til alt som er lengre enn et minutt, eller som har stemmen din med."
+			},
+			{
+				"question": "Kan jeg lage en GIF av en video jeg har fra før?",
+				"answer": "Ja. Åpne MP4- eller MOV-filen i Grip og eksporter den som GIF."
+			},
+			{
+				"question": "Hvorfor ble GIF-en min mindre enn 720p?",
+				"answer": "Den måtte bli det for å holde seg under grensen. Grip krymper bildet og lar bildefrekvensen og fargene være i fred. Klipp bort noen sekunder, så blir den større."
+			},
+			{
+				"question": "Er det gratis, og går det på Macen min?",
+				"answer": "Det er gratis, også til jobbruk. Det går hvis Macen har Apple-chip og macOS 15 eller nyere."
+			}
+		],
+		"related": [
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif",
+			"guides/mac-screen-recorders-that-make-gifs"
+		],
+		"audiences": ["open-source-maintainers", "developers", "docs-writers", "designers"],
+		"others": ["export"]
+	},
+	"share-links": {
+		"title": "En lenke teamet ditt kan kommentere på",
+		"description": "Send et skjermopptak som en lenke fra Macen. Folk ser det i nettleseren og kommenterer på det nøyaktige sekundet i videoen, helt uten konto.",
+		"lede": "«Sånn omtrent midt i, den blå greia.» Det er tilbakemeldingen du fikk på en fil på ni minutter. Neste gang klikker du på «Lenke» når du stopper opptaket. Så snart videoen er laget, ligger adressen på utklippstavlen, og du kan lime den inn mens opplastingen fortsatt pågår. Den som åpner lenken, kan sette en kommentar på akkurat det sekundet, og på den blå greia.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Slik sender du en lenke",
+				"body": [
+					{
+						"steps": [
+							"Stopp opptaket og klikk på «Lenke» på kortet.",
+							"Den første gangen logger du inn i nettleseren, og det holder med én gang. Du bruker Google eller en kode du får på e-post, så du slipper enda et passord.",
+							"Lim inn lenken. Åpner noen den for tidlig, viser siden hvor langt opplastingen har kommet.",
+							"Åpne siden senere og les det de skrev."
+						]
+					},
+					{
+						"list": [
+							"**I editoren** er det «Del» og så «Lag lenke». Der velger du mellom «Alle med lenken» og «Privat lenke».",
+							"**En privat lenke** er for teamet ditt og for dem du sender den nøyaktige adressen til. Den første lenken til et opptak er av den andre typen, med mindre du velger «Privat lenke» i editoren. Etter det blir en ny videolenke like privat som den nyeste prosjektet fortsatt har, også når du lager den fra kortet. Er det ingen igjen, eller mislyktes opplastingen av den nyeste lenken, går Grip etter det som kom sist: en lenke du laget, også en til selve prosjektet, eller et valg under «Synlighet». «Del» viser hvilken type du får, før du lager lenken. Gjør du en lenke privat senere, får den en ny adresse, og den gamle slutter å virke.",
+							"**Mistet du Wi-Fi?** Opplastingen fortsetter der den stoppet, selv om du avslutter Grip i mellomtiden.",
+							"**Vil du sende selve prosjektet**, bruker du fanen Prosjekt under Del. Den som får det, trenger Grip. Råopptaket følger også med: det du klippet bort, det som ligger [under en maske](features/video-blur), og tastene du trykket på, unntatt i passordfelt."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Hvem det passer for",
+				"body": [
+					{
+						"list": [
+							"[**Designere**](for/designers). «Avstanden er feil.» Kommentaren sitter på 0:42, ved venstre kant av priskortet, så du slipper å skrive tilbake og spørre hvor.",
+							"[**Team på avstand**](for/remote-teams). Konsulenten er ni timer foran dere og har ikke tilgang til noen av verktøyene deres. Konsulenten ser videoen over frokosten og legger igjen to kommentarer, og ingen måtte sende en invitasjon.",
+							"[**Produktledere**](for/product-managers). Saken fra forrige måned lenker fortsatt til feilen. Du ber agenten din [filme rettelsen](features/agent-demos) i nettappen og legge den bak den samme lenken. Nå viser den gamle saken den nye videoen.",
+							"[**Selgere**](for/sales). Du sendte gjennomgangen på torsdag, og på fredag har den fire visninger. Dine egne kollegaer blir ikke talt med, så det er noen hos kunden som ser på.",
+							"[**Team som ikke kan laste opp noe**](for/privacy-first-teams). De fleste opptakene deres forlater aldri Macen. Dette har lov til det, så du lager en privat lenke i editoren. Ingenting var sendt noe sted før det klikket."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Slik virker det under panseret",
+				"body": [
+					"Grip lager MP4-en først og får en adresse til den fra bestboy.dev. Grip kopierer adressen, og først da begynner opplastingen. Det er ventingen på opplastingen som gjør det tregt å dele video, så her kommer lenken først.",
+					"Det som blir lastet opp, er videoen med tittelen og filnavnet, lengden og størrelsen, og ett enkeltbilde til forhåndsvisningen. En demo som agenten din har filmet, har også med kapitlene sine og en GIF. Transkripsjonen blir på Macen din.",
+					"Lenker er gratis så lenge Grip er i tidlig tilgang. Du får 25 opplastinger i måneden, på opptil 2 GB hver, og en lenke varer i 90 dager. Et delt prosjekt teller som en opplasting. Det er ingen grense for visninger og kommentarer.",
+					"Det finnes ingen teller for de 25 i Grip. Vi lot den være for at ingen skal sitte og lure på om et opptak er verdt å dele. Bruker du opp alle, virker lenkene dine fortsatt, og Grip sier hvilken dato du kan laste opp igjen.",
+					"Det er ikke noe passord på en lenke, og visningene er et tall uten navn. Editoren viser hvor mange kommentarer det er, men du leser dem på siden. Og hvis du endrer videoen selv, gir «Ny lenke» deg en ny adresse. Bare en agent kan legge en ny video bak den gamle."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Må den som får lenken, registrere seg?",
+				"answer": "Nei, verken for å se eller for å kommentere. Det er bare du som logger inn."
+			},
+			{
+				"question": "Kan jeg trekke tilbake en lenke?",
+				"answer": "Ja. Åpne «Del» i editoren og klikk på «Slett lenken»."
+			},
+			{
+				"question": "Hva om jeg trenger den lenger enn 90 dager?",
+				"answer": "Opptaket ligger fortsatt på Macen din, så du kan lage en ny lenke fra det. Skal noe ligge ute i årevis, eksporterer du filen og legger den på ditt eget nettsted."
+			},
+			{
+				"question": "Kan jeg dele uten å laste opp noe?",
+				"answer": "Ja. «Kopier» på kortet legger en MP4 [på under 20 MB](features/file-size) på utklippstavlen, og du limer den inn der du vil."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"guides/screen-recorders-with-share-links",
+			"use/send-a-private-link"
+		],
+		"audiences": ["designers", "remote-teams", "product-managers", "sales", "privacy-first-teams"],
+		"others": ["links"]
+	},
+	"private-by-design": {
+		"title": "Dette blir på Macen din, og dette gjør det ikke",
+		"description": "En skjermopptaker for Mac som virker uten nett, og uten konto når du tar opp og redigerer. Se hva som går på nettet og når, og slå av statistikken.",
+		"lede": "Sikkerhetsavdelingen vil vite hvor opptakene havner, og helst på én linje. Her er den: De blir på Macen som lagde dem, til noen deler et av dem. Grip tar opp, redigerer, skriver undertekster (dessverre ikke på norsk) og fjerner bakgrunnen din rett der. Noen få andre ting går på nettet, og hver eneste av dem står i tabellen under.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Dette kan du slå av",
+				"body": [
+					{
+						"steps": [
+							"Trykk på `⌘,` i Grip for å åpne Innstillinger.",
+							"Slå av «Del bruksstatistikk».",
+							"Hopp over innloggingen. Den trenger du bare til lenker."
+						]
+					},
+					{
+						"list": [
+							"**Vil du ikke sende et eneste tall**, setter du `DO_NOT_TRACK=1` før Grip starter for første gang. Statistikken er på til du sier nei.",
+							"**En linje i skallprofilen din** virker bare når du starter Grip fra det skallet. Åpner du Grip fra Dock, setter du variabelen for hele innloggingsøkten eller bruker bryteren.",
+							"**Undertekster trenger én nedlasting.** Talemodellen er på rundt 670 MB og kommer første gang du ber om en transkripsjon. Etter det virker undertekstene på flyet også."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Hvem det passer for",
+				"body": [
+					{
+						"list": [
+							"[**Team som ikke kan laste opp noe**](for/privacy-first-teams). Du deler ut 40 Macer og vil ikke åpne Innstillinger på hver av dem. Sett `DO_NOT_TRACK=1` for innloggingsøkten når du gjør dem klare, så sender ingen av dem bruksstatistikk.",
+							"[**Utviklere**](for/developers). Du trenger ikke å tro på det en nettside sier om dette. Koden ligger [på GitHub](https://github.com/bestboystudio/grip), og `electron/usage.ts` er filen som sender statistikken. Begynn der.",
+							"[**Kundestøtte**](for/support). Adressen til en kunde er med i opptaket. Du [dekker den til](features/video-blur) og klipper videoen på din egen laptop, og det finnes ingen kopi i skyen å føre opp på listen over steder der kundens data ligger.",
+							"[**Lærere**](for/teachers). Du tar opp arbeidsarket og legger filen på skolens fellesområde. Det er 28 elever som slipper en ny konto, og én lærer."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Hva som går på nettet, og når",
+				"body": [
+					{
+						"table": {
+							"head": ["Hva", "Når", "Hvor"],
+							"rows": [
+								["Søk etter oppdateringer, med en tilfeldig ID, og nedlastingene", "Ved oppstart, og så rundt hver fjerde time", "`github.com`"],
+								["Talemodellen", "Én gang, til den første transkripsjonen du eller agenten din ber om", "`huggingface.co`"],
+								["Bruksstatistikk", "Mens du bruker Grip, med mindre du har slått den av", "`bestboy.dev`"],
+								["Kontoen din", "Når du logger inn eller ut, og hver gang du åpner et opptak i editoren mens du er logget inn", "`bestboy.dev`"],
+								["En video eller et prosjekt du deler, med tittelen og ett enkeltbilde", "Når du eller agenten din lager lenken. En opplasting som ble avbrutt, fortsetter når Grip åpnes igjen", "`bestboy.dev`"],
+								["Endringer i en lenke, og hvor mange visninger og kommentarer den har", "Når du endrer hvem som kan se den, sletter lenken eller åpner Del", "`bestboy.dev`"],
+								["Kommentarer på en lenke", "Når agenten din leser dem eller svarer på dem", "`bestboy.dev`"],
+								["Et prosjekt noen har sendt deg", "Når du åpner lenken deres i Grip", "Adressen i lenken deres"],
+								["En side agenten din filmer", "Mens den filmer", "Den siden"]
+							]
+						}
+					},
+					"Bruksstatistikken er tellinger. Én sier at et opptak ble avsluttet, hvor langt det var, og om kameraet var på. En annen sier at du eksporterte en GIF. Grip teller også dagene du bruker appen, og hvilke trinn du kom til i oppsettet. Versjonen av Grip og macOS blir med, sammen med kontoen din hvis du er logget inn, og en tilfeldig ID hvis du ikke er det. Filnavn, filbaner og det som er i bildet, blir ikke med.",
+					"Når du slår av statistikken, sier en siste telling fra om det, uten ID, og ID-en blir slettet.",
+					"Det finnes ingen bryter for oppdateringene, og `DO_NOT_TRACK` stopper dem ikke. Vi vil heller si det her enn at du skal finne det i en brannmurlogg.",
+					"Krasjrapporter blir liggende i en mappe på Macen din, og Grip sender dem aldri. Kobler du til en agent, snakker den med Grip på Macen din. Det agentappen sender til de som lager den, er mellom deg og dem."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kan jeg bruke Grip helt uten internett?",
+				"answer": "Ja, til å ta opp, redigere og eksportere. Hent talemodellen mens du er på nett hvis du vil ha undertekster. Lenker trenger selvfølgelig nett."
+			},
+			{
+				"question": "Hvor ligger egentlig filene mine?",
+				"answer": "Opptakene ligger i `~/Movies/Grip`. Grip tar også vare på de siste hundre skjermbildene dine i sin egen mappe i Application Support, og originalene til dem du har tegnet på."
+			},
+			{
+				"question": "Hva med en video jeg faktisk har delt?",
+				"answer": "Den ligger på bestboy.dev, og lenken virker i 90 dager eller til du sletter den. Delte du prosjektet, fulgte råopptaket med. [Lenker til deling](features/share-links) har detaljene."
+			},
+			{
+				"question": "Bruker Grip en server for å fjerne bakgrunnen min?",
+				"answer": "Nei. macOS kan finne en person i et bilde på egen hånd, og det er det Grip bruker."
+			},
+			{
+				"question": "Hva kjører Grip på?",
+				"answer": "Macer med Apple-chip og macOS 15 eller nyere. Det er gratis og har åpen kildekode."
+			}
+		],
+		"related": [
+			"use/record-what-cannot-leave",
+			"guides/screen-recorders-that-keep-video-on-your-mac",
+			"glossary/on-device"
+		],
+		"audiences": ["privacy-first-teams", "developers", "support", "teachers"],
+		"others": ["storage"]
+	}
+}

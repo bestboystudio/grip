@@ -6,6 +6,7 @@
      sleeps once nothing moves. -->
 <script lang="ts">
   import { onMount } from 'svelte'
+  import { list, number, t } from '../../shared/i18n.ts'
   import { EASE_GLIDE, EASE_OUT, still } from '../../ui/motion.ts'
   import { OPEN_DELAY } from '../../ui/tooltip.ts'
 
@@ -16,10 +17,10 @@
 
   // ponytail: measured once, 0.13 s of CPU in 120 s across all seven processes of a Grip waiting in the menu bar.
   // Measure again when what runs while Grip waits changes (a timer, a poll).
-  const IDLE_CPU = '0.1%'
+  const cpu = $derived(number(0.001, { style: 'percent', maximumFractionDigits: 1 }))
   // The shortcut lives in Grip's process (electron/shell/recorder.ts): no Grip, no shortcut.
-  const pledge = $derived([keys ? `${keys} works after a restart` : 'In the menu bar after a restart', 'No window at login', 'No Dock icon', `${IDLE_CPU} CPU while I wait`])
-  const cost = $derived(keys ? `After a restart, ${keys} does nothing until you open Grip.` : 'After a restart, Grip is not in the menu bar until you open it.')
+  const pledge = $derived([keys ? t('{keys} works after a restart', { keys }) : t('In the menu bar after a restart'), t('No window at login'), t('No Dock icon'), t('{cpu} CPU while I wait', { cpu })])
+  const cost = $derived(keys ? t('After a restart, {keys} does nothing until you open Grip.', { keys }) : t('After a restart, Grip is not in the menu bar until you open it.'))
   const reason = $props.id()
 
   type Mood = 'plain' | 'calm' | 'alert' | 'sad' | 'sleep' | 'happy'
@@ -72,7 +73,7 @@
   function speak(text: string, hold: number) {
     swap(text)
     clearTimeout(backTimer)
-    backTimer = later(() => swap('Open at login'), hold)
+    backTimer = later(() => swap(t('Open at login')), hold)
   }
   function feel(m: Mood, ms: number) {
     transient = m
@@ -155,7 +156,7 @@
     reach('off')
     feel('sad', 1600)
     show(costPane)
-    speak('Okay, it’s off.', 2400)
+    speak(t('Okay, it’s off.'), 2400)
   }
   /** On again, and glad of it the first time. */
   function keep(step = 'back_on') {
@@ -165,13 +166,13 @@
     hop.v = -190
     feel('happy', 1800)
     hearts()
-    speak('Yay! Thank you.', 2200)
+    speak(t('Yay! Thank you.'), 2200)
   }
   /** After that, a switch like any other: whatever it felt or said last ends with the press. */
   function quiet() {
     transient = null
     clearTimeout(backTimer)
-    swap('Open at login')
+    swap(t('Open at login'))
   }
 
   function hearts() {
@@ -359,16 +360,16 @@
 </script>
 
 <div class="login" bind:this={login}>
-  <span class="say" bind:this={say} aria-live="polite"><span bind:this={line}>Open at login</span></span>
+  <span class="say" bind:this={say} aria-live="polite"><span bind:this={line}>{t('Open at login')}</span></span>
   <div class="wrap" bind:this={wrap}>
-    <button class="sw" bind:this={sw} role="switch" aria-checked={checked} aria-label="Open at login" aria-describedby={reason} data-mood={mood} onclick={key} onfocus={focus} onblur={blur}>
+    <button class="sw" bind:this={sw} role="switch" aria-checked={checked} aria-label={t('Open at login')} aria-describedby={reason} data-mood={mood} onclick={key} onfocus={focus} onblur={blur}>
       <span class="knob" bind:this={knob}><span class="face" class:blink={blinking} bind:this={face}><i class="eye l"></i><i class="eye r"></i></span></span>
     </button>
     <!-- Its cards show what its description says. Keys reach "Keep it on" by pressing the switch itself. -->
     <div class="bubble" bind:this={bubble} aria-hidden="true" hidden>
       <div class="pane" bind:this={pledgePane}>
         <div class="bhead">
-          <span>My promise</span>
+          <span>{t('My promise')}</span>
           <b class="count"
             ><span class="roll" bind:this={roll}
               ><span class="digits" bind:this={digits} style:translate="0 {-DIGIT_PX * ticked}px">{#each Array(pledge.length + 1) as _, n (n)}<span>{n}</span>{/each}</span></span
@@ -385,7 +386,7 @@
           {/each}
         </ul>
         <div class="sign">
-          <span>Signed,</span>
+          <span>{t('Signed,')}</span>
           <!-- The hand is upright, slanted by its group; the heart and the dot sit where the slant puts the tail's end
                (50, 18.5) and the i's top (27.4, 7.6). -->
           <svg class="sig" viewBox="-2 0 66 30"
@@ -401,14 +402,14 @@
         </div>
       </div>
       <div class="pane" bind:this={costPane} hidden>
-        <div class="bhead"><span>Off at login</span></div>
+        <div class="bhead"><span>{t('Off at login')}</span></div>
         <p class="why">{cost}</p>
-        <div class="bfoot">On, I wait in the menu bar at {IDLE_CPU} CPU.</div>
-        <button class="keep" tabindex="-1" onclick={() => keep('kept')}>Keep it on</button>
+        <div class="bfoot">{t('On, I wait in the menu bar at {cpu} CPU.', { cpu })}</div>
+        <button class="keep" tabindex="-1" onclick={() => keep('kept')}>{t('Keep it on')}</button>
       </div>
     </div>
   </div>
-  <span class="reason" id={reason}>{checked ? `${pledge.join('. ')}.` : cost}</span>
+  <span class="reason" id={reason}>{checked ? list(pledge) : cost}</span>
 </div>
 
 <style>

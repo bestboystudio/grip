@@ -65,6 +65,7 @@ export interface Click {
   y: number
   age: number // seconds since the click in output time
   style: Style['cursor']['click']
+  unit: number // px per unit of its effect (CLICK_FX): the scene's unit, less in Crop's Fit (fitScale)
 }
 
 /** A stroke drawn on screen while recording, as far as it was drawn by t. */

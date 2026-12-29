@@ -1,0 +1,332 @@
+{
+	"one-shortcut": {
+		"title": "Um atalho só para capturas e gravações",
+		"description": "Troque o atalho de print do Mac por um que também grava a tela. Aperte e arraste sobre uma área: ⌘C copia uma imagem, e ↩︎ começa um vídeo.",
+		"lede": "O erro aparece na tela por mais ou menos um segundo. Você gasta esse segundo lembrando qual app tira o print e qual grava. No Grip tem um atalho só, e ele pode ser o `⇧⌘5` que os seus dedos já conhecem. A tela congela, você arrasta sobre o erro e só então decide: `⌘C` copia uma imagem, `↩︎` começa um vídeo.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "take",
+			"alt": "Uma lista de clientes em uma tela congelada. Uma área é selecionada, uma seta aponta para Payment failed, um e-mail fica pixelado e a imagem é copiada. Depois a mesma área é gravada enquanto um círculo vermelho é desenhado em volta de Payment failed, e aparece um cartão com Copy, GIF, Link e Edit.",
+			"caption": "Primeiro uma imagem, depois um vídeo do mesmo lugar, com o mesmo atalho."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Passo a passo",
+				"body": [
+					{
+						"steps": [
+							"Ative **Gravar com `⇧⌘5`** nos Ajustes, ou defina ali as suas próprias teclas.",
+							"Aperte o atalho quando o que você quer mostrar estiver na tela.",
+							"Arraste sobre a parte que interessa.",
+							"Aperte `⌘C` para copiar uma imagem, ou `↩︎` para gravar.",
+							"Se estiver gravando, aperte o mesmo atalho para parar."
+						]
+					},
+					{
+						"list": [
+							"**A sua última área continua lá.** Ela aparece contornada, com a etiqueta “Última área”. Clique nela para selecionar de novo.",
+							"**Abre do jeito que você deixou.** Se da última vez você capturou uma janela, o Grip começa pelas janelas. O botão de origem, na barra de ferramentas, também tem áreas, telas e [um iPhone ou iPad no cabo](features/record-iphone).",
+							"**Para um vídeo, aperte `↩︎` antes de desenhar.** Depois que você escolhe uma ferramenta de desenho, vira imagem, e `↩︎` copia.",
+							"**`Esc` fecha,** e nada fica salvo."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Para quem serve",
+				"body": [
+					{
+						"list": [
+							"[**Devs**](for/developers). Um aviso com o stack trace desliza para dentro da tela e já vai sumir. Você aperta as teclas, e agora ele faz parte de uma tela congelada. Arraste em volta dele quando quiser.",
+							"[**Quem programa com agentes**](for/agents). Quinta rodada com o mesmo card quebrado. A sua última área está contornada onde você deixou, então é um clique, `⌘C` e colar no chat.",
+							"[**Times de suporte**](for/support). Você queria mandar uma imagem da janela de impressão. Aí percebe que o problema começa depois do clique. Aperte `↩︎` na área que já está ali e mostre o clique.",
+							"[**QA e testes**](for/qa). O menu suspenso fecha assim que você clica em qualquer outro lugar. Abra o menu, aponte para a linha errada e aperte o atalho. Ele sai na imagem, com essa linha ainda destacada."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Como funciona por dentro",
+				"body": [
+					"O Grip espera na barra de menus com a camada já carregada, uma para cada tela. É assim que ela aparece 8 ms depois das teclas. A imagem congelada chega um instante depois, porque o macOS precisa de uns 100 ms para entregar uma tela inteira. Quando esperávamos essa imagem antes de mostrar qualquer coisa, cada abertura levava 200 ms.",
+					"Nesse primeiro instante, o mouse passa direto pela camada, e ela não mexe no teclado. O app que está embaixo nem fica sabendo que algo abriu por cima. É por isso que os menus continuam abertos na imagem.",
+					"A sua última área volta como um contorno e nada mais. As janelas mudam de lugar entre uma gravação e outra. Se a área voltasse selecionada, um `↩︎` apressado gravaria o lugar errado.",
+					"O `⇧⌘5` é do macOS. A opção nos Ajustes desativa o atalho do próprio Mac enquanto o Grip está aberto, e não precisa de permissão para isso. Encerre o Grip ou escolha outras teclas, e ele volta a funcionar. Se você prefere apertar as teclas no campo do atalho, permita antes “System & App Protection Override” (“Acessibilidade” antes do macOS 27, “Controle do Dispositivo e Acesso a Dados” antes do 27.3). Sem isso, o campo não ouve as teclas que o macOS guarda para si.",
+					"Não tem atalho padrão, porque cada pessoa procura teclas diferentes. Você escolhe as suas na configuração inicial. Um atalho curto como `⌘4` também serve, mas aí nenhum outro app recebe essas teclas, e o Grip avisa na hora da escolha."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Os outros atalhos de captura do Mac continuam funcionando?",
+				"answer": "Continuam. O Grip só pega as teclas que você dá a ele, então `⇧⌘3` e `⇧⌘4` ficam com o macOS. [Veja como mudar esses dois](guides/how-to-change-screenshot-shortcuts-on-mac)."
+			},
+			{
+				"question": "A barra do próprio Mac já não faz as duas coisas?",
+				"answer": "Faz, a do `⇧⌘5` captura e grava. [Esta página](vs/macos-screenshot) põe as duas ferramentas lado a lado, para você ver se precisa trocar."
+			},
+			{
+				"question": "E se eu tiver duas telas?",
+				"answer": "As duas congelam, e a barra de ferramentas segue o cursor até aquela em que você está trabalhando."
+			},
+			{
+				"question": "Quanto custa e do que eu preciso?",
+				"answer": "É grátis, inclusive para trabalho, e não tem conta. Você precisa de um Mac com Apple Silicon e do macOS 15 ou mais recente."
+			}
+		],
+		"related": ["guides/how-to-change-screenshot-shortcuts-on-mac", "guides/mac-screenshot-shortcuts", "use/show-your-agent"],
+		"audiences": ["developers", "agents", "support", "qa"]
+	},
+	"exact-area": {
+		"title": "Escolha uma área no pixel exato",
+		"description": "Faça uma captura de tela com dimensões exatas no Mac. Digite o tamanho, trave a proporção e leia cada espaço em pixels, como em uma régua.",
+		"lede": "44 pixels de espaço à direita, 26 embaixo. Dá para ver que tem algo torto, então você recorta de novo, e agora entorta para o outro lado. No Grip, linhas azuis contam os pixels enquanto você arrasta. Segure `⇧` em um canto, e os dois espaços ficam iguais.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Uma área é arrastada em volta de uma janela e empurrada para além da borda da tela, e a tela recua para abrir espaço. Uma lupa mostra o canto da janela, com linhas azuis que marcam 44 e 26 pixels. Com Shift apertado, as duas linhas marcam o mesmo número.",
+			"caption": "44 e 26. Aí entra o `⇧`, e os dois ficam iguais."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Como acertar a medida",
+				"body": [
+					{
+						"steps": [
+							"Aperte o seu atalho e arraste mais ou menos em volta do que você quer.",
+							"Pegue um canto e leia os dois números.",
+							"Segure `⇧` para deixar os dois iguais e continue arrastando até ter o espaço que você quer.",
+							"Segure `Z` quando precisar ver pixel por pixel.",
+							"Aperte `⌘C`."
+						]
+					},
+					{
+						"list": [
+							"**Dá para digitar o tamanho.** Embaixo da área tem dois campos. Ponha 1200 no primeiro e aperte `↩︎`.",
+							"**Dá para travar a proporção.** Escolha 16:9, 4:3, 1:1 ou 9:16 ao lado do tamanho. A próxima área que você desenhar mantém a escolha.",
+							"**Uma janela também muda de tamanho.** Escolha “Janela” como origem e depois uma proporção no cartão. Em 16:9, o Grip deixa a janela com 1920 por 1080 pontos, ou com o próximo tamanho comum que cabe na sua tela.",
+							"**Uma janela na borda pode ganhar margem.** Empurre a área contra a borda da tela e segure ali por meio segundo. A tela recua, e o seu papel de parede continua além da borda."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Para quem serve",
+				"body": [
+					{
+						"list": [
+							"[**Designers**](for/designers). O card pende para um lado, e você quer saber quanto. Ponha o canto da área logo dentro do canto do card. As linhas vão até o texto e marcam 44 e 26, e o seu comentário já está escrito.",
+							"[**Quem escreve documentação**](for/docs-writers). O capítulo 4 tem onze imagens, e todas deveriam ter a largura da coluna. Você digita 1200 uma vez. Nas outras dez, clica na sua última área.",
+							"[**QA e testes**](for/qa). Essa borda tem um pixel ou dois? Segure `Z` em cima dela e conte, antes de abrir um bug.",
+							"[**Founders solo**](for/founders). O seu app está colado na borda da tela, e a imagem do lançamento precisa respirar. Empurre a área contra essa borda, e a janela ganha uma margem que nunca teve.",
+							"[**Devs**](for/developers). O README precisa de uma janela. Escolha “Janela”, aperte `⌘C`, e ela sai sozinha, com cantos transparentes. O app de chat que está atrás fica de fora."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Como funciona por dentro",
+				"body": [
+					"Quando a tela congela, o Grip percorre a imagem e marca cada lugar em que um pixel é bem diferente do vizinho. As linhas azuis param nessas marcas. Uma sombra suave muda pouco demais de um pixel para o outro, então a linha passa direto por ela e para no card que faz a sombra.",
+					"Só aparecem linhas nos lados que você está arrastando. Quatro de uma vez é ruído. E nada gruda sozinho, porque uma área que pula para a borda por conta própria briga com a sua mão. O `⇧` está ali para quando você quer essa ajuda.",
+					"A lupa do `Z` deixa tudo seis vezes maior, e o cursor continua no pixel que você está mirando. No começo, ela aparecia sozinha sempre que você ia mais devagar. Cobria justamente o que você queria enquadrar, então agora ela espera a tecla.",
+					"O espaço extra além da borda da tela é a sua própria imagem de mesa, espelhada para não ter emenda. Se uma janela passa da borda, ela continua cortada ali. E esse espaço só existe nas capturas. Uma gravação para na borda da tela, e a margem em volta você adiciona depois, no editor.",
+					"Um tamanho digitado não fica travado. Se você arrastar uma alça depois, o número muda junto. Para mover a área e manter o tamanho, arraste pelo meio."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "São pixels de verdade ou pontos?",
+				"answer": "Pixels de verdade. Em uma tela Retina, são dois para cada ponto, então um espaço que marca 24 é 12 no seu CSS."
+			},
+			{
+				"question": "Dá para usar só como régua, sem fazer captura?",
+				"answer": "Dá. Arraste, leia o número e aperte `Esc`. [Este guia](guides/how-to-measure-pixels-on-a-mac-screen) mostra como."
+			},
+			{
+				"question": "Dá para gravar em um tamanho exato?",
+				"answer": "Dá. Aperte `↩︎` em vez de `⌘C`. A área precisa estar toda na tela, sem nada além da borda."
+			},
+			{
+				"question": "Em quais Macs o Grip funciona?",
+				"answer": "Nos que têm Apple Silicon, com macOS 15 ou mais recente. É grátis e não pede conta."
+			}
+		],
+		"related": ["guides/how-to-measure-pixels-on-a-mac-screen", "use/docs-screenshots", "use/prove-a-layout-gap"],
+		"audiences": ["designers", "docs-writers", "qa", "founders", "developers"]
+	},
+	"screenshot-editor": {
+		"title": "Dê um trato na captura de tela antes de postar",
+		"description": "Coloque um degradê ou um papel de parede atrás de uma captura de tela no Mac. Arredonde os cantos, ponha uma sombra e copie um print pronto para postar.",
+		"lede": "O seu app é branco. O feed é branco. Você posta uma captura, e ninguém sabe onde a página termina e o seu app começa. Clique em “Editar” no cartão que aparece depois da captura, escolha um papel de parede e arredonde os cantos. `⌘C` copia o resultado, com todos os pixels que ela tinha.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "screenshot-background",
+			"alt": "A captura de um calendário semanal está aberta no editor do Grip. O cursor passa pelos papéis de parede, e cada um aparece atrás da captura até que um clique escolhe um deles. Os cantos são arredondados, entra uma sombra, e o cursor para em Copy.",
+			"caption": "Aponte para um papel de parede para experimentar. Clique para ficar com ele."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Como fazer",
+				"body": [
+					{
+						"steps": [
+							"Faça uma captura com o seu atalho e `⌘C`.",
+							"Clique em **Editar** no cartão, no canto da tela.",
+							"Abra a aba Fundo, depois “Papel de parede”, e passe o cursor pelas miniaturas.",
+							"Clique na que mais agradar e arraste “Cantos” e “Sombra”.",
+							"Aperte `⌘C` para copiar, ou `⌘S` para salvar na Mesa."
+						]
+					},
+					{
+						"list": [
+							"**Imagem antiga também serve.** Solte um PNG no ícone do Grip, na barra de menus ou no Dock.",
+							"**Escolha a proporção do feed.** 16:9, 4:5, 1:1, 9:16 ou os seus próprios números. “Auto” e 16:9 mostram inteira uma captura larga, com o papel de parede em volta. Em 4:5, 1:1 e 9:16, ela ocupa a altura toda, e os lados ficam de fora. Para mostrar tudo em uma dessas três, clique em “Recortar”, escolha a proporção e depois “Ajustar”. A captura sai menor.",
+							"**Dá para salvar o visual como preset.** A próxima captura fica igual com um clique.",
+							"**O que você desenhou continua solto.** Uma seta feita antes de copiar abre aqui como seta. Faça uma curva nela, ou arraste um retângulo para outro lugar."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Para quem serve",
+				"body": [
+					{
+						"list": [
+							"[**Founders solo**](for/founders). O post do lançamento está escrito, sai em um minuto, e a imagem é uma janela pelada. Você põe um papel de parede e uma sombra, copia e clica em “Postar”.",
+							"[**Designers**](for/designers). Alguém manda um PNG da nova página de cadastro. Você solta no Grip e passa o cursor por dez papéis de parede, e a imagem vai mudando junto. Nada fica escolhido até você clicar.",
+							"[**Devs**](for/developers). A imagem do README está pronta, e só agora você vê que a seta cobre o número da versão. Você empurra a seta um pouquinho e copia de novo. Não precisa deixar o app daquele jeito outra vez.",
+							"[**Quem faz vídeos**](for/creators). O feed quer 4:5, e a sua captura tem a largura da tela. Clique em “Recortar”, escolha 4:5 e “Preencher”, e arraste o recorte até a parte que importa."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Como funciona por dentro",
+				"body": [
+					"Uma captura abre no mesmo editor que um vídeo, como um vídeo que nunca se mexe. A linha do tempo some, e sobram duas abas: Presets e Fundo. O código que põe um papel de parede atrás de uma gravação é o mesmo que põe atrás da sua imagem, então o post e o vídeo do lançamento podem combinar.",
+					"São [166 papéis de parede](wallpapers), e nenhum deles é um arquivo de imagem. O chip gráfico do Mac desenha cada um no tamanho certo, então ele fica tão nítido atrás de uma tela 5K inteira quanto atrás de uma janelinha. Um degradê, uma cor lisa ou uma imagem sua também servem.",
+					"A sua captura não encolhe para caber. A imagem cresce em volta dela, e o tamanho final aparece acima da prévia. O limite é um só: 8000 pixels no lado maior. Ponha muita margem em volta de uma tela enorme, e a partir desse ponto a imagem inteira diminui.",
+					"Se você escolhe um papel de parede quando não tem margem, o Grip adiciona um pouco, senão você nunca veria o papel de parede. Um “Desfazer” só tira os dois.",
+					"Clique em “Editar” na mesma captura amanhã, e abre o mesmo projeto, com tudo o que você fez nele. Se cada clique criasse um projeto novo, as suas edições pareceriam perdidas.",
+					"O editor abre arquivos PNG e salva arquivos PNG, nada mais. Também não tem link para compartilhar uma imagem. Você copia ou salva."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Dá para abrir um JPEG?",
+				"answer": "Não dá, só um PNG. Abra o JPEG no app Pré-Visualização, exporte como PNG e solte esse arquivo no Grip."
+			},
+			{
+				"question": "Onde fica a imagem editada?",
+				"answer": "Em um projeto na pasta Grip, dentro de Filmes, no seu Mac. Ela aparece também em “Recentes”, na barra de menus."
+			},
+			{
+				"question": "O Grip põe o logo dele na imagem?",
+				"answer": "Não põe. O Grip não tem marca d’água e é grátis, inclusive para trabalho."
+			},
+			{
+				"question": "Dá para colocar em uma moldura de notebook?",
+				"answer": "Dá. A mesma aba tem um MacBook, um iPhone e um iPad. Os detalhes estão em [molduras de aparelho](features/device-frames)."
+			},
+			{
+				"question": "Onde o Grip funciona?",
+				"answer": "Em um Mac com Apple Silicon e macOS 15 ou mais recente."
+			}
+		],
+		"related": ["guides/how-to-add-a-background-to-a-screenshot-on-mac", "use/post-your-progress", "guides/mac-screenshot-apps"],
+		"audiences": ["founders", "designers", "developers", "creators"]
+	},
+	"result-card": {
+		"title": "Um cartão depois de gravar: copiar, GIF, link, editar",
+		"description": "Copie uma gravação de tela no Mac, ou crie um GIF ou um link, direto de um cartãozinho. “Recentes” reabre a sua última captura ou gravação.",
+		"lede": "Quando você para uma gravação no Grip, nenhum editor abre. Aparece um cartãozinho no canto com quatro botões: “Copiar”, “GIF”, “Link” e “Editar”. Clique em “Copiar”, cole o vídeo onde precisar e pronto. Se você ignorar o cartão, ele vai embora depois de 4 segundos. A gravação espera em “Recentes”, na barra de menus.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "take",
+			"alt": "Uma captura é copiada, e um cartão no canto diz Copied to clipboard, com um botão Save to Desktop. Depois o mesmo lugar é gravado, e um segundo cartão mostra a gravação, de 7 segundos, com Copy, GIF, Link e Edit sobre a imagem.",
+			"caption": "Um cartão depois da imagem, e outro depois do vídeo."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Como usar o cartão",
+				"body": [
+					{
+						"steps": [
+							"Aperte o seu atalho para parar a gravação.",
+							"Leve o cursor até o cartão. Os botões aparecem sobre a imagem.",
+							"Clique em **Copiar**, **GIF** ou **Link**.",
+							"Espere o sinal de certo e cole."
+						]
+					},
+					{
+						"list": [
+							"**Uma captura já está copiada.** O `⌘C` cuidou disso. O cartão dela tem “Salvar na Mesa” e “Editar”, para [colocar um fundo](features/screenshot-editor).",
+							"**A prévia é um arquivo.** Arraste para outro app e solte. Em uma gravação, clique antes em “Copiar” ou “GIF”, porque o arquivo só existe depois disso.",
+							"**O cartão fica enquanto o cursor está nele,** e enquanto está criando alguma coisa. Se você fechar antes, o Grip continua e avisa quando o vídeo chega à área de transferência.",
+							"**Tarde demais?** Clique com o botão direito no Grip, na barra de menus, e abra “Recentes”. Clique em uma gravação, e o cartão dela volta."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Para quem serve",
+				"body": [
+					{
+						"list": [
+							"[**Times de suporte**](for/support). O cliente continua no chat e continua sem achar a exportação. Você grava uma vez, clica em “Copiar” e cola um MP4 com menos de 20 MB antes da próxima mensagem dele.",
+							"[**Devs**](for/developers). A issue precisa mostrar a tela piscando, e um GIF toca ali mesmo, na página. Você clica em “GIF” e cola um arquivo com menos de 10 MB, sem nenhum conversor no meio.",
+							"[**Times remotos**](for/remote-teams). Falta um minuto para o envio terminar, e o link já está na área de transferência. Você manda a mensagem agora, enquanto ainda lembra qual era o assunto.",
+							"[**QA e testes**](for/qa). “Você ainda tem aquela gravação de ontem?” Abra “Recentes” e procure em “Ontem”. É a terceira miniatura, a do cabeçalho quebrado.",
+							"[**Quem programa com agentes**](for/agents). O seu agente quer um arquivo, e você tem uma imagem na área de transferência. Arraste a prévia do cartão para a janela do agente. A sua mesa continua tão vazia quanto antes."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Como funciona por dentro",
+				"body": [
+					"Cada botão tem um ajuste só, que já escolhemos por você. “Copiar” cria um MP4 em 1080p que precisa [ficar abaixo de 20 MB](features/file-size). Uma gravação de dois minutos e meio ainda cabe nesse tamanho. Depois disso a imagem diminui, e em algum ponto além dos onze minutos o Grip avisa que a gravação é longa demais.",
+					"[Um GIF](features/gif-export) sai em 720p, a 15 quadros por segundo. Se passar de 10 MB, o Grip diminui a imagem e tenta de novo. Para escolher os números por conta própria, use “Editar”.",
+					"Com “Link”, o Grip primeiro cria o vídeo e depois pede o endereço, antes de enviar qualquer coisa. Assim dá para colar o link com o envio ainda em andamento. Compartilhar parece lento quando você precisa esperar olhando uma barra de progresso.",
+					"Antes, o cartão ficava até você fechar. Depois de cada gravação, lá estava ele em cima do seu trabalho, então agora ele vai embora sozinho.",
+					"“Recentes” guarda as suas últimas cem capturas e gravações, e os seus projetos, com as datas que você conhece do Finder. A primeira versão guardava cinco, e à tarde as gravações da manhã já tinham sumido. Quando uma captura sai do fim da lista, o Grip apaga a cópia dele. As que você salvou na Mesa ficam, e todas as gravações também."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "O que eu colo, um vídeo ou uma imagem dele?",
+				"answer": "O vídeo. “Copiar” põe um arquivo MP4 de verdade na área de transferência, então ele entra em um chat ou em um e-mail como qualquer outro arquivo."
+			},
+			{
+				"question": "Onde ficam as minhas gravações?",
+				"answer": "Na pasta Grip, dentro de Filmes, no seu Mac. O Grip não apaga nenhuma, então jogue fora as que você não quer mais."
+			},
+			{
+				"question": "Preciso de uma conta?",
+				"answer": "Só para “Link”. Você entra uma vez, e quem assiste não precisa de conta. Os links duram 90 dias, e [esta página](features/share-links) mostra os limites."
+			},
+			{
+				"question": "Onde o Grip funciona?",
+				"answer": "Em um Mac com Apple Silicon e macOS 15 ou mais recente. É grátis, inclusive para trabalho."
+			}
+		],
+		"related": ["use/answer-a-ticket", "guides/slack-video-size", "guides/how-to-change-where-screenshots-save-on-mac"],
+		"audiences": ["support", "developers", "remote-teams", "qa", "agents"]
+	}
+}

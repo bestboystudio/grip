@@ -1,11 +1,12 @@
 // Closing editor windows without losing edits. A closing editor saves first: ask(win) sends
 // "editor:close", and the page answers with why its save failed ('' once everything is on disk).
 // Saved: the window closes, or the quit it interrupted resumes once every editor is done. Not saved,
-// or no answer in time: the user picks Save Again, Discard Edits, or Cancel; Cancel keeps the window
+// or no answer in time: the user picks Save Again, Discard Changes, or Cancel; Cancel keeps the window
 // open and cancels the quit. An editor edited again after it saved for a quit saves again before it
 // goes. Edits are never dropped without asking.
 // Pure: no electron imports, so node:test can run it.
 import { log } from '../log.ts'
+import { t } from '../../src/shared/i18n.ts'
 
 export type Choice = 'save' | 'discard' | 'cancel'
 
@@ -21,7 +22,7 @@ export interface Io<W> {
   name(win: W): string
 }
 
-export const NO_ANSWER = 'The window didn’t respond, so Grip can’t tell whether they were saved.'
+export const noAnswer = () => t('The window did not respond, so Grip cannot tell whether they were saved.')
 
 export function editorCloser<W extends object>(io: Io<W>, timeout = 5000) {
   let closable = new WeakSet<W>() // saved or discarded: its next close goes through
@@ -30,7 +31,7 @@ export function editorCloser<W extends object>(io: Io<W>, timeout = 5000) {
 
   function request(win: W) {
     let settled = false
-    const timer = setTimeout(() => answer(NO_ANSWER), timeout)
+    const timer = setTimeout(() => answer(noAnswer()), timeout)
     async function answer(error: string) {
       if (settled) return
       settled = true

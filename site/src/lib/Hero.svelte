@@ -1,7 +1,7 @@
 <!-- The hero: the headline with its quiet second sentence, what Grip does in two lines under it, and Grip's editor on
      its lit plate, playing a take a visitor can scrub, pause, and give another wallpaper (Editor.svelte). The landing
-     page adds its buttons beside the headline, under a pill with what Grip costs and needs. As a card it is the Open
-     Graph image's source (`/og`): settled, the editor's still, tighter around the headline alone. -->
+     page adds its buttons beside the headline, under a pill with what Grip costs and needs. As a card it is the source
+     of the Open Graph image (`/og`, `/pl/og`): settled, the editor's still, tighter around the headline alone. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Editor, { still } from './Editor.svelte';
@@ -10,16 +10,22 @@
 	import Media from './Media.svelte';
 	import { HEADLINES, shown } from './headline.ts';
 
-	type Props = { card?: boolean; children?: Snippet };
+	// `title` is the headline's two lines. In English a visitor under test reads another one (`headline.ts`).
+	type Props = {
+		title: readonly string[];
+		alt: string;
+		sub?: string;
+		eyebrow?: string;
+		tested?: boolean;
+		card?: boolean;
+		children?: Snippet;
+	};
 
-	let { card = false, children }: Props = $props();
+	let { title, alt, sub, eyebrow, tested = false, card = false, children }: Props = $props();
 
 	const HORIZON: readonly Layer[] = [{ box: [0, -0.46, 1, 0.9], peak: [0.42, 0.86], start: 0.18 }];
-	const ALT =
-		'Grip’s editor playing a 5-second take of a deployments dashboard: the view zooms in as the cursor glides to Deploy, the click swells and starts a build, and the view follows the cursor back to the build’s status as it turns Ready. The timeline under it holds the zooms Grip made.';
 	let lit = $state(false);
-	// The card is the Open Graph image, the same for every visitor.
-	const [loud, quiet] = $derived(HEADLINES[card ? 'current' : shown()]);
+	const [loud, quiet] = $derived(tested && shown() !== 'current' ? HEADLINES[shown()] : title);
 </script>
 
 <section class={['hero', { card }]} aria-labelledby="hero-title" data-place="hero">
@@ -29,17 +35,12 @@
 				<span>{loud}</span>
 				<span class="quiet">{quiet}</span>
 			</h1>
-			{#if !card}
-				<p class="sub">
-					The keys you already press. Now with markup for screenshots, and auto-zoom and captions for
-					recordings. For you and your agents.
-				</p>
-			{/if}
+			{#if sub}<p class="sub">{sub}</p>{/if}
 		</div>
 		{#if children}
 			<div class="pitch">
 				<!-- Every Apple silicon Mac runs macOS 15, so the chip is the one requirement to name. -->
-				<p class="eyebrow">Free and open source, for Apple silicon</p>
+				<p class="eyebrow">{eyebrow}</p>
 				{@render children()}
 			</div>
 		{/if}
@@ -55,9 +56,9 @@
 		</div>
 		<div class="wrap window">
 			{#if card}
-				<Media src={still} width={editor.width} height={editor.height} r={13} eager alt={ALT} />
+				<Media src={still} width={editor.width} height={editor.height} r={13} eager {alt} />
 			{:else}
-				<Editor alt={ALT} />
+				<Editor {alt} />
 			{/if}
 		</div>
 	</div>
@@ -92,11 +93,10 @@
 		display: flex;
 		align-items: center;
 		width: fit-content;
-		height: 30px;
+		min-height: 30px; /* two lines on a phone in a language with longer words */
 		margin-bottom: 16px;
-		padding: 0 11px;
-		white-space: nowrap;
-		border-radius: 999px;
+		padding: 5px 11px;
+		border-radius: 15px;
 		box-shadow: inset 0 0 0 1px var(--border-subtle);
 		color: var(--fg-secondary);
 		font-size: 13px;
@@ -220,7 +220,11 @@
 	}
 
 	.card h1 {
-		font-size: 68px;
+		font-size: calc(68px * var(--fit)); /* the card sets it, for a line too long for its width */
+	}
+
+	.card h1 span {
+		white-space: nowrap;
 	}
 
 	.card .plate {

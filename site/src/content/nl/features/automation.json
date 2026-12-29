@@ -1,0 +1,244 @@
+{
+	"agent-demos": {
+		"title": "Je agent filmt zijn eigen wijziging",
+		"description": "Je AI-agent neemt een demo op van je webapp. Grip is een MCP-server, en de tool record_demo klikt door de pagina en maakt een MP4 en een GIF.",
+		"lede": "In de pull request staat dat het filter beter is geworden. Om te weten wat dat betekent, laat je je werk liggen, check je de branch uit en start je de app. Of je laat het je tonen door de agent die het schreef. Vraag om een demo, en de agent opent met `record_demo` van Grip de pagina, klikt door het nieuwe filter en geeft je een MP4 en een GIF terug.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Zo vraag je erom",
+				"body": [
+					{
+						"steps": [
+							"Voeg Grip één keer toe aan je agent. De regel die je daarvoor kopieert, staat in Instellingen, onder Agents.",
+							"Zorg dat je app draait, bijvoorbeeld op localhost.",
+							"Vraag: ‘Film het nieuwe filter met Grip en zet de video in de pull request.’",
+							"Bekijk hem zelf voordat iemand anders dat doet."
+						]
+					},
+					"Voor Claude Code is het deze regel:",
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					{
+						"list": [
+							"**Houd het bij één ding.** Een demo gaat tot 30 stappen, en voor één wijziging is een halve minuut ruim genoeg.",
+							"**Iets aangepast na de review?** Geef de agent de link van de eerste demo. De nieuwe video komt achter dezelfde link, dus een nieuwe reactie in de pull request is niet nodig.",
+							"**Stappen kunnen een naam hebben.** Bij de link worden dat hoofdstukken, zoals ‘Filteren op datum’.",
+							"**De zooms komen uit je instellingen.** De demo zoomt in als [automatische zoom](features/auto-zoom) aanstaat in Instellingen, en die staat uit tot je hem aanzet. Hij begint op ‘Subtiel’, en dan blijft een pagina van de standaardgrootte, 1440 bij 900, helemaal in beeld. ‘Gemiddeld’ zoomt in tot 1.3×, en ‘Dichtbij’ tot 1.65×. Staat automatische zoom uit, dan kun je de agent nog steeds vragen om een zoom toe te voegen en de video opnieuw te exporteren."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Voor wie het handig is",
+				"body": [
+					{
+						"list": [
+							"[**Programmeurs met agents**](for/agents). De agent zegt dat het klaar is. Je kijkt twaalf seconden hoe het filter zijn werk doet, daarna lees je de diff, en je zit nog steeds in dezelfde chat.",
+							"[**Developers**](for/developers). Je zit diep in een ander bestand. De pagina die Grip filmt, verschijnt nooit op je scherm en heeft een eigen cursor, dus de jouwe blijft waar je hem liet.",
+							"[**Maintainers van open source**](for/open-source-maintainers). Iemand die je nog nooit hebt gesproken, stuurt een nieuwe datumkiezer. Bovenaan staat een clip, en je ziet dat het in de weekweergave misgaat voordat je één regel hebt uitgecheckt.",
+							"[**Testers**](for/qa). De demo is een lijstje: klik hier, typ dat, wacht op ‘Opgeslagen’. Na de fix loopt de agent hetzelfde lijstje af, en je hebt twee video’s van dezelfde stappen om te vergelijken."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Zo werkt het vanbinnen",
+				"body": [
+					"Grip opent de pagina in een venster dat nooit te zien is en haalt het beeld daar rechtstreeks uit. Je bureaublad, je berichten en je andere browsertabbladen kunnen er niet in komen, want Grip filmt niet je scherm. Daarom is er ook geen toestemming voor Scherm- en systeemaudio-opname nodig.",
+					"De klikken en toetsen zijn echte invoer. De cursor beweegt zoals een hand dat doet: een knop ver weg kost meer tijd dan een knop dichtbij, en de route buigt een beetje. Typen gaat met zo’n twaalf letters per seconde, net niet gelijkmatig.",
+					"Voor elke klik scrolt Grip de knop in beeld en wacht tot er niets meer overheen ligt en de knop stilstaat. Duurt dat langer dan 10 seconden, dan stopt de demo. De agent krijgt de stap, de reden en een afbeelding van de pagina, en Grip bewaart niets van die opname. Gaat alles goed, dan krijgt de agent één frame per stap en kan hij bekijken wat hij heeft gefilmd.",
+					"Elke demo begint uitgelogd, want het venster vergeet telkens zijn cookies. Moet je in je app inloggen, dan hoort dat bij de stappen, dus maak er een testaccount voor.",
+					"Je agent filmt alleen webpagina’s. Een Mac-app, je bureaublad of een telefoon neem je nog steeds zelf op. Geluid is er ook niet, maar de demo is een gewoon Grip-project, dus je kunt het openen en [eroverheen praten](features/voiceover)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Welke agents kunnen dit?",
+				"answer": "Claude Code, Codex, Grok Build (voorheen Cursor) en elke andere app die [MCP](glossary/mcp-server) spreekt. Heeft de jouwe alleen een shell, dan kan hij [het commando grip](features/automation) uitvoeren."
+			},
+			{
+				"question": "Komt de video online te staan?",
+				"answer": "Alleen als je om een link vraagt, en daarvoor moet Grip ingelogd zijn. Zonder link krijg je twee bestanden op je Mac, in de map waar je laatste export heen ging, of op het bureaublad als je nog nooit hebt geëxporteerd."
+			},
+			{
+				"question": "Wat gebeurt er als de pagina vraagt: ‘Weet je het zeker?’",
+				"answer": "Komt die vraag van de browser zelf, dan is het antwoord nee, en in de video zie je hem nooit. Een dialoogvenster dat bij je pagina hoort, werkt zoals elke andere knop."
+			},
+			{
+				"question": "Wat heb ik nodig?",
+				"answer": "Een Mac met Apple silicon en macOS 15 of nieuwer. Grip is gratis en open source."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "features/agent-editing"],
+		"audiences": ["agents", "developers", "open-source-maintainers", "qa"]
+	},
+	"agent-editing": {
+		"title": "Laat je agent de video knippen",
+		"description": "Bewerk een schermopname op je Mac met Claude of een andere AI-agent. Via MCP knipt, zoomt en ondertitelt je agent, en elke ronde maak je zo ongedaan.",
+		"lede": "Je zou die opname toch nooit gaan bewerken. Hij staat er al sinds dinsdag, met elf keer ‘eh’ erin en een pagina die er eeuwig over doet om te laden. Zeg het dus tegen je agent: knip de stopwoordjes weg, zoom in op de exportknop, zet er ondertiteling bij. De bewerkingen verschijnen in de open editor terwijl je kijkt, en `⌘Z` draait de hele ronde terug.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "In een terminal krijgt een agent de vraag om de stopwoordjes uit een Grip-project te knippen, in te zoomen op een klik en de ondertiteling aan te zetten. In de editor ernaast verschijnen de knippen en de zoom op de tijdlijn, en daarna speelt de voltooide video.",
+			"caption": "Links staat de vraag. De tijdlijn rechts doet wat er staat."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Zo geef je het uit handen",
+				"body": [
+					{
+						"steps": [
+							"Voeg Grip één keer toe aan je agent. De regel die je daarvoor kopieert, staat in Instellingen, onder Agents.",
+							"Open de opname in de editor van Grip en laat hem openstaan.",
+							"Zeg wat je wilt: ‘Knip de stopwoordjes weg, maak de pauzes korter, zoom in op de exportknop en voeg ondertiteling toe.’",
+							"Speel de video af. Bevalt het niet, druk dan op `⌘Z` of zeg wat er anders moet.",
+							"Vraag om de MP4 of een link."
+						]
+					},
+					{
+						"list": [
+							"**Geef je script mee als je er een hebt.** De ondertiteling volgt dan je script, tot en met de namen en de komma’s.",
+							"**Wijs aan met woorden.** ‘Zoom in als ik over de prijs begin’ is genoeg. De agent krijgt elk woord met zijn tijd, en elke klik met zijn plek.",
+							"**De eerste ondertiteling duurt langer.** Grip downloadt één keer zijn spraakmodel, ongeveer 670 MB, en daarna gebeurt alles op je Mac."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Voor wie het handig is",
+				"body": [
+					{
+						"list": [
+							"[**Programmeurs met agents**](for/agents). Je typt één regel over de stopwoordjes en de exportknop en gaat terug naar de code. Als je weer opkijkt, is de clip geknipt.",
+							"[**Solo-founders**](for/founders). De clip voor de changelog wordt bewerkt terwijl jij je mail doet. Eén knip bevalt je niet, dus je vraagt dat stuk terug, en het is er weer, want de opname is nooit veranderd.",
+							"[**Productmanagers**](for/product-managers). Er staan negen reacties bij de link, en drie daarvan gaan over dezelfde typefout in de ondertiteling. Je agent leest ze allemaal, verbetert de ondertiteling, deelt de nieuwe versie en beantwoordt ze een voor een.",
+							"[**Videomakers**](for/creators). Je las voor van een script, en toch staat de naam van je gast op twee manieren in de ondertiteling. Plak het script, en de naam is overal hetzelfde."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Zo werkt het vanbinnen",
+				"body": [
+					"De agent zegt wat er moet gebeuren, en Grip zoekt uit hoe. ‘Knip de stopwoordjes weg’ draait dezelfde code als de knop op het tabblad Transcript. Zou een knip midden in een woord eindigen, dan schuift die naar de rand van dat woord.",
+					"We hebben het zo verdeeld dat er voor een klein model minder fout kan gaan. Het hoeft geen woorden te tellen om een ‘eh’ te vinden. Voor een eigen knip of zoom kiest het nog wel zelf de seconden. [We schreven er een stuk over](blog/small-models-make-the-same-video).",
+					"Na elke ronde antwoordt Grip met wat er nog niet klopt: een zoom die te kort is om iets te lezen, of een beeld dat nog beweegt als er een knip komt. De oplossing staat er meteen bij, en de agent kan die zo terugsturen. Hij kan ook elk frame van de uiteindelijke video opvragen en zijn eigen werk bekijken.",
+					"De bewerkingen van één ronde worden samen doorgevoerd. Slaat er eentje nergens op, dan gebeurt er niets, en de agent hoort welke het was.",
+					"Laat de editor wel openstaan. Is het project gesloten, dan schrijft de agent in het projectbestand, en heeft `⌘Z` later niets om terug te draaien.",
+					"De agent kan knippen, de snelheid veranderen, zoomen en ondertitelen. De wallpaper, de muziek, de maskers en de camera-indeling doe je nog zelf. En een opname verwijderen kan de agent niet."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Gaat mijn opname naar het AI-bedrijf?",
+				"answer": "Grip geeft de agent het transcript, je klikken en de frames waar hij om vraagt, en de agent-app stuurt die naar zijn model. Mag niemand van buiten dat scherm zien, bewerk de opname dan zelf."
+			},
+			{
+				"question": "Met welke agents werkt het?",
+				"answer": "Met Claude Code, [Claude Desktop](agents/claude-desktop), Codex, Grok Build (voorheen Cursor) en andere apps die [MCP](glossary/mcp-server) spreken."
+			},
+			{
+				"question": "Kan de agent mijn scherm voor me opnemen?",
+				"answer": "Nee, de opname start je zelf. Het enige wat de agent in zijn eentje filmt, is [een webpagina](features/agent-demos)."
+			},
+			{
+				"question": "Heb ik een Grip-account nodig?",
+				"answer": "Niet om te bewerken of te exporteren. Je logt in als je een link wilt, of als de agent de reacties bij een link moet beantwoorden."
+			},
+			{
+				"question": "Waar werkt het op?",
+				"answer": "Op een Mac met Apple silicon en macOS 15 of nieuwer. Grip is gratis, en wat je agent kost, bepaalt de maker daarvan."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "agents/claude-desktop", "blog/small-models-make-the-same-video"],
+		"audiences": ["agents", "founders", "product-managers", "creators"]
+	},
+	"automation": {
+		"title": "Bedien Grip vanuit een script, Raycast of een shell",
+		"description": "Een schermrecorder voor de Mac die je met commando’s bedient. Het commando grip filmt een webpagina uit een JSON-bestand, en grip:// opent hem vanuit Raycast.",
+		"lede": "Dezelfde pagina, dezelfde negen klikken, bij elke release. Bij de vierde release klik je wat sneller, en bij de zesde sla je een stap over. Schrijf de klikken één keer op. Het commando `grip` filmt ze uit een bestand in je repository, en een link met `grip://` opent de recorder vanuit Raycast, Opdrachten of een testplan.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Wat je typt",
+				"body": [
+					"Het commando zit in de app. Zo zie je wat het allemaal kan:",
+					{ "code": "/Applications/Grip.app/Contents/Resources/grip" },
+					{
+						"steps": [
+							"Zet er een symlink naar in je `PATH`, zodat je `grip` kunt typen.",
+							"Sla de pagina en de klikken op als `demo.json`.",
+							"Voer `grip record_demo < demo.json` uit.",
+							"Haal de paden van de MP4 en de GIF uit het antwoord."
+						]
+					},
+					"Een kleine `demo.json` ziet er zo uit:",
+					{ "code": "{\n  \"url\": \"http://localhost:5173\",\n  \"steps\": [\n    { \"type\": \"Ship it\", \"into\": \"#task\", \"say\": \"Add a task\" },\n    { \"click\": \"text=Add task\" },\n    { \"wait\": \"text=\\\"Ship it\\\"\" }\n  ]\n}" },
+					"De links werken overal waar je een URL kunt openen. In een shell doe je dat met `open`:",
+					{ "code": "open \"grip://record?mode=area\"\nopen \"grip://stop\"\nopen \"grip://open?path=/Users/me/Movies/Demo.grip\"" },
+					{
+						"list": [
+							"**`grip://record` opent de overlay.** Starten doe je nog steeds met `↩︎`. De modus kan `area`, `window`, `display` of `device` zijn, en zonder modus krijg je de laatste die je gebruikte.",
+							"**`grip://stop` stopt de opname,** net als je sneltoets."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Voor wie het handig is",
+				"body": [
+					{
+						"list": [
+							"[**Developers**](for/developers). Het releasescript filmt de nieuwe versie. Iemand heeft de knop een andere naam gegeven, dus stap 3 kan hem niet vinden, en het script stopt met een fout. Beter daar dan in de release notes.",
+							"[**Programmeurs met agents**](for/agents). Je agent heeft een shell en geen MCP. Hij voert `grip get_project` uit, leest de JSON en begint te knippen.",
+							"[**Testers**](for/qa). Stap 1 van het testplan legde uit welke modus je moest kiezen. Nu is het een link met `mode=window` erin. Iedereen klikt erop en neemt op.",
+							"[**Maintainers van open source**](for/open-source-maintainers). De demo in je README is een JSON-bestand naast de code. De werkbalk verandert, je voert het commando opnieuw uit, en je hebt een nieuwe GIF om erin te zetten."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Zo werkt het vanbinnen",
+				"body": [
+					"`grip` is een kort shellscript in de app. Je aanroep komt bij Grip binnen langs dezelfde weg als die van een agent, dus je hebt ook dezelfde tools. Het script gebruikt alleen wat op elke Mac staat, en Node heb je niet nodig.",
+					"Draait Grip niet, dan start het commando de app in de menubalk en wacht daar hooguit 20 seconden op. Er opent geen venster.",
+					"Je krijgt eerst het antwoord te zien, en daarna de data als JSON. Afbeeldingen gaan naar een tijdelijke map, en jij krijgt de paden. De exitcode is 0 als de aanroep lukte, 1 als hij mislukte en 2 als er een typefout in je JSON zit.",
+					"In een script ga je met één ding vroeg of laat de mist in. Een aanroep duurt nooit langer dan 45 seconden, want agent-apps wachten na ongeveer een minuut niet meer. Een langere demo antwoordt met een `id` en de status `running`, en ook dat is exitcode 0. Roep dan `grip export_status` aan met dat `id` tot de status `done` is.",
+					"Lees ook het pad uit het antwoord. Een export vervangt nooit een bestand, dus de tweede `Demo.mp4` krijgt een nummer.",
+					"Geen enkel commando start een opname van je scherm als er niemand bij is. `record_demo` filmt webpagina’s, en `grip://record` wacht op jou."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kan een link op een of andere website een opname starten?",
+				"answer": "Nee. Meer dan de overlay openen kan `grip://record` niet. Er wordt niets opgenomen tot je op `↩︎` drukt."
+			},
+			{
+				"question": "Hoe zet ik het in Raycast?",
+				"answer": "Je slaat de link met `grip://` daar op en geeft hem een sneltoets. In [deze uitleg](guides/how-to-start-a-screen-recording-from-raycast) staan de stappen."
+			},
+			{
+				"question": "Werkt het op een buildserver met Linux?",
+				"answer": "Nee. Je hebt een Mac met Apple silicon nodig, met macOS 15 of nieuwer en met Grip erop."
+			},
+			{
+				"question": "Kan het ook knippen en exporteren?",
+				"answer": "Ja. Alles wat een agent kan, is een commando, zoals `grip export_project`. Bij [bewerken met je agent](features/agent-editing) lees je hoe dat knippen gaat."
+			}
+		],
+		"related": ["guides/how-to-start-a-screen-recording-from-raycast", "guides/how-to-record-a-web-demo-from-the-terminal", "features/agent-demos"],
+		"audiences": ["developers", "agents", "qa", "open-source-maintainers"]
+	}
+}

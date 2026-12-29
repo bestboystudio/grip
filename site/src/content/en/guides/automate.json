@@ -1,0 +1,165 @@
+{
+	"how-to-start-a-screen-recording-from-raycast": {
+		"title": "How to start a screen recording from Raycast",
+		"description": "Start a screen recording on your Mac from Raycast, the Shortcuts app or a script. Save a grip:// URL as a quicklink, and give it a hotkey if you like.",
+		"lede": "Make a quicklink in Raycast with `grip://record?mode=area` as its link. Run it, and Grip’s picker opens. Drag over the area and press `↩︎`, and you’re recording. A second quicklink with `grip://stop` ends the take. They’re plain URLs, so Shortcuts or a script can open them just as well.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Your Mac has a key for it",
+				"body": [
+					"If all you want is a fast way to start, you may not need Raycast at all.",
+					{
+						"steps": [
+							"Press `⇧⌘5`.",
+							"Click the button for the whole screen, a window or a part of the screen.",
+							"Click **Record**. If you chose a window, click that window instead.",
+							"Press `⌃⌘Esc` to stop."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Apple’s page on recording your screen" }
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Set up the quicklinks",
+				"body": [
+					"You need Grip on your Mac for this. It’s free, and it runs on macOS 15 or later on Apple silicon.",
+					{
+						"steps": [
+							"In Raycast, run **Create Quicklink**.",
+							"Name it “Record area”, enter `grip://record?mode=area` as the link, and save it.",
+							"Make another one named “Stop recording”, with `grip://stop`.",
+							"If you’ll use them a lot, give each one [an alias or a hotkey](https://manual.raycast.com/command-aliases-and-hotkeys)."
+						]
+					},
+					{ "link": "https://manual.raycast.com/quicklinks", "text": "Raycast’s page on quicklinks" },
+					"There are a few more [`grip://` links](features/automation) you can save:",
+					{
+						"table": {
+							"head": ["Link", "What it does"],
+							"rows": [
+								["`grip://record?mode=area`", "Opens the picker, and you drag over an area"],
+								["`grip://record?mode=window`", "Opens it to pick one window"],
+								["`grip://record?mode=display`", "Opens it to pick a whole display"],
+								["`grip://record?mode=device`", "Opens it for an iPhone or iPad on a cable"],
+								["`grip://record`", "Opens it the way you used it last"],
+								["`grip://stop`", "Finishes the recording"]
+							]
+						}
+					},
+					"In a script, use `open`. Keep the quotes, because the shell has its own ideas about a question mark.",
+					{ "code": "open \"grip://record?mode=window\"\nopen \"grip://stop\"" },
+					"The first one only gets you to the picker. The recording starts when you press `↩︎`, so a link on some website can’t start filming you. If Grip isn’t running, the link opens it."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Which one to use",
+				"body": [
+					"Grip has a shortcut of its own. It opens the picker, and the same keys finish the take. If that’s all you do, skip the quicklinks.",
+					"Make them when you want one key for a window and another for an area. They’re also good in a test plan or a team wiki. “Click here to record the window” is easier to follow than a paragraph about modes.",
+					"And if you’re trying to save yourself an install, stay with `⇧⌘5`."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Can I pause from Raycast?",
+				"answer": "There’s no link for that. Press `⌥⇧⌘P` during the recording, and again to go on. [All the keys are on one page](guides/grip-keyboard-shortcuts)."
+			},
+			{
+				"question": "What happens if I run the record link twice?",
+				"answer": "Your take goes on. Grip tells you it’s already recording and shows you the controls again."
+			},
+			{
+				"question": "Can a script record with nobody at the Mac?",
+				"answer": "Not your screen, since somebody has to press `↩︎`. A web page is different. Grip can open one and [film it by itself](guides/how-to-record-a-web-demo-from-the-terminal)."
+			}
+		],
+		"related": ["features/automation", "guides/grip-keyboard-shortcuts", "guides/how-to-record-a-web-demo-from-the-terminal"],
+		"audiences": ["developers"]
+	},
+	"how-to-record-a-web-demo-from-the-terminal": {
+		"title": "How to record a web demo from the terminal",
+		"description": "Record a browser demo from the command line on a Mac. Script the clicks in a JSON file, run one command, and get an MP4 and a GIF of localhost.",
+		"lede": "Write the URL and the clicks in a JSON file and run `grip record_demo < demo.json`. Grip opens the page out of your sight, moves a pointer through your steps, and saves an MP4 and a GIF. You don’t have to touch the mouse. When the page changes next month, run the same file again.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Without Grip",
+				"body": [
+					"For a demo you need once, use your Mac’s own recorder and do the clicking yourself:",
+					{
+						"steps": [
+							"Press `⇧⌘5` and click **Record Selected Portion**.",
+							"Drag the frame around the page.",
+							"Click **Record**, and click through your demo.",
+							"Press `⌃⌘Esc` to stop."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Apple’s page on recording your screen" },
+					"If you have Playwright tests for that page, you’re close already. Playwright can [record a video of each test](https://playwright.dev/docs/videos) with the `video` option in its config. It’s off until you set it."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "With the grip command",
+				"body": [
+					{
+						"steps": [
+							"Start your app, on localhost for example.",
+							"Save the steps as `demo.json`.",
+							"Run the two lines under it. The command [comes with Grip](features/automation), and the first line gives it a short name.",
+							"Watch the MP4. The command prints where it is. That’s the Desktop, or the folder you last exported to."
+						]
+					},
+					{
+						"code": "{\n  \"url\": \"http://localhost:3000/invoices\",\n  \"title\": \"Filter by customer\",\n  \"steps\": [\n    { \"click\": \"text=Filter\", \"say\": \"Open the filter\" },\n    { \"type\": \"Fernwood\", \"into\": \"#customer\" },\n    { \"press\": \"Enter\" },\n    { \"wait\": \"text=\\\"2 invoices\\\"\", \"say\": \"Only theirs are left\" }\n  ]\n}"
+					},
+					{ "code": "alias grip=/Applications/Grip.app/Contents/Resources/grip\ngrip record_demo < demo.json" },
+					{
+						"table": {
+							"head": ["Step", "What you give it"],
+							"rows": [
+								["`click`, `hover`, `scroll`", "A CSS selector, or text on the page such as `text=Filter`"],
+								["`type`", "The words, with the field in `into`"],
+								["`press`", "A key, such as `Enter` or `Meta+K`"],
+								["`wait`", "Something that has to show up, or a number of milliseconds"]
+							]
+						}
+					},
+					"One file takes up to 30 steps. If a button isn’t there after 10 seconds, the run stops. You’re told which step it was and why, and there’s no half-finished video to delete.",
+					"A long demo keeps going after the command has answered. That happens at 45 seconds, with an `id`, the state `running` and exit code 0. Ask again with `grip export_status` and the `id`, until it says `done` or `failed`. In a script, write out the full path, since an alias only works in your own shell.",
+					"You need a Mac with Apple silicon and macOS 15 or later."
+				]
+			},
+			{
+				"id": "which",
+				"title": "When the file is worth it",
+				"body": [
+					"Do it by hand if you’ll never film this again. Writing the steps takes longer than clicking them once.",
+					"Write the file when the video sits somewhere people keep looking, such as a README or your docs. Put it in the repository next to the code. You don’t have to write it yourself either. [Your agent can](agents), and it knows the selectors."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Can it film a page behind a login?",
+				"answer": "Yes, but you’re signed out at the start of every run. Make the login your first steps, and use a test account, because the password is in the file for anyone to read."
+			},
+			{
+				"question": "Can I film the page at phone size?",
+				"answer": "Yes. Add `\"width\": 390` and `\"height\": 844` next to the URL. Without them the page is 1440 by 900."
+			},
+			{
+				"question": "Can I still change the video?",
+				"answer": "Yes. Each run also saves a normal Grip project. Open it to cut something, add a zoom or [talk over it](features/voiceover), since the demo has no sound."
+			}
+		],
+		"related": ["features/automation", "agents/gemini-cli", "agents"],
+		"audiences": ["developers", "open-source-maintainers", "agents"]
+	}
+}

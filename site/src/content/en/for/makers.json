@@ -1,0 +1,512 @@
+{
+	"agents": {
+		"title": "For people who code with agents",
+		"description": "A Mac screenshot and screen recorder app for AI coding. Show your agent the screen with an arrow on it, and have it record a demo of what it built.",
+		"lede": "Your agent moved the wrong button. You typed “the other one”, so it moved that one too, and now you’re describing buttons like a lawyer. Show it the screen. Press your shortcut, drag a box, pull an arrow to the button, press `⌘C`, and paste the picture into the chat with `⌘V`. And when it says it’s done, have it film what it built.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "A week calendar with two arrows drawn on it. A short red one points at the Design review event, and a long blue one curves up past Farmers market to Launch day.",
+			"caption": "Use two colors, and “move the red one, leave the blue one” is a whole message."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "What to show it, and what to ask for",
+				"body": [
+					{
+						"list": [
+							"**It changed the wrong thing.** Press `A` and [pull an arrow](features/arrow) to the one you meant. [The whole routine](use/show-your-agent) is four steps.",
+							"**Two things are wrong, and one can wait.** Put [a box](features/markup) around the urgent one with `R`, and type “this first” next to it with `T`.",
+							"**There’s a customer in the picture.** [Cover the name](features/pixelate) with `B` before you copy, because what you paste goes to the model as well. Leave a password out of the box altogether.",
+							"**It says it’s done.** Ask for a video. It clicks through the change in your web app and [puts the clip in the pull request](use/pull-request-demo).",
+							"**Your team commented on that clip.** The agent can [read the comments, fix the page and answer](use/agent-answers-comments). Have it show you the answers first.",
+							"**You recorded something yourself, and it’s too long.** Tell the agent [what to cut](use/agent-edits-your-video), and watch the cuts land in the open editor."
+						]
+					}
+				]
+			},
+			{
+				"id": "words",
+				"title": "What to type under the picture",
+				"body": [
+					"The arrow says where, and you still have to say what. “Make this one blue” is enough, because the agent can see which one you mean. With “fix this”, it has to guess what bothers you.",
+					"Leave some of the page around the spot. A heading or a label gives the agent something to look for in your code.",
+					"If it’s about a menu that closes when you click away, open the menu first and then press your shortcut. The screen freezes [with the menu open](guides/how-to-screenshot-an-open-menu-on-mac).",
+					"An error message you can copy goes in as text, all of it. Save the picture for what you can’t copy."
+				]
+			},
+			{
+				"id": "film",
+				"title": "When the agent holds the camera",
+				"body": [
+					"Grip is [an MCP server](glossary/mcp-server), so your agent can use it like its other tools. For [Claude Code](agents/claude-code), you add it with one line:",
+					{
+						"code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp"
+					},
+					"[Codex](agents/codex) has a line like it. [Grok Build](agents/cursor) (formerly Cursor) and [Devin Desktop](agents/windsurf) (formerly Windsurf) take a few lines of JSON. If your agent only has a shell, [the `grip` command](features/automation) has the same tools.",
+					"Then ask: “Film the new invite form with Grip, and put the link in the pull request.” The agent [writes the steps](features/agent-demos), and Grip films them in a window you don’t see, so you can go on working. You get an MP4 and a GIF, and a link if Grip is signed in.",
+					"When a demo takes longer than 45 seconds, the agent gets the answer `running` and has to ask again. If it reports back without a video, tell it to.",
+					"Have it save the steps in your repository, too. After the next redesign, [you run that file](use/refresh-a-demo) and don’t need the agent."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "What to know before you use Grip",
+				"body": [
+					"Grip doesn’t show the agent your screen. It films web pages for it, and you paste the rest. For a Mac app, your terminal or a phone, you press record yourself.",
+					"It does get to the recordings you already have in Grip, once you connect it. The words and frames it reads there [go to its model](features/agent-editing).",
+					"Every demo starts signed out. If your app has a login, give the agent a test account.",
+					"You still have to read the diff. The clip tells you if it’s worth reading yet.",
+					"And links run out. They stop after 90 days, and you get 25 uploads a month while Grip is in early access. For a small change, the GIF will do."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Which agents does it work with?",
+				"answer": "For a screenshot, any that takes a pasted image. In a terminal the key may be `Ctrl+V`, as it is for [Claude Code](agents/claude-code). For filming and cutting, any that speaks MCP or can run a shell command. [This page](agents) has the setup for each."
+			},
+			{
+				"question": "Does it ask me before it films?",
+				"answer": "Grip doesn’t. The app your agent runs in may ask before it calls Grip. The clicks are real ones, so look at the address before you say yes."
+			},
+			{
+				"question": "Do I need an account?",
+				"answer": "Only for links. Grip is free, for work too, and it needs a Mac with Apple silicon and macOS 15 or later. What your agent costs is up to its maker."
+			}
+		],
+		"related": [
+			"use/show-your-agent",
+			"features/agent-demos",
+			"agents"
+		]
+	},
+	"developers": {
+		"title": "For developers",
+		"description": "A screen recorder and screenshot tool for developers and programmers on a Mac. Record a coding demo, a bug or a pull request, and paste it in.",
+		"lede": "You’re three paragraphs into a pull request description, and you’re still explaining which dropdown. A video of it would be four seconds long. With Grip you press a shortcut, drag a box, open the dropdown, and paste the clip where the paragraphs were. The rest of this page is about which file goes where.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "capture",
+			"alt": "A web app frozen under Grip’s capture overlay. A red box marks a form field, an arrow with a note points at the Create project button, and a column of drawing tools sits beside the area.",
+			"caption": "The screen is frozen here, and nothing has been copied yet. You draw first."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "What to record, and where it goes",
+				"body": [
+					"There’s [one shortcut](features/one-shortcut) for all of this, and it can be the `⇧⌘5` you already know. Drag a box, then press `⌘C` for a picture or `↩︎` for a video. The same shortcut stops the recording.",
+					{
+						"list": [
+							"**A bug in somebody else’s code.** Reload the page and [break it on camera](use/bug-report). Click **Copy** on the card and paste the MP4 into the issue.",
+							"**A big pull request.** Turn on your mic, open the diff, and [go straight to the file that matters](use/pull-request-walkthrough). `⌥⇧⌘D` gives you a pen to circle the line.",
+							"**The README.** Small window, big font, run the command, click **GIF**. [The file](features/gif-export) stays under 10 MB, and [here’s the whole thing](use/readme-gif) with the Markdown for it.",
+							"**A button with the wrong word on it.** That’s a screenshot. `A` pulls [an arrow](features/arrow) to the button and `T` types the right word next to it."
+						]
+					}
+				]
+			},
+			{
+				"id": "keys",
+				"title": "What people see while you code",
+				"body": [
+					"Your shortcuts come up [as keycaps](features/keystrokes), once you’ve allowed System & App Protection Override (Accessibility before macOS 27, Device Control and Data Access before 27.3) for Grip. Open a file with `⌘P`, and nobody has to ask how you did that. Typing gets no keycaps, and a single letter counts as typing. So if you demo Vim, people will see `Esc` a lot and not much else.",
+					"For a slow build, press `C` in the editor where it starts and `C` where it ends. Right-click that clip and set [Speed](features/speed) to 8×. Two minutes of progress bar are over in fifteen seconds.",
+					"Check for a terminal with a token in it before you send anything. In a screenshot, `B` [pixelates it](features/pixelate). In a video, you [put a mask on it](features/video-blur) in the editor. Then change the token anyway."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "The demo you’d have to film again",
+				"body": [
+					"If your app is a web page, the clicks can live in your repository. Write the address and the steps into a JSON file, put [the `grip` command](features/automation) on your `PATH`, and it films the page in a window you never see.",
+					{
+						"code": "grip record_demo < demos/invite.json"
+					},
+					"You get an MP4 and a GIF. If somebody has renamed the button, the run stops and tells you which step it was. [This guide](guides/how-to-record-a-web-demo-from-the-terminal) has the setup. Or let [your agent](features/agent-demos) write the steps, since it wrote the button, and [put the video in the pull request](use/pull-request-demo)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "What you still have to write down",
+				"body": [
+					"Grip records your screen, your clicks and your keys. The console and the network tab aren’t in there unless you have them open inside the box. Paste the stack trace as text too, because nobody can copy a line number out of a video.",
+					"Look at the size before you attach a video to a pull request. **Copy** only promises to stay under 20 MB, and in a repository on GitHub’s free plan [the limit is 10](guides/github-pull-request-video-size). When you export from the editor, you can [set 10](features/file-size).",
+					"And a share link is for this week’s review. It stops after 90 days. Your commit message doesn’t, so the why goes in there."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Can I start it from Raycast or a script?",
+				"answer": "Yes. `open \"grip://record?mode=window\"` opens the picker, and you start the recording yourself. A script can’t make Grip record your screen behind your back. [Here’s the Raycast setup](guides/how-to-start-a-screen-recording-from-raycast)."
+			},
+			{
+				"question": "Does my code get uploaded?",
+				"answer": "Only if you make a link, or an agent you connected does. Recording, editing and exporting happen on your Mac, and **Copy** puts a file on your clipboard."
+			},
+			{
+				"question": "Can I build it myself?",
+				"answer": "Yes. The code is [on GitHub](https://github.com/bestboystudio/grip) under AGPL-3.0, and you need Node 24, Rust and the Xcode command line tools. The finished app is free too, also for work. Either way it takes a Mac with Apple silicon and macOS 15 or later."
+			}
+		],
+		"related": [
+			"use/pull-request-walkthrough",
+			"features/automation",
+			"guides/github-pull-request-video-size"
+		]
+	},
+	"founders": {
+		"title": "For solo founders",
+		"description": "A free Mac screen recorder for indie hackers and startups. Make the demo video, the landing page loop and the support clip yourself, without a designer.",
+		"lede": "Since Monday you’re also the video department. Nobody asked if you wanted that. The landing page has a gray box where the demo goes, and you’ve been walking around that box for a week. Record your product once, the way you’d show it to a friend, and let the zooms follow your clicks. Grip is free, so at least there’s no invoice to file.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "A page with a list of deployments. The cursor glides to the Deploy button, the view moves in for the click, and a new build at the top of the list goes from Building to Ready.",
+			"caption": "Five seconds of somebody using a product. Auto zoom was on, so nobody placed that zoom by hand."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "What to make first",
+				"body": [
+					"Start with the gray box, because people see it every day. Do one thing in your app and finish on the screen you started from, so [the clip can loop](use/landing-page-loop). If it looks bare, put [a MacBook](features/device-frames) around it in the Background tab.",
+					"Then the launch video. Turn on [auto zoom](features/auto-zoom) in Settings, since it’s off until you do. Go through the one thing your product is for, and talk while you click. [Here are the steps](use/launch-video), from the first click to the file.",
+					"The next one isn’t marketing at all. Somebody writes in to ask where the export is, and you’ve answered that before. Record yourself doing it, click **Copy** on the card, and [paste the video into your reply](use/answer-a-ticket). You don’t open the editor for that.",
+					"In a week when nothing launches, [one screenshot of what you built](use/post-your-progress) is a post."
+				]
+			},
+			{
+				"id": "look",
+				"title": "So it looks like one company",
+				"body": [
+					"You’ll make these months apart, and by the third one you won’t remember which blue it was. So when the first one looks right, go to the Presets tab and click **Save current look**. In the ⋯ menu next to the new preset, choose **Use for New Recordings**. The next video starts with the same [wallpaper, corners and shadow](features/backgrounds).",
+					"For a feed that wants a square or a tall video, [export the same take in that shape](use/one-take-every-feed). The picture [follows your cursor](features/every-format), and the sides of a wide recording fall outside it. If people have to see the whole window, click **Crop**, pick the shape and choose **Fit**. In a tall video that makes the window small, so if there’s fine print in it, post the wide one."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "When you need another app, or a person",
+				"body": [
+					"Grip has no title cards, it comes with no music, and it can’t join two recordings. If you want your logo on a black screen first, add it in iMovie afterwards.",
+					"It can’t tell you what to say either. If everybody you’ve shown the product to asks the same question, open the video with the answer.",
+					"And don’t build your site on [share links](features/share-links). They’re free while Grip is in early access, but you get 25 uploads a month and each link stops after 90 days. Host the MP4 yourself. Links are good for the investor who wants to be [walked through this month’s numbers](use/walk-investors-through-numbers)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Is it free for a company too?",
+				"answer": "Yes, it’s free for commercial use. There’s no subscription and no watermark, and you only need an account to make a link. It takes a Mac with Apple silicon and macOS 15 or later. [This guide](guides/free-screen-recorders-mac) compares the free recorders for the Mac."
+			},
+			{
+				"question": "My product is an iPhone app. Does this work?",
+				"answer": "Yes, over a cable. You record the phone’s own screen and [put an iPhone around it](use/show-your-iphone-app) afterwards. The phone doesn’t tell your Mac where you tap, so you add the zooms by hand."
+			},
+			{
+				"question": "I’ve never edited a video. Where do I start?",
+				"answer": "With the two ends. Drag the start of the clip to where something happens, then do the same at the other end. If a sentence in the middle came out wrong, [delete it in the transcript](features/edit-by-transcript). `⌘Z` undoes any of it."
+			}
+		],
+		"related": [
+			"use/launch-video",
+			"use/landing-page-loop",
+			"guides/free-screen-recorders-mac"
+		]
+	},
+	"designers": {
+		"title": "For designers",
+		"description": "A Mac screen recorder for designers. Record a prototype walkthrough, get design feedback on the video itself, and measure the gap that came out wrong.",
+		"lede": "“Can we make it pop?” It’s the only comment under a screen you’ve been adjusting one pixel at a time all afternoon. You can’t stop people from writing that. But you can send them a video of the prototype, where a comment belongs to one second and can point at a spot. Then at least you know what “it” is.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "A capture area is pulled around a window. A round lens enlarges the window’s corner, and blue lines show how many pixels lie between the window and the edges of the area.",
+			"caption": "The blue lines count the space around the window while you drag. With `⇧` held, both sides come out even."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "From the prototype to the build",
+				"body": [
+					"When you want an opinion, record yourself going through the prototype with the mic on. At the part you’re not sure about, press `⌥⇧⌘D`, [circle it](features/draw-while-recording) and ask your question. Then click **Link** on the card and send [the link](features/share-links) around. [This page](use/design-review) has a few questions that work better than “thoughts?”.",
+					"When the build comes back and a card sits too high, measure it. Press your shortcut, drag a box, and pull its side across the gap. [A blue line](features/exact-area) counts the pixels. On a Retina screen, [halve the number](use/prove-a-layout-gap) before you compare it with your design file. Type it next to the gap with `T`, press `⌘C`, and paste that in the ticket.",
+					"If the screen doesn’t exist yet and you’re all on a call, press `2` in Present and [sketch it on a blank board](use/sketch-on-a-blank-board)."
+				]
+			},
+			{
+				"id": "motion",
+				"title": "When it’s about how it moves",
+				"body": [
+					"You asked for a menu that slows down as it lands. What you got looks wrong, and it’s over before you can say why. Record it opening, trim the clip to that half second, and [play it at 0.25×](use/catch-a-glitch). Now you can both see if it slows down or stops dead.",
+					"Do the same with your prototype, and put the two clips in one ticket."
+				]
+			},
+			{
+				"id": "look",
+				"title": "For the deck and the portfolio",
+				"body": [
+					"A tall rectangle on a slide could be anything. Pick iPhone under [Device frame](features/device-frames) after the take, and [it’s a phone](use/show-your-iphone-app). There’s an iPad and a MacBook as well, and you can put [your own background image](features/backgrounds) behind them.",
+					"If the prototype runs on a real phone, [connect it with a cable](features/record-iphone) and record its screen from there. Text that’s easy to read in a browser window can be tiny on the phone, and this way the client sees that too."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "What stays in your design tool",
+				"body": [
+					"To find out if people can find the menu, give them the prototype and watch. A video only shows that you can.",
+					"Grip counts what’s on the screen and has never seen your file. It’ll tell you 12, and you have to know that it should be 16.",
+					"The frames face you straight on, one model of each. For a laptop floating at an angle, you need a 3D tool. And the pen you record with is red. You can hide all of the ink in the editor, but you can’t take out one circle."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Are the colors right?",
+				"answer": "In a screenshot you copy with `⌘C`, yes. It keeps the Display P3 colors your Mac shows. Video is sRGB, and so is a screenshot you dress up in the editor, so an accent color outside of that loses some of its punch. A GIF frame has 256 colors at most, so don’t judge a gradient by one."
+			},
+			{
+				"question": "Does the client need an account to comment?",
+				"answer": "No. They open the link in a browser and write. For a new recording, the card makes a link that opens for anyone who has it. If only the client should see it, click **Edit** and make [a private link](use/send-a-private-link) under **Share**."
+			},
+			{
+				"question": "Does it work with my design tool?",
+				"answer": "Yes, because it records the screen and doesn’t care which app is on it. That’s also why it can’t read your layers or put a comment into your file. It’s free, for work too, and needs a Mac with Apple silicon and macOS 15 or later."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"use/prove-a-layout-gap",
+			"features/device-frames"
+		]
+	},
+	"product-managers": {
+		"title": "For product managers",
+		"description": "A Mac screen recorder for product managers. Record a feature walkthrough, draw what should change, and make the product update video once it ships.",
+		"lede": "So far the feature has had one screening. It was in your head, and it went great. Everybody else got a ticket. Open the flow the way it works today, record yourself going through it, and draw what should be different. That’s for the people who build it. When it ships, you record the real one for the people who pay for it.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "A recording open in the Grip editor. The transcript on the left has three filler words crossed out, the preview on the right shows a glass loupe over a button, and the timeline runs along the bottom.",
+			"caption": "A walkthrough in the editor. The crossed-out words are gone from the video as well."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "For the people who build it",
+				"body": [
+					"Put the clip [at the top of the spec](use/show-the-flow-you-want), above the bullets. While you record, `⌥⇧⌘D` gives you [a red pen](features/draw-while-recording). Cross out the step that goes and say what comes in its place.",
+					"Then go through it again as the customer who leaves a field empty. Tickets tend to forget that one.",
+					"If the new screen is still a wireframe, there’s nothing to film. Press your shortcut, drag over it, and [write on the picture](features/markup) with `T`."
+				]
+			},
+			{
+				"id": "customers",
+				"title": "For the people who pay for it",
+				"body": [
+					"“Faster filters”, says the release note. Record somebody filtering, trim it to [the moment it works](use/changelog-clip), and put that next to the line. It’s also a good reply to the customer who asked for it in spring.",
+					"Sometimes the news is one number in a big table. In the editor, press `Z` and set Type to [Loupe](features/glass-loupe). That number gets bigger, and the table around it stays where it is, so people can see which row they’re in."
+				]
+			},
+			{
+				"id": "cut",
+				"title": "When you talked too long",
+				"body": [
+					"It was going to be three minutes and it’s nine, because you kept answering questions nobody had asked. Click **Edit** on the card, open [the Transcript tab](features/edit-by-transcript) and click **Transcribe**. Now you can [cut it by reading](use/cut-the-rambling): select a sentence, press `Delete`, and that part of the video is gone.",
+					"**Remove filler words** finds the ums, and **Cut** takes them out. The first transcript downloads a speech model of about 670 MB, so don’t try it for the first time five minutes before the review."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "What a video can’t do for you",
+				"body": [
+					"Keep the bullets. Nobody finds “max 50 rows” by scrubbing through a video, so numbers and button text belong in the spec.",
+					"When sales and engineering want opposite things, a clip won’t settle it. Get them on a call and [draw on the shared screen](use/draw-on-a-call) while they talk.",
+					"And you won’t find out who watched. [A link](features/share-links) counts views without names. If you need to know that one person has seen it, ask them."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Does the whole team need a Mac?",
+				"answer": "Only the people who record, and it has to be one with Apple silicon and macOS 15 or later. Grip is free for all of them, for work too. Everybody else opens a link in the browser. They can comment on it there without an account."
+			},
+			{
+				"question": "Can I swap the video behind a link I’ve already sent?",
+				"answer": "Not if you recorded it yourself. A new cut gets a new link. If [your agent filmed the demo](features/agent-demos), it can [work through the comments](use/agent-answers-comments) and put the next version behind the old link."
+			},
+			{
+				"question": "The feature isn’t announced yet. Is a link safe enough?",
+				"answer": "For a new recording, the card makes a link that opens for anyone who has it. In the editor, under **Share**, you can make [a private one](use/send-a-private-link) for your team and the people you send it to. It’s still an upload to bestboy.dev. If that’s too much, export the MP4 and put it where your specs are."
+			}
+		],
+		"related": [
+			"use/show-the-flow-you-want",
+			"use/changelog-clip",
+			"features/edit-by-transcript"
+		]
+	},
+	"qa": {
+		"title": "For testers and QA",
+		"description": "A bug recording tool for QA testers on a Mac. Record the screen with your clicks and keys in it, or mark a bug report screenshot, and paste it in the ticket.",
+		"lede": "The ticket is back in your column, with “works for me” on it. You try again, to be sure. Set the filter, go back, set it again, and the list is empty. That took six seconds. Record those six seconds with Grip, every click included, and paste them under the comment. It’s hard to write “works for me” below a video of it not working.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Somebody drags an area around a window by its corner. When they hold the Shift key, a Shift keycap appears at the bottom of the picture, and it disappears when they let go.",
+			"caption": "The `⇧` at the bottom is there because somebody was holding it. In your ticket, that’s the step people miss."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Which bug needs what",
+				"body": [
+					{
+						"table": {
+							"head": [
+								"The bug",
+								"What to put in the ticket"
+							],
+							"rows": [
+								[
+									"It takes four steps to get there",
+									"[A video that starts on a clean page](use/bug-report)"
+								],
+								[
+									"It needs a key held down",
+									"[The key on screen](use/show-the-keys-that-break-it), next to the click"
+								],
+								[
+									"It flashes and it’s gone",
+									"[The same half second at 0.25×](use/catch-a-glitch)"
+								],
+								[
+									"It’s four pixels off",
+									"[A screenshot with the number on it](use/prove-a-layout-gap)"
+								],
+								[
+									"It only happens on the phone",
+									"[The iPhone’s own screen](use/iphone-bug), over a cable"
+								],
+								[
+									"It’s in a customer’s account",
+									"Any of these, [with the name covered](use/hide-customer-data)"
+								]
+							]
+						}
+					},
+					"For the four pixels, [a blue line](features/exact-area) counts them while you drag the area. If it takes minutes to reach the bug, keep the way there and [run it at 8×](features/speed).",
+					"[Clicks](features/click-effects) show in the video from the first take. [Keys](features/keystrokes) only show once you’ve allowed System & App Protection Override (Accessibility before macOS 27, Device Control and Data Access before 27.3) for Grip, so do that on day one. If it was off during a take, there are no keys in it to bring back."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "When the fix comes in",
+				"body": [
+					"Find your first take under **Recent** in the menu bar, which keeps the last hundred captures. Watch it once, so you do the same steps in the same order, and then record it again. Now the ticket has a before and an after.",
+					"If it’s a web page, you don’t have to click it yourself every time. [The `grip` command](features/automation) films a page from a list of steps, and stops with an error when a button isn’t there. It isn’t a test suite, though. It knows that it could click. Whether the total is right, you still have to look."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "What Grip won’t catch",
+				"body": [
+					"Grip only has what happened after you pressed record. For a bug that comes once a day, start a recording, do your normal round, and [cut away the rest](features/keyboard-timeline). Keep an eye on the disk. Grip warns you when space runs low, and it won’t start with less than 1 GB free.",
+					"It doesn’t write down the build number, the browser or the console log, and it doesn’t file the ticket. You paste the video and type those yourself.",
+					"And it needs a Mac with Apple silicon and macOS 15 or later. It records that Mac, or [an iPhone or iPad on a cable](features/record-iphone). A bug on Windows or Android needs another recorder."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Will Jira take the file?",
+				"answer": "**Copy** gives you an MP4 under 20 MB, and Jira takes up to 1 GB unless your admin changed that. [This page](guides/jira-video-size) has the details."
+			},
+			{
+				"question": "Does my test password end up in the video?",
+				"answer": "Not as keycaps, and Grip doesn’t save what you type into a password field. Other text you type is kept in the project on your Mac. So attach the MP4, and don’t send the project."
+			},
+			{
+				"question": "Can I put it in our test plan?",
+				"answer": "Yes. The link `grip://record?mode=window` opens the picker, so the tester doesn’t have to know which mode to choose. They still start the recording, and they need Grip on their Mac. It’s free for all of them, for work too."
+			}
+		],
+		"related": [
+			"use/bug-report",
+			"use/catch-a-glitch",
+			"guides/jira-video-size"
+		]
+	},
+	"open-source-maintainers": {
+		"title": "For open source maintainers",
+		"description": "Record a demo of your GitHub project on a Mac and put it in the README as a GIF. A screen recorder for maintainers that’s open source itself.",
+		"lede": "Your tool prints the whole dependency tree, in color, with the heavy packages in red. Your README says “a CLI for inspecting dependencies”. To find out that it’s nice, somebody has to install it first. Or they could watch it run. Record ten seconds of your terminal and put the GIF above the install command. The recorder is open source too.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "The demo from Grip’s own README. The cursor moves to a Deploy button and presses it, the view follows, and a build at the top of the list turns from Building to Ready before the view moves out again.",
+			"caption": "This is the take from the top of our own README. It’s five seconds long and ends where it starts, so it loops."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Where a picture saves you typing",
+				"body": [
+					"The README comes first. Make the terminal small and the font big, run your tool once, and click **GIF** on the card. [It stays under 10 MB](features/gif-export), which is [what GitHub takes](guides/github-readme-video-size) for an image you attach. [The README page](use/readme-gif) has every step, down to the line of Markdown.",
+					"Then the question that keeps coming back as a new issue. They can’t find the setting, and you know exactly where it is. Press your shortcut, drag a box, and pull an arrow to it with `A`. [Text and boxes](features/markup) are a key each as well. `⌘C` copies it, and you paste it into the comment. Next time, link to that comment.",
+					"In the release notes, pick the change people had asked for and [show that one](use/changelog-clip). The dependency bumps can stay text.",
+					"You can ask for pictures too. Put a line in your pull request template: “If this changes something on screen, add a recording.” It doesn’t matter which app they make it with."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Keep the demo next to the code",
+				"body": [
+					"If your project is a web app, the demo can be a file in the repository. It lists the page and the clicks, and [the `grip` command](features/automation) films it.",
+					{
+						"code": "grip record_demo < demos/quickstart.json"
+					},
+					"When you move the toolbar, run that again and commit the new GIF. [Here’s what goes in the file](use/refresh-a-demo). Your agent can [write it and film it](features/agent-demos) as well. A command line tool or a Mac app you still record by hand."
+				]
+			},
+			{
+				"id": "license",
+				"title": "Our side of open source",
+				"body": [
+					"Grip is [on GitHub](https://github.com/bestboystudio/grip) under AGPL-3.0, so you can read it, build it and fork it. The license doesn’t cover the names Grip and Bestboy or their logos, so a fork needs a name of its own.",
+					"We don’t take pull requests from outside. If that rules it out for you, it’s better to know now, and [this guide](guides/open-source-screen-recorders-mac) has the other open source recorders for the Mac. Issues are open, and we do want to hear about a zoom that lands in the wrong place."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Who can’t use it",
+				"body": [
+					"Your contributors on Linux and Windows. Grip needs a Mac with Apple silicon and macOS 15 or later. So does the command, which means a Linux runner can’t film your demo on every push.",
+					"And keep the text under the GIF. Search doesn’t find what’s in a picture, and GitHub lets people [turn animated images off](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Does Grip phone home?",
+				"answer": "It sends counts, such as “a recording ended”, and never what you recorded. Turn that off in Settings, or set `DO_NOT_TRACK=1`. The code for it is in `electron/usage.ts`, and [this page](features/private-by-design) lists everything else that goes online."
+			},
+			{
+				"question": "Is there a watermark on the GIF?",
+				"answer": "No. You don’t need an account to make one either, and it’s free even if your project makes money."
+			},
+			{
+				"question": "Should it be a video and not a GIF?",
+				"answer": "If you talk in it, or it’s longer than a minute, yes. A GIF has no sound and gets big fast. [This guide](guides/github-readme-video-size) has the limits for both."
+			}
+		],
+		"related": [
+			"use/readme-gif",
+			"guides/open-source-screen-recorders-mac",
+			"guides/github-readme-video-size"
+		]
+	}
+}

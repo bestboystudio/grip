@@ -1,0 +1,343 @@
+{
+	"how-we-drew-an-arrow": {
+		"title": "Jak jsme nakreslili šipku a pak ji nakreslili znovu",
+		"description": "Šipka do screenshotu v pěti verzích: jak se ohýbá, proč se ta tenká ztrácela a jaká čísla má ta, kterou Grip kreslí dnes. I s kódem.",
+		"lede": "Pošleš snímek celého kalendáře s jednou šipkou a přijde odpověď: „A kterou událost myslíš?“ Šipka tam byla. Jenže tenká, a kalendář je samý obdélník. Tuhle šipku jsme vydali v listopadu a byla to naše třetí. Ta, kterou má Grip dnes, je pátá.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Týdenní kalendář a na něm dvě šipky: krátká rovná červená u události Design review a dlouhá zahnutá modrá u Launch day. Obě mají plný hrot a čáru, která se k němu rozšiřuje.",
+			"caption": "Čtvrtá šipka. Pátá dává těm dlouhým, jako je tahle modrá, větší hrot."
+		},
+		"sections": [
+			{
+				"id": "first",
+				"title": "Čára a na ní trojúhelník",
+				"body": [
+					"První šipka přišla s verzí 0.3, 6. října. Byla to čára silná 4 body a na konci plný trojúhelník. (V bodech měří macOS obrazovku. Na obrazovce Retina je bod dva pixely.) Namalovali jsme čáru, pak trojúhelník a obojí vrhalo měkký stín. Takže hrot házel stín na vlastní čáru.",
+					"Vydržela jeden den. Příští ráno už byla šipka z jednoho kusu, s tenkým ocáskem, který se k hrotu rozšiřoval. Jeden tvar hází jeden stín. Uměla ale jen rovně a sedm týdnů to tak zůstalo."
+				]
+			},
+			{
+				"id": "bend",
+				"title": "Jak ji ohnout",
+				"body": [
+					"Rovná šipka k tlačítku v rohu vede přímo přes text, který je vedle. A tak jsme 28. listopadu udělali šipky, které ho obejdou.",
+					"První pokus měl jeden úchyt, uprostřed. Zatáhneš za něj a ze šipky je kus kružnice. Tím získáš ohyb, ale jen jeden. Za necelou půlhodinu měla šipka místo toho opěrné body: projde všemi, které jí dáš, a mezi každými dvěma je tečka, ze které vytáhneš další.",
+					"Čára přes ty body je řetěz kubických Bézierových křivek, těch s táhly, které znáš z kreslicích programů. V každém bodě míří táhlo stejným směrem jako úsečka od předchozího bodu k následujícímu. Díky tomu se obě křivky, které se tam potkají, shodnou na tom, kam jdou. Táhlo je dlouhé jako ta úsečka, krát 1,25 a děleno 6. Vynech to 1,25 a máš učebnicovou křivku jménem Catmull-Rom. Ta naše je o trochu plnější.",
+					"S hrotem je na křivce trocha práce. Namířit ho od ocásku ke špičce nejde, protože čára přichází odjinud. Tak si kolem špičky opiš kružnici s poloměrem dlouhým jako hrot. Hrot začíná tam, kde čára kružnici protne, a odtamtud míří ke špičce.",
+					"Vybraná šipka zpočátku ukazovala všechny ty tečky pořád a skoro pod nimi nebyla vidět. Teď se ty, kterými se přidává další bod, ukážou, jen když na šipku najedeš."
+				]
+			},
+			{
+				"id": "thin",
+				"title": "Ta tenká",
+				"body": [
+					"Ještě ten večer jsme změnili i vzhled. Zkusili jsme hrot, který roste se šipkou a má desetinu její délky. Za čtrnáct minut byl pryč a místo něj jsme měli všude stejně silnou čáru s otevřeným V na konci, jako když šipku kreslíš perem. Za další dvě minuty jsme V zvětšili, protože na špičce dlouhé šipky přes celý snímek vypadalo chudě.",
+					{
+						"media": "arrow-before",
+						"alt": "Tentýž týdenní kalendář a na něm tytéž dvě šipky, tentokrát jako tenké, všude stejně silné čáry s otevřeným V místo hrotu. Mezi barevnými událostmi se hledají hůř.",
+						"caption": "Třetí šipka na tomtéž kalendáři."
+					},
+					"Poznámky k verzi 0.48 hlásily: „Čistší šipky.“ Čisté byly. A 13. prosince jsme kód na kreslení otevřeli znovu a zapsali si důvod: čára jedné šířky s otevřeným V vypadala na snímku celé obrazovky chudě. Byla to ta samá výtka jako o 15 dní dřív a větší V ji nevyřešilo."
+				]
+			},
+			{
+				"id": "back",
+				"title": "Zadní strana hrotu",
+				"body": [
+					"Tak jsme se vrátili k jednomu vyplněnému tvaru. Ocásek je kulatý a široký 2,4 bodu a čára se rozšiřuje až na 8 bodů tam, kde se potká s hrotem. Hrot je dlouhý 24 bodů, skoro stejně široký a rohy má zaoblené. Je to šipka z druhého dne, jen skoro dvakrát tak silná.",
+					"Zbývala zadní hrana hrotu, tedy ta část, na kterou nikdo nikdy nepomyslí. Rovně useknutá vypadala tupě. Stáhli jsme oba rohy dozadu k ocásku o pětinu délky hrotu a to bylo moc. Skončili jsme na osmině.",
+					"Šipka vyšla ještě ten večer, ve verzi 0.59. Asi za tři hodiny jsme ji vyměnili."
+				]
+			},
+			{
+				"id": "length",
+				"title": "Krátké šipky a dlouhé šipky",
+				"body": [
+					"Ve verzi 0.59 měly všechny šipky stejný hrot a na dlouhé šipce to vypadalo divně. Člověk by řekl, že stačí zvětšit celou šipku. Jenže když čára rostla stejně rychle jako hrot, vypadala tlustě. A větší hrot chce mít rohy stažené víc dozadu.",
+					"Takže každá část roste svým tempem. Pokaždé, když se délka šipky zdvojnásobí, od 80 bodů až po 640, je hrot o 6 bodů delší a čára o 1 bod širší.",
+					{
+						"table": {
+							"head": ["Délka šipky", "Čára u hrotu", "Délka hrotu", "Rohy stažené o"],
+							"rows": [
+								["80 bodů", "8", "24", "osminu hrotu"],
+								["160 bodů", "9", "30", "0,15 hrotu"],
+								["320 bodů", "10", "36", "0,175 hrotu"],
+								["640 bodů a víc", "11", "42", "pětinu hrotu"]
+							]
+						}
+					},
+					"V posledním řádku je ta samá pětina, která byla na malém hrotu moc. Šipka kratší než 80 bodů se zmenší celá.",
+					"A hrot, který roste se šipkou, je přesně ten nápad, který jsme v listopadu po 14 minutách vyhodili."
+				]
+			},
+			{
+				"id": "shape",
+				"title": "Tvar, který si můžeš odnést",
+				"body": [
+					"Tady jsou ta čísla. `len` je délka celé čáry a všechno je v bodech.",
+					{
+						"code": "const g = Math.min(3, Math.log2(Math.max(1, len / 80))) // doublings past 80\nconst base = 8 * Math.min(1, len / 80)                  // under 80, all of it shrinks\n\nconst head = 3 * base * (1 + g / 4)    // length of the head\nconst half = 0.48 * head               // half its width\nconst sweep = head * (0.125 + g / 40)  // how far the corners are pulled back\nconst shaft = base * (1 + g / 8)       // width of the line at the head\n\n// width of the line on the way: t is 0 at the tail and 1 at the head\nconst width = (t) => shaft * (0.3 + 0.7 * t)"
+					},
+					"Kreslí se to tak, že jdeš po křivce a na každou stranu od ní naneseš polovinu `width(t)`. Oba okraje pak spoj s hrotem, jeho rohy zaobli o 0,06 jeho délky a všechno vyplň jako jednu cestu.",
+					"V Gripu je to funkce `arrowShape`, najdeš ji ve [zdrojovém kódu](https://github.com/bestboystudio/grip). Ten kód je pod licencí AGPL, takže si ji přečti, než ho vložíš do něčeho uzavřeného."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Co pořád neumí",
+				"body": [
+					"Tloušťku si nenastavíš a čárkované šipky ani šipky se dvěma hroty tu nejsou. Růst taky končí na 640 bodech. Na velké obrazovce nakreslíš i dvakrát delší šipku a ta dostane pořád stejný hrot, dlouhý 42 bodů."
+				]
+			}
+		],
+		"related": ["features/arrow", "use/show-your-agent", "blog/how-we-made-glass-from-pixels"]
+	},
+	"how-we-made-glass-from-pixels": {
+		"title": "Jak jsme z pixelů udělali sklo",
+		"description": "Jak Grip kreslí skleněnou lupu: co se ohýbá na okraji, proč po 12 dnech zmizela námraza a které řádky shaderu to ohýbání dělají.",
+		"lede": "Vyřízni z obrazovky kruh, ukaž ho dvakrát větší a svůj účel to splní. Akorát to vypadá jako samolepka. My jsme chtěli kus skla, který leží na stránce. Trvalo to od prvního říjnového týdne do prvního prosince a 12 dní z toho na něm byla námraza.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "loupe",
+			"alt": "Dashboard s tržbami a na něm kulatá skleněná lupa. Lupa jede za kurzorem podél grafu a zvětšuje číslo každého dne. Čáry, které dojdou k jejímu okraji, se ohýbají a mají tenké barevné lemy. Pod lupou leží měkký stín.",
+			"caption": "Sleduj čáry grafu tam, kde dojdou k okraji."
+		},
+		"sections": [
+			{
+				"id": "sticker",
+				"title": "Kolečko s bílým prstencem",
+				"body": [
+					"Říkáme jí lupa. Ta první, z 5. října, byla jen zvětšený kruh, na který jsme pár věcí domalovali: bílý prstenec, bílý lesk zleva shora a stín. Obraz v ní byl skoro plochý.",
+					"Prstenec a stín jsme 16. října sundali a vzali si za vzor kapku vody na obrazovce. Uprostřed je kapka plochá a věci zvětšuje. Ke kraji se svažuje a tam se obraz musí ohnout.",
+					"To ohýbání dělá shader, malý program, který grafický čip spustí jednou pro každý pixel. U lupy odpovídá na jedinou otázku: jsem takhle daleko od středu, tak které místo z nahrávky mám ukázat? V ploché části lupy s 2× je to místo v poloviční vzdálenosti. Okraj jsme trefili až napočtvrté."
+				]
+			},
+			{
+				"id": "rim",
+				"title": "Čtyři okraje",
+				"body": [
+					{
+						"list": [
+							"**Zmáčknutý.** Na vnějších 22\u00a0% poloměru se obraz zmenšil zpátky na normální velikost, aby na hraně navázal na stránku. To je hodně stránky v úzkém pruhu a rozpadlo se to na šmouhy.",
+							"**Zastavený.** O dva dny později obraz přes okraj zpomaloval a na hraně zůstal stát. Jenže každý tah písmene, který se dostal až tam, byl rozmazaný úplně ke kraji.",
+							"**Přehnutý.** Od 3. listopadu se zastavoval kousek před hranou a otáčel se zpátky. Vnější část okraje tak zrcadlila to, co je těsně vedle ní uvnitř.",
+							"**S háčkem.** Poslední kousek jsme 15. listopadu nechali běžet zpátky 4,5krát rychleji. Čára, která dojde až ke hraně, teď končí malým háčkem, stejně jako v tlustém skle."
+						]
+					},
+					"Ten čtvrtý zůstal. Takhle se obraz ohýbá v lupě s 1.5× a víc:",
+					{
+						"code": "// rho: how far this pixel is from the center, 1 at the edge of the lens\n// returns how far from the center to look in the recording\nfn look(rho: f32, mag: f32) -> f32 {\n  if (rho <= 0.85) { return rho / mag; } // the flat middle\n  let s = (rho - 0.85) / 0.15;           // 0 to 1 across the rim\n  let c = max(s - 0.72, 0.0);            // the hook, in its last part\n  return (0.85 + 0.15 * (s - 0.5 * s * s / 0.6 - 6.76 * c * c)) / mag;\n}"
+					},
+					"Pod 1.5× ohyb postupně mizí, až zbude ploché sklo, takže při 1× ukazuje lupa přesně to, co je pod ní."
+				]
+			},
+			{
+				"id": "light",
+				"title": "Barva a světlo",
+				"body": [
+					"Sklo ohýbá modré světlo víc než červené, a proto má tlustá čočka na kraji barevné lemy. Ty naše jsme nejdřív dělali tak, že jsme červenou a modrou četli o kousek dál od středu a o kousek blíž k němu. Jakmile se obraz na okraji přehnul, roztrhalo to barvy na duhu. Teď se červená a modrá rozejdou podle toho, jak moc sklo obraz v tom místě ohýbá. V ploché části se neohýbá nic, takže text tam žádné lemy nemá.",
+					"Lesk se snadno přežene. Se širokými světlými půlměsíci podél okraje vypadala lupa jako z plastu. Obrys taky nefungoval: tmavý je na světlé stránce šedý prstenec a světlý je na tmavé stránce bílý prstenec. Zbyla tenká linka světla nahoře. Dřív svítilo zleva shora a stín lupy pak padal jinam než ty pod tvým oknem a kamerou. Teď svítí přímo shora."
+				]
+			},
+			{
+				"id": "frost",
+				"title": "Dvanáct dní námrazy",
+				"body": [
+					"Okraj lupy jsme 3. listopadu nechali zmatnět, jako když sklo namrzne. U vnější hrany bylo vidět hlavně široké rozmazání, takže okraj chytil odstín stránky. V poznámkách z té noci stojí, jak to vypadalo: „na světlém rozhraní mléčné, na tmavém kouřové“.",
+					"Námrazu jsme 15. listopadu seškrábli. V poznámkách z té noci stojí, co na ní bylo špatně, a to stejnými slovy: „na světlém rozhraní mléčné, na tmavém kouřové“.",
+					"Teď je sklo čiré až do kraje a končí čistým řezem."
+				]
+			},
+			{
+				"id": "around",
+				"title": "Stránka kolem",
+				"body": [
+					"Lupa musí být na stránce vidět a nějakou dobu jsme to dělali tak, že jsme ztmavili všechno ostatní. Zkusili jsme ztmavení rovnoměrné a taky takové, které je nejtmavší u lupy a směrem ven slábne. To slábnoucí mělo [svůj vlastní problém](blog/why-gradients-break-into-rings). Večer 2. listopadu jsme byli zpátky u rovnoměrného a asi za 12 minut jsme šli z 15\u00a0% na 10\u00a0% a pak na 8\u00a0%.",
+					"Nakonec jsme ho zahodili. Lupa má teď široký, měkký stín a to stačí. Zbytek stránky je tak jasný, jak se nahrál."
+				]
+			},
+			{
+				"id": "arrive",
+				"title": "Jak se objeví",
+				"body": [
+					"Od 17. listopadu lupa vyrůstala z místa, které se chystala ukázat. Vydrželo to dva dny. Když se něco nafoukne z tečky, vypadá to jako chyba v obraze.",
+					"Takže teď je vidět, jak ji někdo zvedá. Na začátku leží naplocho na stránce s 1× a má o něco víc než tři čtvrtiny své velikosti. Pak se asi za třetinu sekundy zvedne na 2×, a jak se od stránky vzdaluje, její stín tmavne a rozšiřuje se. Cesta dolů je o 30\u00a0% rychlejší."
+				]
+			},
+			{
+				"id": "blur",
+				"title": "Ten popisek, který se snažíš přečíst",
+				"body": [
+					"Grip dává všemu, co se hýbe, [rozmazání pohybem](glossary/motion-blur) a dřív rozmazával i to, co bylo v lupě. Lupa jela za pomalým kurzorem a popisek tlačítka, kvůli kterému tam byla, byl rozmazaný přes 7 pixelů.",
+					"Od 1. prosince zůstává to, co vidíš přes sklo, ostré, i když se lupa hýbe. Hrana a světlo se rozmazávají dál. Písmena navíc dostanou trochu pomoci, protože při 2× na ně nahrávka nemá dost pixelů. O tom je [další článek](blog/how-zoomed-text-stays-sharp)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Co lupa neumí",
+				"body": [
+					"Lupa je kulatá a jiný tvar nemá. (S volbou „Tekutá“ se při pohybu natahuje.) Taky zakryje všechno, co je hned vedle věci, kterou ukazuješ. Jestli mají lidé vidět i sousedy, použij obyčejný zoom."
+				]
+			}
+		],
+		"related": ["features/glass-loupe", "blog/how-zoomed-text-stays-sharp", "guides/how-to-zoom-in-on-a-screen-recording-on-mac"]
+	},
+	"how-zoomed-text-stays-sharp": {
+		"title": "Malinká síť, se kterou je text ostrý i zblízka",
+		"description": "Přiblížíš nahrávku obrazovky a text změkne. Jak jsme síť o 121 KB naučili na vymyšlených stránkách aplikací text překreslit a co pořád nespraví.",
+		"lede": "Přibliž nahrávku na dvojnásobek a z písmen je kaše. Nahrávka má jen ty pixely, které měla tvoje obrazovka. Při 2× musí každý z nich zaplnit místo pro čtyři a něco musí rozhodnout, co do něj přijde. V Gripu je to neuronová síť. Má 121 KB a učila se na stránkách, které nedávají vůbec žádný smysl.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "soup",
+				"title": "Odkud se ta kaše bere",
+				"body": [
+					"Chybějící pixely se obvykle doplní průměrem těch, které jsou kolem. Říká se tomu bilineární škálování a každý grafický čip ho má v sobě. Na fotce si toho skoro nevšimneš. Jenže písmeno je ostrá hrana, černá vedle bílé, a průměr černé a bílé je šedá. Takže každý tah dostane měkký šedý lem.",
+					"Nepotřebuješ k tomu ani zoom. Nahraj oblast širokou 1\u00a0526 pixelů, exportuj ji v 1440p a každý nahraný pixel se roztáhne přes 1,7 pixelu videa.",
+					"Grip to tak dělal taky, až do verze 0.45 na konci listopadu."
+				]
+			},
+			{
+				"id": "pages",
+				"title": "Stránky, na kterých se učí",
+				"body": [
+					"Síť se tohle učí z dvojic: malý obrázek a tentýž obrázek se všemi pixely. Pro obrazovky aplikací se dají takové dvojice vyrobit, protože prohlížeč nakreslí stejnou stránku v libovolné hustotě.",
+					"Takže máme skript, který si stránky vymýšlí. Mají postranní panely, panely nástrojů, tabulky, formuláře, nabídky, chaty a kód. Slova se losují ze slovníku, který je v každém Macu, a kód je přímo z Gripu. Necelá polovina stránek je tmavá. Představ si formulář, který vyplnil slovník.",
+					"Každá stránka se nakreslí v normální velikosti, ve 2× a ve 4×. Ta hustší kresba je správná odpověď. Síť dostane tu samou kresbu zmenšenou průměrováním a musí najít cestu zpátky.",
+					"V polovině případů projde malý obrázek nejdřív i kompresí [HEVC](glossary/hevc), kterou Grip používá při nahrávání. Skutečná nahrávka jí prošla taky, takže síť má vědět, co to s písmeny udělá.",
+					"Na těch stránkách jsou i obrázky, přechody a šum. Síť se na nich učí, že je má nechat na pokoji."
+				]
+			},
+			{
+				"id": "network",
+				"title": "Co je v těch 121 KB",
+				"body": [
+					"V souboru jsou sítě dvě. Jedna zvětšuje obraz dvakrát a druhá čtyřikrát. Každá má čtyři vrstvy a každá vrstva se dívá na čtverce 3 krát 3. V první síti je dohromady asi 5\u00a0400 čísel a ve druhé asi 7\u00a0100.",
+					"Dívají se jen na jas. Nahrávka stejně ukládá barvu v polovičním rozlišení, takže barvě zůstal obyčejný průměr.",
+					"A síť nekreslí písmeno z ničeho. Začne měkkým, zprůměrovaným obrazem a doplní, co chybí."
+				]
+			},
+			{
+				"id": "score",
+				"title": "Jak moc to pomáhá",
+				"body": [
+					"Z učení vynecháváme 24 stránek, abychom síť měli na čem vyzkoušet. Ty nikdy neviděla. Skóre je v decibelech. Říká, jak blízko je obraz tomu správnému, a o 10 víc znamená desetinovou kvadratickou chybu.",
+					{
+						"table": {
+							"head": ["Na stránkách, které síť nikdy neviděla", "Lepší než obyčejný průměr"],
+							"rows": [
+								["Bikubické škálování, chytřejší druh průměru", "o 1,5 decibelu"],
+								["Neuronová síť", "asi o 10 decibelů"]
+							]
+						}
+					},
+					"Máme i test, který nakreslí text o velikosti 11 až 20 pixelů, ukáže ho ve 2× a selže, když je síť lepší než obyčejný průměr o méně než 4 decibely."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Kdy síť pracuje",
+				"body": [
+					"Běží na grafickém čipu, v náhledu i v exportu, a jen na té části obrazovky, která je vidět. Když obraz stojí, udělá svou práci jednou a výsledek si nechá.",
+					"Musí taky naskočit tak, aby si toho nikdo nevšiml. Kdyby se písmena zaostřila během jediného snímku, byl by uprostřed zoomu vidět skok. Ostrý obraz proto přes ten měkký nabíhá postupně, jak se záběr přibližuje.",
+					"Zapínat se nemusí nic. Funguje to v [zoomech](features/auto-zoom) i pod [skleněnou lupou](blog/how-we-made-glass-from-pixels)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Co zůstane měkké",
+				"body": [
+					"Barva. Červená písmena na stejně světlé šedé nemají žádnou hranu, kterou by síť viděla, takže zůstanou stejně měkká jako dřív.",
+					"A když je nahrávka obrovská, sáhne Grip místo sítě pro 4× po té pro 2×, protože pixelů k překreslení by bylo moc. Zkoušíme to na obrazovce 8K, přiblížené na 3×."
+				]
+			}
+		],
+		"related": ["features/auto-zoom", "glossary/punch-in", "blog/how-we-made-glass-from-pixels"]
+	},
+	"why-gradients-break-into-rings": {
+		"title": "Proč se měkký stín rozpadne na kruhy",
+		"description": "Stín může být v náhledu hladký a z exportu vylézt jako samé kruhy. Proč enkodér obvyklou opravu zase zruší a jak široká může měkká hrana být.",
+		"lede": "V říjnu se měkká tmavá záře kolem naší lupy, kulaté skleněné čočky, rozpadla na kruhy, jako na terči. Přišli jsme na to proč, spravili jsme to a obraz byl hladký. O dva týdny později tam ty kruhy byly pořád, v každém videu, které vylezlo z exportu. Spravili jsme totiž jen náhled.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Kde se kruhy berou",
+				"body": [
+					"Video má pevný počet úrovní jasu. V [H.264](glossary/h264), formátu, ve kterém je většina videí, jich je 220. Měkká hrana si z nich pár vezme a rozprostře je přes spoustu pixelů. Když je úrovní na tu vzdálenost málo, z každé se stane plochý pruh. Kolem kulaté lupy jsou z pruhů kruhy. Říká se tomu [color banding](glossary/color-banding).",
+					"Ten náš vznikl ze ztmavení. Dokud byla lupa v obraze, zbytek trochu potemněl, nejvíc hned vedle lupy. Byl to slabounký přechod přes velkou vzdálenost, takže kruhy byly široké 10 až 30 pixelů."
+				]
+			},
+			{
+				"id": "noise",
+				"title": "Oprava, která spravila náhled",
+				"body": [
+					"Obvyklý lék se jmenuje dithering. Přidáš šum, tak jemný, že není vidět, a hranice mezi dvěma úrovněmi se rozsype, místo aby z ní byla čára. Grip už to dělal, jen nahrané video vynechával. A tak jsme 18. října, devět hodin po tom, co jsme přidali slábnoucí ztmavení, zapnuli šum i pod ním. Náhled byl hladký.",
+					"Jenže enkodér zmenšuje video tak, že zahodí to, co ti nebude chybět. A šum tak jemný, že není vidět, je přesně ten případ. Zahodí ho tedy a pruhy jsou zpátky.",
+					"Později jsme to změřili. Šum silný dvě úrovně, se zrnem 2 pixely, nepřežije H.264 v kvalitě, jakou máme na tomhle webu. Ve vyšší kvalitě je soubor několikrát větší a pruhy v něm jsou pořád.",
+					"S přechodem jsme to 2. listopadu vzdali. Ze ztmavení bylo rovnoměrných 8\u00a0% přes celý obraz. Co je ploché, nemá schody."
+				]
+			},
+			{
+				"id": "dark",
+				"title": "Proč je to na tmavých obrazovkách horší",
+				"body": [
+					"Ztmavení 15. listopadu zmizelo a [lupa](blog/how-we-made-glass-from-pixels) dostala široký, měkký stín. Na světlé stránce je to v pořádku. Na tmavé z něj v exportu byly zase kruhy, široké desítky pixelů.",
+					"Stín ubere část světla a tmavá stránka ho nemá moc na rozdávání. Ve tmě je taky každý schod líp vidět.",
+					{
+						"table": {
+							"head": ["Náš stín", "Na bílé stránce", "Na tmavé stránce"],
+							"rows": [
+								["Kolik má k dispozici úrovní", "137", "9"],
+								["O kolik jeden schod změní světlo", "asi o 1\u00a0%", "asi o 8\u00a0%"]
+							]
+						}
+					},
+					"Se 137 úrovněmi můžeš jít hodně do šířky. Na světlé stránce si nikdo nevšimne ani schodu každých 30 pixelů. S 9 úrovněmi to nejde."
+				]
+			},
+			{
+				"id": "width",
+				"title": "Jak široká může měkká hrana být",
+				"body": [
+					"Stín se teď proto dívá, na co padá. U každého pixelu zjistí, jak je tam stránka světlá, a spočítá, o kolik úrovní ji ztmaví. Za každou z těch úrovní se smí rozmazat přes 2 pixely (ve videu v 1080p) a dál ne. Na světlé stránce máš široký stín. Na tmavé se drží blízko lupy.",
+					"Vyšlo to 16. listopadu ve verzi 0.41 a je to pravidlo, které si můžeš půjčit na kterékoliv video. Spočítej úrovně mezi nejtmavším místem měkké hrany a stránkou kolem. Když na jednu úroveň vyjde pruh širší než pár pixelů, udělej hranu užší.",
+					"Stíny pod nahrávkou a pod kamerou se nedívají na nic, protože jsou dost úzké. Na tmavé tapetě mají schod v nejhorším případě každých 9 pixelů."
+				]
+			},
+			{
+				"id": "gif",
+				"title": "GIF měl svoje vlastní kruhy",
+				"body": [
+					"S GIFem je to ještě těžší, protože si musí vystačit s [256 barvami](glossary/gif-palette). Jenže naše stíny v něm rozbilo něco jiného. Když Grip hledal v paletě nejbližší barvu, nejdřív barvy roztřídil do přihrádek po čtyřech úrovních. Úrovně 12, 13, 14 a 15 z tmavého stínu pak vyšly všechny jako jedna barva, i když paleta měla všechny čtyři.",
+					"Spravili jsme to ve stejný den jako stín. Teď si Grip najde přesnou barvu."
+				]
+			},
+			{
+				"id": "check",
+				"title": "Skript, který hledá schody",
+				"body": [
+					"Náhled nás už jednou nachytal, takže jsme ten den napsali i malý skript, který čte exportovaný soubor. V tmavé části snímku hledá tři nebo víc plochých pruhů za sebou, které se od sebe liší o úroveň nebo dvě a jsou široké aspoň 24 pixelů. Když je najde, vypíše, jak jsou široké, a selže."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kde se pruhy ještě můžou objevit",
+				"body": [
+					"Když má přechod sama stránka, kterou nahráváš, Grip ho nechá, jak je, a enkodér ho pořád může rozsekat na pruhy. Pruhy může mít i tapeta v GIFu. A ve videu, které se zkomprimuje podruhé, což dělá spousta webů, kam ho pošleš, můžou narůst kruhy, které v tvém souboru nebyly."
+				]
+			}
+		],
+		"related": ["glossary/color-banding", "wallpapers/midnight", "features/backgrounds"]
+	}
+}

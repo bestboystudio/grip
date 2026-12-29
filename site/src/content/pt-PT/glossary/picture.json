@@ -1,0 +1,244 @@
+{
+	"color-banding": {
+		"title": "Bandas de cor (color banding)",
+		"description": "Riscas onde devia haver uma transição suave. Porque é que os gradientes escuros e as sombras ficam assim num vídeo, e como te livras delas.",
+		"lede": "Chama-se bandas de cor a uma transição suave que sai às riscas. Já as viste num filme escuro, quando alguém aponta uma lanterna à parede e a luz tem anéis à volta.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Porque é que o teu gradiente tem linhas",
+				"body": [
+					"A maior parte dos vídeos tem [220 níveis de luminosidade](blog/why-gradients-break-into-rings) entre o preto e o branco. Um fundo escuro usa talvez uns dez. Estica esses dez por um ecrã com 2000 píxeis de largura, e cada um é uma risca de 200 píxeis.",
+					"Os fundos claros também têm degraus, mas não os vês. O mesmo degrau é uma mudança muito maior numa coisa escura.",
+					"Muitas vezes, as riscas só aparecem depois da exportação. Um editor pode esconder os degraus debaixo de um ruído muito fino. A exportação tem de poupar espaço, por isso deita fora o ruído, e as riscas voltam. Antes de publicares, vê o ficheiro final, e não só a pré-visualização."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "O que ajuda, no Grip e fora dele",
+				"body": [
+					"Escolhe um [fundo](features/backgrounds) mais claro, ou um gradiente com duas cores mais afastadas uma da outra. Assim há mais níveis para distribuir, e cada risca fica mais fina.",
+					"Às sombras acontece o mesmo. A nossa já foi larga e ténue, e desfazia-se em anéis. Agora é estreita."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Bandas de cor num GIF",
+				"body": [
+					"Um vídeo pode misturar milhões de cores. Um GIF tem [256, no máximo](glossary/gif-palette), por isso uma transição desfaz-se lá muito mais cedo."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Um bitrate mais alto resolve?",
+				"answer": "Nem por isso. Quando experimentámos, o ficheiro ficou várias vezes maior e continuou às riscas. Muda antes o gradiente."
+			}
+		],
+		"related": [
+			"blog/why-gradients-break-into-rings",
+			"features/backgrounds",
+			"glossary/gif-palette"
+		]
+	},
+	"display-p3": {
+		"title": "Display P3",
+		"description": "Uma gama de cores maior do que o sRGB, criada pela Apple. Porque é que um vermelho fica mais apagado no ecrã de outra pessoa, e o que lhe faz um vídeo.",
+		"lede": "O Display P3 é uma gama de cores que vai mais longe do que o sRGB, o habitual na web. Se um vermelho é mais vermelho no teu Mac do que no monitor de quem trabalha ao teu lado, pode ser por isto. O teu ecrã consegue mostrar esse vermelho, e o outro não.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Quando é que se nota",
+				"body": [
+					"Foi [a Apple que o criou](https://developer.apple.com/documentation/coregraphics/cgcolorspace/displayp3), e é [cerca de 50 por cento maior do que o sRGB](https://webkit.org/blog/10042/wide-gamut-color-in-css-with-display-p3/). O espaço a mais está todo nas cores fortes. Uma página de definições cinzenta fica igual nos dois. Um botão verde-vivo pode não ficar.",
+					"Uma imagem em P3 também traz uma etiqueta a dizer que é P3. Há apps que não leem a etiqueta. Mostram os números como se fossem sRGB, e fica tudo um pouco sem vida. Se uma captura perde a força depois de a colares nalgum sítio, é provável que seja por isso."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Capturas e vídeos no Grip",
+				"body": [
+					"Uma [captura de ecrã](features/one-shortcut) fica em Display P3, tal como as do macOS. Não tens de definir nada.",
+					"Um vídeo é sRGB, por isso uma cor muito forte perde alguma coisa pelo caminho. Se alguém tiver de avaliar o tom exato, envia uma captura com o vídeo. E, se o vídeo inteiro parecer pálido, e não só as cores fortes, [isso é outra coisa](blog/why-screen-recordings-look-washed-out)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Display P3 e LUT",
+				"body": [
+					"O Display P3 diz que cores pode ter uma imagem. [Uma LUT](glossary/lut) muda as que ela tem."
+				]
+			}
+		],
+		"related": [
+			"blog/why-screen-recordings-look-washed-out",
+			"features/one-shortcut",
+			"glossary/lut"
+		]
+	},
+	"lut": {
+		"title": "LUT",
+		"description": "Uma tabela que troca cada cor de uma imagem por outra. O que é um ficheiro .cube, e como usar um na tua câmara numa gravação do ecrã.",
+		"lede": "Uma LUT é uma tabela que diz, para cada cor de uma imagem, que cor mostrar em vez dela. As letras vêm de “lookup table”, tabela de consulta. Funciona como o filtro quente do telemóvel: entra branco, e sai um branco um pouco amarelado.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Para que serve numa gravação do ecrã",
+				"body": [
+					"Serve para a tua cara. Gravas à noite, com um candeeiro de luz quente aceso, e ficas cor de laranja ao lado de uma app branca e limpa. Um aspeto mais frio aproxima-te dela.",
+					"No ecrã em si, não mexas. Alguém escolheu aquelas cores, e as pessoas devem vê-las como são.",
+					"Se te enviaram um ficheiro `.cube`, é essa a tabela, guardada como texto. Muitas são feitas para câmaras que filmam de propósito em cinzento e sem contraste. Numa webcam normal, podem ser fortes demais, por isso olha primeiro para a pele."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Como usar uma no Grip",
+				"body": [
+					{
+						"steps": [
+							"Abre a gravação no editor e vai ao separador Câmara.",
+							"Abre “Cor” e experimenta “Quente”, “Fria”, “Vívida”, “Cinema” ou “Preto e branco”.",
+							"Se tens um ficheiro teu, escolhe **Abrir LUT .cube…** no fim dessa lista."
+						]
+					},
+					"Muda [a tua câmara](features/camera-layouts) e mais nada. Não há barra para a intensidade. Se um aspeto for demais, escolhe outro, ou volta a “Natural”.",
+					"O Grip lê LUTs 3D. Se te disser que a tua é 1D, pede a versão 3D a quem ta enviou."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUT e Display P3",
+				"body": [
+					"Uma LUT muda as cores de uma imagem. O [Display P3](glossary/display-p3) diz que cores é que a imagem pode ter à partida."
+				]
+			}
+		],
+		"related": [
+			"features/camera-layouts",
+			"glossary/display-p3",
+			"features/backgrounds"
+		]
+	},
+	"motion-blur": {
+		"title": "Desfocagem de movimento (motion blur)",
+		"description": "O rasto que um movimento rápido deixa numa imagem. Porque é que, sem ele, o cursor gravado parece saltar, e onde o aumentas, baixas ou desativas.",
+		"lede": "Quando uma coisa se mexe enquanto a câmara a apanha, deixa um rasto, e a isso chama-se desfocagem de movimento. Acena à webcam e põe o vídeo em pausa. A tua mão é um borrão, mas, com o vídeo a andar, vê-se que estás a acenar.",
+		"updated": "2026-12-27",
+		"media": {
+			"media": "hero",
+			"alt": "Uma lista de deploys. O cursor voa até ao botão Deploy enquanto a imagem se aproxima, e os dois ficam borrados pelo caminho. No momento do clique, já estão nítidos outra vez.",
+			"caption": "Repara no texto enquanto a imagem se aproxima. Fica borrado por um momento, e quase não dás por isso."
+		},
+		"sections": [
+			{
+				"id": "why",
+				"title": "Porque é que uma gravação do ecrã precisa dela",
+				"body": [
+					"O Mac desenha o cursor nítido num sítio, e depois nítido no sítio seguinte. Se o moveres devagar, os sítios ficam tão perto uns dos outros que não se nota nada. Atira-o de um lado ao outro do ecrã, e tens umas quantas setas soltas, com espaços pelo meio. O cursor parece saltar.",
+					"Põe um rasto ao longo do caminho, e as setas voltam a ser um só movimento."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Onde o Grip a põe",
+				"body": [
+					"No cursor, nos zooms e na lupa de vidro quando ela se desloca. O que vês através do vidro continua nítido. Quanto mais rápido é o movimento, mais comprido é o rasto, e o que está parado fica nítido. O Grip desenha [o cursor](features/smooth-cursor) depois da gravação, a partir de uma lista de onde andou o rato, e assim conhece o caminho. [É por isso que o cursor não está na gravação](blog/why-the-cursor-is-not-in-the-video).",
+					"Já vem ativada. Para a mudares, abre o separador Animação e arrasta “Intensidade”, em “Desfocagem de movimento”. No mínimo, fica desativada."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Desfocagem de movimento e taxa de fotogramas",
+				"body": [
+					"A [taxa de fotogramas](glossary/frame-rate) é quantas imagens há num segundo. A desfocagem de movimento tapa os espaços entre elas, por isso faz mais falta a 30 do que a 60."
+				]
+			}
+		],
+		"related": [
+			"features/smooth-cursor",
+			"glossary/frame-rate",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"gif-palette": {
+		"title": "Paleta de cores de um GIF",
+		"description": "A lista das cores que um GIF pode usar, 256 no máximo. Porque é que um GIF da tua app fica com grão, e o que podes fazer.",
+		"lede": "Um GIF vai buscar as cores a uma lista de 256, no máximo, e essa lista é a paleta. É por isso que uma fotografia guardada em GIF parece recortada de um jornal. As cores que não estão na lista são imitadas com pontinhos.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "O que faz à tua app",
+				"body": [
+					"Quase todas as janelas de apps se safam bem. Há branco, uns cinzentos e um botão azul, e para isso 256 chegam. Depois aparece uma fotografia, ou um gradiente, ou uma sombra suave. Aí o GIF tem de misturar pontinhos das cores que tem.",
+					"É pior quando uma só lista tem de dar para o GIF inteiro. Se foi feita para a tua página de login, a galeria de fotografias que vem a seguir fica com as cores dessa página."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Como o Grip escolhe as cores",
+				"body": [
+					"[O Grip faz uma paleta nova](features/gif-export) quando a cena muda, e mantém-na enquanto ela servir. Assim, as cores não piscam enquanto escreves. As zonas lisas, como uma página branca, são as primeiras a receber a cor exata.",
+					"Não dá para seres tu a escolher as cores. Se o teu GIF continuar com grão, há coisas a mais na imagem. Tira o papel de parede, ou deixa a fotografia de fora. Se nada disso resultar, envia um MP4."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Pontinhos ou riscas",
+				"body": [
+					"Os pontinhos estão lá para disfarçar que falta uma cor. Sem eles, uma transição sai às riscas, e a isso chama-se [bandas de cor (color banding)](glossary/color-banding)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Porque é que os GIFs só têm 256 cores?",
+				"answer": "Porque um GIF não guarda a cor de cada píxel. Guarda um número que aponta para a lista, e [o formato](https://www.w3.org/Graphics/GIF/spec-gif89a.txt) não tem lugar para uma lista com mais de 256."
+			}
+		],
+		"related": [
+			"features/gif-export",
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif"
+		]
+	},
+	"mask": {
+		"title": "Máscara",
+		"description": "Uma parte da imagem com um efeito só para ela, como um nome desfocado. Porque é que a desfocagem foge quando o vídeo faz zoom, e como evitar isso.",
+		"lede": "Uma máscara marca uma parte da imagem, para o efeito cair ali e em mais lado nenhum. Uma matrícula desfocada nas notícias é uma máscara. A matrícula está por baixo, e a rua à volta fica como foi filmada.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Quando precisas de uma, e como ela foge",
+				"body": [
+					"O email de um cliente está na barra lateral, numa gravação que não queres repetir. Pões-lhe uma desfocagem por cima, e fica bem. Depois a imagem aproxima-se, o email vai para cima e para a esquerda, e a desfocagem fica onde estava.",
+					"Isso acontece quando a máscara está presa à imagem final. Tem de estar presa à gravação, por baixo do zoom, para as duas se mexerem ao mesmo tempo."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Máscaras no Grip",
+				"body": [
+					"Carrega em `B` e arrasta por cima do sítio. A máscara fica [presa ao ecrã gravado](features/video-blur), por isso, quando um zoom aumenta o nome, a desfocagem cresce com ele. Na linha de tempo, clica nela com o botão direito para os outros dois tipos. “Pixelização” transforma a zona em blocos, e “Destaque” escurece tudo à volta.",
+					"Não vai atrás de uma página que faz scroll. [O guia](guides/how-to-blur-part-of-a-video-on-mac) mostra o que fazer nesse caso. E o nome continua no teu projeto, por baixo da máscara, por isso envia às pessoas o vídeo exportado."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Máscara ou recorte",
+				"body": [
+					"[Um recorte](guides/how-to-crop-a-screen-recording-on-mac) corta as bordas do vídeo inteiro. Uma máscara deixa a imagem do tamanho que tinha e tapa um só sítio, durante o tempo que quiseres."
+				]
+			}
+		],
+		"related": [
+			"features/video-blur",
+			"guides/how-to-blur-part-of-a-video-on-mac",
+			"use/hide-customer-data"
+		]
+	}
+}

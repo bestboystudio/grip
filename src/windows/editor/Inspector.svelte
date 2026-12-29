@@ -3,6 +3,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { doc, edit, selection } from '../../lib/doc.svelte.ts'
+  import { number, t } from '../../shared/i18n.ts'
   import { defaultStyle, isStill } from '../../shared/project.ts'
   import Icon, { type IconName } from '../../ui/Icon.svelte'
   import Section from '../../ui/Section.svelte'
@@ -19,26 +20,26 @@
   import TranscriptPanel from './transcript/TranscriptPanel.svelte'
   import Presets from './Presets.svelte'
 
-  const all = [
-    { id: 'presets', label: 'Presets', icon: 'sparkle' },
-    { id: 'background', label: 'Background', icon: 'frame' },
-    { id: 'cursor', label: 'Cursor', icon: 'cursor' },
-    { id: 'camera', label: 'Camera', icon: 'camera' },
-    { id: 'zoom', label: 'Zoom', icon: 'zoom' },
-    { id: 'captions', label: 'Captions', icon: 'captions' },
-    { id: 'transcript', label: 'Transcript', icon: 'transcript' },
-    { id: 'audio', label: 'Audio', icon: 'audio' },
-    { id: 'keystrokes', label: 'Keystrokes', icon: 'command' },
-    { id: 'motion', label: 'Animation', icon: 'motion' },
-  ] as const satisfies ReadonlyArray<{ id: string; label: string; icon: IconName }>
+  const all = $derived([
+    { id: 'presets', label: t('Presets'), icon: 'sparkle' },
+    { id: 'background', label: t('Background'), icon: 'frame' },
+    { id: 'cursor', label: t('Cursor'), icon: 'cursor' },
+    { id: 'camera', label: t('Camera'), icon: 'camera' },
+    { id: 'zoom', label: t('Zoom'), icon: 'zoom' },
+    { id: 'captions', label: t('Captions'), icon: 'captions' },
+    { id: 'transcript', label: t('Transcript'), icon: 'transcript' },
+    { id: 'audio', label: t('Audio'), icon: 'audio' },
+    { id: 'keystrokes', label: t('Keystrokes'), icon: 'command' },
+    { id: 'motion', label: t('Animation'), icon: 'motion' },
+  ] as const satisfies ReadonlyArray<{ id: string; label: string; icon: IconName }>)
   type Tab = (typeof all)[number]['id']
   // A still (a screenshot) has no cursor, camera, sound, or time: only its look. It remembers its own tab.
   const still = isStill(doc.project!.sources)
-  const tabs = still ? all.filter((t) => t.id === 'presets' || t.id === 'background') : all
+  const tabs = $derived(still ? all.filter((x) => x.id === 'presets' || x.id === 'background') : all)
   const key = still ? 'editor.stillTab' : 'editor.tab'
 
   const saved = localStorage.getItem(key)
-  let tab = $state<Tab>(tabs.some((t) => t.id === saved) ? (saved as Tab) : still ? 'presets' : 'background')
+  let tab = $state<Tab>(untrack(() => tabs.some((x) => x.id === saved)) ? (saved as Tab) : still ? 'presets' : 'background')
   $effect(() => localStorage.setItem(key, tab))
 
   // A newly selected zoom or voiceover brings up its settings.
@@ -57,7 +58,7 @@
 
   const rail = $state<HTMLButtonElement[]>([])
   function onkeydown(e: KeyboardEvent) {
-    const i = tabs.findIndex((t) => t.id === tab)
+    const i = tabs.findIndex((x) => x.id === tab)
     const to: Record<string, number> = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }
     if (!(e.key in to)) return
     e.preventDefault()
@@ -68,24 +69,24 @@
 
   const st = $derived(doc.project!.style)
   const init = defaultStyle()
-  const current = $derived(tabs.find((t) => t.id === tab)!)
+  const current = $derived(tabs.find((x) => x.id === tab)!)
 </script>
 
 <aside class="inspector">
-  <div class="rail" role="tablist" aria-orientation="vertical" aria-label="Settings" tabindex="-1" {onkeydown}>
-    {#each tabs as t, i (t.id)}
+  <div class="rail" role="tablist" aria-orientation="vertical" aria-label={t('Settings')} tabindex="-1" {onkeydown}>
+    {#each tabs as x, i (x.id)}
       <button
         bind:this={rail[i]}
         role="tab"
-        id="tab-{t.id}"
-        aria-selected={tab === t.id}
+        id="tab-{x.id}"
+        aria-selected={tab === x.id}
         aria-controls="panel"
-        tabindex={tab === t.id ? 0 : -1}
-        class:on={tab === t.id}
-        onclick={() => (tab = t.id)}
-        {@attach tooltip(t.label, undefined, 'right')}
+        tabindex={tab === x.id ? 0 : -1}
+        class:on={tab === x.id}
+        onclick={() => (tab = x.id)}
+        {@attach tooltip(x.label, undefined, 'right')}
       >
-        <Icon name={t.icon} size={20} />
+        <Icon name={x.icon} size={20} />
       </button>
     {/each}
   </div>
@@ -112,8 +113,8 @@
         <Audio />
       {:else if tab === 'keystrokes'}
         <Section>
-          <Toggle label="Show keystrokes" hint="Shortcuts and keys you press appear as keycaps. Password fields are never shown." checked={st.keystrokes.visible} onchange={(v) => edit((p) => (p.style.keystrokes.visible = v))} />
-          <Slider label="Size" value={st.keystrokes.size} min={0.5} max={2} step={0.05} initial={init.keystrokes.size} disabled={!st.keystrokes.visible} format={(v) => `${Math.round(v * 100)}%`} onchange={(v, m) => edit((p) => (p.style.keystrokes.size = v), m)} />
+          <Toggle label={t('Show keystrokes')} hint={t('Shortcuts and keys you press appear as keycaps. Password fields are never shown.')} checked={st.keystrokes.visible} onchange={(v) => edit((p) => (p.style.keystrokes.visible = v))} />
+          <Slider label={t('Size')} value={st.keystrokes.size} min={0.5} max={2} step={0.05} initial={init.keystrokes.size} disabled={!st.keystrokes.visible} format={(v) => number(v, { style: 'percent' })} onchange={(v, m) => edit((p) => (p.style.keystrokes.size = v), m)} />
         </Section>
       {:else}
         <Motion />

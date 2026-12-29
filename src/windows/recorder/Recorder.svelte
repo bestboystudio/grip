@@ -1,7 +1,8 @@
 <!-- Recording toolbar, bottom center of the active display or where it was dragged there: a handle, close,
      the source (one button, with Display / Window / Area / Device in its menu), camera, microphone with a
      live level, and system audio as icons, Present, settings. While another app watches the screen
-     (shell.shared), Present says so in words, and the bar is wider by them (SHARED in the shell): nothing
+     (shell.shared), Present says so in words, and the bar is wider by them (SHARED in the shell), as it is
+     in a language whose words are longer than English (shell:words): nothing
      opens by itself, since a presentation nobody asked for covered the screen of someone who forgot the
      share. A downloaded update veils it until the user restarts or puts it off (Later, Esc) for a day.
      It only asks: the shell (electron/shell/recorder.ts) starts, stops, and reports the recording. -->
@@ -12,6 +13,7 @@
   import Icon from './Icon.svelte'
   import { tooltip } from '../../ui/tooltip.ts'
   import ZoomHint from './ZoomHint.svelte'
+  import { t } from '../../shared/i18n.ts'
   import { springProgress, type SpringConfig } from '../../engine/motion/spring.ts'
   import {
     ensurePermission,
@@ -32,12 +34,12 @@
 
   let { params }: { params: URLSearchParams } = $props()
 
-  const MODES: Array<{ id: Mode; label: string; w: number; h: number }> = [
-    { id: 'display', label: 'Display', w: 27.5, h: 21 },
-    { id: 'window', label: 'Window', w: 26.5, h: 20.4 },
-    { id: 'area', label: 'Area', w: 24, h: 24 },
-    { id: 'device', label: 'Device', w: 24, h: 24 },
-  ]
+  const MODES: Array<{ id: Mode; label: string; w: number; h: number }> = $derived([
+    { id: 'display', label: t('Display'), w: 27.5, h: 21 },
+    { id: 'window', label: t('Window'), w: 26.5, h: 20.4 },
+    { id: 'area', label: t('Area'), w: 24, h: 24 },
+    { id: 'device', label: t('Device'), w: 24, h: 24 },
+  ])
 
   let lists = $state<{ cameras: Device[]; mics: Device[]; devices: Device[] }>({ cameras: [], mics: [], devices: [] })
   let listed = $state(false) // the devices came in, or took too long to wait for
@@ -47,6 +49,16 @@
   const s = $derived(shell.settings)
   const camera = $derived(lists.cameras.find((c) => c.id === s?.camera))
   const mic = $derived(lists.mics.find((m) => m.id === s?.mic))
+  /** The bar at its natural width: what its words need in this language, the longest source's name included, so
+   *  picking another source never resizes it. */
+  let bar = $state<HTMLElement>()
+  $effect(() => {
+    if (!bar || !ready || countdown) return
+    void MODES // measured again when the language changes
+    bar.style.width = 'max-content'
+    invoke('shell:words', bar.getBoundingClientRect().width, shell.shared)
+    bar.style.width = ''
+  })
   /** What the source button names: the mode being picked in, else the one picked last (area before the first). */
   const source = $derived(MODES.find((m) => m.id === (shell.mode ?? s?.mode)) ?? MODES[2])
   const refresh = () =>
@@ -237,10 +249,10 @@
     const devices: MenuItem[] = lists.devices.length
       ? lists.devices.map((d) => ({ id: d.id, label: d.name }))
       : [
-          { label: 'No iPhone or iPad yet', enabled: false },
-          { label: 'Plug one in with a cable, then unlock it', enabled: false },
+          { label: t('No iPhone or iPad yet'), enabled: false },
+          { label: t('Plug one in with a cable, then unlock it'), enabled: false },
         ]
-    const id = await popup([...MODES.filter((m) => m.id !== 'device').map((m) => ({ id: m.id, label: m.label, checked: source.id === m.id })), { label: 'Device', submenu: devices }], el)
+    const id = await popup([...MODES.filter((m) => m.id !== 'device').map((m) => ({ id: m.id, label: m.label, checked: source.id === m.id })), { label: t('Device'), submenu: devices }], el)
     const device = lists.devices.find((d) => d.id === id)
     if (device) {
       invoke('shell:pick', 'device') // the frozen overlays of another source go
@@ -253,7 +265,7 @@
   async function pickWindow(el: HTMLElement) {
     const list = await windowList()
     const label = (w: WindowSource) => (w.title ? `${w.app} - ${w.title.length > 60 ? `${w.title.slice(0, 59)}…` : w.title}` : w.app)
-    const id = await popup(list.length ? list.map((w) => ({ id: String(w.id), label: label(w) })) : [{ label: 'No windows to record', enabled: false }], el)
+    const id = await popup(list.length ? list.map((w) => ({ id: String(w.id), label: label(w) })) : [{ label: t('No windows to record'), enabled: false }], el)
     const win = list.find((w) => String(w.id) === id)
     if (!win) return
     invoke('shell:pick', null)
@@ -281,13 +293,13 @@
   async function pickInput(kind: 'camera' | 'mic', el: HTMLElement) {
     const list = kind === 'camera' ? lists.cameras : lists.mics
     const current = kind === 'camera' ? camera : mic
-    const none = kind === 'camera' ? 'No camera' : 'No microphone'
+    const none = kind === 'camera' ? t('No camera') : t('No microphone')
     const id = await popup(
       [
         { id: 'none', label: none, checked: !current },
         { separator: true },
-        ...(list.length ? list.map((d) => ({ id: d.id, label: d.name, checked: d.id === current?.id })) : [{ label: kind === 'camera' ? 'No cameras found' : 'No microphones found', enabled: false }]),
-        ...(kind === 'camera' && current ? [{ separator: true }, { id: 'preview', label: 'Show Camera Preview', checked: !!s?.showCamera }] : []),
+        ...(list.length ? list.map((d) => ({ id: d.id, label: d.name, checked: d.id === current?.id })) : [{ label: kind === 'camera' ? t('No cameras found') : t('No microphones found'), enabled: false }]),
+        ...(kind === 'camera' && current ? [{ separator: true }, { id: 'preview', label: t('Show Camera Preview'), checked: !!s?.showCamera }] : []),
       ],
       el,
     )
@@ -301,20 +313,20 @@
   async function openSettings(el: HTMLElement) {
     if (!s) return
     const toggles: Array<[keyof Settings, string]> = [
-      ['countdown', 'Countdown Before Recording'],
-      ['showWidget', 'Show Recording Controls'],
-      ['speakerNotes', 'Show Speaker Notes'],
-      ['hideDesktopIcons', 'Hide Desktop Icons'],
-      ['autoZoom', 'Auto Zoom'],
+      ['countdown', t('Countdown Before Recording')],
+      ['showWidget', t('Show Recording Controls', 'checkbox')],
+      ['speakerNotes', t('Show Speaker Notes')],
+      ['hideDesktopIcons', t('Hide Desktop Icons')],
+      ['autoZoom', t('Auto Zoom')],
     ]
     const recent: MenuItem[] = await invoke('shell:recent').catch(() => [])
     const id = await popup(
       [
         ...toggles.map(([id, label]) => ({ id, label, checked: !!s[id] })),
         { separator: true },
-        { label: 'Recent', enabled: recent.length > 0, submenu: recent },
-        { id: 'open', label: 'Open Project…' },
-        { id: 'settings', label: 'Settings…' },
+        { label: t('Recent'), enabled: recent.length > 0, submenu: recent },
+        { id: 'open', label: t('Open Project…') },
+        { id: 'settings', label: t('Settings…') },
       ],
       el,
     )
@@ -346,15 +358,15 @@
   <span class="pill" class:on style:translate="{b.left}px {b.top}px" style:width="{b.width}px" style:height="{b.height}px" style:border-radius={b.radius}></span>
 {/snippet}
 
-<main class="bar hud" inert={!!shell.update} onpointerover={over} onpointermove={move} onpointerleave={leave}>
+<main class="bar hud" bind:this={bar} inert={!!shell.update} onpointerover={over} onpointermove={move} onpointerleave={leave}>
   {#if !ready}
     <!-- Its first frame already has its labels, so none plays its swap as it appears. -->
   {:else if countdown}
     <div class="countdown" role="status">
       <span class="n">{countdown.n}</span>
-      <span class="what">Recording {countdown.name}…</span>
+      <span class="what">{t('Recording {name}…', { name: countdown.name })}</span>
       {#if countdown.zoom}<ZoomHint short />{/if}
-      <button class="action" onclick={stopCountdown}>Cancel</button>
+      <button class="action" onclick={stopCountdown}>{t('Cancel')}</button>
     </div>
   {:else}
     {@const c = chosen.box}
@@ -363,24 +375,24 @@
          they merge like drops instead of adding up to a glare. -->
     <span class="veil">{@render pill(c, !!chosen.el)}{@render pill(h, !!hover.el)}</span>
     <span class="handle" {@attach dragHandle}><Icon name="handle" width={8} height={14} /></span>
-    <button class="close" aria-label="Close" onclick={() => invoke('shell:close-picker')} {@attach tooltip('Close', 'Esc')}><span class="circle"><Icon name="close" size={22} stroke={2.4} /></span></button>
+    <button class="close" aria-label={t('Close')} onclick={() => invoke('shell:close-picker')} {@attach tooltip(t('Close'), 'Esc')}><span class="circle"><Icon name="close" size={22} stroke={2.4} /></span></button>
     <span class="sep"></span>
     <!-- One button for the four sources: side by side, they made a bar too long to read at a glance. -->
     <button bind:this={sourceEl} class="source" class:on={!!shell.mode} aria-haspopup="menu" aria-pressed={!!shell.mode} onclick={(e) => pickSource(e.currentTarget)} oncontextmenu={(e) => pickWindow(e.currentTarget)}>
       {#key source.id}
-        <span class="what" in:blur={SWAP}><span class="icon"><Icon name={source.id} width={source.w} height={source.h} /></span>{source.label}</span>
+        <span class="what" in:blur={SWAP}><span class="icon"><Icon name={source.id} width={source.w} height={source.h} /></span><span class="names">{source.label}{#each MODES as m (m.id)}<span>{m.label}</span>{/each}</span></span>
       {/key}
       <span class="chevron"><Icon name="chevron" width={11} height={6.6} stroke={1.5} /></span>
     </button>
     <span class="sep"></span>
-    <button class="pick camera" class:off={!camera} aria-label={camera?.name ?? 'No camera'} onclick={(e) => pickInput('camera', e.currentTarget)} {@attach tooltip(camera?.name ?? 'No camera')}>
+    <button class="pick camera" class:off={!camera} aria-label={camera?.name ?? t('No camera')} onclick={(e) => pickInput('camera', e.currentTarget)} {@attach tooltip(camera?.name ?? t('No camera'))}>
       {#key !camera}<span class="glyph" in:blur={SWAP}><Icon name={camera ? 'camera' : 'camera-off'} size={21} stroke={1.75} /></span>{/key}
     </button>
-    <button class="pick mic" class:off={!mic} aria-label={mic?.name ?? 'No microphone'} onclick={(e) => pickInput('mic', e.currentTarget)} {@attach tooltip(mic?.name ?? 'No microphone')}>
+    <button class="pick mic" class:off={!mic} aria-label={mic?.name ?? t('No microphone')} onclick={(e) => pickInput('mic', e.currentTarget)} {@attach tooltip(mic?.name ?? t('No microphone'))}>
       {#key !mic}<span class="glyph" in:blur={SWAP}><Icon name={mic ? 'mic' : 'mic-off'} width={12} height={17} stroke={1.5} /></span>{/key}
       {#if mic}<span class="meter" aria-hidden="true" transition:fade={{ duration: 180 }}><span style:width="max(3px, {level * 100}%)"></span></span>{/if}
     </button>
-    <button class="pick system" class:off={!s?.systemAudio} aria-label="Record system audio" aria-pressed={!!s?.systemAudio} onclick={() => setSettings({ systemAudio: !s?.systemAudio })} {@attach tooltip(s?.systemAudio ? 'Record system audio' : 'No system audio')}>
+    <button class="pick system" class:off={!s?.systemAudio} aria-label={t('Record system audio')} aria-pressed={!!s?.systemAudio} onclick={() => setSettings({ systemAudio: !s?.systemAudio })} {@attach tooltip(s?.systemAudio ? t('Record system audio') : t('No system audio'))}>
       {#key !s?.systemAudio}<span class="glyph" in:blur={SWAP}><Icon name={s?.systemAudio ? 'speaker' : 'speaker-off'} width={20} height={16} stroke={1.5} /></span>{/key}
     </button>
     <span class="sep"></span>
@@ -389,13 +401,13 @@
     <button class="mode present" class:shared={shell.shared} onclick={() => invoke('shell:present')}>
       <span class="icon"><Icon name="present" size={24} /></span>
       {#if shell.shared}
-        <span class="words"><span class="name">Present</span><span class="why">Your screen is shared</span></span>
+        <span class="words"><span class="name">{t('Present')}</span><span class="why">{t('Your screen is shared')}</span></span>
       {:else}
-        <span class="name">Present</span>
+        <span class="name">{t('Present')}</span>
       {/if}
     </button>
     <span class="sep"></span>
-    <button class="gear" aria-label="Recording settings" onclick={(e) => openSettings(e.currentTarget)} {@attach tooltip('Recording settings')}>
+    <button class="gear" aria-label={t('Recording settings')} onclick={(e) => openSettings(e.currentTarget)} {@attach tooltip(t('Recording settings'))}>
       <Icon name="gear" size={18} />
       <Icon name="chevron" width={11} height={6.6} stroke={1.5} />
     </button>
@@ -403,9 +415,9 @@
 </main>
 {#if shell.update}
   <div class="update hud" role="status" transition:fade={{ duration: 180 }}>
-    <span class="note">Grip {shell.update} is ready to install.</span>
-    <button class="action" onclick={() => invoke('update:later')}>Later</button>
-    <button class="action primary" onclick={() => invoke('update:restart')}>Restart to Update</button>
+    <span class="note">{t('Grip {version} is ready to install.', { version: shell.update })}</span>
+    <button class="action" onclick={() => invoke('update:later')}>{t('Later')}</button>
+    <button class="action primary" onclick={() => invoke('update:restart')}>{t('Restart to update')}</button>
   </div>
 {/if}
 
@@ -474,7 +486,7 @@
   .close {
     margin-right: 1.5px;
   }
-  /* It takes the room the fixed boxes leave, so the bar's width is the shell's alone (TOOLBAR). */
+  /* It takes the room the other boxes leave, and the shell sets the bar's width (TOOLBAR, shell:words). */
   .source {
     flex: auto;
     height: 52px;
@@ -489,6 +501,19 @@
     align-items: center;
     gap: 10px;
   }
+  .bar > :global(:not(.source, .countdown)) {
+    flex: none;
+  }
+  /* The name shown, over every name at no height: the button is as wide as its longest one. */
+  .names {
+    display: grid;
+    text-align: start;
+    white-space: nowrap;
+  }
+  .names span {
+    height: 0;
+    visibility: hidden;
+  }
   /* Icons of different widths share one box, so every name starts at the same place. */
   .source .icon {
     display: grid;
@@ -501,8 +526,9 @@
     color: var(--fg-secondary);
   }
   .mode {
-    width: 60px;
+    min-width: 60px;
     height: 52px;
+    padding: 0 8px;
     flex-direction: column;
     justify-content: flex-start;
     padding-top: 6.75px;
@@ -518,6 +544,7 @@
   .mode .name {
     font-size: 10.3px;
     line-height: 13px;
+    white-space: nowrap;
     color: var(--fg-secondary);
   }
   /* The hover and chosen-mode bubbles, under the buttons' content (the fixed bar is a stacking
@@ -545,7 +572,7 @@
   /* Wider by SHARED (electron/shell/recorder.ts), which widens the window as much: the words sit beside
      the icon, and the tint is the one Auto zoom takes while on (ZoomHint). */
   .present.shared {
-    width: 164px;
+    min-width: 164px;
     flex-direction: row;
     align-items: center;
     padding: 0 12px;
@@ -635,9 +662,12 @@
   .countdown .what {
     flex: 0 1 auto;
     min-width: 0;
+    display: -webkit-box; /* two lines, then an ellipsis */
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow-wrap: anywhere;
   }
   .countdown .n {
     font-size: 30px;
@@ -654,6 +684,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
+    padding: 0 16px;
     border-radius: var(--radius-window);
     background: var(--surface-veil);
     box-shadow: var(--hairline);
@@ -663,9 +694,11 @@
   .note {
     margin-right: 6px;
     font-size: 13px;
+    text-wrap: balance; /* a long one takes a second line */
   }
   .action {
     -webkit-app-region: no-drag;
+    flex: none;
     height: 26px;
     padding: 0 12px;
     border-radius: var(--radius-sm);

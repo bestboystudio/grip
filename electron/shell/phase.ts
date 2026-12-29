@@ -19,6 +19,7 @@
 import { DRAW_FADE, DRAW_HOLD } from '../../src/engine/overlays/drawings.ts'
 import type { Mode } from './url.ts'
 import type { RecState } from '../../native/index.d.ts'
+import { t } from '../../src/shared/i18n.ts'
 
 export type PhaseKind = 'idle' | 'toolbar' | 'picking' | 'presenting' | 'counting' | 'launching' | 'starting' | 'recording' | 'stopping' | 'finishing' | 'failed'
 
@@ -289,7 +290,7 @@ function step(s: State, e: Event, now: number): Result {
       return e.on === s.quitting ? none : set({ quitting: e.on })
     case 'tick':
       if (p.kind === 'launching' || p.kind === 'starting') {
-        if (now - p.since >= GIVE_UP) return step(s, { type: 'fail', title: 'Grip couldn’t start recording.', message: 'It took too long to start. Try again, or record without the camera or microphone.' }, now) // D4
+        if (now - p.since >= GIVE_UP) return step(s, { type: 'fail', title: t('Grip could not start recording.'), message: t('It took too long to start. Try again, or record without the camera or microphone.') }, now) // D4
         return p.slow || now - p.since < SLOW ? none : to({ ...p, slow: true })
       }
       if (p.kind === 'stopping' || p.kind === 'finishing') return p.slow || now - p.since < GIVE_UP ? none : to({ ...p, slow: true })

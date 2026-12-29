@@ -19,7 +19,7 @@ for clip in hero:0.1 loupe:1.3 captions:7.1 macbook:9.9 formats:7.6; do
 	cwebp -quiet -q 88 "static/media/$name.png" -o "static/media/$name.webp"
 	rm "static/media/$name.png"
 done
-# The benchmark's takes (src/routes/(site)/benchmark): each recorder's own export of scripts/benchmark/take.swift,
+# The benchmark's takes (src/routes/(site)/[[lang=locale]]/benchmark): each recorder's own export of scripts/benchmark/take.swift,
 # saved as .context/benchmark/<id>.mp4 or .mov with the ends of the take cut off, at 1280 px wide at most.
 for src in ../.context/benchmark/*.m[po][4v]; do
 	[ -e "$src" ] || continue

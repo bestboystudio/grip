@@ -1,0 +1,296 @@
+{
+	"why-auto-zoom-is-off": {
+		"title": "Varför autozoom är av tills du ber om det",
+		"description": "Autozoom var på för varje ny inspelning i Grip, och i mer än hälften av dem stängdes den av igen. Det här var fel med den, och det här ändrade vi.",
+		"lede": "Du spelar in när du fyller i ett formulär, trycker på spela, och kameran störtdyker mot knappen Spara. Det bad du inte om. De två första månaderna gjorde Grip så med varje ny inspelning. Sedan tittade vi på hur ofta autozoom hade stängts av igen. Det var i mer än hälften av inspelningarna där den hade gjort något.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "auto-zoom",
+			"alt": "En veckokalender på en bakgrundsbild. En ny händelse dras ut, och bilden zoomar in och står still medan titeln Design review skrivs. Den flyttar sig en gång till gästerna och färgerna och backar sedan ut till hela veckan.",
+			"caption": "Från versionsnyheterna den 1 december, åtta dagar innan vi stängde av den."
+		},
+		"sections": [
+			{
+				"id": "on",
+				"title": "På för alla",
+				"body": [
+					"[Autozoom](features/auto-zoom) var med i den första versionen, den 5 oktober 2026. Grip har en lista över dina klick och tangenttryckningar bredvid videon, och efter inspelningen gör Grip om listan till zoomningar. Du behövde inte ens känna till det. Du klickade, och bilden zoomade in.",
+					"Tre dagar senare fick version 0.7 ett reglage för den i Inställningar, och vi lät det stå på. Veckan därpå sa nedräkningen före en inspelning om autozoom var på, och `Z` stängde av den direkt. För inspelningar du redan hade gjort fanns det ett reglage i redigeraren från början."
+				]
+			},
+			{
+				"id": "wrong",
+				"title": "Det här gjorde zoomningarna fel",
+				"body": [
+					"”Mer än hälften” säger inte varför. Så det här är vad vi mätte i själva zoomningarna:",
+					{
+						"list": [
+							"**De gick för tidigt.** Fyra av tio var över inom 2,6 sekunder. Kameran åkte in och ut igen innan du hade hunnit läsa det den åkte in för.",
+							"**De kom tillbaka.** En av fem zoomade in på samma ställe igen, mindre än sex sekunder efter att den hade lämnat det.",
+							"**De gick in för långt.** En skärm på 27 tum fick 2.65×. Då ser du så lite av skärmen att muspekaren är utanför bild på några sekunder, och kameran måste backa ut. I ett arbetspass på 31 sekunder höll en så nära zoomning i 7 sekunder. Med avståndet vi använder nu håller den i 27.",
+							"**De zoomade in på text du redan kunde läsa.** En tredjedel av inspelningarna fick kamerarörelser för text som var stor nog från början."
+						]
+					},
+					"Och det här var efter att vi hade försökt lugna ner det. Versionsnyheterna för 0.51, den 1 december, börjar med ”Lugnare zoomningar”. Det är den versionen du ser i klippet här ovanför. Nu stod en zoomning still och gungade inte med muspekaren. Ett ensamt klick flyttade inte längre kameran, men då gick det inte att se vad som hade klickats, så klicket fick [en liten lupp](features/glass-loupe), en rund glaslins.",
+					"Nio av tio av de lupparna var uppe i en och en halv sekund eller mindre. Mellan två zoomningar såg det ut som något som blinkade till på skärmen. Och autozoom fortsatte att stängas av."
+				]
+			},
+			{
+				"id": "off",
+				"title": "Av sedan den 9 december",
+				"body": [
+					"Åtta dagar senare kom version 0.54. I de versionsnyheterna står det också ”Lugnare zoomningar”, men längre ner. Första raden är ”Av tills du slår på den”. En ny inspelning spelas upp precis som du gjorde den.",
+					"Kommentaren bredvid reglaget i vår kod säger det så här: ”en kamera som rör sig av sig själv är användarens val, och en video som ingen har regisserat spelas upp som den spelades in.” Var autozoom på i dina inställningar före den dagen fick den vara på.",
+					"Zoomningarna ändrades också. De ligger kvar i minst 2,5 sekunder. En skärm på 27 tum får 1.65×, och går texten bra att läsa utan zoomning får hela skärmen vara kvar i bild. Luppen på ensamma klick är borta, om du inte väljer en stil som har den.",
+					"Du kan också säga hur nära den ska gå. Ett reglage för det skulle fråga hur stor texten ska vara i pixlar, och är 16 bättre än 20? Det kan ingen svara på. Så valen heter ”Lätt”, ”Lagom” och ”Nära”. Från början står det på ”Lätt”, som rör sig minst."
+				]
+			},
+			{
+				"id": "clicks",
+				"title": "Dina klick medan den är av",
+				"body": [
+					"Grip skriver upp dem i vilket fall som helst. [Klickeffekterna](features/click-effects) spelas fortfarande, och listan finns kvar i projektet.",
+					"Så du kan ändra dig efter inspelningen. Öppna fliken Zoom i redigeraren och slå på **Zooma in på klick och skrivande**. Grip planerar zoomningarna utifrån de klick du redan har gjort, och du behöver inte spela in något igen. Eller låt autozoom vara av och tryck på `Z` i det enda ögonblick som behöver en zoomning."
+				]
+			},
+			{
+				"id": "cost",
+				"title": "Baksidan",
+				"body": [
+					"Din första video är enklare än den hade varit förr. Spela in en skärm på 27 tum, skicka videon till någons mobil, och texten är pytteliten. Grip låter den vara så tills du säger något annat.",
+					"Du kan också missa hela funktionen. Nedräkningen säger ”Ingen autozoom” med tangenten `Z` bredvid, och reglaget i Inställningar har en liten förhandsvisning. Det är ungefär allt.",
+					"Vi fick ändra i README-filen också. Förr stod det där att en Grip-inspelning kommer ut med zoomningarna på plats. Den dagen tog vi bort zoomningarna ur meningen."
+				]
+			}
+		],
+		"related": [
+			"features/auto-zoom",
+			"guides/mac-screen-recorders-with-auto-zoom",
+			"use/show-your-clicks"
+		]
+	},
+	"why-the-cursor-is-not-in-the-video": {
+		"title": "Varför muspekaren inte finns i din inspelning",
+		"description": "Grip spelar in skärmen utan muspekaren och ritar dit den efteråt. Så blir en lista med positioner en mjuk muspekare som du kan förstora eller dölja.",
+		"lede": "Högerklicka på en Grip-inspelning i Finder, välj ”Visa paketets innehåll” och spela upp råvideon där inne. Knappar lyser upp och menyer öppnas, och ingen verkar göra det. Det finns ingen muspekare. Vi lämnar den utanför med flit och ritar dit den igen senare, från en lista över var musen var.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "En deploy-sida. Muspekaren glider till knappen Deploy och blir en hand när den trycker. Då är bilden redan nära, och den följer med muspekaren till byggets status, som går från Building till Ready.",
+			"caption": "I den råa inspelningen finns ingen muspekare. Den här ritades dit efteråt."
+		},
+		"sections": [
+			{
+				"id": "baked-in",
+				"title": "Problemet med en muspekare i bilden",
+				"body": [
+					"Säg att du förklarar en textrad, och pilen står parkerad mitt på den. Spelades muspekaren in tillsammans med skärmen får den stå där. Du kan inte flytta bort den från ordet, för under den spelades inget in. Du kan inte göra den större heller. Och om vi ritade en snyggare ovanpå skulle du se två.",
+					"Så Grip har klarat sig utan den från början. Raden som stänger av muspekaren finns i den första versionen av koden, från den 5 oktober 2026. I anteckningen bakom den står det ”redigeraren ritar om muspekaren från händelser”."
+				]
+			},
+			{
+				"id": "list",
+				"title": "Det här skriver Grip upp i stället",
+				"body": [
+					"Bredvid videon ligger en textfil som heter `events.jsonl`. När musen rör sig, trycker, släpper eller scrollar får filen en rad med tiden och stället på skärmen. Tiderna kommer från samma klocka som videons.",
+					"Grip håller reda på formen också. När pilen blir en hand över en länk sparar Grip en bild av handen och antecknar när den dök upp. Det kollas även när musen vilar, ungefär 30 gånger i sekunden. Annars skulle du klicka på en länk, nästa sida skulle laddas, och i videon skulle det fortfarande vara en hand som inte har något att trycka på."
+				]
+			},
+			{
+				"id": "smooth",
+				"title": "Från en skakig lista till en mjuk linje",
+				"body": [
+					"Om vi ritade listan som den är skulle du få tillbaka din egen hand, med skakningar och allt. Så Grip läser av positionen 120 gånger för varje sekund video och tar snittet av varje ställe och ställena precis före och precis efter. Det går att titta framåt eftersom inspelningen redan är klar. Det är också därför den mjuka muspekaren inte släpar efter den riktiga.",
+					"Men ett snitt genar i kurvorna. Du svänger bort till en knapp, klickar och svänger tillbaka, och den mjuka linjen vänder innan den är framme. Därför nålar varje klick fast linjen. I ögonblicket då du klickade är muspekaren exakt där din var, och linjen böjer sig mot det stället från upp till 0,3 sekunder bort.",
+					"När du drar något behövs en egen regel. Vi har ett test som klottrar med knappen nedtryckt, upp och ner fyra gånger i sekunden. Utjämningen ensam skulle platta till klottret med ungefär 100 pixlar. I en ritapp skulle du se strecket dyka upp på ett ställe och muspekaren sväva på ett annat. Medan du drar går Grip tillbaka till din riktiga bana, och den glider över i den mjuka när du har släppt. En hand som bara darrar till under ett klick räknas inte som att dra.",
+					"Sedan har vi klippen. Ta bort tio sekunder, och musen är plötsligt någon annanstans. Muspekaren åker dit på 0,4 sekunder, så att den inte försvinner på ett ställe och dyker upp på ett annat."
+				]
+			},
+			{
+				"id": "later",
+				"title": "Det här kan du ändra i efterhand",
+				"body": [
+					"Ganska mycket, eftersom muspekaren ritas sist. Storleken går från hälften till 4×, och vi låter den börja på 1.6×. Den tonas bort när den har stått still i en och en halv sekund. Du kan dölja den i ett klipp, eller byta den mot en cirkel som liknar en fingertopp. På [muspekarens egen sida](features/smooth-cursor) står allt.",
+					"Inget av det rör listan. Vill du ha tillbaka din riktiga rörelse nästa månad finns den kvar."
+				]
+			},
+			{
+				"id": "cost",
+				"title": "Baksidan",
+				"body": [
+					"Råvideon är inte till mycket nytta på egen hand. Behöver någon en fil får du exportera en.",
+					"Grip kan inte heller göra något av det här med en video från en annan app. Där är muspekaren en del av bilden, och det finns ingen lista.",
+					"Den mjuka linjen är inte heller det din hand gjorde. För det mesta är det hela poängen. Men om du spelar in en bugg i hur något följer musen sätter du muspekaren till ”Ingen” på fliken Animation. Då får du din egen bana, med vartenda darr.",
+					"Och när muspekaren ser fel ut nu är det vårt fel. I oktober kunde den bli fem gånger för stor ett ögonblick, just när den bytte form. Pilen vi får från macOS har fem gånger så många pixlar på bredden som den tar upp på skärmen, medan handen bara har så många som behövs. Vår [rörelseoskärpa](glossary/motion-blur) ritade den ena i den andras skala. Det fixade vi den 18 oktober.",
+					"En sak hade vi helst sluppit vara beroende av. För att spara formen ber Grip macOS om en bild av den muspekare som syns just då. Apple har märkt det anropet som föråldrat och vill hellre att systemet spelar in muspekaren i videon. Det är det enda vi inte kan göra, och det finns inget annat offentligt sätt att få tag i en annan apps muspekare. Så vi använder fortfarande det gamla anropet."
+				]
+			}
+		],
+		"related": [
+			"features/smooth-cursor",
+			"features/click-effects",
+			"guides/how-to-make-the-cursor-bigger-in-a-recording",
+			"blog/one-time-map"
+		]
+	},
+	"why-we-left-the-compressor-out": {
+		"title": "Varför vi slopade kompressorn",
+		"description": "Vi byggde in en röstkompressor i Grip, betygsatte den på 30 inspelningar och slopade den fem dagar senare. Så påverkade den bruset, och så gör vi nu.",
+		"lede": "Version 0.16 kom den 19 oktober, och i versionsnyheterna stod det att tysta ord hörs bättre. Det var en kompressor i arbete. Fem dagar senare tog vi bort den. Vi hade betygsatt den på 30 inspelningar, tillsammans med brusfiltret framför den, och de två var inte bättre än den råa mikrofonen.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "before",
+				"title": "Före kompressorn",
+				"body": [
+					"Den första versionen av Grip gjorde två saker med rösten. RNNoise, ett litet brusfilter med öppen källkod, tog ner bruset. Sedan höjdes eller sänktes hela spåret till en bestämd ljudnivå.",
+					"En dag efter den första versionen fick vi fixa det. Om mikrofonen bara hade fångat ett tyst rum och några klick på styrplattan trodde Grip att det var en väldigt tyst röst och höjde den med 24 decibel, klicken inräknade. Sedan dess mäter Grip bara de delar där någon pratar.",
+					"Kvar var de tysta fraserna. De flesta av oss tappar kraft i slutet av en mening, och intill de starka partierna var de orden svåra att höra. En kompressor är det vanliga verktyget för det, så vi byggde en."
+				]
+			},
+			{
+				"id": "compressor",
+				"title": "Vad en kompressor gör",
+				"body": [
+					"Den sänker de starka ögonblicken. Sedan höjs allt för att väga upp det, så de tysta ögonblicken blir starkare än de var.",
+					"Vår stod på 3 till 1: för varje 3 decibel som en röst gick över gränsen kom 1 ut. Medan du pratade tog den bort ungefär 6 decibel, och den tystaste tiondelen av talet kom upp med ungefär 4. Vi hade ställt in den på inspelningar från riktiga mikrofoner, i laptopar och via USB. På papperet gjorde den sitt jobb."
+				]
+			},
+			{
+				"id": "test",
+				"title": "Testet",
+				"body": [
+					"Sedan kollade vi om rösten blev bättre av det. Vi tog 12 riktiga inspelningar, och 18 med riktigt tangentsmatter och fläktljud, och betygsatte dem på tre sätt:",
+					{
+						"list": [
+							"**DNSMOS** gissar vilket betyg en människa som lyssnar skulle ge ljudet.",
+							"**PESQ** jämför ljudet med en ren inspelning av samma tal.",
+							"**STOI** uppskattar hur mycket av talet som fortfarande går att uppfatta."
+						]
+					},
+					"RNNoise och kompressorn tillsammans fick inte bättre betyg än mikrofonen utan någonting alls.",
+					"Boven är den andra halvan, där allt höjs igen. Rummet är en del av allt. RNNoise hade precis tagit ner fläkten, och kompressorn lyfte upp det som var kvar av den igen, precis under rösten. Den gjorde s-ljuden vassare också."
+				]
+			},
+			{
+				"id": "now",
+				"title": "Det här går rösten igenom nu",
+				"body": [
+					"Vi bytte ut RNNoise i samma veva. Sedan version 0.24, den 24 oktober, är ordningen den här:",
+					{
+						"steps": [
+							"DeepFilterNet3, ett annat brusfilter, tar ner bruset med högst 30 decibel.",
+							"Ett filter tar bort mullret under 80 Hz.",
+							"En [de-esser](glossary/de-esser) dämpar de vassa s-ljuden.",
+							"En långsam nivåutjämning för tysta fraser närmare din vanliga nivå.",
+							"Rösten ställs in på -14 [LUFS](glossary/lufs), som video på nätet, och en [limiter](glossary/limiter) gör att topparna inte sprakar."
+						]
+					},
+					"Nivåutjämningen har kompressorns gamla jobb, men inte alls lika bråttom. Kompressorn reagerade inom 5 tusendelar av en sekund. Nivåutjämningen går efter den senaste en och en halv sekunden tal och flyttar aldrig rösten med mer än 6 decibel. När du slutar prata stannar den där den var, så den drar inte upp rummet i pauserna.",
+					"För det måste den veta när du har slutat. Båda brusfiltren har en åsikt om vad som är tal, och båda trodde att tangentsmatter var det. Så vi gav det jobbet till en egen modell, Silero, som inte gör något annat än att lyssna efter en röst."
+				]
+			},
+			{
+				"id": "more",
+				"title": "Varför det tar stopp vid 30 decibel",
+				"body": [
+					"Vi provade att ta bort mer brus. Betygen gick inte upp, och talet blev svårare att uppfatta. Vi provade också att välja styrkan för varje inspelning, efter hur brusig den var. Det blev inte bättre än samma gräns varje gång, så det är samma gräns varje gång."
+				]
+			},
+			{
+				"id": "cost",
+				"title": "Baksidan",
+				"body": [
+					"På grund av den gränsen hör du kanske fortfarande lite av rummet.",
+					"Det sker inte heller live längre. De gamla stegen kördes medan videon spelades. De nya körs en gång efter inspelningen, på din Mac. Öppnar du redigeraren innan de är klara hör du den råa mikrofonen först.",
+					"Och du kanske gillar en kompressor. Den är en stor del av hur en röst på radion låter, och det kan Grip inte ge dig. Det finns en enda knapp på fliken Ljud, **Förbättra rösten**, och inga reglage bakom den. Stäng av den, exportera och lägg på kompressorn i ett ljudprogram.",
+					"I versionsnyheterna för 0.24 står det ”Klarare röst”. De nämnde aldrig att kompressorn var borta."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/lufs",
+			"guides/how-to-remove-background-noise-on-mac"
+		]
+	},
+	"small-models-make-the-same-video": {
+		"title": "Så gör en liten modell samma video",
+		"description": "Det här lärde vi oss av att göra MCP-verktyg för små modeller: Grip hittar alla ”öh” och kollar zoomningarna, och agenten säger bara vad den vill.",
+		"lede": "Be en agent klippa bort ett enda ”öh”. Den behöver sekunden då ordet börjar, sekunden då det slutar och en aning om hur mycket tystnad som ska följa med. Lite fel, och halva nästa ord är också borta. I den första versionen av Grips agentverktyg var det modellens problem. En dag senare var det vårt.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "En agent i en terminal blir ombedd att klippa bort utfyllnadsorden ur ett Grip-projekt, zooma in på ett klick och slå på undertexterna. I redigeraren bredvid landar klippen och zoomningen på tidslinjen, och sedan spelas den färdiga videon upp.",
+			"caption": "Agenten ber om det till vänster, och redigeraren till höger hänger med."
+		},
+		"sections": [
+			{
+				"id": "first",
+				"title": "Den första versionen",
+				"body": [
+					"Den 3 november fick Grip en [MCP-server](glossary/mcp-server), och genom en sådan kan en agentapp använda en annan apps verktyg. Den hade åtta verktyg, och det som redigerade kunde sex sorters ändringar. Klipp från den här sekunden till den där. Zooma in härifrån och dit. Ändra ord 212 i undertexterna.",
+					"De gjorde precis som de blev tillsagda, och det räckte inte. Gick ett klipp rakt igenom ett ord gjorde Grip det ändå. En zoomning som var över innan någon hann läsa något gick också bra. Att veta bättre var modellens sak."
+				]
+			},
+			{
+				"id": "moved",
+				"title": "Det vi flyttade in i Grip",
+				"body": [
+					"Version 0.30 kom dagen därpå. Våra anteckningar från då säger det på en rad: ”modellen säger vad den vill, Grips finslipade kod bestämmer hur.”",
+					{
+						"list": [
+							"**Utfyllnadsord.** Modellen ber om `cut_fillers`. Grip hittar varje ”öh” som är kvar i videon och klipper bort det, med pausen runt om. Det är samma kod som bakom knappen på fliken Transkription.",
+							"**Pauser.** `shorten_pauses` kortar varje paus på över en sekund till en halv. Om du klickade, skrev eller scrollade i den får den vara, för det är ju det du vill visa.",
+							"**Klipp.** Modellen kan fortfarande klippa från en sekund till en annan. Hamnar en ände inne i ett ord flyttas den till ordets kant.",
+							"**Undertexter.** Modellen lämnar över hela manuset, och Grip passar ihop det med det som sas. Ingen behöver räkna till ord 212. Om mindre än hälften stämmer säger Grip nej och förklarar varför, till exempel ”manuset stämmer bara med 3 av de 51 orden i undertexterna, så det är inte det som sägs där.”",
+							"**Zoomningar.** Grip listar varje klick med tid och plats. Modellen kan sikta på knappen du tryckte på och slipper gissa ur transkriptionen var den satt."
+						]
+					},
+					"Två modeller som ber om `cut_fillers` i samma inspelning får samma klipp, för ingen av dem gjorde några."
+				]
+			},
+			{
+				"id": "problems",
+				"title": "Varje svar säger vad som fortfarande är fel",
+				"body": [
+					"Efter varje omgång ändringar kollar Grip videon och skickar tillbaka en lista med problem. En kamerarörelse som är för kort, till exempel, ”ser ut som en ryckning. Håll kvar den i minst 1 s.” Anropet som fixar det står precis bredvid, färdigt ifyllt, och modellen behöver bara skicka tillbaka det.",
+					"Till och med avrundningen i det anropet krävde lite eftertanke. Avrundade Grip åt fel håll skulle modellen skicka fixen, zoomningen skulle bli en hundradels sekund för kort, och samma klagomål skulle komma igen.",
+					"Modellen kan också be om vilken bildruta som helst ur den färdiga videon och titta på den."
+				]
+			},
+			{
+				"id": "habits",
+				"title": "Det här lärde vi oss om modeller",
+				"body": [
+					"Små modeller har sina vanor. De skriver `null` för allt de egentligen vill hoppa över, och de skickar en lista som en enda lång text. Vi kunde ha svarat med ett fel. Grip läser båda som om de hade skickats rätt.",
+					"Vissa agentappar visar aldrig modellen instruktionerna som följer med en server. Så det modellen måste veta om ett verktyg står även i verktygets beskrivning. Andra appar skickar vidare datan och tappar texten bredvid, så varje uppgift finns i båda.",
+					"Och så var det `auto_zoom`. Ett ord från modellen, och Grip skulle lägga ut alla zoomningar på klick. Vi sa till och med åt modellerna att börja med det. De anropade det aldrig, så vi tog bort det igen innan 0.30 släpptes."
+				]
+			},
+			{
+				"id": "cost",
+				"title": "Baksidan",
+				"body": [
+					"Du får vår smak. `shorten_pauses` tar hela videon, och kan inte skilja en konstpaus från en där du tappade tråden. Vill du behålla en av dem får modellen gå tillbaka till att klippa på sekunden.",
+					"Modellen måste fortfarande förstå din video. Grip märker att en zoomning är för kort. Men Grip märker inte att zoomningen ligger på fel knapp, eller att de två första minuterna kunde strykas.",
+					"Och vi har inget betyg att visa dig. Det vi är ute efter är en liten modell som får samma korta instruktion som en stor, exporterar en video utan problem på den listan och kommer nära den storas. Vill du veta hur nära ger du den minsta modellen du har en inspelning du inte är rädd om, och ber den klippa bort alla ”öh”."
+				]
+			}
+		],
+		"related": [
+			"agents",
+			"features/agent-editing",
+			"features/agent-demos",
+			"use/agent-edits-your-video"
+		]
+	}
+}

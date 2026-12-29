@@ -27,7 +27,7 @@ import { spoken } from '../transcript/index.ts'
 import { parseEvents } from '../../shared/events.ts'
 import { timeMap } from '../../shared/timemap.ts'
 import type { Project, Transcript } from '../../shared/project.ts'
-import { SAMPLE_RATE, Stall, even, frameCount, gifRefit, mp4Plan, passes, tooLong, videoBitrate, watch, type ExportIO, type ExportOptions, type JobSpec } from './options.ts'
+import { SAMPLE_RATE, Stall, even, frameCount, gifRefit, mp4Plan, passPhase, passes, tooLong, videoBitrate, watch, type ExportIO, type ExportOptions, type JobSpec, type Phase } from './options.ts'
 import { AAC_PRIMING, setEditDuration } from './mp4.ts'
 import { CHUNK_SECONDS, chunkKey, chunkRanges, configJSON, hashText, packChunk, unpackChunk, type Chunk, type ChunkCache } from './chunks.ts'
 
@@ -198,7 +198,7 @@ async function mp4(job: JobSpec, input: Input, media: Media, io: ExportIO, cache
   let store = limit ? undefined : cache
   const next = passes(io)
   for (let pass = 1; ; pass++) {
-    const phase = pass === 1 ? 'Rendering' : `Fitting under ${o.maxMB} MB`
+    const phase = passPhase(pass)
     let size: number
     for (;;) {
       try {
@@ -226,7 +226,7 @@ async function mp4(job: JobSpec, input: Input, media: Media, io: ExportIO, cache
   }
 }
 
-async function mp4Pass(job: JobSpec, input: Input, media: Media, io: ExportIO, plan: Plan, phase: string, cache: ChunkCache | undefined, encoders: Encoders): Promise<number> {
+async function mp4Pass(job: JobSpec, input: Input, media: Media, io: ExportIO, plan: Plan, phase: Phase, cache: ChunkCache | undefined, encoders: Encoders): Promise<number> {
   const { fps } = plan
   const { p, r } = await stage(job, input, plan.width, plan.height, encoders.canvas(plan.width, plan.height))
   try {
@@ -511,7 +511,7 @@ async function gif(job: JobSpec, input: Input, media: Media, io: ExportIO): Prom
     k = Math.min(1, s * gifRefit(limit, probe.size))
   }
   for (let pass = 1; ; pass++) {
-    const res = await gifPass(job, input, media, next(), even(base.width * k), even(base.height * k), limit, pass === 1 ? 'Rendering' : `Fitting under ${o.maxMB} MB`, shape)
+    const res = await gifPass(job, input, media, next(), even(base.width * k), even(base.height * k), limit, passPhase(pass), shape)
     if ('size' in res) return res.size
     k *= gifRefit(limit, res.projected)
     if (Math.min(base.width, base.height) * k < 120) throw new Error(`This GIF cannot fit under ${o.maxMB} MB. Shorten it, lower the frame rate, or allow a larger size.`)
@@ -520,7 +520,7 @@ async function gif(job: JobSpec, input: Input, media: Media, io: ExportIO): Prom
 
 /** One GIF encode at a fixed size: the size and the bytes written after each frame. Stops early once over
  *  `limit` with the projected full size, from `shape` (a probe's bytes after each frame / its total) when given. */
-async function gifPass(job: JobSpec, input: Input, media: Media, io: ExportIO, width: number, height: number, limit: number, phase: string, shape?: number[]): Promise<{ size: number; curve: number[] } | { projected: number }> {
+async function gifPass(job: JobSpec, input: Input, media: Media, io: ExportIO, width: number, height: number, limit: number, phase: Phase, shape?: number[]): Promise<{ size: number; curve: number[] } | { projected: number }> {
   const o = job.options
   const { p, r } = await stage(job, input, width, height, new OffscreenCanvas(width, height))
   const worker = new Worker(new URL('./gif.worker.ts', import.meta.url), { type: 'module' })

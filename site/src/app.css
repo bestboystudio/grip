@@ -9,6 +9,56 @@
 		U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* The other alphabets the pages are written in. A browser fetches a file once a page has a letter of its range. */
+@font-face {
+	font-family: 'JetBrains Mono';
+	font-style: normal;
+	font-display: swap;
+	font-weight: 100 800;
+	src: url('./lib/fonts/jetbrains-mono-latin-ext-wght-normal.woff2') format('woff2-variations');
+	unicode-range:
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+		U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+	font-family: 'JetBrains Mono';
+	font-style: normal;
+	font-display: swap;
+	font-weight: 100 800;
+	src: url('./lib/fonts/jetbrains-mono-cyrillic-ext-wght-normal.woff2') format('woff2-variations');
+	unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+
+@font-face {
+	font-family: 'JetBrains Mono';
+	font-style: normal;
+	font-display: swap;
+	font-weight: 100 800;
+	src: url('./lib/fonts/jetbrains-mono-cyrillic-wght-normal.woff2') format('woff2-variations');
+	unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+	font-family: 'JetBrains Mono';
+	font-style: normal;
+	font-display: swap;
+	font-weight: 100 800;
+	src: url('./lib/fonts/jetbrains-mono-greek-wght-normal.woff2') format('woff2-variations');
+	unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
+@font-face {
+	font-family: 'JetBrains Mono';
+	font-style: normal;
+	font-display: swap;
+	font-weight: 100 800;
+	src: url('./lib/fonts/jetbrains-mono-vietnamese-wght-normal.woff2') format('woff2-variations');
+	unicode-range:
+		U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304,
+		U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+
 @font-face {
 	font-family: 'Inter Fallback';
 	src: local('Arial');
@@ -95,6 +145,49 @@
 
 :root[data-theme='dark'] {
 	color-scheme: dark;
+}
+
+/* Neither font has the letters of these languages, so each names its system's own, or one language's shapes of a
+   character would show in another's text. Latin words and digits stay in the site's fonts. */
+:root:lang(ja) {
+	--cjk: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans JP', 'Noto Sans CJK JP';
+}
+
+:root:lang(ko) {
+	--cjk: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR';
+}
+
+:root:lang(zh-Hans) {
+	--cjk: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC';
+}
+
+:root:lang(zh-Hant) {
+	--cjk: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', 'Noto Sans CJK TC';
+}
+
+:root:is(:lang(ja), :lang(ko), :lang(zh)) {
+	--sans: 'Inter Variable', var(--cjk), -apple-system, BlinkMacSystemFont, sans-serif;
+	--mono: 'JetBrains Mono', var(--cjk), ui-monospace, Menlo, monospace;
+}
+
+/* No Japanese line starts with a small kana or a long vowel mark, and what is large or short breaks between phrases. */
+:root:lang(ja) {
+	line-break: strict;
+}
+
+:root:lang(ja) :is(h1, h2, h3, nav, blockquote, summary, .notice, .arrow-link, .button) {
+	word-break: auto-phrase;
+}
+
+/* A Chinese heading breaks where the build marks the end of a phrase (`phrased` in `locale.ts`), not inside a word, as
+   does a fact in a table (`Facts.svelte`). */
+:root:lang(zh) :is(h1, h2, h3, summary) {
+	word-break: keep-all;
+}
+
+/* Korean breaks its lines between words, not inside them. */
+:root:lang(ko) {
+	word-break: keep-all;
 }
 
 @media (max-width: 1023px) {
@@ -469,14 +562,13 @@
 }
 
 .arrow-link {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
+	display: inline-block;
 	width: fit-content;
 	color: var(--fg-default);
 	font-size: 15px;
 	font-weight: 550;
 	text-decoration: none;
+	text-wrap: balance;
 }
 
 .ahead {
@@ -488,8 +580,12 @@
 	transition: translate 180ms var(--ease);
 }
 
+/* The arrow ends the last line of its words (`.tail`). */
 .arrow-link .ahead {
+	display: inline-block;
+	margin-left: 8px;
 	color: var(--fg-muted);
+	vertical-align: -1px;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -526,7 +622,8 @@
 	padding-block: 96px 64px;
 }
 
-/* The crumbs keep each name whole and wrap as a row; the rule after them fills what the last line leaves. */
+/* The crumbs keep each name whole and wrap as a row; the rule after them fills what the last line leaves. It takes the
+   row's gap back and is cut by as much, so it never needs room of its own and wraps to a line below. */
 .page-head .kicker {
 	display: flex;
 	flex-wrap: wrap;
@@ -555,8 +652,10 @@
 .page-head .kicker::after {
 	content: '';
 	flex: 1;
-	min-width: 24px;
+	min-width: 0;
 	height: 1px;
+	margin-left: -12px;
+	clip-path: inset(0 0 0 12px);
 	background: var(--border-default);
 }
 
@@ -652,6 +751,39 @@
 	text-underline-offset: 3px;
 }
 
+/* A key as its cap, and a piece of code (`schema.ts`), sized by the text around them.
+   A cap has the text's face: macOS draws ⌘ and ⇪ in it as its menus do, and squeezes them in a monospaced one. */
+kbd {
+	padding: 0.08em 0.42em;
+	border-radius: 0.42em;
+	background: var(--surface-well);
+	box-shadow: inset 0 0 0 0.5px var(--border-default);
+	color: var(--fg-default);
+	font-family: var(--sans);
+	font-size: 0.8em;
+	font-weight: 400;
+	white-space: nowrap;
+}
+
+code {
+	color: var(--fg-secondary);
+	font-family: var(--mono);
+	font-size: 0.875em;
+	hyphens: none;
+}
+
+/* A command shows each of its characters, where the face would join two hyphens into one long line. */
+code,
+pre {
+	font-variant-ligatures: none;
+}
+
+/* An arrow at the end of its words, never alone on the next line. The word joiner before it holds only in here:
+   where the words alone fill the line, Chrome breaks after a bare one. */
+.tail {
+	white-space: nowrap;
+}
+
 /* A fact's arrow opens the page it was read from, on the end of its sentence's last line. */
 .source-arrow {
 	position: relative;
@@ -742,42 +874,9 @@
 	text-wrap: pretty;
 }
 
-.sources {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 6px 48px;
-	margin-top: 20px;
-	color: var(--fg-muted);
-	font-size: 13px;
-	line-height: 1.6;
-	list-style: none;
-	counter-reset: n;
-}
-
-.sources li {
-	display: grid;
-	grid-template-columns: 28px minmax(0, 1fr);
-	counter-increment: n;
-}
-
-.sources li::before {
-	content: counter(n, decimal-leading-zero);
-	color: var(--fg-faint);
-	font-family: var(--mono);
-	font-size: 12px;
-	line-height: 21px;
-}
-
-.sources a {
-	overflow-wrap: anywhere;
-	text-decoration-color: var(--border-strong);
-	text-underline-offset: 3px;
-}
-
 @media (hover: hover) and (pointer: fine) {
 	.page-head .kicker a:hover,
-	.source-arrow:hover,
-	.sources a:hover {
+	.source-arrow:hover {
 		color: var(--fg-default);
 	}
 
@@ -788,12 +887,6 @@
 
 	.pick button[aria-pressed='true']:hover {
 		box-shadow: none;
-	}
-}
-
-@media (max-width: 1023px) {
-	.sources {
-		grid-template-columns: minmax(0, 1fr);
 	}
 }
 

@@ -6,6 +6,7 @@ import type { Settings } from '../../electron/shell/settings.ts'
 import type { InputEvent } from '../shared/events.ts'
 import { lookOf } from '../engine/zoom/index.ts'
 import { spoken } from '../engine/transcript/index.ts'
+import { timeMap, toSource } from '../shared/timemap.ts'
 import { invoke, listen } from './ipc.ts'
 
 class Doc {
@@ -75,15 +76,15 @@ export function pickLook(z: Zoom | undefined, type = false) {
 
 interface Snapshot {
   json: string
-  at: number // the playhead then, in source time: undo and redo return it there
+  at: number // the playhead then, in output time: undo and redo return it there. Source time names no copy of a duplicated clip
 }
 const undoStack: Snapshot[] = []
 const redoStack: Snapshot[] = []
 const LIMIT = 300 // ponytail: full JSON snapshots; switch to patches if projects grow past a few MB
 
-let playheadNow = () => doc.project?.playhead ?? 0
+let playheadNow = () => 0
 
-/** Where the playhead is now, in source time. The player tells: it saves the project's playhead only
+/** Where the playhead is now, in output time. The player tells: it saves the project's playhead only
  *  on pause and seek, and an undo step taken while playing needs the moment it was taken. */
 export const trackPlayhead = (now: () => number) => (playheadNow = now)
 
@@ -141,17 +142,19 @@ export function edit(fn: (p: Project) => void, merge?: string) {
   changed()
 }
 
-function swap(from: Snapshot[], to: Snapshot[]) {
+/** Take the step; returns where the playhead was at it, output seconds, for the caller to seek there. */
+function swap(from: Snapshot[], to: Snapshot[]): number | undefined {
   const s = from.pop()
   if (!s || !doc.project) return
   mergeKey = ''
   to.push({ json: JSON.stringify(doc.project), at: playheadNow() })
   const p: Project = JSON.parse(s.json)
-  p.playhead = s.at // where the playhead was at that step; the caller seeks there
+  p.playhead = toSource(timeMap(p.clips), s.at)
   p.sources = $state.snapshot(doc.project.sources) // main-side domains own sources (camera matte, transcript): undo never takes them back
   doc.project = p
   pruneSelection()
   changed()
+  return s.at
 }
 
 /** Items a step removed (an undo, an agent's cut) leave the selection, so Delete or Copy never act on nothing. */

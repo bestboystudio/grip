@@ -183,6 +183,9 @@ export type CameraPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-
 
 export interface Style {
   aspect: Aspect
+  /** Crop's Fit: the output shows the whole recording in `aspect`, over the background, however tall it is. Absent: a
+   *  square or tall output fills its height and follows the cursor. Counts only while the project has no crop (`isFit`). */
+  fit?: boolean
   background: Background
   backgroundBlur: number // 0..1
   padding: number // units around the screen
@@ -351,6 +354,9 @@ export function sameLook(look: Style, style: Style): boolean {
 }
 
 export const screenCrop = (p: Project): NRect => p.crop ?? { x: 0, y: 0, w: 1, h: 1 }
+
+/** Whether the project is in Crop's Fit (Style.fit): a crop, as a preset may meet one, wins over it. */
+export const isFit = (p: Project): boolean => !!p.style.fit && !p.crop
 
 export function createProject(name: string, sources: Sources): Project {
   return {

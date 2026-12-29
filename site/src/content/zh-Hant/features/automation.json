@@ -1,0 +1,244 @@
+{
+	"agent-demos": {
+		"title": "AI 代理改了什麼，自己錄給你看",
+		"description": "AI 代理可以幫你的網頁 App 錄示範影片。Grip 是 MCP 伺服器，用 record_demo 在頁面上一步步點過去，做成 MP4 和 GIF。",
+		"lede": "pull request 上寫著「改良了篩選器」。要搞懂到底改了什麼，你得放下手邊的事，切到那個分支，把 App 跑起來。或者，讓寫它的 AI 代理直接秀給你看。跟它要一段示範影片，它就用 Grip 的 `record_demo` 打開頁面，把新的篩選器點過一遍，交給你一個 MP4 和一個 GIF。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "怎麼叫它錄",
+				"body": [
+					{
+						"steps": [
+							"把 Grip 加進你的 AI 代理，加一次就好。要複製的那一行，在「設定」的「AI 代理」區段。",
+							"先把你的 App 跑起來，例如在 localhost 上。",
+							"跟它說：「用 Grip 把新的篩選器錄下來，影片放進 pull request。」",
+							"別人看到之前，自己先看一遍。"
+						]
+					},
+					"Claude Code 用的是這一行：",
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					{
+						"list": [
+							"**一次只示範一件事。**一段示範最多 30 個步驟，而一個改動，半分鐘就很夠了。",
+							"**review 之後又改了？**把第一段示範影片的連結給 AI 代理。新影片會放在同一個連結上，pull request 裡不用再多留一則留言。",
+							"**步驟可以取名字。**名字會變成連結上的章節，例如「依日期篩選」。",
+							"**縮放照你的設定走。**在「設定」裡開啟[自動縮放](features/auto-zoom)，示範影片才會放大，而它一開始是關閉的。開啟後先是「輕微」，這時預設大小的頁面，也就是 1440 × 900，會維持全景。「適中」放大到 1.3×，「貼近」放大到 1.65×。沒開自動縮放，也可以叫 AI 代理加一個縮放，再匯出一次。"
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "適合誰用",
+				"body": [
+					{
+						"list": [
+							"[**用 AI 代理寫程式的人**](for/agents)：AI 代理說做完了。你花十二秒，看篩選器實際跑一遍，再去讀 diff，從頭到尾都在同一個對話裡。",
+							"[**開發者**](for/developers)：你正埋頭在另一個檔案裡。它錄的頁面不會出現在你的螢幕上，它也有自己的游標，所以你的還在原來的地方。",
+							"[**開源專案維護者**](for/open-source-maintainers)：一個你沒見過的人送來新的日期選擇器。最上面就有一段影片，你一行程式都還沒抓下來，就看得出它在週檢視裡是壞的。",
+							"[**測試和 QA 人員**](for/qa)：示範就是一張清單：點這個、輸入那個、等「已儲存」出現。修好之後，AI 代理照同一張清單再跑一次，你就有兩段步驟一樣的影片可以比。"
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "背後怎麼運作",
+				"body": [
+					"Grip 在一個不會顯示的視窗裡打開頁面，直接從那裡取畫面。你的桌面、訊息和其他分頁都不會入鏡，因為錄的根本不是螢幕。所以它也不需要「螢幕與系統錄音」權限。",
+					"點擊和按鍵都是真的輸入。游標像人手在移動：遠的按鈕比近的花更多時間，路徑也會微微彎一下。打字大約一秒十二個字母，快慢不太平均。",
+					"點擊之前，Grip 會先把按鈕捲到看得見的地方，等到沒有東西擋住、按鈕也不動了才點。等超過 10 秒，示範就停止。AI 代理會知道卡在哪一步、為什麼，還會拿到一張頁面的圖，而那次錄的，Grip 全部不留。全部順利的話，每個步驟會給 AI 代理一格畫面，讓它看看自己錄了什麼。",
+					"每次示範都從登出的狀態開始，因為那個視窗每次都會忘掉 cookie。如果你的 App 要登入，登入就是步驟的一部分，所以幫它準備一個測試帳號。",
+					"它只錄網頁。Mac App、桌面或手機，還是要你自己錄。影片也沒有聲音，但示範就是一個普通的 Grip 專案，打開它就能[錄上旁白](features/voiceover)。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "哪些 AI 代理做得到？",
+				"answer": "Claude Code、Codex、Grok Build（原名 Cursor），還有其他支援 [MCP](glossary/mcp-server) 的 App 都可以。如果你的 AI 代理只有 shell，可以執行 [grip 指令](features/automation)。"
+			},
+			{
+				"question": "影片會傳到網路上嗎？",
+				"answer": "只有你要連結的時候才會，而且要先在 Grip 登入。不要連結的話，你會在 Mac 上拿到兩個檔案，放在你上次匯出的資料夾，還沒匯出過就放在桌面。"
+			},
+			{
+				"question": "頁面跳出「確定嗎？」怎麼辦？",
+				"answer": "如果是瀏覽器自己的對話框，一律回答「否」，影片裡也不會出現。如果對話框是你頁面的一部分，就跟其他按鈕一樣點。"
+			},
+			{
+				"question": "需要什麼設備？",
+				"answer": "需要一台配備 Apple 晶片的 Mac，macOS 15 以上。Grip 免費開源。"
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "features/agent-editing"],
+		"audiences": ["agents", "developers", "open-source-maintainers", "qa"]
+	},
+	"agent-editing": {
+		"title": "剪影片，叫 AI 代理去做",
+		"description": "在 Mac 上叫 Claude 或其他 AI 代理剪螢幕錄影。透過 MCP，它會剪掉贅詞、放大畫面，幫英文等歐洲語言的錄影上字幕，每一輪都能還原。",
+		"lede": "那段錄影，你本來沒打算剪。它從星期二放到現在，裡面有十一個「um」，還有好長一段在等頁面載入。那就跟你的 AI 代理說：剪掉贅詞，放大匯出按鈕，加上字幕（不支援中文語音）。編輯器開著，更動就在你眼前一個個出現，按一次 `⌘Z`，整輪收回。",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "終端機裡，有人叫 AI 代理剪掉 Grip 專案裡的贅詞，放大一次點擊，再開啟字幕。旁邊的編輯器裡，剪接點和縮放一個個出現在時間軸上，接著播放完成的影片。",
+			"caption": "左邊提出要求，右邊的時間軸照著做。"
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "怎麼交給它",
+				"body": [
+					{
+						"steps": [
+							"把 Grip 加進你的 AI 代理，加一次就好。要複製的那一行，在「設定」的「AI 代理」區段。",
+							"在 Grip 的編輯器裡打開錄影，讓它開著。",
+							"說你要什麼：「剪掉贅詞，縮短停頓，放大匯出按鈕，再加上字幕。」",
+							"播來看看。不喜歡就按 `⌘Z`，或跟它說要改哪裡。",
+							"跟它要 MP4 或連結。"
+						]
+					},
+					{
+						"list": [
+							"**有腳本就給它。**字幕會跟腳本一模一樣，連名字和逗號都是。",
+							"**用說的來指。**「我講到價格的時候放大」就夠了。AI 代理拿得到每個字的時間，也拿得到每次點擊的位置。",
+							"**第一次上字幕比較久。**Grip 要下載一次語音模型，大約 670 MB，之後就在你的 Mac 上產生字幕。"
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "適合誰用",
+				"body": [
+					{
+						"list": [
+							"[**用 AI 代理寫程式的人**](for/agents)：你打一行字，交代贅詞和匯出按鈕，就回去寫程式。下次抬頭，影片已經剪好了。",
+							"[**獨立創業者**](for/founders)：你在回信，更新紀錄要用的影片同時在剪。有一刀你很不喜歡，叫它放回來就放回來了，因為錄影從頭到尾沒變過。",
+							"[**產品經理**](for/product-managers)：連結上有九則留言，其中三則在講字幕裡的同一個錯字。AI 代理全部讀完，改好字幕，分享新的版本，再一則一則回覆。",
+							"[**影片創作者**](for/creators)：你照著腳本唸，字幕還是把來賓的名字拼成兩種樣子。把腳本貼上去，每一處都拼得一樣。"
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "背後怎麼運作",
+				"body": [
+					"AI 代理說它要什麼，怎麼做由 Grip 處理。「剪掉贅詞」跑的程式，跟「逐字稿」頁籤裡的按鈕是同一套。如果一刀會落在某個字中間，就移到那個字的邊緣。",
+					"這樣分工，小模型就比較不會出錯。它不用數字數，也找得到 um。但它自己要剪哪裡、放大哪裡，秒數還是由它決定。[我們為這件事寫了一篇](blog/small-models-make-the-same-video)。",
+					"每一輪之後，Grip 會說還有哪裡不對：縮放短到來不及看，或剪接點到了，鏡頭卻還在動。修正方法就附在旁邊，AI 代理可以直接照著送回來。它也能調出成品裡的任何一格，看看自己做得怎麼樣。",
+					"同一輪的更動會一起生效。只要有一個不合理，就全部不做，AI 代理也會知道是哪一個。",
+					"記得讓編輯器開著。專案關閉的時候，AI 代理會直接寫進專案檔，之後按 `⌘Z` 就沒有東西可以收回。",
+					"它能剪、改速度、縮放和上字幕。桌布、音樂、遮罩和相機版面，還是你自己來。而且它沒辦法刪除錄影。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "我的錄影會傳給 AI 公司嗎？",
+				"answer": "會傳一部分。Grip 把逐字稿、你的點擊，還有 AI 代理要的影格交給它，它的 App 再傳給自己的模型。如果那個畫面不能讓外人看到，就自己剪。"
+			},
+			{
+				"question": "哪些 AI 代理可以用？",
+				"answer": "Claude Code、[Claude Desktop](agents/claude-desktop)、Codex、Grok Build（原名 Cursor），還有其他支援 [MCP](glossary/mcp-server) 的 App 都可以用。"
+			},
+			{
+				"question": "它能幫我錄螢幕嗎？",
+				"answer": "不能，錄影要你自己按。它唯一會自己錄的，是[網頁](features/agent-demos)。"
+			},
+			{
+				"question": "需要 Grip 帳號嗎？",
+				"answer": "剪輯和匯出都不需要。要連結，或要 AI 代理回覆連結上的留言，才要登入。"
+			},
+			{
+				"question": "哪些 Mac 可以用？",
+				"answer": "配備 Apple 晶片、macOS 15 以上的 Mac。Grip 免費，AI 代理要多少錢，由它的開發商決定。"
+			}
+		],
+		"related": ["use/agent-edits-your-video", "agents/claude-desktop", "blog/small-models-make-the-same-video"],
+		"audiences": ["agents", "founders", "product-managers", "creators"]
+	},
+	"automation": {
+		"title": "用 script、Raycast 或 shell 操控 Grip",
+		"description": "有命令列的 Mac 螢幕錄影軟體。grip 指令照著 JSON 檔錄下網頁操作，grip:// 連結能從 Raycast 打開選取畫面，準備錄影。",
+		"lede": "同一個頁面，同樣點九下，每次發布都來一遍。到第四次，你點得快了一點；到第六次，你漏掉一步。把這些點擊寫下來，寫一次就好。`grip` 指令會照著 repo 裡的檔案錄，`grip://` 連結則能從 Raycast、捷徑或測試計畫打開 Grip 來錄影。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "要輸入什麼",
+				"body": [
+					"這個指令跟著 App 一起裝好。下面這行會列出它能做什麼：",
+					{ "code": "/Applications/Grip.app/Contents/Resources/grip" },
+					{
+						"steps": [
+							"在你的 `PATH` 裡放一個指向它的符號連結（symlink），之後打 `grip` 就好。",
+							"把頁面和點擊步驟存成 `demo.json`。",
+							"執行 `grip record_demo < demo.json`。",
+							"印出來的內容裡，就有 MP4 和 GIF 的路徑。"
+						]
+					},
+					"一個小小的 `demo.json` 長這樣：",
+					{ "code": "{\n  \"url\": \"http://localhost:5173\",\n  \"steps\": [\n    { \"type\": \"Ship it\", \"into\": \"#task\", \"say\": \"Add a task\" },\n    { \"click\": \"text=Add task\" },\n    { \"wait\": \"text=\\\"Ship it\\\"\" }\n  ]\n}" },
+					"只要是能打開 URL 的地方，都能放這些連結。在 shell 裡，用的是 `open`：",
+					{ "code": "open \"grip://record?mode=area\"\nopen \"grip://stop\"\nopen \"grip://open?path=/Users/me/Movies/Demo.grip\"" },
+					{
+						"list": [
+							"**`grip://record` 打開選取畫面。**還是要你按 `↩︎` 才會開始錄。mode 可以是 `area`、`window`、`display` 或 `device`，沒寫就用你上次的。",
+							"**`grip://stop` 停止這次錄影，**跟你按快速鍵一樣。"
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "適合誰用",
+				"body": [
+					{
+						"list": [
+							"[**開發者**](for/developers)：發布用的 script 會錄下新版本。有人改了按鈕的名稱，第 3 步找不到它，script 就報錯停下來。在這裡出錯，總比出現在版本說明裡好。",
+							"[**用 AI 代理寫程式的人**](for/agents)：你的 AI 代理有 shell，沒有 MCP。它執行 `grip get_project`，讀完 JSON 就開始剪。",
+							"[**測試和 QA 人員**](for/qa)：測試計畫的第 1 步，本來要解釋選哪個模式。現在那裡是一個帶 `mode=window` 的連結，點下去就能錄。",
+							"[**開源專案維護者**](for/open-source-maintainers)：README 裡的示範影片，就是程式碼旁邊的一個 JSON 檔。工具列改了，再執行一次指令，就有新的 GIF 可以換上去。"
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "背後怎麼運作",
+				"body": [
+					"`grip` 是 App 裡一個短短的 shell script。它把你的呼叫交給 Grip，走的路跟 AI 代理的呼叫一樣，所以兩邊的工具也一樣。它只用每台 Mac 都有的東西，不用裝 Node。",
+					"如果 Grip 沒開，指令會在選單列把它打開，最多等 20 秒。不會跳出任何視窗。",
+					"它會先印出回答，後面接著 JSON 資料。圖片放在暫存資料夾，你會拿到路徑。exit code 是 0 就是成功，1 是失敗，2 是你的 JSON 打錯了。",
+					"寫 script 的時候，有一個地方很容易踩雷。一次呼叫不會超過 45 秒，因為 AI 代理的 App 等個一分鐘左右就不等了。比較長的示範會先回你一個 `id` 和狀態 `running`，這時 exit code 也是 0。拿那個 `id` 一直呼叫 `grip export_status`，直到狀態變成 `done`。",
+					"路徑也要從回答裡讀。匯出絕不會蓋掉現有的檔案，所以第二個 `Demo.mp4` 的檔名會多一個數字。",
+					"沒有哪個指令能趁沒人在的時候錄你的螢幕。`record_demo` 錄的是網頁，`grip://record` 會等你按。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "網站上的連結會不會自己開始錄影？",
+				"answer": "不會。`grip://record` 最多只能打開選取畫面。你沒按 `↩︎`，什麼都不會錄。"
+			},
+			{
+				"question": "在 Raycast 裡怎麼設定？",
+				"answer": "把 `grip://` 連結存進去，再給它一個快速鍵。步驟都在[這篇教學](guides/how-to-start-a-screen-recording-from-raycast)裡。"
+			},
+			{
+				"question": "能在 Linux 的建置伺服器上跑嗎？",
+				"answer": "不能。它需要一台配備 Apple 晶片的 Mac，macOS 15 以上，還要裝好 Grip。"
+			},
+			{
+				"question": "也能剪輯和匯出嗎？",
+				"answer": "能。AI 代理能做的事，每一件都有指令，例如 `grip export_project`。剪輯能做到什麼，看[這一頁](features/agent-editing)。"
+			}
+		],
+		"related": ["guides/how-to-start-a-screen-recording-from-raycast", "guides/how-to-record-a-web-demo-from-the-terminal", "features/agent-demos"],
+		"audiences": ["developers", "agents", "qa", "open-source-maintainers"]
+	}
+}

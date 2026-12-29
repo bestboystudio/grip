@@ -12,6 +12,7 @@
   import { parseEvents } from '../../shared/events.ts'
   import { isStill, type Project, type Sources, type Style, type Transcript } from '../../shared/project.ts'
   import { applyEdits, type Edit } from '../../shared/edits.ts'
+  import { t } from '../../shared/i18n.ts'
   import { timeMap, toSource } from '../../shared/timemap.ts'
   import { autoZoomOnce } from '../../engine/zoom/index.ts'
   import Icon from '../../ui/Icon.svelte'
@@ -55,7 +56,7 @@
         ? fetch(fileUrl(`${path}/${project.sources.events}`)).then((r) => (r.ok ? r.text() : '')).then(parseEvents, () => [])
         : [],
       invoke('transcript:load', path).catch((e: unknown) => {
-        flash(`Couldn’t read the transcript: ${reason(e)}`)
+        flash(t('Could not read the transcript: {reason}', { reason: reason(e) }))
         return null
       }) as Promise<Transcript | null>,
       takeWords(path, project.sources, {}),
@@ -73,7 +74,7 @@
       save().catch(() => {}) // a failure shows as doc.saveError
     }
     if (opened.notice) notice = opened.notice
-    else if (params.has('recovered')) notice = 'This recording was recovered after Grip quit unexpectedly.'
+    else if (params.has('recovered')) notice = t('This recording was recovered after Grip quit unexpectedly.')
     afterFirstFrame(thumbnail)
   }
 
@@ -86,7 +87,7 @@
     // ponytail: a slow render leaves the thumbnail from before the last edits; main could await it as quit work.
     return on('editor:close', async () => {
       const late = new Promise((r) => setTimeout(r, THUMB_WAIT))
-      const failed = doc.gone ? '' : await save().then(() => '', (e) => reason(e) || 'The project couldn’t be saved.')
+      const failed = doc.gone ? '' : await save().then(() => '', (e) => reason(e) || t('The project could not be saved.'))
       if (!failed && !doc.gone) await Promise.race([thumbnail(), late])
       invoke('editor:closed', failed)
       closedSaved = !failed
@@ -165,22 +166,25 @@
   $effect(() => void invoke('editor:playing', player.playing))
 
   $effect(() =>
-    registerCommands([
-      { id: 'project.reveal', group: 'Project', title: 'Show in Finder', run: reveal, enabled: () => !!doc.project },
-      { id: 'project.crop', group: 'Project', title: 'Crop…', run: () => (cropOpen = true), enabled: () => !!doc.project?.sources.screen },
+    registerCommands((t) => [
+      { id: 'project.reveal', group: t('Project'), title: t('Show in Finder'), run: reveal, enabled: () => !!doc.project },
+      { id: 'project.crop', group: t('Project'), title: t('Crop…'), run: () => (cropOpen = true), enabled: () => !!doc.project?.sources.screen },
     ]),
   )
 
   // A still has no timeline, whose commands undo a video's edits: its own undo, its drawing tools, and the image out.
   $effect(() => {
     if (!still) return
-    return registerCommands([
-      { id: 'image.copy', group: 'Image', title: 'Copy image', run: () => void image('copy'), keys: ['⌘C'] },
-      { id: 'image.save', group: 'Image', title: 'Save image to the Desktop', run: () => void image('save'), keys: ['⌘S'] },
-      { id: 'image.undo', group: 'Edit', title: 'Undo', run: undo, enabled: canUndo, keys: ['⌘Z'], repeat: true },
-      { id: 'image.redo', group: 'Edit', title: 'Redo', run: redo, enabled: canRedo, keys: ['⇧⌘Z'], repeat: true },
-      ...TOOLS.map((t) => ({ id: `image.${t.id}`, group: 'Draw', title: t.label, run: () => (marking.tool = t.id), keys: [t.key.toUpperCase()] })),
-    ])
+    return registerCommands((t) => {
+      const names: Record<string, string> = { arrow: t('Arrow'), rect: t('Rectangle'), pen: t('Pen'), text: t('Text'), blur: t('Pixelate') } // by this t: the search finds them in English too
+      return [
+        { id: 'image.copy', group: t('Image'), title: t('Copy image'), run: () => void image('copy'), keys: ['⌘C'] },
+        { id: 'image.save', group: t('Image'), title: t('Save image to the Desktop'), run: () => void image('save'), keys: ['⌘S'] },
+        { id: 'image.undo', group: t('Edit', 'command group'), title: t('Undo'), run: undo, enabled: canUndo, keys: ['⌘Z'], repeat: true },
+        { id: 'image.redo', group: t('Edit', 'command group'), title: t('Redo'), run: redo, enabled: canRedo, keys: ['⇧⌘Z'], repeat: true },
+        ...TOOLS.map((tool) => ({ id: `image.${tool.id}`, group: t('Draw'), title: names[tool.id], run: () => (marking.tool = tool.id), keys: [tool.key.toUpperCase()] })),
+      ]
+    })
   })
 
   /** The still in its look, rendered as export renders, onto the clipboard or into a file on the Desktop. */
@@ -195,13 +199,13 @@
       const size = `${imageSize.width} × ${imageSize.height}`
       if (to === 'copy') {
         await invoke('shell:image-copy', png, scale)
-        flash(`Copied, ${size}. Paste it anywhere.`)
+        flash(t('Copied, {size}. Paste it anywhere.', { size }))
       } else {
         const file: string = await invoke('shell:image-save', png, scale, p.name)
-        flash(`Saved “${file.split('/').pop()}” to the Desktop, ${size}.`)
+        flash(t('Saved “{file}” to the Desktop, {size}.', { file: file.split('/').pop()!, size }))
       }
     } catch (e) {
-      flash(`Couldn’t ${to} the image: ${reason(e)}`)
+      flash(to === 'copy' ? t('Could not copy the image: {reason}', { reason: reason(e) }) : t('Could not save the image: {reason}', { reason: reason(e) }))
     } finally {
       imaging = false
     }
@@ -287,7 +291,7 @@
         doc.rev++ // media and waveform URLs follow the path
         history.replaceState(null, '', `#/editor?project=${encodeURIComponent(r.path)}`) // a reload or reopen finds it
       } catch (e) {
-        flash(`Couldn’t rename: ${reason(e)}`)
+        flash(t('Could not rename: {reason}', { reason: reason(e) }))
       }
     }
     if (nameInput) nameInput.value = doc.project?.name ?? ''
@@ -308,7 +312,7 @@
         doc.gone = false // still here: what changed meanwhile saves
         save().catch(() => {})
       }
-      flash(`Couldn’t move to the Trash: ${reason(e)}`)
+      flash(t('Could not move to the Trash: {reason}', { reason: reason(e) }))
     }
   }
 
@@ -339,30 +343,30 @@
   <header class="titlebar">
     {#if doc.project}
       <div class="file">
-        <button class="icon-btn" aria-label="Show in Finder" onclick={reveal} {@attach tooltip('Show in Finder')}><Icon name="folder" /></button>
-        <Popover label="Move to Trash" align="start">
+        <button class="icon-btn" aria-label={t('Show in Finder')} onclick={reveal} {@attach tooltip(t('Show in Finder'))}><Icon name="folder" /></button>
+        <Popover label={t('Move to Trash')} align="start">
           {#snippet trigger(props)}
-            <button class="icon-btn" aria-label="Move to Trash" {...props} {@attach tooltip('Move to Trash')}><Icon name="trash" /></button>
+            <button class="icon-btn" aria-label={t('Move to Trash')} {...props} {@attach tooltip(t('Move to Trash'))}><Icon name="trash" /></button>
           {/snippet}
           {#snippet children(close)}
             <div class="confirm">
-              <p><strong>Move “{doc.project?.name}” to the Trash?</strong>The recording and its edits go with it. You can put it back from the Trash in Finder.</p>
+              <p><strong>{t('Move “{name}” to the Trash?', { name: doc.project?.name ?? '' })}</strong>{t('The recording and its edits go with it. You can put it back from the Trash in Finder.')}</p>
               <div class="buttons">
-                <button class="btn ghost" onclick={close}>Cancel</button>
-                <button class="btn danger" onclick={trash}>Move to Trash</button>
+                <button class="btn ghost" onclick={close}>{t('Cancel')}</button>
+                <button class="btn danger" onclick={trash}>{t('Move to Trash')}</button>
               </div>
             </div>
           {/snippet}
         </Popover>
         <span class="sep"></span>
-        <button class="icon-btn" aria-label="Undo" disabled={!undoable.undo} onclick={() => run(still ? 'image.undo' : 'timeline.undo')} {@attach tooltip('Undo', '⌘Z')}><Icon name="undo" /></button>
-        <button class="icon-btn" aria-label="Redo" disabled={!undoable.redo} onclick={() => run(still ? 'image.redo' : 'timeline.redo')} {@attach tooltip('Redo', '⇧⌘Z')}><Icon name="redo" /></button>
+        <button class="icon-btn" aria-label={t('Undo')} disabled={!undoable.undo} onclick={() => run(still ? 'image.undo' : 'timeline.undo')} {@attach tooltip(t('Undo'), '⌘Z')}><Icon name="undo" /></button>
+        <button class="icon-btn" aria-label={t('Redo')} disabled={!undoable.redo} onclick={() => run(still ? 'image.redo' : 'timeline.redo')} {@attach tooltip(t('Redo'), '⇧⌘Z')}><Icon name="redo" /></button>
       </div>
       <input
         bind:this={nameInput}
         class="name"
         value={doc.project.name}
-        aria-label="Project name"
+        aria-label={t('Project name')}
         spellcheck="false"
         onchange={(e) => rename(e.currentTarget.value)}
         onkeydown={(e) => {
@@ -375,12 +379,12 @@
       />
       <div class="actions">
         <!-- Says the edits are on disk, and where the project waits once this window closes. -->
-        <span class="saved" class:failed={!!doc.saveError} {@attach tooltip('Edits save as you go. Find this project again under Recent in Grip’s menu.')}>
-          {#if !doc.dirty && !doc.saveError}<Icon name="check" size={14} />{/if}{doc.saveError ? 'Not saved' : doc.dirty ? 'Edited' : 'Saved'}
+        <span class="saved" class:failed={!!doc.saveError} {@attach tooltip(t('Edits save as you go. Find this project again under Recent in Grip’s menu.'))}>
+          {#if !doc.dirty && !doc.saveError}<Icon name="check" size={14} />{/if}{doc.saveError ? t('Not saved') : doc.dirty ? t('Edited') : t('Saved')}
         </span>
         {#if still}
-          <button class="btn image" disabled={imaging} onclick={() => image('save')} {@attach tooltip('Save the image to the Desktop', '⌘S')}><Icon name="download" size={16} />Save</button>
-          <button class="btn primary image" disabled={imaging} onclick={() => image('copy')} {@attach tooltip('Copy the image, to paste anywhere', '⌘C')}><Icon name="copy" size={16} />Copy</button>
+          <button class="btn image" disabled={imaging} onclick={() => image('save')} {@attach tooltip(t('Save the image to the Desktop'), '⌘S')}><Icon name="download" size={16} />{t('Save')}</button>
+          <button class="btn primary image" disabled={imaging} onclick={() => image('copy')} {@attach tooltip(t('Copy the image, to paste anywhere'), '⌘C')}><Icon name="copy" size={16} />{t('Copy')}</button>
         {:else}
           <ShareButton {exportVideo} />
           <ExportButton />
@@ -392,7 +396,7 @@
   {#if error}
     <div class="error" role="alert">
       <Icon name="none" size={28} />
-      <h1>This project can’t be opened</h1>
+      <h1>{t('This project cannot be opened')}</h1>
       <p>{error}</p>
     </div>
   {:else if doc.project}
@@ -402,27 +406,27 @@
         <div class="toolbar">
           <AspectPicker />
           {#if still}
-            <button class="btn ghost crop" onclick={() => (cropOpen = true)} {@attach tooltip('Crop the screenshot')}><Icon name="crop" size={16} />Crop</button>
+            <button class="btn ghost crop" onclick={() => (cropOpen = true)} {@attach tooltip(t('Crop the screenshot'))}><Icon name="crop" size={16} />{t('Crop')}</button>
             <span class="sep"></span>
-            <div class="draw" role="toolbar" aria-label="Draw on the image">
-              <Tools tool={marking.tool} color={marking.color} onpick={(t) => (marking.tool = t)} oncolor={(c) => (marking.color = c)} />
+            <div class="draw" role="toolbar" aria-label={t('Draw on the image')}>
+              <Tools tool={marking.tool} color={marking.color} onpick={(tool) => (marking.tool = tool)} oncolor={(c) => (marking.color = c)} />
             </div>
-            {#if imageSize}<span class="size" {@attach tooltip('Copy and Save keep every pixel of the screenshot')}>{imageSize.width} × {imageSize.height} px</span>{/if}
+            {#if imageSize}<span class="size" {@attach tooltip(t('Copy and Save keep every pixel of the screenshot'))}>{t('{width} × {height} px', { width: String(imageSize.width), height: String(imageSize.height) })}</span>{/if}
           {:else if doc.project.sources.screen}
-            <button class="btn ghost crop" onclick={() => (cropOpen = true)} {@attach tooltip('Crop the recording')}><Icon name="crop" size={16} />Crop</button>
-            <button class="btn ghost crop" onclick={() => run('timeline.addMask')} {@attach tooltip('Blur a name or email for a few seconds', 'B')}><Icon name="blur" size={16} />Blur</button>
+            <button class="btn ghost crop" onclick={() => (cropOpen = true)} {@attach tooltip(t('Crop the recording'))}><Icon name="crop" size={16} />{t('Crop')}</button>
+            <button class="btn ghost crop" onclick={() => run('timeline.addMask')} {@attach tooltip(t('Blur a name or email for a few seconds'), 'B')}><Icon name="blur" size={16} />{t('Blur', 'verb')}</button>
           {/if}
-          {#if aiming}<span class="aim-hint" transition:fade={{ duration: 180 }}><Icon name="target" size={15} /><span>Click the preview to aim the selected zoom</span></span>
-          {:else if masking}<span class="aim-hint"><Icon name="target" size={15} /><span>Drag on the preview to place the mask</span></span>{/if}
+          {#if aiming}<span class="aim-hint" transition:fade={{ duration: 180 }}><Icon name="target" size={15} /><span>{t('Click the preview to aim the selected zoom')}</span></span>
+          {:else if masking}<span class="aim-hint"><Icon name="target" size={15} /><span>{t('Drag on the preview to place the mask')}</span></span>{/if}
         </div>
         {#if doc.saveError}
           <!-- Stays until a save lands: the edits are only in this window until then. -->
           <p class="notice" role="alert">
-            {doc.saveError}<button class="btn ghost" onclick={() => save().catch(() => {})}>Try Again</button>
+            {doc.saveError}<button class="btn ghost" onclick={() => save().catch(() => {})}>{t('Try again')}</button>
           </p>
         {:else if notice}
           <p class="notice" role="alert">
-            {notice}<button class="icon-btn" aria-label="Dismiss" onclick={() => (notice = '')}><Icon name="close" size={14} /></button>
+            {notice}<button class="icon-btn" aria-label={t('Dismiss')} onclick={() => (notice = '')}><Icon name="close" size={14} /></button>
           </p>
         {/if}
         <Preview {marking} />
@@ -465,15 +469,16 @@
 
   .body { flex: 1; min-height: 0; display: flex; }
   .stage { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .toolbar { flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; }
+  /* In a narrow window the drawing tools, or a hint with long words, go to a second row, so nothing runs out of it. */
+  .toolbar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 44px; padding: 6px 16px; anchor-name: --toolbar; }
+  @media (max-width: 1040px) { .toolbar .sep { display: none; } }
   .crop { height: 28px; padding: 0 10px 0 8px; }
   .crop :global(.icon) { color: var(--fg-secondary); }
   .draw { display: flex; align-items: center; gap: 2px; }
   .image { height: 28px; padding: 0 11px 0 9px; border-radius: var(--radius-sm); }
   .image.primary { margin-left: 4px; }
   .size { margin-left: auto; color: var(--fg-faint); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .aim-hint { display: flex; align-items: center; gap: 6px; min-width: 0; margin-left: auto; color: var(--fg-faint); font-size: 12px; white-space: nowrap; }
-  .aim-hint span { overflow: hidden; text-overflow: ellipsis; }
+  .aim-hint { flex: 1 1 200px; display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; color: var(--fg-faint); font-size: 12px; line-height: 1.3; } /* two lines where one is too narrow */
 
   /* A panel as tall as its lanes, so every lane shows; the preview takes the rest. 60vh fits all seven lanes
      (342 px) at the 600 px minimum window height, so lanes never scroll out of reach (the canvas takes the wheel). */
@@ -484,7 +489,7 @@
 
   /* Over the top of the preview, under its toolbar: a notice that stays until dismissed never hides Crop or Blur. */
   .notice {
-    position: absolute; z-index: 10; top: 50px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; margin: 0;
+    position: absolute; z-index: 10; top: calc(anchor(--toolbar bottom) + 6px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; margin: 0;
     padding: 4px 4px 4px 12px; border-radius: var(--radius-lg); background: var(--surface-root); box-shadow: var(--shadow-pop);
     width: max-content; max-width: calc(100% - 32px); font-size: 12.5px; line-height: 1.4;
   }

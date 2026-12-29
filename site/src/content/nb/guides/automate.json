@@ -1,0 +1,165 @@
+{
+	"how-to-start-a-screen-recording-from-raycast": {
+		"title": "Slik starter du et skjermopptak fra Raycast",
+		"description": "Start et skjermopptak på Mac fra Raycast, appen Snarveier eller et skript. Lagre en grip://-lenke som en quicklink, og gi den en hurtigtast om du vil.",
+		"lede": "Lag en quicklink i Raycast med `grip://record?mode=area` som lenke. Kjør den, så åpnes overlegget til Grip. Dra over området og trykk på `↩︎`, så er opptaket i gang. En quicklink til, med `grip://stop`, stopper det. Dette er helt vanlige URL-er, så Snarveier eller et skript kan åpne dem like godt.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Macen har en hurtigtast for det",
+				"body": [
+					"Vil du bare komme raskt i gang, trenger du kanskje ikke Raycast i det hele tatt.",
+					{
+						"steps": [
+							"Trykk på `⇧⌘5`.",
+							"Klikk på knappen for hele skjermen, et vindu eller en del av skjermen.",
+							"Klikk på **Ta opp**. Valgte du et vindu, klikker du på vinduet i stedet.",
+							"Trykk på `⌃⌘Esc` for å stoppe."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Apples side om å ta opp skjermen" }
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Sett opp quicklinkene",
+				"body": [
+					"Til dette må du ha Grip på Macen. Grip er gratis og kjører på macOS 15 eller nyere, på en Mac med Apple-chip.",
+					{
+						"steps": [
+							"Kjør **Create Quicklink** i Raycast.",
+							"Kall den «Ta opp område», skriv inn `grip://record?mode=area` som lenke, og lagre den.",
+							"Lag en til som heter «Stopp opptak», med `grip://stop`.",
+							"Kommer du til å bruke dem mye, gir du hver av dem [et alias eller en hurtigtast](https://manual.raycast.com/command-aliases-and-hotkeys)."
+						]
+					},
+					{ "link": "https://manual.raycast.com/quicklinks", "text": "Raycasts side om quicklinks" },
+					"Det finnes noen flere [`grip://`-lenker](features/automation) du kan lagre:",
+					{
+						"table": {
+							"head": ["Lenke", "Hva den gjør"],
+							"rows": [
+								["`grip://record?mode=area`", "Åpner overlegget, og du drar over et område"],
+								["`grip://record?mode=window`", "Åpner det så du kan velge ett vindu"],
+								["`grip://record?mode=display`", "Åpner det så du kan velge en hel skjerm"],
+								["`grip://record?mode=device`", "Åpner det for en iPhone eller iPad på kabel"],
+								["`grip://record`", "Åpner det slik du brukte det sist"],
+								["`grip://stop`", "Stopper opptaket"]
+							]
+						}
+					},
+					"I et skript bruker du `open`. Behold anførselstegnene, for skallet har sine egne meninger om spørsmålstegn.",
+					{ "code": "open \"grip://record?mode=window\"\nopen \"grip://stop\"" },
+					"Den første tar deg bare til overlegget. Opptaket starter når du trykker på `↩︎`, så en lenke på en tilfeldig nettside kan ikke begynne å filme deg. Er ikke Grip åpen, åpner lenken appen."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Hva du bør velge",
+				"body": [
+					"Grip har sin egen hurtigtast. Den åpner overlegget, og de samme tastene stopper opptaket. Er det alt du skal gjøre, dropper du quicklinkene.",
+					"Lag dem når du vil ha én tast for et vindu og en annen for et område. De er også fine å ha i en testplan eller wikien til teamet. «Klikk her for å ta opp vinduet» er lettere å følge enn et avsnitt om moduser.",
+					"Og er poenget å slippe å installere noe, holder du deg til `⇧⌘5`."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kan jeg sette opptaket på pause fra Raycast?",
+				"answer": "Det finnes ingen lenke for det. Trykk på `⌥⇧⌘P` under opptaket, og en gang til for å fortsette. [Alle tastene står på én side](guides/grip-keyboard-shortcuts)."
+			},
+			{
+				"question": "Hva skjer hvis jeg kjører opptakslenken to ganger?",
+				"answer": "Opptaket ditt går videre. Grip sier ifra om at det allerede er i gang, og viser deg opptakskontrollene igjen."
+			},
+			{
+				"question": "Kan et skript ta opp uten at noen sitter ved Macen?",
+				"answer": "Ikke skjermen din, for noen må trykke på `↩︎`. En nettside er noe annet. Den kan Grip åpne og [filme på egen hånd](guides/how-to-record-a-web-demo-from-the-terminal)."
+			}
+		],
+		"related": ["features/automation", "guides/grip-keyboard-shortcuts", "guides/how-to-record-a-web-demo-from-the-terminal"],
+		"audiences": ["developers"]
+	},
+	"how-to-record-a-web-demo-from-the-terminal": {
+		"title": "Slik tar du opp en nettdemo fra terminalen",
+		"description": "Ta opp en demo i nettleseren fra kommandolinjen på Mac. Skriv klikkene i en JSON-fil, kjør én kommando, og få en MP4 og en GIF av localhost.",
+		"lede": "Skriv URL-en og klikkene i en JSON-fil, og kjør `grip record_demo < demo.json`. Grip åpner siden der du ikke ser den, flytter en musepeker gjennom trinnene dine og lagrer en MP4 og en GIF. Musen trenger du ikke å røre. Når siden ser annerledes ut neste måned, kjører du den samme filen igjen.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Uten Grip",
+				"body": [
+					"Trenger du demoen bare én gang, bruker du Macens egen skjermopptaker og klikker selv:",
+					{
+						"steps": [
+							"Trykk på `⇧⌘5` og klikk på **Ta opp markert område**.",
+							"Dra rammen rundt siden.",
+							"Klikk på **Ta opp**, og klikk deg gjennom demoen.",
+							"Trykk på `⌃⌘Esc` for å stoppe."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Apples side om å ta opp skjermen" },
+					"Har du Playwright-tester for den siden, er du nesten i mål allerede. Playwright kan [ta opp en video av hver test](https://playwright.dev/docs/videos) med valget `video` i konfigurasjonen. Det er av til du slår det på."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Med kommandoen grip",
+				"body": [
+					{
+						"steps": [
+							"Start appen din, for eksempel på localhost.",
+							"Lagre trinnene som `demo.json`.",
+							"Kjør de to linjene som står under JSON-en. Kommandoen [følger med Grip](features/automation), og den første linjen gir den et kort navn.",
+							"Se på MP4-en. Kommandoen skriver ut hvor den ligger. Det er på skrivebordet, eller i mappen du sist eksporterte til."
+						]
+					},
+					{
+						"code": "{\n  \"url\": \"http://localhost:3000/invoices\",\n  \"title\": \"Filter by customer\",\n  \"steps\": [\n    { \"click\": \"text=Filter\", \"say\": \"Open the filter\" },\n    { \"type\": \"Fernwood\", \"into\": \"#customer\" },\n    { \"press\": \"Enter\" },\n    { \"wait\": \"text=\\\"2 invoices\\\"\", \"say\": \"Only theirs are left\" }\n  ]\n}"
+					},
+					{ "code": "alias grip=/Applications/Grip.app/Contents/Resources/grip\ngrip record_demo < demo.json" },
+					{
+						"table": {
+							"head": ["Trinn", "Hva du gir det"],
+							"rows": [
+								["`click`, `hover`, `scroll`", "En CSS-selektor, eller tekst på siden, som `text=Filter`"],
+								["`type`", "Ordene, med feltet i `into`"],
+								["`press`", "En tast, som `Enter` eller `Meta+K`"],
+								["`wait`", "Noe som må dukke opp, eller et antall millisekunder"]
+							]
+						}
+					},
+					"Én fil har plass til opptil 30 trinn. Er en knapp ikke på plass etter 10 sekunder, stopper kjøringen. Du får vite hvilket trinn det var, og hvorfor, og det ligger ingen halvferdig video igjen som du må slette.",
+					"En lang demo går videre etter at kommandoen har svart. Det skjer etter 45 sekunder, med en `id`, tilstanden `running` og exit-kode 0. Spør igjen med `grip export_status` og den samme `id` til svaret er `done` eller `failed`. I et skript skriver du hele filbanen, for et alias virker bare i ditt eget skall.",
+					"Du trenger en Mac med Apple-chip og macOS 15 eller nyere."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Når filen er verdt det",
+				"body": [
+					"Gjør det for hånd hvis du aldri skal filme dette igjen. Å skrive trinnene tar lengre tid enn å klikke seg gjennom dem én gang.",
+					"Skriv filen når videoen ligger et sted der folk stadig ser den, som i en README eller i dokumentasjonen din. Legg den i repoet ved siden av koden. Du trenger ikke å skrive den selv heller. [Det kan agenten din gjøre](agents), og den kjenner selektorene."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kan Grip filme en side bak en innlogging?",
+				"answer": "Ja, men du er logget ut når hver kjøring starter. La innloggingen være de første trinnene, og bruk en testkonto, for passordet står i filen, der hvem som helst kan lese det."
+			},
+			{
+				"question": "Kan jeg filme siden i mobilstørrelse?",
+				"answer": "Ja. Legg til `\"width\": 390` og `\"height\": 844` ved siden av URL-en. Uten dem er siden 1440 × 900."
+			},
+			{
+				"question": "Kan jeg endre videoen etterpå?",
+				"answer": "Ja. Hver kjøring lagrer også et vanlig Grip-prosjekt. Åpne det for å klippe bort noe, legge til en zoom eller [snakke over videoen](features/voiceover), for demoen har ingen lyd."
+			}
+		],
+		"related": ["features/automation", "agents/gemini-cli", "agents"],
+		"audiences": ["developers", "open-source-maintainers", "agents"]
+	}
+}

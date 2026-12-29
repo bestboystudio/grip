@@ -1,0 +1,165 @@
+{
+	"how-to-start-a-screen-recording-from-raycast": {
+		"title": "Raycastから画面録画を始める方法",
+		"description": "Macの画面録画を、Raycastやショートカットアプリ、スクリプトから始める方法。grip://のURLをQuicklinkに保存すれば、ホットキーも割り当てられます。",
+		"lede": "RaycastでQuicklinkを作り、リンクに`grip://record?mode=area`を入れます。実行すると、Gripの選択画面が開きます。範囲をドラッグして`↩︎`を押せば、もう録画中です。`grip://stop`のQuicklinkも作っておけば、録画を止められます。どちらも普通のURLなので、ショートカットアプリやスクリプトからも同じように開けます。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Macには専用のキーがある",
+				"body": [
+					"すばやく録画を始めたいだけなら、Raycastは要らないかもしれません。",
+					{
+						"steps": [
+							"`⇧⌘5`を押します。",
+							"画面全体、ウインドウ、画面の一部のうち、録りたいもののボタンをクリックします。",
+							"**収録**をクリックします。ウインドウを選んだときは、代わりにそのウインドウをクリックします。",
+							"`⌃⌘Esc`を押して止めます。"
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Appleの説明ページ：画面の収録" }
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Quicklinkの設定方法",
+				"body": [
+					"先に、MacにGripを入れておきます。無料で、Appleシリコン搭載、macOS 15以降のMacで使えます。",
+					{
+						"steps": [
+							"Raycastで**Create Quicklink**を実行します。",
+							"名前を「範囲を録画」、リンクを`grip://record?mode=area`にして保存します。",
+							"もう1つ、`grip://stop`で「録画を停止」という名前のQuicklinkを作ります。",
+							"よく使うなら、それぞれに[エイリアスかホットキー](https://manual.raycast.com/command-aliases-and-hotkeys)を付けておきます。"
+						]
+					},
+					{ "link": "https://manual.raycast.com/quicklinks", "text": "Raycastの説明ページ：Quicklink" },
+					"保存できる[`grip://`のリンク](features/automation)は、ほかにもあります。",
+					{
+						"table": {
+							"head": ["リンク", "できること"],
+							"rows": [
+								["`grip://record?mode=area`", "選択画面を開き、範囲をドラッグで選ぶ"],
+								["`grip://record?mode=window`", "選択画面を開き、ウインドウを1つ選ぶ"],
+								["`grip://record?mode=display`", "選択画面を開き、画面全体を1つ選ぶ"],
+								["`grip://record?mode=device`", "ケーブルでつないだiPhoneかiPad用に開く"],
+								["`grip://record`", "前回と同じモードで開く"],
+								["`grip://stop`", "録画を停止する"]
+							]
+						}
+					},
+					"スクリプトでは`open`を使います。引用符は外さないでください。疑問符を、シェルが自分なりに解釈してしまうからです。",
+					{ "code": "open \"grip://record?mode=window\"\nopen \"grip://stop\"" },
+					"1行目で開くのは、選択画面だけです。録画は`↩︎`を押したときに始まるので、どこかのWebサイトのリンクが勝手に録画を始めることはありません。Gripが動いていなければ、リンクがGripを起動します。"
+				]
+			},
+			{
+				"id": "which",
+				"title": "使い分け",
+				"body": [
+					"Gripには、自分のショートカットがあります。押すと選択画面が開き、録画中は同じキーで止まります。使うのがそれだけなら、Quicklinkは要りません。",
+					"ウインドウ用と範囲用で別々のキーが欲しいなら、作っておきましょう。テスト計画やチームのWikiに載せるのにも向いています。「ここをクリックしてウインドウを録画」のほうが、モードについての長い説明より伝わります。",
+					"アプリを増やしたくないだけなら、`⇧⌘5`のままで十分です。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Raycastから一時停止できますか？",
+				"answer": "そのためのリンクはありません。録画中に`⌥⇧⌘P`を押すと一時停止し、もう一度押すと再開します。[キーは全部、1つのページにまとめてあります](guides/grip-keyboard-shortcuts)。"
+			},
+			{
+				"question": "録画のリンクを2回実行したら、どうなりますか？",
+				"answer": "録画はそのまま続きます。Gripは録画中だと知らせて、録画コントロールをもう一度表示します。"
+			},
+			{
+				"question": "Macの前に誰もいなくても、スクリプトで録画できますか？",
+				"answer": "画面は録画できません。誰かが`↩︎`を押す必要があるからです。Webページなら話は別で、Gripがページを開いて[自分で録画します](guides/how-to-record-a-web-demo-from-the-terminal)。"
+			}
+		],
+		"related": ["features/automation", "guides/grip-keyboard-shortcuts", "guides/how-to-record-a-web-demo-from-the-terminal"],
+		"audiences": ["developers"]
+	},
+	"how-to-record-a-web-demo-from-the-terminal": {
+		"title": "ターミナルからWebのデモを録画する方法",
+		"description": "Macのコマンドラインからブラウザのデモを録画する方法。クリックの手順をJSONファイルに書いてコマンドを1つ実行すれば、localhostのMP4とGIFができます。",
+		"lede": "URLとクリックの手順をJSONファイルに書いて、`grip record_demo < demo.json`を実行します。Gripは見えないところでページを開き、手順どおりにカーソルを動かして、MP4とGIFを保存します。マウスに触る必要はありません。来月ページが変わったら、同じファイルをもう一度実行するだけです。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Gripを使わない方法",
+				"body": [
+					"1回しか使わないデモなら、Mac標準の録画機能を使って、自分でクリックしましょう。",
+					{
+						"steps": [
+							"`⇧⌘5`を押し、**選択部分を収録**をクリックします。",
+							"枠をドラッグして、ページを囲みます。",
+							"**収録**をクリックし、デモのとおりにクリックしていきます。",
+							"`⌃⌘Esc`を押して止めます。"
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Appleの説明ページ：画面の収録" },
+					"そのページにPlaywrightのテストがあるなら、もうあと一歩です。Playwrightは、設定の`video`オプションで[テストごとに動画を録画](https://playwright.dev/docs/videos)できます。設定するまではオフです。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "gripコマンドを使う方法",
+				"body": [
+					{
+						"steps": [
+							"アプリを、たとえばlocalhostで起動します。",
+							"手順を`demo.json`に保存します。",
+							"その下の2行を実行します。コマンドは[Gripに入っていて](features/automation)、1行目で短い名前を付けています。",
+							"MP4を見ます。場所はコマンドが表示します。デスクトップか、前回書き出したフォルダです。"
+						]
+					},
+					{
+						"code": "{\n  \"url\": \"http://localhost:3000/invoices\",\n  \"title\": \"Filter by customer\",\n  \"steps\": [\n    { \"click\": \"text=Filter\", \"say\": \"Open the filter\" },\n    { \"type\": \"Fernwood\", \"into\": \"#customer\" },\n    { \"press\": \"Enter\" },\n    { \"wait\": \"text=\\\"2 invoices\\\"\", \"say\": \"Only theirs are left\" }\n  ]\n}"
+					},
+					{ "code": "alias grip=/Applications/Grip.app/Contents/Resources/grip\ngrip record_demo < demo.json" },
+					{
+						"table": {
+							"head": ["手順", "指定するもの"],
+							"rows": [
+								["`click`, `hover`, `scroll`", "CSSセレクタか、`text=Filter`のようなページ上の文字"],
+								["`type`", "入力する文字。入力欄は`into`で指定"],
+								["`press`", "`Enter`や`Meta+K`のようなキー"],
+								["`wait`", "表示されるのを待つもの、またはミリ秒の数字"]
+							]
+						}
+					},
+					"1つのファイルに書ける手順は、30個までです。10秒待ってもボタンが出てこなければ、そこで止まります。どの手順で、なぜ止まったのかが表示され、作りかけの動画を消す手間もありません。",
+					"長いデモは、コマンドが答えを返したあとも続きます。45秒たつと、`id`と、`running`という状態と、終了コード0が返ってきます。`done`か`failed`になるまで、その`id`を付けて`grip export_status`でもう一度確かめてください。スクリプトには、コマンドのフルパスを書きます。エイリアスが効くのは、自分のシェルの中だけです。",
+					"Appleシリコン搭載のMacと、macOS 15以降が必要です。"
+				]
+			},
+			{
+				"id": "which",
+				"title": "ファイルを書く価値があるとき",
+				"body": [
+					"二度と録らないデモなら、手でクリックしましょう。手順を書くほうが、1回クリックするより時間がかかります。",
+					"READMEやドキュメントのように、ずっと見られる場所に載せる動画なら、ファイルを書きましょう。リポジトリの、コードの隣に置いておきます。自分で書かなくても大丈夫です。[エージェントが書けます](agents)。セレクタも、エージェントならもう知っています。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "ログインが必要なページも録画できますか？",
+				"answer": "はい、できます。ただし、毎回ログアウトした状態から始まるので、最初の手順でログインしてください。パスワードはファイルに書かれていて誰でも読めるので、テスト用のアカウントを使いましょう。"
+			},
+			{
+				"question": "スマホの大きさで録画できますか？",
+				"answer": "はい、できます。URLの隣に`\"width\": 390`と`\"height\": 844`を足してください。書かなければ、ページは1440×900になります。"
+			},
+			{
+				"question": "できた動画をあとから変えられますか？",
+				"answer": "はい、変えられます。実行するたびに、普通のGripのプロジェクトも保存されます。それを開けば、カットやズームの追加ができます。デモには音がないので、[声を重ねる](features/voiceover)こともできます。"
+			}
+		],
+		"related": ["features/automation", "agents/gemini-cli", "agents"],
+		"audiences": ["developers", "open-source-maintainers", "agents"]
+	}
+}

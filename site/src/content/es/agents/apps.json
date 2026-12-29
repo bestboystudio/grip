@@ -1,0 +1,524 @@
+{
+	"claude-code": {
+		"title": "Que Claude Code grabe el cambio que ha hecho",
+		"description": "Añade Grip, un servidor MCP para grabar la pantalla, a Claude Code con una línea. Luego pídele un vídeo de demostración del cambio que acaba de hacer.",
+		"lede": "“El menú ya funciona”, dice Claude Code. Puede ser. Podrías dejar lo que estás haciendo y recorrerlo tú, o podrías contestar “grábamelo”. Con Grip añadido, Claude Code abre la página donde no la ves, hace clic en su propio menú y vuelve con un MP4.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Un panel de despliegues: la vista se acerca mientras el cursor se desliza hacia el botón Deploy, el clic lanza un pulso por la pantalla y la compilación pasa de Building a Ready.",
+			"caption": "Una demo de un botón Deploy. La tuya también se acerca con el zoom automático en Media o Alta."
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Se añade una sola vez",
+				"body": [
+					{
+						"steps": [
+							"Arrastra Grip a la carpeta Aplicaciones, si todavía no está ahí.",
+							"Ejecuta en Terminal la línea de abajo. Cada una de sus partes está explicada en [la página de Claude Code sobre MCP](https://code.claude.com/docs/en/mcp).",
+							"Ejecuta `claude mcp list` y busca `✔ Connected` junto a `grip`.",
+							"Empieza una sesión nueva. Escribe `/mcp` si quieres ver las herramientas."
+						]
+					},
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Deja la parte `--scope user`. Sin ella, Claude Code añade Grip al proyecto en el que estás y a ningún otro. Si pierdes esta página, la misma línea está en los ajustes de Grip, en la sección Agentes.",
+					"Grip no tiene que estar abierto. Cuando Claude Code lo necesita, aparece un icono en la barra de menús, y no se abre ninguna ventana."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Qué pedirle primero",
+				"body": [
+					{
+						"list": [
+							"**“Graba con Grip el menú de la cuenta. Ábrelo y ve a Facturación”.** Claude Code llama a `record_demo`. Recibes un MP4 y un GIF, en el escritorio, a menos que ya hayas exportado antes a otra carpeta. Claude Code recibe una imagen de cada paso, así que ve por sí mismo si el menú no llegó a abrirse.",
+							"**“Otra vez, a 390 píxeles de ancho”.** Los mismos clics, en una página tan estrecha como un teléfono. Mira adónde se va el menú.",
+							"**“Acerca la imagen cuando haces clic en Facturación y expórtalo otra vez”.** Claude Code añade el zoom con `edit_project`, y `export_project` guarda un segundo archivo junto al primero."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Lo que no puede grabar",
+				"body": [
+					"`record_demo` graba páginas web. Si es Terminal o una app para Mac, pulsa [tu propio atajo](features/one-shortcut) y graba tú.",
+					"Grip no te pregunta nada antes de grabar una página. macOS tampoco, porque lo que se graba no es tu pantalla. La pregunta viene de Claude Code, que quizá te pida un sí la primera vez que llama a Grip. Ese es el momento de mirar en qué página está a punto de hacer clic."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "¿Puedo hacer que deje de preguntar cada vez?",
+				"answer": "Sí. En las [reglas de permisos](https://code.claude.com/docs/en/permissions) de Claude Code, `mcp__grip__*` vale por todas las herramientas de Grip. Ahí entran también las que suben vídeos, así que no lo pongas si quieres decidir tú sobre eso."
+			},
+			{
+				"question": "¿Mi equipo puede recibirlo con el repositorio?",
+				"answer": "Sí. Usa `--scope project`, y la entrada va a `.mcp.json`, en el proyecto. Cada persona necesita igualmente un Mac con Grip en Aplicaciones, y Claude Code le pregunta a cada una antes de usar el servidor."
+			},
+			{
+				"question": "¿También puedo enseñarle una captura a Claude Code?",
+				"answer": "Sí, y para “este botón, no ese” es más rápido que un vídeo. [Dibuja la flecha y pégala](use/show-your-agent). En Terminal se pega con `Ctrl+V`, o con `⌘V` en iTerm2."
+			}
+		],
+		"related": ["use/show-your-agent", "use/pull-request-demo", "agents/codex"],
+		"audiences": ["agents", "developers"],
+		"close": "La próxima vez que diga “hecho”, que te lo enseñe"
+	},
+	"claude-desktop": {
+		"title": "Edita una grabación chateando con Claude Desktop",
+		"description": "Añade Grip a la configuración de Claude Desktop en tu Mac y edita grabaciones de pantalla por MCP: pide menos pausas, subtítulos sin erratas y el MP4.",
+		"lede": "Catorce “eh”. Los has contado, y ahora no puedes dejar de oírlos. Podrías cazarlos uno a uno en la línea de tiempo, o podrías decirle a Claude Desktop que los quite. Le hace falta una entrada en su archivo de configuración. Después ya puede editar tus grabaciones de Grip, y tú escribes qué te molesta de ellas.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Desde Terminal, alguien le pide a un agente que quite las muletillas de un proyecto de Grip, acerque la imagen a un clic y active los subtítulos, y el editor abierto al lado muestra cada cambio.",
+			"caption": "Esto se escribió en Terminal. En Claude Desktop lo escribes en el chat, y el editor hace lo mismo."
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "El archivo de configuración",
+				"body": [
+					{
+						"steps": [
+							"Pon Grip en la carpeta Aplicaciones.",
+							"En Claude Desktop, abre **Settings > Developer** y haz clic en **Edit Config**. Es [el camino de Anthropic](https://claude.com/docs/connectors/building/mcp-apps/getting-started) hasta `claude_desktop_config.json`.",
+							"Pega las líneas de abajo y guarda. Si el archivo ya tiene `mcpServers`, añade solo la parte de `grip`, con una coma entre las dos.",
+							"En el menú **Developer**, elige **Reload MCP Configuration**.",
+							"Haz clic en **+** debajo del cuadro del chat y luego en **Connectors**. Grip debería estar en la lista."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Tres mensajes para probar",
+				"body": [
+					"Abre antes la grabación en el editor de Grip y déjala abierta. Ves cómo van cayendo los cortes, y `⌘Z` deshace la tanda entera.",
+					{
+						"list": [
+							"**“¿Qué tengo en Grip?”** Claude ejecuta `list_projects` y te dice los nombres, las duraciones y cuándo editaste cada proyecto por última vez. No cambia nada, así que es un primer mensaje sin peligro.",
+							"**“Quita los ‘eh’ y las pausas largas de Repaso de los precios. ¿Cuánto dura ahora?”** Para esto Claude necesita tus palabras, así que Grip hace una transcripción en tu Mac. La primera vez descarga también el modelo de transcripción, de unos 670 MB. Luego los cortes entran con `edit_project`, y te dice la duración nueva.",
+							"**“Este es mi guion. Haz que los subtítulos digan lo mismo, actívalos y dame el MP4”.** Pega el guion debajo. Grip lo va casando con lo que dijiste, así que el nombre de tu producto sale escrito como lo escribes tú. El MP4 nunca sustituye un archivo que ya tienes."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Lo que sigue siendo cosa tuya",
+				"body": [
+					"Claude no puede grabar tu pantalla. De grabar te encargas tú, y él entra después. Lo único que puede grabar por su cuenta es [una página web](features/agent-demos), y Grip no se para a preguntarte antes.",
+					"Claude Desktop sí puede preguntar. Si lo hace, elige **Allow once** en vez de **Always allow** hasta que hayas visto una tanda de cortes y te haya gustado.",
+					"Para el fondo de pantalla, la música y la cámara tampoco hay herramienta. Eso lo pones tú en el editor."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "¿Claude ve mi vídeo?",
+				"answer": "No, lo lee. Grip le da las palabras que dijiste, los puntos donde hiciste clic y un fotograma cuando lo pide. Si una grabación no puede salir de tu Mac, córtala tú."
+			},
+			{
+				"question": "El proyecto estaba cerrado cuando hizo los cortes. ¿Puedo recuperar lo que quitó?",
+				"answer": "Con `⌘Z`, no. Pídele a Claude que recupere la parte que echas de menos. Debajo, tu grabación sigue entera, y `restore_cut` vuelve a poner ese trozo."
+			},
+			{
+				"question": "¿Hay una extensión que se pueda instalar en su lugar?",
+				"answer": "No. El centro de ayuda de Anthropic recomienda [extensiones de escritorio](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop) para los servidores locales, pero Grip no viene como extensión. Toca usar el archivo de configuración."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "features/agent-editing", "agents/claude-code"],
+		"audiences": ["agents", "founders", "creators"],
+		"close": "Empieza por los “eh”"
+	},
+	"codex": {
+		"title": "Que Codex ponga un vídeo en el pull request",
+		"description": "Añade Grip a Codex CLI con codex mcp add. Es un servidor MCP que graba la pantalla, así que Codex graba la demo y pone el vídeo en el pull request.",
+		"lede": "La reunión duró una hora, y mientras tanto Codex terminó el ticket. El diff tiene 900 líneas, y todas son de una sola página de tu app. Así que mira primero la página. En cuanto Codex tiene Grip, puedes pedirle que grabe lo que ha hecho y ponga el enlace al principio de la descripción.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Configúralo",
+				"body": [
+					{
+						"steps": [
+							"Pon Grip en Aplicaciones y ábrelo. En su menú de la barra de menús, elige **Iniciar sesión para compartir enlaces**, porque sin eso Codex no puede crear un enlace.",
+							"Ejecuta la línea de abajo. El patrón es el de [la documentación de Codex sobre MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).",
+							"Ejecuta `codex mcp list`. Grip debería estar ahí.",
+							"Abre Codex otra vez y escribe `/mcp` para ver que está activo."
+						]
+					},
+					{ "code": "codex mcp add grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Codex guarda sus servidores en `~/.codex/config.toml`. Si prefieres escribir tú la entrada, es esta:",
+					{ "code": "[mcp_servers.grip]\ncommand = \"/Applications/Grip.app/Contents/Resources/grip-mcp\"\nargs = []" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Qué decirle, y cuándo",
+				"body": [
+					{
+						"list": [
+							"**Cuando ha terminado:** “Graba con Grip lo que cambia esta rama y pon el enlace bajo un título Demo, al principio de la descripción”. Codex llama a `record_demo` con `share` activado y recibe un enlace. Para eso tu app tiene que estar en marcha, así que dile la dirección.",
+							"**Cuando falta algo:** “Grábalo otra vez, ahora empieza con la lista vacía, y usa el mismo enlace”. El vídeo nuevo pasa a ser la versión 2 de ese enlace. Nadie tiene que tocar la descripción.",
+							"**Cuando la gente ya lo ha visto:** “¿Qué han dicho en ese enlace?”. `get_feedback` trae cada comentario con su segundo en el vídeo y el punto que señala. Codex también puede responder, desde la cuenta con la que has iniciado sesión en Grip, así que lee sus respuestas antes de que salgan."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Antes de que salga el enlace",
+				"body": [
+					"Aquí Grip no te pregunta nada. Si quieres un enlace, graba, exporta y sube de una vez, y tú ves el vídeo cuando ya lo puede ver todo el mundo. Para verlo antes que tu equipo, pide solo el clip, mira el MP4 y di después “compártelo”.",
+					"[Codex pregunta siempre](https://learn.chatgpt.com/docs/agent-approvals-security) antes de usar una herramienta marcada como destructiva. Ninguna de las de Grip lo está, porque ninguna puede eliminar nada. Con las demás depende de un ajuste que pones en cada servidor, `default_tools_approval_mode`.",
+					"Además, tiene que ser una página web. Si el ticket iba de una app para Mac o de una herramienta de línea de comandos, [grábalo tú](use/pull-request-walkthrough).",
+					"Y los enlaces no son infinitos. Tienes 25 subidas al mes mientras Grip está en acceso anticipado, y cada versión nueva es una."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "¿Puedo adjuntar el archivo y ahorrarme el enlace?",
+				"answer": "Sí. Cada demo se guarda también en tu Mac como MP4 y como GIF, y para eso no hace falta iniciar sesión. GitHub acepta un GIF de hasta 10 MB, y [el límite para un vídeo](guides/github-pull-request-video-size) depende del plan."
+			},
+			{
+				"question": "¿Puedo añadir Grip a un solo proyecto?",
+				"answer": "Sí. Pon la entrada en `.codex/config.toml`, dentro de ese proyecto. Codex solo lee ese archivo en los proyectos que has marcado como de confianza."
+			},
+			{
+				"question": "¿Quien revisa necesita una cuenta?",
+				"answer": "No. El enlace se ve en el navegador, y se puede comentar como invitado. Si el repositorio es cerrado, pídele a Codex un enlace privado."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "guides/github-pull-request-video-size"],
+		"audiences": ["agents", "developers", "remote-teams"],
+		"close": "Mira la página, y luego lee las 900 líneas"
+	},
+	"cursor": {
+		"title": "Graba una demo de tu app desde Grok Build",
+		"metaTitle": "Graba una demo desde Grok Build (antes Cursor)",
+		"description": "Añade Grip, un grabador de pantalla con MCP, a Grok Build, antes Cursor. Una entrada en mcp.json, y el agente graba una demo de tu app en localhost.",
+		"lede": "Tu app está en marcha en localhost, justo al lado del chat, y hasta ahora solo la has visto tú. Deja que el agente la grabe. Rellena tu formulario de registro, pulsa el botón, y ya tienes un vídeo que enviarle a alguien. Esta página es sobre Grok Build, [antes Cursor](https://cursor.com/changelog).",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Una entrada en mcp.json",
+				"body": [
+					{
+						"steps": [
+							"Pon Grip en la carpeta Aplicaciones.",
+							"Abre `~/.cursor/mcp.json`, o crea el archivo si no existe. La carpeta conserva el nombre antiguo, también en [la documentación de Grok Build](https://docs.grok.com/build/agents-window/mcp).",
+							"Pega la entrada de abajo y guarda. Los servidores que ya tienes se pueden quedar, con `grip` al lado.",
+							"Cierra Grok Build y ábrelo otra vez.",
+							"Abre **Customize** en la barra lateral y comprueba que Grip está activado."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" },
+					"En la documentación hay también un comando, `grok mcp add`. Ese es para la Terminal UI, y escribe en otro archivo."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Qué grabar primero",
+				"body": [
+					{
+						"list": [
+							"**“Graba con Grip el registro en localhost:3000. Usa sam@example.com, pulsa Crear cuenta y espera a la página de bienvenida”.** El agente lo convierte en pasos para `record_demo`. Las letras entran más o menos a la velocidad a la que escribe una persona, y recibes un MP4 y un GIF.",
+							"**“Ahora quita la @ y graba el error”.** La versión que funciona la has visto cien veces. Este es el clip que hay que mirar.",
+							"**“Guarda esos pasos como demos/signup.json”.** El mes que viene no te hará falta el agente. [El comando `grip`](features/automation) graba la página otra vez a partir de ese archivo."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Clics de verdad en una página de verdad",
+				"body": [
+					"Grok Build pregunta antes de usar una herramienta MCP, a menos que lo hayas cambiado. Grip no hace ninguna pregunta propia, y en tu pantalla no se ve nada mientras graba. Así que mira la dirección antes de decir que sí. En localhost, un clic suele ser inofensivo. En tu tienda de verdad, “Hacer pedido” hace un pedido.",
+					"Un paso tiene 10 segundos para encontrar su botón. Si no lo consigue, la demo se para ahí. El agente se entera de qué paso era, recibe una imagen de la página y puede intentarlo otra vez. No te quedas con medio vídeo.",
+					"El agente no puede grabar el propio Grok Build ni nada más de tu escritorio. Eso [te sigue tocando a ti](features/one-shortcut)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Añadí Grip antes de que la app cambiara de nombre. ¿Empiezo de nuevo?",
+				"answer": "No. Si está en `~/.cursor/mcp.json`, ese sigue siendo el archivo correcto."
+			},
+			{
+				"question": "Mi app pide iniciar sesión. ¿Qué hago?",
+				"answer": "Ponlo en los pasos, porque cada demo empieza sin sesión iniciada. Dale al agente una cuenta de prueba, porque ve la contraseña que escribe."
+			},
+			{
+				"question": "¿Por qué mi clip no se acerca?",
+				"answer": "Porque el zoom automático está desactivado hasta que lo activas en los ajustes de Grip. Empieza en Sutil, y ahí una página del tamaño predeterminado se ve entera. Elige Media o Alta, y se acerca. Si quieres un zoom en un solo clic, pídeselo al agente, y lo añade."
+			}
+		],
+		"related": ["use/agent-answers-comments", "agents/vscode-copilot", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "Enséñale a alguien lo que tienes en localhost"
+	},
+	"vscode-copilot": {
+		"title": "Añade Grip a Copilot en VS Code",
+		"description": "Añade Grip, un grabador de pantalla con MCP para Mac, a VS Code: el archivo de Copilot o code --add-mcp, con un ejemplo de cada uno. Y Copilot graba demos.",
+		"lede": "Nadie se imagina una página de ajustes a partir de un diff. Por eso el primer comentario de tu pull request pregunta cómo queda ahora. Que conteste Copilot, que es quien la ha rehecho. Con Grip añadido, graba la página mientras cambia el interruptor y guarda, y tú sueltas el GIF en el hilo.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Empieza por el archivo de Copilot",
+				"body": [
+					"VS Code lee los servidores de más de un sitio. Para todo lo nuevo, [su documentación](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) te envía al archivo del propio Copilot.",
+					{
+						"steps": [
+							"Pon Grip en la carpeta Aplicaciones.",
+							"Abre `~/.copilot/mcp-config.json`, o créalo. Si has definido `COPILOT_HOME`, el archivo va en esa carpeta.",
+							"Pega la entrada de abajo y guarda.",
+							"Empieza un chat nuevo y pide: “Enumera mis proyectos de Grip”. Busca en la respuesta una llamada a `list_projects`."
+						]
+					},
+					{ "code": "{\n    \"mcpServers\": {\n        \"grip\": {\n            \"type\": \"stdio\",\n            \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n            \"args\": [],\n            \"tools\": [\"*\"]\n        }\n    }\n}" },
+					"Tu perfil de VS Code es otro sitio, y para ese hay un comando:",
+					{ "code": "code --add-mcp '{\"name\":\"grip\",\"type\":\"stdio\",\"command\":\"/Applications/Grip.app/Contents/Resources/grip-mcp\",\"args\":[]}'" },
+					"Se escribe menos, pero no toca el archivo de Copilot. Si lo has ejecutado y Copilot no sabe nada de Grip, puede que sea por eso."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Qué pedirle a Copilot",
+				"body": [
+					{
+						"list": [
+							"**“Graba con Grip la página de ajustes. Activa el correo semanal, pulsa Guardar y espera a Guardado”.** Eso es una sola llamada a `record_demo`. Recibes un MP4 y un GIF.",
+							"**“Pon a mitad de velocidad el segundo que va después de Guardar y expórtalo otra vez”.** Va bien para un mensaje que desaparece antes de que nadie lo lea. `edit_project` ralentiza esa parte y no toca el resto.",
+							"**“Hazme un GIF pequeño, de 480 píxeles y 10 fotogramas por segundo”.** `export_project` guarda un archivo nuevo, y el primero se queda donde está."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Quién pregunta antes de grabar",
+				"body": [
+					"Pregunta VS Code. Puede parar antes de que arranque el servidor y antes de que se ejecute una herramienta, y [**Allow Once**](https://code.visualstudio.com/docs/agents/run/approvals) deja pasar solo esa llamada. Grip no te pregunta nada. Abre la página donde no la ves y empieza a hacer clic.",
+					"Copilot no puede grabar VS Code, ni la extensión que estás escribiendo para él. `record_demo` abre páginas web y nada más. Para el editor, [graba un recorrido](use/pull-request-walkthrough) y ve contando lo que haces."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Copilot dice que ha terminado, pero no hay vídeo. ¿Por qué?",
+				"answer": "Busca en el chat la llamada a la herramienta. Si no hay ninguna, Copilot te escribió una respuesta y nunca le preguntó a Grip. Ejecuta **MCP: List Servers**, elige Grip y luego **Show Output** para ver qué dijo el servidor."
+			},
+			{
+				"question": "Dice “running”. ¿Se ha atascado?",
+				"answer": "No. Grip contesta a los 45 segundos como mucho, y una demo más larga sigue en marcha después de esa respuesta. Copilot puede volver a preguntar con `export_status` hasta que los archivos estén listos. Si se olvida, recuérdaselo."
+			},
+			{
+				"question": "¿Funciona en un Mac con Intel?",
+				"answer": "VS Code sí, Grip no. Necesitas un Mac con chip de Apple y macOS 15 o posterior."
+			}
+		],
+		"related": ["agents/cursor", "use/pull-request-walkthrough", "features/automation"],
+		"audiences": ["agents", "developers"],
+		"close": "Contesta a ese comentario con un GIF"
+	},
+	"windsurf": {
+		"title": "Añade Grip a Devin Desktop",
+		"metaTitle": "Añade Grip a Devin Desktop (antes Windsurf)",
+		"description": "Configura un servidor MCP en Devin Desktop en Mac, para quienes lo conocieron como Windsurf: el archivo que lee hoy, con Grip como grabador de pantalla.",
+		"lede": "Hiciste lo que decía el tutorial, y la app hace como si nada. Mira qué nombre usa el tutorial. Windsurf [se llama ahora Devin Desktop](https://devin.ai/desktop), y una página antigua puede llevarte a otro archivo. Aquí está el de la documentación de hoy, con Grip dentro, para que le pidas a Devin que grabe tu página.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "El archivo que lee hoy",
+				"body": [
+					{
+						"steps": [
+							"Pon Grip en la carpeta Aplicaciones.",
+							"Abre `~/.config/devin/mcp_config.json`, o créalo. En [la documentación de Devin](https://docs.devin.ai/desktop/devin-local/customizations) es el archivo de usuario, así que Grip está en todos los proyectos.",
+							"Pega las líneas de abajo y guarda.",
+							"En la ventana Agents, abre **Customize** y haz clic en **MCPs**. Grip debería estar en **This computer**."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"La CLI de Devin usa el mismo formato. Si la tienes, [esta línea](https://docs.devin.ai/cli/extensibility/mcp/configuration) te ahorra editar el archivo:",
+					{ "code": "devin mcp add -s user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Deja el `-s user`. Sin él, la entrada es solo para el proyecto en el que estás."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Tu primera demo",
+				"body": [
+					{
+						"list": [
+							"**“Graba localhost:5173 con Grip. Pulsa Nuevo proyecto, escribe un nombre y pulsa Intro”.** Devin llama a `record_demo`, y recibes un MP4 y un GIF. Si Grip no estaba abierto, primero arranca, así que dale unos segundos. Lo único que ves es un icono nuevo en la barra de menús.",
+							"**“Ahora pasa el cursor por marzo en la gráfica y quédate ahí tres segundos”.** Una demo también puede pasar el cursor por encima de algo, desplazarse y esperar. Así una etiqueta de ayuda sale en el vídeo el tiempo suficiente para leerla.",
+							"**“Abre ese vídeo en Grip”.** `open_project` trae el editor al frente con tu clip dentro. La grabación no te estorba, pero esto sí, así que no lo pidas en mitad de una llamada."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Qué te pregunta Devin",
+				"body": [
+					"Devin pregunta antes de llamar a una herramienta MCP. Puedes permitir esa herramienta o todo Grip, [para esta sesión o para siempre](https://docs.devin.ai/desktop/devin-local/permissions). Después de tu sí, Grip graba. No vuelve a preguntar.",
+					"Graba una página con una dirección, así que tu escritorio y tus apps para Mac se quedan fuera. El clip tampoco tiene sonido. Si hace falta explicar lo que pasa, [graba tu voz encima](features/voiceover) en el editor."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "¿Puede usarlo un Devin en la nube?",
+				"answer": "No. Grip es una app de tu Mac, así que el agente tiene que funcionar también ahí. Es la lista que se llama **This computer**."
+			},
+			{
+				"question": "¿Pongo Grip en la configuración del proyecto?",
+				"answer": "Mejor no. `.devin/mcp_config.json` va al repositorio con el código, y esta entrada apunta a una app de tu Mac. Alguien de tu equipo que use Linux no tiene nada en esa ruta."
+			},
+			{
+				"question": "Solo tengo un archivo HTML, sin servidor. ¿Lo puede grabar?",
+				"answer": "Sí. `record_demo` acepta también una dirección `file://`. Dile a Devin dónde está el archivo."
+			}
+		],
+		"related": ["agents/zed", "agents/cursor", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "Graba algo con Devin"
+	},
+	"gemini-cli": {
+		"title": "Graba y corta vídeos desde Gemini CLI",
+		"description": "Añade Grip con gemini mcp add, y Gemini CLI hace una grabación de pantalla de una página web, la edita y la exporta. Con un ejemplo, de principio a fin.",
+		"lede": "En Terminal lo haces todo, hasta que alguien quiere una demo. Entonces acabas en un editor de vídeo, buscando el botón que acorta el principio. Pídeselo a Gemini CLI. Con Grip añadido, graba la página, quita el principio y deja un GIF en tu repositorio, y tú sigues en la línea de comandos.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Añade Grip",
+				"body": [
+					"[El README de Google](https://github.com/google-gemini/gemini-cli) dice que Gemini CLI es ahora para quienes tienen una licencia de Gemini Code Assist Standard o Enterprise. El acceso gratis, Google AI Pro y Google AI Ultra pasaron a Antigravity CLI el 18 de junio de 2026. Si es tu caso, salta a la primera pregunta del final.",
+					{
+						"steps": [
+							"Pon Grip en la carpeta Aplicaciones.",
+							"Ejecuta la línea de abajo. Es el `gemini mcp add` de [la página de MCP de la documentación](https://geminicli.com/docs/tools/mcp-server/).",
+							"Abre Gemini CLI y escribe `/mcp`. Junto a `grip` tiene que poner `CONNECTED`."
+						]
+					},
+					{ "code": "gemini mcp add --scope user grip /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Con `--scope user` va a `~/.gemini/settings.json` y funciona en todas partes. Si lo quitas, va a los ajustes del proyecto en el que estás."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Una demo, de principio a fin",
+				"body": [
+					{
+						"steps": [
+							"**“Graba localhost:3000 con Grip. Busca factura y abre el primer resultado”.** `record_demo` hace los clics, escribe lo que haga falta y contesta con las rutas de un MP4 y un GIF.",
+							"**“Quita el primer segundo y pon a 4x la parte en la que carga”.** `edit_project` hace las dos cosas a la vez y le dice a Gemini CLI la duración nueva. Gemini CLI recibe de Grip el momento de cada clic, así que tú no tienes que buscar ninguno.",
+							"**“Expórtalo como docs/search.gif en este repositorio”.** `export_project` lo guarda ahí, siempre que exista la carpeta `docs`. Si ya hay un `search.gif`, el nuevo lleva un número. Nunca sustituye al anterior."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Qué puede poner en marcha y qué no",
+				"body": [
+					"Grip graba páginas web sin preguntarte, así que la única pregunta es la que te hace Gemini CLI. Con **Always allow this server** dices que sí a todas las herramientas de Grip, también a las que suben vídeos.",
+					"Tu propia pantalla es otra cosa. Ninguna herramienta de Grip la graba. Lo máximo que puede hacer un shell es `open grip://record`, que abre [la capa de Grip](features/one-shortcut), y ahí espera hasta que pulsas `↩︎`. Así grabarías la ventana de Terminal en la que estás."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Me he pasado a Antigravity CLI. ¿Puedo usar Grip ahí?",
+				"answer": "No hemos comprobado cómo se añade ahí un servidor, así que no te vamos a dar un comando que puede estar mal. Si acepta un servidor MCP local, el que tienes que darle es `/Applications/Grip.app/Contents/Resources/grip-mcp`. Si puede ejecutar comandos del shell, puede usar [el comando `grip`](features/automation)."
+			},
+			{
+				"question": "¿Puedo enseñarle antes una captura?",
+				"answer": "Sí. Guarda la captura en un archivo y arrástralo a Terminal. Gemini CLI pone una `@` y la ruta en tu mensaje."
+			},
+			{
+				"question": "¿De verdad necesito un agente para esto?",
+				"answer": "No. Las mismas herramientas funcionan desde el shell, con los clics en un archivo JSON. En [esta guía](guides/how-to-record-a-web-demo-from-the-terminal) ves cómo."
+			}
+		],
+		"related": ["guides/how-to-record-a-web-demo-from-the-terminal", "agents/codex", "features/agent-editing"],
+		"audiences": ["agents", "developers"],
+		"close": "Haz la próxima demo sin salir de Terminal"
+	},
+	"zed": {
+		"title": "Añade Grip al agente de Zed",
+		"description": "Un ejemplo de context_servers para Zed en Mac. Añade Grip, un grabador de pantalla con servidor MCP, y pídele al agente de Zed una demo de tu página.",
+		"lede": "Es `context_servers`. El trozo que copiaste de otra app dice `mcpServers`, y Zed guarda sus servidores con un nombre propio. Pon Grip ahí, y puedes pedirle al agente de Zed que grabe el diálogo en el que trabajas, con el foco pasando de un campo a otro.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "En tu archivo de ajustes",
+				"body": [
+					{
+						"steps": [
+							"Pon Grip en la carpeta Aplicaciones.",
+							"Abre `~/.config/zed/settings.json`. Deja lo que ya hay y añade la parte `context_servers` de abajo.",
+							"Guarda y abre **Settings > AI > MCP Servers**.",
+							"Busca el punto que hay junto a `grip`. Si está verde, funciona, y [la etiqueta de ayuda dice “Server is active”](https://zed.dev/docs/ai/mcp)."
+						]
+					},
+					{ "code": "{\n  \"context_servers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"Hemos buscado un comando de Terminal que haga esto, y en la documentación de Zed no hemos encontrado ninguno. En esa página de Settings también se puede añadir un servidor, y acaba en el mismo archivo."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Qué pedirle al agente",
+				"body": [
+					{
+						"list": [
+							"**“Haz clic en Invitar y graba el diálogo con Grip. Recorre los campos con el tabulador y ciérralo con Escape”.** `record_demo` pulsa teclas de verdad, así que ves adónde va el foco. Si se va de paseo por detrás del diálogo, eso también lo ves. Recibes un MP4 y un GIF.",
+							"**“Pon la lupa donde hiciste clic en Invitar y expórtalo otra vez”.** Una lupa redonda agranda ese punto, y [el resto de la página sigue a la vista](features/glass-loupe). El agente le pregunta a `get_project` dónde cayó su clic, así que no se lo tienes que señalar.",
+							"**“Compártelo como enlace privado”.** `share_project` sube el vídeo y contesta con la dirección. La puede abrir tu equipo, y también quien reciba de ti el enlace completo. En Grip tiene que haber una sesión iniciada, y para eso está **Iniciar sesión para compartir enlaces** en su menú de la barra de menús."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Qué pasa después de tu sí",
+				"body": [
+					"Zed pregunta antes de cada herramienta, a menos que le hayas dicho que no lo haga. Grip no pregunta una segunda vez. Abre la página en una ventana que no ves nunca y empieza con los pasos, hasta 30 en una demo.",
+					"Esa ventana no sabe nada de ti. Tú has iniciado sesión en tu app, pero la demo no, así que, si la página lo pide, iniciar sesión tiene que ir en los primeros pasos.",
+					"Y es una ventana para páginas web. El agente no puede grabar Zed, ni una app para Mac que estés haciendo en él."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "El punto no está verde. ¿Y ahora qué?",
+				"answer": "Comprueba que Grip está en Aplicaciones y que la ruta no tiene ninguna errata. Luego abre Grip tú, y cierra Zed y vuelve a abrirlo. Cuando es Zed quien tiene que arrancar Grip, Grip tiene unos 20 segundos para hacerlo. Si ya está abierto, eso da igual."
+			},
+			{
+				"question": "¿Puedo tenerlo en un solo proyecto?",
+				"answer": "Sí, en `.zed/settings.json`, dentro de ese proyecto. Zed solo arranca un servidor desde ahí cuando has [marcado la carpeta como de confianza](https://zed.dev/docs/worktree-trust)."
+			},
+			{
+				"question": "¿Puedo permitir que grabe y nada más?",
+				"answer": "Las reglas de permisos de Zed van herramienta a herramienta, y esta se llama `mcp:grip:record_demo`. Ten en cuenta que también sube el vídeo cuando el agente le pide un enlace."
+			}
+		],
+		"related": ["agents/windsurf", "agents/claude-code", "use/pull-request-demo"],
+		"audiences": ["agents", "developers"],
+		"close": "Mira adónde va el tabulador"
+	}
+}

@@ -38,6 +38,8 @@
   import { edit } from '../../../lib/doc.svelte.ts'
   import { player, seek } from '../../../lib/player.svelte.ts'
   import { mapRange, timeMap, toSource } from '../../../shared/timemap.ts'
+  import { bytes, percent, plural, t } from '../../../shared/i18n.ts'
+  import { seconds } from '../helpers.ts'
   import {
     deleteWords,
     fillers,
@@ -52,29 +54,29 @@
   } from '../../../engine/transcript/index.ts'
 
   // doc.transcript is raw (never proxied), so the hot paths below walk plain words.
-  const t = $derived(doc.transcript)
+  const transcript = $derived(doc.transcript)
   const clips = $derived(doc.project ? $state.snapshot(doc.project.clips) : [])
   const edits = $derived(doc.project ? $state.snapshot(doc.project.captionEdits) : {})
   const map = $derived(timeMap(clips))
-  const kept = $derived(t ? new Set(keptWords(t, map)) : new Set<number>())
-  const fillerWords = $derived(t ? fillers(t, map) : [])
+  const kept = $derived(transcript ? new Set(keptWords(transcript, map)) : new Set<number>())
+  const fillerWords = $derived(transcript ? fillers(transcript, map) : [])
   const fillerSet = $derived(new Set(fillerWords))
   // Clicks, key presses, and scrolls: a pause with any of them is the demo, not dead air.
   const activity = $derived(
     doc.events.flatMap((e) => (e.type === 'down' || e.type === 'scroll' || (e.type === 'key' && e.down) ? [e.t] : [])),
   )
-  const pauses = $derived(t ? longPauses(t, map, activity) : [])
+  const pauses = $derived(transcript ? longPauses(transcript, map, activity) : [])
   const suggested = $derived(pauses.filter((p) => !p.busy))
   const pauseAfter = $derived(new Map(pauses.map((p) => [p.after, p])))
-  const active = $derived(t ? wordAt(t.words, toSource(map, player.time)) : -1)
+  const active = $derived(transcript ? wordAt(transcript.words, toSource(map, player.time)) : -1)
 
   /** Paragraphs at long pauses after a sentence, so 2 hours of speech reads (and renders) in pieces. */
   const paragraphs = $derived.by(() => {
     const out: number[][] = []
     let cur: number[] = []
-    t?.words.forEach((w, i) => {
+    transcript?.words.forEach((w, i) => {
       cur.push(i)
-      const next = t.words[i + 1]
+      const next = transcript.words[i + 1]
       const sentence = /[.!?…。？！]["'”’»)\]]*$/.test(w.text)
       if (!next || (sentence && (next.start - w.end >= 1 || cur.length >= 60)) || cur.length >= 120) {
         out.push(cur)
@@ -94,12 +96,11 @@
   const failedHere = $derived(job.bundle === doc.path && job.phase === 'error')
   const hasAudio = $derived(!!(doc.project?.sources.mic || doc.project?.sources.system || doc.project?.sources.imported || doc.project?.sources.takes?.length))
   /** Word i's caption fix: under its index, or its key in words merged with a voiceover's (Word.key). */
-  const at = (i: number) => t!.words[i].key ?? String(i)
-  const mb = (n: number) => Math.round(n / 1e6)
+  const at = (i: number) => transcript!.words[i].key ?? String(i)
 
   // The editor loads the transcript with the project; here we only learn whether the model is downloaded.
   $effect(() => {
-    if (!t && !model) invoke('transcript:status').then((s) => (model = s))
+    if (!transcript && !model) invoke('transcript:status').then((s) => (model = s))
   })
 
   // The word at the playhead. Toggled directly: a reactive class on every word would re-run
@@ -118,7 +119,7 @@
 
   /** To the word, or for a word that was cut, to the cut where it was. */
   function seekTo(i: number) {
-    const w = t!.words[i]
+    const w = transcript!.words[i]
     const out = mapRange(map, w.start, w.end)[0] ?? mapRange(map, w.end, Infinity)[0]
     seek(out ? out[0] : map.duration)
   }
@@ -141,13 +142,13 @@
   }
 
   function onkeydown(e: KeyboardEvent) {
-    if ((e.key !== 'Delete' && e.key !== 'Backspace') || editing >= 0 || !t) return
+    if ((e.key !== 'Delete' && e.key !== 'Backspace') || editing >= 0 || !transcript) return
     const { words, pauses: gaps } = selected()
     if (!words.length && !gaps.length) return
     e.preventDefault()
     e.stopPropagation()
     edit((p) => {
-      p.clips = shortenPauses(deleteWords($state.snapshot(p.clips), t.words, words), gaps)
+      p.clips = shortenPauses(deleteWords($state.snapshot(p.clips), transcript.words, words), gaps)
     })
     getSelection()?.removeAllRanges()
   }
@@ -156,7 +157,7 @@
     if (!getSelection()?.isCollapsed) return // a drag that selected text
     const el = (e.target as Element).closest<HTMLElement>('[data-i], [data-pause]')
     if (el?.dataset.i) seekTo(Number(el.dataset.i))
-    else if (el?.dataset.pause) seek(mapRange(map, t!.words[Number(el.dataset.pause)].end, Infinity)[0]?.[0] ?? player.time)
+    else if (el?.dataset.pause) seek(mapRange(map, transcript!.words[Number(el.dataset.pause)].end, Infinity)[0]?.[0] ?? player.time)
   }
 
   function ondblclick(e: MouseEvent) {
@@ -171,15 +172,15 @@
     if (editing !== i) return
     editing = -1
     const text = value.replace(/\s+/g, ' ').trim()
-    if (text === (edits[at(i)] ?? t!.words[i].text)) return
+    if (text === (edits[at(i)] ?? transcript!.words[i].text)) return
     edit((p) => {
-      if (!text || text === t!.words[i].text) delete p.captionEdits[at(i)]
+      if (!text || text === transcript!.words[i].text) delete p.captionEdits[at(i)]
       else p.captionEdits[at(i)] = text
     })
   }
 
   function confirm() {
-    const w = t!.words
+    const w = transcript!.words
     const cut = confirming === 'fillers' ? (c: Clip[]) => deleteWords(c, w, fillerWords) : (c: Clip[]) => shortenPauses(c, suggested)
     edit((p) => {
       p.clips = cut($state.snapshot(p.clips))
@@ -188,8 +189,8 @@
   }
 
   function exportAs(format: 'srt' | 'vtt') {
-    if (!t) return
-    const text = (format === 'srt' ? toSRT : toVTT)(t, clips, edits)
+    if (!transcript) return
+    const text = (format === 'srt' ? toSRT : toVTT)(transcript, clips, edits)
     invoke('transcript:export', doc.path, format, text).catch((e: unknown) => (error = reason(e)))
   }
 
@@ -200,31 +201,31 @@
 </script>
 
 <!-- Lives in the inspector, which shows the "Transcript" title and the side padding. -->
-<section class="panel" aria-label="Transcript">
+<section class="panel" aria-label={t('Transcript')}>
   {#if error}
     <p class="error" role="alert">{error}</p>
   {/if}
 
-  {#if t && !t.words.length}
+  {#if transcript && !transcript.words.length}
     <div class="state">
-      <p class="title">No speech found</p>
-      <p class="dim">Grip heard no words in this recording, so there is nothing to caption or cut by text.</p>
+      <p class="title">{t('No speech found')}</p>
+      <p class="dim">{t('Grip heard no words in this recording, so there is nothing to caption or cut by text.')}</p>
     </div>
-  {:else if t}
+  {:else if transcript}
     {#if confirming}
-      <div class="bar confirm" role="alertdialog" aria-label="Confirm cut">
+      <div class="bar confirm" role="alertdialog" aria-label={t('Confirm cut')}>
         <span>
           {confirming === 'fillers'
-            ? `Cut ${fillerWords.length} filler word${fillerWords.length === 1 ? '' : 's'}?`
-            : `Shorten ${suggested.length} pause${suggested.length === 1 ? '' : 's'} to ${PAUSE_KEEP} s?`}
+            ? plural(fillerWords.length, 'Cut {n} filler word?', 'Cut {n} filler words?')
+            : plural(suggested.length, 'Shorten {n} pause to {keep} s?', 'Shorten {n} pauses to {keep} s?', { keep: PAUSE_KEEP })}
         </span>
-        <button class="ghost" onclick={() => (confirming = '')}>Cancel</button>
-        <button class="primary" onclick={confirm}>{confirming === 'fillers' ? 'Cut' : 'Shorten'}</button>
+        <button class="ghost" onclick={() => (confirming = '')}>{t('Cancel')}</button>
+        <button class="primary" onclick={confirm}>{confirming === 'fillers' ? t('Cut', 'filler words') : t('Shorten')}</button>
       </div>
     {:else}
       <div class="bar">
-        <button disabled={!fillerWords.length} onclick={() => (confirming = 'fillers')}>Remove filler words ({fillerWords.length})</button>
-        <button disabled={!suggested.length} onclick={() => (confirming = 'pauses')}>Shorten pauses ({suggested.length})</button>
+        <button disabled={!fillerWords.length} onclick={() => (confirming = 'fillers')}>{t('Remove filler words ({n})', { n: fillerWords.length })}</button>
+        <button disabled={!suggested.length} onclick={() => (confirming = 'pauses')}>{t('Shorten pauses ({n})', { n: suggested.length })}</button>
       </div>
     {/if}
 
@@ -236,7 +237,7 @@
       role="textbox"
       aria-readonly="true"
       aria-multiline="true"
-      aria-label="Transcript. Select words and press Delete to cut them from the video."
+      aria-label={t('Transcript. Select words and press Delete to cut them from the video.')}
       {onkeydown}
       {onclick}
       {ondblclick}
@@ -247,8 +248,8 @@
             {#if editing === i}
               <input
                 class="fix"
-                value={edits[at(i)] ?? t.words[i].text}
-                aria-label="Caption text for this word"
+                value={edits[at(i)] ?? transcript.words[i].text}
+                aria-label={t('Caption text for this word')}
                 {@attach focus}
                 onkeydown={(e) => {
                   e.stopPropagation()
@@ -261,8 +262,8 @@
             {:else}
               <span
                 data-i={i}
-                class={['w', !kept.has(i) && 'cut', t.words[i].filler && 'filler', at(i) in edits && 'fixed', confirming === 'fillers' && fillerSet.has(i) && 'doomed']}
-                title={at(i) in edits ? `Spoken: ${t.words[i].text}` : undefined}>{edits[at(i)] ?? t.words[i].text}</span
+                class={['w', !kept.has(i) && 'cut', transcript.words[i].filler && 'filler', at(i) in edits && 'fixed', confirming === 'fillers' && fillerSet.has(i) && 'doomed']}
+                title={at(i) in edits ? t('Spoken: {word}', { word: transcript.words[i].text }) : undefined}>{edits[at(i)] ?? transcript.words[i].text}</span
               >
             {/if}
             {#if pauseAfter.has(i)}
@@ -270,8 +271,8 @@
               {' '}<span
                 class={['pause', p.busy && 'busy', confirming === 'pauses' && !p.busy && 'doomed']}
                 data-pause={i}
-                title={p.busy ? 'Pause with clicks, typing, or scrolling: not suggested. Select it and press Delete to shorten it.' : 'Long pause'}
-                >{p.length.toFixed(1)}s</span
+                title={p.busy ? t('Pause with clicks, typing, or scrolling: not suggested. Select it and press Delete to shorten it.') : t('Long pause')}
+                >{seconds(p.length, 1)}</span
               >
             {/if}
             {' '}
@@ -280,22 +281,22 @@
       {/each}
     </div>
     <footer>
-      <p>Select words and press Delete to cut them. Double-click a word to fix its caption.</p>
-      <div class="export" role="group" aria-label="Export subtitles">
-        <span>Export subtitles</span>
-        <button onclick={() => exportAs('srt')} title="Export subtitles as SRT">SRT</button>
-        <button onclick={() => exportAs('vtt')} title="Export subtitles as WebVTT">VTT</button>
+      <p>{t('Select words and press Delete to cut them. Double-click a word to fix its caption.')}</p>
+      <div class="export" role="group" aria-label={t('Export subtitles')}>
+        <span>{t('Export subtitles')}</span>
+        <button onclick={() => exportAs('srt')} title={t('Export subtitles as {format}', { format: 'SRT' })}>SRT</button>
+        <button onclick={() => exportAs('vtt')} title={t('Export subtitles as {format}', { format: 'WebVTT' })}>VTT</button>
       </div>
     </footer>
   {:else if busyHere}
     <div class="state" aria-live="polite">
       <p class="title">
         {#if job.phase === 'download'}
-          Downloading the speech model…
+          {t('Downloading the speech model…')}
         {:else if job.phase === 'transcribe'}
-          Transcribing…
+          {t('Transcribing…')}
         {:else}
-          Preparing…
+          {t('Preparing…')}
         {/if}
       </p>
       <!-- Until the first measured step (model loading, the first minute of audio), it just moves. -->
@@ -311,31 +312,31 @@
       </div>
       <p class="dim">
         {#if job.phase === 'download'}
-          {mb(job.received)} of {mb(job.total)} MB · once, then it works offline
+          {t('{received} of {total} · once, then it works offline', { received: bytes(job.received), total: bytes(job.total) })}
         {:else if job.phase === 'transcribe'}
-          {job.progress ? `${Math.round(job.progress * 100)}% · on this Mac` : 'On this Mac'}
+          {job.progress ? t('{progress} · on this Mac', { progress: percent(job.progress) }) : t('On this Mac')}
         {:else}
           &nbsp;
         {/if}
       </p>
-      <button class="ghost" onclick={cancel}>Cancel</button>
+      <button class="ghost" onclick={cancel}>{t('Cancel')}</button>
     </div>
   {:else if doc.project && !hasAudio}
     <div class="state">
-      <p class="title">No voice to transcribe</p>
-      <p class="dim">This recording has no microphone audio.</p>
+      <p class="title">{t('No voice to transcribe')}</p>
+      <p class="dim">{t('This recording has no microphone audio.')}</p>
     </div>
   {:else if doc.project}
     <div class="state">
-      <p class="title">Edit by text</p>
+      <p class="title">{t('Edit by text')}</p>
       <p class="dim">
-        Transcribe the recording to cut words by deleting them, remove filler words and long pauses, and export
-        subtitles. It runs on this Mac{model && !model.model ? `; the speech model (${mb(model.size)} MB) downloads once` : ''}.
+        {t('Transcribe the recording to cut words by deleting them, remove filler words and long pauses, and export subtitles.')}
+        {model && !model.model ? t('It runs on this Mac; the speech model ({size}) downloads once.', { size: bytes(model.size) }) : t('It runs on this Mac.')}
       </p>
       {#if failedHere}
         <p class="error" role="alert">{job.error}</p>
       {/if}
-      <button class="primary" onclick={transcribe}>{failedHere ? 'Try again' : 'Transcribe'}</button>
+      <button class="primary" onclick={transcribe}>{failedHere ? t('Try again') : t('Transcribe')}</button>
     </div>
   {/if}
 </section>

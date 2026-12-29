@@ -1,0 +1,512 @@
+{
+	"agents": {
+		"title": "Pentru cei care programează cu agenți",
+		"description": "Program de capturi și înregistrări de ecran pe Mac, pentru programarea cu AI. Îi arăți agentului ecranul, cu o săgeată pe el, iar el filmează ce a construit.",
+		"lede": "Agentul ți-a mutat butonul care nu trebuia. I-ai scris „celălalt”, așa că l-a mutat și pe acela, iar acum descrii butoane ca la notar. Arată-i ecranul. Apasă scurtătura, trage un chenar, du o săgeată până la buton, apasă `⌘C` și lipește imaginea în chat cu `⌘V`. Iar când zice că a terminat, pune-l să filmeze ce a construit.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Un calendar săptămânal cu două săgeți desenate pe el. Una roșie, scurtă, arată spre evenimentul Design review, iar una albastră, lungă, urcă în arc pe lângă Farmers market până la Launch day.",
+			"caption": "Folosește două culori, și „mută ce e la roșu, lasă ce e la albastru” e un mesaj întreg."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Ce îi arăți și ce îi ceri",
+				"body": [
+					{
+						"list": [
+							"**A schimbat altceva decât voiai.** Apasă `A` și [du o săgeată](features/arrow) până la ce aveai în minte. [Toată rutina](use/show-your-agent) are patru pași.",
+							"**Două lucruri sunt greșite, iar unul poate aștepta.** Pune [un chenar](features/markup) în jurul celui urgent, cu `R`, și scrie lângă el „întâi ăsta”, cu `T`.",
+							"**În imagine apare un client.** [Acoperă-i numele](features/pixelate) cu `B` înainte să copiezi, pentru că ce lipești ajunge și la model. O parolă las-o de tot în afara chenarului.",
+							"**Zice că a terminat.** Cere-i un video. Trece cu clicuri prin schimbare, în aplicația ta web, și [pune clipul în pull request](use/pull-request-demo).",
+							"**Echipa a comentat la clipul acela.** Agentul poate [să citească comentariile, să repare pagina și să răspundă](use/agent-answers-comments). Cere-i să-ți arate întâi răspunsurile.",
+							"**Ai înregistrat tu ceva și a ieșit prea lung.** Spune-i agentului [ce să taie](use/agent-edits-your-video) și uită-te cum apar tăieturile în editorul deschis."
+						]
+					}
+				]
+			},
+			{
+				"id": "words",
+				"title": "Ce scrii sub imagine",
+				"body": [
+					"Săgeata spune unde, dar ce anume tot tu trebuie să spui. „Fă-l albastru pe ăsta” ajunge, pentru că agentul vede despre care vorbești. La „repară asta”, trebuie să ghicească ce te deranjează.",
+					"Lasă și o bucată de pagină în jurul locului. Un titlu sau o etichetă îi dă agentului ceva de căutat în codul tău.",
+					"Dacă e vorba de un meniu care se închide când dai clic în altă parte, deschide întâi meniul și abia apoi apasă scurtătura. Ecranul îngheață [cu meniul deschis](guides/how-to-screenshot-an-open-menu-on-mac).",
+					"Dacă poți copia mesajul de eroare, lipește-l ca text, întreg. Păstrează imaginea pentru ce nu se poate copia."
+				]
+			},
+			{
+				"id": "film",
+				"title": "Când camera e în mâna agentului",
+				"body": [
+					"Grip e [un server MCP](glossary/mcp-server), așa că agentul îl folosește ca pe celelalte instrumente ale lui. În [Claude Code](agents/claude-code) îl adaugi cu o singură linie:",
+					{
+						"code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp"
+					},
+					"[Codex](agents/codex) are și el o linie asemănătoare. În [Grok Build](agents/cursor) (fostul Cursor) și [Devin Desktop](agents/windsurf) (fostul Windsurf) pui câteva rânduri de JSON. Dacă agentul tău are doar un shell, [comanda `grip`](features/automation) îi dă aceleași instrumente.",
+					"Apoi cere-i: „Filmează cu Grip noul formular de invitație și pune linkul în pull request”. Agentul [scrie pașii](features/agent-demos), iar Grip îi filmează într-o fereastră pe care n-o vezi, așa că tu lucrezi mai departe. Primești un MP4 și un GIF, plus un link, dacă Grip e conectat la cont.",
+					"Când un demo durează mai mult de 45 de secunde, agentul primește răspunsul `running` și trebuie să întrebe din nou. Dacă se întoarce la tine fără video, spune-i s-o facă.",
+					"Cere-i să salveze și pașii în repository. După următorul redesign, [rulezi fișierul acela](use/refresh-a-demo) și nu mai ai nevoie de agent."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ce să știi înainte să folosești Grip",
+				"body": [
+					"Grip nu-i arată agentului ecranul tău. Filmează pagini web pentru el, iar restul îl lipești tu. La o aplicație de Mac, la terminal sau la un telefon, tot tu pornești înregistrarea.",
+					"Ajunge în schimb la înregistrările pe care le ai deja în Grip, odată ce l-ai conectat. Cuvintele și cadrele pe care le citește acolo [se duc la modelul lui](features/agent-editing).",
+					"Fiecare demo pornește fără niciun cont conectat. Dacă aplicația ta are login, dă-i agentului un cont de test.",
+					"Diff-ul tot tu îl citești. Din clip afli dacă are rost să te apuci de el de pe acum.",
+					"Iar linkurile se termină. Nu mai merg după 90 de zile, iar cât timp Grip e în acces timpuriu ai 25 de încărcări pe lună. Pentru o schimbare mică ajunge GIF-ul."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Cu ce agenți merge?",
+				"answer": "Pentru o captură, cu orice agent care primește imagini lipite. În terminal, tasta poate fi `Ctrl+V`, cum e la [Claude Code](agents/claude-code). Pentru filmat și tăiat, cu orice agent care știe MCP sau poate rula o comandă în shell. Pe [pagina asta](agents) găsești configurarea pentru fiecare."
+			},
+			{
+				"question": "Mă întreabă înainte să filmeze?",
+				"answer": "Grip nu te întreabă. Aplicația în care rulează agentul s-ar putea să te întrebe înainte să apeleze Grip. Clicurile sunt reale, așa că uită-te la adresă înainte să spui da."
+			},
+			{
+				"question": "Am nevoie de cont?",
+				"answer": "Doar pentru linkuri. Grip e gratuit, și pentru muncă, și are nevoie de un Mac cu cip Apple și de macOS 15 sau mai nou. Cât costă agentul hotărăște producătorul lui."
+			}
+		],
+		"related": [
+			"use/show-your-agent",
+			"features/agent-demos",
+			"agents"
+		]
+	},
+	"developers": {
+		"title": "Pentru programatori",
+		"description": "Program de înregistrat ecranul și de capturi pentru programatori, pe Mac. Înregistrezi un demo de cod, un bug sau un pull request și îl lipești unde trebuie.",
+		"lede": "Ai ajuns la al treilea paragraf din descrierea unui pull request și tot mai explici despre ce listă derulantă e vorba. Un video cu ea ar avea patru secunde. Cu Grip apeși o scurtătură, tragi un chenar, deschizi lista și lipești clipul în locul paragrafelor. Restul paginii e despre ce fișier ajunge unde.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "capture",
+			"alt": "O aplicație web înghețată sub stratul de captură din Grip. Un chenar roșu marchează un câmp de formular, o săgeată cu o notă arată spre butonul Create project, iar lângă zonă e o coloană cu instrumente de desen.",
+			"caption": "Aici ecranul e înghețat și încă nu s-a copiat nimic. Întâi desenezi."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Ce înregistrezi și unde ajunge",
+				"body": [
+					"Pentru toate ai [o singură scurtătură](features/one-shortcut), și poate fi chiar `⇧⌘5`, pe care o știi deja. Trage un chenar, apoi apasă `⌘C` pentru o captură sau `↩︎` pentru un video. Aceeași scurtătură oprește înregistrarea.",
+					{
+						"list": [
+							"**Un bug în codul altcuiva.** Reîncarcă pagina și [strică totul cât înregistrezi](use/bug-report). Dă clic pe **Copiază** de pe card și lipește MP4-ul în issue.",
+							"**Un pull request mare.** Pornește microfonul, deschide diff-ul și [mergi direct la fișierul care contează](use/pull-request-walkthrough). Cu `⌥⇧⌘D` ai un stilou cu care încercuiești linia.",
+							"**README-ul.** Fereastră mică, font mare, rulezi comanda, dai clic pe **GIF**. [Fișierul](features/gif-export) rămâne sub 10 MB, iar [aici ai totul](use/readme-gif), cu tot cu linia de Markdown.",
+							"**Un buton pe care scrie altceva decât ar trebui.** Aici ajunge o captură. Cu `A` duci [o săgeată](features/arrow) până la buton, iar cu `T` scrii lângă el cuvântul bun."
+						]
+					}
+				]
+			},
+			{
+				"id": "keys",
+				"title": "Ce vede lumea cât scrii cod",
+				"body": [
+					"Scurtăturile tale apar [ca taste desenate](features/keystrokes), dacă i-ai dat lui Grip permisiunea System & App Protection Override (Accesibilitate înainte de macOS 27, Control al dispozitivului și acces la date înainte de 27.3). Deschide un fișier cu `⌘P` și nimeni nu mai trebuie să întrebe cum ai făcut. Ce scrii ca text nu apare, iar o singură literă se pune tot ca text. Așa că, dacă arăți Vim, lumea o să vadă des `Esc` și cam atât.",
+					"La un build lent, apasă `C` în editor acolo unde începe și iar `C` unde se termină. Dă clic dreapta pe clipul acela și pune [Viteză](features/speed) pe 8×. Două minute de bară de progres trec în cincisprezece secunde.",
+					"Înainte să trimiți ceva, uită-te să nu fie pe undeva un terminal cu un token în el. Într-o captură, `B` [îl pixelează](features/pixelate). Într-un video, [pui o mască peste el](features/video-blur) în editor. Apoi schimbă tokenul oricum."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Demo-ul pe care altfel l-ai filma iar",
+				"body": [
+					"Dacă aplicația ta e o pagină web, clicurile pot sta în repository. Scrie adresa și pașii într-un fișier JSON, pune [comanda `grip`](features/automation) în `PATH`, iar ea filmează pagina într-o fereastră pe care n-o vezi niciodată.",
+					{
+						"code": "grip record_demo < demos/invite.json"
+					},
+					"Primești un MP4 și un GIF. Dacă cineva a redenumit butonul, rularea se oprește și îți spune la ce pas a rămas. În [ghidul acesta](guides/how-to-record-a-web-demo-from-the-terminal) găsești configurarea. Sau lasă-l pe [agentul tău](features/agent-demos) să scrie pașii, că tot el a scris butonul, și [pune videoul în pull request](use/pull-request-demo)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ce ai totuși de scris",
+				"body": [
+					"Grip înregistrează ecranul, clicurile și tastele tale. Consola și fila de rețea nu se văd decât dacă le ții deschise în chenar. Lipește și stack trace-ul, ca text, pentru că nimeni nu poate copia un număr de linie dintr-un video.",
+					"Uită-te la mărime înainte să atașezi un video la un pull request. **Copiază** promite doar că rămâne sub 20 MB, iar într-un repository GitHub cu plan gratuit [limita e 10](guides/github-pull-request-video-size). Când exporți din editor, [poți pune 10](features/file-size).",
+					"Iar un link e pentru review-ul de săptămâna asta. Nu mai merge după 90 de zile. Mesajul commitului rămâne, așa că motivul îl scrii acolo."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Îl pot porni din Raycast sau dintr-un script?",
+				"answer": "Da. `open \"grip://record?mode=window\"` deschide selectorul, iar înregistrarea o pornești tu. Niciun script nu poate pune Grip să-ți înregistreze ecranul pe ascuns. [Uite cum îl configurezi în Raycast](guides/how-to-start-a-screen-recording-from-raycast)."
+			},
+			{
+				"question": "Ajunge codul meu online?",
+				"answer": "Doar dacă faci un link sau dacă îl face un agent pe care l-ai conectat. Înregistrezi, editezi și exporți pe Macul tău, iar **Copiază** pune un fișier în clipboard."
+			},
+			{
+				"question": "Pot să-i fac eu build?",
+				"answer": "Da. Codul e [pe GitHub](https://github.com/bestboystudio/grip), sub AGPL-3.0, și ai nevoie de Node 24, de Rust și de instrumentele Xcode pentru linia de comandă. Aplicația gata făcută e și ea gratuită, inclusiv pentru muncă. În ambele cazuri îți trebuie un Mac cu cip Apple și macOS 15 sau mai nou."
+			}
+		],
+		"related": [
+			"use/pull-request-walkthrough",
+			"features/automation",
+			"guides/github-pull-request-video-size"
+		]
+	},
+	"founders": {
+		"title": "Pentru fondatori solo",
+		"description": "Program gratuit de înregistrat ecranul pe Mac, pentru indie hackeri și startupuri. Faci demo-ul, clipul de pe landing page și cel pentru suport fără designer.",
+		"lede": "De luni ești și departamentul video. Nu te-a întrebat nimeni dacă vrei. Pe landing page e un dreptunghi gri unde ar trebui să fie demo-ul, iar tu îl ocolești de o săptămână. Înregistrează-ți produsul o singură dată, așa cum i l-ai arăta unui prieten, și lasă zoomurile să-ți urmeze clicurile. Grip e gratuit, deci măcar n-ai încă o factură de dus la contabil.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "O pagină cu o listă de deploy-uri. Cursorul alunecă spre butonul Deploy, imaginea se apropie pentru clic, iar un build nou din capul listei trece din Building în Ready.",
+			"caption": "Cinci secunde în care cineva folosește un produs. Zoomul automat era pornit, așa că nimeni n-a pus zoomul ăsta de mână."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Cu ce începi",
+				"body": [
+					"Începe cu dreptunghiul gri, pentru că pe el îl vede lumea în fiecare zi. Fă un singur lucru în aplicație și termină pe ecranul de la care ai pornit, ca [clipul să poată rula în buclă](use/landing-page-loop). Dacă pare prea gol, pune-i în jur [un MacBook](features/device-frames), din fila Fundal.",
+					"Apoi videoul de lansare. Pornește [zoomul automat](features/auto-zoom) în Configurări, pentru că din start e oprit. Treci prin lucrul pentru care există produsul tău și vorbește în timp ce dai clicuri. [Aici ai pașii](use/launch-video), de la primul clic până la fișier.",
+					"Următorul nici măcar nu e marketing. Cineva îți scrie ca să întrebe unde e exportul, iar tu ai mai răspuns la asta. Înregistrează cum îl faci, dă clic pe **Copiază** de pe card și [lipește videoul în răspuns](use/answer-a-ticket). Pentru asta nici nu deschizi editorul.",
+					"Într-o săptămână în care nu lansezi nimic, [o captură cu ce ai construit](use/post-your-progress) e deja o postare."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Ca să pară toate de la aceeași firmă",
+				"body": [
+					"Le faci la luni distanță unul de altul, iar la al treilea nu mai ții minte ce albastru era. Așa că, atunci când primul arată bine, mergi în fila Preseturi și dă clic pe **Salvează aspectul actual**. În meniul ⋯ de lângă presetul nou, alege **Folosește pentru înregistrările noi**. Următorul video pornește cu [același wallpaper, aceleași colțuri și aceeași umbră](features/backgrounds).",
+					"Pentru un feed care vrea un video pătrat sau vertical, [exportă aceeași înregistrare în forma aceea](use/one-take-every-feed). Imaginea [îți urmărește cursorul](features/every-format), iar părțile laterale ale unei înregistrări late rămân pe dinafară. Dacă trebuie să se vadă toată fereastra, dă clic pe **Decupează**, alege forma, apoi **Încadrează**. Într-un video vertical, fereastra iese mică, așa că, dacă are scris mărunt în ea, postează varianta lată."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Când îți trebuie altă aplicație sau un om",
+				"body": [
+					"Grip nu are ecrane cu titlu, nu vine cu muzică și nu poate uni două înregistrări. Dacă vrei întâi logoul pe un ecran negru, adaugă-l la final, în iMovie.",
+					"Nici ce să zici nu-ți poate spune. Dacă toți cei cărora le-ai arătat produsul pun aceeași întrebare, începe videoul cu răspunsul.",
+					"Și nu-ți construi site-ul pe [linkuri Grip](features/share-links). Sunt gratuite cât timp Grip e în acces timpuriu, dar ai 25 de încărcări pe lună, iar fiecare link se oprește după 90 de zile. Ține MP4-ul pe serverul tău. Linkurile sunt bune pentru investitorul care vrea să afle [cum stai cu cifrele luna asta](use/walk-investors-through-numbers)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "E gratuit și pentru o firmă?",
+				"answer": "Da, e gratuit și în scop comercial. Nu are abonament și nici watermark, iar cont îți trebuie doar ca să faci un link. Merge pe un Mac cu cip Apple și macOS 15 sau mai nou. [Ghidul acesta](guides/free-screen-recorders-mac) compară programele gratuite de înregistrat ecranul pe Mac."
+			},
+			{
+				"question": "Produsul meu e o aplicație de iPhone. Merge și așa?",
+				"answer": "Merge, prin cablu. Înregistrezi chiar ecranul telefonului, iar apoi [îi pui un iPhone în jur](use/show-your-iphone-app). Telefonul nu-i spune Macului unde atingi, așa că zoomurile le adaugi de mână."
+			},
+			{
+				"question": "N-am editat niciodată un video. De unde încep?",
+				"answer": "De la capete. Trage începutul clipului până unde se întâmplă ceva, apoi fă la fel la celălalt capăt. Dacă o propoziție de la mijloc a ieșit prost, [șterge-o din transcriere](features/edit-by-transcript). Cu `⌘Z` anulezi orice."
+			}
+		],
+		"related": [
+			"use/launch-video",
+			"use/landing-page-loop",
+			"guides/free-screen-recorders-mac"
+		]
+	},
+	"designers": {
+		"title": "Pentru designeri",
+		"description": "Program de înregistrat ecranul pe Mac, pentru designeri. Înregistrezi un tur prin prototip, primești feedback chiar pe video și măsori spațiul ieșit prost.",
+		"lede": "„Se poate face chestia asta mai wow?” E singurul comentariu de sub un ecran la care ai mutat toată după-amiaza câte un pixel. Nu poți opri lumea să scrie așa ceva. Poți în schimb să trimiți un video cu prototipul, unde un comentariu ține de o anumită secundă și poate arăta spre un loc. Atunci măcar știi care e „chestia”.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "O zonă de captură e trasă în jurul unei ferestre. O lupă rotundă mărește colțul ferestrei, iar niște linii albastre arată câți pixeli sunt între fereastră și marginile zonei.",
+			"caption": "Liniile albastre numără spațiul din jurul ferestrei în timp ce tragi. Cu `⇧` apăsat, iese la fel pe ambele părți."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "De la prototip la build",
+				"body": [
+					"Când vrei o părere, înregistrează cum treci prin prototip, cu microfonul pornit. La partea care te pune pe gânduri, apasă `⌥⇧⌘D`, [încercuiește-o](features/draw-while-recording) și pune întrebarea. Apoi dă clic pe **Link** de pe card și trimite [linkul](features/share-links) cui trebuie. Pe [pagina asta](use/design-review) ai câteva întrebări care merg mai bine decât „păreri?”.",
+					"Când primești buildul și un card stă prea sus, măsoară. Apasă scurtătura, trage un chenar și întinde-i o latură peste spațiul acela. [O linie albastră](features/exact-area) numără pixelii. Pe un ecran Retina, [împarte numărul la doi](use/prove-a-layout-gap) înainte să-l compari cu fișierul de design. Scrie-l lângă spațiu, cu `T`, apasă `⌘C` și lipește captura în tichet.",
+					"Dacă ecranul nu există încă și sunteți cu toții într-un call, apasă `2` în modul prezentare și [schițează-l pe o tablă goală](use/sketch-on-a-blank-board)."
+				]
+			},
+			{
+				"id": "motion",
+				"title": "Când contează cum se mișcă",
+				"body": [
+					"Ai cerut un meniu care încetinește când ajunge la locul lui. Ce ai primit arată prost și se termină înainte să apuci să spui de ce. Înregistrează cum se deschide, scurtează clipul la acea jumătate de secundă și [redă-l la 0.25×](use/catch-a-glitch). Acum vă puteți uita împreună dacă încetinește sau se oprește brusc.",
+					"Fă la fel și cu prototipul, apoi pune cele două clipuri în același tichet."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Pentru prezentare și portofoliu",
+				"body": [
+					"Un dreptunghi înalt pe un slide poate fi orice. După înregistrare, alege iPhone la [Ramă de dispozitiv](features/device-frames), și [e un telefon](use/show-your-iphone-app). Ai și un iPad, și un MacBook, iar în spatele lor poți pune [o imagine de fundal a ta](features/backgrounds).",
+					"Dacă prototipul rulează pe un telefon adevărat, [conectează-l cu un cablu](features/record-iphone) și înregistrează-i ecranul de acolo. Un text ușor de citit într-o fereastră de browser poate fi minuscul pe telefon, iar așa vede și clientul asta."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ce rămâne în programul de design",
+				"body": [
+					"Ca să afli dacă oamenii găsesc meniul, dă-le prototipul și uită-te la ei. Un video arată doar că îl găsești tu.",
+					"Grip numără ce e pe ecran și nu ți-a văzut niciodată fișierul. O să-ți spună 12, iar tu trebuie să știi că ar trebui să fie 16.",
+					"Ramele se văd drept din față, câte un singur model din fiecare. Pentru un laptop care plutește înclinat ai nevoie de un program 3D. Iar stiloul din timpul înregistrării e roșu. În editor poți ascunde tot desenul, dar nu poți scoate un singur cerc."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Culorile sunt cele adevărate?",
+				"answer": "Într-o captură copiată cu `⌘C`, da. Păstrează culorile Display P3 pe care ți le arată Macul. Videoul e sRGB, la fel și o captură aranjată în editor, așa că o culoare de accent care iese din sRGB își pierde din forță. Un cadru de GIF are cel mult 256 de culori, așa că nu judeca un gradient după el."
+			},
+			{
+				"question": "Clientul are nevoie de cont ca să comenteze?",
+				"answer": "Nu. Deschide linkul în browser și scrie. Pentru o înregistrare nouă, cardul face un link pe care îl poate deschide oricine îl are. Dacă trebuie să-l vadă doar clientul, dă clic pe **Editează** și fă [un link privat](use/send-a-private-link) la **Distribuie**."
+			},
+			{
+				"question": "Merge cu programul meu de design?",
+				"answer": "Da, pentru că Grip înregistrează ecranul și nu-i pasă ce aplicație e pe el. Tot de asta nu-ți poate citi layerele și nu poate pune un comentariu în fișierul tău. E gratuit, și pentru muncă, și are nevoie de un Mac cu cip Apple și de macOS 15 sau mai nou."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"use/prove-a-layout-gap",
+			"features/device-frames"
+		]
+	},
+	"product-managers": {
+		"title": "Pentru product manageri",
+		"description": "Program de înregistrat ecranul pe Mac, pentru product manageri. Înregistrezi un tur al funcției, desenezi ce se schimbă și faci videoul de anunț la lansare.",
+		"lede": "Până acum, funcția a avut o singură proiecție. A fost în capul tău și a ieșit grozav. Toți ceilalți au primit un tichet. Deschide fluxul așa cum merge azi, înregistrează cum treci prin el și desenează ce ar trebui să fie altfel. Videoul ăsta e pentru cei care construiesc funcția. Când se lansează, o înregistrezi pe cea adevărată, pentru cei care plătesc.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "O înregistrare deschisă în editorul Grip. În transcrierea din stânga sunt tăiate cu o linie trei ticuri verbale, în previzualizarea din dreapta e o lupă de sticlă peste un buton, iar jos e timeline-ul.",
+			"caption": "Un tur, în editor. Cuvintele tăiate au dispărut și din video."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Pentru cei care o construiesc",
+				"body": [
+					"Pune clipul [la începutul specificației](use/show-the-flow-you-want), deasupra listei de cerințe. Cât înregistrezi, `⌥⇧⌘D` îți dă [un stilou roșu](features/draw-while-recording). Taie cu el pasul care dispare și spune ce vine în loc.",
+					"Apoi mai treci o dată prin flux, în pielea clientului care lasă un câmp gol. Pe el tichetele îl cam uită.",
+					"Dacă ecranul nou e încă un wireframe, n-ai ce filma. Apasă scurtătura, trage peste el și [scrie pe captură](features/markup) cu `T`."
+				]
+			},
+			{
+				"id": "customers",
+				"title": "Pentru cei care plătesc pentru ea",
+				"body": [
+					"„Filtre mai rapide”, zice nota de versiune. Înregistrează cum filtrează cineva, scurtează până la [clipa în care merge](use/changelog-clip) și pune clipul lângă rândul acela. E și un răspuns bun pentru clientul care a cerut asta în primăvară.",
+					"Uneori noutatea e un singur număr dintr-un tabel mare. În editor, apasă `Z` și pune „Tip” pe [„Lupă”](features/glass-loupe). Numărul acela se mărește, iar tabelul din jur rămâne la locul lui, așa că se vede pe ce rând e."
+				]
+			},
+			{
+				"id": "cut",
+				"title": "Când ai vorbit prea mult",
+				"body": [
+					"Trebuia să aibă trei minute și are nouă, pentru că ai tot răspuns la întrebări pe care nu le pusese nimeni. Dă clic pe **Editează** de pe card, deschide [fila Transcriere](features/edit-by-transcript) și dă clic pe **Transcrie**. Acum [îl tai citind](use/cut-the-rambling): selectezi o propoziție, apeși `Delete`, iar bucata aceea dispare din video.",
+					"**Elimină ticurile verbale** găsește „um”-urile, iar **Taie** le scoate. Le găsește în paisprezece limbi, dar româna nu e printre ele, așa că pe cele românești le tai tu, din transcriere. Prima transcriere descarcă un model de vreo 670 MB, așa că n-o încerca pentru prima dată cu cinci minute înainte de review."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ce nu poate face un video în locul tău",
+				"body": [
+					"Păstrează lista de cerințe. Nimeni nu găsește „maximum 50 de rânduri” plimbându-se printr-un video, așa că numerele și textele de pe butoane își au locul în specificație.",
+					"Când vânzările și programatorii vor lucruri opuse, un clip nu-i împacă. Cheamă-i într-un call și [desenează pe ecranul partajat](use/draw-on-a-call) în timp ce vorbesc.",
+					"Și n-o să afli cine s-a uitat. [Un link](features/share-links) numără vizualizările, fără nume. Dacă trebuie să știi că l-a văzut un anumit om, întreabă-l."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Are nevoie toată echipa de un Mac?",
+				"answer": "Au nevoie doar cei care înregistrează, și trebuie să fie unul cu cip Apple și macOS 15 sau mai nou. Grip e gratuit pentru toți, și pentru muncă. Ceilalți deschid un link în browser, unde pot și comenta fără cont."
+			},
+			{
+				"question": "Pot înlocui videoul de la un link pe care l-am trimis deja?",
+				"answer": "Nu, dacă l-ai înregistrat tu. Un montaj nou primește alt link. Dacă [demo-ul l-a filmat agentul tău](features/agent-demos), el poate [lua comentariile la rând](use/agent-answers-comments) și poate pune versiunea următoare la linkul vechi."
+			},
+			{
+				"question": "Funcția nu e anunțată încă. E destul de sigur un link?",
+				"answer": "Pentru o înregistrare nouă, cardul face un link pe care îl poate deschide oricine îl are. În editor, la **Distribuie**, poți face [unul privat](use/send-a-private-link), pentru echipa ta și pentru cei cărora li-l trimiți. Tot se încarcă pe bestboy.dev. Dacă e prea mult, exportă MP4-ul și pune-l unde îți ții specificațiile."
+			}
+		],
+		"related": [
+			"use/show-the-flow-you-want",
+			"use/changelog-clip",
+			"features/edit-by-transcript"
+		]
+	},
+	"qa": {
+		"title": "Pentru testeri și QA",
+		"description": "Program de înregistrat buguri pe Mac, pentru testeri QA. Filmezi ecranul cu clicurile și tastele tale sau desenezi pe o captură și o lipești în tichet.",
+		"lede": "Tichetul s-a întors în coloana ta, cu „la mine merge” pe el. Mai încerci o dată, pentru orice eventualitate. Pui filtrul, te întorci, îl pui din nou, iar lista e goală. A durat șase secunde. Înregistrează-le cu Grip, cu tot cu clicuri, și lipește-le sub comentariu. E greu să mai scrii „la mine merge” sub un video în care nu merge.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Cineva trage de colț o zonă în jurul unei ferestre. Cât ține apăsat Shift, în partea de jos a imaginii se vede o tastă Shift desenată, iar când îi dă drumul, tasta dispare.",
+			"caption": "`⇧` de jos e acolo pentru că cineva ținea tasta apăsată. În tichet, tocmai pasul ăsta trece neobservat."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Ce îi trebuie fiecărui bug",
+				"body": [
+					{
+						"table": {
+							"head": [
+								"Bugul",
+								"Ce pui în tichet"
+							],
+							"rows": [
+								[
+									"Ajungi la el în patru pași",
+									"[Un video care începe pe o pagină curată](use/bug-report)"
+								],
+								[
+									"Trebuie să ții o tastă apăsată",
+									"[Tasta pe ecran](use/show-the-keys-that-break-it), lângă clic"
+								],
+								[
+									"Apare o clipă și dispare",
+									"[Aceeași jumătate de secundă, la 0.25×](use/catch-a-glitch)"
+								],
+								[
+									"E cu patru pixeli pe lângă",
+									"[O captură cu numărul pe ea](use/prove-a-layout-gap)"
+								],
+								[
+									"Apare doar pe telefon",
+									"[Chiar ecranul iPhone-ului](use/iphone-bug), prin cablu"
+								],
+								[
+									"E în contul unui client",
+									"Oricare de mai sus, [cu numele acoperit](use/hide-customer-data)"
+								]
+							]
+						}
+					},
+					"Pe cei patru pixeli îi numără [o linie albastră](features/exact-area), în timp ce tragi zona. Dacă până la bug trec minute întregi, păstrează drumul și [pune-l la 8×](features/speed).",
+					"[Clicurile](features/click-effects) se văd în video de la prima înregistrare. [Tastele](features/keystrokes) se văd doar dacă i-ai dat lui Grip permisiunea System & App Protection Override (Accesibilitate înainte de macOS 27, Control al dispozitivului și acces la date înainte de 27.3), așa că fă asta din prima zi. Dacă permisiunea lipsea la o înregistrare, tastele nu sunt în ea și n-ai de unde să le mai scoți."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Când vine reparația",
+				"body": [
+					"Caută prima înregistrare la **Recente**, în bara de meniu, unde stau ultimele o sută de capturi și înregistrări. Uită-te o dată la ea, ca să faci aceiași pași în aceeași ordine, apoi înregistrează din nou. Acum tichetul are un înainte și un după.",
+					"Dacă e o pagină web, nu trebuie să dai tu clicurile de fiecare dată. [Comanda `grip`](features/automation) filmează o pagină după o listă de pași și se oprește cu o eroare când lipsește un buton. Nu e totuși o suită de teste. Știe că a putut da clic. Dacă totalul e corect, tot tu trebuie să te uiți."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ce nu prinde Grip",
+				"body": [
+					"Grip are doar ce s-a întâmplat după ce ai pornit înregistrarea. Pentru un bug care apare o dată pe zi, pornește o înregistrare, fă-ți tura obișnuită și [taie restul](features/keyboard-timeline). Fii cu ochii pe disc. Grip te avertizează când rămâne puțin loc și nu pornește cu mai puțin de 1 GB liber.",
+					"Nu notează numărul buildului, browserul sau ce scrie în consolă și nu deschide tichetul. Lipești videoul, iar pe astea le scrii tu.",
+					"Și are nevoie de un Mac cu cip Apple și de macOS 15 sau mai nou. Înregistrează Macul acela sau [un iPhone ori un iPad legat prin cablu](features/record-iphone). Pentru un bug de pe Windows sau Android îți trebuie alt program."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Primește Jira fișierul?",
+				"answer": "Da. **Copiază** îți dă un MP4 sub 20 MB, iar Jira primește până la 1 GB, dacă administratorul n-a schimbat limita. Detaliile sunt pe [pagina asta](guides/jira-video-size)."
+			},
+			{
+				"question": "Ajunge parola mea de test în video?",
+				"answer": "Nu ca taste desenate, iar Grip nu salvează ce scrii într-un câmp de parolă. Restul textului pe care îl scrii rămâne în proiect, pe Macul tău. Așa că atașează MP4-ul și nu trimite proiectul."
+			},
+			{
+				"question": "Îl pot pune în planul nostru de testare?",
+				"answer": "Da. Linkul `grip://record?mode=window` deschide selectorul, așa că cine testează nu trebuie să știe ce mod să aleagă. Înregistrarea tot omul o pornește și are nevoie de Grip pe Macul lui. E gratuit pentru toți, și pentru muncă."
+			}
+		],
+		"related": [
+			"use/bug-report",
+			"use/catch-a-glitch",
+			"guides/jira-video-size"
+		]
+	},
+	"open-source-maintainers": {
+		"title": "Pentru maintaineri open source",
+		"description": "Înregistrezi pe Mac un demo al proiectului tău de pe GitHub și îl pui în README ca GIF. Un program de înregistrat ecranul care e și el open source.",
+		"lede": "Programul tău afișează tot arborele de dependențe, color, cu pachetele grele în roșu. În README scrie „un CLI pentru inspectat dependențe”. Ca să afle că e frumos, omul trebuie întâi să-l instaleze. Sau ar putea să vadă cum rulează. Înregistrează zece secunde din terminal și pune GIF-ul deasupra comenzii de instalare. Și programul cu care înregistrezi e open source.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Demo-ul din README-ul Grip. Cursorul merge la un buton Deploy și îl apasă, imaginea îl urmărește, iar un build din capul listei trece din Building în Ready înainte ca imaginea să se depărteze la loc.",
+			"caption": "E înregistrarea din capul README-ului nostru. Are cinci secunde și se termină unde începe, așa că rulează în buclă."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Unde o imagine te scutește de scris",
+				"body": [
+					"Întâi README-ul. Fă terminalul mic și fontul mare, rulează programul o dată și dă clic pe **GIF** de pe card. [Rămâne sub 10 MB](features/gif-export), adică [cât primește GitHub](guides/github-readme-video-size) pentru o imagine atașată. Pe [pagina despre README](use/readme-gif) ai fiecare pas, până la linia de Markdown.",
+					"Apoi întrebarea care se tot întoarce ca issue nou. Oamenii nu găsesc setarea, iar tu știi exact unde e. Apasă scurtătura, trage un chenar și du o săgeată până la ea, cu `A`. [Textul și chenarele](features/markup) au și ele câte o tastă. `⌘C` copiază captura, iar tu o lipești în comentariu. Data viitoare, dai link la comentariul acela.",
+					"În notele de versiune, ia schimbarea pe care o cerea lumea și [arat-o pe aceea](use/changelog-clip). Dependențele actualizate pot rămâne text.",
+					"Poți cere și tu imagini. Pune un rând în șablonul de pull request: „Dacă schimbi ceva ce se vede pe ecran, adaugă o înregistrare”. Nu contează cu ce aplicație o fac."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Ține demo-ul lângă cod",
+				"body": [
+					"Dacă proiectul tău e o aplicație web, demo-ul poate fi un fișier din repository. În el scrie pagina și clicurile, iar [comanda `grip`](features/automation) le filmează.",
+					{
+						"code": "grip record_demo < demos/quickstart.json"
+					},
+					"Când muți bara de instrumente, rulezi linia din nou și dai commit la GIF-ul nou. [Uite ce scrii în fișier](use/refresh-a-demo). Și agentul tău [îl poate scrie și filma](features/agent-demos). Un program pentru linia de comandă sau o aplicație de Mac le înregistrezi tot de mână."
+				]
+			},
+			{
+				"id": "license",
+				"title": "Cum stăm noi cu open source",
+				"body": [
+					"Grip e [pe GitHub](https://github.com/bestboystudio/grip), sub AGPL-3.0, așa că îl poți citi, îi poți face build și îi poți face fork. Licența nu acoperă numele Grip și Bestboy și nici logourile lor, așa că un fork are nevoie de un nume al lui.",
+					"Nu primim pull requesturi din afară. Dacă asta te face să renunți, e mai bine să știi de acum, iar [ghidul acesta](guides/open-source-screen-recorders-mac) are celelalte programe open source de înregistrat ecranul pe Mac. Issue-urile sunt deschise, și chiar vrem să aflăm de un zoom care nimerește unde nu trebuie."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Cine nu-l poate folosi",
+				"body": [
+					"Cei care îți trimit cod de pe Linux și Windows. Grip are nevoie de un Mac cu cip Apple și de macOS 15 sau mai nou. La fel și comanda, deci un runner cu Linux nu-ți poate filma demo-ul la fiecare push.",
+					"Și păstrează textul de sub GIF. Căutarea nu găsește ce e într-o imagine, iar GitHub îi lasă pe oameni [să oprească imaginile animate](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Are Grip telemetrie?",
+				"answer": "Are, dar doar numără. Trimite, de exemplu, „s-a terminat o înregistrare”, și niciodată ce ai înregistrat. O oprești din Configurări sau setezi `DO_NOT_TRACK=1`. Codul e în `electron/usage.ts`, iar pe [pagina asta](features/private-by-design) e tot ce mai ajunge online."
+			},
+			{
+				"question": "Are GIF-ul watermark?",
+				"answer": "Nu. Nici cont nu-ți trebuie ca să faci unul, și e gratuit chiar dacă proiectul tău aduce bani."
+			},
+			{
+				"question": "N-ar fi mai bun un video decât un GIF?",
+				"answer": "Ba da, dacă vorbești în el sau dacă are mai mult de un minut. Un GIF nu are sunet și se umflă repede. [Ghidul acesta](guides/github-readme-video-size) are limitele pentru amândouă."
+			}
+		],
+		"related": [
+			"use/readme-gif",
+			"guides/open-source-screen-recorders-mac",
+			"guides/github-readme-video-size"
+		]
+	}
+}

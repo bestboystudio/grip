@@ -8,6 +8,7 @@
 <script module lang="ts">
   import { doc } from '../../../lib/doc.svelte.ts'
   import { invoke, on } from '../../../lib/ipc.ts'
+  import { bytes, number, percent, t } from '../../../shared/i18n.ts'
   import { OPTIONS_KEY, cleanOptions, type JobInfo } from '../../../engine/export/options.ts'
 
   const saved = () => cleanOptions(JSON.parse(localStorage.getItem(OPTIONS_KEY) ?? 'null'))
@@ -30,7 +31,7 @@
    *  `signal` cancels the export. */
   export async function exportVideo(progress?: (p: number) => void, signal?: AbortSignal): Promise<string> {
     const project = doc.project
-    if (!project) throw new Error('No project is open.')
+    if (!project) throw new Error(t('No project is open.'))
     const seen = new Map<string, JobInfo>() // updates can arrive before enqueue answers
     let settle = (_: JobInfo) => {}
     const off = on('export:update', (j: JobInfo) => (seen.set(j.id, j), settle(j)))
@@ -45,7 +46,7 @@
         settle(seen.get(job.id) ?? job)
       })
       if (end.state === 'done') return end.path
-      throw new Error(end.state === 'canceled' ? 'The export was canceled.' : (end.error ?? 'The export failed.'))
+      throw new Error(end.state === 'canceled' ? t('The export was cancelled.') : (end.error ?? t('The export failed.')))
     } catch (e) {
       throw new Error(clean(e))
     } finally {
@@ -62,11 +63,11 @@
   import { step, submenuAim } from '../../../ui/aim.ts'
   import { registerCommands } from '../commands/registry.ts'
   import { timeMap } from '../../../shared/timemap.ts'
-  import { formatTime } from '../helpers.ts'
+  import { formatTime, times } from '../helpers.ts'
   import { outputSize } from '../../../engine/scene.ts'
   import { fitEncoder } from '../../../engine/export/index.ts'
   import { encoders } from '../../../lib/encode.ts'
-  import { estimateBytes, formatBytes, LIMITS, LOOPS, mp4Plan, QUALITIES, RATES, SIZES, tooLong, type ExportOptions, type Quality } from '../../../engine/export/options.ts'
+  import { estimateBytes, LIMITS, LOOPS, mp4Plan, QUALITIES, RATES, SIZES, tooLong, type ExportOptions, type Quality } from '../../../engine/export/options.ts'
 
   let { open = $bindable(false) }: { open?: boolean } = $props()
 
@@ -92,30 +93,33 @@
   const size = $derived(o.format === 'gif' ? base : (plan ?? fit))
   const shrunk = $derived(o.format === 'mp4' && base && fit && fit.width < base.width)
   const estimate = $derived(size && duration ? estimateBytes(duration, size.width, size.height, o) : 0)
+  const dims = (s: { width: number; height: number }) => `${s.width} × ${s.height}`
+  const limit = (mb: number) => number(mb, { style: 'unit', unit: 'megabyte' })
   /** Why the file comes out smaller than asked for, or cannot be made. */
   const note = $derived(
     plan === null ? tooLong(o.maxMB)
-    : plan && fit && (plan.width < fit.width || plan.fps < o.fps) ? `Exports at ${plan.width} × ${plan.height}${plan.fps < o.fps ? `, ${plan.fps} fps` : ''} to stay under ${o.maxMB} MB.`
-    : shrunk && base && fit ? `H.264 tops out at 4096 pixels, so this exports at ${fit.width} × ${fit.height}. HEVC keeps ${base.width} × ${base.height}.`
-    : o.format === 'gif' && duration > 60 ? 'GIFs over a minute get large and slow. MP4 is usually the better choice.'
+    : plan && fit && plan.fps < o.fps ? t('Exports at {size}, {fps} fps to stay under {limit}.', { size: dims(plan), fps: plan.fps, limit: limit(o.maxMB) })
+    : plan && fit && plan.width < fit.width ? t('Exports at {size} to stay under {limit}.', { size: dims(plan), limit: limit(o.maxMB) })
+    : shrunk && base && fit ? t('H.264 tops out at 4096 pixels, so this exports at {size}. HEVC keeps {full}.', { size: dims(fit), full: dims(base) })
+    : o.format === 'gif' && duration > 60 ? t('GIFs over a minute get large and slow. MP4 is usually the better choice.')
     : '',
   )
 
   const p = (n: number) => (n === 2160 ? '4K' : `${n}p`)
-  const QL: Record<Quality, string> = { studio: 'Studio', social: 'Social', web: 'Web', small: 'Small' }
-  const QHINT: Record<Quality, string> = { studio: 'Largest files, crisp text in fast motion', social: 'Sharp, sized for social uploads', web: 'Small files for sites and docs', small: 'Smallest files, softer motion' }
-  const NAMES: Record<Key, string> = { format: 'Format', size: 'Resolution', fps: 'Frame rate', quality: 'Quality', codec: 'Codec', loop: 'Loop', maxMB: 'Size limit' }
+  const QL: Record<Quality, string> = $derived({ studio: t('Studio'), social: t('Social'), web: t('Web'), small: t('Small') })
+  const QHINT: Record<Quality, string> = $derived({ studio: t('Largest files, crisp text in fast motion'), social: t('Sharp, sized for social uploads'), web: t('Small files for sites and docs'), small: t('Smallest files, softer motion') })
+  const NAMES: Record<Key, string> = $derived({ format: t('Format'), size: t('Resolution'), fps: t('Frame rate'), quality: t('Quality'), codec: t('Codec'), loop: t('Loop'), maxMB: t('Size limit') })
   const choices = $derived<Record<Key, Choice[]>>({
     format: [{ value: 'mp4', label: 'MP4' }, { value: 'gif', label: 'GIF' }],
     size: SIZES[o.format].map((v) => ({ value: v, label: p(v) })),
-    fps: RATES[o.format].map((v) => ({ value: v, label: `${v} fps` })),
+    fps: RATES[o.format].map((v) => ({ value: v, label: t('{n} fps', { n: v }) })),
     quality: QUALITIES.map((v) => ({ value: v, label: QL[v], hint: QHINT[v] })),
     codec: [
-      { value: 'h264', label: 'H.264', hint: 'Plays everywhere' },
-      { value: 'hevc', label: 'HEVC', hint: hevc ? 'A third smaller; older players need H.264' : 'This Mac cannot encode HEVC', disabled: !hevc },
+      { value: 'h264', label: 'H.264', hint: t('Plays everywhere') },
+      { value: 'hevc', label: 'HEVC', hint: hevc ? t('A third smaller; older players need H.264') : t('This Mac cannot encode HEVC'), disabled: !hevc },
     ],
-    loop: LOOPS.map((v) => ({ value: v, label: v === 0 ? 'Forever' : v === 1 ? 'Once' : `${v}×` })),
-    maxMB: LIMITS.map((v) => ({ value: v, label: v ? `${v} MB` : 'None', hint: v ? 'Scaled down if needed' : 'Follows length and motion' })),
+    loop: LOOPS.map((v) => ({ value: v, label: v === 0 ? t('Forever') : v === 1 ? t('Once') : times(v) })),
+    maxMB: LIMITS.map((v) => ({ value: v, label: v ? limit(v) : t('None', 'size limit'), hint: v ? t('Scaled down if needed') : t('Follows length and motion') })),
   })
   /** The settings that apply to the format, in reading order. */
   const keys = $derived<Key[]>(o.format === 'mp4' ? ['format', 'size', 'fps', 'quality', 'codec', 'maxMB'] : ['format', 'size', 'fps', 'loop', 'maxMB'])
@@ -123,10 +127,13 @@
 
   // The button's ring: this project's export on its way.
   const mine = $derived(jobs.findLast((j) => j.bundle === doc.path && j.dest !== 'temp' && (j.state === 'queued' || j.state === 'running')))
-  const ring = $derived(mine ? Math.floor(mine.progress * 100) : null)
+  const ring = $derived(mine ? mine.progress : null)
   const folder = $derived(last?.dir ? last.dir.split('/').pop() || last.dir : '')
   /** What one click does, for its tooltip. */
-  const again = $derived(!last ? 'Export' : `${last.dest === 'file' ? 'Save' : 'Copy'} ${p(o.size)} ${o.format.toUpperCase()} to ${last.dest === 'file' ? folder : 'the Clipboard'}`)
+  const again = $derived.by(() => {
+    const made = { size: p(o.size), format: o.format.toUpperCase() }
+    return !last ? t('Export') : last.dest === 'file' ? t('Save {size} {format} to {folder}', { ...made, folder }) : t('Copy {size} {format} to the clipboard', made)
+  })
 
   $effect(() => {
     localStorage.setItem(OPTIONS_KEY, JSON.stringify(o))
@@ -159,16 +166,16 @@
       // This project's export failed on its way: the menu opens again with the reason, as it does when one fails
       // to start. The notification alone went unseen: "no error, and nothing exported" was the report.
       if (j.bundle === doc.path && j.dest !== 'temp' && j.state === 'failed') {
-        error = j.error ?? 'The export failed.'
+        error = j.error ?? t('The export failed.')
         open = true
       }
     })
   })
 
   $effect(() =>
-    registerCommands([
-      { id: 'project.export', group: 'Project', title: 'Export', hint: last ? again : undefined, keys: ['⌘E'], run: exportAgain, enabled: () => !!doc.project },
-      { id: 'project.exportOptions', group: 'Project', title: 'Export Options…', keys: ['⇧⌘E'], run: () => (open = true), enabled: () => !!doc.project },
+    registerCommands((t) => [
+      { id: 'project.export', group: t('Project'), title: t('Export'), hint: last ? again : undefined, keys: ['⌘E'], run: exportAgain, enabled: () => !!doc.project },
+      { id: 'project.exportOptions', group: t('Project'), title: t('Export options…'), keys: ['⇧⌘E'], run: () => (open = true), enabled: () => !!doc.project },
     ]),
   )
 
@@ -236,26 +243,26 @@
 </script>
 
 <div class="split">
-  <button class="btn primary go" disabled={!doc.project} aria-label={ring !== null ? `Exporting, ${ring}%` : undefined} onclick={exportAgain} {@attach tooltip(again, '⌘E')}>
+  <button class="btn primary go" disabled={!doc.project} aria-label={ring !== null ? t('Exporting, {progress}', { progress: percent(ring) }) : undefined} onclick={exportAgain} {@attach tooltip(again, '⌘E')}>
     {#if ring !== null}
       <svg class="ring" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
         <circle cx="8" cy="8" r="6" />
-        <circle cx="8" cy="8" r="6" class="fill" pathLength="100" stroke-dasharray="{ring} 100" />
+        <circle cx="8" cy="8" r="6" class="fill" pathLength="100" stroke-dasharray="{ring * 100} 100" />
       </svg>
     {:else}
       <Icon name="export" size={16} />
     {/if}
-    Export
+    {t('Export')}
   </button>
   <button
     class="btn primary more"
     disabled={!doc.project}
-    aria-label="Export Options"
+    aria-label={t('Export options')}
     aria-haspopup="menu"
     aria-expanded={open}
     popovertarget="{uid}-menu"
     style:anchor-name="--{uid}-export"
-    {@attach tooltip('Export Options', '⇧⌘E')}
+    {@attach tooltip(t('Export options'), '⇧⌘E')}
   >
     <Icon name="chevron" size={14} />
   </button>
@@ -267,7 +274,7 @@
   popover="auto"
   class="menu drop"
   role="menu"
-  aria-label="Export"
+  aria-label={t('Export')}
   tabindex="-1"
   style:position-anchor="--{uid}-export"
   ontoggle={(e) => {
@@ -281,7 +288,7 @@
 >
   {#if mine}
     <button class="mi" role="menuitem" onclick={() => ((open = false), invoke('export:cancel', mine.id))}>
-      <span class="tick"></span>Cancel Export<span class="val">{ring}%</span>
+      <span class="tick"></span>{t('Cancel export')}<span class="val">{percent(mine.progress)}</span>
     </button>
     <hr />
   {/if}
@@ -289,13 +296,13 @@
     {@const dir = last.dir}
     {@const repeats = last.dest === 'file'}
     <button class="mi" role="menuitem" aria-keyshortcuts={repeats ? 'Meta+E' : undefined} onclick={() => start('file', dir)}>
-      <span class="tick">{#if repeats}<Icon name="check" size={14} />{/if}</span><span class="label" title={dir}>Save to {folder}</span>{#if repeats}<kbd>⌘E</kbd>{/if}
+      <span class="tick">{#if repeats}<Icon name="check" size={14} />{/if}</span><span class="label" title={dir}>{t('Save to {folder}', { folder })}</span>{#if repeats}<kbd>⌘E</kbd>{/if}
     </button>
   {/if}
   <button class="mi" role="menuitem" aria-keyshortcuts={last?.dest === 'clipboard' ? 'Meta+E' : undefined} onclick={() => start('clipboard')}>
-    <span class="tick">{#if last?.dest === 'clipboard'}<Icon name="check" size={14} />{/if}</span>Copy to Clipboard{#if last?.dest === 'clipboard'}<kbd>⌘E</kbd>{/if}
+    <span class="tick">{#if last?.dest === 'clipboard'}<Icon name="check" size={14} />{/if}</span>{t('Copy to clipboard')}{#if last?.dest === 'clipboard'}<kbd>⌘E</kbd>{/if}
   </button>
-  <button class="mi" role="menuitem" onclick={() => start('file')}><span class="tick"></span>Save As…</button>
+  <button class="mi" role="menuitem" onclick={() => start('file')}><span class="tick"></span>{t('Save as…')}</button>
   <hr />
   {#each keys as k (k)}
     <div class="has-sub" data-key={k}>
@@ -335,11 +342,11 @@
   {/each}
   <hr />
   <p class="facts">
-    {#if size}{size.width} × {size.height} · {formatTime(duration, 0)} · {o.format === 'gif' && !o.maxMB ? '≈' : 'up to'} {formatBytes(estimate)}{:else}No project open{/if}
+    {#if size}{dims(size)} · {formatTime(duration, 0)} · {o.format === 'gif' && !o.maxMB ? `≈ ${bytes(estimate)}` : t('up to {size}', { size: bytes(estimate) })}{:else}{t('No project open')}{/if}
   </p>
   {#if note}<p class="note" class:danger={plan === null}>{note}</p>{/if}
   {#if error}<p class="note danger" role="alert">{error}</p>{/if}
-  <button class="mi" role="menuitem" title="Export several projects with these settings, unattended" onclick={() => start('batch')}><span class="tick"></span>Batch Export…</button>
+  <button class="mi" role="menuitem" title={t('Export several projects with these settings, unattended')} onclick={() => start('batch')}><span class="tick"></span>{t('Batch export…')}</button>
 </div>
 
 <style>
@@ -396,8 +403,8 @@
     display: flex;
     align-items: center;
     min-width: 0;
-    height: 24px;
-    padding: 0 8px 0 2px;
+    min-height: 24px;
+    padding: 2px 8px 2px 2px;
     border: 0;
     border-radius: 5px;
     background: none;
@@ -405,7 +412,6 @@
     font-size: 13px;
     font-weight: 400;
     color: var(--fg-default);
-    white-space: nowrap;
   }
   /* [data-aiming]: on its way into the open submenu, the pointer lights up no row it crosses */
   .menu:not([data-aiming]) .mi:hover:not(:disabled),
@@ -432,9 +438,11 @@
   .label {
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
   }
   kbd,
   .val {
+    flex: none;
     margin-left: auto;
     padding-left: 12px;
     font: inherit;

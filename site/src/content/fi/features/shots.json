@@ -1,0 +1,333 @@
+{
+	"one-shortcut": {
+		"title": "Yksi pikanäppäin kuvakaappauksille ja nauhoituksille",
+		"description": "Vaihda Macin kuvakaappauksen pikanäppäin sellaiseen, joka myös nauhoittaa. Paina sitä ja vedä alue, niin ⌘C kopioi kuvan ja ↩︎ aloittaa videon.",
+		"lede": "Virhe näkyy näytölläsi noin sekunnin. Sen sekunnin käytät miettimiseen: mikä ohjelma ottaa kuvan, mikä nauhoittaa? Gripissä painettavana on yksi pikanäppäin, ja se voi olla `⇧⌘5`, jonka sormesi jo osaavat. Grip jäädyttää näytön, vedät alueen virheen ympärille ja päätät vasta sitten: `⌘C` kopioi kuvan, `↩︎` aloittaa videon.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "take",
+			"alt": "Asiakasluettelo jäädytetyllä näytöllä. Alue on valittu, nuoli osoittaa tekstiä Payment failed, yksi sähköpostiosoite on pikselöity, ja kuva kopioidaan. Sitten sama alue nauhoitetaan, kun tekstin Payment failed ympärille piirretään punainen ympyrä, ja esiin tulee kortti, jossa on napit Copy, GIF, Link ja Edit.",
+			"caption": "Ensin kuva, sitten video samasta kohdasta, samalla pikanäppäimellä."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Paina näitä",
+				"body": [
+					{
+						"steps": [
+							"Ota asetuksissa käyttöön **Nauhoita painamalla `⇧⌘5`** tai valitse siellä omat näppäimesi.",
+							"Paina pikanäppäintä, kun asia on näytölläsi.",
+							"Vedä hiirellä haluamasi alue.",
+							"Kopioi kuva painamalla `⌘C` tai nauhoita painamalla `↩︎`.",
+							"Jos nauhoitat, pysäytä painamalla samaa pikanäppäintä."
+						]
+					},
+					{
+						"list": [
+							"**Viimeisin alue on yhä tallessa.** Se näkyy ääriviivana, jossa on lappu ”Viimeisin alue”. Klikkaa sitä, niin se on taas valittuna.",
+							"**Kerros avautuu sellaisena kuin jätit sen.** Jos kaappasit viimeksi ikkunan, se aloittaa ikkunoista. Työkalupalkin lähdenapista löytyvät myös alueet, näytöt ja [kaapelilla liitetty iPhone tai iPad](features/record-iphone).",
+							"**Jos haluat videon, paina `↩︎`, ennen kuin piirrät.** Kun valitset piirtotyökalun, tuloksena on kuva, ja `↩︎` kopioi sen.",
+							"**`Esc` sulkee kaiken,** eikä mitään tallennu."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kenelle tästä on apua",
+				"body": [
+					{
+						"list": [
+							"[**Kehittäjät**](for/developers). Näytölle liukuu ilmoitus, jossa on stack trace, ja kohta se on poissa. Painat näppäimiä, ja nyt se on osa jäädytettyä näyttöä. Vedä alue sen ympärille, kun ehdit.",
+							"[**Agenttien kanssa koodaavat**](for/agents). Sama rikkinäinen kortti, viides kierros. Viimeisin alue on merkitty siihen, mihin jätit sen. Yksi klikkaus, `⌘C`, ja liität kuvan chattiin.",
+							"[**Asiakastuki**](for/support). Piti lähettää kuva tulostusikkunasta. Sitten huomaat, että ongelma alkaa vasta klikkauksen jälkeen. Alue on jo valittuna, joten paina `↩︎` ja näytä se klikkaus.",
+							"[**Testaajat**](for/qa). Pudotusvalikko sulkeutuu heti, kun klikkaat muualle. Avaa se, vie kursori väärän rivin päälle ja paina pikanäppäintä. Valikko on kuvassa, ja se rivi on yhä korostettuna."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Näin se toimii",
+				"body": [
+					"Grip odottaa valikkorivillä, ja näytön päälle avautuva kerros on jo ladattuna, jokaiselle näytölle omansa. Siksi se on esillä 8 ms näppäinten jälkeen. Jäädytetty kuva tulee hetkeä myöhemmin, koska macOS tarvitsee noin 100 ms koko näytön antamiseen. Kun odotimme kuvaa, ennen kuin näytimme mitään, jokainen avaus kesti 200 ms.",
+					"Siinä ensimmäisessä hetkessä hiiri kulkee suoraan kerroksen läpi, eikä kerros koske näppäimistöön. Alla oleva ohjelma ei saa koskaan tietää, että sen päälle avautui jotain. Siksi valikot pysyvät auki kuvaa varten.",
+					"Viimeisin alue palaa pelkkänä ääriviivana. Ikkunat siirtyvät nauhoitusten välillä. Jos alue palaisi valmiiksi valittuna, yksi nopea `↩︎` nauhoittaisi väärän kohdan.",
+					"`⇧⌘5` kuuluu macOS:lle. Asetusten kytkin ottaa Macin oman pikanäppäimen pois käytöstä, kun Grip on käynnissä, eikä siihen tarvita lupaa. Kun lopetat Gripin tai valitset muut näppäimet, Macin oma toimii taas. Jos haluat mieluummin painaa näppäimet pikanäppäinkenttään, anna ensin lupa ”System & App Protection Override” (ennen macOS 27:ää ”Käyttöapu”, ennen versiota 27.3 ”Laitehallinta ja tietojen käyttö”). Ilman sitä kenttä ei kuule näppäimiä, jotka macOS pitää itsellään.",
+					"Valmista pikanäppäintä ei ole, koska jokaisen sormet hakeutuvat eri näppäimille. Valitset omasi käyttöönotossa. Lyhytkin, kuten `⌘4`, käy, mutta silloin mikään muu ohjelma ei saa niitä näppäimiä, ja Grip kertoo siitä, kun valitset ne."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Toimivatko Macin muut kuvakaappausnäppäimet yhä?",
+				"answer": "Toimivat. Grip ottaa vain ne näppäimet, jotka annat sille, joten `⇧⌘3` ja `⇧⌘4` jäävät macOS:lle. [Näin vaihdat ne](guides/how-to-change-screenshot-shortcuts-on-mac)."
+			},
+			{
+				"question": "Eikö Macin oma työkalupalkki osaa jo molempia?",
+				"answer": "Osaa, `⇧⌘5` avaa palkin, joka ottaa kuvia ja nauhoittaa. [Tällä sivulla](vs/macos-screenshot) ne ovat rinnakkain, joten näet, kannattaako sinun vaihtaa."
+			},
+			{
+				"question": "Mitä jos minulla on kaksi näyttöä?",
+				"answer": "Grip jäädyttää molemmat, ja työkalupalkki seuraa kursoria sille näytölle, jolla teet töitä."
+			},
+			{
+				"question": "Mitä se maksaa, ja mitä tarvitsen?",
+				"answer": "Se on ilmainen, myös työkäytössä, eikä tiliä tarvita. Tarvitset Macin, jossa on Applen siru ja macOS 15 tai uudempi."
+			}
+		],
+		"related": ["guides/how-to-change-screenshot-shortcuts-on-mac", "guides/mac-screenshot-shortcuts", "use/show-your-agent"],
+		"audiences": ["developers", "agents", "support", "qa"]
+	},
+	"exact-area": {
+		"title": "Valitse alue pikselin tarkkuudella",
+		"description": "Ota Macilla täsmälleen oikean kokoinen kuvakaappaus. Kirjoita koko, lukitse kuvasuhde ja lue jokainen väli pikseleinä viivaimesta, kun vedät.",
+		"lede": "Oikealla 44 pikseliä tilaa, alhaalla 26. Näet, että jokin on pielessä, joten rajaat uudelleen, ja nyt se on pielessä toiseen suuntaan. Gripissä siniset viivat laskevat pikselit, kun vedät. Pidä `⇧` pohjassa, kun vedät kulmasta, niin molemmista väleistä tulee samat.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Alue vedetään ikkunan ympärille ja työnnetään näytön reunan yli, ja näyttö peräytyy, jotta tilaa tulee lisää. Lasinen luuppi näyttää ikkunan kulman ja siniset viivat, joissa lukee 44 ja 26 pikseliä. Kun vaihtonäppäin on pohjassa, molemmissa viivoissa on sama luku.",
+			"caption": "44 ja 26. Sitten `⇧` painuu pohjaan, ja luvut ovat samat."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Näin saat alueen tarkaksi",
+				"body": [
+					{
+						"steps": [
+							"Paina pikanäppäintäsi ja vedä alue suurin piirtein kohteen ympärille.",
+							"Tartu kulmaan ja lue molemmat luvut.",
+							"Tee niistä samat pitämällä `⇧` pohjassa ja vedä, kunnes tilaa on sopivasti.",
+							"Pidä `Z` pohjassa, kun haluat nähdä yksittäiset pikselit.",
+							"Paina `⌘C`."
+						]
+					},
+					{
+						"list": [
+							"**Koon voi kirjoittaa.** Alueen alla on kaksi kenttää. Kirjoita ensimmäiseen 1200 ja paina `↩︎`.",
+							"**Muodon voi lukita.** Valitse koon vierestä 16:9, 4:3, 1:1 tai 9:16. Seuraava alue, jonka vedät, pitää saman muodon.",
+							"**Ikkunankin kokoa voi muuttaa.** Valitse lähteeksi ”Ikkuna” ja sitten kortista muoto. Kun valitset 16:9, Grip tekee ikkunasta 1920 × 1080 pisteen kokoisen tai käyttää seuraavaa yleistä kokoa, joka mahtuu näytöllesi.",
+							"**Reunassa oleva ikkuna voi saada marginaalin.** Työnnä alue näytön reunaa vasten ja pidä sitä siinä puoli sekuntia. Näyttö peräytyy, ja taustakuvasi jatkuu reunan yli."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kenelle tästä on apua",
+				"body": [
+					{
+						"list": [
+							"[**Designerit**](for/designers). Kortin sisältö painuu toiseen laitaan, ja haluat tietää, kuinka paljon. Aseta alueen kulma juuri kortin kulman sisäpuolelle. Viivat ulottuvat tekstiin ja sanovat 44 ja 26, ja siinä on kommenttisi valmiina.",
+							"[**Dokumentaation kirjoittajat**](for/docs-writers). Luvussa 4 on yksitoista kuvaa, ja kaikkien pitäisi olla palstan levyisiä. Kirjoitat 1200 kerran. Muissa kymmenessä klikkaat viimeisintä aluetta.",
+							"[**Testaajat**](for/qa). Onko reunaviiva yhden vai kahden pikselin levyinen? Pidä `Z` pohjassa sen päällä ja laske, ennen kuin teet siitä tiketin.",
+							"[**Yksinyrittäjät**](for/founders). Ohjelmasi on kiinni näytön reunassa, ja julkaisukuva kaipaa ilmaa. Työnnä alue siihen reunaan, niin ikkuna saa marginaalin, jota sillä ei koskaan ollut.",
+							"[**Kehittäjät**](for/developers). README tarvitsee yhden ikkunan. Valitse ”Ikkuna” ja paina `⌘C`, niin saat sen yksinään ja kulmat läpinäkyvinä. Takana oleva chat jää pois."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Näin se toimii",
+				"body": [
+					"Kun näyttö jäädytetään, Grip käy kuvan läpi ja merkitsee jokaisen kohdan, jossa pikseli eroaa selvästi seuraavasta. Siniset viivat pysähtyvät noihin merkkeihin. Pehmeä varjo muuttuu pikselistä toiseen niin vähän, ettei sitä lasketa, joten viiva kulkee varjon läpi ja pysähtyy korttiin, joka sen heittää.",
+					"Viivoja näkyy vain niillä sivuilla, joita vedät. Neljä yhtä aikaa on pelkkää hälyä. Mikään ei myöskään napsahda paikalleen, koska itsestään reunaan hyppäävä alue tappelee kättäsi vastaan. Kun haluat apua, paina `⇧`.",
+					"`Z`-näppäimen luuppi suurentaa kaiken kuusinkertaiseksi, ja kursori pysyy siinä pikselissä, johon tähtäät. Aluksi luuppi ilmestyi itsestään aina, kun hidastit. Se peitti juuri sen, mitä yritit rajata, joten nyt se odottaa näppäintä.",
+					"Näytön reunan ulkopuolinen lisätila on oma työpöytäkuvasi peilattuna, joten saumaa ei näy. Jos ikkuna menee näytön reunan yli, se pysyy siitä katkaistuna. Lisätilaa saavat myös vain kuvat. Nauhoitus loppuu näytön reunaan, ja tilaa lisäät sen ympärille myöhemmin editorissa.",
+					"Kirjoitettu koko ei ole lukittu. Kun vedät sen jälkeen kahvasta, luku muuttuu mukana. Kun haluat siirtää aluetta ja säilyttää sen koon, vedä sitä keskeltä."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ovatko ne oikeita pikseleitä vai pisteitä?",
+				"answer": "Oikeita pikseleitä. Retina-näytöllä niitä on kaksi jokaista pistettä kohti, joten väli, jossa lukee 24, on CSS:ssäsi 12."
+			},
+			{
+				"question": "Voinko käyttää sitä viivaimena ja jättää kuvan ottamatta?",
+				"answer": "Voit. Vedä, lue luku ja paina `Esc`. [Tässä oppaassa](guides/how-to-measure-pixels-on-a-mac-screen) se käydään läpi."
+			},
+			{
+				"question": "Voinko nauhoittaa täsmälleen tietyn kokoisena?",
+				"answer": "Voit. Paina `↩︎`, älä `⌘C`. Alueen pitää olla kokonaan näytöllä, eikä mitään saa olla reunan yli."
+			},
+			{
+				"question": "Millä Maceilla se toimii?",
+				"answer": "Niillä, joissa on Applen siru ja macOS 15 tai uudempi. Se on ilmainen, eikä tiliä tarvita."
+			}
+		],
+		"related": ["guides/how-to-measure-pixels-on-a-mac-screen", "use/docs-screenshots", "use/prove-a-layout-gap"],
+		"audiences": ["designers", "docs-writers", "qa", "founders", "developers"]
+	},
+	"screenshot-editor": {
+		"title": "Laita kuvakaappaus edustuskuntoon ennen julkaisua",
+		"description": "Lisää kuvakaappauksen taakse väriliuku tai taustakuva Macilla. Pyöristä kulmat, lisää varjo ja kopioi kaunis kuvakaappaus valmiina julkaistavaksi.",
+		"lede": "Ohjelmasi on valkoinen. Syöte on valkoinen. Julkaiset kuvakaappauksen, eikä kukaan näe, missä sivu loppuu ja ohjelmasi alkaa. Klikkaa ”Muokkaa” kortista, joka tulee kuvakaappauksen jälkeen, valitse taustakuva ja pyöristä kulmat. `⌘C` kopioi kuvan takaisin, jokainen pikseli tallella.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "screenshot-background",
+			"alt": "Viikkokalenterin kuvakaappaus on auki Gripin editorissa. Kursori liikkuu taustakuvien yli, ja jokainen niistä näkyy vuorollaan kuvakaappauksen takana, kunnes klikkaus valitsee yhden. Kulmat pyöristyvät, varjo ilmestyy, ja kursori pysähtyy Copy-napin päälle.",
+			"caption": "Kokeile taustakuvaa viemällä kursori sen päälle. Pidä se klikkaamalla."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Näin se käy",
+				"body": [
+					{
+						"steps": [
+							"Ota kuvakaappaus: paina pikanäppäintäsi ja sitten `⌘C`.",
+							"Klikkaa kulmaan tulleesta kortista **Muokkaa**.",
+							"Avaa ”Tausta” ja sitten ”Taustakuva” ja vie kursori pikkukuvien yli.",
+							"Klikkaa mieleistäsi ja vedä sitten säätimiä ”Pyöreys” ja ”Varjo”.",
+							"Kopioi kuva painamalla `⌘C` tai tallenna se työpöydälle painamalla `⌘S`."
+						]
+					},
+					{
+						"list": [
+							"**Vanhakin kuva käy.** Pudota PNG Gripin kuvakkeeseen valikkorivillä tai Dockissa.",
+							"**Valitse syötteeseen sopiva muoto.** 16:9, 4:5, 1:1, 9:16 tai omat lukusi. ”Automaattinen” ja 16:9 näyttävät leveän kuvakaappauksen kokonaan, taustakuva ympärillään. Muodoissa 4:5, 1:1 ja 9:16 se täyttää korkeuden, ja sivut jäävät ulkopuolelle. Jos haluat niihinkin koko kuvan, klikkaa ”Rajaa”, valitse muoto ja sitten ”Sovita”. Kuvakaappaus näkyy silloin pienempänä.",
+							"**Ulkoasun voi tallentaa esiasetukseksi.** Seuraava kuvakaappaus saa sen yhdellä klikkauksella.",
+							"**Piirroksiasi voi yhä liikutella.** Ennen kopiointia piirretty nuoli avautuu täällä nuolena. Taivuta sitä, tai vedä suorakulmio muualle."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kenelle tästä on apua",
+				"body": [
+					{
+						"list": [
+							"[**Yksinyrittäjät**](for/founders). Julkaisupostaus on kirjoitettu, se lähtee minuutin päästä, ja kuvana on pelkkä ikkuna. Lisäät taustakuvan ja varjon, kopioit kuvan ja painat Julkaise.",
+							"[**Designerit**](for/designers). Joku lähettää sinulle PNG:n uudesta rekisteröitymissivusta. Pudotat sen Gripiin ja viet kursorin kymmenen taustakuvan yli, ja kuva vaihtuu kätesi alla. Mitään ei ole valittu, ennen kuin klikkaat.",
+							"[**Kehittäjät**](for/developers). READMEn kuva on valmis, ja vasta nyt näet, että nuoli peittää versionumeron. Siirrät nuolta vähän ja kopioit kuvan uudelleen. Ohjelmaa ei tarvitse saada takaisin samaan tilaan.",
+							"[**Videoiden tekijät**](for/creators). Syöte haluaa muodon 4:5, ja kuvakaappauksesi on koko näytön levyinen. Klikkaa ”Rajaa”, valitse 4:5 ja ”Täytä” ja vedä rajaus siihen kohtaan, joka pitää nähdä."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Näin se toimii",
+				"body": [
+					"Kuvakaappaus avautuu samaan editoriin kuin video, ikään kuin videona, joka ei koskaan liiku. Aikajana puuttuu, ja välilehtiä on jäljellä kaksi: ”Esiasetukset” ja ”Tausta”. Sama koodi laittaa taustakuvan sekä nauhoituksen että kuvakaappauksen taakse, joten julkaisupostaus ja julkaisuvideo voivat olla samaa paria.",
+					"[Taustakuvia on 166](wallpapers), eikä yksikään niistä ole kuvatiedosto. Macin grafiikkapiiri piirtää jokaisen juuri siinä koossa, jonka tarvitset, joten se on yhtä terävä koko 5K-näytön takana kuin pikkuruisen valintaikkunan takana. Myös väriliuku, tasainen väri tai oma kuvasi käy.",
+					"Kuvakaappausta ei pienennetä, jotta se mahtuisi. Kuva kasvaa sen ympärille, ja lopullinen koko näkyy esikatselun yläpuolella. Rajoja on yksi: pitkä sivu on enintään 8000 pikseliä. Jos laitat valtavan näytön ympärille paljon marginaalia, siitä eteenpäin koko kuva pienenee.",
+					"Kun valitset taustakuvan ja marginaalia ei ole, Grip lisää sitä, tai et näkisi taustakuvaa lainkaan. Yksi peruminen vie molemmat.",
+					"Kun klikkaat huomenna saman kuvakaappauksen kortista ”Muokkaa”, saat saman projektin ja kaiken, mitä teit sille. Jos jokainen klikkaus tekisi uuden, muokkauksesi näyttäisivät kadonneen.",
+					"Kuvakaappausten editori lukee ja kirjoittaa PNG-tiedostoja, ei mitään muuta. Kuvasta ei myöskään saa linkkiä. Kopioit sen tai tallennat sen."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Voinko avata JPEG-kuvan?",
+				"answer": "Et, vain PNG:n. Avaa JPEG Esikatselu-ohjelmassa, vie se PNG-muodossa ja pudota se Gripiin."
+			},
+			{
+				"question": "Missä muokattu kuva on?",
+				"answer": "Projektina Elokuvat-kansion Grip-kansiossa, Macillasi. Löydät sen myös valikkoriviltä kohdasta ”Äskeiset”."
+			},
+			{
+				"question": "Laittaako Grip kuvaan logonsa?",
+				"answer": "Ei. Vesileimaa ei ole, ja Grip on ilmainen myös työkäytössä."
+			},
+			{
+				"question": "Voinko laittaa kuvan läppärin kehykseen?",
+				"answer": "Voit. Samalla välilehdellä on MacBook, iPhone ja iPad. Lisää kertoo sivu [laitekehyksistä](features/device-frames)."
+			},
+			{
+				"question": "Millä Macilla se toimii?",
+				"answer": "Macilla, jossa on Applen siru ja macOS 15 tai uudempi."
+			}
+		],
+		"related": ["guides/how-to-add-a-background-to-a-screenshot-on-mac", "use/post-your-progress", "guides/mac-screenshot-apps"],
+		"audiences": ["founders", "designers", "developers", "creators"]
+	},
+	"result-card": {
+		"title": "Kortti joka nauhoituksen jälkeen: kopioi, GIF, linkki, muokkaa",
+		"metaTitle": "Näytön nauhoitus leikepöydälle, GIF:ksi tai linkiksi",
+		"description": "Kopioi näytön nauhoitus Macin leikepöydälle tai tee siitä GIF tai linkki suoraan pienestä kortista. ”Äskeiset” tuo viimeisimmän takaisin.",
+		"lede": "Kun pysäytät nauhoituksen Gripissä, editoria ei avaudu. Saat kulmaan pienen kortin, jossa on neljä nappia: ”Kopioi”, ”GIF”, ”Linkki” ja ”Muokkaa”. Paina ”Kopioi”, liitä video sinne, missä tarvitset sitä, ja siinä se. Jos et koske korttiin, se lähtee 4 sekunnin päästä. Nauhoitus odottaa valikkorivillä kohdassa ”Äskeiset”.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "take",
+			"alt": "Kuvakaappaus kopioidaan, ja kulman kortissa lukee Copied to clipboard ja on nappi Save to Desktop. Sitten sama kohta nauhoitetaan, ja toinen kortti näyttää 7 sekunnin mittaisen nauhoituksen, jonka kuvan päällä ovat napit Copy, GIF, Link ja Edit.",
+			"caption": "Yksi kortti kuvan jälkeen ja toinen videon jälkeen."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Näin käytät korttia",
+				"body": [
+					{
+						"steps": [
+							"Pysäytä nauhoitus painamalla pikanäppäintäsi.",
+							"Vie hiiri kortin päälle. Napit ilmestyvät kuvan päälle.",
+							"Klikkaa **Kopioi**, **GIF** tai **Linkki**.",
+							"Odota valintamerkkiä ja liitä."
+						]
+					},
+					{
+						"list": [
+							"**Kuvakaappaus on jo kopioitu.** Sen teki `⌘C`. Kuvakaappauksen kortissa ovat ”Tallenna työpöydälle” sekä ”Muokkaa”, josta lisäät [taustan](features/screenshot-editor).",
+							"**Esikatselukuva on tiedosto.** Vedä se toiseen ohjelmaan ja pudota. Jos se on nauhoitus, klikkaa ensin ”Kopioi” tai ”GIF”, koska tiedostoa ei tehdä ennen sitä.",
+							"**Kortti pysyy, kun hiiri on sen päällä,** ja silloin, kun se tekee jotain. Jos suljet sen kesken, Grip jatkaa ja kertoo, kun video on leikepöydälläsi.",
+							"**Myöhästyitkö?** Klikkaa Gripin kuvaketta valikkorivillä hiiren oikealla ja avaa ”Äskeiset”. Klikkaa nauhoitusta, niin sen kortti palaa."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kenelle tästä on apua",
+				"body": [
+					{
+						"list": [
+							"[**Asiakastuki**](for/support). Asiakas on yhä chatissa eikä vieläkään löydä vientiä. Nauhoitat sen kerran, painat ”Kopioi” ja liität alle 20 MB:n MP4:n, ennen kuin hän ehtii kirjoittaa uudelleen.",
+							"[**Kehittäjät**](for/developers). Tiketin pitää näyttää välkyntä, ja GIF pyörii suoraan sivulla. Klikkaat ”GIF” ja liität alle 10 MB:n tiedoston, eikä välissä ole mitään muunninta.",
+							"[**Etätiimit**](for/remote-teams). Lähetystä on jäljellä minuutti, ja linkki on jo leikepöydälläsi. Lähetät viestin nyt, kun vielä muistat, mistä siinä oli kyse.",
+							"[**Testaajat**](for/qa). ”Onko sulla vielä se eilinen?” Avaa ”Äskeiset” ja katso kohdasta ”Eilen”. Se on kolmas pikkukuva, se, jossa yläpalkki on rikki.",
+							"[**Agenttien kanssa koodaavat**](for/agents). Agenttisi haluaa tiedoston, ja sinulla on kuva leikepöydällä. Vedä esikatselukuva kortista agentin ikkunaan. Työpöytäsi pysyy yhtä tyhjänä kuin ennenkin."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Näin se toimii",
+				"body": [
+					"Jokaisella napilla on yksi asetus, ja valitsimme sen puolestasi. ”Kopioi” tekee 1080p-kokoisen MP4:n, jonka pitää [jäädä alle 20 MB:n](features/file-size). Kahden ja puolen minuutin nauhoitus mahtuu vielä siihen koossaan. Sen jälkeen kuva pienenee, ja jossain yhdentoista minuutin tuolla puolen Grip kertoo, että nauhoitus on liian pitkä.",
+					"[GIF](features/gif-export) on 720p ja 15 ruutua sekunnissa. Jos siitä tulee yli 10 MB, Grip pienentää kuvaa ja yrittää uudelleen. Jos haluat valita luvut itse, sitä varten on ”Muokkaa”.",
+					"Kun klikkaat ”Linkki”, Grip tekee ensin videon ja pyytää sitten osoitteen, ennen kuin se lähettää mitään. Siksi voit liittää linkin jo lähetyksen aikana. Jakaminen tuntuu hitaalta, kun joutuu istumaan ja tuijottamaan edistymispalkkia.",
+					"Ennen kortti jäi näkyviin, kunnes suljit sen. Joka nauhoituksen jälkeen se istui töittesi päällä, joten nyt se lähtee itse.",
+					"”Äskeiset” pitää tallessa sata viimeisintä kuvakaappaustasi ja nauhoitustasi sekä projektisi, Finderista tuttujen päiväotsikoiden alla. Ensimmäinen versio piti niitä viisi, ja aamun nauhoitukset olivat iltapäivällä poissa. Kun kuvakaappaus putoaa listan lopusta, Grip poistaa oman kopionsa. Työpöydälle tallentamasi jäävät, ja niin jää jokainen nauhoituskin."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Mitä liitän, videon vai kuvan siitä?",
+				"answer": "Videon. ”Kopioi” laittaa leikepöydällesi oikean MP4-tiedoston, joten se menee chattiin tai sähköpostiin kuten mikä tahansa tiedosto."
+			},
+			{
+				"question": "Missä nauhoitukseni ovat?",
+				"answer": "Elokuvat-kansion Grip-kansiossa, Macillasi. Grip ei poista niitä, joten heitä itse pois ne, joita et tarvitse."
+			},
+			{
+				"question": "Tarvitsenko tilin?",
+				"answer": "Vain linkkiä varten. Kirjaudut kerran sisään, eikä katsojien tarvitse. Linkki toimii 90 päivää, ja rajat ovat [tällä sivulla](features/share-links)."
+			},
+			{
+				"question": "Millä Macilla se toimii?",
+				"answer": "Macilla, jossa on Applen siru ja macOS 15 tai uudempi. Se on ilmainen, myös työkäytössä."
+			}
+		],
+		"related": ["use/answer-a-ticket", "guides/slack-video-size", "guides/how-to-change-where-screenshots-save-on-mac"],
+		"audiences": ["support", "developers", "remote-teams", "qa", "agents"]
+	}
+}

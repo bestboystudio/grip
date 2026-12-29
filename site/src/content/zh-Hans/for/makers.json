@@ -1,0 +1,512 @@
+{
+	"agents": {
+		"title": "给用智能体写代码的人",
+		"description": "给 AI 编程用的 Mac 截图和录屏软件。截图上画支箭头，智能体就知道你指哪儿；等它做完，再让它录一段演示给你看。",
+		"lede": "AI 智能体（Agent）挪错了按钮。你打字说“是另一个”，它就把另一个也挪了。现在你描述起按钮来，严谨得像在起草合同。给它看屏幕吧。按下快捷键，拖个框，画一支箭头指着那个按钮，按 `⌘C`，再到对话里按 `⌘V` 粘贴。等它说做完了，就让它把做好的东西录给你看。",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "周视图日历上画了两支箭头。短的红箭头指着 Design review 日程，长的蓝箭头往上弯，绕过 Farmers market，指向 Launch day。",
+			"caption": "用两种颜色，一句“红的挪一下，蓝的别动”，就全说清楚了。"
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "给它看什么，跟它要什么",
+				"body": [
+					{
+						"list": [
+							"**它改错了地方。**按 `A`，[画一支箭头](features/arrow)，指着你说的那个。[从头到尾](use/show-your-agent)就四步。",
+							"**有两处不对，其中一处不急。**按 `R`，给急的那处[画个框](features/markup)，再按 `T`，在旁边写上“先改这个”。",
+							"**图里有客户的名字。**复制之前按 `B`，[把名字遮住](features/pixelate)，因为你粘贴的东西，模型也会收到。密码就干脆别框进来。",
+							"**它说做完了。**跟它要一段视频。它会在你的网页应用里把改动点一遍，再[把视频放进 Pull Request（PR）](use/pull-request-demo)。",
+							"**团队在那段视频下面评论了。**智能体能[读评论、改页面、再回复](use/agent-answers-comments)。回复先让它给你过目。",
+							"**你自己录了一段，太长了。**告诉智能体[剪掉哪里](use/agent-edits-your-video)，编辑器开着，看它一刀刀剪。"
+						]
+					}
+				]
+			},
+			{
+				"id": "words",
+				"title": "图下面写什么",
+				"body": [
+					"箭头说清了是哪儿，要怎么改，还得你来说。写“把这个改成蓝色”就够了，是哪一个，智能体看得见。要是写“把这个修一下”，它就只能猜，你到底看哪里不顺眼。",
+					"框的时候，把周围的页面也带上一点。有个标题或标签，智能体就能顺着它，在你的代码里找到地方。",
+					"有的菜单，点一下别处就关了。要说的是它，就先打开菜单，再按快捷键。画面定格时，[菜单还开着](guides/how-to-screenshot-an-open-menu-on-mac)。",
+					"能复制的报错信息，就当文字整段贴进去。截图留给复制不了的东西。"
+				]
+			},
+			{
+				"id": "film",
+				"title": "轮到智能体掌镜",
+				"body": [
+					"Grip 是一个 [MCP 服务器](glossary/mcp-server)，智能体用它，就跟用别的工具一样。加到 [Claude Code](agents/claude-code) 里，只要一行：",
+					{
+						"code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp"
+					},
+					"[Codex](agents/codex) 也有差不多的一行。[Grok Build](agents/cursor)（原 Cursor）和 [Devin Desktop](agents/windsurf)（原 Windsurf）要粘贴几行 JSON。要是你的智能体只有 shell，就用 [`grip` 命令](features/automation)，工具都一样。",
+					"然后跟它说：“用 Grip 把新的邀请表单录下来，链接放进 PR。”[步骤由智能体来写](features/agent-demos)，Grip 在一个你看不见的窗口里照着录，你接着干你的活。录完会有一个 MP4 和一个 GIF，要是 Grip 登录了，还有一个链接。",
+					"一段演示要是超过 45 秒还没录好，智能体收到的回答是 `running`，得再问一次。它要是没拿到视频就来交差，就让它再去问。",
+					"让它把步骤也存进你的仓库。下次改版以后，[把那个文件跑一遍](use/refresh-a-demo)就行，用不着智能体了。"
+				]
+			},
+			{
+				"id": "limits",
+				"title": "用 Grip 之前要知道的",
+				"body": [
+					"Grip 不会把你的屏幕给智能体看。它替智能体录网页，其余的由你来粘贴。Mac App、终端或者手机，得你自己按下录制。",
+					"不过，接上 Grip 以后，你在里面已有的录屏，智能体是读得到的。它读到的文字和画面，[都会发给它的模型](features/agent-editing)。",
+					"每段演示开始时都没有登录。你的 App 要是得先登录，就给智能体一个测试账户。",
+					"diff 还是得你来读。视频只告诉你，现在值不值得读。",
+					"还有，链接会用完。每个链接 90 天后失效，Grip 还在抢先体验阶段，每个月能上传 25 次。小改动，用 GIF 就够了。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "哪些智能体能用？",
+				"answer": "截图的话，能粘贴图片的都能用。在终端里，粘贴键可能是 `Ctrl+V`，[Claude Code](agents/claude-code) 就是这样。录演示和剪视频的话，支持 MCP 的，或者能运行 shell 命令的，都能用。每一个怎么设置，[这一页](agents)都有。"
+			},
+			{
+				"question": "录之前，它会先问我吗？",
+				"answer": "Grip 不会问。智能体所在的那个 App，可能会在调用 Grip 之前问你。点击都是真的，所以同意之前，先看一眼网址。"
+			},
+			{
+				"question": "要注册账户吗？",
+				"answer": "只有要链接时才要。Grip 免费，工作用也免费，需要搭载 Apple 芯片的 Mac，系统是 macOS 15 或更高版本。智能体要花多少钱，看它的开发商。"
+			}
+		],
+		"related": [
+			"use/show-your-agent",
+			"features/agent-demos",
+			"agents"
+		]
+	},
+	"developers": {
+		"title": "给开发者",
+		"description": "给开发者和程序员用的 Mac 录屏、截图软件。录代码演示，录 bug，讲解 PR，录完直接粘贴。",
+		"lede": "Pull Request（PR）的描述写到第三段了，你还在解释是哪个下拉菜单。录成视频，四秒就够。用 Grip，按下快捷键，拖个框，打开那个下拉菜单，再把视频粘贴到原来那三段的位置。这一页后面讲的，就是哪种文件该放哪儿。",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "capture",
+			"alt": "一个网页应用定格在 Grip 的浮层下面。红框标出一个输入框，一支带文字的箭头指着 Create project 按钮，区域旁边竖着一排标注工具。",
+			"caption": "画面已经定格，还什么都没复制。先画，再复制。"
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "录什么，放到哪儿",
+				"body": [
+					"这些全靠[一个快捷键](features/one-shortcut)，用你早就按惯的 `⇧⌘5` 也行。拖个框，要图就按 `⌘C`，要视频就按 `↩︎`。停止录制，还是按这个快捷键。",
+					{
+						"list": [
+							"**别人代码里的 bug。**刷新页面，[当着镜头让它再坏一次](use/bug-report)。在弹出的小卡片上点**复制**，把 MP4 粘贴到 issue 里。",
+							"**改动很大的 PR。**打开麦克风，点开 diff，[直奔最要紧的那个文件](use/pull-request-walkthrough)。按 `⌥⇧⌘D`，就有一支画笔，把那一行圈出来。",
+							"**README。**窗口缩小，字调大，运行命令，点 **GIF**。[文件](features/gif-export)不会超过 10 MB，要写的那行 Markdown，也在[完整步骤](use/readme-gif)里。",
+							"**按钮上的字写错了。**这种截图就行。按 `A`，[画支箭头](features/arrow)指着按钮，再按 `T`，在旁边写上对的字。"
+						]
+					}
+				]
+			},
+			{
+				"id": "keys",
+				"title": "你写代码时，别人看到什么",
+				"body": [
+					"给 Grip 打开 System & App Protection Override（macOS 27 之前叫“辅助功能”，27.3 之前叫“设备控制和数据访问”）以后，快捷键会显示成[键帽](features/keystrokes)。你按 `⌘P` 打开一个文件，谁都不用问是怎么做到的。打字不显示键帽，单独一个字母也算打字。所以你要是演示 Vim，大家会看到好多个 `Esc`，别的就没什么了。",
+					"构建太慢的话，在编辑器里，构建开始的地方按一下 `C`，结束的地方再按一下 `C`。右键点中间这个片段，把[“速度”](features/speed)设为 8×。两分钟的进度条，十五秒就走完。",
+					"发出去之前，看看有没有哪个终端里露着 token。截图里，按 `B` [打码](features/pixelate)。视频里，到编辑器里[加个遮罩](features/video-blur)。遮完了，token 也还是要换。"
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "过阵子又得重录的演示",
+				"body": [
+					"你的 App 要是网页，点击步骤就可以放在仓库里。把网址和步骤写进一个 JSON 文件，把 [`grip` 命令](features/automation)加到 `PATH` 里，它就会在一个你看不见的窗口里录下页面。",
+					{
+						"code": "grip record_demo < demos/invite.json"
+					},
+					"录完会有一个 MP4 和一个 GIF。要是有人改了按钮的名字，跑到那里就会停下，告诉你是哪一步。怎么设置，看[这篇教程](guides/how-to-record-a-web-demo-from-the-terminal)。也可以让[你的 AI 智能体（Agent）](features/agent-demos)来写步骤，反正按钮也是它写的，再让它[把视频放进 PR](use/pull-request-demo)。"
+				]
+			},
+			{
+				"id": "limits",
+				"title": "还得你自己写的",
+				"body": [
+					"Grip 录的是你的屏幕、点击和按键。控制台和网络面板，得开着，又在框里，才会录进去。堆栈信息也要当文字贴一份，视频里的行号，谁也复制不出来。",
+					"往 PR 里放视频之前，先看看大小。**复制**只保证不超过 20 MB，而仓库要是用 GitHub 的免费版，[上限是 10 MB](guides/github-pull-request-video-size)。从编辑器导出时，可以[把大小设为 10 MB](features/file-size)。",
+					"还有，分享链接是给这周的评审用的，90 天后就失效。提交信息不会失效，所以为什么这么改，写在那里。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "能从 Raycast 或脚本开始录吗？",
+				"answer": "能。`open \"grip://record?mode=window\"` 会打开浮层，再由你自己开始录。脚本没法背着你让 Grip 录屏。Raycast 怎么设置，看[这篇教程](guides/how-to-start-a-screen-recording-from-raycast)。"
+			},
+			{
+				"question": "我的代码会传到网上吗？",
+				"answer": "只有你自己，或者你接上的智能体生成链接时，才会。录制、剪辑和导出都在你的 Mac 上完成，**复制**是把文件放进剪贴板。"
+			},
+			{
+				"question": "能自己构建吗？",
+				"answer": "能。代码[在 GitHub 上](https://github.com/bestboystudio/grip)，许可证是 AGPL-3.0，构建需要 Node 24、Rust 和 Xcode 命令行工具。现成的 App 也免费，工作用也一样。不管哪种，都需要搭载 Apple 芯片的 Mac，系统是 macOS 15 或更高版本。"
+			}
+		],
+		"related": [
+			"use/pull-request-walkthrough",
+			"features/automation",
+			"guides/github-pull-request-video-size"
+		]
+	},
+	"founders": {
+		"title": "给独立创业者",
+		"description": "给独立开发者和创业团队的免费 Mac 录屏软件。产品演示、落地页的循环视频、回复客户的短视频，不请设计师，自己就能做。",
+		"lede": "从周一起，你又兼管起视频部，也没人问过你愿不愿意。落地页上，该放演示的地方还是一块灰色方框，你已经绕着它走了一个星期。把产品录一遍，就像演示给朋友看那样，让缩放跟着你的点击走。Grip 免费，至少不用多报一张发票。",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "页面上列着一次次部署。光标滑向 Deploy 按钮，点击时画面推近，列表最上面的新构建从 Building 变成 Ready。",
+			"caption": "有人在用一个产品，一共五秒。自动缩放开着，所以这个缩放不是谁手动加的。"
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "先做哪一个",
+				"body": [
+					"先填那块灰色方框，因为天天有人看见它。在 App 里做一件事，最后回到开始时的画面，[视频就能循环播放](use/landing-page-loop)。看着太素的话，就在“背景”标签页里[套个 MacBook](features/device-frames)。",
+					"接着是发布视频。先在“设置”里打开[自动缩放](features/auto-zoom)，你不去打开，它就一直关着。产品是用来做什么的，就演示那一件事，边点边讲。从第一下点击到导出文件，[步骤都在这里](use/launch-video)。",
+					"再下一个，跟营销没有关系。有人写信来问导出在哪儿，这个问题你早就答过。照着做一遍，录下来，在弹出的小卡片上点**复制**，[把视频粘贴到回信里](use/answer-a-ticket)。编辑器都不用开。",
+					"没有东西要发布的那一周，[给刚做好的东西截张图](use/post-your-progress)，也能发一条。"
+				]
+			},
+			{
+				"id": "look",
+				"title": "让人看出是同一家公司",
+				"body": [
+					"这几段视频，前后会隔上几个月。做到第三段，你早忘了当初用的是哪种蓝。所以第一段看着满意了，就到“预设”标签页里点**保存当前外观**，再打开新预设旁边的 ⋯ 菜单，选**用于新录屏**。下一段视频，一上来就是同样的[壁纸、圆角和阴影](features/backgrounds)。",
+					"要发到用方形或竖屏视频的平台，就[把同一段录屏导出成那种比例](use/one-take-every-feed)。画面会[跟着光标走](features/every-format)，宽屏录屏的左右两边会落到画面外。要是得让人看到整个窗口，就点**裁剪**，选好比例，再选**完整显示**。竖屏视频里，窗口会因此变小，里面要是有小字，就发宽屏的那版。"
+				]
+			},
+			{
+				"id": "limits",
+				"title": "什么时候要用别的 App，或者找个人",
+				"body": [
+					"Grip 没有标题画面，不带音乐，也不能把两段录屏接在一起。想先来个黑底的 logo，就录完再到 iMovie 里加。",
+					"该说什么，它也没法告诉你。要是看过产品的人都问同一个问题，视频一开头就回答它。",
+					"还有，别拿[分享链接](features/share-links)撑起你的网站。Grip 在抢先体验阶段，链接免费，但每个月只能上传 25 次，每个链接 90 天后失效。网站上的 MP4，自己托管。链接适合发给投资人，[把这个月的数字讲一遍](use/walk-investors-through-numbers)。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "公司用也免费吗？",
+				"answer": "免费，商业用途也一样。不用订阅，没有水印，只有生成链接才要注册。需要搭载 Apple 芯片的 Mac，系统是 macOS 15 或更高版本。Mac 上的免费录屏软件，[这篇教程](guides/free-screen-recorders-mac)里有对比。"
+			},
+			{
+				"question": "我的产品是 iPhone App，能用 Grip 录吗？",
+				"answer": "能，接上数据线就行。录的是手机自己的屏幕，录完再[套上 iPhone 边框](use/show-your-iphone-app)。你点了哪里，手机不会告诉 Mac，所以缩放要手动加。"
+			},
+			{
+				"question": "我从来没剪过视频，从哪儿开始？",
+				"answer": "从两头开始。把片段的开头拖到有动静的地方，另一头也一样。中间哪句说错了，就[在文字稿里删掉它](features/edit-by-transcript)（不支持中文语音）。哪一步都能按 `⌘Z` 撤销。"
+			}
+		],
+		"related": [
+			"use/launch-video",
+			"use/landing-page-loop",
+			"guides/free-screen-recorders-mac"
+		]
+	},
+	"designers": {
+		"title": "给设计师",
+		"description": "给设计师用的 Mac 录屏软件。录下原型演示，让设计意见直接落在视频上；哪段间距做错了，也能量给人看。",
+		"lede": "“能不能再大气一点？”你一个像素一个像素地调了一下午，下面就这一条评论。这种话，拦是拦不住的。但你可以发一段原型的视频过去，每条评论都落在某一秒，还能指着画面上的某一处。这样你至少知道，要大气的是哪儿。",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "截图区域正沿着一个窗口拉开。圆形放大镜放大了窗口的一角，蓝线标出窗口离区域边缘有多少像素。",
+			"caption": "拖的时候，蓝线会数出窗口四周的留白。按住 `⇧`，两边就一样宽。"
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "从原型到做出来的页面",
+				"body": [
+					"想听听意见，就打开麦克风，录下自己走一遍原型的过程。走到拿不准的地方，按 `⌥⇧⌘D`，[把它圈出来](features/draw-while-recording)，把问题说出来。录完，在弹出的小卡片上点**链接**，把[链接](features/share-links)发给大家。比“觉得怎么样？”管用的问法，[这一页](use/design-review)有好几个。",
+					"页面做出来了，有张卡片偏高，那就量一量。按下快捷键，拖个框，把框的一条边拉过那段间距，[一条蓝线](features/exact-area)会替你数像素。在 Retina 屏幕上，[先除以二](use/prove-a-layout-gap)，再跟设计稿比。按 `T`，把数字写在间距旁边，按 `⌘C`，粘贴到工单里。",
+					"要是那个界面还不存在，大家又正在开会，就在“演示”里按 `2`，[在白板上画出来](use/sketch-on-a-blank-board)。"
+				]
+			},
+			{
+				"id": "motion",
+				"title": "要说的是怎么动",
+				"body": [
+					"你要的菜单，快到位时会慢下来。做出来的看着不对劲，可你还没说出哪里不对，它就过去了。录下它打开的过程，修剪到只剩那半秒，[用 0.25× 播放](use/catch-a-glitch)。它是慢慢停下，还是一下子刹住，这回你们都看得见。",
+					"原型也照样来一遍，两段视频放进同一张工单。"
+				]
+			},
+			{
+				"id": "look",
+				"title": "放进幻灯片和作品集",
+				"body": [
+					"幻灯片上一个竖长的方块，说它是什么都行。录完后，在[“设备边框”](features/device-frames)里选 iPhone，[它就是一部手机](use/show-your-iphone-app)。iPad 和 MacBook 也有，后面还能放[你自己的背景图](features/backgrounds)。",
+					"原型要是跑在真手机上，就[接上数据线](features/record-iphone)，直接录手机的屏幕。浏览器窗口里看得清清楚楚的字，到了手机上可能小得很，这样录，客户也看得出来。"
+				]
+			},
+			{
+				"id": "limits",
+				"title": "还得靠设计工具的",
+				"body": [
+					"想知道别人找不找得到菜单，就把原型递过去，在旁边看着。视频只能证明，你找得到。",
+					"Grip 数的是屏幕上的东西，你的设计稿，它从没见过。它会告诉你是 12，而应该是 16，得你自己知道。",
+					"设备边框都是正面的，每种设备一款。想要斜着飘在空中的笔记本电脑，得用 3D 工具。另外，录制时用的画笔是红色的。在编辑器里可以把笔迹全部隐藏，但没法只去掉一个圈。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "颜色准吗？",
+				"answer": "用 `⌘C` 复制的截图，准，Mac 显示的 Display P3 颜色会原样留着。视频是 sRGB，在编辑器里美化过的截图也是，所以超出 sRGB 的强调色，会没那么鲜亮。GIF 每帧最多 256 种颜色，别拿它判断渐变好不好看。"
+			},
+			{
+				"question": "客户要注册才能评论吗？",
+				"answer": "不用。在浏览器里打开链接，直接写就行。新录的视频，在小卡片上生成的链接，谁拿到都能打开。只想让客户看到的话，就点**编辑**，在**分享**里生成[私密链接](use/send-a-private-link)。"
+			},
+			{
+				"question": "能配合我的设计工具用吗？",
+				"answer": "能，因为 Grip 录的是屏幕，上面开着哪个 App 都行。也正因为这样，它读不了你的图层，也没法把评论写进你的文件。Grip 免费，工作用也免费，需要搭载 Apple 芯片的 Mac，系统是 macOS 15 或更高版本。"
+			}
+		],
+		"related": [
+			"use/design-review",
+			"use/prove-a-layout-gap",
+			"features/device-frames"
+		]
+	},
+	"product-managers": {
+		"title": "给产品经理",
+		"description": "给产品经理用的 Mac 录屏软件。录一遍功能流程，画出要改的地方；上线以后，再做一段产品更新视频。",
+		"lede": "这个功能到现在只放映过一场，在你脑子里，反响好极了。其他人拿到的，是一张工单。打开现在的流程，录下自己走一遍的过程，把该改的地方画出来。这段给做功能的人看。等它上线了，再录一段真的，给花钱的人看。",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Grip 编辑器里打开着一段录屏。左边的文字稿里，三个语气词划掉了；右边的预览里，放大镜罩在一个按钮上；时间线横在最下面。",
+			"caption": "编辑器里的一段讲解。划掉的词，视频里也没了。"
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "给做功能的人",
+				"body": [
+					"把视频放在[需求文档的最上面](use/show-the-flow-you-want)，排在条目前面。录的时候按 `⌥⇧⌘D`，就有[一支红笔](features/draw-while-recording)。把要去掉的那一步划掉，说说换成什么。",
+					"然后再走一遍，这回当一个漏填了一栏的客户。这种情况，工单里常常忘了写。",
+					"新界面要是还停在线框图，就没什么可录的。按下快捷键，框住线框图，按 `T` [在图上写字](features/markup)。"
+				]
+			},
+			{
+				"id": "customers",
+				"title": "给花钱的人",
+				"body": [
+					"更新说明上写着“筛选更快了”。录一段筛选的过程，修剪到[见效的那一刻](use/changelog-clip)，放在这行字旁边。春天就来提过这个要求的客户，也可以拿它来回复。",
+					"有时候，新东西就是大表格里的一个数字。在编辑器里按 `Z`，把“类型”设为[“放大镜”](features/glass-loupe)。那个数字会变大，周围的表格原地不动，大家看得出自己在哪一行。"
+				]
+			},
+			{
+				"id": "cut",
+				"title": "话说多了怎么办",
+				"body": [
+					"本来打算讲三分钟，结果讲了九分钟，因为你老在回答没人问的问题。在弹出的小卡片上点**编辑**，打开[“文字稿”标签页](features/edit-by-transcript)，点**转写**（不支持中文语音）。接下来就能[边读边剪](use/cut-the-rambling)：选中一句，按 `Delete`，视频里的那一段也就没了。",
+					"**剪掉语气词**会把“um”都找出来，再点**剪掉**，就都没了。第一次转写，要下载一个约 670 MB 的语音模型，所以别等到评审前五分钟，才头一回试。"
+				]
+			},
+			{
+				"id": "limits",
+				"title": "视频替不了的",
+				"body": [
+					"条目还是要写。没人会在视频里拖来拖去，就为了找一句“最多 50 行”，所以数字和按钮上的字，都写进需求文档。",
+					"销售和研发想要的正好相反，一段视频定不下来。把两边拉到一个会上，听他们讲，[在共享的屏幕上画](use/draw-on-a-call)。",
+					"还有，谁看过，你是查不到的。[链接](features/share-links)只记观看次数，不记名字。非得知道某个人看没看，就直接问。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "整个团队都得用 Mac 吗？",
+				"answer": "只有录的人才得用，而且要搭载 Apple 芯片，系统是 macOS 15 或更高版本。Grip 对每个人都免费，工作用也免费。其他人在浏览器里打开链接就行，不注册也能在上面评论。"
+			},
+			{
+				"question": "链接已经发出去了，还能换里面的视频吗？",
+				"answer": "你自己录的，不能换，新剪的一版会有新链接。要是 [AI 智能体（Agent）录的演示](features/agent-demos)，它可以[把评论处理完](use/agent-answers-comments)，再把下一版放到原来的链接上。"
+			},
+			{
+				"question": "功能还没公布，发链接够安全吗？",
+				"answer": "新录的视频，在小卡片上生成的链接，谁拿到都能打开。到编辑器的**分享**里，可以生成[私密链接](use/send-a-private-link)，只有你的团队和你发给的人能看。但视频还是会上传到 bestboy.dev。要是这样也不行，就导出 MP4，跟需求文档放在一起。"
+			}
+		],
+		"related": [
+			"use/show-the-flow-you-want",
+			"use/changelog-clip",
+			"features/edit-by-transcript"
+		]
+	},
+	"qa": {
+		"title": "给测试和 QA",
+		"description": "给测试和 QA 用的 Mac 录屏软件。录 bug 时，点击和按键都看得见；也能截图标注，直接粘贴到工单里。",
+		"lede": "工单又回到你这一列，上面写着“我这边没问题”。你又试了一遍，确认一下。设好筛选，返回，再设一次，列表空了。前后六秒。用 Grip 把这六秒录下来，每一下点击都在里面，粘贴到那条评论下面。对着一段正在出错的视频，“我这边没问题”就不太写得出口了。",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "有人拖着一个角，框住一个窗口。按住 Shift 键时，画面底部会出现一个 Shift 键帽，松手就消失。",
+			"caption": "底部会出现 `⇧`，是因为有人正按着它。在你的工单里，大家漏掉的就是这一步。"
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "什么样的 bug，放什么",
+				"body": [
+					{
+						"table": {
+							"head": [
+								"bug",
+								"工单里放什么"
+							],
+							"rows": [
+								[
+									"要走四步才出现",
+									"[从干净的页面录起的视频](use/bug-report)"
+								],
+								[
+									"得按住一个键",
+									"[显示在画面上的按键](use/show-the-keys-that-break-it)，就在点击旁边"
+								],
+								[
+									"闪一下就没了",
+									"[同样那半秒，用 0.25× 播放](use/catch-a-glitch)"
+								],
+								[
+									"差了四个像素",
+									"[写着数字的截图](use/prove-a-layout-gap)"
+								],
+								[
+									"只在手机上有",
+									"[iPhone 自己的屏幕](use/iphone-bug)，接数据线录"
+								],
+								[
+									"在客户的账户里",
+									"上面哪种都行，[把名字遮住](use/hide-customer-data)"
+								]
+							]
+						}
+					},
+					"那四个像素，你拖动区域时，[一条蓝线](features/exact-area)会替你数。要是走好几分钟才到 bug 那儿，路上的过程就留着，[用 8× 放过去](features/speed)。",
+					"[点击](features/click-effects)从第一段录屏起就会显示。[按键](features/keystrokes)要给 Grip 打开 System & App Protection Override（macOS 27 之前叫“辅助功能”，27.3 之前叫“设备控制和数据访问”）以后才显示，所以第一天就打开它。录的时候要是没打开，那一段里就没有按键，事后补不回来。"
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "等它修好了",
+				"body": [
+					"菜单栏的**最近使用**里，留着最近一百份截图和录屏，第一次录的那段就在里面。先看一遍，好按同样的顺序做同样的步骤，然后再录一次。这下，工单里修之前、修之后都有了。",
+					"要是网页，就不用每次都自己点。[`grip` 命令](features/automation)会照着一份步骤清单录页面，有按钮不在了，就报错停下。不过，它不是测试套件。它只知道自己点到了，总价算得对不对，还得你来看。"
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Grip 抓不到的",
+				"body": [
+					"Grip 里只有你按下录制以后的事。一天才出现一次的 bug，就先开始录，照常测你的，录完再[把多余的剪掉](features/keyboard-timeline)。磁盘要留意一下。空间快用完时，Grip 会提醒你；可用空间不到 1 GB，它就不会开始录。",
+					"构建号、浏览器和控制台日志，它都不会记，工单也不会替你提。你把视频粘贴进去，这些自己写。",
+					"另外，Grip 需要搭载 Apple 芯片的 Mac，系统是 macOS 15 或更高版本。它录的是这台 Mac，或者[接着数据线的 iPhone 或 iPad](features/record-iphone)。Windows 或安卓上的 bug，得用别的录屏软件。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Jira 收得下这个文件吗？",
+				"answer": "收得下。**复制**给你的 MP4 不超过 20 MB，而 Jira 最大能收 1 GB，除非管理员改过。细节看[这一页](guides/jira-video-size)。"
+			},
+			{
+				"question": "我的测试密码会录进视频吗？",
+				"answer": "不会显示成键帽，你在密码框里输入的内容，Grip 也不保存。你输入的其他文字，会留在这台 Mac 上的项目里。所以附上 MP4 就好，别把项目发出去。"
+			},
+			{
+				"question": "能写进我们的测试计划吗？",
+				"answer": "能。`grip://record?mode=window` 这个链接会打开浮层，测试的人不用知道该选哪种模式。录还是要自己开始，Mac 上也得装好 Grip。Grip 对每个人都免费，工作用也免费。"
+			}
+		],
+		"related": [
+			"use/bug-report",
+			"use/catch-a-glitch",
+			"guides/jira-video-size"
+		]
+	},
+	"open-source-maintainers": {
+		"title": "给开源项目维护者",
+		"description": "给你的 GitHub 项目录一段演示，做成 GIF 放进 README。这款 Mac 录屏软件，自己也是开源的。",
+		"lede": "你的工具能打印出整棵依赖树，带颜色，体积大的包还标成红色。你的 README 写着：“一个查看依赖的命令行工具”。它有多好用，得先装上才知道。或者，让人看它跑一遍。录十秒终端，把 GIF 放在安装命令上面。录它的这个软件，也是开源的。",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Grip 自己的 README 里那段演示。光标移到 Deploy 按钮上，按下，画面跟过去；列表最上面的构建从 Building 变成 Ready，画面再拉远。",
+			"caption": "我们自己的 README，最上面放的就是这段。一共五秒，从哪儿开始就在哪儿结束，所以能循环播放。"
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "哪些地方，一张图能省你打字",
+				"body": [
+					"README 排第一。终端缩小，字调大，把工具跑一遍，在弹出的小卡片上点 **GIF**。[文件不会超过 10 MB](features/gif-export)，当附件上传的图片，[GitHub 最大也就收这么大](guides/github-readme-video-size)。每一步怎么做，连那行 Markdown，[README 那一页](use/readme-gif)都有。",
+					"再就是那个老有人新开 issue 来问的问题。对方找不到那个设置，而你清楚得很，它就在那儿。按下快捷键，拖个框，按 `A` 画支箭头指着它。[写字和画框](features/markup)，也是各按一个键。按 `⌘C` 复制，粘贴到评论里。下次再有人问，就贴那条评论的链接。",
+					"更新说明里，挑一个大家盼着的改动，[录给人看](use/changelog-clip)。升级依赖那几条，写成文字就行。",
+					"你也可以跟别人要图。在 Pull Request（PR）模板里加一行：“如果改动在屏幕上看得见，请附上一段录屏。”用哪个 App 录，都没关系。"
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "演示和代码放在一起",
+				"body": [
+					"你的项目要是网页应用，演示就可以是仓库里的一个文件。里面写着打开哪个页面，点哪些地方，[`grip` 命令](features/automation)会照着录。",
+					{
+						"code": "grip record_demo < demos/quickstart.json"
+					},
+					"工具栏挪了位置，就再跑一遍，提交新的 GIF。[文件里写什么，看这里](use/refresh-a-demo)。你的 AI 智能体（Agent）也能[写好文件，再录好](features/agent-demos)。命令行工具或者 Mac App，还是得你自己录。"
+				]
+			},
+			{
+				"id": "license",
+				"title": "说说我们自己的开源",
+				"body": [
+					"Grip 的代码[在 GitHub 上](https://github.com/bestboystudio/grip)，许可证是 AGPL-3.0，所以你可以看，可以构建，也可以 fork。许可证不包括 Grip 和 Bestboy 这两个名字，也不包括它们的 logo，所以 fork 出来的版本，得另起一个名字。",
+					"外面的人提的 PR，我们不收。要是因为这个你不想用了，早点知道更好，Mac 上其他的开源录屏软件，[这篇教程](guides/open-source-screen-recorders-mac)里都有。issue 是开放的，要是哪个缩放落错了地方，我们真的想知道。"
+				]
+			},
+			{
+				"id": "limits",
+				"title": "谁用不了",
+				"body": [
+					"用 Linux 和 Windows 的贡献者用不了。Grip 需要搭载 Apple 芯片的 Mac，系统是 macOS 15 或更高版本。命令行里也一样，所以 Linux 的 runner 没法在每次推送后替你录演示。",
+					"另外，GIF 下面的文字要留着。图里的内容搜不到，而且在 GitHub 上，谁都可以[关闭动图的自动播放](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings)。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Grip 会往回传数据吗？",
+				"answer": "会传使用统计，比如“录完了一段”，你录的内容绝不会传。想关掉，就去“设置”，或者设 `DO_NOT_TRACK=1`。相关代码在 `electron/usage.ts`，其他会联网的事，[这一页](features/private-by-design)都列着。"
+			},
+			{
+				"question": "GIF 上有水印吗？",
+				"answer": "没有，做 GIF 也不用注册。你的项目就算赚钱，也一样免费。"
+			},
+			{
+				"question": "是不是用视频比用 GIF 好？",
+				"answer": "要讲话，或者超过一分钟，就用视频。GIF 没有声音，一长就很大。两种的上限，[这篇教程](guides/github-readme-video-size)里都有。"
+			}
+		],
+		"related": [
+			"use/readme-gif",
+			"guides/open-source-screen-recorders-mac",
+			"guides/github-readme-video-size"
+		]
+	}
+}

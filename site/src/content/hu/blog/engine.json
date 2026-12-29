@@ -1,0 +1,293 @@
+{
+	"how-a-take-survives-a-power-cut": {
+		"title": "Hogyan él túl egy felvétel egy áramszünetet",
+		"description": "Miért nem nyílik meg egy videófájl összeomlás után, hogyan segít ezen a Grip egy másodpercenként kiírt kis listával, és mit nem tudtunk még kipróbálni.",
+		"lede": "Elmegy az áram, és vele a Maced is. Már egy órája ment a felvétel. Amikor visszajön, ott egy fájl a lemezen, méghozzá nagy, szóval benne kell lennie annak az egy órának. Duplán kattintasz rá, és a lejátszó nem nyitja meg. A képpel nincs semmi baj. Az a lista hiányzik, ami megmondja, mi hol van.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "list",
+				"title": "A lista a végén",
+				"body": [
+					"Egy MP4-fájlnak két része van. Az egyik az adat, tömörített képek vagy hangok hosszú sora. A másik egy lista arról, mi van az adatban: az 1. képkocka ennél a bájtnál kezdődik, és ilyen hosszú, a 2. képkocka meg amott kezdődik. A szabvány ezt a listát `moov` boxnak hívja. Nélküle a lejátszó nem tudja, hol ér véget az egyik képkocka, és hol kezdődik a következő.",
+					"A teljes listát csak akkor ismered, amikor megvan az utolsó képkocka. Ezért általában akkor írják ki, amikor leállítod a felvételt. Ha a Mac előbb meghal, a lista sosem készül el, te pedig ott maradsz egy órányi jó videóval, amit semmi sem tud elolvasni."
+				]
+			},
+			{
+				"id": "fragments",
+				"title": "Másodpercenként egy rövid lista",
+				"body": [
+					"Az MP4-szabványban van erre egy kiskapu, a töredék (fragment). Kiírsz egy kis darab videót és hozzá egy rövid listát, aztán a következő darabot meg annak a listáját. Ha az egész megáll, minden darab, ami megkapta a listáját, még lejátszható.",
+					"A fájljainkat az Apple `AVAssetWriter` osztálya írja, és ha kéred, így csinálja. Mi másodpercenként kérünk egy listát:",
+					{
+						"code": "/// Seconds between movie fragments: the most a crash can lose.\nconst FRAGMENT_SECS: f64 = 1.0;\n\nw.setMovieFragmentInterval(CMTime::with_seconds(FRAGMENT_SECS, 600));"
+					},
+					"A képernyő, a kamera, a mikrofonod és a Mac saját hangja egy-egy fájlt kap, és mind így íródik. Csinálhattunk volna minden darabhoz egy új kis fájlt is. De három órányi felvételből több tízezer lenne, és azokat lassú másolni és biztonsági mentésbe tenni.",
+					"Az egérrel és a billentyűkkel könnyebb a dolgunk. Ezek egy szövegfájlba kerülnek, minden mozdulatodhoz egy sor, és a fájl másodpercenként négyszer frissül. Ha az utolsó sor kettészakadt, a Grip átugorja."
+				]
+			},
+			{
+				"id": "still",
+				"title": "Amikor semmi sem mozdul",
+				"body": [
+					"A macOS csak akkor küld új képet, ha valami változik a képernyőn. Beszélj tíz percig egyetlen diáról, és nincs mit kiírni. Egy összeomlás után a videó ott érne véget, ahol utoljára mozdult valami, tíz perccel hamarabb, mint a hangod.",
+					"Ezért amíg a képernyő áll, a Grip fél másodpercenként újra kiírja az utolsó képet. A fájl tovább nő, és olyan hosszú lesz, amilyennek lennie kell."
+				]
+			},
+			{
+				"id": "launch",
+				"title": "Mi történik, amikor újra megnyitod a Gripet",
+				"body": [
+					"Ha egy felvétel rendesen ér véget, kap egy `project.json` nevű fájlt. A Grip induláskor olyan felvételeket keres, amelyekben van videó vagy hang, de ilyen fájl nincs. Azok szakadtak félbe.",
+					"Minden fájlt az elejétől olvas, amíg valami szakadtat nem talál, és visszavágja az utolsó ép képkockáig. Ha az utolsó lista a fájl végén túlra mutat, az Apple saját olvasója az egészet visszadobja, és egyetlen elszakadt másodperc magával viszi az egész órát.",
+					"Aztán a Grip átmásolja a képkockákat egy rendes MP4-be, egyetlen teljes listával. Semmit sem tömörít újra, így a kép pontosan az, amit felvettél. A szakadt fájlt csak akkor cseréli le, ha a másolás sikerült. Ha a Mac a javítás közben is meghal, a következő induláskor elölről kezdi.",
+					"Ezután a felvétel megnyílik a szerkesztőben, ezzel a sorral: „A Grip váratlanul kilépett, de ezt a felvételt helyreállította.”"
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Hogyan teszteljük",
+				"body": [
+					"Az egyik tesztünk egy másik folyamatban indít el egy felvételt, ad neki nagyjából három és fél másodpercet, aztán kilövi a `kill -9` paranccsal. A folyamatnak esélye sincs rendet rakni maga után. Ami marad, annak le kell játszódnia, és legalább két másodpercnek meg kell lennie belőle.",
+					"Egy másik teszt szándékosan szakadt fájlokat gyárt. Fog egy félbeszakadt felvételt, és újra elvágja: a fájl minden boxának a szélén, kilenc bájttal beljebb, a felénél, és egy képkocka közepén. Minden vágás után lefuttatja a javítást, és számol. Minden ép képkockának ott kell lennie, és semmi másnak.",
+					"A módosításaidnak saját tesztjük van. Egy szkript újra meg újra elment egy projektet, mi pedig egy véletlen pillanatban kilőjük, százszor. A lemezen vagy a régi verziónak kell lennie, vagy az újnak, a kettő keverékének soha. Azért működik, mert a Grip külön fájlba írja az új verziót, az `F_FULLFSYNC` hívással visszaigazoltatja a lemezzel, és csak utána cseréli ki a kettőt."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Amit nem tud megígérni",
+				"body": [
+					"Teszt közben még sosem húztuk ki a dugót. Ha csak a Grip hal meg, a macOS tovább fut, és kiírja a végét annak, amit a Grip átadott neki. Ha elmegy az áram, ezt senki sem teszi meg. Hogy a videó a lemezre kerüljön, azt az `AVAssetWriter` intézi, és nem mértük meg, mennyire maradhat le. A „nagyjából egy másodperc” tehát összeomlásra igaz. Áramszünet után ugyanaz a javítás fut le azon, ami eljutott a lemezig, és lehet, hogy több hiányzik.",
+					"A legeleje is gyenge pont. Amíg az első lista nincs kiírva, nincs mit megjavítani.",
+					"A Grip ráadásul a leállításkor jegyzi fel, milyen sűrűn vannak a képernyődön a pixelek, úgyhogy egy félbeszakadt felvételnél ez hiányzik. A javítás a fő képernyődből indul ki. Ha másfajta képernyőt vettél fel, az automatikus zoom félreértheti, mekkora a szöveged, és azokat a zoomokat talán jobb kézzel beállítanod.",
+					"És mindez egyetlen lemezen van. Ha maga a lemez hal meg, nem tudunk segíteni."
+				]
+			}
+		],
+		"related": [
+			"features/safe-takes",
+			"use/record-a-lesson",
+			"blog/one-time-map"
+		]
+	},
+	"one-time-map": {
+		"title": "Egyetlen időtérkép, és nem csúszik el a felirat",
+		"description": "Vágás után elcsúszik a felirat, ha a szerkesztő minden része maga számol. A Gripben mind ugyanazt a kis fájlt kérdezi. Megmutatjuk, hogyan működik.",
+		"lede": "Kiveszel tíz másodpercet a közepéből, és jobb lesz tőle a videó. Aztán a vágás után a felirat tíz másodpercet késik, és a rossz mondat alatt jelenik meg. A zoom, amit a Mentés gombra tettél, most az oldal egy üres sarkát mutatja. Mind ott ül még, ahol a vágás előtt ült.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "A Grip szerkesztője, benne egy rövid demó. Az átiratban két um és egy ah át van húzva. Az idővonalon négy klip van, mindhárom vágásnál egy narancssárga olló, a klipek fölött két zoom, alattuk sorokban a billentyűk és a szavak.",
+			"caption": "Három vágás, négy klip. A zoomok, a billentyűk és a szavak mind előrébb jöttek, hogy ne maradjon hézag."
+		},
+		"sections": [
+			{
+				"id": "clocks",
+				"title": "Két óra",
+				"body": [
+					"Egy megvágott videónak két órája van. A felvétel másfél percénél azt mondtad, „kattints a Mentésre”, és ez már mindig így lesz. De ha előtte kivágsz tíz másodpercet, a néződ 1:20-nál hallja. Játszd le az elejét dupla sebességgel, és még hamarabb hallja.",
+					"Mindennek át kell tehát jutnia a felvétel órájáról a videóéra: a feliratnak, a zoomoknak, a képen látszó billentyűknek, a hangodnak. Az olyan szerkesztőkben, mint a miénk, ezek általában külön-külön számolnak, és mindegyik növeszt magának egy saját hibát. A feliratfájl megfeledkezik a vágásokról. Sok vágás után a mikrofon elcsúszik a képtől. A zoomok arrébb mennek, ha egy klip hosszabb lesz."
+				]
+			},
+			{
+				"id": "recording",
+				"title": "Minden a felvétel idejét őrzi",
+				"body": [
+					"A Gripben semmi, amit hozzáadsz, nem tudja magáról, mikor jön a videóban. Egy zoom úgy van eltárolva, hogy „a felvétel 1:29 és 1:33 közötti része”. Ugyanígy az átirat minden szava, minden elmosott terület, minden kattintás és minden lenyomott billentyű. Még a lejátszófejet is így mentjük el.",
+					"Amikor vágsz, ezek közül semmi sem változik. A klipek listája változik, vagyis azoké a daraboké, amiket megtartottál. Mindegyiknek van egy eleje és egy vége a felvételben, meg egy sebessége. A fenti képen négy van belőlük, és az áthúzott szavak azért vannak még ott az átiratban, mert a felvételben is ott vannak."
+				]
+			},
+			{
+				"id": "map",
+				"title": "A térkép",
+				"body": [
+					"A két óra között egy `timemap.ts` nevű kis fájl ül. Hogy tudja, hová kerül egy klip a videóban, összeadja az előtte lévőket:",
+					{
+						"code": "for (const c of clips) {\n  outStarts.push(t)\n  t += (c.end - c.start) / c.speed\n}"
+					},
+					"Két dolgot lehet tőle kérdezni. Amikor a Grip a videó 0:45-ös pillanatát rajzolja, azt kérdezi meg, a felvétel melyik pillanata megy ott. Amikor egy feliratot helyez el, fordítva kérdez: mikor hangzik el ez a szó? Erre az is lehet a válasz, hogy „soha”, mert kivágtad. Ha megkettőztél egy klipet, akkor több helyen, és minden másolat mutatja a maga feliratát, kattintáseffektjeit, billentyűit és azt, amit rárajzoltál.",
+					"Az előnézet és az exportálás is ezt a fájlt kérdezi. Ezt kérdezi a felirat, az `.srt` fájl, a hang, az idővonal, és az AI-ügynök is, amelyik helyetted vágja a videót. A tetején ott egy megjegyzés annak, akinek éjfélkor támad egy okos ötlete: „Ezt a leképezést máshol soha ne írd meg újra.”"
+				]
+			},
+			{
+				"id": "edges",
+				"title": "Egy vágás mellett",
+				"body": [
+					"A „soha” a kattintásoknál tévedésnek bizonyult. Amikor kattintasz, a Grip mutathat egy kis effektet, ami nagyjából fél másodpercig tart. Mondjuk kivágtad azt a részt, ahol a gombot kerested, és a vágás egy pislantással a kattintás után ért véget. A kattintás pillanata eltűnt, vele az effekt is, és a videóban egy oldal magától nyílt ki.",
+					"November óta az, ami az effektből hátravan, közvetlenül a vágás után még lejátszódik. A lenyomott billentyűkkel ugyanez a helyzet.",
+					"A szavaknak más szabály kell. Ha egy vágás átmegy egy szó közepén, a felirata csak akkor látszik, ha a szónak több mint a felét hallani. Ha pedig kivágsz egy „um”-ot egy mondatból, a sor egyben marad.",
+					"Gyorsnak is kell lennie. Amíg egy klip szélét húzod, az idővonalon minden képkockánál minden új helyre kerül. Ezért a térkép nem megy végig egyesével a klipeken. Megnézi a lista közepét, eldönti, melyik felében van a válasz, és ezt addig ismétli, amíg meg nem találja. Így keresnél meg egy nevet a telefonkönyvben."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Hogyan teszteljük",
+				"body": [
+					"Az egyik tesztünk 200 körön át véletlenszerűen vág, töröl és állítja a sebességet. Minden kör után kiválaszt minden feliratban három pillanatot, és megkérdezi a térképtől, mi hangzik el ott. Annak a szónak kell lennie, ami a feliratban áll.",
+					"A hanghoz egy olyan felvételt aprítunk fel 300 klipre, amiben száz rövid sípszó van. Minden sípszónak legfeljebb két ezredmásodpercre kell megszólalnia attól, ahová a térkép teszi.",
+					"Van egy kitalált projektünk is, két óra hosszú, 500 klippel, 300 zoommal és nagyjából 20\u00a0000 szóval. Ha 40 ezredmásodpercbe vagy többe telik újra kiszámolni benne minden helyet, a teszt elbukik."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ahol még félremegy",
+				"body": [
+					"A háttérzene nem használja a térképet. A zene a videóhoz tartozik, így tovább szól, amíg te vágod alatta a képet. Ha egy ütemet egy kattintáshoz igazítottál, és valahol előtte vágsz, a kattintás arrébb megy, az ütem pedig ott marad, ahol volt."
+				]
+			}
+		],
+		"related": [
+			"features/keyboard-timeline",
+			"features/captions",
+			"glossary/ripple-delete",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"why-the-export-is-done-early": {
+		"title": "Miért kezdődik el az exportálás, mielőtt kérnéd",
+		"description": "A Grip kétmásodperces darabokban kódolja a videódat, amíg szerkeszted, és ami még jó, azt újra felhasználja. Honnan tudja, melyik jó, és mikor kezdi elölről.",
+		"lede": "Egy perc 4K videó, másodpercenként 60 képkockával, 3600 kép. A tesztjeinkben egy Mac videókódolója ebből nagyjából 80-nal végez másodpercenként. Ez 45 másodperc folyamatjelző-nézegetés minden egyes percre, egy olyan videónál, amiről azt hitted, kész van. Ezért ha a Maced töltőn van, a Grip már nekiáll, amíg te még szerkesztesz.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "work",
+				"title": "Mire vársz ilyenkor",
+				"body": [
+					"Amikor exportálsz egy videót, a Grip minden képkockáját megrajzolja, a háttérképpel, a zoommal, a kurzorral és a felirattal együtt. Aztán minden képkocka a kódolóhoz kerül. Ez a Mac chipjének az a része, ami a képekből H.264-et vagy HEVC-t csinál.",
+					"Kipróbáltuk, mi van, ha több kódoló fut egymás mellett. Akár egy volt, akár négy, 4K-ban összesen nagyjából 80 képkocka jött ki másodpercenként, mert ugyanazon a hardveren osztoznak. A munkát nem tudtuk sokkal rövidebbre fogni. Azt tudtuk megtenni, hogy hamarabb kezdjük."
+				]
+			},
+			{
+				"id": "pieces",
+				"title": "Kétmásodperces darabok",
+				"body": [
+					"Írj át egyetlen feliratot egy tízperces videóban, és szinte az egész ugyanaz marad. Jó volna megtartani a régi exportált videót, és csak azt a részt kicserélni, ami változott. Csakhogy egy videóban a legtöbb képkocka úgy van eltárolva, hogy „olyan, mint a mellettem lévő, kivéve itt”, és van, amelyik mindkét irányban támaszkodik másokra. Ezek a [B-képkockák (B-frame)](glossary/b-frame). Ha kiemelsz egy szakaszt a közepéről, elveszítheti azokat a képkockákat, amelyekre támaszkodik.",
+					"Ezért a Grip kétmásodperces darabokban készíti el a videót. Minden darab egy egészben eltárolt képkockával kezdődik, és semmi sem támaszkodik benne olyan képkockára, ami kívül van. A kész darabok egymás után kerülnek a végleges fájlba, bájtról bájtra másolva."
+				]
+			},
+			{
+				"id": "name",
+				"title": "Honnan tudja, hogy egy darab még jó",
+				"body": [
+					"Számon tarthattuk volna a módosításaidat: arrébb tettél egy zoomot, akkor ez a három darab elavult. De elég egyetlen esetet kifelejteni, és valaki a múlt heti felirattal exportálja a videóját.",
+					"Ehelyett egy darab arról kapja a nevét, ami látszik rajta. A Grip minden képkockájához felír mindent, ami rá fog kerülni: a felvétel melyik pillanata, hol áll a kamera, milyen szavak vannak a képernyőn. Hozzáveszi a kódoló beállításait és a fájlokat, amikből olvas, és az egészből egy rövid ujjlenyomatot csinál, egy SHA-256 hasht.",
+					{
+						"code": "for (let i = from; i < to; i++) {\n  const { t, ...scene } = sceneAt(p, i / fps)\n  parts.push(JSON.stringify([scene, motionAt(p, i / fps) ?? 0], steady))\n}"
+					},
+					"A `sceneAt` mondja meg, hogyan néz ki egy képkocka. A `t`, amit visszaad, az az időpont, amikor a képkocka sorra kerül a videóban, és ezt szándékosan kivesszük. Vágd le az első két másodpercet, és minden későbbi darab két másodperccel hamarabb jön, de ugyanazokat a képeket mutatja. A neve nem változott, így a Grip újra felhasználja.",
+					"Változtasd meg a margót az ablak körül, és minden képkocka másképp néz ki. Akkor minden név új, és az egész elölről készül."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Mikor fut",
+				"body": [
+					"A munka három másodperccel azután indul, hogy a Grip elmentette az utolsó módosításodat, egy olyan ablakban, amit sosem látsz. A legutóbbi exportálásod beállításait használja. Ha az GIF volt, vagy volt mérethatára, akkor azt a változatot készíti el, ami egy megosztott linkhez kellene.",
+					"Félreáll az útból, ha felveszel, exportálsz vagy lejátszod az előnézetet. Akkor is megáll, ha a Maced akkumulátorról megy, vagy felmelegszik. A kész darabok a lemezen maradnak.",
+					"Amikor megnyomod az „Exportálás” gombot, a Grip megkeresi az összes darab nevét, előveszi, ami megvan, és a többit kódolja. A hang nincs így feldarabolva. Ha bármit változtatsz rajta, az egész újra készül. Az nagyjából 90-szer gyorsabban megy, mint a lejátszás, úgyhogy egy tízperces videónak nagyjából hét másodperc kell."
+				]
+			},
+			{
+				"id": "warm",
+				"title": "A darabok, amik rosszabbul néztek ki",
+				"body": [
+					"Amikor összeraktuk a darabokat, a módosítás után készültek rosszabbak lettek a többinél. Egy kódoló részben abból dönti el, mennyi részletet szán egy képkockára, amit addig látott. A miénket egy videó közepén kapcsoltuk be, és még semmit sem látott. Túl keveset szánt rá, és ez 14 másodpercig így ment.",
+					"Most kap egy nekifutást. Mielőtt a kódoló elkészít egy darabot a közepéről, megkapja az előtte lévő nyolc másodpercet, és azt a részt kidobjuk. Az eredményt összevetjük egy olyan videóval, ami egyben készült. Ehhez a VMAF-et használjuk, ami 0-tól 100-ig pontozza, mennyire hasonlít egy videó az eredetire. A kettő között nincs 0,05-nél nagyobb különbség."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Amikor mégis elölről kezdi",
+				"body": [
+					"A darabok egy rögzített rácson ülnek, a videó elejétől két másodpercenként egy. Ha kivágsz 1,3 másodpercet, a vágás után minden a rácsvonalak közé esik, és azok a darabok mind újra készülnek. Az segítene, ha minden klipnél új rács kezdődne. Ezt még nem csináltuk meg.",
+					"Egy GIF a nulláról indul, amikor megnyomod az „Exportálás” gombot, és az a videó is, amelyiknek [mérethatára](features/file-size) van.",
+					"A darabok helyet is foglalnak. A Grip legfeljebb 20 GB-ot tart meg belőlük, azokat dobja ki, amikhez a legrégebben nyúlt, és nem tesz el többet, ha a lemezeden már csak 20 GB hely van. A Grip egy új verziója üres kézzel indul, mert lehet, hogy másképp rajzol egy képkockát."
+				]
+			}
+		],
+		"related": [
+			"glossary/b-frame",
+			"features/every-format",
+			"features/file-size",
+			"blog/one-time-map"
+		]
+	},
+	"why-screen-recordings-look-washed-out": {
+		"title": "Miért fakók a képernyőfelvételek színei",
+		"description": "Végigkövetünk egy szürkét a képernyőtől a fájlon át egy weboldalig, és meglesz a címke, amitől világosabb. Meg a novemberi javítás, amit visszavontunk.",
+		"lede": "Tedd egymás mellé az appodat és egy felvételt róla. Az oldalsáv szürkéje a videón világosabb. A fekete még fekete, a fehér még fehér, és a kettő között minden olyan, mintha eggyel többször ment volna át a mosógépen a kelleténél. Pedig a színekhez senki sem nyúlt.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "label",
+				"title": "Egy szám és egy címke",
+				"body": [
+					"Egy szürke pixel egy számként van eltárolva. Vegyük a 128-at, nagyjából félúton a fekete 0 és a fehér 255 között.",
+					"A szám magában nem mondja meg, milyen világos legyen a pixel. Az egy görbétől függ, és ilyenből több is van. A képernyődön az appok többnyire az sRGB nevűt használják. A videónak sajátja van, a BT.709 nevű szabványból. Ezért egy videófájlon van egy címke, ami megmondja, melyik görbéhez készültek a számai.",
+					"A görbék a feketénél és a fehérnél találkoznak, a kettő között viszont nem. Tegyél rossz címkét egy videóra, és a lejátszó minden szürkét egy kicsit világosabbra vagy sötétebbre vesz, mint amilyen volt. Ha mind világosabb lesz, a kép fakónak tűnik."
+				]
+			},
+			{
+				"id": "capture",
+				"title": "Rossz címke, már az elején",
+				"body": [
+					"Macen a képernyőd képe az Apple ScreenCaptureKit nevű keretrendszeréből jön. A jó számokat adja, rossz címkével. A 128-ad 128-ként érkezik, BT.709 címkével. Mentsd el így, és a QuickTime elhiszi a címkét, és 139-et mutat.",
+					"Ezért a Grip minden képkocka címkéjét átírja sRGB-re, mielőtt elmentené. A számok maradnak, ahogy voltak.",
+					"A javítás előtti felvételeken még a régi címke van, és nem megyünk vissza átírni a fájljaidat. Ha egy ilyet játszol le a Gripben, a grafikus chipen minden pixel átmegy ezen:",
+					{
+						"code": "let linear = select(pow((s + 0.055) / 1.055, vec3f(2.4)), s / 12.92, s <= vec3f(0.04045));\nreturn pow(linear, vec3f(1.0 / 1.961));"
+					},
+					"Az első sor leveszi az sRGB-görbét. A második azt vonja vissza, amelyikkel a macOS a BT.709-et mutatja, ez pedig a szám az 1,961-edik hatványon. Bemegy egy 139-es, és kijön a 128."
+				]
+			},
+			{
+				"id": "export",
+				"title": "A javítás, amit visszavontunk",
+				"body": [
+					"Ha az őszinte címke a felvételeknél bevált, az exportált videóknál is be kell válnia. November 2-án, a 0.28.1-es verzióban azokat is sRGB-nek jelöltük. A kiadási megjegyzésben ez állt: „A színek pontosak maradnak, és a QuickTime-ban sem tűnnek fakónak.” A QuickTime-ban ez így is volt.",
+					"Aztán egyes weboldalakon a videók sötét részei feketék lettek. Ha egy oldalra feltöltesz egy videót, az általában saját másolatot készít belőle, és azt BT.709-ben kéri. Elolvasta a címkénket, sRGB-t látott, és átszámolta. Egy 17-es sötétszürkéből 7-es lett, ami már majdnem semmi.",
+					"Egy videón ez a címke két helyen van, egyszer a fájlban, és egyszer magában a videófolyamban. Mi csak a fájlban lévőt írtuk át. Az sem segít, ha a másikat is átírjuk, mert van oldal, amelyik azt olvassa, és ugyanúgy átszámolja.",
+					"Úgyhogy a november 19-i 0.44 óta az exportált videóinkon mindkét helyen BT.709 áll, a számok pedig továbbra is a képernyődről valók. Szigorúan véve ez a címke rossz. Viszont ez az, amelyikhez a weboldalak nem nyúlnak.",
+					"Ennek ára van. A QuickTime megint megemeli a szürkéket, így egy 136-os 146-osnak látszik, ahogy a többi netes videónál is. Inkább ezt választottuk, mint a fekete árnyékokat. Egy lejátszó csak világosabban mutatja a videót, a fájloddal nincs baj. Ha viszont egy oldal átszámolja, az ő másolatából eltűnnek a sötét részletek."
+				]
+			},
+			{
+				"id": "missing",
+				"title": "Amikor leesik a címke",
+				"body": [
+					"Egy klip más okból is elfakulhat. A README-nkben lévőket lekicsinyítjük, mielőtt odakerülnek, és ez a lépés leejti róluk a címkét. Ha egy böngésző nem talál címkét egy videón, BT.709-re tippel, így a sötét ablakaink szürkék lennének, miközben az eredetikkel nincs baj. A szkript, ami a klipeket készíti, visszateszi rájuk a címkét.",
+					"Ha a felvételeid csak azután lesznek fakók, hogy átmentek egy másik programon, először ezt nézd meg. A címkét könnyű elveszíteni, és senki sem szól, ha leesett."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Hogyan teszteljük",
+				"body": [
+					"Az egyik tesztünk készít egy 128-as szürkét a rossz címkével, ahogy a macOS is átadja, és felveszi. A fájlban 128-nak kell állnia, és sRGB-nek.",
+					"Egy másik három színt exportál: egy szürkét egy régi felvételről, egy szürkét egy újról, és egy tiszta pirosat. Mindegyiknek legfeljebb három lépésre szabad lennie onnan, ahonnan indult, és BT.709-nek kell állnia a címkén."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ami még mindig nem stimmel",
+				"body": [
+					"Egy exportált videó a QuickTime-ban egy kicsit világosabb, mint a Gripben volt. Nem ismerünk olyan címkét, ami ott jó, és minden weboldalon biztonságos is.",
+					"A Grip ráadásul sRGB-ben vesz fel, és sok Mac képernyője erősebb színeket is tud, mint amennyi az sRGB-be belefér. Ezt a nagyobb tartományt [Display P3-nak](glossary/display-p3) hívják. Ha az appodnak nagyon élénk a kiemelőszíne, a felvételen veszít az erejéből. A képernyőképeken megmarad."
+				]
+			}
+		],
+		"related": [
+			"glossary/display-p3",
+			"guides/youtube-export-settings",
+			"features/every-format"
+		]
+	}
+}

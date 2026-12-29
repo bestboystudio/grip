@@ -1,0 +1,349 @@
+{
+	"file-size": {
+		"title": "Nastav velikost a video se pod ni vejde",
+		"description": "Jak dostat video na Macu pod 20 MB, nebo pod 5, 10 či 15: limit velikosti vybereš ještě před exportem. Bez limitu jde až 4K při 60 fps.",
+		"lede": "Formulář bere 10 MB a tvůj soubor má 61. Tak ho exportuješ znovu, menší, a má 14. Pak 11. V Gripu vybereš limit ještě před exportem a co z něj vyleze, je pod ním. Když je na to video moc dlouhé, nabídka to řekne hned, a ne až po čekání.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Jak limit nastavit",
+				"body": [
+					{
+						"steps": [
+							"Stiskni v editoru `⇧⌘E`.",
+							"Pod „Limit velikosti“ vyber 5, 10, 15 nebo 20 MB.",
+							"Když bude potřeba něco ubrat, objeví se řádek, tak si ho přečti. Řekne ti, v jakém rozlišení video bude, a jestli klesne i snímková frekvence, tak na kolik.",
+							"Ulož video do složky, nebo ho zkopíruj do schránky."
+						]
+					},
+					"Příště `⌘E` zopakuje stejný export i s limitem. S H.264 se vejde zhruba tohle:",
+					{
+						"table": {
+							"head": ["Limit", "V 1080p nejvýš", "Vejde se nejvýš"],
+							"rows": [
+								["5 MB", "39 sekund", "2 min 45 s"],
+								["10 MB", "1 min 20 s", "5 a půl minuty"],
+								["15 MB", "2 minuty", "8 min 20 s"],
+								["20 MB", "2 min 40 s", "11 minut"]
+							]
+						}
+					},
+					{
+						"list": [
+							"**Potřebuješ o kousek víc?** Přepni kodek na HEVC. 1080p pak vydrží asi o 40 procent déle, ale starší přehrávače soubor neotevřou.",
+							"**Chceš video jen vložit?** „Zkopírovat“ na kartičce, která po nahrávání vyskočí, udělá MP4 pod 20 MB a na nic se tě neptá."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Komu se to hodí",
+				"body": [
+					{
+						"list": [
+							"[**Zákaznická podpora**](for/support). Formulář tvého dodavatele bere 10 MB. Přiložíš 50 sekund s tou chybou a projde hned první soubor.",
+							"[**Tvůrci videí**](for/creators). Verze ve 4K při 60 fps je na tvůj kanál. Malá jde kamarádovi, který vždycky najde překlep. Spustíš oba exporty a stříháš dál.",
+							"[**Vývojáři**](for/developers). V tarifu zdarma na GitHubu může mít video v pull requestu 10 MB. Jednou to nastavíš a od té doby `⌘E` dělá soubory, které GitHub vezme. [Ostatní limity](guides/github-pull-request-video-size) máme sepsané taky.",
+							"[**Testeři a QA**](for/qa). Zátěžový test běžel hodinu a hodina se do 20 MB nevejde. Nastav [rychlost 8×](features/speed) a je z ní sedm a půl minuty, a to už se vejde."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Jak to funguje uvnitř",
+				"body": [
+					"Grip ubírá co nejmíň. Nejdřív dostane video méně bitů. Pak přejde ze 60 snímků za sekundu na 30 a teprve potom se zmenší obraz, nejníž na 360p.",
+					"Od jistého bodu už bity neubírá. Pod ním se text slije, jakmile začneš rolovat, a menší ostrý obraz se čte líp.",
+					"Míří 10 procent pod tvůj limit, protože enkodér se netrefí vždycky tam, kam ho pošleš. Když je soubor i tak moc velký, udělá se znovu a menší, nejvýš dvakrát.",
+					"Může to trvat déle než obyčejný export. Když je Mac v zásuvce, nehřeje se a má místo na disku, Grip si [video připravuje v pauzách, zatímco stříháš](blog/why-the-export-is-done-early), takže když si o export řekneš, část už může být hotová. S limitem ale každá sekunda závisí na tom, jak dlouhé je celé video, a tak se začíná od nuly.",
+					"Vlastní číslo zadat nejde a seznam končí na 20 MB. Limit taky nikdy soubor nezvětší. Když klip vyjde na 3 MB, zůstane na 3 MB."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Co když je video na ten limit moc dlouhé?",
+				"answer": "Nabídka ti to řekne. Můžeš ho zkrátit, zrychlit zdlouhavou část, nebo poslat [odkaz](features/share-links), kterého se limit netýká."
+			},
+			{
+				"question": "Musím vědět, co je kodek?",
+				"answer": "Nemusíš. H.264 je vybraný předem a přehraje se všude. Soubory HEVC jsou asi o třetinu menší a hodí se, když víš, že je druhá strana otevře."
+			},
+			{
+				"question": "Jde opravdu exportovat 4K při 60 fps?",
+				"answer": "Jde, když nenastavíš limit. H.264 končí na 4096 pixelech na stranu, takže pro širší video vyber HEVC."
+			},
+			{
+				"question": "Kolik to stojí?",
+				"answer": "Nic, v žádné velikosti, a vodoznak tam taky není. Potřebuješ čip Apple a macOS 15 nebo novější."
+			}
+		],
+		"related": [
+			"guides/video-size-limits",
+			"guides/how-to-make-a-screen-recording-smaller-on-mac",
+			"glossary/bitrate"
+		],
+		"audiences": ["support", "creators", "developers", "qa"]
+	},
+	"gif-export": {
+		"title": "GIF, který udrží barvy i limit velikosti",
+		"description": "Udělej z nahrávky obrazovky GIF v aplikaci pro Mac, která se zeptá, jak velký smí být. Kvalitní GIF pod 10 MB, který běží ve smyčce a nebliká.",
+		"lede": "Snímek v GIFu může mít 256 barev. Tvoje aplikace jich má o pár víc. GIF proto bliká, ze stínů jsou kruhy a web ho stejně odmítne, protože má 38 MB. Grip vybere nové barvy, když se změní scéna, a mezitím s nimi nehýbe. Ty řekneš, kolik megabajtů GIF smí mít, a obraz se tomu přizpůsobí.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Jak GIF udělat",
+				"body": [
+					{
+						"steps": [
+							"Zastav nahrávání. Vyskočí malá kartička.",
+							"Klikni na ní na „GIF“. Dostaneš 720p a 15 snímků za sekundu, pod 10 MB.",
+							"Vlož ho. Ve schránce už je."
+						]
+					},
+					"Jestli si chceš vybrat víc věcí, klikni na „Upravit“, stiskni `⇧⌘E` a nastav formát GIF.",
+					{
+						"list": [
+							"**Limit velikosti** může být 5, 10, 15 nebo 20 MB, nebo žádný.",
+							"**Smyčka** běží pořád, jednou, dvakrát, nebo třikrát.",
+							"**Snímková frekvence** jde od 10 do 30. Na formulář nebo nabídku stačí 10 a obraz pak může být větší.",
+							"**Je delší než minuta?** Nabídka tě upozorní, že bude velký a pomalý. Věř jí a pošli MP4."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Komu se to hodí",
+				"body": [
+					{
+						"list": [
+							"[**Správci open source projektů**](for/open-source-maintainers). Někdo otevře tvoje README a dá mu čtyři sekundy. Demo se v tu chvíli už přehrává a vejde se do [10 MB, které GitHub vezme](guides/github-readme-video-size).",
+							"[**Vývojáři**](for/developers). Chyba je v nabídce, která se zavírá moc brzy. V pull requestu se zavírá pořád dokola a reviewer nemusí nic spouštět.",
+							"[**Autoři dokumentace**](for/docs-writers). Krok 3 je „přetáhni sloupec za okraj“ a z té věty to nepochopí nikdo. Teď se to tažení opakuje hned vedle ní.",
+							"[**Designéři**](for/designers). Záhlaví přechází z broskvové do růžové. V tomhle GIFu přechází dál plynule, v jiných na stejném místě napočítáš pět pruhů."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Jak to funguje uvnitř",
+				"body": [
+					"Nejvíc práce je s výběrem barev. Grip drží jednu sadu, dokud sedí k tomu, co je na obrazovce. Když přejdeš na jinou stránku nebo se objeví barva, která v sadě není, udělá novou. Zatímco píšeš do pole, nic se nemění, takže nic nebliká.",
+					"Jednolité plochy, třeba bílá stránka nebo šedý postranní panel, dostanou svoji přesnou barvu jako první. Přechody se míchají z drobných teček v pevném vzoru. Tečka, která stojí na místě, se nemusí ukládat znovu a Grip ukládá jen tu část obrazu, která se změnila. Tři sekundy, kdy si jen čteš, neváží skoro nic.",
+					"Aby se Grip trefil do velikosti, udělá nejdřív celý GIF hodně malý, ve 240p, a ten zváží. Změřit jen začátek nestačí, protože v nahrávce obrazovky se všechno děje nárazově. Deset sekund nic a pak projedeš galerii fotek. Po téhle zkoušce udělá obraz tak velký, jak to limit dovolí.",
+					"Z tmavých stínů bývaly kruhy i tady. Zaokrouhlovali jsme barvy moc nahrubo a teď už ne.",
+					"Zvuk v něm není, protože ho ten formát nemá. Vlastní velikost nezadáš a barvy nevyladíš. A kdyby se obraz musel zmenšit pod 120 pixelů, Grip přestane a řekne ti, ať klip zkrátíš."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "GIF, nebo MP4?",
+				"answer": "GIF na pár sekund, které mají běžet dokola, aniž někdo klikne na přehrát. MP4 na všechno, co trvá přes minutu nebo v čem mluvíš."
+			},
+			{
+				"question": "Udělám GIF i z videa, které už mám?",
+				"answer": "Uděláš. Otevři MP4 nebo MOV v Gripu a exportuj ho jako GIF."
+			},
+			{
+				"question": "Proč má můj GIF míň než 720p?",
+				"answer": "Jinak by se pod limit nevešel. Grip zmenší obraz a na snímkovou frekvenci ani barvy nesáhne. Vystřihni pár sekund a bude větší."
+			},
+			{
+				"question": "Je to zdarma a poběží to na mém Macu?",
+				"answer": "Je to zdarma, i pro práci. Poběží to, pokud má tvůj Mac čip Apple a macOS 15 nebo novější."
+			}
+		],
+		"related": [
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif",
+			"guides/mac-screen-recorders-that-make-gifs"
+		],
+		"audiences": ["open-source-maintainers", "developers", "docs-writers", "designers"],
+		"others": ["export"]
+	},
+	"share-links": {
+		"title": "Odkaz, pod který ti tým napíše komentáře",
+		"description": "Pošli nahrávku z Macu jako odkaz. Lidé si ji pustí v prohlížeči a napíšou komentář k přesné sekundě videa. Účet k tomu nepotřebují.",
+		"lede": "„Někde uprostřed, ta modrá věc.“ Takovou zpětnou vazbu máš k souboru, který má devět minut. Příště po zastavení nahrávání klikni na „Odkaz“. Jakmile je video hotové, máš adresu ve schránce a můžeš ji vložit, i když se video ještě odesílá. Kdo ji otevře, připíchne komentář na přesnou sekundu, a přímo na tu modrou věc.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Jak odkaz poslat",
+				"body": [
+					{
+						"steps": [
+							"Zastav nahrávání a na kartičce, která vyskočí, klikni na „Odkaz“.",
+							"Napoprvé se přihlas v prohlížeči. Stačí účet Google nebo kód, který přijde e-mailem, takže žádné nové heslo.",
+							"Vlož odkaz. Když ho někdo otevře moc brzy, stránka ukáže, kolik už je odesláno.",
+							"Později stránku otevři a přečti si, co ti napsali."
+						]
+					},
+					{
+						"list": [
+							"**V editoru** je to „Sdílet“ a pak „Vytvořit odkaz“. Tam si taky vybereš mezi „Každý, kdo má odkaz“ a „Soukromý odkaz“.",
+							"**Soukromý odkaz** je pro tvůj tým a pro lidi, kterým pošleš přesnou adresu. První odkaz na nahrávku je ten druhý typ, pokud v editoru nevybereš „Soukromý odkaz“. Každý další odkaz na video je pak stejně soukromý jako nejnovější z těch, které projekt ještě má, i když ho uděláš z kartičky. Když žádný nezbyl nebo se odeslání toho nejnovějšího nepovedlo, řídí se Grip tím, co přišlo naposledy: odkazem, třeba i na samotný projekt, nebo volbou v části „Viditelnost“. Který typ dostaneš, ukáže „Sdílet“ ještě předtím, než odkaz vytvoříš. Když z odkazu uděláš soukromý až později, dostane novou adresu a stará přestane fungovat.",
+							"**Vypadla Wi-Fi?** Odesílání pokračuje tam, kde se zastavilo, i když Grip mezitím ukončíš.",
+							"**Samotný projekt** pošleš přes „Sdílet“ na záložce Projekt. Druhá strana potřebuje Grip. Dostane i syrovou nahrávku: co je z videa vystřižené, co je [pod maskou](features/video-blur) a co během nahrávání píšeš na klávesnici, kromě polí s heslem."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Komu se to hodí",
+				"body": [
+					{
+						"list": [
+							"[**Designéři**](for/designers). „Ty mezery nesedí.“ Komentář je na 0:42, na levém okraji karty s cenou, takže nemusíš odepisovat a ptát se kde.",
+							"[**Týmy na dálku**](for/remote-teams). Externista je o devět hodin napřed a do vašich nástrojů přístup nemá. Pustí si to u snídaně, nechá dva komentáře a nikdo ho nikam nemusel zvát.",
+							"[**Produktoví manažeři**](for/product-managers). Tiket z minulého měsíce pořád odkazuje na chybu. Řekneš agentovi, ať ve webové aplikaci [natočí opravu](features/agent-demos) a dá ji pod stejný odkaz. Starý tiket teď ukazuje nové video.",
+							"[**Obchodníci**](for/sales). Ukázka odešla ve čtvrtek a v pátek má čtyři zhlédnutí. Ta od tvého týmu se nepočítají, takže se u zákazníka někdo dívá.",
+							"[**Týmy, které nesmějí nic odesílat**](for/privacy-first-teams). Většina nahrávek nikdy neopustí Mac. Tahle smí, tak v editoru vytvoříš soukromý odkaz. Až do toho kliknutí nic nikam neodešlo."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Jak to funguje uvnitř",
+				"body": [
+					"Grip nejdřív udělá MP4 a řekne si na bestboy.dev o adresu. Zkopíruje ji a teprve pak začne odesílat. Sdílení videa se vleče kvůli čekání, než se odešle, a tak tady odkaz přijde první.",
+					"Odešle se video s názvem a jménem souboru, jeho délka a velikost a jeden snímek jako náhled. Demo, které natočí agent, s sebou vezme i kapitoly a GIF. Přepis zůstane na tvém Macu.",
+					"Odkazy jsou zdarma, dokud je Grip v předběžném přístupu. Máš 25 odeslání měsíčně, každé do 2 GB, a odkaz vydrží 90 dní. Sdílený projekt se počítá jako odeslání. Zhlédnutí a komentáře limit nemají.",
+					"Počítadlo těch 25 v Gripu není. Vynechali jsme ho, aby nikdo nepřemýšlel, jestli mu nahrávka za to sdílení stojí. Když je vyčerpáš, odkazy se přehrávají dál a Grip ti řekne datum, od kdy se zase odesílá.",
+					"Odkaz nemá heslo a zhlédnutí jsou jen číslo beze jmen. Editor ukáže, kolik je komentářů, ale čteš je na stránce. A když video změníš ty, „Nový odkaz“ ti dá novou adresu. Dát nové video pod starý odkaz umí jen agent."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Musí se druhá strana registrovat?",
+				"answer": "Nemusí, ani kvůli sledování, ani kvůli komentářům. Přihlašuješ se jen ty."
+			},
+			{
+				"question": "Můžu vzít odkaz zpátky?",
+				"answer": "Můžeš. Otevři v editoru „Sdílet“ a klikni na „Smazat odkaz“."
+			},
+			{
+				"question": "Co když ho potřebuju déle než 90 dní?",
+				"answer": "Nahrávka je pořád na tvém Macu, takže z ní uděláš nový odkaz. Co má vydržet roky, to exportuj a dej na vlastní web."
+			},
+			{
+				"question": "Jde sdílet i bez odesílání na server?",
+				"answer": "Jde. „Zkopírovat“ na kartičce ti dá do schránky MP4 [pod 20 MB](features/file-size) a ty ho vložíš, kam chceš."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"guides/screen-recorders-with-share-links",
+			"use/send-a-private-link"
+		],
+		"audiences": ["designers", "remote-teams", "product-managers", "sales", "privacy-first-teams"],
+		"others": ["links"]
+	},
+	"private-by-design": {
+		"title": "Co zůstane na tvém Macu a co ne",
+		"description": "Program na nahrávání obrazovky na Macu, který funguje bez internetu i bez účtu. Co se kdy odesílá a jak vypneš statistiky používání.",
+		"lede": "Bezpečáci chtějí vědět, kam jdou nahrávky, a nejradši jednou větou. Tady je: zůstávají na Macu, na kterém vznikly, dokud některou někdo nenasdílí. Grip přímo tam nahrává, stříhá, píše titulky i odstraňuje pozadí. Kvůli pár dalším věcem se k internetu připojuje a všechny do jedné jsou v tabulce níže.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Co vypnout",
+				"body": [
+					{
+						"steps": [
+							"Stiskni v Gripu `⌘,` a otevře se Nastavení.",
+							"Vypni „Sdílet statistiky používání“.",
+							"Přihlášení přeskoč. Potřebuješ ho jen na odkazy."
+						]
+					},
+					{
+						"list": [
+							"**Aby neodešlo ani jedno číslo**, nastav `DO_NOT_TRACK=1`, ještě než Grip poprvé spustíš. Statistiky jsou zapnuté, dokud neřekneš ne.",
+							"**Řádek v profilu shellu** funguje, jen když Grip spouštíš z toho shellu. Jestli ho otevíráš z Docku, nastav proměnnou pro celou relaci po přihlášení, nebo použij přepínač.",
+							"**Titulky potřebují jedno stažení.** Model pro přepis má asi 670 MB a stáhne se, když chceš přepis poprvé. Potom titulky fungují i v letadle."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Komu se to hodí",
+				"body": [
+					{
+						"list": [
+							"[**Týmy, které nesmějí nic odesílat**](for/privacy-first-teams). Rozdáváš 40 Maců a otevírat na každém Nastavení se ti nechce. Při přípravě nastav `DO_NOT_TRACK=1` pro relaci po přihlášení a žádný z nich statistiky používání neodešle.",
+							"[**Vývojáři**](for/developers). V tomhle nemusíš věřit webové stránce. Kód je [na GitHubu](https://github.com/bestboystudio/grip) a statistiky odesílá soubor `electron/usage.ts`. Začni tam.",
+							"[**Zákaznická podpora**](for/support). V nahrávce je adresa zákazníka. [Zakryješ ji](features/video-blur), video sestříháš na svém notebooku a na seznam míst, kde leží jeho data, nepřibude žádná kopie v cloudu.",
+							"[**Učitelé**](for/teachers). Nahraješ pracovní list a soubor dáš na školní disk. Nový účet si nemusí zakládat 28 studentů ani ty."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Co jde na internet a kdy",
+				"body": [
+					{
+						"table": {
+							"head": ["Co", "Kdy", "Kam"],
+							"rows": [
+								["Kontrola aktualizací s náhodným ID a jejich stažení", "Při spuštění a pak zhruba každé čtyři hodiny", "`github.com`"],
+								["Model pro přepis", "Jednou, kvůli prvnímu přepisu, o který si řekneš ty nebo tvůj agent", "`huggingface.co`"],
+								["Statistiky používání", "Když Grip používáš, pokud je nevypneš", "`bestboy.dev`"],
+								["Tvůj účet", "Když se přihlásíš nebo odhlásíš a pokaždé, když s přihlášeným účtem otevřeš nahrávku v editoru", "`bestboy.dev`"],
+								["Video nebo projekt, který sdílíš, s názvem a jedním snímkem", "Když ty nebo tvůj agent vytvoříte odkaz. Přerušené odesílání pokračuje, až se Grip znovu otevře", "`bestboy.dev`"],
+								["Změny odkazu, jeho zhlédnutí a počet komentářů", "Když změníš, kdo se může dívat, smažeš odkaz nebo otevřeš „Sdílet“", "`bestboy.dev`"],
+								["Komentáře k odkazu", "Když je tvůj agent čte nebo na ně odpovídá", "`bestboy.dev`"],
+								["Projekt, který ti někdo pošle", "Když jeho odkaz otevřeš v Gripu", "Na adresu v tom odkazu"],
+								["Stránka, kterou natáčí tvůj agent", "Během natáčení", "Na tu stránku"]
+							]
+						}
+					},
+					"Statistiky používání jsou počty. Jeden říká, že skončila nahrávka, jak byla dlouhá a jestli byla zapnutá kamera. Další říká, že proběhl export do GIFu. Počítají se i dny, kdy Grip používáš, a kroky úvodního nastavení, ke kterým se dostaneš. Připojí se k nim verze Gripu a macOS a taky tvůj účet, nebo náhodné ID, když přihlášený účet nemáš. Názvy souborů, cesty ani to, co je v obraze, se neposílají.",
+					"Když je vypneš, odejde ještě jeden poslední počet, který to oznámí, bez ID, a ID se smaže.",
+					"Na aktualizace vypínač není a `DO_NOT_TRACK` je nezastaví. Radši ti to řekneme tady, než aby to na tebe vykouklo z logu firewallu.",
+					"Hlášení o pádech zůstávají ve složce na tvém Macu a Grip je nikdy neposílá. Když připojíš agenta, mluví s Gripem přímo na tvém Macu. Co aplikace s agentem posílá svému výrobci, to je mezi tebou a jím."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Jde Grip používat úplně bez internetu?",
+				"answer": "Jde, na nahrávání, stříhání i export. Jestli chceš titulky, stáhni si model pro přepis, dokud internet máš. Odkazy se bez připojení samozřejmě neobejdou."
+			},
+			{
+				"question": "Kde přesně jsou moje soubory?",
+				"answer": "Nahrávky jsou v `~/Movies/Grip`. Posledních sto snímků obrazovky si Grip nechává ve vlastní složce v Application Support a k tomu originály těch, do kterých kreslíš."
+			},
+			{
+				"question": "A co video, které už sdílím?",
+				"answer": "Je na bestboy.dev a odkaz funguje 90 dní, nebo dokud ho nesmažeš. Jestli sdílíš projekt, je tam s ním i syrová nahrávka. Podrobnosti jsou na stránce o [sdílení odkazem](features/share-links)."
+			},
+			{
+				"question": "Potřebuje odstranění pozadí nějaký server?",
+				"answer": "Nepotřebuje. macOS umí najít v obraze člověka sám a Grip to využívá."
+			},
+			{
+				"question": "Na čem to běží?",
+				"answer": "Na Macích s čipem Apple a macOS 15 nebo novějším. Je to zdarma a open source."
+			}
+		],
+		"related": [
+			"use/record-what-cannot-leave",
+			"guides/screen-recorders-that-keep-video-on-your-mac",
+			"glossary/on-device"
+		],
+		"audiences": ["privacy-first-teams", "developers", "support", "teachers"],
+		"others": ["storage"]
+	}
+}

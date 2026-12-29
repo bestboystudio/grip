@@ -14,6 +14,7 @@
   import { stressProject } from '../../editor/timeline/stress.ts'
   import { exportProject, fitEncoder } from '../../../engine/export/index.ts'
   import { encoders } from '../../../lib/encode.ts'
+  import { invoke } from '../../../lib/ipc.ts'
   import { memoryCache } from '../../../engine/export/chunks.ts'
   import { defaultOptions } from '../../../engine/export/options.ts'
   import { ALL_FORMATS, BufferSource, EncodedPacketSink, Input, VideoSampleSink } from 'mediabunny'
@@ -35,6 +36,7 @@
     } catch (e) {
       checks.push({ name, ok: false, detail: e instanceof Error ? e.message : String(e) })
     }
+    ;(window as any).__finished = checks.length // the test's deadline is for the next check
   }
   const assert = (cond: unknown, msg: string) => {
     if (!cond) throw new Error(msg)
@@ -81,6 +83,23 @@
     return `${n} lookups exact, null past ${src.duration.toFixed(3)} s`
   }
 
+  /** Decoders started while `fn` runs, which can ask how many so far. Each decodes from a keyframe, so this counts the
+   *  work, however busy the Mac is. */
+  async function starts(fn: (soFar: () => number) => Promise<unknown>) {
+    const configure = VideoDecoder.prototype.configure
+    let n = 0
+    VideoDecoder.prototype.configure = function (config) {
+      n++
+      configure.call(this, config)
+    }
+    try {
+      await fn(() => n)
+    } finally {
+      VideoDecoder.prototype.configure = configure
+    }
+    return n
+  }
+
   /** Energy centroid (seconds) of the click in [a, b): its center, robust to codec smearing. */
   function peakAt(buf: AudioBuffer, a: number, b: number) {
     const x = buf.getChannelData(0)
@@ -116,7 +135,7 @@
         let end = 0
         const io = { write: async (at: number, d: Uint8Array) => (bytes.set(d, at), void (end = Math.max(end, at + d.length))), progress: () => {} }
         const options = { ...defaultOptions(), size: 720 }
-        await exportProject({ id: file, name: 't', bundle: dir, options, dest: 'file', path: '', state: 'running', progress: 0, phase: '', project }, io, undefined, encoders)
+        await exportProject({ id: file, name: 't', bundle: dir, options, dest: 'file', path: '', state: 'running', progress: 0, phase: 'Starting', project }, io, undefined, encoders)
         const track = (await new Input({ source: new BufferSource(bytes.subarray(0, end)), formats: ALL_FORMATS }).getPrimaryVideoTrack())!
         const sample = (await new VideoSampleSink(track).getSample(0.5))!
         const f = sample.toVideoFrame()
@@ -128,6 +147,48 @@
         got.push(`${file} -> ${rgb}`)
       }
       return got.join(', ')
+    })
+    // Around a cut the decoder labels a BT.709 frame sRGB now and then, and the GPU converts it as that: the export below
+    // then differed from itself. Here it lies on purpose, about the frame at 0.5 s.
+    await check('a frame the decoder labels sRGB, in a file that is not, is decoded again', async () => {
+      const real = Object.getOwnPropertyDescriptor(VideoFrame.prototype, 'colorSpace')!
+      const configure = VideoDecoder.prototype.configure
+      const run = async (lies: (at: number, decode: number) => boolean, decoders = Infinity) => {
+        let decodes = 0
+        VideoDecoder.prototype.configure = function (config) {
+          if (--decoders < 0) throw new Error('no decoder left')
+          configure.call(this, config)
+        }
+        Object.defineProperty(VideoFrame.prototype, 'colorSpace', {
+          ...real,
+          get(this: VideoFrame) {
+            const c: VideoColorSpace = real.get!.call(this)
+            const at = this.timestamp / 1e6
+            return lies(at, at === 0.5 ? ++decodes : 0) ? { ...c.toJSON(), transfer: 'iec61966-2-1' } : c
+          },
+        })
+        const src = await openVideo(fileUrl(`${dir}/gray-bt709.mp4`))
+        try {
+          return await starts(async () => {
+            for (let i = 0; i < 30; i++) {
+              const f = (await src.frameAt(i / 30 + 0.001))!
+              assert(Math.round((f.timestamp / 1e6) * 30) === i, `frame at ${f.timestamp / 1e6} s, want ${i / 30}`)
+              f.close()
+            }
+          })
+        } finally {
+          Object.defineProperty(VideoFrame.prototype, 'colorSpace', real)
+          VideoDecoder.prototype.configure = configure
+          src.close()
+        }
+      }
+      const honest = await run(() => false)
+      const once = await run((at, decode) => at === 0.5 && decode === 1)
+      const always = await run(() => true) // a stream that is sRGB in a container that says otherwise: not once per frame
+      assert(honest === 1 && once === 2 && always === 4, `${honest}, ${once} and ${always} decoder starts for no lie, one, and only lies; want 1, 2 and 4`)
+      const failed = await run((at, decode) => at === 0.5 && decode === 1, 1) // the second decoder fails: every frame still comes
+      assert(failed === 2, `${failed} decoder starts when the second one fails, want 2`)
+      return `${honest}, ${once} and ${always} decoder starts for no lie, one, and only lies; every frame came when the second decoder failed`
     })
     // Export before the click: chunks encoded once join the next export as bytes. A second export encodes nothing,
     // and one with the first 2 s cut encodes no video at all, its chunks the first file's from 2 s on.
@@ -148,7 +209,7 @@
         const io = { write: async (at: number, d: Uint8Array) => (bytes.set(d, at), void (end = Math.max(end, at + d.length))), progress: () => {} }
         const options = { ...defaultOptions(), size: 720, fps: 30, maxMB: 0 }
         const before = { video: [...cache.map.keys()].filter((k) => !k.startsWith('aac:')).length, audio: [...cache.map.keys()].filter((k) => k.startsWith('aac:')).length, puts: cache.puts }
-        await exportProject({ id: 'c', name: 't', bundle: dir, options, dest: 'file', path: '', state: 'running', progress: 0, phase: '', project }, io, cache, encoders)
+        await exportProject({ id: 'c', name: 't', bundle: dir, options, dest: 'file', path: '', state: 'running', progress: 0, phase: 'Starting', project }, io, cache, encoders)
         const input = new Input({ source: new BufferSource(bytes.slice(0, end)), formats: ALL_FORMATS })
         const packets = async (track: Awaited<ReturnType<typeof input.getPrimaryVideoTrack>>) => {
           const out: Array<{ t: number; key: boolean; data: string }> = []
@@ -257,41 +318,43 @@
     })
     await check('scrubbing backward frame by frame does not decode from the keyframe at every step', async () => {
       const src = await openVideo(fileUrl(`${dir}/hevc.mp4`))
-      const walk = async (ts: number[]) => {
-        const t0 = performance.now()
-        for (const t of ts) (await src.frameAt(t))?.close()
-        return performance.now() - t0
-      }
+      const walk = (ts: number[]) =>
+        starts(async () => {
+          for (const t of ts) (await src.frameAt(t))?.close()
+        })
       const steps = cfr.map((t) => t + 0.01)
       const fwd = await walk(steps)
       const back = await walk([...steps].reverse())
       src.close()
-      // Kept frames: a restart per keyframe interval (4 here). Without them: one per step, about 25x forward.
-      assert(back < 10 * fwd, `backward ${back.toFixed(0)} ms vs forward ${fwd.toFixed(0)} ms for ${steps.length} frames`)
-      return `backward ${back.toFixed(0)} ms, forward ${fwd.toFixed(0)} ms`
+      // Kept frames: a restart per keyframe, 5 here (frames 0, 1, 16, 31, 46). Without them: one per step.
+      assert(fwd === 1 && back <= 5, `${back} decoder starts backward and ${fwd} forward for ${steps.length} frames, want at most 5 and 1`)
+      return `${back} decoder starts backward, ${fwd} forward for ${steps.length} frames`
     })
     await check('across a cut, the next clip decoded ahead (prefetch) shows without waiting, exact', async () => {
       // Play 0.2 s, then jump 4 s ahead to 14 frames past a keyframe (1 s keyframe interval, like recordings).
       const jump = async (ahead: boolean) => {
         const src = await openVideo(fileUrl(`${dir}/gop.mp4`))
         for (let t = 0; t < 0.2; t += 1 / 30) (await src.frameAt(t))?.close()
-        if (ahead) {
-          src.prefetch(4.47, 0.2)
-          await new Promise((r) => setTimeout(r, 300))
-        }
-        const t0 = performance.now()
-        const f = await src.frameAt(4.47)
-        const ms = performance.now() - t0
-        const at = f!.timestamp / 1e6
-        f!.close()
+        // Until its decoder started, however long a busy Mac takes; the count below shows a prefetch that starts none.
+        if (ahead)
+          await starts(async (soFar) => {
+            src.prefetch(4.47, 0.2)
+            for (const t0 = performance.now(); !soFar() && performance.now() - t0 < 30_000; ) await new Promise((r) => setTimeout(r, 10))
+          })
+        let at = NaN
+        const started = await starts(async () => {
+          const f = (await src.frameAt(4.47))!
+          at = f.timestamp / 1e6
+          f.close()
+        })
         src.close()
         assert(Math.abs(at - 134 / 30) < 1e-3, `frame at ${at} for 4.47`)
-        return ms
+        return started
       }
       const cold = await jump(false)
       const warm = await jump(true)
-      assert(warm < cold / 2, `prefetched jump ${warm.toFixed(1)} ms vs cold ${cold.toFixed(1)} ms`)
-      return `prefetched jump ${warm.toFixed(1)} ms, cold ${cold.toFixed(1)} ms`
+      assert(warm === 0 && cold === 1, `the jump started ${warm} decoders after a prefetch and ${cold} without, want 0 and 1`)
+      return `the jump started ${warm} decoders after a prefetch, ${cold} without`
     })
     await check('decoding a long file through keeps memory flat (bounded read cache)', async () => {
       // 56 MB of noise: a read cache that keeps what it read grows by the file, as an export of an
@@ -441,8 +504,6 @@
       canvas.style.cssText = 'position: fixed; left: 0; top: 0; width: 640px; height: 360px'
       document.body.append(canvas)
       const detach = attach(canvas)
-      let tasks: number[] = []
-      const observer = new PerformanceObserver((l) => l.getEntries().forEach((e) => tasks.push(e.duration)))
       // The player prepares from its animation frames: a timeout says whether they ran, and what failed.
       const prepared = async (n: number) => {
         let frames = 0
@@ -460,13 +521,13 @@
       }
       try {
         await prepared(0)
-        observer.observe({ type: 'longtask' })
         // Three rounds of three edits, each round's edits new (a repeated one would change nothing),
         // scored by the best round: work an edit puts on the main thread shows in every round, while
-        // a CI virtual Mac stalling for 400 ms at random lands in one.
+        // a CI virtual Mac stalling for 400 ms at random lands in one. In processor time (media.test.ts):
+        // on a busy Mac a 14 ms task waits for a core and ends after 60.
         const rounds: number[] = []
         for (let r = 0; r < 3; r++) {
-          tasks = []
+          await invoke('lab:trace')
           const edits = [
             (p: Project) => {
               p.zooms[10].level = 3 + r
@@ -483,13 +544,11 @@
             edit(fn)
             await prepared(n)
           }
-          observer.takeRecords().forEach((e) => tasks.push(e.duration))
-          rounds.push(Math.max(0, ...tasks))
+          rounds.push(await invoke('lab:traced'))
         }
-        observer.disconnect()
         const worst = Math.min(...rounds)
         const each = rounds.map((ms) => ms.toFixed(0)).join(', ')
-        assert(worst < budget, `the main thread was blocked for ${worst.toFixed(0)} ms after an edit, in every round (${each} ms)`)
+        assert(worst < budget, `the main thread worked for ${worst.toFixed(0)} ms in one task after an edit, in every round (${each} ms)`)
         // The worker's paths give the frames export computes inline.
         const input = { project: $state.snapshot(doc.project!) as Project, events: s.events, transcript: s.transcript, width: 640, height: 360 }
         const viaWorker = prepare(input, await pathsOffThread(input))
@@ -498,7 +557,6 @@
         assert(ts.every((t) => JSON.stringify(sceneAt(viaWorker, t)) === JSON.stringify(sceneAt(inline, t))), 'a frame prepared through the worker differs from export')
         return `longest main-thread task across 3 edits ${worst.toFixed(0)} ms in the best of 3 rounds (${each} ms); ${ts.length} frames identical to export's`
       } finally {
-        observer.disconnect()
         detach()
         canvas.remove()
         doc.project = null

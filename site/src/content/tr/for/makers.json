@@ -1,0 +1,512 @@
+{
+	"agents": {
+		"title": "Ajanlarla kod yazanlar için",
+		"description": "Yapay zekâyla kod yazanlara Mac ekran görüntüsü ve ekran kaydı uygulaması. Ajanına ekranı okla göster, yaptığı işin demosunu da o kayda alsın.",
+		"lede": "Ajanın yanlış düğmeyi taşıdı. “Öbürü” yazdın, onu da taşıdı, şimdi düğmeleri dilekçe yazar gibi tarif ediyorsun. Ekranı göster. Kısayoluna bas, bir kutu çiz, düğmeye bir ok çek, `⌘C` ile kopyala, resmi `⌘V` ile sohbete yapıştır. Bitirdiğini söylediğinde de yaptığını kayda alsın.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Üzerine iki ok çizilmiş haftalık bir takvim. Kısa, kırmızı ok Design review etkinliğini gösteriyor, uzun, mavi ok Farmers market yazısının yanından kıvrılıp Launch day etkinliğine çıkıyor.",
+			"caption": "İki renk kullan. “Kırmızıyı taşı, maviye dokunma” o zaman başlı başına bir mesaj."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Ona ne gösterirsin, ondan ne istersin?",
+				"body": [
+					{
+						"list": [
+							"**Yanlış şeyi değiştirdi.** `A` tuşuna bas, kastettiğine [bir ok çek](features/arrow). [İşin tamamı](use/show-your-agent) dört adım.",
+							"**İki şey yanlış, biri bekleyebilir.** Acil olanı `R` ile [kutuya al](features/markup), yanına da `T` ile “önce bu” yaz.",
+							"**Resimde bir müşteri var.** Kopyalamadan önce `B` ile [adını kapat](features/pixelate), çünkü yapıştırdığın şey modele de gider. Parolayı ise kutuya hiç sokma.",
+							"**Bitirdiğini söylüyor.** Video iste. Web uygulamandaki değişikliği tıklaya tıklaya gösterir, [klibi de pull request’e koyar](use/pull-request-demo).",
+							"**Ekibin o klibe yorum yazdı.** Ajan [yorumları okur, sayfayı düzeltir, cevap yazar](use/agent-answers-comments). Cevapları önce sana göstersin.",
+							"**Videoyu kendin kayda aldın, fazla uzun oldu.** Ajana [nereyi çıkaracağını](use/agent-edits-your-video) söyle, açık düzenleyicide kesimlerin yerine oturmasını izle."
+						]
+					}
+				]
+			},
+			{
+				"id": "words",
+				"title": "Resmin altına ne yazmalı?",
+				"body": [
+					"Ok nereyi kastettiğini söyler, ne istediğini yine senin yazman gerekir. “Bunu mavi yap” yeter, çünkü ajan hangisi olduğunu görüyor. “Bunu düzelt” dersen seni neyin rahatsız ettiğini tahmin etmek zorunda kalır.",
+					"Gösterdiğin yerin çevresinden biraz sayfa da kalsın. Bir başlık ya da etiket, ajana kodunda arayacağı bir şey verir.",
+					"Konu, başka yere tıklayınca kapanan bir menüyse önce menüyü aç, sonra kısayoluna bas. Ekran [menü açıkken](guides/how-to-screenshot-an-open-menu-on-mac) donar.",
+					"Kopyalayabildiğin hata mesajını metin olarak yapıştır, hem de tamamını. Resmi, kopyalayamadıklarına sakla."
+				]
+			},
+			{
+				"id": "film",
+				"title": "Kamerayı ajan tutunca",
+				"body": [
+					"Grip [bir MCP sunucusu](glossary/mcp-server), yani ajanın onu diğer araçları gibi kullanabilir. [Claude Code’a](agents/claude-code) tek satırla eklersin:",
+					{
+						"code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp"
+					},
+					"[Codex’in](agents/codex) de buna benzer bir satırı var. [Grok Build’e](agents/cursor) (eski adıyla Cursor) ve [Devin Desktop’a](agents/windsurf) (eski adıyla Windsurf) birkaç satır JSON eklersin. Ajanının yalnızca kabuğu varsa [`grip` komutunda](features/automation) aynı araçlar var.",
+					"Sonra şunu iste: “Yeni davet formunu Grip’le kayda al, bağlantıyı pull request’e koy.” Ajan [adımları yazar](features/agent-demos), Grip de onları senin görmediğin bir pencerede kayda alır, yani sen işine devam edersin. Eline bir MP4 ve bir GIF geçer, Grip’te giriş yapılmışsa bir de bağlantı.",
+					"Demo 45 saniyeden uzun sürerse ajana `running` cevabı gelir, sonucu yeniden sorması gerekir. Sana videosuz dönerse yeniden sormasını söyle.",
+					"Adımları repona da kaydetsin. Tasarım bir daha değiştiğinde [o dosyayı çalıştırırsın](use/refresh-a-demo), ajana gerek kalmaz."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Grip’i kullanmadan önce bilmen gerekenler",
+				"body": [
+					"Grip ajana ekranını göstermez. Onun için web sayfalarını kayda alır, gerisini sen yapıştırırsın. Mac uygulamasını, terminalini ya da telefonunu kendin kayda alırsın.",
+					"Ama ajanı bağladığında Grip’te zaten duran kayıtlarına ulaşır. Orada okuduğu kelimeler ve kareler [kendi modeline gider](features/agent-editing).",
+					"Her demo giriş yapılmamış bir sayfayla başlar. Uygulaman giriş istiyorsa ajana bir test hesabı ver.",
+					"Diff’i yine senin okuman gerekir. Klip sana okumanın vakti gelmiş mi, onu söyler.",
+					"Bağlantılar da biter. 90 gün sonra çalışmaz olurlar, Grip erken erişimdeyken de ayda 25 yükleme hakkın var. Küçük bir değişikliğe GIF yeter."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Hangi ajanlarla çalışır?",
+				"answer": "Ekran görüntüsünde, yapıştırılan resmi kabul eden her ajanla çalışır. Terminalde yapıştırma tuşu `Ctrl+V` olabilir, [Claude Code’da](agents/claude-code) öyle. Kayıt ve kesim için ajanın MCP desteklemesi ya da kabuk komutu çalıştırabilmesi yeter. Her birinin kurulumu [bu sayfada](agents)."
+			},
+			{
+				"question": "Kayda almadan önce bana soruyor mu?",
+				"answer": "Grip sormuyor. Ajanının çalıştığı uygulama, Grip’i çağırmadan önce sorabilir. Tıklamalar gerçek, o yüzden evet demeden önce adrese bak."
+			},
+			{
+				"question": "Hesap açmam gerekiyor mu?",
+				"answer": "Yalnızca bağlantı için gerekiyor. Grip ücretsiz, iş için de. Apple silicon işlemcili bir Mac ve en az macOS 15 istiyor. Ajanının fiyatı ise onu yapana kalmış."
+			}
+		],
+		"related": [
+			"use/show-your-agent",
+			"features/agent-demos",
+			"agents"
+		]
+	},
+	"developers": {
+		"title": "Yazılımcılar için",
+		"description": "Mac’te kod yazanlar için ekran kaydedici ve ekran görüntüsü aracı. Kod demosunu, hatayı ya da pull request’i kayda al, gideceği yere yapıştır.",
+		"lede": "Pull request açıklamasında üçüncü paragraftasın, hâlâ hangi açılır listeden söz ettiğini anlatıyorsun. Videosu dört saniye sürerdi. Grip’te kısayoluna basar, bir kutu çizer, listeyi açar, klibi o paragrafların yerine yapıştırırsın. Sayfanın gerisi, hangi dosya nereye gider, onu anlatıyor.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "capture",
+			"alt": "Grip’in seçim ekranında donmuş bir web uygulaması. Bir form alanının çevresinde kırmızı bir kutu var, notlu bir ok Create project düğmesini gösteriyor, alanın yanında da çizim araçları bir sütunda duruyor.",
+			"caption": "Burada ekran donmuş, henüz hiçbir şey kopyalanmamış. Önce çizersin."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Neyi kayda alırsın, nereye koyarsın?",
+				"body": [
+					"Bunların hepsi için [tek bir kısayol](features/one-shortcut) var, o da zaten bildiğin `⇧⌘5` olabilir. Bir kutu çiz, sonra resim için `⌘C`, video için `↩︎` tuşuna bas. Kaydı da aynı kısayol bitirir.",
+					{
+						"list": [
+							"**Başkasının kodunda bir hata.** Sayfayı yenile, [kayıttayken boz](use/bug-report). Kartta **Kopyala** düğmesine tıkla, MP4’ü issue’ya yapıştır.",
+							"**Büyük bir pull request.** Mikrofonunu aç, diff’i aç, [doğrudan önemli olan dosyaya git](use/pull-request-walkthrough). `⌥⇧⌘D` eline bir kalem verir, satırı daire içine alırsın.",
+							"**README.** Küçük pencere, büyük yazı, komutu çalıştır, **GIF** düğmesine tıkla. [Dosya](features/gif-export) 10 MB’ın altında kalır. [Baştan sona nasıl yapıldığı](use/readme-gif), Markdown satırıyla birlikte burada.",
+							"**Üzerinde yanlış kelime yazan bir düğme.** Buna ekran görüntüsü yeter. `A` düğmeye [bir ok](features/arrow) çeker, `T` ile yanına doğru kelimeyi yazarsın."
+						]
+					}
+				]
+			},
+			{
+				"id": "keys",
+				"title": "Sen kod yazarken ne görürler?",
+				"body": [
+					"Grip’e System & App Protection Override iznini verdiysen (macOS 27 öncesinde Erişilebilirlik, 27.3 öncesinde Aygıt Denetimi ve Veri Erişimi) kısayolların [ekranda tuş olarak](features/keystrokes) belirir. `⌘P` ile bir dosya aç, nasıl yaptığını kimse sormak zorunda kalmaz. Yazı yazarken tuşlar görünmez, tek bir harf de yazı sayılır. Yani Vim gösteriyorsan bol bol `Esc` görürler, başka da pek bir şey görmezler.",
+					"Yavaş bir build’de, düzenleyicide başladığı yere gelip `C` tuşuna bas, bittiği yerde bir daha `C`. O klibe sağ tıkla, [Hız](features/speed) değerini 8× yap. İki dakikalık ilerleme çubuğu on beş saniyede biter.",
+					"Bir şey göndermeden önce, içinde token görünen bir terminal var mı, bak. Ekran görüntüsünde `B` onu [pikselleştirir](features/pixelate). Videoda ise düzenleyicide [üzerine maske koyarsın](features/video-blur). Sonra o token’ı yine de değiştir."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Yoksa baştan çekeceğin demo",
+				"body": [
+					"Uygulaman bir web sayfasıysa tıklamalar reponda durabilir. Adresi ve adımları bir JSON dosyasına yaz, [`grip` komutunu](features/automation) `PATH` değişkenine ekle, sayfayı senin hiç görmediğin bir pencerede kayda alsın.",
+					{
+						"code": "grip record_demo < demos/invite.json"
+					},
+					"Eline bir MP4 ve bir GIF geçer. Biri düğmenin adını değiştirdiyse kayıt durur, hangi adımda kaldığını söyler. Kurulumu [bu rehberde](guides/how-to-record-a-web-demo-from-the-terminal). Ya da adımları [ajanın](features/agent-demos) yazsın, düğmeyi de o yazdı zaten, [videoyu pull request’e](use/pull-request-demo) de o koysun."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Yine de yazman gerekenler",
+				"body": [
+					"Grip ekranını, tıklamalarını ve tuşlarını kayda alır. Konsol ve ağ sekmesi, kutunun içinde açık durmuyorsa videoda olmaz. Stack trace’i metin olarak da yapıştır, çünkü videodan satır numarası kopyalanmıyor.",
+					"Pull request’e video eklemeden önce boyutuna bak. **Kopyala** yalnızca 20 MB’ın altında kalacağına söz verir, GitHub’ın ücretsiz planındaki bir repoda ise [sınır 10](guides/github-pull-request-video-size). Düzenleyiciden dışa aktarırken [10’u seçebilirsin](features/file-size).",
+					"Paylaştığın bağlantı da bu haftaki inceleme için. 90 gün sonra çalışmaz olur. Commit mesajın ise durur, o yüzden nedenini oraya yaz."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Grip’i Raycast’ten ya da bir script’ten başlatabilir miyim?",
+				"answer": "Başlatabilirsin. `open \"grip://record?mode=window\"` seçim ekranını açar, kaydı ise kendin başlatırsın. Hiçbir script Grip’e senden habersiz ekran kaydı yaptıramaz. [Raycast’te nasıl ayarlandığı burada](guides/how-to-start-a-screen-recording-from-raycast)."
+			},
+			{
+				"question": "Kodum bir yere yükleniyor mu?",
+				"answer": "Yalnızca sen ya da bağladığın bir ajan bağlantı oluşturursa yükleniyor. Kayıt, düzenleme ve dışa aktarma Mac’inde olur, **Kopyala** da panona bir dosya koyar."
+			},
+			{
+				"question": "Grip’i kendim derleyebilir miyim?",
+				"answer": "Derleyebilirsin. Kodu AGPL-3.0 lisansıyla [GitHub’da](https://github.com/bestboystudio/grip), sana da Node 24, Rust ve Xcode’un komut satırı araçları lazım. Hazır uygulama da ücretsiz, iş için de. İkisi için de Apple silicon işlemcili bir Mac ve en az macOS 15 gerekir."
+			}
+		],
+		"related": [
+			"use/pull-request-walkthrough",
+			"features/automation",
+			"guides/github-pull-request-video-size"
+		]
+	},
+	"founders": {
+		"title": "Solo girişimciler için",
+		"description": "Tek başına ürün çıkaranlar ve startup’lar için ücretsiz Mac ekran kaydedici. Demo videosunu, açılış sayfası klibini, destek videosunu kendin yap.",
+		"lede": "Pazartesiden beri video departmanı da sensin. Kimse ister misin diye sormadı. Açılış sayfanda (landing page) demonun duracağı yerde gri bir kutu var, sen de bir haftadır o kutunun etrafından dolanıyorsun. Ürününü bir kez, bir arkadaşına gösterir gibi kayda al, yakınlaştırmalar da tıklamalarını takip etsin. Grip ücretsiz, en azından muhasebeye gidecek bir fatura yok.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Deploy’ların listelendiği bir sayfa. İmleç Deploy düğmesine süzülüyor, tıklama için görüntü yaklaşıyor, listenin başındaki yeni build de Building durumundan Ready durumuna geçiyor.",
+			"caption": "Bir ürünü kullanan birinin beş saniyesi. Otomatik yakınlaştırma açıktı, yani o yakınlaştırmayı kimse elle koymadı."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Önce hangisini yapmalı?",
+				"body": [
+					"Gri kutudan başla, çünkü onu her gün birileri görüyor. Uygulamanda tek bir şey yap, başladığın ekranda bitir ki [klip başa dönüp durabilsin](use/landing-page-loop). Çıplak duruyorsa Arka plan sekmesinde çevresine [bir MacBook](features/device-frames) koy.",
+					"Sonra lansman videosu. Ayarlar’da [otomatik yakınlaştırmayı](features/auto-zoom) aç, çünkü sen açana kadar kapalıdır. Ürünün hangi iş için varsa onu baştan sona yap, tıklarken de anlat. İlk tıklamadan dosyaya kadar [adımlar burada](use/launch-video).",
+					"Sıradakinin pazarlamayla hiç ilgisi yok. Biri yazıp dışa aktarmanın nerede olduğunu soruyor, sen de bunu daha önce cevapladın. Nasıl yapıldığını kayda al, kartta **Kopyala** düğmesine tıkla, [videoyu cevabına yapıştır](use/answer-a-ticket). Bunun için düzenleyiciyi açmazsın.",
+					"Hiçbir şey çıkarmadığın bir haftada da [yaptığının tek bir ekran görüntüsü](use/post-your-progress) bir gönderi eder."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Hepsi aynı şirketten çıkmış gibi dursun",
+				"body": [
+					"Bu videoların arasına aylar girer, üçüncüye geldiğinde hangi mavi olduğunu hatırlamazsın. O yüzden ilki içine sinince Ön ayarlar sekmesine git, **Şimdiki görünümü kaydet** düğmesine tıkla. Yeni ön ayarın yanındaki ⋯ menüsünden **Yeni Kayıtlarda Kullan** seçeneğini seç. Sonraki video aynı [duvar kâğıdı, köşeler ve gölgeyle](features/backgrounds) başlar.",
+					"Kare ya da dikey video isteyen bir akış için [aynı kaydı o formatta dışa aktar](use/one-take-every-feed). Görüntü [imlecini takip eder](features/every-format), geniş bir kaydın yanları da dışarıda kalır. Pencerenin tamamı görünsün istiyorsan **Kırp** düğmesine tıkla, formatı ve **Sığdır** seçeneğini seç. Dikey videoda pencere bu yüzden küçülür, içinde ufak yazılar varsa geniş olanı paylaş."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Başka bir uygulama ya da bir insan gerekince",
+				"body": [
+					"Grip’te başlık ekranı yok, hazır müzik yok, iki kaydı da birleştiremezsin. Önce siyah ekranda logon çıksın istersen onu sonradan iMovie’de ekle.",
+					"Ne söyleyeceğini de sana söyleyemez. Ürünü gösterdiğin herkes aynı soruyu soruyorsa videoyu cevabıyla aç.",
+					"Siteni de [paylaşım bağlantılarının](features/share-links) üzerine kurma. Grip erken erişimdeyken ücretsizler, ama ayda 25 yükleme hakkın var, her bağlantı da 90 gün sonra çalışmaz olur. MP4’ü kendi sitene koy. Bağlantı, [bu ayın rakamlarını anlatmanı](use/walk-investors-through-numbers) isteyen yatırımcı için iyidir."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Şirketler için de ücretsiz mi?",
+				"answer": "Evet, ticari kullanımda da ücretsiz. Abonelik yok, filigran yok, hesap da yalnızca bağlantı oluşturmak için gerekiyor. Grip için Apple silicon işlemcili bir Mac ve en az macOS 15 lazım. Mac’teki ücretsiz ekran kayıt programlarını [bu rehberde](guides/free-screen-recorders-mac) karşılaştırdık."
+			},
+			{
+				"question": "Ürünüm bir iPhone uygulaması. Grip bunda da işe yarar mı?",
+				"answer": "Yarar, kabloyla. Telefonun kendi ekranını kayda alır, sonra [çevresine bir iPhone koyarsın](use/show-your-iphone-app). Telefon nereye dokunduğunu Mac’ine söylemez, o yüzden yakınlaştırmaları elle eklersin."
+			},
+			{
+				"question": "Hiç video düzenlemedim. Nereden başlayayım?",
+				"answer": "İki ucundan başla. Klibin başını, bir şeylerin olmaya başladığı yere sürükle, sonra öbür uçta da aynısını yap. Ortalarda bir cümle ters çıktıysa [onu transkriptte sil](features/edit-by-transcript) (Türkçe konuşmanın transkripti yok). `⌘Z` hepsini geri alır."
+			}
+		],
+		"related": [
+			"use/launch-video",
+			"use/landing-page-loop",
+			"guides/free-screen-recorders-mac"
+		]
+	},
+	"designers": {
+		"title": "Tasarımcılar için",
+		"description": "Tasarımcılar için Mac ekran kaydedici. Prototipi gezerken kayda al, tasarım yorumları videonun üzerine gelsin, yanlış çıkan boşluğu da ölç.",
+		"lede": "“Şunu biraz canlandırabilir miyiz?” Bütün öğleden sonra piksel piksel düzelttiğin ekranın altındaki tek yorum bu. İnsanların bunu yazmasını engelleyemezsin. Ama onlara prototipin videosunu gönderebilirsin. Orada her yorum videonun bir saniyesinde durur, bir noktayı da gösterebilir. O zaman en azından “şu” neymiş, bilirsin.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Bir pencerenin çevresine alan çiziliyor. Yuvarlak bir büyüteç pencerenin köşesini yakından gösteriyor, mavi çizgiler de pencereyle alanın kenarları arasında kaç piksel olduğunu yazıyor.",
+			"caption": "Sen sürüklerken mavi çizgiler pencerenin çevresindeki boşluğu sayar. `⇧` basılıyken iki taraf eşit çıkar."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Prototipten build’e",
+				"body": [
+					"Fikir almak istediğinde mikrofonu aç, prototipi baştan sona gezip kayda al. Emin olmadığın yere gelince `⌥⇧⌘D` tuşlarına bas, [orayı daire içine al](features/draw-while-recording), ne merak ediyorsan sor. Sonra kartta **Bağlantı** düğmesine tıkla, [bağlantıyı](features/share-links) herkese gönder. “Ne dersiniz?” diye sormaktan daha çok işe yarayan birkaç soru [bu sayfada](use/design-review).",
+					"Build geldiğinde bir kart fazla yukarıda duruyorsa ölç. Kısayoluna bas, bir kutu çiz, bir kenarını boşluğun üzerinden çek. [Mavi bir çizgi](features/exact-area) pikselleri sayar. Retina ekranda, tasarım dosyanla karşılaştırmadan önce [sayıyı ikiye böl](use/prove-a-layout-gap). `T` ile boşluğun yanına yaz, `⌘C` ile kopyala, issue’ya yapıştır.",
+					"Ekran henüz ortada yoksa ve herkes görüşmedeyse Grip’in sunum modunda `2` tuşuna bas, [boş tahtaya çiz](use/sketch-on-a-blank-board)."
+				]
+			},
+			{
+				"id": "motion",
+				"title": "Mesele nasıl hareket ettiğiyse",
+				"body": [
+					"Yerine otururken yavaşlayan bir menü istemiştin. Gelen menüde bir tuhaflık var, sen ne olduğunu söyleyemeden de bitiyor. Açılışını kayda al, klibi o yarım saniyeye kısalt, [0.25× hızda oynat](use/catch-a-glitch). Artık yavaşlıyor mu, küt diye mi duruyor, ikiniz de görürsünüz.",
+					"Aynısını prototipinle de yap, iki klibi tek bir issue’ya koy."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Sunumun ve portfolyon için",
+				"body": [
+					"Slayttaki uzun bir dikdörtgen her şey olabilir. Kayıttan sonra [Cihaz çerçevesi](features/device-frames) altında iPhone seç, [bir telefon olsun](use/show-your-iphone-app). iPad ve MacBook da var, arkalarına [kendi resmini](features/backgrounds) de koyabilirsin.",
+					"Prototip gerçek bir telefonda çalışıyorsa [kabloyla bağla](features/record-iphone), ekranını oradan kayda al. Tarayıcı penceresinde rahat okunan bir metin telefonda minicik kalabilir, böylece bunu müşteri de görür."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Tasarım aracında kalanlar",
+				"body": [
+					"İnsanlar menüyü bulabiliyor mu diye merak ediyorsan prototipi ellerine ver ve izle. Video yalnızca senin bulabildiğini gösterir.",
+					"Grip ekranda ne varsa onu sayar, dosyanı ise hiç görmedi. Sana 12 der, 16 olması gerektiğini senin bilmen gerekir.",
+					"Çerçeveler cihazı tam karşıdan gösterir, her birinden de tek model var. Havada eğik duran bir laptop için 3D bir araç lazım. Kayıt sırasında kullandığın kalem de kırmızı. Düzenleyicide çizimin tamamını gizleyebilirsin, ama içinden tek bir daireyi çıkaramazsın."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Renkler doğru çıkıyor mu?",
+				"answer": "`⌘C` ile kopyaladığın ekran görüntüsünde doğru çıkıyor. Mac’inin gösterdiği Display P3 renkleri olduğu gibi kalır. Video sRGB’dir, düzenleyicide süslediğin ekran görüntüsü de öyle, yani bunun dışına taşan bir vurgu rengi canlılığından biraz kaybeder. GIF’in bir karesinde en fazla 256 renk olur, o yüzden bir gradyana GIF’ten bakıp karar verme."
+			},
+			{
+				"question": "Müşterinin yorum yazmak için hesap açması gerekiyor mu?",
+				"answer": "Gerekmiyor. Bağlantıyı tarayıcıda açıp yazar. Yeni bir kayıtta karttan oluşturduğun bağlantı, elinde olan herkese açılır. Yalnızca müşteri görsün istiyorsan **Düzenle** düğmesine tıkla, **Paylaş** altında [gizli bir bağlantı](use/send-a-private-link) oluştur."
+			},
+			{
+				"question": "Benim tasarım aracımla çalışır mı?",
+				"answer": "Çalışır, çünkü Grip ekranı kayda alır, üzerinde hangi uygulamanın durduğuna bakmaz. Katmanlarını okuyamaması ve dosyana yorum koyamaması da bundan. Grip ücretsiz, iş için de. Apple silicon işlemcili bir Mac ve en az macOS 15 istiyor."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"use/prove-a-layout-gap",
+			"features/device-frames"
+		]
+	},
+	"product-managers": {
+		"title": "Ürün yöneticileri için",
+		"description": "Ürün yöneticileri için Mac ekran kaydedici. Akışı gezerken kayda al, neyin değişeceğini üzerine çiz, özellik çıkınca da tanıtım videosunu yap.",
+		"lede": "Özelliğin şimdiye kadar tek bir gösterimi oldu. O da senin kafandaydı ve harika geçti. Başka herkese bir issue düştü. Akışı bugün nasılsa öyle aç, baştan sona geçerken kayda al, neyin farklı olması gerektiğini üzerine çiz. Bu, onu yapacak insanlar için. Özellik çıkınca da gerçeğini, parasını ödeyenler için kayda alırsın.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Grip düzenleyicisinde açık bir kayıt. Soldaki transkriptte üç dolgu kelimesinin üstü çizili, sağdaki önizlemede bir düğmenin üzerinde cam bir büyüteç var, altta da zaman çizelgesi uzanıyor.",
+			"caption": "Düzenleyicide bir ürün turu. Üstü çizili kelimeler videodan da gitti."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Onu yapacak insanlar için",
+				"body": [
+					"Klibi [ürün dokümanının en başına](use/show-the-flow-you-want), maddelerin üstüne koy. Kayıt sırasında `⌥⇧⌘D` eline [kırmızı bir kalem](features/draw-while-recording) verir. Kalkacak adımın üstünü çiz, yerine ne geleceğini söyle.",
+					"Sonra akıştan bir daha geç, bu kez bir alanı boş bırakan müşteri gibi. Issue’larda genelde o unutulur.",
+					"Yeni ekran daha wireframe hâlindeyse kayda alınacak bir şey yok. Kısayoluna bas, üzerinden sürükle, `T` ile [resmin üzerine yaz](features/markup)."
+				]
+			},
+			{
+				"id": "customers",
+				"title": "Parasını ödeyenler için",
+				"body": [
+					"Sürüm notunda “Daha hızlı filtreler” yazıyor. Biri filtre kullanırken kayda al, [işe yaradığı ana](use/changelog-clip) kadar kısalt, o satırın yanına koy. Bunu ilkbaharda istemiş olan müşteriye de güzel bir cevap olur.",
+					"Bazen yenilik, koca bir tablodaki tek bir sayıdır. Düzenleyicide `Z` tuşuna bas, Tür olarak [Büyüteç](features/glass-loupe) seç. O sayı büyür, çevresindeki tablo yerinde durur, yani hangi satırda oldukları görünür."
+				]
+			},
+			{
+				"id": "cut",
+				"title": "Lafı fazla uzattıysan",
+				"body": [
+					"Üç dakika olacaktı, dokuz oldu, çünkü kimsenin sormadığı soruları cevaplayıp durdun. Kartta **Düzenle** düğmesine tıkla, [Transkript sekmesini](features/edit-by-transcript) aç, **Transkript oluştur** düğmesine tıkla (Türkçe konuşmanın transkripti yok). Artık videoyu [okuyarak kesebilirsin](use/cut-the-rambling): bir cümle seç, `Delete` tuşuna bas, videonun o kısmı gitti.",
+					"**Dolgu kelimelerini çıkar** “um”ları bulur, **Çıkar** onları atar. İlk transkriptte yaklaşık 670 MB’lık bir konuşma modeli iner, o yüzden ilk denemeyi toplantıya beş dakika kala yapma."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Videonun senin yerine yapamadıkları",
+				"body": [
+					"Maddeler dokümanda kalsın. “En fazla 50 satır” bilgisini kimse videoyu ileri geri sararak bulmaz, yani sayıların ve düğme metinlerinin yeri orası.",
+					"Satış bir şey, mühendislik tam tersini istiyorsa bunu klip çözmez. İkisini de görüşmeye al, onlar konuşurken [paylaştığın ekrana çiz](use/draw-on-a-call).",
+					"Kimin izlediğini de öğrenemezsin. [Bağlantı](features/share-links) izlenmeleri adsız sayar. Belli bir kişinin izlediğinden emin olman gerekiyorsa ona sor."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ekipteki herkese Mac lazım mı?",
+				"answer": "Yalnızca kayıt yapanlara lazım, o da Apple silicon işlemcili, en az macOS 15 yüklü bir Mac. Grip hepsi için ücretsiz, iş için de. Geri kalan herkes bağlantıyı tarayıcıda açar, orada hesap açmadan yorum da yazabilir."
+			},
+			{
+				"question": "Gönderdiğim bir bağlantının arkasındaki videoyu değiştirebilir miyim?",
+				"answer": "Kendin kayda aldıysan değiştiremezsin. Yeni kurgu yeni bir bağlantı alır. [Demoyu ajanın kayda aldıysa](features/agent-demos) o, [yorumları elden geçirip](use/agent-answers-comments) yeni sürümü eski bağlantının arkasına koyabilir."
+			},
+			{
+				"question": "Özelliği henüz duyurmadık. Bağlantı yeterince güvenli mi?",
+				"answer": "Yeni bir kayıtta karttan oluşturduğun bağlantı, elinde olan herkese açılır. Düzenleyicide, **Paylaş** altında, ekibin ve gönderdiğin kişiler için [gizli bir bağlantı](use/send-a-private-link) oluşturabilirsin. O da bestboy.dev’e yüklenir. Bu kadarı bile fazlaysa MP4’ü dışa aktar, ürün dokümanların nerede duruyorsa oraya koy."
+			}
+		],
+		"related": [
+			"use/show-the-flow-you-want",
+			"use/changelog-clip",
+			"features/edit-by-transcript"
+		]
+	},
+	"qa": {
+		"title": "Testçiler ve QA için",
+		"description": "Mac’te QA testçileri için hata kaydı aracı. Ekranı tıklamaların ve tuşlarınla kayda al ya da ekran görüntüsünde hatayı işaretle, issue’ya yapıştır.",
+		"lede": "Issue yine senin sütununda, altında da “bende çalışıyor” yazıyor. Emin olmak için bir daha deniyorsun. Filtreyi seç, geri dön, yeniden seç, liste boş. Altı saniye sürdü. O altı saniyeyi Grip’le, her tıklamasıyla birlikte kayda al, yorumun altına yapıştır. Çalışmadığını gösteren bir videonun altına “bende çalışıyor” yazmak zor.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Biri, bir pencerenin çevresindeki alanı köşesinden sürüklüyor. Shift basılı tutulunca görüntünün altında bir Shift tuşu beliriyor, bırakılınca kayboluyor.",
+			"caption": "Alttaki `⇧`, biri onu basılı tuttuğu için orada. Senin issue’nda herkesin atladığı adım da bu."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Hangi hataya ne lazım?",
+				"body": [
+					{
+						"table": {
+							"head": [
+								"Hata",
+								"Issue’ya ne koyarsın?"
+							],
+							"rows": [
+								[
+									"Oraya dört adımda varılıyor",
+									"[Temiz bir sayfayla başlayan video](use/bug-report)"
+								],
+								[
+									"Bir tuşu basılı tutmak gerekiyor",
+									"[Ekranda o tuş](use/show-the-keys-that-break-it), tıklamanın yanında"
+								],
+								[
+									"Bir an görünüp kayboluyor",
+									"[Aynı yarım saniye, 0.25× hızda](use/catch-a-glitch)"
+								],
+								[
+									"Dört piksel kaymış",
+									"[Üzerinde sayı yazan ekran görüntüsü](use/prove-a-layout-gap)"
+								],
+								[
+									"Yalnızca telefonda çıkıyor",
+									"[iPhone’un kendi ekranı](use/iphone-bug), kabloyla"
+								],
+								[
+									"Bir müşterinin hesabında",
+									"Bunlardan biri, [adı kapatılmış](use/hide-customer-data)"
+								]
+							]
+						}
+					},
+					"Dört pikseli, sen alanı sürüklerken [mavi bir çizgi](features/exact-area) sayar. Hataya varmak dakikalar sürüyorsa yolu kesip atma, [8× hızda oynat](features/speed).",
+					"[Tıklamalar](features/click-effects) ilk kayıttan beri videoda görünür. [Tuşlar](features/keystrokes) ise ancak Grip’e System & App Protection Override iznini verdikten sonra görünür (macOS 27 öncesinde Erişilebilirlik, 27.3 öncesinde Aygıt Denetimi ve Veri Erişimi), o yüzden bunu ilk gün hallet. Kayıt sırasında izin kapalıysa o kayıtta geri getirecek tuş da yoktur."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Düzeltme gelince",
+				"body": [
+					"İlk kaydını menü çubuğunda, **Son Kullanılanlar** altında bul, son yüz ekran görüntün ve kaydın orada durur. Bir kez izle ki aynı adımları aynı sırayla yapasın, sonra yeniden kayda al. Artık issue’da bir önce, bir de sonra var.",
+					"Bu bir web sayfasıysa her seferinde kendin tıklaman gerekmez. [`grip` komutu](features/automation) sayfayı bir adım listesine göre kayda alır, düğme yerinde yoksa da hata verip durur. Ama bir test paketi değil. Tıklayabildiğini bilir. Toplam doğru mu, ona yine senin bakman gerekir."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Grip’in yakalayamadıkları",
+				"body": [
+					"Grip’te yalnızca sen kaydı başlattıktan sonra olanlar var. Günde bir kez çıkan bir hata için kaydı başlat, her zamanki turunu at, [gerisini kes](features/keyboard-timeline). Bir gözün de diskte olsun. Yer azalınca Grip seni uyarır, 1 GB’tan az boş yer varsa da kayda başlamaz.",
+					"Build numarasını, tarayıcıyı ya da konsol günlüğünü yazmaz, issue’yu da açmaz. Videoyu yapıştırır, bunları kendin yazarsın.",
+					"Grip için Apple silicon işlemcili bir Mac ve en az macOS 15 lazım. O Mac’i ya da [kabloyla bağlı bir iPhone’u ya da iPad’i](features/record-iphone) kayda alır. Windows’taki ya da Android’deki bir hataya başka bir kayıt programı gerekir."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Jira dosyayı kabul eder mi?",
+				"answer": "Eder. **Kopyala** sana 20 MB altında bir MP4 verir, Jira ise yöneticin değiştirmediyse 1 GB’a kadar kabul eder. Ayrıntılar [bu sayfada](guides/jira-video-size)."
+			},
+			{
+				"question": "Test parolam videoda görünür mü?",
+				"answer": "Tuş olarak görünmez, Grip parola alanına yazdıklarını kaydetmez de. Yazdığın diğer metinler Mac’indeki projede durur. O yüzden MP4’ü ekle, projeyi gönderme."
+			},
+			{
+				"question": "Grip’i test planımıza koyabilir miyim?",
+				"answer": "Koyabilirsin. `grip://record?mode=window` bağlantısı seçim ekranını açar, yani testçinin hangi modu seçeceğini bilmesi gerekmez. Kaydı yine kendisi başlatır, Mac’inde de Grip kurulu olmalı. Hepsi için ücretsiz, iş için de."
+			}
+		],
+		"related": [
+			"use/bug-report",
+			"use/catch-a-glitch",
+			"guides/jira-video-size"
+		]
+	},
+	"open-source-maintainers": {
+		"title": "Açık kaynak proje yürütenler için",
+		"description": "GitHub projenin demosunu Mac’te kayda al, README’ye GIF olarak koy. Açık kaynak proje yürütenler için, kendisi de açık kaynak bir ekran kaydedici.",
+		"lede": "Yazdığın araç bütün bağımlılık ağacını renkli döküyor, ağır paketler de kırmızı. README’nde ise “bağımlılıkları incelemek için bir CLI” yazıyor. Güzel olduğunu görmek için birinin önce onu kurması lazım. Ya da çalışırken izleyebilirler. Terminalini on saniye kayda al, GIF’i kurulum komutunun üstüne koy. Kaydeden program da açık kaynak.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Grip’in kendi README’sindeki demo. İmleç bir Deploy düğmesine gidip basıyor, görüntü onu takip ediyor, listenin başındaki build Building durumundan Ready durumuna geçiyor, sonra görüntü yeniden uzaklaşıyor.",
+			"caption": "Bizim README’nin en üstündeki kayıt bu. Beş saniye sürüyor ve başladığı yerde bitiyor, o yüzden başa dönüp duruyor."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Resim seni nerede yazmaktan kurtarır?",
+				"body": [
+					"Önce README. Terminali küçült, yazıyı büyüt, aracını bir kez çalıştır, kartta **GIF** düğmesine tıkla. [10 MB’ın altında kalır](features/gif-export), [GitHub’ın](guides/github-readme-video-size) eklediğin resim için sınırı da bu. Markdown satırına kadar her adım [README sayfasında](use/readme-gif).",
+					"Sonra, ikide bir yeni bir issue olarak geri gelen o soru. Ayarı bulamıyorlar, sen de tam olarak nerede olduğunu biliyorsun. Kısayoluna bas, bir kutu çiz, `A` ile ona bir ok çek. [Metin ve kutu](features/markup) da birer tuş. `⌘C` kopyalar, sen de yoruma yapıştırırsın. Bir dahaki sefere o yorumun bağlantısını verirsin.",
+					"Sürüm notlarında herkesin istediği değişikliği seç, [onu göster](use/changelog-clip). Bağımlılık güncellemeleri metin olarak kalabilir.",
+					"Resmi sen de isteyebilirsin. Pull request şablonuna bir satır ekle: “Bu değişiklik ekranda bir şeyi değiştiriyorsa bir kayıt ekle.” Hangi uygulamayla yaptıkları fark etmez."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Demo kodun yanında dursun",
+				"body": [
+					"Projen bir web uygulamasıysa demo, repoda bir dosya olabilir. İçinde sayfa ve tıklamalar yazar, [`grip` komutu](features/automation) da onu kayda alır.",
+					{
+						"code": "grip record_demo < demos/quickstart.json"
+					},
+					"Araç çubuğunun yerini değiştirince bunu yeniden çalıştır, yeni GIF’i commit et. [Dosyaya ne yazılır, burada](use/refresh-a-demo). Ajanın da [dosyayı yazıp demoyu kayda alabilir](features/agent-demos). Komut satırı aracını ya da Mac uygulamasını ise hâlâ elle kayda alırsın."
+				]
+			},
+			{
+				"id": "license",
+				"title": "Açık kaynağın bizdeki tarafı",
+				"body": [
+					"Grip AGPL-3.0 lisansıyla [GitHub’da](https://github.com/bestboystudio/grip), yani okuyabilir, derleyebilir, fork edebilirsin. Lisans, Grip ve Bestboy adlarını ve logolarını kapsamıyor, o yüzden fork’un kendine bir ad bulması gerekir.",
+					"Dışarıdan pull request almıyoruz. Bu yüzden Grip sana uymuyorsa şimdiden bilmen daha iyi, Mac’teki diğer açık kaynak ekran kayıt programları [bu rehberde](guides/open-source-screen-recorders-mac). Issue’lar açık, yanlış yere yaklaşan bir yakınlaştırmayı duymayı da gerçekten isteriz."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kimler kullanamaz?",
+				"body": [
+					"Linux ve Windows kullanan katkıcıların. Grip için Apple silicon işlemcili bir Mac ve en az macOS 15 lazım. Komut için de öyle, yani bir Linux runner her push’ta demonu kayda alamaz.",
+					"GIF’in altındaki metni de silme. Arama, resmin içinde ne yazdığını bulmaz, GitHub’da da isteyen [hareketli resimleri kapatabilir](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Grip size veri gönderiyor mu?",
+				"answer": "“Bir kayıt bitti” gibi sayımlar gönderiyor, neyi kayda aldığını ise asla. Bunu Ayarlar’dan kapat ya da `DO_NOT_TRACK=1` tanımla. Kodu `electron/usage.ts` dosyasında, internete çıkan diğer her şey de [bu sayfada](features/private-by-design)."
+			},
+			{
+				"question": "GIF’te filigran var mı?",
+				"answer": "Yok. GIF yapmak için hesap da gerekmiyor. Projen para kazansa bile Grip ücretsiz."
+			},
+			{
+				"question": "GIF yerine video mu koymalıyım?",
+				"answer": "İçinde konuşuyorsan ya da bir dakikadan uzunsa video koy. GIF’te ses olmaz, boyutu da hızla büyür. İkisinin sınırları [bu rehberde](guides/github-readme-video-size)."
+			}
+		],
+		"related": [
+			"use/readme-gif",
+			"guides/open-source-screen-recorders-mac",
+			"guides/github-readme-video-size"
+		]
+	}
+}

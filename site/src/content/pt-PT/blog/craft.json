@@ -1,0 +1,343 @@
+{
+	"how-we-drew-an-arrow": {
+		"title": "Como desenhámos uma seta, e depois outra vez",
+		"description": "Uma seta numa captura de ecrã, em cinco versões: como se curva, porque é que a fina se perdia e os números da que o Grip desenha agora, com o código.",
+		"lede": "Envias a captura de um calendário inteiro com uma seta em cima, e respondem-te “de qual é que estás a falar?”. A seta estava lá. Era fina, e um calendário tem muitos quadradinhos. Lançámos essa seta em novembro. Era a nossa terceira. A que está hoje no Grip é a quinta.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Um calendário semanal com duas setas desenhadas: uma vermelha, curta e direita, no evento Design review, e uma azul, comprida e curva, em Launch day. As duas têm a ponta cheia e um traço que alarga até ela.",
+			"caption": "A quarta seta. Na quinta, as compridas, como a azul, têm uma ponta maior."
+		},
+		"sections": [
+			{
+				"id": "first",
+				"title": "Uma linha com um triângulo na ponta",
+				"body": [
+					"A primeira seta chegou com a versão 0.3, a 6 de outubro. Era uma linha com 4 pontos de largura e um triângulo cheio no fim. (O ponto é a unidade com que o macOS mede um ecrã. Num ecrã Retina, são dois píxeis.) Pintávamos a linha, depois pintávamos o triângulo, e cada um tinha a sua sombra suave. Ou seja, a ponta fazia sombra à própria linha.",
+					"Essa durou um dia. A da manhã seguinte era uma forma só, com uma cauda fina que ia alargando até à ponta. Uma forma só faz uma sombra só. Mas também só andava a direito, e assim ficou durante sete semanas."
+				]
+			},
+			{
+				"id": "bend",
+				"title": "Pô-la a curvar",
+				"body": [
+					"Uma seta direita até ao botão do canto passa mesmo por cima do texto que está ao lado. A 28 de novembro, fizemos setas que dão a volta.",
+					"A primeira tentativa tinha uma só pega, a meio. Puxavas por ela, e a seta passava a ser um bocado de um círculo. Isso dá para uma curva. Menos de meia hora depois, já tinha pontos de passagem: a seta passa por todos os que lhe deres, e entre cada dois há uma bolinha que arrastas para juntar mais um.",
+					"A linha que passa por esses pontos é uma cadeia de curvas de Bézier cúbicas, aquelas com pegas que conheces das apps de desenho. Em cada ponto, a pega segue a direção de uma linha que vai do ponto anterior ao seguinte. Assim, as duas curvas que ali se encontram concordam sobre o caminho. A pega tem o comprimento dessa linha, vezes 1,25, a dividir por 6. Tira o 1,25, e ficas com uma curva dos livros, chamada Catmull-Rom. A nossa é um pouco mais cheia.",
+					"Numa curva, a ponta dá mais que fazer. Não a podes alinhar da cauda até ao bico, porque a linha chega lá vinda de outro lado. Por isso, põe um círculo à volta do bico, com o comprimento da ponta como raio. A ponta começa onde a linha cruza esse círculo, e daí aponta para o bico.",
+					"No início, uma seta selecionada mostrava sempre as bolinhas todas, e mal se via a seta. Agora, as que juntam um ponto só aparecem enquanto tens o cursor em cima dela."
+				]
+			},
+			{
+				"id": "thin",
+				"title": "A fininha",
+				"body": [
+					"Nessa mesma noite, também lhe mudámos o aspeto. Experimentámos uma ponta que crescia com a seta, com um décimo do comprimento dela. Catorze minutos depois já tinha ido fora, e ficámos com uma linha toda igual e um V aberto no fim, como a farias com uma caneta. Dois minutos depois disso, aumentámos o V, porque parecia fraco no fim de uma seta comprida, numa captura do ecrã inteiro.",
+					{
+						"media": "arrow-before",
+						"alt": "O mesmo calendário semanal com as mesmas duas setas, desenhadas com linhas finas, sempre da mesma largura, e um V aberto na ponta. No meio dos eventos coloridos, custa mais dar com elas.",
+						"caption": "A terceira seta, no mesmo calendário."
+					},
+					"As notas da versão 0.48 diziam “Setas mais limpas”. Limpas eram. A 13 de dezembro voltámos a abrir o código do desenho e deixámos lá escrito o que estava mal: uma linha de uma só largura com um V aberto parecia fraca numa captura do ecrã inteiro. Era a mesma queixa de 15 dias antes, e um V maior não a tinha resolvido."
+				]
+			},
+			{
+				"id": "back",
+				"title": "A parte de trás da ponta",
+				"body": [
+					"Por isso, voltámos a uma só forma preenchida. A cauda é redonda e tem 2,4 pontos de largura, e a linha cresce até aos 8 pontos onde se junta à ponta. A ponta tem 24 pontos de comprimento, quase o mesmo de largura, e os cantos arredondados. É a seta do segundo dia, com quase o dobro do peso.",
+					"Depois havia a parte de trás da ponta, aquela em que ninguém pensa. Cortada a direito, parecia romba. Puxámos os dois cantos na direção da cauda, um quinto do comprimento da ponta, e foi demais. Ficámo-nos por um oitavo.",
+					"Saiu nessa noite, com a 0.59. Substituímo-la cerca de três horas depois."
+				]
+			},
+			{
+				"id": "length",
+				"title": "Setas curtas e setas compridas",
+				"body": [
+					"Na 0.59, todas as setas tinham a mesma ponta, e nas compridas isso ficava esquisito. Parece que bastava aumentar tudo por igual. Mas, quando a linha crescia tão depressa como a ponta, a seta ficava gorda. E uma ponta maior pede cantos mais puxados para trás.",
+					"Por isso, cada parte cresce ao seu ritmo. De cada vez que o comprimento da seta duplica, dos 80 pontos até aos 640, a ponta ganha 6 pontos de comprimento, e a linha ganha 1 ponto de largura.",
+					{
+						"table": {
+							"head": ["Tamanho da seta", "Linha junto à ponta", "Comprimento da ponta", "Recuo dos cantos"],
+							"rows": [
+								["80 pontos", "8", "24", "um oitavo da ponta"],
+								["160 pontos", "9", "30", "0,15 da ponta"],
+								["320 pontos", "10", "36", "0,175 da ponta"],
+								["640 pontos ou mais", "11", "42", "um quinto da ponta"]
+							]
+						}
+					},
+					"Na última linha está o mesmo quinto que era demais na ponta pequena. Uma seta com menos de 80 pontos encolhe por inteiro.",
+					"E uma ponta que cresce com a seta é a ideia que deitámos fora em novembro, ao fim de 14 minutos."
+				]
+			},
+			{
+				"id": "shape",
+				"title": "A forma, para levares contigo",
+				"body": [
+					"Os números são estes, e `len` é o comprimento da linha inteira. Está tudo em pontos.",
+					{
+						"code": "const g = Math.min(3, Math.log2(Math.max(1, len / 80))) // doublings past 80\nconst base = 8 * Math.min(1, len / 80)                  // under 80, all of it shrinks\n\nconst head = 3 * base * (1 + g / 4)    // length of the head\nconst half = 0.48 * head               // half its width\nconst sweep = head * (0.125 + g / 40)  // how far the corners are pulled back\nconst shaft = base * (1 + g / 8)       // width of the line at the head\n\n// width of the line on the way: t is 0 at the tail and 1 at the head\nconst width = (t) => shaft * (0.3 + 0.7 * t)"
+					},
+					"Para a desenhares, percorre a curva e marca metade de `width(t)` para cada lado. Junta as duas bordas à ponta, arredonda os cantos da ponta em 0,06 do comprimento dela e preenche tudo como uma forma só.",
+					"A verdadeira é uma função chamada `arrowShape`, no [código do Grip](https://github.com/bestboystudio/grip). Esse código tem a licença AGPL, por isso lê-a antes de o colares em alguma coisa fechada."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "O que ainda não faz",
+				"body": [
+					"Não podes escolher a espessura, e não há setas tracejadas nem com duas pontas. E o crescimento acaba nos 640 pontos. Num ecrã grande, podes desenhar uma com o dobro disso, e ela leva a mesma ponta de 42 pontos."
+				]
+			}
+		],
+		"related": ["features/arrow", "use/show-your-agent", "blog/how-we-made-glass-from-pixels"]
+	},
+	"how-we-made-glass-from-pixels": {
+		"title": "Como fizemos vidro a partir de píxeis",
+		"description": "Como se desenha a lupa de vidro do Grip: o que se dobra no rebordo, porque é que o fosco saiu ao fim de 12 dias e as linhas do shader que dobram a imagem.",
+		"lede": "Recorta um círculo do ecrã, mostra-o com o dobro do tamanho, e está feito. Também parece um autocolante. Nós queríamos um pedaço de vidro pousado na página. Isso levou da primeira semana de outubro ao primeiro dia de dezembro e, pelo meio, o vidro esteve fosco durante 12 dias.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "loupe",
+			"alt": "Um painel de receitas com uma lupa de vidro redonda por cima. A lupa segue o cursor ao longo de um gráfico e amplia o valor de cada dia. As linhas que chegam ao rebordo dobram-se, com franjas finas de cor, e por baixo da lupa cai uma sombra suave.",
+			"caption": "Repara nas linhas do gráfico quando chegam ao rebordo."
+		},
+		"sections": [
+			{
+				"id": "sticker",
+				"title": "Um disco com um anel branco",
+				"body": [
+					"Chamamos-lhe lupa. A primeira, a 5 de outubro, era um círculo ampliado com coisas pintadas por cima: um anel branco, um reflexo branco a vir de cima, da esquerda, e uma sombra. A imagem lá dentro era quase plana.",
+					"A 16 de outubro tirámos o anel e a sombra, e fomos atrás de uma gota de água num ecrã. O meio da gota é plano e aumenta as coisas. Perto da borda, a gota desce, e aí a imagem tem de se dobrar.",
+					"Quem a dobra é um shader, um pequeno programa que o chip gráfico corre uma vez por cada píxel. Para a lupa, responde a uma só pergunta: estou a esta distância do centro, por isso que ponto da gravação mostro? No meio plano de uma lupa de 2×, é o ponto que está a metade dessa distância. O rebordo só saiu bem à quarta."
+				]
+			},
+			{
+				"id": "rim",
+				"title": "Quatro rebordos",
+				"body": [
+					{
+						"list": [
+							"**Espremido.** Nos 22% de fora do raio, a imagem voltava a encolher até ao tamanho normal, para bater certo com a página na borda. É muita página numa faixa fina, e desfazia-se em riscos.",
+							"**Parado.** Dois dias depois, a imagem abrandava ao longo do rebordo e parava na borda. Agora, cada traço de letra que lá chegasse ficava borrado até ao fim.",
+							"**Dobrado.** A 3 de novembro, passou a parar um pouco antes da borda e a voltar para trás. A parte de fora do rebordo ficou a ser um espelho do que está logo ali dentro.",
+							"**Em gancho.** A 15 de novembro, pusemos o último bocadinho a voltar para trás a 4,5 vezes a velocidade. Agora, uma linha que chega à borda acaba num pequeno gancho, como acontece no vidro grosso."
+						]
+					},
+					"Ficou o quarto. É assim que a imagem se dobra numa lupa de 1.5× ou mais:",
+					{
+						"code": "// rho: how far this pixel is from the center, 1 at the edge of the lens\n// returns how far from the center to look in the recording\nfn look(rho: f32, mag: f32) -> f32 {\n  if (rho <= 0.85) { return rho / mag; } // the flat middle\n  let s = (rho - 0.85) / 0.15;           // 0 to 1 across the rim\n  let c = max(s - 0.72, 0.0);            // the hook, in its last part\n  return (0.85 + 0.15 * (s - 0.5 * s * s / 0.6 - 6.76 * c * c)) / mag;\n}"
+					},
+					"Abaixo de 1.5×, vai passando a vidro plano, por isso, a 1×, a lupa mostra exatamente o que tem por baixo."
+				]
+			},
+			{
+				"id": "light",
+				"title": "Cor e luz",
+				"body": [
+					"O vidro desvia mais a luz azul do que a vermelha, e é por isso que uma lente grossa tem franjas de cor na borda. No início, fazíamos as nossas indo buscar o vermelho e o azul um pouco mais fora e um pouco mais dentro. Quando a imagem passou a dobrar-se para trás no rebordo, isso rasgou as cores em arco-íris. Agora, o que separa o vermelho do azul é uma fração do que o vidro desvia a imagem naquele ponto. No meio plano nada se desvia, por isso o texto que lá está não tem franjas.",
+					"Com o brilho, é fácil exagerar. Umas meias-luas largas e claras ao longo do rebordo faziam a lupa parecer de plástico. Um contorno também não resultou: um escuro é um anel cinzento numa página clara, e um claro é um anel branco numa página escura. Sobrou uma linha fina de luz ao longo do topo. Dantes, a luz vinha de cima, da esquerda, e a sombra da lupa caía num ângulo esquisito ao pé das sombras da tua janela e da tua câmara. Agora vem mesmo de cima."
+				]
+			},
+			{
+				"id": "frost",
+				"title": "Doze dias de vidro fosco",
+				"body": [
+					"A 3 de novembro, pusemos o rebordo fosco. Na borda de fora, quase só se via uma desfocagem larga, por isso o vidro ganhava o tom da página. As nossas notas dessa noite dizem como ficava: “leitoso sobre interfaces claras, fumado sobre escuras”.",
+					"A 15 de novembro, tirámos o fosco. As notas dessa noite dizem o que tinha de mal, com as mesmas palavras: “leitoso sobre interfaces claras, fumado sobre escuras”.",
+					"Agora o vidro é transparente mesmo até à borda e acaba num corte limpo."
+				]
+			},
+			{
+				"id": "around",
+				"title": "A página à volta",
+				"body": [
+					"A lupa tem de se destacar da página e, durante uns tempos, para isso escurecíamos tudo o resto. Experimentámos escurecer por igual, e experimentámos escurecer mais ao pé da lupa e cada vez menos para fora. Esta segunda maneira tinha [um problema só dela](blog/why-gradients-break-into-rings). Na noite de 2 de novembro estávamos outra vez a escurecer por igual, e passámos de 15% para 10% e depois para 8% em cerca de 12 minutos.",
+					"No fim, desistimos. A lupa tem agora uma sombra larga e suave, e isso chega. O resto da página fica com a luminosidade que gravaste."
+				]
+			},
+			{
+				"id": "arrive",
+				"title": "Como aparece",
+				"body": [
+					"A 17 de novembro, a lupa nascia do ponto que ia mostrar e crescia a partir dele. Ficou assim dois dias. Uma coisa que incha a partir de um pontinho parece um glitch.",
+					"Por isso, agora vês a lupa a levantar-se da página. Começa lá pousada, a 1×, com pouco mais de três quartos do tamanho. Depois sobe até 2× em cerca de um terço de segundo, e a sombra fica mais escura e mais larga à medida que ela se afasta. A descida é 30% mais rápida."
+				]
+			},
+			{
+				"id": "blur",
+				"title": "A dica que estavas a tentar ler",
+				"body": [
+					"O Grip põe [desfocagem de movimento](glossary/motion-blur) no que se mexe, e dantes também desfocava o que estava dentro da lupa. A lupa ia atrás de um cursor lento, e a dica que ela lá estava a mostrar ficava borrada ao longo de 7 píxeis.",
+					"Desde 1 de dezembro, o que vês através do vidro fica nítido enquanto a lupa se mexe. A borda e a luz continuam a desfocar. As letras também têm uma ajuda extra, porque, a 2×, a gravação não tem píxeis que cheguem para elas. Mas isso é [outro artigo](blog/how-zoomed-text-stays-sharp)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "O que não faz",
+				"body": [
+					"A lupa é redonda, e não há outra forma. (A opção “Líquida” estica-a enquanto se mexe.) Também tapa o que estiver ao lado daquilo que mostras. Se for preciso ver a vizinhança, usa um zoom normal."
+				]
+			}
+		],
+		"related": ["features/glass-loupe", "blog/how-zoomed-text-stays-sharp", "guides/how-to-zoom-in-on-a-screen-recording-on-mac"]
+	},
+	"how-zoomed-text-stays-sharp": {
+		"title": "Uma rede minúscula que mantém o texto nítido no zoom",
+		"description": "Fazes zoom numa gravação de ecrã, e o texto fica desfocado. Como treinámos uma rede de 121 KB com páginas inventadas, e o que ela ainda não resolve.",
+		"lede": "Amplia uma gravação para o dobro, e ficas com uma sopa de letras. A gravação só tem os píxeis que o teu ecrã tinha. A 2×, cada um tem de encher o espaço de quatro, e alguma coisa tem de decidir o que lá se põe. No Grip, é uma rede neuronal. Tem 121 KB, e aprendeu com páginas que não fazem sentido nenhum.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "soup",
+				"title": "De onde vem a sopa",
+				"body": [
+					"O costume é encher o espaço com a média dos píxeis à volta. Chama-se interpolação bilinear, e todos os chips gráficos já a trazem. Numa fotografia, mal davas por ela. Mas uma letra é uma borda dura, preto encostado a branco, e a média entre preto e branco é cinzento. Por isso, cada traço ganha um contorno cinzento e desfocado.",
+					"Nem precisas de zoom para isso. Grava uma área com 1526 píxeis de largura, exporta-a a 1440p, e cada píxel que gravaste fica espalhado por 1,7 píxeis do vídeo.",
+					"O Grip também fazia assim, até à versão 0.45, no fim de novembro."
+				]
+			},
+			{
+				"id": "pages",
+				"title": "Páginas com que aprender",
+				"body": [
+					"Uma rede aprende isto com pares: uma imagem pequena, e a mesma imagem com os píxeis todos. Para ecrãs de apps, esses pares fazem-se em casa, porque um browser desenha a mesma página com a densidade que quiseres.",
+					"Por isso, temos um script que inventa páginas. Têm barras laterais, barras de ferramentas, tabelas, formulários, menus, chats e código. As palavras saem à sorte do ficheiro de dicionário que vem em todos os Macs, e o código é o do próprio Grip. Quase metade das páginas são escuras. Pensa num formulário preenchido por um dicionário.",
+					"Cada página é desenhada em tamanho normal, a 2× e a 4×. O desenho mais denso é a resposta certa. A rede recebe esse mesmo desenho encolhido, com os píxeis reduzidos a médias, e tem de descobrir o caminho de volta.",
+					"Metade das vezes, a imagem pequena passa primeiro pela compressão [HEVC](glossary/hevc) do próprio gravador. Uma gravação a sério também passa por lá, e a rede tem de saber o que isso faz às letras.",
+					"Nessas páginas também há imagens, gradientes e ruído. É assim que a rede aprende a não lhes mexer."
+				]
+			},
+			{
+				"id": "network",
+				"title": "O que há nos 121 KB",
+				"body": [
+					"Há duas redes no ficheiro, uma que põe a imagem duas vezes maior e outra que a põe quatro vezes maior. Cada uma tem quatro camadas, e cada camada olha para quadrados de 3 por 3. A primeira anda pelos 5400 números, e a segunda pelos 7100.",
+					"Só olham para a luminosidade. Uma gravação já guarda a cor com metade da resolução, por isso a cor fica com a média simples.",
+					"E a rede não desenha uma letra a partir do nada. Começa pela imagem desfocada, a das médias, e junta-lhe o que falta."
+				]
+			},
+			{
+				"id": "score",
+				"title": "Quanto ajuda",
+				"body": [
+					"Deixamos 24 páginas fora do treino, para termos um teste que a rede nunca viu. A pontuação é em decibéis. Diz quão perto uma imagem está da certa, e mais 10 querem dizer um décimo do erro quadrático.",
+					{
+						"table": {
+							"head": ["Em páginas que nunca viu", "Bate a média simples por"],
+							"rows": [
+								["Interpolação bicúbica, uma média mais esperta", "1,5 decibéis"],
+								["A rede", "cerca de 10 decibéis"]
+							]
+						}
+					},
+					"Também temos um teste que desenha texto com 11 a 20 píxeis, mostra-o a 2× e falha se a rede bater a média simples por menos de 4 decibéis."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Quando entra em ação",
+				"body": [
+					"A rede corre no chip gráfico, na pré-visualização e na exportação, e só na parte do ecrã que se vê. Enquanto a imagem está parada, faz o trabalho uma vez e guarda o resultado.",
+					"Também tem de entrar sem se dar por ela. Se as letras passassem de desfocadas a nítidas num só fotograma, vias um salto a meio do zoom. Por isso, a imagem nítida vai surgindo por cima da desfocada enquanto o zoom se aproxima.",
+					"Não tens de ativar nada. Funciona tanto nos [zooms](features/auto-zoom) como debaixo [da lupa de vidro](blog/how-we-made-glass-from-pixels)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "O que continua desfocado",
+				"body": [
+					"A cor. Umas letras vermelhas sobre um cinzento com a mesma luminosidade não têm uma borda que a rede consiga ver, por isso ficam tão desfocadas como antes.",
+					"E, se a gravação for enorme, o Grip passa da rede de 4× para a de 2×, porque eram píxeis a mais para redesenhar. O nosso teste para isso é um ecrã 8K, com um zoom de 3×."
+				]
+			}
+		],
+		"related": ["features/auto-zoom", "glossary/punch-in", "blog/how-we-made-glass-from-pixels"]
+	},
+	"why-gradients-break-into-rings": {
+		"title": "Porque é que uma sombra suave se desfaz em anéis",
+		"description": "Uma sombra pode estar lisa na pré-visualização e sair da exportação em anéis. Porque é que o codificador desfaz a cura habitual, e que largura pode ela ter.",
+		"lede": "Em outubro, o halo escuro e suave à volta da nossa lupa, uma lente de vidro redonda, desfez-se em anéis, como um alvo. Descobrimos porquê, corrigimos, e a imagem ficou lisa. Duas semanas depois, os anéis continuavam lá, em todos os vídeos que saíam da exportação. O que tínhamos corrigido era a pré-visualização.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "De onde vêm os anéis",
+				"body": [
+					"O vídeo tem um número fixo de níveis de luminosidade. Em [H.264](glossary/h264), o formato em que vem a maior parte dos vídeos, são 220. Uma borda suave pega em alguns desses níveis e espalha-os por muitos píxeis. Se os níveis forem poucos para a distância, cada um passa a ser uma risca lisa. À volta de uma lupa redonda, as riscas são anéis. A isto chama-se [bandas de cor (color banding)](glossary/color-banding).",
+					"As nossas vinham de um escurecimento. Enquanto a lupa estava à vista, o resto da imagem ficava um pouco mais escuro, sobretudo mesmo ao lado dela. Era uma descida ligeira por um caminho comprido, por isso os anéis tinham entre 10 e 30 píxeis de largura."
+				]
+			},
+			{
+				"id": "noise",
+				"title": "A correção que corrigiu a pré-visualização",
+				"body": [
+					"A cura habitual chama-se dithering. Juntas ruído, tão fino que não se vê, e a fronteira entre dois níveis fica espalhada, em vez de formar uma linha. O Grip já fazia isso, mas não tocava no vídeo gravado. A 18 de outubro, nove horas depois de termos posto o escurecimento gradual, ligámos o ruído também por baixo dele. A pré-visualização ficou lisa.",
+					"Para um vídeo ficar pequeno, o codificador deita fora aquilo de que não vais sentir falta. Um ruído tão fino que não se vê é exatamente isso. Por isso, tira-o, e as riscas voltam.",
+					"Medimo-lo mais tarde. Um ruído com a força de dois níveis, em grãos de 2 píxeis, não sobrevive ao H.264 com a qualidade que usamos neste site. Com uma qualidade mais alta, o ficheiro fica várias vezes maior e continua a ter bandas.",
+					"A 2 de novembro desistimos da descida. O escurecimento passou a ser de 8%, igual na imagem toda. Uma coisa lisa não tem degraus."
+				]
+			},
+			{
+				"id": "dark",
+				"title": "Porque é que os ecrãs escuros são piores",
+				"body": [
+					"A 15 de novembro, o escurecimento foi-se embora, e [a lupa](blog/how-we-made-glass-from-pixels) ganhou uma sombra larga e suave. Numa página clara, tudo bem. Numa escura, a sombra voltou a sair em anéis, com dezenas de píxeis de largura.",
+					"Uma sombra tira uma parte da luz, e uma página escura não tem muita luz para tirar. Além disso, no escuro vê-se melhor cada degrau.",
+					{
+						"table": {
+							"head": ["A nossa sombra", "Em página branca", "Em página escura"],
+							"rows": [
+								["Níveis que tem para gastar", "137", "9"],
+								["Quanto muda a luz em cada degrau", "cerca de 1%", "cerca de 8%"]
+							]
+						}
+					},
+					"Com 137 níveis, a sombra pode ser bem larga. Numa página clara, até um degrau a cada 30 píxeis passa despercebido. Com 9 níveis, não dá."
+				]
+			},
+			{
+				"id": "width",
+				"title": "Que largura pode ter uma borda suave",
+				"body": [
+					"Por isso, agora a sombra olha para aquilo em que cai. Em cada píxel, lê a luminosidade da página e calcula quantos níveis a vai escurecer. Por cada um desses níveis, pode espalhar-se por 2 píxeis (num vídeo a 1080p), e não mais. Numa página clara, tens a sombra larga. Numa escura, ela fica encostada à lupa.",
+					"Isto saiu na 0.41, a 16 de novembro, e é uma regra que podes levar para qualquer vídeo. Conta os níveis entre a parte mais escura da tua borda suave e a página à volta. Se cada nível ficar com uma risca de mais do que uns poucos píxeis, aperta a borda.",
+					"As sombras por baixo da tua gravação e da tua câmara não olham para nada, porque já são estreitas. Num papel de parede escuro, têm um degrau a cada 9 píxeis, no pior dos casos."
+				]
+			},
+			{
+				"id": "gif",
+				"title": "O GIF tinha os seus próprios anéis",
+				"body": [
+					"Um GIF é ainda mais difícil, porque tem de se governar com [256 cores](glossary/gif-palette). Mas não era isso que nos estragava as sombras. Quando o Grip procurava a cor mais próxima na paleta, primeiro arrumava as cores em gavetas de quatro níveis. Os níveis 12, 13, 14 e 15 de uma sombra escura saíam todos com a mesma cor, mesmo quando a paleta tinha os quatro.",
+					"Corrigimos isso no mesmo dia que a sombra. Agora o Grip procura a cor exata."
+				]
+			},
+			{
+				"id": "check",
+				"title": "Um script que procura escadas",
+				"body": [
+					"A pré-visualização já nos tinha enganado uma vez, por isso, nesse dia, também escrevemos um pequeno script que lê o ficheiro exportado. Procura três ou mais faixas lisas seguidas, cada uma a um ou dois níveis da anterior e com pelo menos 24 píxeis de largura, na parte escura de um fotograma. Se as encontrar, diz que largura têm e falha."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "O que ainda pode criar bandas",
+				"body": [
+					"Se a página que gravas já tiver um gradiente, o Grip deixa-o como está, e o codificador ainda o pode cortar em bandas. A um papel de parede num GIF pode acontecer o mesmo. E um vídeo que é comprimido uma segunda vez, como fazem muitos dos sites para onde o envias, pode ganhar anéis que não estavam no teu ficheiro."
+				]
+			}
+		],
+		"related": ["glossary/color-banding", "wallpapers/midnight", "features/backgrounds"]
+	}
+}

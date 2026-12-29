@@ -26,6 +26,7 @@ import { afterToolbar, command, editorsDone, isQuitting, openFilesOrAlert, openO
 import { setAppMenu } from './shell/menu.ts'
 import { createTray } from './shell/tray.ts'
 import { registerGrant } from './shell/grant.ts'
+import { registerLanguage } from './shell/language.ts'
 import { registerTip } from './shell/tip.ts'
 import { registerAgents } from './agents.ts'
 import { restartAsked, restartedToUpdate, startUpdates } from './shell/update.ts'
@@ -33,6 +34,7 @@ import { inTurn, parseLaunch, parseGripUrl } from './shell/url.ts'
 import { plainError } from './shell/errors.ts'
 import { registerFakeRecording } from './shell/fake-recording.ts'
 import { count, registerUsage } from './usage.ts'
+import { t } from '../src/shared/i18n.ts'
 
 // Dev: per-worktree user data, so parallel checkouts do not share locks, settings, or projects.
 if (!app.isPackaged) app.setPath('userData', join(import.meta.dirname, '../.context/userdata'))
@@ -63,7 +65,7 @@ const logError = (err: unknown) => log(String((err as Error)?.stack ?? err))
 process.on('uncaughtException', (err) => {
   logError(err)
   if (hidden) console.error(err) // agents and tests: never block on a modal
-  else dialog.showErrorBox('Grip ran into a problem', plainError(err).message)
+  else dialog.showErrorBox(t('Grip ran into a problem'), plainError(err).message)
 })
 process.on('unhandledRejection', logError)
 
@@ -156,6 +158,7 @@ app.whenReady().then(() => {
   registerWallpapers()
   if (!app.isPackaged && process.env.STUDIO_FAKE_RECORDING) registerFakeRecording(process.env.STUDIO_FAKE_RECORDING)
   registerSettings()
+  registerLanguage()
   registerRecorder()
   registerGrant()
   registerTip()
@@ -238,7 +241,7 @@ app.on('will-quit', (e) => {
     settled = true
     // Cut short: a recording is made whole at the next launch (electron/projects.ts recovers it).
     if (left.length && !hidden && Notification.isSupported()) {
-      new Notification({ title: 'Grip', body: left.some((w) => w.kind === 'recording' || w.kind === 'saving') ? 'Grip quit before your recording was saved. It will be recovered the next time Grip opens.' : 'Grip quit before everything finished.' }).show()
+      new Notification({ title: 'Grip', body: left.some((w) => w.kind === 'recording' || w.kind === 'saving') ? t('Grip quit before your recording was saved. It will be recovered the next time Grip opens.') : t('Grip quit before everything finished.') }).show()
       await new Promise((r) => setTimeout(r, 300)) // posted before the process goes
     }
     // Each domain's last step (partial exports removed, the agents' socket, macOS shortcuts given back);

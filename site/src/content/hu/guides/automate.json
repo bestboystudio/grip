@@ -1,0 +1,165 @@
+{
+	"how-to-start-a-screen-recording-from-raycast": {
+		"title": "Hogyan indíts képernyőfelvételt Raycastből",
+		"description": "Képernyőfelvétel indítása Macen a Raycastből, a Parancsok appból vagy egy szkriptből. Ments el egy grip:// URL-t quicklinkként, és adj neki gyorsbillentyűt.",
+		"lede": "Csinálj a Raycastben egy quicklinket, és linknek ezt add meg: `grip://record?mode=area`. Futtasd le, és megnyílik a Grip kijelölője. Jelöld ki húzással a területet, nyomj egy `↩︎`-t, és már megy is a felvétel. Egy második quicklink, a `grip://stop`, leállítja. Ezek sima URL-ek, így a Parancsok app vagy egy szkript ugyanúgy meg tudja nyitni őket.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "A Macnek is van erre billentyűje",
+				"body": [
+					"Ha csak gyorsan szeretnéd elindítani, lehet, hogy Raycast sem kell hozzá.",
+					{
+						"steps": [
+							"Nyomj `⇧⌘5`-öt.",
+							"Kattints arra a gombra, amelyik az egész képernyőt, egy ablakot vagy a képernyő egy részét veszi fel.",
+							"Kattints a **Felvétel** gombra. Ha ablakot választottál, akkor magára az ablakra kattints.",
+							"A leállításhoz nyomd meg a `⌃⌘Esc` billentyűket."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Az Apple oldala a képernyőfelvételről" }
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Állítsd be a quicklinkeket",
+				"body": [
+					"Ehhez kell a Grip a Macedre. Ingyenes, és macOS 15-ön vagy újabbon fut, Apple-chippel.",
+					{
+						"steps": [
+							"Futtasd a Raycastben a **Create Quicklink** parancsot.",
+							"Nevezd el úgy, hogy „Terület felvétele”, linknek add meg ezt: `grip://record?mode=area`, és mentsd el.",
+							"Csinálj még egyet „Felvétel leállítása” néven, ezzel a linkkel: `grip://stop`.",
+							"Ha sokat fogod használni őket, adj mindegyiknek [aliast vagy gyorsbillentyűt](https://manual.raycast.com/command-aliases-and-hotkeys)."
+						]
+					},
+					{ "link": "https://manual.raycast.com/quicklinks", "text": "A Raycast oldala a quicklinkekről" },
+					"Van még néhány [`grip://` link](features/automation), amit elmenthetsz:",
+					{
+						"table": {
+							"head": ["Link", "Mit csinál"],
+							"rows": [
+								["`grip://record?mode=area`", "Megnyitja a kijelölőt, és kijelölsz egy területet"],
+								["`grip://record?mode=window`", "Ablakot választasz benne"],
+								["`grip://record?mode=display`", "Egész képernyőt választasz benne"],
+								["`grip://record?mode=device`", "Kábelre kötött iPhone-t vagy iPadet választasz benne"],
+								["`grip://record`", "Úgy nyílik meg, ahogy legutóbb használtad"],
+								["`grip://stop`", "Leállítja a felvételt"]
+							]
+						}
+					},
+					"Egy szkriptben az `open` parancsot használd. Az idézőjeleket hagyd ott, mert a shellnek megvan a saját elképzelése a kérdőjelről.",
+					{ "code": "open \"grip://record?mode=window\"\nopen \"grip://stop\"" },
+					"Az első csak a kijelölőig visz. A felvétel akkor indul, amikor megnyomod a `↩︎` billentyűt, így egy weboldalon lévő link nem kezdhet el felvenni téged. Ha a Grip nem fut, a link elindítja."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Melyiket használd",
+				"body": [
+					"A Gripnek saját gyorsbillentyűje is van. Megnyitja a kijelölőt, és ugyanazokkal a billentyűkkel állítod le a felvételt. Ha ennyi elég, hagyd ki a quicklinkeket.",
+					"Akkor csinálj ilyeneket, ha külön billentyűt szeretnél egy ablakhoz, és külön egyet egy területhez. Egy teszttervben vagy a csapat wikijében is jól jönnek. Azt, hogy „kattints ide, és vedd fel az ablakot”, könnyebb követni, mint egy bekezdést a módokról.",
+					"Ha pedig épp egy telepítést spórolnál meg, maradj a `⇧⌘5`-nél."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Szüneteltethetem a felvételt a Raycastből?",
+				"answer": "Nem, ahhoz nincs link. Nyomd meg felvétel közben az `⌥⇧⌘P` billentyűket, és ha folytatnád, nyomd meg újra. [Az összes billentyű egy oldalon van](guides/grip-keyboard-shortcuts)."
+			},
+			{
+				"question": "Mi történik, ha kétszer futtatom a felvétel linkjét?",
+				"answer": "Megy tovább a felvételed. A Grip szól, hogy már felvesz, és újra megmutatja a felvétel gombjait."
+			},
+			{
+				"question": "Fel tud venni egy szkript úgy, hogy senki sem ül a Macnél?",
+				"answer": "A képernyődet nem, mert valakinek meg kell nyomnia a `↩︎` billentyűt. Egy weboldal más. Azt a Grip meg tudja nyitni, és [egyedül is felveszi](guides/how-to-record-a-web-demo-from-the-terminal)."
+			}
+		],
+		"related": ["features/automation", "guides/grip-keyboard-shortcuts", "guides/how-to-record-a-web-demo-from-the-terminal"],
+		"audiences": ["developers"]
+	},
+	"how-to-record-a-web-demo-from-the-terminal": {
+		"title": "Hogyan vegyél fel webes demót a terminálból",
+		"description": "Böngészős demó felvétele parancssorból, Macen. Írd le a kattintásokat egy JSON-fájlban, futtass egy parancsot, és kész az MP4 meg a GIF a localhostról.",
+		"lede": "Írd bele az URL-t és a kattintásokat egy JSON-fájlba, és futtasd ezt: `grip record_demo < demo.json`. A Grip úgy nyitja meg az oldalt, hogy nem is látod, végigvisz egy kurzort a lépéseiden, és elment egy MP4-et meg egy GIF-et. Az egérhez nem kell nyúlnod. Ha jövő hónapban változik az oldal, futtasd újra ugyanazt a fájlt.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Grip nélkül",
+				"body": [
+					"Ha csak egyszer kell a demó, használd a Mac saját felvevőjét, és kattintgass te:",
+					{
+						"steps": [
+							"Nyomj `⇧⌘5`-öt, és kattints a **Felvétel készítése a kijelölt részről** gombra.",
+							"Húzd a kijelölést az oldal köré.",
+							"Kattints a **Felvétel** gombra, és kattintsd végig a demót.",
+							"A leállításhoz nyomd meg a `⌃⌘Esc` billentyűket."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Az Apple oldala a képernyőfelvételről" },
+					"Ha az oldalhoz vannak Playwright-tesztjeid, már félúton jársz. A Playwright [minden tesztről tud videót készíteni](https://playwright.dev/docs/videos) a konfigurációja `video` beállításával. Amíg be nem állítod, ki van kapcsolva."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "A grip paranccsal",
+				"body": [
+					{
+						"steps": [
+							"Indítsd el az appodat, például localhoston.",
+							"Mentsd el a lépéseket `demo.json` néven.",
+							"Futtasd le az alatta lévő két sort. A parancsot [a Grippel együtt kapod](features/automation), az első sor pedig rövid nevet ad neki.",
+							"Nézd meg az MP4-et. A parancs kiírja, hol van: az íróasztalon, vagy abban a mappában, ahová legutóbb exportáltál."
+						]
+					},
+					{
+						"code": "{\n  \"url\": \"http://localhost:3000/invoices\",\n  \"title\": \"Filter by customer\",\n  \"steps\": [\n    { \"click\": \"text=Filter\", \"say\": \"Open the filter\" },\n    { \"type\": \"Fernwood\", \"into\": \"#customer\" },\n    { \"press\": \"Enter\" },\n    { \"wait\": \"text=\\\"2 invoices\\\"\", \"say\": \"Only theirs are left\" }\n  ]\n}"
+					},
+					{ "code": "alias grip=/Applications/Grip.app/Contents/Resources/grip\ngrip record_demo < demo.json" },
+					{
+						"table": {
+							"head": ["Lépés", "Mit adsz meg hozzá"],
+							"rows": [
+								["`click`, `hover`, `scroll`", "Egy CSS-szelektort, vagy egy szöveget az oldalról, például `text=Filter`"],
+								["`type`", "A szavakat, és a mezőt ide: `into`"],
+								["`press`", "Egy billentyűt, például `Enter` vagy `Meta+K`"],
+								["`wait`", "Valamit, aminek meg kell jelennie, vagy egy számot ezredmásodpercben"]
+							]
+						}
+					},
+					"Egy fájlba legfeljebb 30 lépés fér. Ha egy gomb 10 másodperc után sincs ott, a futás leáll. Megtudod, melyik lépés volt az, és miért, és nem marad utána félkész videó, amit törölnöd kellene.",
+					"Egy hosszú demó azután is megy tovább, hogy a parancs már válaszolt. Ez 45 másodpercnél történik: kapsz egy `id` értéket, a `running` állapotot és 0 kilépési kódot. Kérdezz rá újra a `grip export_status` paranccsal és az `id` értékkel, amíg azt nem írja, hogy `done` vagy `failed`. Szkriptbe a teljes útvonalat írd, mert az alias csak a saját shelledben működik.",
+					"Egy Apple-chipes Mac kell hozzá, macOS 15 vagy újabb rendszerrel."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Mikor éri meg a fájl",
+				"body": [
+					"Csináld kézzel, ha ezt soha többé nem veszed fel. A lépéseket leírni tovább tart, mint egyszer végigkattintani.",
+					"Írd meg a fájlt, ha a videó olyan helyre kerül, amit folyton néznek, például egy README-be vagy a dokumentációdba. Tedd be a repóba, a kód mellé. Megírnod sem neked kell. [Az ügynököd is meg tudja írni](agents), és a szelektorokat is ismeri."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Olyan oldalt is felvesz, ahová be kell jelentkezni?",
+				"answer": "Igen, de minden futás elején ki vagy jelentkezve. A bejelentkezés legyen az első pár lépés, és tesztfiókot használj, mert a jelszó ott van a fájlban, és bárki elolvashatja."
+			},
+			{
+				"question": "Felvehetem az oldalt telefonméretben?",
+				"answer": "Igen. Írd az URL mellé ezt: `\"width\": 390` és `\"height\": 844`. Nélkülük az oldal 1440 × 900-as."
+			},
+			{
+				"question": "Változtathatok még utána a videón?",
+				"answer": "Igen. Minden futás egy rendes Grip-projektet is elment. Nyisd meg, vágj ki belőle, tegyél be egy zoomot, vagy [mondd rá a szöveget](features/voiceover), mert a demónak nincs hangja."
+			}
+		],
+		"related": ["features/automation", "agents/gemini-cli", "agents"],
+		"audiences": ["developers", "open-source-maintainers", "agents"]
+	}
+}

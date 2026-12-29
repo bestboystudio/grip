@@ -1,0 +1,178 @@
+{
+	"srt": {
+		"title": "SRT",
+		"description": "SRT 是一个纯文本文件，装着视频的字幕和每一条的时间。里面长什么样，怎么打开，又怎么从录屏里做一个出来。",
+		"lede": "SRT 文件用纯文本装着一个视频的字幕，每一条都写着什么时候出现，什么时候消失。给 YouTube 上的视频加字幕，[它收的文件](https://support.google.com/youtube/answer/2734698?hl=en)里就有 SRT。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "里面有什么",
+				"body": [
+					{
+						"code": "1\n00:00:01,200 --> 00:00:03,400\nOpen Settings first.\n\n2\n00:00:03,900 --> 00:00:06,100\nThen turn on the second switch."
+					},
+					"每条字幕都有编号、开始时间、结束时间和文字。逗号后面是千分之几秒。这个名字来自 [SubRip](https://en.wikipedia.org/wiki/SubRip)，一个把 DVD 上的字幕抄进文本文件的程序。"
+				]
+			},
+			{
+				"id": "why",
+				"title": "为什么要单独一个文件",
+				"body": [
+					"画在画面里的字幕，永远都在。用 SRT，看的人不想要，就能关掉。再比方说，你把客户的名字写错了。改一行字，把这个小文件重新传一次就行，视频不用动。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "怎么用 Grip 做一个",
+				"body": [
+					"在编辑器里转写录屏（不支持中文语音），再点“文字稿”标签页最下面的 **SRT**。里面的时间，和你剪过的视频对得上。等最后一刀剪完再保存，因为之后你接着剪，这个文件不会跟着变。[这篇教程](guides/how-to-get-an-srt-file-from-a-recording-on-mac)里每一步都有。"
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "选 SRT 还是 VTT",
+				"body": [
+					"[VTT](glossary/vtt) 是给网页用的那一种，里面的文字一样。上传页面要是没写要哪种，就先试 SRT。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "SRT 文件怎么打开？",
+				"answer": "用哪个文本编辑器都能打开，在 Mac 上就用“文本编辑”。你会看到文字和时间。想在视频上看到字幕，就把文件加到放视频的地方，比如 YouTube。"
+			}
+		],
+		"related": [
+			"guides/how-to-get-an-srt-file-from-a-recording-on-mac",
+			"glossary/vtt",
+			"features/captions"
+		]
+	},
+	"vtt": {
+		"title": "VTT",
+		"description": "VTT 也叫 WebVTT，是网页用的字幕文件。它长什么样，和 SRT 有什么不同，又怎么从录屏里存一个出来。",
+		"lede": "网页把字幕放在 VTT 文件里：纯文本，每一行都有开始和结束的时间。你在哪家的帮助中心里看视频，点一下 CC，出来的字可能就来自这样一个文件。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "什么时候用得上",
+				"body": [
+					"你在自己的网站上写了篇帮助文章，放了一个两分钟的视频。有人在火车上点开，没带耳机。还有人完全听不见。视频旁边配一个 VTT，这两种人就都能打开字幕，跟着读。",
+					"网页用一个 [`track` 标签](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/track)指向这个文件，剩下的交给浏览器。它的全名是 WebVTT，[由 W3C 维护](https://www.w3.org/TR/webvtt1/)。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "怎么用 Grip 做一个",
+				"body": [
+					"先做好[文字稿](features/captions)（不支持中文语音），再点“文字稿”标签页最下面的 **VTT**。文件里有文字和时间，和你剪过的视频对得上。里面没有字体，也没有颜色，所以字幕长什么样，由你网页上的播放器决定。"
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "选 VTT 还是 SRT",
+				"body": [
+					{
+						"code": "WEBVTT\n\n00:00:01.200 --> 00:00:03.400\nOpen Settings first."
+					},
+					"这就是一个完整的 VTT 文件。开头是 `WEBVTT` 这个词，千分之几秒的前面是一个点。[SRT](glossary/srt) 没有这样的第一行，用的是逗号。要放到自己的网页上，就选 VTT。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "把 .srt 直接改名成 .vtt，行吗？",
+				"answer": "不行。浏览器要在最上面看到 `WEBVTT`，在时间里看到点，而改了名的文件，两样都没有。在 Grip 里，两个按钮都点一下，两种文件就都有了。"
+			}
+		],
+		"related": [
+			"glossary/srt",
+			"features/captions",
+			"guides/how-to-add-captions-to-a-recording-on-mac"
+		]
+	},
+	"mcp-server": {
+		"title": "MCP 服务器",
+		"description": "MCP 服务器是一个小程序，给 AI 智能体提供工具，让它能用别的 App。这几个字母是什么意思，接上 Grip 以后，你的智能体又能做什么。",
+		"lede": "MCP 服务器是一个小程序，给 AI 智能体（Agent）提供工具，让它能用别的 App。你让智能体剪掉视频里的“um”，它只能告诉你怎么剪。给它一个剪这个的工具，它就动手剪了。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "它有什么用，这几个字母是什么意思",
+				"body": [
+					"一个 App 只要有一个 MCP 服务器，Claude、ChatGPT 和其他智能体 App 就都能用它。MCP 是 Model Context Protocol 的缩写，也就是模型上下文协议，它是[一个开放标准](https://modelcontextprotocol.io/docs/getting-started/intro)。",
+					"“服务器”听着像数据中心里的一台机器。其实，很多都是你自己电脑上的小程序，智能体 App 要用的时候才启动它。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Grip 的 MCP 服务器能做什么",
+				"body": [
+					"Grip 自带一个 MCP 服务器。把它加到智能体里，加一次就行，怎么加，[智能体那一页](agents)写着。",
+					"比方说，智能体刚改了你的网页 App。你打一句“把你修好的菜单录下来”，它就[打开页面，一路点过去](features/agent-demos)，交给你一段视频。你自己录的，也能交给它，让它[剪掉停顿，加上字幕](features/agent-editing)（不支持中文语音）。它没有哪个工具能删掉录屏。"
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "智能体看得到什么",
+				"body": [
+					"Grip 的服务器在你的 Mac 上运行。不过，工具回答了什么，智能体都会读，比如你的文字稿，或者视频里的一帧，它的 App 再把这些发给模型。所以，让智能体来剪，算不上完全的[本地处理](glossary/on-device)。那个屏幕要是不能给外人看，就自己动手剪。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "我得会写代码吗？",
+				"answer": "不用。把一行字，或者几行设置，复制到智能体 App 里就好。Grip 的在“设置”的“智能体”里，旁边就有“复制”按钮。"
+			}
+		],
+		"related": [
+			"agents",
+			"features/agent-editing",
+			"blog/small-models-make-the-same-video"
+		]
+	},
+	"on-device": {
+		"title": "本地处理（On-device）",
+		"description": "本地处理，就是活儿由你自己的电脑来干，什么都不用往外发。在录屏软件里，哪些事算，哪些事不算。",
+		"lede": "本地处理，就是活儿由你自己的电脑来干，不用为它往服务器发任何东西。想知道是不是，很简单：关掉 Wi-Fi，再试一次。还能用，就是本地处理。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "录屏为什么要在意它",
+				"body": [
+					"一段录屏里的东西，总比你想给人看的多。侧边栏里有客户的名字，录到一半，老板又发来一条消息。App 要是在云端做字幕，这段录屏的声音就先去了别人的电脑。换成本地处理，它就留在你自己的电脑上。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Grip 里哪些事在你的 Mac 上做",
+				"body": [
+					"录制、剪辑、字幕（不支持中文语音）、降噪，还有抠掉背景，全都在你的 Mac 上处理。做字幕要先下载一个语音模型，约 670 MB，只下载这一次。之后，[关着 Wi-Fi 也能给视频加字幕](use/caption-with-the-wifi-off)。"
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "它没告诉你的",
+				"body": [
+					"本地处理，说的只是某一件事在哪里做。同一个 App，还是可能为别的事联网。Grip 会发送使用统计，你关掉才停；分享链接，就是一次上传。通过 [MCP 服务器](glossary/mcp-server)接进来的智能体，会把读到的东西转给它的模型。[Grip 为哪些事联网](features/private-by-design)，全写在一页上。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "云端会做得更好吗？",
+				"answer": "有时候会。服务器能跑的模型，比你的笔记本电脑能跑的更大。不过，它得拿到你的文件，你也得有网。"
+			}
+		],
+		"related": [
+			"features/private-by-design",
+			"use/caption-with-the-wifi-off",
+			"glossary/mcp-server"
+		]
+	}
+}

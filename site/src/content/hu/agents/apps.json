@@ -1,0 +1,524 @@
+{
+	"claude-code": {
+		"title": "Vegye fel a Claude Code, amit módosított",
+		"description": "Add hozzá egyetlen sorral a Claude Code-hoz a Gripet, a képernyőfelvevő MCP-szervert, és kérj tőle demóvideót arról, amit épp módosított.",
+		"lede": "„Most már működik a menü”, mondja a Claude Code. Lehet. Félretehetnéd, amin dolgozol, és végigkattinthatnád te. Vagy válaszolhatsz annyit, hogy „vedd fel nekem”. Ha megvan neki a Grip, a Claude Code úgy nyitja meg az oldalt, hogy nem is látod, rákattint a saját menüjére, és hoz neked egy MP4-et.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Egy deployokat mutató irányítópult: a kép ráközelít, ahogy a kurzor a Deploy gombra siklik, a kattintás végighullámzik a képernyőn, és a build állapota Buildingről Readyre vált.",
+			"caption": "Demó egy Deploy gombról. A tiéd is közelít, ha az automatikus zoom erőssége „Közepes” vagy „Közeli”."
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Elég egyszer hozzáadni",
+				"body": [
+					{
+						"steps": [
+							"Húzd a Gripet az Alkalmazások mappába, ha még nincs ott.",
+							"Futtasd le a lenti sort egy terminálban. Hogy melyik része mit csinál, azt [a Claude Code MCP-oldalán](https://code.claude.com/docs/en/mcp) találod.",
+							"Futtasd le ezt: `claude mcp list`, és keresd meg a `grip` mellett azt, hogy `✔ Connected`.",
+							"Indíts új munkamenetet. Ha látni szeretnéd az eszközöket, írd be: `/mcp`."
+						]
+					},
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"A `--scope user` maradjon benne. Nélküle a Claude Code csak ahhoz a projekthez adja hozzá a Gripet, amelyikben épp vagy. Ha nem találod meg újra ezt az oldalt, ugyanez a sor a Grip beállításaiban is ott van, az Ügynökök részben.",
+					"A Gripnek nem kell nyitva lennie. Amikor a Claude Code-nak szüksége van rá, megjelenik egy ikon a menüsoron, ablak pedig nem nyílik."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Mit kérj tőle először",
+				"body": [
+					{
+						"list": [
+							"**„Vedd fel a Grippel a fiókmenüt. Nyisd meg, aztán menj a Számlázásra.”** A Claude Code meghívja a `record_demo` eszközt. Kapsz egy MP4-et és egy GIF-et, az íróasztalon, vagy ha már exportáltál máshová, akkor abban a mappában. A Claude Code minden lépésről kap egy képet, így maga is látja, ha a menü meg sem nyílt.",
+							"**„Csináld meg még egyszer, 390 pixel szélesen.”** Ugyanazok a kattintások egy olyan keskeny oldalon, mint egy telefon. Figyeld, hová kerül a menü.",
+							"**„Közelíts rá, amikor a Számlázásra kattintasz, és exportáld újra.”** A Claude Code az `edit_project` eszközzel teszi be a zoomot, az `export_project` pedig egy második fájlt ír az első mellé."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Amit nem tud felvenni",
+				"body": [
+					"A `record_demo` weboldalakat vesz fel. A terminálodhoz vagy egy maces apphoz nyomd meg [a saját gyorsbillentyűdet](features/one-shortcut), és vedd fel te.",
+					"A Grip semmit sem kérdez, mielőtt felvesz egy oldalt. A macOS sem, mert nem a képernyődet veszi fel. A kérdés a Claude Code-tól jön, amikor először hívja a Gripet, és lehet, hogy egy igenre vár. Akkor érdemes megnézni, melyik oldalon készül kattintgatni."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Elérhetem, hogy ne kérdezzen minden alkalommal?",
+				"answer": "Igen. A Claude Code [engedélyezési szabályaiban](https://code.claude.com/docs/en/permissions) az `mcp__grip__*` az összes Grip-eszközt jelenti. Azokat is, amelyek feltöltenek, úgyhogy ha abba szeretnél beleszólni, ezt a szabályt hagyd ki."
+			},
+			{
+				"question": "Megkaphatja a csapatom a repóval együtt?",
+				"answer": "Igen. Használd a `--scope project` kapcsolót, és a bejegyzés a projekt `.mcp.json` fájljába kerül. Ettől még mindenkinek kell egy Mac, az Alkalmazások mappában a Grippel, és a Claude Code mindenkit külön megkérdez, mielőtt használja a szervert."
+			},
+			{
+				"question": "Képernyőképet is mutathatok a Claude Code-nak?",
+				"answer": "Igen, és ha csak annyit mondanál, hogy „ez a gomb, nem az”, gyorsabb is, mint egy videó. [Rajzold meg a nyilat, és illeszd be](use/show-your-agent). A terminálban ez `Ctrl+V`, iTerm2-ben `⌘V`."
+			}
+		],
+		"related": ["use/show-your-agent", "use/pull-request-demo", "agents/codex"],
+		"audiences": ["agents", "developers"],
+		"close": "Ha legközelebb azt mondja, „kész”, kérd, hogy mutassa meg"
+	},
+	"claude-desktop": {
+		"title": "Szerkeszd a felvételt chatben, a Claude Desktoppal",
+		"description": "Írd be a Gripet a Claude Desktop konfigurációjába a Maceden, és MCP-n át szerkeszthetsz képernyőfelvételt: szünetek ki, felirat kijavítva, és kész az MP4.",
+		"lede": "Tizennégy „um”. Megszámoltad, és most már nem tudod nem hallani őket. Levadászhatnád mindet egyesével az idővonalon, vagy szólhatsz a Claude Desktopnak, hogy szedje ki. Ehhez egyetlen bejegyzés kell a konfigurációs fájljába. Utána már tudja szerkeszteni a Grip-felvételeidet, te pedig leírod, mi zavar bennük.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Egy ügynököt a terminálban arra kérnek, hogy vágja ki a töltelékszavakat egy Grip-projektből, közelítsen rá egy kattintásra, és kapcsolja be a feliratot, a mellette nyitva lévő szerkesztő pedig minden módosítást követ.",
+			"caption": "Ezt egy terminálba írták. A Claude Desktopban a chatbe írod, és a szerkesztő ugyanezt csinálja."
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "A konfigurációs fájl",
+				"body": [
+					{
+						"steps": [
+							"Tedd a Gripet az Alkalmazások mappába.",
+							"A Claude Desktopban nyisd meg ezt: **Settings > Developer**, és kattints az **Edit Config** gombra. [Az Anthropic szerint](https://claude.com/docs/connectors/building/mcp-apps/getting-started) így jutsz el a `claude_desktop_config.json` fájlhoz.",
+							"Illeszd be a lenti sorokat, és mentsd el. Ha a fájlban már van `mcpServers`, csak a `grip` részt tedd bele, vesszővel elválasztva attól, ami már ott van.",
+							"A **Developer** menüben válaszd ezt: **Reload MCP Configuration**.",
+							"Kattints a chatmező alatt a **+** gombra, aztán erre: **Connectors**. A Gripnek ott kell lennie a listában."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Három üzenet, amit érdemes kipróbálni",
+				"body": [
+					"Előbb nyisd meg a felvételt a Grip szerkesztőjében, és hagyd nyitva. Látod, ahogy sorra megjelennek a vágások, és a `⌘Z` egy egész kört visszavon belőlük.",
+					{
+						"list": [
+							"**„Milyen projektjeim vannak a Gripben?”** A Claude lefuttatja a `list_projects` eszközt, és mindegyiknek megmondja a nevét, a hosszát, és hogy mikor szerkesztetted utoljára. Semmi sem változik tőle, úgyhogy első üzenetnek nyugodtan elküldheted.",
+							"**„Szedd ki »Az árazás bemutatása« projektből az »um«-okat és a hosszú szüneteket. Milyen hosszú így?”** Ehhez a Claude-nak a szavaidra van szüksége, ezért a Grip átiratot készít a Maceden. Első alkalommal a beszédmodellt is letölti, nagyjából 670 MB-ot. Aztán az `edit_project` beteszi a vágásokat, és megkapod az új hosszt. A töltelékszavakat a Grip 14 nyelven találja meg, és a magyar nincs köztük.",
+							"**„Itt a forgatókönyvem. Igazítsd hozzá a feliratot, kapcsold be, és kérem az MP4-et.”** A forgatókönyvet illeszd be alá. A Grip összeveti azzal, amit mondtál, így a terméked neve úgy lesz leírva, ahogy te írod. Az MP4 soha nem ír felül olyan fájlt, ami már megvan."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ami rád marad",
+				"body": [
+					"A Claude nem tudja felvenni a képernyődet. A felvételt te indítod, és a Claude utána jön. Egyetlen dolgot vesz fel egyedül: [egy weboldalt](features/agent-demos), és előtte a Grip nem kérdez meg.",
+					"A Claude Desktop viszont megkérdezhet. Ha így tesz, eleinte az **Allow once** gombot válaszd az **Always allow** helyett, és csak akkor válts, ha láttál már egy kör vágást, és tetszett.",
+					"A háttérképhez, a zenéhez és a kamerához sincs eszköze. Azokat te állítod be a szerkesztőben."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Megnézi a Claude a videómat?",
+				"answer": "Nem, inkább elolvassa. A Grip odaadja neki, amit mondtál, a helyeket, ahová kattintottál, és egy-egy képkockát, ha kér. Ha egy felvételnek a Maceden kell maradnia, vágd meg te."
+			},
+			{
+				"question": "A projekt be volt zárva, amikor vágott. Visszakaphatom, amit kivett?",
+				"answer": "Igen, de nem a `⌘Z`-vel. Kérd meg a Claude-ot, hogy hozza vissza azt a részt, amelyik hiányzik. A felvételed alatta még egyben van, és a `restore_cut` visszateszi belőle azt a részt."
+			},
+			{
+				"question": "Van bővítmény, amit telepíthetek helyette?",
+				"answer": "Nincs. Az Anthropic súgóközpontja [asztali bővítményeket](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop) ajánl a helyi szerverekhez, de a Gripből ilyen nincs. Marad a konfigurációs fájl."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "features/agent-editing", "agents/claude-code"],
+		"audiences": ["agents", "founders", "creators"],
+		"close": "Kezdd az „um”-okkal"
+	},
+	"codex": {
+		"title": "Kérj a Codextől videót a pull requestbe",
+		"description": "Add hozzá a Gripet a Codex CLI-hez: codex mcp add. Képernyőfelvevő MCP-szerver, így a Codex demót vesz fel a felületről, és beteszi a pull requestbe.",
+		"lede": "A meeting egy óráig tartott, és a Codex közben kész lett a hibajeggyel. A diff 900 sor, és az egész az appod egyetlen oldaláról szól. Úgyhogy előbb az oldalt nézd meg. Ha a Codexnek megvan a Grip, megkérheted, hogy vegye fel, amit csinált, és tegye a linket a leírás elejére.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Állítsd be",
+				"body": [
+					{
+						"steps": [
+							"Tedd a Gripet az Alkalmazások mappába, és nyisd meg. Kattints jobb gombbal az ikonjára a menüsoron, és válaszd a **Bejelentkezés linkek megosztásához** lehetőséget, mert enélkül a Codex nem tud linket készíteni.",
+							"Futtasd le a lenti sort. A mintája [a Codex MCP-dokumentációjából](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) való.",
+							"Futtasd le ezt: `codex mcp list`. A Gripnek ott kell lennie.",
+							"Indítsd újra a Codexet, és írd be: `/mcp`. Ott látod, hogy a Grip aktív."
+						]
+					},
+					{ "code": "codex mcp add grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"A Codex a `~/.codex/config.toml` fájlban tartja a szervereit. Ha inkább te írnád be a bejegyzést, ez az:",
+					{ "code": "[mcp_servers.grip]\ncommand = \"/Applications/Grip.app/Contents/Resources/grip-mcp\"\nargs = []" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Mit mondj neki, és mikor",
+				"body": [
+					{
+						"list": [
+							"**Amikor kész van:** „Vedd fel a Grippel, mit módosít ez a branch, és tedd a linket a leírás elejére, egy Demo címsor alá.” A Codex bekapcsolt `share` mellett hívja meg a `record_demo` eszközt, és egy linket kap vissza. Ehhez futnia kell az appodnak, úgyhogy mondd meg a címét.",
+							"**Amikor valami kimaradt:** „Vedd fel újra, most üres listával kezdd, és használd ugyanazt a linket.” Az új videó ennek a linknek a 2. verziója lesz. A leíráshoz senkinek sem kell hozzányúlnia.",
+							"**Amikor már megnézték:** „Mit írtak ahhoz a linkhez?” A `get_feedback` minden hozzászólást elhoz, a videó másodpercével és azzal a ponttal együtt, amelyikre mutat. A Codex válaszolni is tud, abból a fiókból, amelyikkel be vagy jelentkezve a Gripbe, úgyhogy olvasd el a válaszait, mielőtt kimennek."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mielőtt kimegy a link",
+				"body": [
+					"A Grip itt semmit sem kérdez tőled. Ha linket kérsz, egy menetben felveszi, exportálja és feltölti a videót, és te is csak akkor látod, amikor már mindenki más láthatja. Ha a csapatod előtt szeretnéd látni, csak a klipet kérd, nézd meg az MP4-et, és utána mondd azt, hogy „oszd meg”.",
+					"[A Codex mindig megkérdez](https://learn.chatgpt.com/docs/agent-approvals-security), mielőtt destruktívnak jelölt eszközt használ. A Grip eszközei közül egyik sem az, mert egyik sem tud semmit törölni. A többiről egy beállítás dönt, amit szerverenként adsz meg: `default_tools_approval_mode`.",
+					"Ráadásul weboldalnak kell lennie. Ha a hibajegy egy maces appról vagy egy parancssori eszközről szólt, [azt vedd fel te](use/pull-request-walkthrough).",
+					"És a linkek is elfogynak. Amíg a Grip korai hozzáférésben van, havonta 25 feltöltést kapsz, és minden új verzió egynek számít."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Csatolhatom a fájlt, link nélkül?",
+				"answer": "Igen. Minden demó MP4-ként és GIF-ként is ott van a Maceden, és ehhez bejelentkezned sem kell. A GitHubra legfeljebb 10 MB-os GIF mehet, [a videó korlátja](guides/github-pull-request-video-size) pedig a csomagtól függ."
+			},
+			{
+				"question": "Hozzáadhatom a Gripet csak egy projekthez?",
+				"answer": "Igen. A bejegyzést a projekten belül a `.codex/config.toml` fájlba tedd. A Codex ezt a fájlt csak olyan projektben olvassa el, amelyiket megbízhatónak jelöltél."
+			},
+			{
+				"question": "Kell fiók a reviewernek?",
+				"answer": "Nem. A link a böngészőben játssza le a videót, és a reviewer vendégként is hozzászólhat. Ha a repó nem nyilvános, kérj a Codextől privát linket."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "guides/github-pull-request-video-size"],
+		"audiences": ["agents", "developers", "remote-teams"],
+		"close": "Nézd meg az oldalt, aztán olvasd el a 900 sort"
+	},
+	"cursor": {
+		"title": "Vegyél fel demót az appodról a Grok Buildből",
+		"metaTitle": "Demófelvétel a Grok Buildből (korábban Cursor)",
+		"description": "Add hozzá a Gripet, az MCP-s képernyőfelvevőt a Grok Buildhez (korábban Cursor). Egy bejegyzés az mcp.json fájlban, és az ügynök felveszi az appod demóját.",
+		"lede": "Az appod ott fut a localhoston, közvetlenül a chat mellett, és eddig rajtad kívül senki sem látta. Vegye fel az ügynök. Kitölti a regisztrációs űrlapodat, megnyomja a gombot, és már van is egy videód, amit elküldhetsz valakinek. Ez az oldal a Grok Buildről szól, aminek [korábban Cursor volt a neve](https://cursor.com/changelog).",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Egy bejegyzés az mcp.json fájlban",
+				"body": [
+					{
+						"steps": [
+							"Tedd a Gripet az Alkalmazások mappába.",
+							"Nyisd meg a `~/.cursor/mcp.json` fájlt, vagy hozd létre, ha még nincs. A mappának megmaradt a régi neve, [a Grok Build dokumentációjában](https://docs.grok.com/build/agents-window/mcp) is.",
+							"Illeszd be a lenti bejegyzést, és mentsd el. A meglévő szervereid maradhatnak, a `grip` melléjük kerül.",
+							"Indítsd újra a Grok Buildet.",
+							"Nyisd meg az oldalsávon ezt: **Customize**, és nézd meg, hogy a Grip be van-e kapcsolva."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" },
+					"A dokumentációban van egy parancs is, a `grok mcp add`. Az a Terminal UI-hoz való, és egy másik fájlba ír."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Mit vegyen fel először",
+				"body": [
+					{
+						"list": [
+							"**„Vedd fel a Grippel a regisztrációt a localhost:3000 címen. A sam@example.com címet használd, nyomd meg a »Fiók létrehozása« gombot, és várd meg az üdvözlőoldalt.”** Az ügynök ebből lépéseket ír a `record_demo` eszköznek. A betűk nagyjából olyan gyorsan jönnek, ahogy egy ember gépel, és kapsz egy MP4-et meg egy GIF-et.",
+							"**„Most hagyd ki a @ jelet, és vedd fel a hibát.”** Azt, amikor minden működik, már százszor láttad. Ezt a klipet érdemes megnézni.",
+							"**„Mentsd el ezeket a lépéseket demos/signup.json néven.”** Jövő hónapban már ügynök sem kell hozzá. [A `grip` parancs](features/automation) ebből a fájlból újra felveszi az oldalt."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Valódi kattintások egy valódi oldalon",
+				"body": [
+					"A Grok Build megkérdez, mielőtt MCP-eszközt használ, hacsak át nem állítottad. A Grip maga nem kérdez semmit, és amíg felvesz, a képernyődön sem látszik semmi. Úgyhogy nézd meg a címet, mielőtt igent mondasz. A localhoston egy kattintás általában ártalmatlan. Az éles webshopodban a „Megrendelés” gomb tényleg megrendel.",
+					"Egy lépésnek 10 másodperce van, hogy megtalálja a gombját. Ha nem találja, a demó ott leáll. Az ügynök megtudja, melyik lépés volt az, kap egy képet az oldalról, és újra megpróbálhatja. Félkész videó nem marad utána.",
+					"Magát a Grok Buildet nem tudja felvenni, és semmi mást sem az íróasztalodon. Az [továbbra is rád vár](features/one-shortcut)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Még azelőtt adtam hozzá a Gripet, hogy az app nevet váltott. Kezdjem elölről?",
+				"answer": "Nem kell. Ha a `~/.cursor/mcp.json` fájlban van, akkor jó helyen van most is."
+			},
+			{
+				"question": "Az appomba be kell jelentkezni. Akkor mi legyen?",
+				"answer": "Minden demó kijelentkezve indul, úgyhogy a bejelentkezés is a lépések közé tartozik. Adj az ügynöknek egy tesztfiókot, mert látja a jelszót, amit beír."
+			},
+			{
+				"question": "Miért nem közelít a klipem?",
+				"answer": "Az automatikus zoom ki van kapcsolva, amíg be nem kapcsolod a Grip beállításaiban. Az „Enyhe” erősséggel indul, és azzal egy alapméretű oldal végig teljes szélességében látszik. Válaszd a „Közepes” vagy a „Közeli” erősséget, és közelíteni fog. Ha egyetlen kattintásnál szeretnél zoomot, kérd az ügynöktől, és beteszi."
+			}
+		],
+		"related": ["use/agent-answers-comments", "agents/vscode-copilot", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "Mutasd meg valakinek, mi van a localhoston"
+	},
+	"vscode-copilot": {
+		"title": "Add hozzá a Gripet a Copilothoz a VS Code-ban",
+		"description": "A Grip MCP-s képernyőfelvevő Macre. Add hozzá a VS Code-hoz a Copilot fájljában vagy a code --add-mcp paranccsal, és a Copilot demóvideót vesz fel. Példákkal.",
+		"lede": "Egy diffből senki sem tudja elképzelni, hogy néz ki egy beállítási oldal. Úgyhogy a pull requestben az első hozzászólás azt kérdezi, milyen lett. Válaszoljon rá a Copilot, hiszen az oldalt is a Copilot építette át. Ha megvan neki a Grip, felveszi, ahogy átkattintja a kapcsolót és ment, te pedig bedobod a GIF-et a szálba.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Kezdd a Copilot fájljával",
+				"body": [
+					"A VS Code több helyről is beolvas szervereket. Ha újat adsz hozzá, [a dokumentációja](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) a Copilot saját fájljához küld.",
+					{
+						"steps": [
+							"Tedd a Gripet az Alkalmazások mappába.",
+							"Nyisd meg a `~/.copilot/mcp-config.json` fájlt, vagy hozd létre. Ha beállítottad a `COPILOT_HOME` változót, a fájl abba a mappába kerül.",
+							"Illeszd be a lenti bejegyzést, és mentsd el.",
+							"Indíts új chatet, és kérd ezt: „Sorold fel a Grip-projektjeimet.” A válaszban keresd a `list_projects` hívását."
+						]
+					},
+					{ "code": "{\n    \"mcpServers\": {\n        \"grip\": {\n            \"type\": \"stdio\",\n            \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n            \"args\": [],\n            \"tools\": [\"*\"]\n        }\n    }\n}" },
+					"A VS Code-profilod egy másik ilyen hely, és ahhoz parancs is van:",
+					{ "code": "code --add-mcp '{\"name\":\"grip\",\"type\":\"stdio\",\"command\":\"/Applications/Grip.app/Contents/Resources/grip-mcp\",\"args\":[]}'" },
+					"Kevesebbet kell gépelni hozzá, de a Copilot fájljához nem nyúl. Ha lefuttattad, és a Copilot mégsem hallott soha a Gripről, lehet, hogy ez az oka."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Mit kérj a Copilottól",
+				"body": [
+					{
+						"list": [
+							"**„Vedd fel a Grippel a beállítások oldalát. Kapcsold be a heti e-mailt, nyomd meg a »Mentés« gombot, és várd meg, hogy »Mentve«.”** Ez egyetlen `record_demo` hívás. Kapsz egy MP4-et és egy GIF-et.",
+							"**„A mentés utáni másodpercet játszd le fél sebességgel, és exportáld újra.”** Olyan üzenethez jó, ami eltűnik, mielőtt bárki elolvasná. Az `edit_project` azt a részt lelassítja, a többihez nem nyúl.",
+							"**„Csinálj belőle egy kis GIF-et, 480 pixeleset, másodpercenként 10 képkockával.”** Az `export_project` új fájlt ír, az első pedig ott marad, ahol van."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ki kérdez, mielőtt felveszi",
+				"body": [
+					"A VS Code. Megállhat a szerver indítása előtt és egy eszköz futtatása előtt is, az [**Allow Once**](https://code.visualstudio.com/docs/agents/run/approvals) pedig csak azt az egy hívást engedi át. A Grip semmit sem kérdez tőled. Ott nyitja meg az oldalt, ahol nem látod, és kattintani kezd.",
+					"A VS Code-ot nem tudja felvenni, és a bővítményt sem, amit hozzá írsz. A `record_demo` weboldalakat nyit meg, semmi mást. Ha a VS Code-ban mutatnál meg valamit, [vegyél fel egy bemutatót](use/pull-request-walkthrough), és mondd közben, mit csinálsz."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "A Copilot azt mondja, kész, de nincs videó. Miért?",
+				"answer": "Keresd meg az eszközhívást a chatben. Ha nincs ott, a Copilot csak írt neked egy választ, és a Gripet meg sem kérte. Futtasd le az **MCP: List Servers** parancsot, válaszd ki a Gripet, aztán ezt: **Show Output**, és látod, mit mondott a szerver."
+			},
+			{
+				"question": "Azt írja, hogy „running”. Elakadt?",
+				"answer": "Nem. A Grip legkésőbb 45 másodperc múlva válaszol, és egy hosszabb demó a válasz után is megy tovább. A Copilot az `export_status` eszközzel újra rákérdezhet, amíg meg nem jönnek a fájlok. Ha elfelejti, szólj neki."
+			},
+			{
+				"question": "Működik Inteles Macen?",
+				"answer": "A VS Code igen, a Grip nem. Egy Apple-chipes Mac kell hozzá, macOS 15 vagy újabb rendszerrel."
+			}
+		],
+		"related": ["agents/cursor", "use/pull-request-walkthrough", "features/automation"],
+		"audiences": ["agents", "developers"],
+		"close": "Válaszolj arra a hozzászólásra egy GIF-fel"
+	},
+	"windsurf": {
+		"title": "Add hozzá a Gripet a Devin Desktophoz",
+		"metaTitle": "Grip a Devin Desktophoz (korábban Windsurf)",
+		"description": "MCP-szerver beállítása a Devin Desktopban, Macen, ha még Windsurfként ismerted: a konfigurációs fájl, amit ma olvas, és benne a Grip, a képernyőfelvevőd.",
+		"lede": "Megcsináltad, amit az útmutató írt, az app meg úgy tesz, mintha semmi sem történt volna. Nézd meg, melyik nevet használja az útmutató. A Windsurfnek [ma már Devin Desktop a neve](https://devin.ai/desktop), és lehet, hogy egy régi oldal még egy másik fájlra mutat. Itt van az, amelyik a mai dokumentációban áll, benne a Grippel, hogy megkérhesd a Devint: vegye fel az oldaladat.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "A fájl, amit ma olvas",
+				"body": [
+					{
+						"steps": [
+							"Tedd a Gripet az Alkalmazások mappába.",
+							"Nyisd meg a `~/.config/devin/mcp_config.json` fájlt, vagy hozd létre. [A Devin dokumentációja](https://docs.devin.ai/desktop/devin-local/customizations) szerint ez a felhasználó fájlja, így a Grip minden projektben ott van.",
+							"Illeszd be a lenti sorokat, és mentsd el.",
+							"Az Agents ablakban nyisd meg ezt: **Customize**, és kattints erre: **MCPs**. A Gripnek ott kell lennie a **This computer** alatt."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"A Devin CLI ugyanezt a formátumot használja. Ha az is megvan neked, [ezzel a sorral](https://docs.devin.ai/cli/extensibility/mcp/configuration) megúszod a szerkesztést:",
+					{ "code": "devin mcp add -s user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"A `-s user` maradjon benne. Nélküle a bejegyzés csak ahhoz a projekthez tartozik, amelyikben épp vagy."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Az első demód",
+				"body": [
+					{
+						"list": [
+							"**„Vedd fel a Grippel a localhost:5173 oldalt. Nyomd meg az »Új projekt« gombot, írj be egy nevet, és nyomj Entert.”** A Devin meghívja a `record_demo` eszközt, és kapsz egy MP4-et meg egy GIF-et. Ha a Grip nem futott, előbb elindul, úgyhogy adj neki pár másodpercet. Ebből csak egy új ikont látsz a menüsoron.",
+							"**„Most vidd a kurzort a diagramon a márciusra, és maradj ott három másodpercig.”** Egy demó rá is tud állni valamire, görgetni is tud, és várni is. Így marad egy buboréksúgó elég sokáig a videón ahhoz, hogy el lehessen olvasni.",
+							"**„Nyisd meg azt a Gripben.”** Az `open_project` előtérbe hozza a szerkesztőt, benne a klipeddel. A felvétel nem zavar meg semmiben, ez viszont igen, úgyhogy ne egy hívás közepén kérd."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mit kérdez tőled a Devin",
+				"body": [
+					"A Devin megkérdez, mielőtt meghív egy MCP-eszközt. Engedélyezheted azt az egy eszközt vagy az egész Gripet, [erre a munkamenetre vagy végleg](https://docs.devin.ai/desktop/devin-local/permissions). Ha igent mondtál, a Grip felveszi. Nem kérdez még egyszer.",
+					"Olyan oldalt vesz fel, amelyiknek van címe, úgyhogy az íróasztalod és a maces appjaid kimaradnak. A klipnek hangja sincs. Ha valakinek el kellene mondania, mi történik, [mondd rá a szöveget](features/voiceover) a szerkesztőben."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Egy felhőben futó Devin is tudja használni?",
+				"answer": "Nem. A Grip egy app a Maceden, így az ügynöknek is ott kell futnia. Az az a lista, aminek **This computer** a neve."
+			},
+			{
+				"question": "Tegyem a Gripet a projekt konfigurációjába?",
+				"answer": "Inkább ne. A `.devin/mcp_config.json` a kóddal együtt bekerül a repóba, ez a bejegyzés pedig egy appra mutat a te Maceden. Egy linuxos csapattársadnál azon az útvonalon nincs semmi."
+			},
+			{
+				"question": "Csak egy HTML-fájlom van, szerverem nincs. Azt is fel tudja venni?",
+				"answer": "Igen. A `record_demo` a `file://` kezdetű címeket is elfogadja. Mondd meg a Devinnek, hol van a fájl."
+			}
+		],
+		"related": ["agents/zed", "agents/cursor", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "Vegyél fel vele valamit"
+	},
+	"gemini-cli": {
+		"title": "Vegyél fel és vágj videót a Gemini CLI-ből",
+		"description": "Add hozzá a Gripet: gemini mcp add. A Gemini CLI így képernyőfelvételt készít egy weboldalról, megvágja és exportálja. Egy példával, az elejétől a végéig.",
+		"lede": "Mindent a terminálban csinálsz, amíg valaki demót nem kér. Akkor aztán ott ülsz egy videószerkesztőben, és keresed a gombot, ami levágja az elejét. Kérd meg rá a Gemini CLI-t. Ha megvan neki a Grip, felveszi az oldalt, levágja az elejét, és tesz egy GIF-et a repódba, te pedig ki sem mozdultál a terminálból.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Add hozzá a Gripet",
+				"body": [
+					"[A Google README-je](https://github.com/google-gemini/gemini-cli) szerint a Gemini CLI ma már azoké, akiknek Gemini Code Assist Standard vagy Enterprise licencük van. Az ingyenes hozzáférés, a Google AI Pro és a Google AI Ultra 2026. június 18-án átkerült az Antigravity CLI-hez. Ha ez téged is érint, ugorj az oldal végére, az első kérdéshez.",
+					{
+						"steps": [
+							"Tedd a Gripet az Alkalmazások mappába.",
+							"Futtasd le a lenti sort. Ez az a `gemini mcp add`, amelyik [a dokumentáció MCP-oldalán](https://geminicli.com/docs/tools/mcp-server/) van.",
+							"Indítsd el a Gemini CLI-t, és írd be: `/mcp`. A `grip` mellett azt kell látnod, hogy `CONNECTED`."
+						]
+					},
+					{ "code": "gemini mcp add --scope user grip /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"A `--scope user` miatt a `~/.gemini/settings.json` fájlba kerül, és mindenhol működik. Ha kihagyod, annak a projektnek a beállításaiba kerül, amelyikben épp vagy."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Egy demó, az elejétől a végéig",
+				"body": [
+					{
+						"steps": [
+							"**„Vedd fel a Grippel a localhost:3000 oldalt. Keress rá arra, hogy számla, és nyisd meg az első találatot.”** A `record_demo` végigkattintja és beírja, amit kell, és egy MP4 meg egy GIF útvonalával válaszol.",
+							"**„Vágd le az első másodpercet, és ahol tölt, az menjen 4x sebességgel.”** Az `edit_project` mindkettőt egyszerre csinálja meg, és megmondja a Gemini CLI-nek az új hosszt. A Gemini CLI minden kattintás idejét megkapja a Griptől, így neked egyet sem kell kikeresned.",
+							"**„Exportáld ebbe a repóba, docs/search.gif néven.”** Az `export_project` oda írja, ha a `docs` mappa már létezik. Ha van már ott `search.gif`, az új kap a nevébe egy számot. A régit soha nem írja felül."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mit tud elindítani, és mit nem",
+				"body": [
+					"A Grip kérdés nélkül vesz fel weboldalakat, úgyhogy csak a Gemini CLI fog kérdezni tőled. Az **Always allow this server** minden Grip-eszközre igent mond, azokra is, amelyek feltöltenek.",
+					"A saját képernyőd más. Azt egyik Grip-eszköz sem veszi fel. Egy shell legfeljebb annyit tehet, hogy `open grip://record`. Ez megnyitja [a kijelölőt](features/one-shortcut), és vár, amíg meg nem nyomod a `↩︎` billentyűt. Így veheted fel azt a terminált, amelyikben épp dolgozol."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Átálltam az Antigravity CLI-re. Ott is használhatom a Gripet?",
+				"answer": "Nem néztük meg, hogyan lehet ott szervert hozzáadni, úgyhogy nem adunk olyan parancsot, ami lehet, hogy rossz. Ha elfogad helyi MCP-szervert, ezt add meg neki: `/Applications/Grip.app/Contents/Resources/grip-mcp`. Ha tud shellparancsokat futtatni, használhatja [a `grip` parancsot](features/automation)."
+			},
+			{
+				"question": "Mutathatok neki előbb egy képernyőképet?",
+				"answer": "Igen. Mentsd el a képet fájlba, és húzd a terminálba. A Gemini CLI egy `@` jelet és az útvonalat írja a promptodba."
+			},
+			{
+				"question": "Kell ehhez egyáltalán ügynök?",
+				"answer": "Nem. Ugyanezek az eszközök a shelledből is futnak, a kattintásokkal egy JSON-fájlban. [Ez az útmutató](guides/how-to-record-a-web-demo-from-the-terminal) megmutatja, hogyan."
+			}
+		],
+		"related": ["guides/how-to-record-a-web-demo-from-the-terminal", "agents/codex", "features/agent-editing"],
+		"audiences": ["agents", "developers"],
+		"close": "A következő demót már a terminálból csináld"
+	},
+	"zed": {
+		"title": "Add hozzá a Gripet a Zed ügynökéhez",
+		"description": "Példa a context_servers részre a Zedhez, Macen. Add hozzá a Gripet, a képernyőfelvevőt MCP-szerverrel, és kérj a Zed ügynökétől UI-demót az oldaladról.",
+		"lede": "Úgy hívják, hogy `context_servers`. A részletben, amit egy másik appból másoltál, `mcpServers` áll, a Zed viszont a saját nevén tartja a szervereit. Tedd oda a Gripet, és megkérheted a Zed ügynökét, hogy vegye fel azt a párbeszédablakot, amin épp dolgozol, ahogy a fókusz mezőről mezőre lép.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "A beállításfájlodban",
+				"body": [
+					{
+						"steps": [
+							"Tedd a Gripet az Alkalmazások mappába.",
+							"Nyisd meg a `~/.config/zed/settings.json` fájlt. Hagyd meg, ami benne van, és tedd hozzá a lenti `context_servers` részt.",
+							"Mentsd el, és nyisd meg ezt: **Settings > AI > MCP Servers**.",
+							"Keresd meg a pöttyöt a `grip` mellett. Ha zöld, akkor fut, és [a buboréksúgóban az áll, hogy „Server is active”](https://zed.dev/docs/ai/mcp)."
+						]
+					},
+					{ "code": "{\n  \"context_servers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"Kerestünk olyan terminálparancsot, ami ezt megcsinálja, de a Zed dokumentációjában nem találtunk. Azon a beállítási oldalon is hozzáadhatsz szervert, és az is ugyanebbe a fájlba kerül."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Mit kérj az ügynöktől",
+				"body": [
+					{
+						"list": [
+							"**„Kattints a »Meghívás« gombra, és vedd fel a párbeszédablakot a Grippel. Menj végig a mezőkön Tabbal, aztán zárd be Escape-pel.”** A `record_demo` valódi billentyűket nyom le, így látod, hová kerül a fókusz. Ha elkóborol a párbeszédablak mögé, azt is látod. Kapsz egy MP4-et és egy GIF-et.",
+							"**„Tedd oda a nagyítót, ahol a Meghívásra kattintottál, és exportáld újra.”** Egy kerek nagyító megnöveli azt a pontot, és [az oldal többi része a képen marad](features/glass-loupe). Az ügynök a `get_project` eszköztől tudja meg, hová kattintott, így neked nem kell mutogatnod.",
+							"**„Oszd meg privát linken.”** A `share_project` feltölti a videót, és a címmel válaszol. A csapatod meg tudja nyitni, meg az is, akinek a teljes linket elküldöd. Ehhez a Gripnek bejelentkezve kell lennie: kattints jobb gombbal az ikonjára a menüsoron, és válaszd a **Bejelentkezés linkek megosztásához** lehetőséget."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mi történik, miután igent mondtál",
+				"body": [
+					"A Zed minden eszköz előtt megkérdez, hacsak nem mondtad neki, hogy ne tegye. A Grip nem kérdez még egyszer. Egy olyan ablakban nyitja meg az oldalt, amit soha nem látsz, és nekikezd a lépéseknek, amikből egy demóban legfeljebb 30 lehet.",
+					"Az az ablak semmit sem tud rólad. Te be vagy jelentkezve az appodba, de a demó nincs, úgyhogy ha az oldal bejelentkezés mögött van, azzal kell kezdődniük a lépéseknek.",
+					"És ez az ablak weboldalakhoz való. Az ügynök nem tudja felvenni a Zedet, és azt a maces appot sem, amit benne írsz."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "A pötty nem zöld. Most mi legyen?",
+				"answer": "Nézd meg, hogy a Grip az Alkalmazások mappában van-e, és hogy nincs-e elírás az útvonalban. Aztán nyisd meg te a Gripet, és indítsd újra a Zedet. Ha a Zednek kell elindítania a Gripet, a Grip nagyjából 20 másodpercet kap rá. Ha már nyitva van, ez nem számít."
+			},
+			{
+				"question": "Hozzáadhatom csak egy projekthez?",
+				"answer": "Igen, a projekten belül a `.zed/settings.json` fájlban. A Zed onnan csak akkor indít szervert, ha [megbízhatónak jelölted a mappát](https://zed.dev/docs/worktree-trust)."
+			},
+			{
+				"question": "Engedélyezhetem csak a felvételt, semmi mást?",
+				"answer": "A Zed engedélyezési szabályai eszközönként működnek, és ennek az eszköznek `mcp:grip:record_demo` a neve. Ne feledd, hogy fel is tölt, ha az ügynök linket kér tőle."
+			}
+		],
+		"related": ["agents/windsurf", "agents/claude-code", "use/pull-request-demo"],
+		"audiences": ["agents", "developers"],
+		"close": "Nézd meg, hová visz a Tab"
+	}
+}

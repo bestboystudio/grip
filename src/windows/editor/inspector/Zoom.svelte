@@ -1,6 +1,7 @@
 <!-- Auto zoom defaults, and the zooms selected on the timeline (edits apply to every selected zoom). -->
 <script lang="ts">
   import { autoZoomLook, doc, edit, pickLook, readablePx, selection } from '../../../lib/doc.svelte.ts'
+  import { number, plural, t } from '../../../shared/i18n.ts'
   import { screenCrop, type Zoom } from '../../../shared/project.ts'
   import { fileUrl } from '../../../engine/media/index.ts'
   import { LOUPE_SIZE, setAutoZoom } from '../../../engine/zoom/index.ts'
@@ -54,38 +55,38 @@
     const c = (v: number, lo: number, size: number) => Math.min(lo + size, Math.max(lo, v))
     each((s) => { s.target = { kind: 'point', x: c(x + dx, crop.x, crop.w), y: c(y + dy, crop.y, crop.h) } })
   }
-  const pct = (v: number) => `${Math.round(v * 100)}%`
-  const level = (v: number) => `${v.toFixed(2).replace(/0$/, '')}×` // 1.65×, 2.0×: the 0.05 steps show
+  const pct = (v: number) => number(v, { style: 'percent' })
+  const level = (v: number) => `${number(v, { minimumFractionDigits: 1, maximumFractionDigits: 2 })}×` // 1.65×, 2.0×: the 0.05 steps show
   const css = (v: number) => `${v * 100}%`
 </script>
 
 {#if z}
-  <Section title={selected.length > 1 ? `${selected.length} zooms selected` : z.auto ? 'Selected zoom (automatic)' : 'Selected zoom'}>
-    <Toggle label="Enabled" checked={z.enabled} onchange={(v) => each((s) => (s.enabled = v))} />
-    <Slider label="Level" value={z.level} min={1.1} max={6} step={0.05} initial={auto.level} format={level} onchange={(v, m) => each((s) => (s.level = v), m)} />
+  <Section title={selected.length > 1 ? plural(selected.length, '{n} zoom selected', '{n} zooms selected') : z.auto ? t('Selected zoom (automatic)') : t('Selected zoom')}>
+    <Toggle label={t('Enabled')} checked={z.enabled} onchange={(v) => each((s) => (s.enabled = v))} />
+    <Slider label={t('Level')} value={z.level} min={1.1} max={6} step={0.05} initial={auto.level} format={level} onchange={(v, m) => each((s) => (s.level = v), m)} />
     <Segmented
-      label="Type"
+      label={t('Type')}
       value={z.mode ?? 'zoom'}
       onchange={(v) => eachLook((s) => (s.mode = v), undefined, true)}
       options={[
-        { value: 'zoom', label: 'Zoom' },
-        { value: 'loupe', label: 'Loupe' },
+        { value: 'zoom', label: t('Zoom') },
+        { value: 'loupe', label: t('Loupe') },
       ]}
     />
     {#if z.mode === 'loupe'}
-      <Slider label="Size" value={z.size ?? LOUPE_SIZE.initial} min={LOUPE_SIZE.min} max={LOUPE_SIZE.max} step={10} initial={LOUPE_SIZE.initial} onchange={(v, m) => eachLook((s) => { if (s.mode === 'loupe') s.size = v }, m)} />
-      <Toggle label="Liquid" hint="The glass stretches as it moves." checked={!!z.liquid} onchange={(v) => eachLook((s) => { if (s.mode === 'loupe') s.liquid = v })} />
+      <Slider label={t('Size')} value={z.size ?? LOUPE_SIZE.initial} min={LOUPE_SIZE.min} max={LOUPE_SIZE.max} step={10} initial={LOUPE_SIZE.initial} onchange={(v, m) => eachLook((s) => { if (s.mode === 'loupe') s.size = v }, m)} />
+      <Toggle label={t('Liquid')} hint={t('The loupe stretches as it moves.')} checked={!!z.liquid} onchange={(v) => eachLook((s) => { if (s.mode === 'loupe') s.liquid = v })} />
     {/if}
-    <Toggle label="Instant" hint="Cuts in and out instead of animating." checked={!!z.instant} onchange={(v) => each((s) => (s.instant = v))} />
+    <Toggle label={t('Instant')} hint={t('Cuts in and out instead of animating.')} checked={!!z.instant} onchange={(v) => each((s) => (s.instant = v))} />
   </Section>
 
-  <Section title="Target">
+  <Section title={t('Target')}>
     <Segmented
       value={z.target.kind}
       onchange={(v) => each((s) => { s.target = v === 'cursor' ? { kind: 'cursor' } : { kind: 'point', x: crop.x + crop.w / 2, y: crop.y + crop.h / 2 } })}
       options={[
-        { value: 'cursor', label: 'Follow cursor', icon: 'cursor' },
-        { value: 'point', label: 'Fixed point', icon: 'target' },
+        { value: 'cursor', label: t('Follow cursor'), icon: 'cursor' },
+        { value: 'point', label: t('Fixed point'), icon: 'target' },
       ]}
     />
     {#if z.target.kind === 'point' && screen}
@@ -94,11 +95,11 @@
         style:aspect-ratio="{screen.width * crop.w} / {screen.height * crop.h}"
         role="slider"
         tabindex="0"
-        aria-label="Zoom target"
+        aria-label={t('Zoom target')}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(((z.target.x - crop.x) / crop.w) * 100)}
-        aria-valuetext="{pct((z.target.x - crop.x) / crop.w)} across, {pct((z.target.y - crop.y) / crop.h)} down"
+        aria-valuetext={t('{x} across, {y} down', { x: pct((z.target.x - crop.x) / crop.w), y: pct((z.target.y - crop.y) / crop.h) })}
         onpointerdown={(e) => {
           gesture++
           e.currentTarget.setPointerCapture(e.pointerId)
@@ -110,21 +111,21 @@
         <video {@attach showMiddle} src={fileUrl(`${doc.path}/${screen.file}`)} style:object-view-box="inset({css(crop.y)} {css(1 - crop.x - crop.w)} {css(1 - crop.y - crop.h)} {css(crop.x)})" muted playsinline preload="auto" aria-hidden="true"></video>
         <span class="dot" style:left={css((z.target.x - crop.x) / crop.w)} style:top={css((z.target.y - crop.y) / crop.h)}></span>
       </div>
-      <p class="hint">Drag the dot, or click anywhere on the preview.</p>
+      <p class="hint">{t('Drag the dot, or click anywhere on the preview.')}</p>
     {/if}
   </Section>
 {:else}
-  <p class="hint empty">Select a zoom on the timeline to set its level, target, and animation.</p>
+  <p class="hint empty">{t('Select a zoom on the timeline to set its level, target, and animation.')}</p>
 {/if}
 
-<Section title="Auto zoom">
+<Section title={t('Auto zoom')}>
   <Toggle
-    label="Zoom on clicks and typing"
-    hint={auto.level > 1 ? 'Automatic zooms are ordinary timeline items you can edit or turn off one by one. Settings has how new recordings zoom.' : 'The text in this recording is large enough to read, so it plays without zooms. Raise the default level to zoom in.'}
+    label={t('Zoom on clicks and typing')}
+    hint={auto.level > 1 ? t('Automatic zooms are ordinary timeline items you can edit or turn off one by one. Settings has how new recordings zoom.') : t('The text in this recording is large enough to read, so it plays without zooms. Raise the default level to zoom in.')}
     checked={auto.enabled}
     onchange={setAuto}
   />
-  <Slider label="Default level" value={auto.level} min={1} max={4} step={0.05} initial={readable} disabled={!auto.enabled} format={(v) => (v > 1 ? level(v) : 'None')} onchange={setAutoLevel} />
+  <Slider label={t('Default level')} value={auto.level} min={1} max={4} step={0.05} initial={readable} disabled={!auto.enabled} format={(v) => (v > 1 ? level(v) : t('None', 'zoom level'))} onchange={setAutoLevel} />
 </Section>
 
 <style>

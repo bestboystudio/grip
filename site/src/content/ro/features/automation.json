@@ -1,0 +1,244 @@
+{
+	"agent-demos": {
+		"title": "Agentul tău filmează ce a schimbat",
+		"description": "Agentul tău AI poate înregistra un demo al aplicației tale web. Grip e un server MCP, iar record_demo dă clicurile în pagină și face un MP4 și un GIF.",
+		"lede": "Pull requestul zice că a îmbunătățit filtrul. Ca să afli ce înseamnă asta, lași tot ce faci, treci pe branch și pornești aplicația. Sau îl lași pe agentul care l-a scris să-ți arate. Cere-i un demo, iar el deschide pagina cu `record_demo` din Grip, trece cu clicuri prin noul filtru și îți aduce un MP4 și un GIF.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Cum ceri un demo",
+				"body": [
+					{
+						"steps": [
+							"Adaugă Grip la agentul tău, o singură dată. Linia de copiat e în Configurări, în secțiunea Agenți.",
+							"Ține aplicația pornită, de exemplu pe localhost.",
+							"Cere-i: „Filmează noul filtru cu Grip și pune videoul în pull request”.",
+							"Uită-te la el înaintea tuturor."
+						]
+					},
+					"Pentru Claude Code, linia e asta:",
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					{
+						"list": [
+							"**Rămâi la un singur lucru.** Un demo are până la 30 de pași, iar pentru o schimbare ajunge din plin jumătate de minut.",
+							"**Ai reparat ceva după review?** Dă-i agentului linkul primului demo. Videoul nou intră la același link, așa că pull requestul n-are nevoie de alt comentariu.",
+							"**Pașii pot avea nume.** La link devin capitole, de exemplu „Filtrare după dată”.",
+							"**Zoomurile vin din configurările tale.** Demo-ul are zoomuri când [zoomul automat](features/auto-zoom) e pornit în Configurări, iar din start e oprit. Când îl pornești, e pe „Discret”, iar acolo o pagină de mărimea implicită, 1440 pe 900, se vede întreagă. „Echilibrat” dă zoom de 1.3×, iar „Puternic” de 1.65×. Cu zoomul automat oprit, tot îi poți cere agentului să adauge un zoom și să exporte din nou."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Cui îi folosește",
+				"body": [
+					{
+						"list": [
+							"[**Cei care programează cu agenți**](for/agents). Agentul zice că a terminat. Te uiți douăsprezece secunde cum își face filtrul treaba, apoi citești diff-ul, și ești tot în același chat.",
+							"[**Programatori**](for/developers). Ai capul în alt fișier. Pagina pe care o filmează nu-ți apare niciodată pe ecran și are cursorul ei, așa că al tău rămâne unde l-ai lăsat.",
+							"[**Maintaineri open source**](for/open-source-maintainers). Cineva pe care nu l-ai văzut în viața ta trimite un nou selector de dată. Sus e un video, și vezi că e greșit în vizualizarea pe săptămână înainte să faci checkout la vreo linie de cod.",
+							"[**Testeri și QA**](for/qa). Demo-ul e o listă: dă clic aici, scrie asta, așteaptă „Salvat”. După reparație, agentul rulează aceeași listă, iar tu ai de comparat două videouri cu aceiași pași."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Cum funcționează pe dinăuntru",
+				"body": [
+					"Grip deschide pagina într-o fereastră care nu apare niciodată și ia imaginea direct din ea. Desktopul, mesajele și celelalte file din browser n-au cum să intre în cadru, pentru că nu ecranul e filmat. Tot de asta nu are nevoie de permisiunea Înregistrare ecran și audio sistem.",
+					"Clicurile și tastele sunt reale. Cursorul se mișcă precum o mână: la un buton îndepărtat ajunge mai târziu decât la unul apropiat, iar drumul se curbează puțin. Textul se scrie cam cu douăsprezece litere pe secundă, ușor inegal.",
+					"Înainte de un clic, Grip derulează până se vede butonul și așteaptă până nu-l mai acoperă nimic și stă pe loc. Dacă asta durează mai mult de 10 secunde, demo-ul se oprește. Agentul primește pasul, motivul și o imagine a paginii, iar Grip nu păstrează nimic din înregistrarea aceea. Când totul merge, agentul primește câte un cadru pentru fiecare pas, ca să vadă ce a filmat.",
+					"Fiecare demo pornește fără niciun cont conectat, pentru că fereastra își uită cookie-urile de fiecare dată. Dacă aplicația ta are login, loginul face parte din pași, așa că fă un cont de test pentru el.",
+					"Filmează doar pagini web. O aplicație de Mac, desktopul sau un telefon le înregistrezi tot tu. Nici sunet nu are, dar demo-ul e un proiect Grip obișnuit, așa că îl poți deschide și [poți vorbi peste el](features/voiceover)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ce agenți pot face asta?",
+				"answer": "Claude Code, Codex, Grok Build (fostul Cursor) și orice altă aplicație care știe [MCP](glossary/mcp-server). Dacă al tău are doar un shell, poate rula [comanda grip](features/automation)."
+			},
+			{
+				"question": "Ajunge videoul online?",
+				"answer": "Doar când ceri un link, iar pentru asta trebuie să te conectezi în Grip. Fără link primești două fișiere pe Mac, în dosarul în care ai exportat ultima dată sau pe desktop, dacă n-ai exportat încă."
+			},
+			{
+				"question": "Ce se întâmplă când pagina întreabă „Sigur vrei?”",
+				"answer": "Dacă e caseta browserului, răspunsul e nu, iar caseta nu apare niciodată în video. Un dialog din pagina ta merge ca orice alt buton."
+			},
+			{
+				"question": "De ce am nevoie?",
+				"answer": "De un Mac cu cip Apple și macOS 15 sau mai nou. Grip e gratuit și open source."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "features/agent-editing"],
+		"audiences": ["agents", "developers", "open-source-maintainers", "qa"]
+	},
+	"agent-editing": {
+		"title": "Pune-ți agentul să editeze videoul",
+		"description": "Editezi o înregistrare de ecran cu Claude sau alt agent AI, pe Mac. Prin MCP taie ticurile verbale, dă zoom și pune subtitrări, iar tu anulezi ce nu-ți place.",
+		"lede": "N-aveai de gând să editezi înregistrarea aia. Stă acolo de marți, cu unsprezece „um” în ea și cu o așteptare lungă cât se încarcă o pagină. Așa că spune-i agentului: taie „um”-urile, dă zoom pe butonul de export, pune subtitrări. Modificările apar în editorul deschis, sub ochii tăi, iar `⌘Z` anulează toată runda.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Într-un terminal, un agent primește cererea să taie ticurile verbale dintr-un proiect Grip, să dea zoom pe un clic și să pornească subtitrările. În editorul de alături, tăieturile și zoomul apar pe timeline, apoi rulează videoul terminat.",
+			"caption": "Cererea e în stânga. Timeline-ul din dreapta face ce scrie în ea."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Cum îi dai înregistrarea pe mână",
+				"body": [
+					{
+						"steps": [
+							"Adaugă Grip la agentul tău, o singură dată. Linia de copiat e în Configurări, în secțiunea Agenți.",
+							"Deschide înregistrarea în editorul Grip și las-o deschisă.",
+							"Spune ce vrei: „Taie «um»-urile, scurtează pauzele, dă zoom pe butonul de export și pune subtitrări”.",
+							"Uită-te la rezultat. Dacă nu-ți place, apasă `⌘Z` sau spune ce să schimbe.",
+							"Cere MP4-ul sau un link."
+						]
+					},
+					{
+						"list": [
+							"**Dă-i scenariul, dacă ai unul.** Subtitrările se potrivesc apoi cu el, cu tot cu nume și virgule.",
+							"**Arată-i din vorbe.** Ajunge „Dă zoom când zic prețuri”. Agentul primește fiecare cuvânt cu momentul lui și fiecare clic cu locul lui.",
+							"**Primele subtitrări durează mai mult.** Grip descarcă o singură dată modelul de transcriere, de vreo 670 MB, iar apoi le scrie pe Macul tău."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Cui îi folosește",
+				"body": [
+					{
+						"list": [
+							"[**Cei care programează cu agenți**](for/agents). Scrii un rând despre „um”-uri și butonul de export și te întorci la cod. Când ridici ochii, videoul e tăiat.",
+							"[**Fondatori solo**](for/founders). Videoul pentru changelog se editează cât răspunzi tu la mailuri. Una dintre tăieturi nu-ți place deloc, așa că ceri bucata înapoi. O primești, pentru că înregistrarea nu s-a schimbat.",
+							"[**Product manageri**](for/product-managers). La link sunt nouă comentarii, iar trei sunt despre aceeași greșeală dintr-o subtitrare. Agentul tău le citește pe toate, corectează subtitrarea, distribuie versiunea nouă și răspunde la fiecare.",
+							"[**Cei care fac videouri**](for/creators). Ai citit după un scenariu, iar subtitrările tot au scris numele invitatului în două feluri. Lipește scenariul, iar numele iese la fel peste tot."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Cum funcționează pe dinăuntru",
+				"body": [
+					"Agentul spune ce vrea, iar Grip se ocupă de cum. „Taie «um»-urile” rulează același cod ca butonul din fila Transcriere. Grip găsește ticurile verbale în paisprezece limbi, iar româna nu e printre ele, așa că pe cele în română le tai de mână, în transcriere. Dacă o tăietură s-ar termina în mijlocul unui cuvânt, se mută la marginea lui.",
+					"Am împărțit treaba așa ca un model mic să aibă mai puține de greșit. Nu trebuie să numere cuvinte ca să găsească un „um”. Când taie sau dă zoom din capul lui, secundele tot el le alege. [Am scris despre asta pe blog](blog/small-models-make-the-same-video).",
+					"După fiecare rundă, Grip îi spune agentului ce nu e încă bine: un zoom prea scurt ca să apuci să citești sau o imagine care încă se mișcă atunci când vine o tăietură. Rezolvarea stă chiar lângă, iar agentul o poate trimite direct înapoi. Poate cere și orice cadru din videoul terminat, ca să-și verifice munca.",
+					"Modificările dintr-o rundă se aplică împreună. Dacă una dintre ele n-are sens, nu se face niciuna, iar agentul află care a fost.",
+					"Lasă totuși editorul deschis. Când proiectul e închis, agentul scrie în fișierul lui, iar `⌘Z` nu mai are ce să anuleze.",
+					"Agentul poate să taie, să schimbe viteza, să dea zoom și să facă subtitrări. Wallpaperul, muzica, măștile și layoutul camerei rămân în seama ta. Și n-are cum să șteargă o înregistrare."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ajunge înregistrarea mea la compania de AI?",
+				"answer": "Grip îi dă agentului transcrierea, clicurile tale și cadrele pe care le cere, iar aplicația agentului le trimite modelului ei. Dacă nimeni din afară n-are voie să vadă ecranul acela, editează tu videoul."
+			},
+			{
+				"question": "Cu ce agenți merge?",
+				"answer": "Cu Claude Code, [Claude Desktop](agents/claude-desktop), Codex, Grok Build (fostul Cursor) și cu alte aplicații care știu [MCP](glossary/mcp-server)."
+			},
+			{
+				"question": "Poate agentul să-mi înregistreze ecranul în locul meu?",
+				"answer": "Nu, înregistrarea o pornești tu. Singurul lucru pe care îl filmează fără tine e [o pagină web](features/agent-demos)."
+			},
+			{
+				"question": "Îmi trebuie un cont Grip?",
+				"answer": "Nu pentru editare și nici pentru export. Te conectezi când vrei un link sau când agentul trebuie să răspundă la comentariile de acolo."
+			},
+			{
+				"question": "Pe ce rulează?",
+				"answer": "Pe un Mac cu cip Apple și macOS 15 sau mai nou. Grip e gratuit, iar cât costă agentul hotărăște producătorul lui."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "agents/claude-desktop", "blog/small-models-make-the-same-video"],
+		"audiences": ["agents", "founders", "product-managers", "creators"]
+	},
+	"automation": {
+		"title": "Pornești Grip dintr-un script, din Raycast sau din shell",
+		"description": "Program de înregistrat ecranul pe Mac, cu linie de comandă. Comanda grip filmează o pagină web după un fișier JSON, iar un URL grip:// îl deschide din Raycast.",
+		"lede": "Aceeași pagină, aceleași nouă clicuri, la fiecare versiune. La a patra dai clicurile ceva mai repede, iar la a șasea sari un pas. Scrie clicurile o singură dată. Comanda `grip` le filmează după un fișier din repository, iar un link `grip://` deschide selectorul de captură din Raycast, din Scurtături sau dintr-un plan de testare.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Ce scrii",
+				"body": [
+					"Comanda vine odată cu aplicația. Linia asta îți arată ce știe să facă:",
+					{ "code": "/Applications/Grip.app/Contents/Resources/grip" },
+					{
+						"steps": [
+							"Pune un symlink către ea în `PATH`, ca să poți scrie `grip`.",
+							"Salvează pagina și clicurile ca `demo.json`.",
+							"Rulează `grip record_demo < demo.json`.",
+							"Ia din ce afișează căile către MP4 și GIF."
+						]
+					},
+					"Un `demo.json` mic arată așa:",
+					{ "code": "{\n  \"url\": \"http://localhost:5173\",\n  \"steps\": [\n    { \"type\": \"Ship it\", \"into\": \"#task\", \"say\": \"Add a task\" },\n    { \"click\": \"text=Add task\" },\n    { \"wait\": \"text=\\\"Ship it\\\"\" }\n  ]\n}" },
+					"Linkurile merg oriunde se poate deschide un URL. În shell, asta face `open`:",
+					{ "code": "open \"grip://record?mode=area\"\nopen \"grip://stop\"\nopen \"grip://open?path=/Users/me/Movies/Demo.grip\"" },
+					{
+						"list": [
+							"**`grip://record` deschide selectorul.** Tot tu apeși `↩︎` ca să începi. Modul poate fi `area`, `window`, `display` sau `device`, iar dacă nu scrii niciunul, îl primești pe ultimul.",
+							"**`grip://stop` oprește înregistrarea,** la fel ca scurtătura ta."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Cui îi folosește",
+				"body": [
+					{
+						"list": [
+							"[**Programatori**](for/developers). Scriptul de lansare filmează versiunea nouă. Cineva a redenumit butonul, așa că pasul 3 nu-l găsește, iar scriptul se oprește cu o eroare. Mai bine acolo decât în notele de versiune.",
+							"[**Cei care programează cu agenți**](for/agents). Agentul tău are shell, dar n-are MCP. Rulează `grip get_project`, citește JSON-ul și se apucă de tăiat.",
+							"[**Testeri și QA**](for/qa). Pasul 1 din planul de testare explica ce mod să alegi. Acum e un link cu `mode=window` în el. Oamenii dau clic și înregistrează.",
+							"[**Maintaineri open source**](for/open-source-maintainers). Demo-ul din README e un fișier JSON, chiar lângă cod. Se schimbă bara de instrumente, rulezi din nou comanda și ai un GIF nou de pus acolo."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Cum funcționează pe dinăuntru",
+				"body": [
+					"`grip` e un script shell scurt din interiorul aplicației. Îi trimite lui Grip apelul tău pe același drum pe care vine și apelul unui agent, așa că amândoi aveți aceleași instrumente. Folosește doar ce are orice Mac, deci nu-ți trebuie Node.",
+					"Dacă Grip nu rulează, comanda îl pornește în bara de meniu și îi lasă până la 20 de secunde. Nu se deschide nicio fereastră.",
+					"Comanda afișează răspunsul, iar după el datele ca JSON. Imaginile ajung într-un dosar temporar, iar tu primești căile către ele. Codul de ieșire e 0 când apelul a mers, 1 când n-a mers și 2 când ai o greșeală de scriere în JSON.",
+					"Un singur lucru o să-ți dea bătăi de cap într-un script. Un apel nu durează niciodată mai mult de 45 de secunde, pentru că aplicațiile cu agenți nu mai așteaptă după vreun minut. Un demo mai lung răspunde cu un `id` și cu starea `running`, iar codul de ieșire e tot 0. Apelează `grip export_status` cu acel `id` până când starea e `done`.",
+					"Ia și calea tot din răspuns. Un export nu înlocuiește niciodată un fișier, așa că al doilea `Demo.mp4` primește un număr.",
+					"Nicio comandă nu-ți înregistrează ecranul fără cineva de față. `record_demo` filmează pagini web, iar `grip://record` te așteaptă."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Poate un link de pe vreun site să pornească o înregistrare?",
+				"answer": "Nu. `grip://record` poate cel mult să deschidă selectorul. Nu se înregistrează nimic până nu apeși `↩︎`."
+			},
+			{
+				"question": "Cum îl configurez în Raycast?",
+				"answer": "Salvezi acolo linkul `grip://` și îi dai o scurtătură. Găsești pașii în [ghidul acesta](guides/how-to-start-a-screen-recording-from-raycast)."
+			},
+			{
+				"question": "Merge pe un server de build cu Linux?",
+				"answer": "Nu. Are nevoie de un Mac cu cip Apple, de macOS 15 sau mai nou și de Grip instalat."
+			},
+			{
+				"question": "Poate și să taie, și să exporte?",
+				"answer": "Da. Tot ce poate face un agent e și o comandă, de exemplu `grip export_project`. Pagina despre [editarea cu agentul](features/agent-editing) arată ce poți tăia."
+			}
+		],
+		"related": ["guides/how-to-start-a-screen-recording-from-raycast", "guides/how-to-record-a-web-demo-from-the-terminal", "features/agent-demos"],
+		"audiences": ["developers", "agents", "qa", "open-source-maintainers"]
+	}
+}

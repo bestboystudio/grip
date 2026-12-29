@@ -1,0 +1,172 @@
+{
+	"lufs": {
+		"title": "LUFS",
+		"description": "LUFS är en skala för hur starkt en hel inspelning låter för en människa. Vad -14 LUFS betyder, och hur stark din röst är i en video från Grip.",
+		"lede": "LUFS är måttet på hur starkt en inspelning låter för en människa, oftast mätt över hela inspelningen. En video viskar, så du höjer, och nästa skriker åt dig. De två har olika LUFS.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Så läser du siffran",
+				"body": [
+					"LUFS-tal ligger under noll, och det som är närmast noll låter starkast. Så -14 låter starkare än -20. Ett steg är en decibel.",
+					"Som jämförelse [siktar Europas programbolag på -23 LUFS](https://tech.ebu.ch/docs/r/r128.pdf) i tv och radio. En röst på -14 är 9 decibel starkare än så."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Varför det spelar roll i en skärminspelning",
+				"body": [
+					"Du spelade in första halvan i måndags, nära mikrofonen. I torsdags gjorde du resten, bakåtlutad i stolen. Sätt ihop de två, och folk sträcker sig efter volymen mitt i. Ställ in båda halvorna på samma LUFS, så kan de låta den vara.",
+					"Topparna säger inget om det här. En hostning kan ha en högre topp än allt du säger, och ändå är det ingen högljudd video."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Vad Grip gör med det",
+				"body": [
+					"Grip ställer in rösten på -14 LUFS, som annan video på nätet. Bara de delar där du pratar mäts, så en lång tystnad rubbar inte siffran. Det här är en del av [Förbättra rösten](features/clean-voice), som är på för allt du spelar in. Det finns ingen ruta att skriva in LUFS i. Vill du ha rösten starkare eller svagare drar du i Volym på fliken Ljud."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUFS och en limiter",
+				"body": [
+					"LUFS beskriver hela inspelningen. En [limiter](glossary/limiter) jobbar med enstaka ögonblick, de som är för starka för att få plats. Den behövs när du har höjt en tyst röst, för dörren som slog igen bakom dig blev också starkare."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Vad betyder -14 LUFS?",
+				"answer": "Att inspelningen som helhet ligger 14 steg under noll, och noll är taket för vad en ljudfil rymmer. I praktiken är det en röst som hörs bra, med lite plats ovanför för de starkare ögonblicken."
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"blog/why-we-left-the-compressor-out",
+			"glossary/limiter"
+		]
+	},
+	"limiter": {
+		"title": "Limiter",
+		"description": "En limiter är ett tak för ljud. Den sänker det som skulle gå över, så att det inte sprakar. Vad den kan rädda i en inspelning, och vad den inte kan.",
+		"lede": "En limiter är ett tak för ljud: den sänker det som skulle gå över och låter resten vara. Höj en tyst röst, och det enda skrattet i den kan komma ut som ett sprak. Med en limiter är det bara ett högt skratt.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Var spraket kommer ifrån",
+				"body": [
+					"En ljudfil har ett högsta värde, och inget över det får plats. När ett ljud försöker gå högre kapas toppen rakt av. Det kallas överstyrning, eller clipping, och du hör det som ett sprak eller ett surr.",
+					"I en skärminspelning är det ofta inte ett enda ljud som ställer till det. Du pratar, din app plingar till, och under båda ligger det musik. Vart och ett är inga problem. Tillsammans går de över."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Var den sitter i Grip",
+				"body": [
+					"Varje video du exporterar från Grip går genom en limiter, och det gör förhandsvisningen också. Den kommer sist, när rösten, ljudet från dina appar och musiken redan är en enda mix. Innan dess har rösten ställts in på -14 [LUFS](glossary/lufs). Du behöver inte slå på limitern, och det finns inget att ställa in. [Renare röst](features/clean-voice) har stegen som kommer före.",
+					"Den kan inte rädda ett skratt som var för högt för mikrofonen. Då sitter spraket i själva inspelningen, och ingen limiter får bort det. Luta dig bakåt lite och [säg raden igen](features/voiceover)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Limiter eller kompressor",
+				"body": [
+					"En kompressor sänker allt över en viss nivå, så den jobbar nästan hela tiden medan du pratar. En limiter kliver bara in när något är på väg över taket. Grip hade en kompressor ett tag, och [vi slopade den](blog/why-we-left-the-compressor-out)."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/lufs",
+			"glossary/de-esser"
+		]
+	},
+	"de-esser": {
+		"title": "De-esser",
+		"description": "En de-esser mjukar upp vassa s-ljud i en inspelad röst och låter resten vara. Varför ett s väser, och hur du får mindre av det redan när du spelar in.",
+		"lede": "En de-esser sänker de vassa s-ljuden i en röst, och bara så länge s:et varar. Har orden ”sex sista sidor” någon gång väst åt dig i hörlurarna vet du vilket ljud den är till för.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Varför ett s väser",
+				"body": [
+					"Ett s är luft som pressas förbi tänderna. Ljudet är ljust och vasst, och en del mikrofoner gör det vassare. I en demo säger du ”sida”, ”spara” och ”sök” med några sekunders mellanrum, och de som tittar har dig rakt i öronen.",
+					"Du skulle kunna sänka diskanten i hela videon. Då försvinner väsandet, och skärpan i varje t och k med det, så du låter som om du pratar genom en halsduk. En de-esser väntar på s:et.",
+					"En del av väsandet blir du av med redan innan du spelar in. Flytta mikrofonen lite åt sidan från munnen, så går luften förbi den."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Vad Grip gör",
+				"body": [
+					"En de-esser är ett av stegen i [Förbättra rösten](features/clean-voice), och det är på för allt du spelar in. Den har inget eget reglage. Vill du höra den letar du upp en mening med många s i, öppnar fliken Ljud och slår av och på Förbättra rösten. Bakgrundsljudet ändras samtidigt, så lyssna efter s:en."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "De-esser eller brusreducering",
+				"body": [
+					"Brusreducering ger sig på ljud som inte är du, till exempel en fläkt. S:et är en del av rösten, så det behöver ett eget verktyg. Är det fläkten som är problemet är det [den här guiden](guides/how-to-remove-background-noise-on-mac) du ska läsa."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/limiter",
+			"guides/how-to-remove-background-noise-on-mac"
+		]
+	},
+	"time-stretch": {
+		"title": "Time-stretch",
+		"description": "Time-stretch spelar ett ljud snabbare eller långsammare utan att ändra tonhöjden. Varför en uppsnabbad röst blir Kalle Anka, och hur din slipper bli det.",
+		"lede": "Time-stretch, eller tidssträckning, gör ett ljud kortare eller längre och låter tonhöjden vara. Spela en podd i 1.5×, så pratar programledaren fortare och är fortfarande samma person. Annars hade du suttit och lyssnat på Kalle Anka.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Varför en uppsnabbad röst blir pipig",
+				"body": [
+					"Tonhöjden är hur många gånger i sekunden en ljudvåg upprepas. Spela ett band dubbelt så fort, så går vågorna förbi dubbelt så ofta, och rösten hamnar en oktav högre upp. I halv hastighet hamnar den en oktav längre ner, och alla låter halvsovande.",
+					"Time-stretch ändrar hur lång tid ljudet tar och låter vågorna vara som de är. Slarvar man med det låter rösten som en robot."
+				]
+			},
+			{
+				"id": "why",
+				"title": "När du behöver det",
+				"body": [
+					"Du förklarar ett formulär, och sedan laddas en sida i 20 sekunder. Du vill ha sidan i 8× och din egen del i 1.25×, så att videon inte är så seg. Ingen har något emot en sida som laddas fort. Men folk märker det när rösten ändras halvvägs."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Vad Grip gör",
+				"body": [
+					"I Grip har varje klipp [sin egen hastighet](features/speed), från 0.25× till 8×, och tonhöjden ligger kvar utan att du ställer in något. Det gäller både rösten och ljudet från Macen.",
+					"Tonhöjden går att behålla, men folk lyssnar inte fortare för det. I 8× uppfattar ingen ett ord, så tryck på `M` för att stänga av ljudet i det klippet."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Time-stretch och bildfrekvens",
+				"body": [
+					"Time-stretch är bara för ljud. När du saktar ner en video har bilden inget att sträcka ut: en inspelning med 60 bilder i sekunden har 15 kvar för varje sekund i 0.25×. Det talet är [bildfrekvensen](glossary/frame-rate)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Varför låter min uppsnabbade röst så pipig?",
+				"answer": "Appen spelade ljudet snabbare och rättade inte till tonhöjden. Leta efter en inställning för tonhöjden. I iMovie är det en kryssruta som [heter Bevara tonhöjd](https://support.apple.com/guide/imovie/change-clip-speed-mov6c442b2eb/mac)."
+			}
+		],
+		"related": [
+			"features/speed",
+			"guides/how-to-speed-up-a-video-on-mac",
+			"glossary/frame-rate"
+		]
+	}
+}

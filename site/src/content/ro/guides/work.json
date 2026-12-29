@@ -1,0 +1,682 @@
+{
+	"github-readme-video-size": {
+		"title": "Cât de mare poate fi un video într-un README GitHub?",
+		"description": "Un video într-un README GitHub poate avea 10 MB cu planul gratuit și 100 MB cu unul plătit. Un GIF poate avea 10 MB. Cum adaugi un MP4 care încape.",
+		"lede": "10 MB, dacă proprietarul repository-ului are planul gratuit GitHub. Cu un plan plătit, un video poate avea 100 MB. Un GIF se oprește la 10 MB în ambele cazuri. Asta e pentru un fișier pe care îl încarci direct în text. Un GIF la care dai commit cu Git poate fi mai mare, dar atunci îl descarcă toți cei care îți deschid README-ul.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "O listă de deploy-uri. Imaginea se apropie în timp ce un cursor mare și negru alunecă spre butonul Deploy și dă clic, apoi trece la starea buildului, care devine Ready.",
+			"caption": "Cu același demo începe și README-ul nostru, într-un fișier de vreo 2 MB."
+		},
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Ce acceptă GitHub",
+				"body": [
+					{
+						"table": {
+							"head": ["Ce încarci", "Limită"],
+							"rows": [
+								["Un video, proprietar cu plan gratuit", "10 MB"],
+								["Un video, proprietar cu plan plătit", "100 MB"],
+								["O imagine sau un GIF", "10 MB"]
+							],
+							"source": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files",
+							"checked": "2026-12-26"
+						}
+					},
+					"Videoul poate fi MP4, MOV sau WebM. GitHub recomandă [H.264](glossary/h264), pentru că celelalte se redau sau nu, după browser.",
+					"Un fișier pus chiar în repository are alte limite:",
+					{
+						"list": [
+							{
+								"text": "**Adăugat pe github.com:** până la 25 MiB.",
+								"source": "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github",
+								"checked": "2026-12-26"
+							},
+							{
+								"text": "**Trimis cu Git:** GitHub blochează orice trece de 100 MiB.",
+								"source": "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github",
+								"checked": "2026-12-26"
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "gif",
+				"title": "GIF sau video",
+				"body": [
+					"Un GIF trece drept imagine. Îi dai commit, o linie de Markdown îl afișează și se mișcă fără niciun clic, dacă cititorul n-a [oprit redarea automată](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings). Pentru câteva secunde fără sunet, noi am alege GIF-ul, și [uite cum faci unul](use/readme-gif).",
+					"Alege un video când oamenii trebuie să te audă sau când demo-ul trece de vreo 15 secunde. GitHub [acceptă videouri în README](https://github.blog/changelog/2021-05-13-video-uploads-now-generally-available/) din 2021.",
+					"README-ul nostru face altceva. Cele șase imagini animate din el sunt fișiere AVIF de 2 până la 3 MB fiecare, făcute cu `ffmpeg` și puse în repository lângă text. AVIF nu e printre formatele din documentația GitHub, așa că încearcă pe un branch înainte să faci ca noi."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Fă un MP4 sub 10 MB",
+				"body": [
+					{
+						"steps": [
+							"Înregistrează demo-ul, apasă scurtătura Grip ca să oprești, iar pe cardul care apare dă clic pe **Editează**.",
+							"Apasă `⇧⌘E`. Lasă „Format” pe MP4 și „Codec” pe H.264, iar la „Limită de mărime” alege 10 MB.",
+							"Alege **Salvează ca** și pune fișierul pe desktop.",
+							"Deschide README-ul pe github.com, dă clic pe creion și trage fișierul în locul în care vrei să apară.",
+							"Adresa pe care o adaugă GitHub trebuie să rămână singură pe rândul ei. Uită-te la previzualizare, apoi dă commit."
+						]
+					},
+					"Cardul are și un buton **Copiază**, dar acela e făcut pentru chaturi. Fișierul lui rămâne sub 20 MB, așa că o înregistrare mai lungă poate ieși prea mare pentru un plan gratuit."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Cu QuickTime Player",
+				"body": [
+					"Deschide înregistrarea, alege Fișier > Exportați ca, apoi 720p. Iese un .mov în H.264, iar GitHub îl acceptă. Nu ai unde să scrii o mărime, așa că uită-te la fișier în Finder. Dacă tot trece de 10 MB, scurtează-l și exportă-l din nou.",
+					{
+						"link": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac",
+						"text": "Pagina Apple despre exportul din QuickTime Player"
+					}
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Cât de lung poate fi videoul?",
+				"answer": "GitHub spune o mărime, nu și o durată. Cu limita de 10 MB, Grip ține videoul la 1080p cam 1 minut și 20 de secunde. După aceea micșorează imaginea, iar peste 5 minute și jumătate [nu mai încape deloc](features/file-size)."
+			},
+			{
+				"question": "Se poate vedea fără cont GitHub?",
+				"answer": "Într-un repository public, da. Fișierele încărcate acolo se deschid fără conectare. Într-unul privat, le văd doar cei care au acces la repository."
+			},
+			{
+				"question": "Pot să pun MP4-ul în repository și să fac trimitere la el?",
+				"answer": "Poți să-l pui, dar documentația GitHub nu spune că așa se și redă în README. Spune, în schimb, că îl poți încărca, așa că fă asta."
+			}
+		],
+		"related": ["use/readme-gif", "features/gif-export", "guides/video-size-limits"],
+		"audiences": ["open-source-maintainers", "developers"]
+	},
+	"github-pull-request-video-size": {
+		"title": "Cât de mare poate fi un video într-un pull request GitHub?",
+		"metaTitle": "Video în pull request GitHub: limita de mărime",
+		"description": "Un video într-un pull request GitHub poate avea 10 MB sau 100 MB, dacă proprietarul plătește. La fel atașezi o înregistrare de ecran și la un issue.",
+		"lede": "Dacă repository-ul e al cuiva cu planul gratuit GitHub, un video poate avea 10 MB. Dacă proprietarul plătește, poate avea 100 MB, dar nu pentru oricine comentează acolo. Un GIF nu trece de 10 MB în niciunul dintre cazuri. La issue-uri e la fel, așa că ai de ținut minte un singur lucru.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Ce acceptă GitHub",
+				"body": [
+					{
+						"table": {
+							"head": ["Ce atașezi", "Limită"],
+							"rows": [
+								["Un video, proprietar cu plan gratuit", "10 MB"],
+								["Un video, proprietar cu plan plătit", "100 MB"],
+								["O imagine sau un GIF", "10 MB"],
+								["Orice alt fișier, de exemplu un ZIP", "25 MB"]
+							],
+							"source": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files",
+							"checked": "2026-12-26"
+						}
+					},
+					"Ca să treci de 10 MB într-un repository plătit, trebuie să faci parte din organizație, să ai acces de colaborator extern sau să plătești chiar tu pentru GitHub. Dacă îi trimiți unei firme o reparație de pe contul tău gratuit, mizează pe 10.",
+					"MP4, MOV și WebM intră toate, iar GitHub recomandă [H.264](glossary/h264). Și da, ai putea face un ZIP dintr-un video de 20 MB și să-l atașezi pe acela. Reviewerul ar trebui să-l descarce și să-l dezarhiveze, și n-o s-o facă."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Atașează un MP4 care încape",
+				"body": [
+					{
+						"steps": [
+							"După înregistrare, dă clic pe **Editează** pe cardul care apare.",
+							"Apasă `⇧⌘E` și alege 10 MB la „Limită de mărime”.",
+							"Alege **Salvează ca** și salvează-l pe desktop.",
+							"Trage fișierul în descriere și așteaptă până îi apare adresa în text."
+						]
+					},
+					"De aici încolo, `⌘E` repetă același export, cu tot cu limită.",
+					"Dacă schimbarea durează doar câteva secunde, sari peste editor. Dă clic pe **GIF** pe card, așteaptă bifa și trage previzualizarea în descriere. Are deja sub 10 MB."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "O înregistrare făcută cu macOS",
+				"body": [
+					"`⇧⌘5` salvează un .mov, iar dacă e destul de mic, îl tragi acolo așa cum e. Cu macOS 26 sau mai nou, unele Macuri [te lasă să alegi formatul](https://support.apple.com/102618). Ia SDR, adică H.264. HDR se înregistrează în [HEVC](glossary/hevc), iar browserul reviewerului s-ar putea să nu-l redea."
+				]
+			},
+			{
+				"id": "terminal",
+				"title": "Din terminal sau prin agentul tău",
+				"body": [
+					{ "code": "gh pr comment 214 --attach demo.mp4" },
+					"Pentru asta îți trebuie drept de push în repository. Dacă vrei videoul în mijlocul textului, pune acolo linia de mai jos, ca paragraf separat, și atașează același fișier:",
+					{ "code": "![](demo.mp4)" },
+					"[GitHub face din ea un player](https://docs.github.com/en/github-cli/github-cli/attaching-files-with-github-cli). În interiorul unei propoziții devine doar un link.",
+					"Un agent care are Grip poate [să filmeze schimbarea](features/agent-demos) și să ruleze comanda în locul tău. Nu poate pune o limită de mărime, așa că cere-i un singur flux, sub 30 de secunde, și pune-l să verifice cât are fișierul.",
+					"Sau spune-i să pună un link de distribuit la începutul descrierii. După review filmează reparația, iar videoul nou apare la același link. Linkul merge 90 de zile. Dacă cineva o să vrea să vadă schimbarea și la anul, atașează fișierul."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Cine poate vedea un video dintr-un repository privat?",
+				"answer": "Cei care au acces la repository și nimeni altcineva. Într-unul public, oricine poate deschide fișierul fără să se conecteze."
+			},
+			{
+				"question": "Dacă îl șterg din text, dispare și fișierul?",
+				"answer": "Nu te baza pe asta. GitHub încarcă fișierul în clipa în care îl atașezi, înainte să postezi ceva, iar pagina lor nu spune cum îl iei înapoi. Așa că uită-te o dată la video înainte să-l tragi acolo."
+			},
+			{
+				"question": "Pot adăuga text alternativ la un video?",
+				"answer": "Nu cu instrumentul GitHub pentru linia de comandă, care îl are doar pentru imagini. Scrie deasupra videoului o propoziție despre ce se întâmplă în el."
+			}
+		],
+		"related": ["use/pull-request-demo", "use/pull-request-walkthrough", "features/file-size"],
+		"audiences": ["developers", "agents"]
+	},
+	"linear-video-size": {
+		"title": "Cât de mare poate fi un video într-un tichet Linear?",
+		"description": "Limita de încărcare în Linear e de 10 MB cu planul Free, iar cele plătite n-au limită. Cum atașezi un video la un tichet și ții mică înregistrarea ecranului.",
+		"lede": "În lista de prețuri de la Linear scrie 10 MB pentru fișierele încărcate cu planul Free și nelimitat pentru cele plătite. Deci, dacă firma ta plătește, trage acolo orice ai înregistrat. Dacă nu, ține videoul sub 10 MB, adică vreo 80 de secunde de ecran la 1080p. Ajung din plin pentru un bug, dacă pornești chiar înainte să apară.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Ce acceptă Linear",
+				"body": [
+					{
+						"table": {
+							"head": ["Plan", "Fișiere încărcate"],
+							"rows": [
+								["Free", "10 MB"],
+								["Basic, Business și Enterprise", "Nelimitat"]
+							],
+							"source": "https://linear.app/pricing",
+							"checked": "2026-12-26"
+						}
+					},
+					"Mai mult nu scrie în lista de prețuri. Nu spune nici dacă cei 10 MB sunt pentru un fișier sau pentru toate la un loc.",
+					"Dacă faci tichete prin e-mail, [mesajul poate avea 25 MB](https://linear.app/docs/creating-issues). Unul mai mare nu ajunge.",
+					"Documentația Linear nu numește niciun format video. Noi am trimite un MP4 în [H.264](glossary/h264), adică exact ce face Grip dacă nu schimbi nimic."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Fă un video sub 10 MB",
+				"body": [
+					{
+						"steps": [
+							"Înregistrează bugul, apasă scurtătura Grip ca să oprești, iar pe cardul care apare dă clic pe **Editează**.",
+							"Taie partea în care încă merge totul. `C` taie la capul de redare, iar `X` elimină clipul selectat.",
+							"Apasă `⇧⌘E`, alege 10 MB la „Limită de mărime”, apoi **Salvează ca**.",
+							"În tichet, scrie `/` și alege **Insert media**."
+						]
+					},
+					{ "link": "https://linear.app/docs/editor", "text": "Pagina Linear despre editorul lor" },
+					"Dacă până la bug sunt patru minute de clicuri, [pune partea aceea la 8×](features/speed). Atunci durează 30 de secunde, iar fișierul tot încape.",
+					"Cu planul Free, ai grijă la **Copiază** de pe card. Poate face un fișier de până la 20 MB. **GIF** rămâne sub 10, iar pe acela îl poți lipi."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Cu QuickTime Player",
+				"body": [
+					"Poți micșora și o înregistrare făcută cu `⇧⌘5`. Deschide-o în QuickTime Player, alege Fișier > Exportați ca, apoi 720p, și uită-te la mărime în Finder. Există și opțiunea 480p, dar [are cel mult 640 pe 480 de pixeli](https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac), și un mesaj de eroare nu se mai citește în ea."
+				]
+			},
+			{
+				"id": "who",
+				"title": "Cine poate deschide fișierul",
+				"body": [
+					"Ce încarci ajunge în spațiul privat de stocare de la Linear, iar fișierele de acolo [se deschid numai după conectare](https://linear.app/developers/file-storage-authentication.md). În echipă nu observă nimeni. Dar dacă iei adresa fișierului și o trimiți unui furnizor, el nu-l poate vedea.",
+					"Trimite-i chiar videoul sau [un link de distribuit](features/share-links). Pe acesta îl poate deschide fără cont, timp de 90 de zile."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Pot pune în tichet un link în loc de fișier?",
+				"answer": "Da, și atunci cei 10 MB nu mai contează. Dă clic pe **Link** pe card și lipește-l. Acolo se poate comenta la o secundă anume, dar comentariile rămân pe pagina videoului și nu apar în Linear."
+			},
+			{
+				"question": "Se redă un video de pe YouTube într-un tichet?",
+				"answer": "Da. Cu [integrarea YouTube de la Linear](https://linear.app/integrations/youtube), linkul pe care îl lipești devine un video care se redă chiar acolo."
+			},
+			{
+				"question": "Cât de lung poate fi un video?",
+				"answer": "Documentația Linear nu dă nicio durată, așa că, în planul Free, contează doar cei 10 MB. Cu o imagine mai mică, Grip face loc în ei pentru vreo 5 minute și jumătate."
+			}
+		],
+		"related": ["use/show-the-flow-you-want", "guides/jira-video-size", "features/file-size"],
+		"audiences": ["product-managers", "developers"]
+	},
+	"jira-video-size": {
+		"title": "Cât de mare poate fi un video într-un tichet Jira?",
+		"description": "Un atașament în Jira poate avea din start 1 GB pe fișier. Atașezi înregistrarea ecranului ca MP4, MOV sau WebM. Atenție la cei 2 GB de pe un site gratuit.",
+		"lede": "Un video cu o listă derulantă stricată poate avea 1 GB în Jira, dacă administratorul n-a schimbat asta. Al tău nici n-o să se apropie. De altceva te poți lovi: în planul gratuit, toate atașamentele la un loc au 2 GB. Cu videouri de 20 MB, după o sută s-a umplut, iar până atunci nu mai știe nimeni cine l-a încărcat pe primul.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Ce acceptă Jira",
+				"body": [
+					{
+						"table": {
+							"head": ["Ce", "Limită"],
+							"rows": [
+								["Un fișier", "1 GB sau cât a stabilit administratorul"],
+								["Toate fișierele, planul Free", "2 GB pe aplicație"],
+								["Toate fișierele, planul Standard", "250 GB pe aplicație"],
+								["Toate fișierele, planul Premium", "Nelimitat"],
+								["Fișiere pe un tichet", "2.000"]
+							],
+							"source": "https://support.atlassian.com/jira-software-cloud/docs/add-an-attachment-to-an-issue/",
+							"checked": "2026-12-26"
+						}
+					},
+					"Un administrator poate [urca prima cifră la 2 GB](https://support.atlassian.com/jira-cloud-administration/docs/configure-file-attachments/), dar nu mai sus. „Pe aplicație” înseamnă că Jira și Jira Service Management au fiecare câte 2 GB.",
+					"MP4, MOV și WebM sunt toate pe lista de tipuri video din Jira. Și GIF-ul e pe listă, ca imagine."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Atașează o înregistrare",
+				"body": [
+					{
+						"steps": [
+							"Înregistrează bugul cu Grip și apasă scurtătura ca să oprești.",
+							"Dă clic pe **Copiază** pe cardul care apare și așteaptă bifa.",
+							"Trage previzualizarea de pe card în tichet."
+						]
+					},
+					"Ai un MP4 sub 20 MB și nici n-ai deschis editorul. Pe un site gratuit merită să-l deschizi. Dă clic pe **Editează**, apasă `⇧⌘E` și alege 5 MB la „Limită de mărime”. Atunci încap 400 de videouri unde încăpeau 100, iar 39 de secunde de ecran ies tot la 1080p.",
+					"Poți trage și fișierul .mov pe care `⇧⌘5` îl lasă pe desktop. Jira îl acceptă așa cum e."
+				]
+			},
+			{
+				"id": "names",
+				"title": "Când Jira nu acceptă numele",
+				"body": [
+					"Numele unui fișier nu poate conține `%`, `:`, `$`, `?`, `*`, o bară oblică, un backslash sau ghilimele.",
+					"O înregistrare nouă din Grip poartă data și ora ei, cu puncte în oră, și asta e în regulă. Un export, însă, ia numele proiectului. Dacă proiectul se numește „Reducere 50% la checkout?”, Grip lasă în numele fișierului și `%`, și `?`. Înlocuiește doar barele oblice și cele două puncte. Așa că redenumește fișierul în Finder înainte să-l atașezi."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "E la fel și pentru Jira de pe serverul nostru?",
+				"answer": "Cifrele astea sunt pentru Jira Cloud. Dacă firma ta ține Jira pe serverul ei, întreabă-l pe cel care are grijă de el."
+			},
+			{
+				"question": "Pot trimite cuiva videoul fără tichet?",
+				"answer": "Poți copia un link către atașament, iar cine îl deschide vede o previzualizare. Pagina Atlassian nu spune dacă merge și pentru oameni din afara site-ului vostru. Pentru un furnizor, folosește [un link Grip](features/share-links), care se deschide fără cont."
+			},
+			{
+				"question": "Atașez un GIF sau un MP4?",
+				"answer": "Pentru o pâlpâire de două secunde, un GIF. Dacă vorbești în înregistrare, trebuie să fie MP4, pentru că un GIF n-are sunet."
+			}
+		],
+		"related": ["use/bug-report", "guides/linear-video-size"],
+		"audiences": ["qa", "product-managers"]
+	},
+	"slack-video-size": {
+		"title": "Care e limita de mărime pentru un video pe Slack?",
+		"description": "Un fișier pe Slack poate avea 1 GB, iar un clip înregistrat în Slack, 5 minute. Cum trimiți acolo o înregistrare de ecran și cât timp mai poate fi văzută.",
+		"lede": "Poți încărca 1 GB pe fișier, și ca membru, și ca invitat. Te rugăm, n-o face. Cineva o să-l deschidă în tren. Un MP4 sub 20 MB arată aceleași două minute de ecran. Iar într-un spațiu de lucru gratuit gândește-te și la dată, pentru că fișierele nu se mai văd după 90 de zile.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Ce acceptă Slack",
+				"body": [
+					{
+						"table": {
+							"head": ["Ce", "Limită"],
+							"rows": [
+								["Un fișier", "1 GB"],
+								["Fișiere într-un mesaj", "10"],
+								[
+									"[Un clip înregistrat în Slack](https://slack.com/help/articles/4406235165587-Record-audio-and-video-clips-in-Slack)",
+									"5 minute"
+								],
+								[
+									"[Fișiere pe care le vezi într-un spațiu de lucru gratuit](https://slack.com/help/articles/115002422943-Usage-limits-for-free-workspaces)",
+									"Ultimele 90 de zile"
+								],
+								[
+									"[Fișiere pe care Slack le păstrează într-un spațiu de lucru gratuit](https://slack.com/help/articles/115002422943-Usage-limits-for-free-workspaces)",
+									"1 an, apoi se șterg"
+								]
+							],
+							"source": "https://slack.com/help/articles/201330736-Add-files-to-Slack",
+							"checked": "2026-12-26"
+						}
+					}
+				]
+			},
+			{
+				"id": "builtin",
+				"title": "Slack știe să înregistreze ecranul",
+				"body": [
+					"Pentru un „ia uite aici” rapid, nu-ți trebuie altă aplicație.",
+					{
+						"steps": [
+							"În canal, dă clic pe plusul din câmpul de mesaj, apoi pe **Record video clip**.",
+							"Alege fereastra pe care vrei s-o arăți și dă clic pe **Record**.",
+							"Dă clic pe **Stop Recording**, alege un thumbnail și dă clic pe **Done**.",
+							"Trimite clipul."
+						]
+					},
+					{
+						"link": "https://slack.com/help/articles/4406235165587-Record-audio-and-video-clips-in-Slack",
+						"text": "Pagina Slack despre clipuri"
+					},
+					"Poți apărea și tu, pe cameră, iar Slack are subtitrări pentru clipuri."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Cu Grip",
+				"body": [
+					{
+						"steps": [
+							"Apasă scurtătura Grip, încadrează partea pe care trebuie s-o vadă ceilalți și apasă `↩︎`.",
+							"Apasă din nou scurtătura ca să oprești.",
+							"Dă clic pe **Copiază** pe cardul care apare. Când vezi bifa, treci în Slack și lipește."
+						]
+					},
+					"Merită când vrei să tai începutul sau să dai zoom pe ceva anume. Pentru asta, dă clic pe **Editează** pe card înainte să trimiți. Clicurile tale se văd în video oricum.",
+					"**Copiază** face un MP4 sub 20 MB. O înregistrare de până la vreo 2 minute și 40 de secunde rămâne la 1080p, la una mai lungă se micșorează imaginea, iar după unsprezece minute nu mai încape. Merge și un GIF, dar [animațiile din Slack se pot opri](https://slack.com/help/articles/228023907-Manage-animated-images-and-emoji), și atunci al tău stă pe loc."
+				]
+			},
+			{
+				"id": "free",
+				"title": "Cât timp rămâne acolo",
+				"body": [
+					"Dacă spațiul vostru de lucru e gratuit, iar videoul arată cum se fac facturile lunare, nu-l lăsa în canal. Îl postezi în ianuarie, iar în mai nu-l mai poate vedea nimeni.",
+					"Nici linkul Grip nu-l salvează, pentru că ține tot 90 de zile. Pune MP4-ul acolo unde vă țineți documentația și postează linkul spre pagina aceea."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Cât de lung poate fi un video pe Slack?",
+				"answer": "Un clip înregistrat în Slack poate avea 5 minute. Pentru un fișier încărcat, Slack spune doar mărimea."
+			},
+			{
+				"question": "De ce nu pot încărca într-un canal pe care îl avem în comun cu altă firmă?",
+				"answer": "Slack spune că încărcările pot fi restricționate în conversațiile din Slack Connect. Întreabă un proprietar sau un administrator al spațiului vostru de lucru."
+			},
+			{
+				"question": "Pot primi comentarii la un moment anume?",
+				"answer": "Slack pune răspunsurile într-un fir, sub tot mesajul. Cu **Link** de pe cardul Grip primești [o pagină cu comentarii](features/share-links) puse chiar la secunda despre care e vorba."
+			}
+		],
+		"related": ["features/result-card", "use/skip-the-status-meeting", "guides/discord-video-size"],
+		"audiences": ["remote-teams", "support"]
+	},
+	"discord-video-size": {
+		"title": "Ce video încape în limita de 20 MB de pe Discord?",
+		"description": "Un video pe Discord poate avea 20 MB cu un cont gratuit. Cum micșorezi un video sub 20 MB pe Mac și cum trimiți pe Discord o înregistrare de ecran.",
+		"lede": "Vreo 2 minute și 40 de secunde de ecran înregistrat la 1080p, dacă fișierul îl face Grip. Dacă imaginea are voie să se micșoreze, încap până la 11 minute. Un cont gratuit are 20 MB pe fișier, iar până în august 2026 avea 10. Discord se uită la mărime înainte să comprime ceva, așa că fișierul trebuie să fie deja mic.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Ce acceptă Discord",
+				"body": [
+					{
+						"table": {
+							"head": ["Cine", "Pe fișier"],
+							"rows": [
+								["Un cont gratuit", "20 MB"],
+								["Nitro Basic", "50 MB"],
+								["Nitro", "1 GB"],
+								[
+									"[Toți cei de pe un server de nivelul 2](https://support.discord.com/hc/en-us/articles/360028038352-Server-Boosting-FAQ)",
+									"50 MB"
+								],
+								[
+									"[Toți cei de pe un server de nivelul 3](https://support.discord.com/hc/en-us/articles/360028038352-Server-Boosting-FAQ)",
+									"100 MB"
+								]
+							],
+							"source": "https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ",
+							"checked": "2026-12-26"
+						}
+					},
+					"Discord încearcă și limite mai mari cu unii utilizatori, așa că a ta poate fi peste cea din tabel.",
+					"MOV și MP4 sunt amândouă pe lista lor de tipuri obișnuite. MP4-ul poate fi [H.264](glossary/h264), [HEVC](glossary/hevc) sau AV1."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Trimite o înregistrare cu Grip",
+				"body": [
+					{
+						"steps": [
+							"Apasă scurtătura Grip, încadrează ce vrei să arăți și apasă `↩︎`.",
+							"Apasă din nou scurtătura când ai terminat.",
+							"Dă clic pe **Copiază** pe cardul care apare și așteaptă bifa.",
+							"Lipește videoul în mesaj."
+						]
+					},
+					"**Copiază** face un MP4 în H.264 și îl ține sub 20 MB. Dacă înregistrarea e lungă, coboară întâi de la 60 de cadre pe secundă la 30, apoi micșorează imaginea. După unsprezece minute se dă bătut și îți spune să scurtezi.",
+					"Pe un server cu boost ai mai mult loc decât îți dau limitele din Grip, care se opresc la 20 MB. Dă clic pe **Editează**, apasă `⇧⌘E`, alege „Fără limită” la „Limită de mărime” și uită-te cât are fișierul care iese."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "O înregistrare pe care o ai deja",
+				"body": [
+					"Deschide-o în QuickTime Player, alege Fișier > Exportați ca, apoi 720p. Iese un .mov în H.264. QuickTime nu te întreabă cât de mare are voie să fie, așa că verifică în Finder și scurtează-l dacă tot trece de 20 MB.",
+					{
+						"link": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac",
+						"text": "Pagina Apple despre exportul din QuickTime Player"
+					},
+					"Poți deschide fișierul .mov și în Grip, de unde îl exporți cu o limită de 20 MB."
+				]
+			},
+			{
+				"id": "refused",
+				"title": "De ce spune Discord că e prea mare",
+				"body": [
+					"Înainte, aplicația de telefon comprima întâi videoul și abia apoi se uita la mărime. Acum verifică din prima, cum a făcut mereu aplicația de pe calculator. Așa că un video de 30 MB nu trece cu un cont gratuit, chiar dacă Discord l-ar fi putut micșora."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "De ce arată videoul mai prost când îl trimit de pe telefon?",
+				"answer": "Aplicația de telefon îl comprimă la 480p, dacă nu schimbi asta. [Best Quality din setările ei](https://support.discord.com/hc/en-us/articles/9665451164951-Video-Upload-Quality-Settings-on-Mobile-FAQ) urcă până la 720p sau până la 1080p, dacă ai Nitro. Dacă e ceva de citit în el, trimite-l de pe Mac."
+			},
+			{
+				"question": "Pot trimite un WebM?",
+				"answer": "Discord nu îl numește printre tipurile obișnuite și nu spune dacă se redă. Exportă un MP4."
+			},
+			{
+				"question": "Și dacă nu reușesc să ajung sub 20 MB?",
+				"answer": "Dă clic pe **Link** pe card și lipește linkul. Videoul se deschide în browser, [limita de 20 MB nu se mai aplică](features/share-links), iar linkul merge 90 de zile."
+			}
+		],
+		"related": ["features/result-card", "guides/slack-video-size", "guides/how-to-make-a-screen-recording-smaller-on-mac"],
+		"audiences": ["creators", "open-source-maintainers"]
+	},
+	"notion-video-size": {
+		"title": "Cât de mare poate fi un video în Notion?",
+		"description": "Un fișier în Notion poate avea sub 5 MB cu planul Free și până la 5 GB cu unul plătit. Cum pui o înregistrare de ecran și ce faci când videoul nu se redă.",
+		"lede": "Sunt două cifre și nimic între ele: sub 5 MB pe fișier în planul Free și până la 5 GB într-unul plătit. Cinci mega par nimica toată, dar într-o înregistrare de ecran mai nimic nu se mișcă. La 1080p încap vreo 40 de secunde, adică un pas dintr-un tutorial.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Ce acceptă Notion",
+				"body": [
+					{
+						"table": {
+							"head": ["Plan", "Un fișier", "Toate fișierele la un loc"],
+							"rows": [
+								["Free", "5 MB", "512 MB"],
+								[
+									"Plus",
+									"5 GB",
+									"[256 GB, plus 5 GB pentru fiecare membru adăugat](https://www.notion.com/help/file-storage-limits-in-notion)"
+								],
+								[
+									"Business",
+									"5 GB",
+									"[512 GB, plus 10 GB pentru fiecare membru adăugat](https://www.notion.com/help/file-storage-limits-in-notion)"
+								]
+							],
+							"source": "https://www.notion.com/help/images-files-and-media",
+							"checked": "2026-12-26"
+						}
+					},
+					"Toți cei dintr-un spațiu de lucru gratuit împart aceiași 512 MB. Asta înseamnă cam o sută de videouri de 5 MB."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Fă un video sub 5 MB",
+				"body": [
+					{
+						"steps": [
+							"Înregistrează un singur pas, apasă scurtătura Grip ca să oprești, iar pe cardul care apare dă clic pe **Editează**.",
+							"Taie începutul și sfârșitul, ca să rămână doar pasul.",
+							"Apasă `⇧⌘E`, alege 5 MB la „Limită de mărime”, apoi **Salvează ca**.",
+							"În Notion, scrie `/video` și apasă `↩︎`. Alege **Upload**, apoi fișierul."
+						]
+					},
+					"După 39 de secunde imaginea se micșorează, iar după 2 minute și 45 de secunde nu mai încape. [Grip îți spune înainte să exporți](features/file-size). Dacă treci peste, fă două videouri. Într-un document, fiecare poate sta sub propoziția lui."
+				]
+			},
+			{
+				"id": "playing",
+				"title": "Când videoul nu se redă",
+				"body": [
+					"Notion redă ce pot reda browserul și sistemul tău. Pagina lor de ajutor avertizează și că unele fișiere MP4 sunt comprimate într-un fel pe care Notion nu-l acceptă. [H.264](glossary/h264) e alegerea sigură, iar Grip îl folosește dacă nu umbli la „Codec”.",
+					"Pentru un .mov, Notion are două răspunsuri. [Pagina de ajutor](https://www.notion.com/help/images-files-and-media) numește la video MP4 și nimic altceva. [Pagina pentru programatori](https://developers.notion.com/guides/data-apis/working-with-files-and-media) înșiră MOV, WebM și încă peste o duzină, pentru fișierele pe care le încarcă un program. Noi ne-am lua după pagina de ajutor, pentru că e despre aplicația pe care o ai în față.",
+					"Macul te încurcă aici mai mult decât ar trebui. `⇧⌘5` salvează un .mov, iar [QuickTime Player nu exportă MP4](https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac). Poți deschide fișierul .mov în Grip, de unde exporți un MP4."
+				]
+			},
+			{
+				"id": "link",
+				"title": "Când folosești un link",
+				"body": [
+					"O prezentare de cinci minute nu încape în planul Free. Pune-o pe YouTube sau pe Vimeo și lipește adresa, iar Notion o poate afișa în pagină.",
+					"Poți lipi și [un link Grip](features/share-links), iar oamenii pot comenta acolo. Ține 90 de zile, așa că folosește-l pentru un review, nu pentru manualul echipei."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Pot folosi un GIF?",
+				"answer": "Da, Notion acceptă GIF-uri, ca imagini. Și ele trebuie să aibă sub 5 MB în planul Free. În Grip, pune „Format” pe GIF și „Limită de mărime” pe 5 MB."
+			},
+			{
+				"question": "Fișierul meu e mic. De ce nu-l pot încărca?",
+				"answer": "Poate că spațiul vostru de lucru e plin. La 512 MB, [Notion oprește încărcările noi](https://www.notion.com/help/file-storage-limits-in-notion) la următoarea verificare zilnică. Șterge câteva fișiere, iar după următoarea verificare poți încărca din nou."
+			},
+			{
+				"question": "Cât de lung poate fi un video?",
+				"answer": "Pagina de ajutor Notion nu dă nicio durată. În planul Free, Grip face loc în cei 5 MB pentru cel mult 2 minute și 45 de secunde."
+			}
+		],
+		"related": ["use/help-center-video", "features/file-size", "glossary/h264"],
+		"audiences": ["docs-writers", "product-managers"]
+	},
+	"email-video-size": {
+		"title": "Cât de mare poate fi un video trimis pe e-mail?",
+		"description": "În Gmail poți atașa un video de 25 MB, iar Mail iCloud acceptă 20 MB. Cum trimiți pe e-mail o înregistrare de ecran de pe Mac și când e mai bun un link.",
+		"lede": "Gmail te lasă să atașezi 25 MB, iar un mesaj iCloud poate avea 20 MB. Noi tot spre 10 am ținti. Fișierele se umflă pe drum, iar tu nu știi cât primește căsuța de la celălalt capăt. Zece mega înseamnă vreo 80 de secunde de ecran la 1080p. Dacă îți trebuie mai mult, trimite un link.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Cât acceptă fiecare",
+				"body": [
+					{
+						"table": {
+							"head": ["De unde trimiți", "Limită"],
+							"rows": [
+								["Gmail, cont personal", "25 MB"],
+								["[Mail iCloud](https://support.apple.com/102198)", "20 MB pe mesaj sau 5 GB cu Mail Drop"],
+								[
+									"[Outlook.com](https://support.microsoft.com/outlook/sending-limits-in-outlook-com)",
+									"25 MB pe fișier sau 2 GB din OneDrive"
+								],
+								[
+									"[Aplicația Outlook](https://support.microsoft.com/outlook/reduce-attachment-size-to-send-large-files-with-outlook), cu un cont Outlook.com sau Gmail",
+									"20 MB pe e-mail"
+								]
+							],
+							"source": "https://support.google.com/mail/answer/6584?hl=en",
+							"checked": "2026-12-26"
+						}
+					},
+					"Microsoft are două cifre. O pagină dă 25 MB pe fișier pentru Outlook.com. Cealaltă spune 20 MB pentru tot e-mailul, dacă folosești aplicația Outlook cu un cont cum e Outlook.com sau Gmail. Noi ne-am lua după 20. E cifra mai mică și pune la socoteală tot ce e în e-mail."
+				]
+			},
+			{
+				"id": "grows",
+				"title": "De ce un fișier de 19 MB poate fi prea mare",
+				"body": [
+					"Înainte să plece, fișierul e împachetat ca text, iar asta îl face mai mare. Google spune că [cu vreo 37 la sută](https://knowledge.workspace.google.com/admin/gmail/gmail-receiving-limits-in-google-workspace). Un video de 19 MB ajunge atunci la 26 MB.",
+					"La conturile de serviciu, Google socotește cei 25 MB [înainte de asta](https://knowledge.workspace.google.com/admin/gmail/gmail-sending-limits-in-google-workspace), așa că acolo trece. Pentru cele personale nu spune, și nici Apple nu spune pentru iCloud. La 10 MB n-ai de ce să-ți bați capul."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Fă un fișier de 10 MB",
+				"body": [
+					{
+						"steps": [
+							"Înregistrează răspunsul, apasă scurtătura Grip ca să oprești, iar pe cardul care apare dă clic pe **Editează**.",
+							"Apasă `⇧⌘E` și alege 10 MB la „Limită de mărime”.",
+							"Alege **Copiază în clipboard** și lipește videoul în răspunsul din Mail.",
+							"Scrie deasupra un rând despre ce se vede în el."
+						]
+					},
+					"Dacă trimiți din Gmail, îți ajunge **Copiază** de pe card. Ai un MP4 sub 20 MB și nu trebuie să deschizi nimic."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Fișiere mai mari, cu Mail Drop",
+				"body": [
+					"Atașează videoul în Mail, ca de obicei. Dacă mesajul e prea mare, Mail te întreabă dacă să folosească Mail Drop. Spune da, iar fișierul trece prin iCloud, până la 5 GB. Nu îți ocupă loc din spațiul iCloud. Celălalt are 30 de zile să-l descarce.",
+					{ "link": "https://support.apple.com/108329", "text": "Pagina Apple despre Mail Drop" },
+					"Gmail face ceva asemănător. Peste limită, scoate fișierul și pune în loc un link Google Drive."
+				]
+			},
+			{
+				"id": "link",
+				"title": "Când e mai bun un link",
+				"body": [
+					"Firma căreia îi scrii poate avea o limită mai mică, iar din afară n-ai cum s-o vezi. Un link e un rând de text, așa că nu-l oprește nicio limită de atașamente. Dă clic pe **Link** pe card și lipește-l. Videoul se vede în browser, fără cont, iar tu afli de câte ori a fost deschis linkul. [Ține 90 de zile](features/share-links)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Se redă videoul direct în e-mail?",
+				"answer": "Asta nu putem promite, pentru că nu scrie pe niciuna dintre paginile de ajutor pe care le-am citit. Pornește de la ideea că vor deschide fișierul și spune-le în text de ce să o facă."
+			},
+			{
+				"question": "Ajută la ceva să fac ZIP din video?",
+				"answer": "Mai deloc. Un MP4 e deja comprimat, așa că ZIP-ul iese cam la fel de mare. Taie din video sau alege o limită de mărime mai mică."
+			},
+			{
+				"question": "Ce limită are un cont Gmail de serviciu?",
+				"answer": "O stabilește administratorul, și la trimitere, și la primire. Întreabă-l sau rămâi la 10 MB."
+			}
+		],
+		"related": ["use/answer-a-ticket", "use/follow-up-after-a-call", "features/share-links"],
+		"audiences": ["support", "sales"]
+	}
+}

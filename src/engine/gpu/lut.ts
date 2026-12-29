@@ -1,5 +1,6 @@
 // .cube 3D LUT parser (Adobe/Resolve format) and built-in grades for camera color grading. Pure; the
 // renderer uploads the result as a 3D texture and samples it with hardware trilinear filtering.
+import { t } from '../../shared/i18n.ts' // why a file is refused, for the inspector: nothing drawn reads it
 
 export interface Lut {
   size: number
@@ -18,16 +19,16 @@ export function parseCube(text: string): Lut {
     if (!line) continue
     const [key, ...rest] = line.split(/\s+/)
     if (key === 'LUT_3D_SIZE') size = Number(rest[0])
-    else if (key === 'LUT_1D_SIZE') throw new Error('This LUT is 1D; only 3D .cube LUTs are supported.')
+    else if (key === 'LUT_1D_SIZE') throw new Error(t('This LUT is 1D; only 3D .cube LUTs are supported.'))
     else if (key === 'DOMAIN_MIN') min = rest.map(Number)
     else if (key === 'DOMAIN_MAX') max = rest.map(Number)
     else if (/^[-+.\d]/.test(key)) rgb.push(Number(key), Number(rest[0]), Number(rest[1]))
     // TITLE, LUT_3D_INPUT_RANGE and other keywords carry nothing we need.
   }
-  if (!Number.isInteger(size) || size < 2 || size > 256) throw new Error('This .cube file has no valid LUT_3D_SIZE.')
-  if (rgb.length !== size ** 3 * 3) throw new Error(`This .cube file should have ${size ** 3} colors but has ${Math.floor(rgb.length / 3)}.`)
+  if (!Number.isInteger(size) || size < 2 || size > 256) throw new Error(t('This .cube file has no valid LUT_3D_SIZE.'))
+  if (rgb.length !== size ** 3 * 3) throw new Error(t('This .cube file should have {n} colors but has {found}.', { n: size ** 3, found: Math.floor(rgb.length / 3) }))
   if (rgb.some((v) => !Number.isFinite(v)) || min.length !== 3 || max.length !== 3 || min.some((v, i) => !(max[i] > v))) {
-    throw new Error('This .cube file has unreadable values.')
+    throw new Error(t('This .cube file has unreadable values.'))
   }
   const data = new Float32Array(size ** 3 * 4)
   for (let i = 0; i < size ** 3; i++) {

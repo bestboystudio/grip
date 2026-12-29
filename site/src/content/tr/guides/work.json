@@ -1,0 +1,682 @@
+{
+	"github-readme-video-size": {
+		"title": "GitHub README’sinde video en fazla kaç MB olabilir?",
+		"description": "GitHub README’sinde video boyutu sınırı ücretsiz planda 10 MB, ücretli planda 100 MB. GIF en fazla 10 MB olabilir. Sığan bir MP4 nasıl eklenir?",
+		"lede": "Reponun sahibi GitHub’ın ücretsiz planındaysa 10 MB. Ücretli planda video 100 MB olabilir. GIF ikisinde de 10 MB’ta kalır. Bunlar, metnin içine yüklediğin dosyalar için. Git’le commit ettiğin bir GIF daha büyük olabilir, ama o zaman README’ni açan herkes onu indirmek zorunda kalır.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Bir deploy listesi. Büyük siyah imleç Deploy düğmesine süzülüp tıklarken görüntü yaklaşıyor, sonra Ready durumuna geçen build’e kayıyor.",
+			"caption": "Bizim README’miz de aynı demoyla açılıyor, yaklaşık 2 MB’lık bir dosya olarak."
+		},
+		"sections": [
+			{
+				"id": "limits",
+				"title": "GitHub neyi kabul ediyor?",
+				"body": [
+					{
+						"table": {
+							"head": ["Ne yüklüyorsun?", "Sınır"],
+							"rows": [
+								["Video, repo sahibi ücretsiz planda", "10 MB"],
+								["Video, repo sahibi ücretli planda", "100 MB"],
+								["Resim ya da GIF", "10 MB"]
+							],
+							"source": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files",
+							"checked": "2026-12-26"
+						}
+					},
+					"Video MP4, MOV ya da WebM olabilir. GitHub [H.264](glossary/h264) öneriyor, çünkü ondan başka neyin oynayacağı tarayıcıya bağlı.",
+					"Reponun içindeki dosyanın sınırları ise farklı:",
+					{
+						"list": [
+							{
+								"text": "**github.com üzerinden eklersen:** en fazla 25 MiB.",
+								"source": "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github",
+								"checked": "2026-12-26"
+							},
+							{
+								"text": "**Git’le push edersen:** GitHub 100 MiB’ı aşan her şeyi engeller.",
+								"source": "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github",
+								"checked": "2026-12-26"
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "gif",
+				"title": "GIF mi, video mu?",
+				"body": [
+					"GIF resim sayılır. Commit edersin, tek satır Markdown onu gösterir, okuyan [otomatik oynatmayı kapatmadıysa](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings) tıklamadan oynar. Birkaç sessiz saniye için biz GIF’i seçerdik, [nasıl yapıldığını da anlattık](use/readme-gif).",
+					"Sesinin duyulması gerekiyorsa ya da demo 15 saniyeyi filan geçiyorsa video koy. GitHub [README’lere yüklenen videoları](https://github.blog/changelog/2021-05-13-video-uploads-now-generally-available/) 2021’den beri kabul ediyor.",
+					"Bizim README’miz başka bir yol tutuyor. İçindeki altı hareketli resim, her biri 2 ile 3 MB arasında AVIF dosyaları. Onları `ffmpeg` ile yapıp metnin yanına commit ettik. AVIF, GitHub dokümanlarında adı geçen formatlardan değil, o yüzden bize uymadan önce bir branch’te dene."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "10 MB altında bir MP4 hazırla",
+				"body": [
+					{
+						"steps": [
+							"Demoyu kayda al, bitirmek için Grip kısayoluna bas, çıkan küçük kartta **Düzenle** düğmesine tıkla.",
+							"`⇧⌘E` tuşlarına bas. “Format” MP4, “Kodek” H.264 kalsın, “Boyut sınırı” için 10 MB seç.",
+							"**Farklı kaydet** düğmesine tıkla, dosyayı masaüstüne koy.",
+							"README’yi github.com’da aç, kalem simgesine tıkla, dosyayı görünmesini istediğin yere sürükle.",
+							"GitHub’ın eklediği adres kendi satırında tek başına kalsın. Önizlemeye bak, sonra commit et."
+						]
+					},
+					"Kartta bir de **Kopyala** düğmesi var, o sohbetler için. Dosyayı 20 MB altında tutar, yani uzunca bir kayıt ücretsiz plana büyük gelebilir."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "QuickTime Player’la",
+				"body": [
+					"Kaydı aç, “Dosya” menüsünden “Farklı Aktar” komutunu, sonra 720p’yi seç. H.264 bir .mov çıkar, GitHub bunu kabul eder. İstediğin boyutu yazamazsın, o yüzden dosyanın kaç MB olduğuna Finder’da bak. Hâlâ 10 MB’ı aşıyorsa videoyu kısalt, yeniden dışa aktar.",
+					{
+						"link": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac",
+						"text": "Apple’ın QuickTime Player’dan dışa aktarmayı anlattığı sayfa"
+					}
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Video ne kadar uzun olabilir?",
+				"answer": "GitHub bir boyut veriyor, süre vermiyor. 10 MB sınırıyla, yaklaşık 1 dakika 20 saniyeye kadar olan video Grip’te 1080p kalır. Daha uzununda görüntü küçülür, 5 buçuk dakikayı geçen de [hiç sığmaz](features/file-size)."
+			},
+			{
+				"question": "GitHub hesabı olmayanlar izleyebilir mi?",
+				"answer": "Repo herkese açıksa izleyebilir. Oraya yüklenen dosyalar giriş yapmadan açılır. Herkese açık olmayan bir repoda ise yalnızca erişimi olanlar görür."
+			},
+			{
+				"question": "MP4’ü commit edip README’den ona bağlantı verebilir miyim?",
+				"answer": "Commit edebilirsin, ama GitHub’ın dokümanları videonun bu yolla README’de oynayacağını söylemiyor. Yükleyebileceğini söylüyor, sen de öyle yap."
+			}
+		],
+		"related": ["use/readme-gif", "features/gif-export", "guides/video-size-limits"],
+		"audiences": ["open-source-maintainers", "developers"]
+	},
+	"github-pull-request-video-size": {
+		"title": "GitHub pull request’ine en fazla kaç MB video eklenir?",
+		"metaTitle": "GitHub pull request’ine kaç MB video eklenir?",
+		"description": "GitHub pull request’inde video yükleme sınırı 10 MB, reponun sahibi para ödüyorsa 100 MB. Ekran kaydını GitHub issue’suna da aynı yolla eklersin.",
+		"lede": "Repo, GitHub’ın ücretsiz planındaki birine aitse video 10 MB olabilir. Sahibi para ödüyorsa 100 MB olabilir, ama orada yorum yazan herkes için değil. GIF ikisinde de 10 MB’ı geçemez. Issue’larda da durum aynı, yani bunu bir kez aklında tutman yeter.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "GitHub neyi kabul ediyor?",
+				"body": [
+					{
+						"table": {
+							"head": ["Ne ekliyorsun?", "Sınır"],
+							"rows": [
+								["Video, repo sahibi ücretsiz planda", "10 MB"],
+								["Video, repo sahibi ücretli planda", "100 MB"],
+								["Resim ya da GIF", "10 MB"],
+								["Başka bir dosya, örneğin ZIP", "25 MB"]
+							],
+							"source": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files",
+							"checked": "2026-12-26"
+						}
+					},
+					"Ücretli bir repoda 10 MB’ı geçmek için organizasyonun üyesi ya da dışarıdan katkıcısı (outside collaborator) olman veya GitHub’a kendin para ödemen gerekir. Kendi ücretsiz hesabından bir şirkete düzeltme gönderiyorsan videoyu 10’a göre ayarla.",
+					"MP4, MOV, WebM, üçü de olur, GitHub [H.264](glossary/h264) öneriyor. Evet, 20 MB’lık bir videoyu ZIP yapıp da ekleyebilirsin. Ama inceleyen kişinin onu indirip açması gerekir, o da uğraşmaz."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Sığan bir MP4 ekle",
+				"body": [
+					{
+						"steps": [
+							"Kayıt bitince çıkan küçük kartta **Düzenle** düğmesine tıkla.",
+							"`⇧⌘E` tuşlarına bas, “Boyut sınırı” için 10 MB seç.",
+							"**Farklı kaydet** düğmesine tıkla, dosyayı masaüstüne koy.",
+							"Dosyayı açıklamaya sürükle, adresi metinde belirene kadar bekle."
+						]
+					},
+					"Ondan sonra `⌘E` aynı dışa aktarmayı sınırıyla birlikte tekrarlar.",
+					"Değişiklik birkaç saniyede bitiyorsa düzenleyiciye hiç girme. Kartta **GIF** düğmesine tıkla, tik işaretini bekle, önizlemeyi açıklamaya sürükle. Zaten 10 MB altında."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Mac’in kendi kaydı",
+				"body": [
+					"`⇧⌘5` kaydı .mov olarak bırakır, yeterince küçükse olduğu gibi sürüklersin. macOS 26 ve üstünde bazı Mac’ler [formatı sana seçtiriyor](https://support.apple.com/102618). SDR’yi seç, o H.264’tür. HDR kaydı ise [HEVC](glossary/hevc) olur, inceleyen kişinin tarayıcısı onu oynatmayabilir."
+				]
+			},
+			{
+				"id": "terminal",
+				"title": "Terminalden ya da ajanınla",
+				"body": [
+					{ "code": "gh pr comment 214 --attach demo.mp4" },
+					"Bunun için repoya push iznin olmalı. Videoyu metnin ortasında istiyorsan şunu oraya, kendi başına bir paragraf olarak koy ve aynı dosyayı ekle:",
+					{ "code": "![](demo.mp4)" },
+					"[GitHub bunu bir oynatıcıya çevirir](https://docs.github.com/en/github-cli/github-cli/attaching-files-with-github-cli). Bir cümlenin içinde ise yalnızca bağlantı olur.",
+					"Grip’in bağlı olduğu bir ajan [değişikliği kayda alıp](features/agent-demos) bu komutu senin yerine çalıştırabilir. Boyut sınırı koyamaz, o yüzden 30 saniyeyi geçmeyen tek bir akış iste, dosyanın kaç MB olduğuna da baktır.",
+					"Ya da açıklamanın en üstüne bir paylaşım bağlantısı koymasını söyle. İncelemeden sonra düzeltmeyi kayda alır, yeni video da aynı bağlantının arkasına geçer. O bağlantı 90 gün çalışır. Birileri bu değişikliği seneye de görmek isteyecekse dosyayı ekle."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Herkese açık olmayan bir repoda videoyu kim görebilir?",
+				"answer": "Repoya erişimi olanlar görebilir, başka kimse göremez. Herkese açık bir repoda ise dosyayı giriş yapmadan herkes açabilir."
+			},
+			{
+				"question": "Dosyayı metinden silersem tamamen gider mi?",
+				"answer": "Gittiğine güvenme. GitHub dosyayı eklediğin anda, sen daha bir şey göndermeden yükler, sayfasında da bunun nasıl geri alınacağı yazmıyor. O yüzden sürüklemeden önce videoyu bir kez izle."
+			},
+			{
+				"question": "Videoya alternatif metin ekleyebilir miyim?",
+				"answer": "GitHub’ın komut satırı aracıyla ekleyemezsin, orada alternatif metin yalnızca resimler için var. Videonun üstüne, içinde ne olduğunu anlatan bir cümle yaz."
+			}
+		],
+		"related": ["use/pull-request-demo", "use/pull-request-walkthrough", "features/file-size"],
+		"audiences": ["developers", "agents"]
+	},
+	"linear-video-size": {
+		"title": "Linear issue’suna en fazla kaç MB video eklenir?",
+		"description": "Linear’da yükleme sınırı Free planında 10 MB, ücretli planlarda sınır yok. Linear issue’suna video nasıl eklenir, ekran kaydı nasıl küçük kalır?",
+		"lede": "Linear’ın fiyat listesine göre dosya yükleme Free planında 10 MB, ücretli planlarda sınırsız. Yani şirketin para ödüyorsa ne kaydettiysen sürükle bırak. Ödemiyorsa videoyu 10 MB altında tut, o da 1080p’de yaklaşık 80 saniyelik ekran kaydı eder. Hatanın hemen öncesinde başlarsan bir hataya bol bol yeter.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Linear neyi kabul ediyor?",
+				"body": [
+					{
+						"table": {
+							"head": ["Plan", "Dosya yükleme"],
+							"rows": [
+								["Free", "10 MB"],
+								["Basic, Business ve Enterprise", "Sınırsız"]
+							],
+							"source": "https://linear.app/pricing",
+							"checked": "2026-12-26"
+						}
+					},
+					"Fiyat listesinde bu kadarı yazıyor. 10 MB tek bir dosya için mi, hepsi için mi, onu söylemiyor.",
+					"Issue’ları e-postayla açıyorsan [e-posta 25 MB olabilir](https://linear.app/docs/creating-issues). Daha büyüğü yerine ulaşmaz.",
+					"Linear’ın dokümanlarında hiçbir video formatının adı geçmiyor. Biz [H.264](glossary/h264) bir MP4 gönderirdik, Grip de sen değiştirmedikçe onu yapar."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Klibi 10 MB altına indir",
+				"body": [
+					{
+						"steps": [
+							"Hatayı kayda al, bitirmek için Grip kısayoluna bas, çıkan küçük kartta **Düzenle** düğmesine tıkla.",
+							"Hatadan önceki kısmı çıkar. `C` oynatma kafasının olduğu yerden böler, `X` seçtiğin klibi siler.",
+							"`⇧⌘E` tuşlarına bas, “Boyut sınırı” için 10 MB seç, **Farklı kaydet** düğmesine tıkla.",
+							"Issue’da `/` yaz, **Insert media…** seçeneğini seç."
+						]
+					},
+					{ "link": "https://linear.app/docs/editor", "text": "Linear’ın kendi düzenleyicisini anlattığı sayfa" },
+					"Hataya varmak için önce dört dakika tıklaman gerekiyorsa [o kısmı 8× hıza al](features/speed). 30 saniyeye iner, dosya da yine sığar.",
+					"Free planındaysan karttaki **Kopyala** düğmesine dikkat et. 20 MB’a kadar dosya çıkarabilir. **GIF** ise 10 altında kalır, onu yapıştırabilirsin."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "QuickTime Player’la",
+				"body": [
+					"`⇧⌘5` ile yaptığın kaydı da küçültebilirsin. QuickTime Player’da aç, “Dosya” menüsünden “Farklı Aktar” komutunu, sonra 720p’yi seç, boyutuna Finder’da bak. 480p seçeneği de var, ama [o en fazla 640’a 480 piksel](https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac), içindeki hata mesajını okuyamazsın."
+				]
+			},
+			{
+				"id": "who",
+				"title": "Dosyayı kim açabilir?",
+				"body": [
+					"Yüklenen dosyalar Linear’ın dışarıya kapalı deposuna gider, açmak için [giriş yapmış olmak gerekir](https://linear.app/developers/file-storage-authentication.md). Ekibin içinde bunu kimse fark etmez. Ama dosyanın adresini kopyalayıp bir tedarikçiye gönderirsen izleyemez.",
+					"Ona videonun kendisini ya da [bir paylaşım bağlantısı](features/share-links) gönder. Bağlantıyı 90 gün boyunca hesapsız açabilir."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Issue’ya dosya yerine bağlantı koyabilir miyim?",
+				"answer": "Koyabilirsin, o zaman 10 MB’ın da önemi kalmaz. Kartta **Bağlantı** düğmesine tıkla, yapıştır. İzleyenler orada tam saniyesine yorum bırakabilir, ama o yorumlar videonun sayfasında kalır, Linear’da görünmez."
+			},
+			{
+				"question": "YouTube videosu issue’nun içinde oynar mı?",
+				"answer": "Oynar. [Linear’ın YouTube entegrasyonuyla](https://linear.app/integrations/youtube), yapıştırdığın bağlantı orada oynatabileceğin bir videoya dönüşür."
+			},
+			{
+				"question": "Video ne kadar uzun olabilir?",
+				"answer": "Linear’ın dokümanları bir süre vermiyor, yani Free planında iş 10 MB’a bakıyor. Grip oraya, görüntüyü küçülterek yaklaşık 5 buçuk dakika sığdırabilir."
+			}
+		],
+		"related": ["use/show-the-flow-you-want", "guides/jira-video-size", "features/file-size"],
+		"audiences": ["product-managers", "developers"]
+	},
+	"jira-video-size": {
+		"title": "Jira’ya eklenen video en fazla kaç GB olabilir?",
+		"description": "Jira’da ek boyutu sınırı varsayılan olarak dosya başına 1 GB. Ekran kaydını MP4, MOV ya da WebM olarak ekle, ücretsiz sitenin 2 GB sınırını da unutma.",
+		"lede": "Bozuk bir açılır listenin videosu Jira’da 1 GB olabilir, yöneticin bunu değiştirmediyse. Seninki oraya yaklaşmaz bile. Asıl takılabileceğin yer ücretsiz plan, orada bütün eklere toplam 2 GB düşüyor. 20 MB’lık kliplerle yüzüncüde doluyor, o zamana kadar da ilkini kimin yüklediğini kimse hatırlamıyor.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Jira neyi kabul ediyor?",
+				"body": [
+					{
+						"table": {
+							"head": ["Ne", "Sınır"],
+							"rows": [
+								["Tek dosya", "1 GB ya da yöneticinin koyduğu sınır"],
+								["Bütün dosyalar, Free planı", "Uygulama başına 2 GB"],
+								["Bütün dosyalar, Standard planı", "Uygulama başına 250 GB"],
+								["Bütün dosyalar, Premium planı", "Sınırsız"],
+								["Tek issue’daki dosyalar", "2.000"]
+							],
+							"source": "https://support.atlassian.com/jira-software-cloud/docs/add-an-attachment-to-an-issue/",
+							"checked": "2026-12-26"
+						}
+					},
+					"Yönetici [ilk sayıyı 2 GB’a çıkarabilir](https://support.atlassian.com/jira-cloud-administration/docs/configure-file-attachments/), daha yukarısı yok. “Uygulama başına” şu demek: Jira’nın 2 GB’ı ayrı, Jira Service Management’ınki ayrı.",
+					"MP4, MOV ve WebM, üçü de Jira’nın video türleri listesinde. GIF de listede, resim olarak."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Kaydı issue’ya ekle",
+				"body": [
+					{
+						"steps": [
+							"Hatayı Grip’le kayda al, bitirmek için kısayoluna bas.",
+							"Çıkan küçük kartta **Kopyala** düğmesine tıkla, tik işaretini bekle.",
+							"Karttaki önizlemeyi issue’nun üzerine sürükle."
+						]
+					},
+					"Elinde 20 MB altında bir MP4 var, düzenleyiciyi hiç açmadın bile. Ama ücretsiz bir sitede açmaya değer. **Düzenle** düğmesine tıkla, `⇧⌘E` tuşlarına bas, “Boyut sınırı” için 5 MB seç. O zaman 100 klibin sığdığı yere 400 klip sığar, 39 saniyelik ekran kaydı da yine 1080p çıkar.",
+					"`⇧⌘5` ile masaüstüne düşen .mov dosyasını da sürükleyebilirsin. Jira onu olduğu gibi kabul eder."
+				]
+			},
+			{
+				"id": "names",
+				"title": "Jira dosya adını beğenmezse",
+				"body": [
+					"Dosya adında şunların hiçbiri olamaz: `%`, `:`, `$`, `?`, `*`, eğik çizgi, ters eğik çizgi ya da tırnak işareti.",
+					"Yeni bir Grip kaydı adını tarihinden ve saatinden alır, saatin içinde nokta vardır, bu da sorun çıkarmaz. Ama dışa aktardığın dosya projenin adını taşır. Projeye “Sepette %50 indirim mi?” adını verdiysen Grip dosya adında hem `%` hem `?` işaretini bırakır. Yalnızca eğik çizgiyle iki noktayı değiştirir. O yüzden dosyayı eklemeden önce adını Finder’da değiştir."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kendi sunucumuzdaki Jira’da da aynı mı?",
+				"answer": "Bu sayılar Jira Cloud için. Şirketin Jira’yı kendisi çalıştırıyorsa ona bakan kişiye sor."
+			},
+			{
+				"question": "Videoyu birine issue olmadan gönderebilir miyim?",
+				"answer": "Ekin bağlantısını kopyalayabilirsin, açan kişi bir önizleme görür. Bağlantı, siteni kullanmayan birinde de açılır mı, Atlassian’ın sayfası onu söylemiyor. Tedarikçiye [Grip bağlantısı](features/share-links) gönder, o hesapsız açılır."
+			},
+			{
+				"question": "GIF mi eklemeliyim, MP4 mü?",
+				"answer": "İki saniyelik bir titreme için GIF. Kayıtta konuşuyorsan MP4 şart, çünkü GIF’te ses yok."
+			}
+		],
+		"related": ["use/bug-report", "guides/linear-video-size"],
+		"audiences": ["qa", "product-managers"]
+	},
+	"slack-video-size": {
+		"title": "Slack’te video için dosya boyutu sınırı ne kadar?",
+		"description": "Slack’te dosya yükleme sınırı 1 GB, Slack içinde kayda alınan klip en fazla 5 dakika. Slack’te ekran kaydı nasıl gönderilir, orada ne kadar kalır?",
+		"lede": "İster üye ol ister misafir, dosya başına 1 GB yükleyebilirsin. Ne olur yapma. Biri onu trende açacak. 20 MB altında bir MP4, ekranının aynı iki dakikasını gösterir. Ücretsiz bir çalışma alanındaysan tarihi de düşün, çünkü dosyalar 90 gün sonra gözden kaybolur.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Slack neyi kabul ediyor?",
+				"body": [
+					{
+						"table": {
+							"head": ["Ne", "Sınır"],
+							"rows": [
+								["Tek dosya", "1 GB"],
+								["Bir mesajdaki dosyalar", "10"],
+								[
+									"[Slack’te kayda aldığın klip](https://slack.com/help/articles/4406235165587-Record-audio-and-video-clips-in-Slack)",
+									"5 dakika"
+								],
+								[
+									"[Ücretsiz çalışma alanında görebildiğin dosyalar](https://slack.com/help/articles/115002422943-Usage-limits-for-free-workspaces)",
+									"Son 90 gün"
+								],
+								[
+									"[Slack’in ücretsiz çalışma alanında sakladığı dosyalar](https://slack.com/help/articles/115002422943-Usage-limits-for-free-workspaces)",
+									"1 yıl, sonra silinir"
+								]
+							],
+							"source": "https://slack.com/help/articles/201330736-Add-files-to-Slack",
+							"checked": "2026-12-26"
+						}
+					}
+				]
+			},
+			{
+				"id": "builtin",
+				"title": "Slack ekranını kayda alabiliyor",
+				"body": [
+					"Kısacık bir “şuna baksana” için başka uygulamaya gerek yok.",
+					{
+						"steps": [
+							"Kanalda, mesaj alanındaki artı işaretine, sonra **Record video clip** seçeneğine tıkla.",
+							"Paylaşacağın pencereyi seç, **Record** düğmesine tıkla.",
+							"**Stop Recording** düğmesine tıkla, bir küçük resim seç, **Done** düğmesine tıkla.",
+							"Gönder."
+						]
+					},
+					{
+						"link": "https://slack.com/help/articles/4406235165587-Record-audio-and-video-clips-in-Slack",
+						"text": "Slack’in klipleri anlattığı sayfa"
+					},
+					"Klipte kameran da olabilir, Slack kliplere altyazı da koyuyor."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Grip’le",
+				"body": [
+					{
+						"steps": [
+							"Grip kısayoluna bas, görmeleri gereken yeri kutuya al, `↩︎` tuşuna bas.",
+							"Bitirmek için kısayola yeniden bas.",
+							"Çıkan küçük kartta **Kopyala** düğmesine tıkla. Tik işareti çıkınca Slack’e geç, yapıştır."
+						]
+					},
+					"Baş tarafını çıkarmak ya da tek bir şeye yaklaşmak istediğinde buna değer. Bunun için göndermeden önce kartta **Düzenle** düğmesine tıkla. Tıklamaların videoda her durumda görünür.",
+					"**Kopyala** 20 MB altında bir MP4 hazırlar. Aşağı yukarı 2 dakika 40 saniyeye kadar olan kayıt 1080p kalır, daha uzununda görüntü küçülür, on bir dakikadan sonra da artık sığmaz. GIF de olur, ama [Slack’te animasyonları durdurmak mümkün](https://slack.com/help/articles/228023907-Manage-animated-images-and-emoji), o zaman seninki de öylece durur."
+				]
+			},
+			{
+				"id": "free",
+				"title": "Orada ne kadar kalır?",
+				"body": [
+					"Çalışma alanın ücretsizse ve video aylık faturaların nasıl kesildiğini anlatıyorsa onu kanalda bırakma. Ocakta gönderirsin, mayısta artık kimse göremez.",
+					"Grip bağlantısı da onu kurtarmaz, çünkü o da 90 gün çalışır. MP4’ü dokümanlarını tuttuğun yere koy, kanala o sayfanın bağlantısını gönder."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Slack’te video ne kadar uzun olabilir?",
+				"answer": "Slack’te kayda aldığın klip 5 dakika olabilir. Yüklediğin dosya için Slack yalnızca boyut veriyor."
+			},
+			{
+				"question": "Başka bir şirketle ortak kanalımıza neden dosya yükleyemiyorum?",
+				"answer": "Slack’in dediğine göre Slack Connect yazışmalarında yükleme kısıtlanmış olabilir. Çalışma alanının sahibine ya da bir yöneticisine sor."
+			},
+			{
+				"question": "Videonun tam bir anına yorum alabilir miyim?",
+				"answer": "Slack cevapları bütün mesajın altında tek bir dizide toplar. Grip kartındaki **Bağlantı** düğmesi ise sana [yorumlu bir sayfa](features/share-links) verir, her yorum ilgili olduğu saniyede durur."
+			}
+		],
+		"related": ["features/result-card", "use/skip-the-status-meeting", "guides/discord-video-size"],
+		"audiences": ["remote-teams", "support"]
+	},
+	"discord-video-size": {
+		"title": "Discord’un 20 MB sınırına ne kadar video sığar?",
+		"description": "Discord’da video için dosya boyutu sınırı ücretsiz hesapta 20 MB. Mac’te video 20 MB altına nasıl sıkıştırılır, Discord’a ekran kaydı nasıl gönderilir?",
+		"lede": "Dosyayı Grip hazırlarsa 1080p’de yaklaşık 2 dakika 40 saniyelik ekran kaydı sığar. Görüntü küçülebilirse 11 dakikaya kadar çıkar. Ücretsiz hesapta dosya başına 20 MB hakkın var, Ağustos 2026’ya kadar 10’du. Discord boyuta, daha hiçbir şeyi sıkıştırmadan bakar, yani dosyan baştan küçük olmalı.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Discord neyi kabul ediyor?",
+				"body": [
+					{
+						"table": {
+							"head": ["Kim", "Dosya başına"],
+							"rows": [
+								["Ücretsiz hesap", "20 MB"],
+								["Nitro Basic", "50 MB"],
+								["Nitro", "1 GB"],
+								[
+									"[2. Seviye sunucudaki herkes](https://support.discord.com/hc/en-us/articles/360028038352-Server-Boosting-FAQ)",
+									"50 MB"
+								],
+								[
+									"[3. Seviye sunucudaki herkes](https://support.discord.com/hc/en-us/articles/360028038352-Server-Boosting-FAQ)",
+									"100 MB"
+								]
+							],
+							"source": "https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ",
+							"checked": "2026-12-26"
+						}
+					},
+					"Discord bazı kullanıcılarda daha yüksek sınırları da deniyor, yani seninki tablodakinden yüksek olabilir.",
+					"MOV da MP4 de yaygın dosya türleri listesinde. MP4’ün kodeki [H.264](glossary/h264), [HEVC](glossary/hevc) ya da AV1 olabilir."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Kaydı Grip’le gönder",
+				"body": [
+					{
+						"steps": [
+							"Grip kısayoluna bas, göstermek istediğin yeri kutuya al, `↩︎` tuşuna bas.",
+							"İşin bitince kısayola yeniden bas.",
+							"Çıkan küçük kartta **Kopyala** düğmesine tıkla, tik işaretini bekle.",
+							"Mesaja yapıştır."
+						]
+					},
+					"**Kopyala** H.264 bir MP4 hazırlar ve 20 MB altında tutar. Kayıt uzunsa önce saniyede 60 kareden 30 kareye iner, sonra görüntü küçülür. On bir dakikadan sonra pes eder, videoyu kısaltmanı söyler.",
+					"Takviyeli bir sunucuda Grip’in boyut sınırlarından daha fazla yerin var, çünkü onlar 20 MB’ta bitiyor. **Düzenle** düğmesine tıkla, `⇧⌘E` tuşlarına bas, “Boyut sınırı” için “Yok” seç, çıkan dosyanın boyutuna bak."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Elinde zaten bir kayıt varsa",
+				"body": [
+					"Kaydı QuickTime Player’da aç, “Dosya” menüsünden “Farklı Aktar” komutunu, sonra 720p’yi seç. H.264 bir .mov çıkar. QuickTime kaç MB olsun diye sormaz, o yüzden Finder’da bak, hâlâ 20 MB’ı aşıyorsa kısalt.",
+					{
+						"link": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac",
+						"text": "Apple’ın QuickTime Player’dan dışa aktarmayı anlattığı sayfa"
+					},
+					"O .mov dosyasını Grip’te de açıp 20 MB sınırıyla dışa aktarabilirsin."
+				]
+			},
+			{
+				"id": "refused",
+				"title": "Discord neden “çok büyük” diyor?",
+				"body": [
+					"Telefon uygulaması eskiden videoyu önce sıkıştırır, boyutuna sonra bakardı. Artık baştan bakıyor, masaüstü uygulaması zaten hep öyle yapardı. Yani 30 MB’lık bir video, Discord onu küçültebilecek olsa bile ücretsiz hesapta geçmiyor."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Telefondan gönderince videom neden daha kötü görünüyor?",
+				"answer": "Telefon uygulaması videoyu sıkıştırıyor, ayarı değiştirmediysen 480p’ye indiriyor. [Ayarlarındaki “En İyi Kalite”](https://support.discord.com/hc/en-us/articles/9665451164951-Video-Upload-Quality-Settings-on-Mobile-FAQ) 720p’ye kadar çıkar, Nitro’n varsa 1080p’ye. İçinde okunacak yazı varsa videoyu Mac’inden gönder."
+			},
+			{
+				"question": "WebM gönderebilir miyim?",
+				"answer": "Discord WebM’i yaygın türler arasında saymıyor, oynatıp oynatmadığını da söylemiyor. MP4 olarak dışa aktar."
+			},
+			{
+				"question": "20 MB altına indiremezsem ne yapacağım?",
+				"answer": "Kartta **Bağlantı** düğmesine tıkla, onu yapıştır. Video tarayıcıda açılır, [20 MB sınırı ona işlemez](features/share-links), bağlantı da 90 gün çalışır."
+			}
+		],
+		"related": ["features/result-card", "guides/slack-video-size", "guides/how-to-make-a-screen-recording-smaller-on-mac"],
+		"audiences": ["creators", "open-source-maintainers"]
+	},
+	"notion-video-size": {
+		"title": "Notion’a en fazla kaç MB video yüklenir?",
+		"description": "Notion’da yükleme sınırı Free planında dosya başına 5 MB, ücretli planda 5 GB. Notion’a ekran kaydı nasıl eklenir, oynamayan video nasıl düzelir?",
+		"lede": "İki sayı var, arası yok: Free planında dosya başına 5 MB altı, ücretli planda 5 GB’a kadar. Beş megabayt azıcık gibi geliyor, ama ekran kaydının çoğunda hiçbir şey kımıldamaz. 1080p’de yaklaşık 40 saniyesi sığar, o da “nasıl yapılır” sayfasının bir adımı eder.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Notion neyi kabul ediyor?",
+				"body": [
+					{
+						"table": {
+							"head": ["Plan", "Tek dosya", "Bütün dosyalar"],
+							"rows": [
+								["Free", "5 MB", "512 MB"],
+								[
+									"Plus",
+									"5 GB",
+									"[256 GB, eklediğin her üye için de 5 GB](https://www.notion.com/help/file-storage-limits-in-notion)"
+								],
+								[
+									"Business",
+									"5 GB",
+									"[512 GB, eklediğin her üye için de 10 GB](https://www.notion.com/help/file-storage-limits-in-notion)"
+								]
+							],
+							"source": "https://www.notion.com/help/images-files-and-media",
+							"checked": "2026-12-26"
+						}
+					},
+					"Ücretsiz bir çalışma alanında 512 MB’ı herkes paylaşır. 5 MB’lık yüz klip kadar eder."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "5 MB altında bir klip hazırla",
+				"body": [
+					{
+						"steps": [
+							"Tek bir adımı kayda al, bitirmek için Grip kısayoluna bas, çıkan küçük kartta **Düzenle** düğmesine tıkla.",
+							"Başını ve sonunu çıkar, yalnızca o adım kalsın.",
+							"`⇧⌘E` tuşlarına bas, “Boyut sınırı” için 5 MB seç, **Farklı kaydet** düğmesine tıkla.",
+							"Notion’da `/video` yaz, `↩︎` tuşuna bas. **Upload** seçeneğini, sonra dosyayı seç."
+						]
+					},
+					"39 saniyeden sonra görüntü küçülür, 2 dakika 45 saniyeden sonra artık sığmaz. [Grip bunu sen dışa aktarmadan önce söyler](features/file-size). Fazla geliyorsa iki klip yap. Bir dokümanda her biri, ait olduğu cümlenin altında durabilir."
+				]
+			},
+			{
+				"id": "playing",
+				"title": "Video oynamıyorsa",
+				"body": [
+					"Notion, tarayıcının ve sisteminin oynatabildiğini oynatır. Yardım sayfası bir de uyarıyor: bazı MP4 dosyaları, Notion’ın desteklemediği bir yolla sıkıştırılmış oluyor. [H.264](glossary/h264) güvenli seçim, Grip de sen “Kodek” ayarını değiştirmedikçe onu kullanır.",
+					".mov için Notion’ın iki cevabı var. [Yardım sayfası](https://www.notion.com/help/images-files-and-media) video için MP4’ten başka bir şey saymıyor. [Yazılımcılara yönelik sayfa](https://developers.notion.com/guides/data-apis/working-with-files-and-media) ise bir programın yüklediği dosyalar için MOV’u, WebM’i ve bir düzineden fazla başka formatı sayıyor. Biz yardım sayfasına uyardık, çünkü senin önündeki uygulamayı o anlatıyor.",
+					"Mac’in de işi gereğinden zor hâle getiriyor. `⇧⌘5` kaydı .mov olarak bırakır, [QuickTime Player da MP4 dışa aktarmaz](https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac). .mov dosyasını Grip’te açıp oradan MP4 olarak dışa aktarabilirsin."
+				]
+			},
+			{
+				"id": "link",
+				"title": "Ne zaman bağlantı koymalı?",
+				"body": [
+					"Beş dakikalık bir anlatım Free planına sığmaz. YouTube’a ya da Vimeo’ya koy, adresini yapıştır, Notion onu sayfaya gömebilir.",
+					"[Grip bağlantısı](features/share-links) da yapıştırabilirsin, videoya yorum da bırakılır. 90 gün çalışır, o yüzden onu el kitabında değil, fikir sorarken kullan."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "GIF kullanabilir miyim?",
+				"answer": "Kullanabilirsin, Notion GIF’i resim olarak kabul ediyor. Free planında onun da 5 MB altında olması gerekir. Grip’te “Format” için GIF, “Boyut sınırı” için 5 MB seç."
+			},
+			{
+				"question": "Dosyam küçük. Neden yükleyemiyorum?",
+				"answer": "Çalışma alanın dolmuş olabilir. 512 MB dolunca [Notion yeni yüklemeleri](https://www.notion.com/help/file-storage-limits-in-notion) bir sonraki günlük kontrolünde durdurur. Birkaç dosya sil, ondan sonraki kontrolün ardından yükleme yeniden açılır."
+			},
+			{
+				"question": "Video ne kadar uzun olabilir?",
+				"answer": "Notion’ın yardım sayfası bir süre vermiyor. Free planında Grip 5 MB’a en fazla 2 dakika 45 saniye sığdırır."
+			}
+		],
+		"related": ["use/help-center-video", "features/file-size", "glossary/h264"],
+		"audiences": ["docs-writers", "product-managers"]
+	},
+	"email-video-size": {
+		"title": "E-postayla en fazla kaç MB video gönderilir?",
+		"description": "Gmail’de video eki sınırı 25 MB, iCloud Mail’de 20 MB. Mac’ten e-postayla ekran kaydı nasıl gönderilir, ne zaman bağlantı göndermek daha iyi?",
+		"lede": "Gmail 25 MB eklemene izin veriyor, iCloud’da bir ileti 20 MB olabiliyor. Biz yine de 10’u hedeflerdik. Dosyalar e-postayla giderken büyür, karşı taraftaki posta kutusunun neyi kabul ettiğini de bilmezsin. On megabayt, 1080p’de yaklaşık 80 saniyelik ekran kaydı eder. Daha fazlası lazımsa bağlantı gönder.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Hangisi neyi kabul ediyor?",
+				"body": [
+					{
+						"table": {
+							"head": ["Nereden gönderiyorsun?", "Sınır"],
+							"rows": [
+								["Gmail, kişisel hesap", "25 MB"],
+								["[iCloud Mail](https://support.apple.com/102198)", "İletinin tamamı 20 MB, Mail Drop’la 5 GB"],
+								[
+									"[Outlook.com](https://support.microsoft.com/outlook/sending-limits-in-outlook-com)",
+									"Dosya başına 25 MB, OneDrive’dan 2 GB"
+								],
+								[
+									"[Outlook uygulaması](https://support.microsoft.com/outlook/reduce-attachment-size-to-send-large-files-with-outlook), Outlook.com ya da Gmail hesabıyla",
+									"E-postanın tamamı 20 MB"
+								]
+							],
+							"source": "https://support.google.com/mail/answer/6584?hl=en",
+							"checked": "2026-12-26"
+						}
+					},
+					"Microsoft’un iki sayısı var. Bir sayfası Outlook.com için dosya başına 25 MB diyor. Öbürü, Outlook uygulamasını Outlook.com ya da Gmail gibi bir hesapla kullanıyorsan e-postanın tamamı için 20 MB diyor. Biz 20’ye uyardık. Hem daha düşük hem de e-postadaki her şeyi sayıyor."
+				]
+			},
+			{
+				"id": "grows",
+				"title": "19 MB’lık dosya neden büyük gelebilir?",
+				"body": [
+					"E-posta dosyayı yola çıkmadan önce metne çevirip paketler, dosya da şişer. Google’a göre dosya [yaklaşık yüzde 37](https://knowledge.workspace.google.com/admin/gmail/gmail-receiving-limits-in-google-workspace) büyür. 19 MB’lık video o zaman 26 MB olur.",
+					"Google iş hesaplarında 25 MB’ı [bundan önce](https://knowledge.workspace.google.com/admin/gmail/gmail-sending-limits-in-google-workspace) hesaplıyor, yani orada geçer. Kişisel hesaplar için bir şey söylemiyor, Apple da iCloud için söylemiyor. 10 MB’ta bunları dert etmezsin."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "10 MB’lık bir dosya hazırla",
+				"body": [
+					{
+						"steps": [
+							"Cevabını kayda al, bitirmek için Grip kısayoluna bas, çıkan küçük kartta **Düzenle** düğmesine tıkla.",
+							"`⇧⌘E` tuşlarına bas, “Boyut sınırı” için 10 MB seç.",
+							"**Panoya kopyala** düğmesine tıkla, Mail’de yazdığın cevaba yapıştır.",
+							"Üstüne, videoda ne göreceklerini söyleyen tek bir satır yaz."
+						]
+					},
+					"Gmail’den gönderiyorsan karttaki **Kopyala** yeter. 20 MB altında bir MP4 verir, hiçbir şey açman da gerekmez."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Daha büyük dosyalar için Mail Drop",
+				"body": [
+					"Videoyu Mail’de her zamanki gibi ekle. İleti fazla büyükse Mail, Mail Drop’u kullanayım mı diye sorar. Evet de, dosya iCloud üzerinden gitsin, 5 GB’a kadar. iCloud saklama alanından da yemez. Karşındaki kişinin indirmek için 30 günü var.",
+					{ "link": "https://support.apple.com/108329", "text": "Apple’ın Mail Drop sayfası" },
+					"Gmail de buna yakın bir şey yapıyor. Sınırı aşınca dosyayı çıkarıp yerine bir Google Drive bağlantısı koyuyor."
+				]
+			},
+			{
+				"id": "link",
+				"title": "Ne zaman bağlantı daha iyi?",
+				"body": [
+					"Yazdığın şirketin sınırı daha düşük olabilir, bunu dışarıdan göremezsin. Bağlantı ise bir satır yazı, hiçbir ek sınırına takılmaz. Kartta **Bağlantı** düğmesine tıkla, yapıştır. Videoyu tarayıcıda, hesapsız izlerler, sen de kaç kez açıldığını görürsün. [Bağlantı 90 gün çalışır](features/share-links)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Video e-postanın içinde oynar mı?",
+				"answer": "Buna söz veremeyiz, çünkü okuduğumuz yardım sayfalarının hiçbirinde böyle bir şey yazmıyor. Dosyayı ayrıca açacaklarını düşün, neden açmaları gerektiğini de metinde söyle."
+			},
+			{
+				"question": "Videoyu ZIP yapmak işe yarar mı?",
+				"answer": "Pek yaramaz. MP4 zaten sıkıştırılmış, ZIP de aşağı yukarı o kadar olur. Videodan bir parça çıkar ya da daha düşük bir boyut sınırı seç."
+			},
+			{
+				"question": "Gmail’deki iş hesabının sınırı ne kadar?",
+				"answer": "Sınırı yöneticin belirler, hem göndermek hem almak için. Ona sor ya da 10 MB’ta kal."
+			}
+		],
+		"related": ["use/answer-a-ticket", "use/follow-up-after-a-call", "features/share-links"],
+		"audiences": ["support", "sales"]
+	}
+}

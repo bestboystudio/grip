@@ -27,7 +27,7 @@ struct Frame {
   cam4: vec4f,     // camera source w, h
   lutMin: vec4f,
   lutMax: vec4f,
-  fin: vec4f,      // has overlay, click effect (0 none, 1 swell, 2 wave, 3 circle, 4 focus ring), screen through the BT.709 curve (screenTap)
+  fin: vec4f,      // has overlay, click effect (0 none, 1 swell, 2 wave, 3 circle, 4 focus ring), screen through the BT.709 curve (screenTap), px per unit of a click effect
   vp: vec4f,       // viewport (output px): the zoom view shows through it, everything outside is unzoomed
   vis: vec4f,      // shown part of the recording (unzoomed px): all of scr, or its crop; the frame is this grown by dev.w
   clicks: array<vec4f, 4>, // click effects: x, y, radius (unzoomed px), strength
@@ -319,7 +319,7 @@ fn crest() -> Crest {
 
 // Slope of every live crest at unzoomed point u: dimensionless, outward is uphill.
 fn ripples(u: vec2f, k: Crest) -> vec2f {
-  let w = k.w * F.a.z;
+  let w = k.w * F.fin.w;
   var v = vec2f(0.0);
   for (var i = 0; i < 4; i++) {
     let c = F.clicks[i]; // x, y, front, strength
@@ -340,7 +340,7 @@ fn bent(u: vec2f, off: vec2f, d: f32, aa: f32) -> vec4f {
 }
 
 fn rippled(u: vec2f, v: vec2f, k: Crest, aa: f32) -> vec4f {
-  let off = v * (k.shift / SLOPE) * F.a.z;
+  let off = v * (k.shift / SLOPE) * F.fin.w;
   var s: vec4f;
   if (k.blur > 0.0) { // taps along the bend: blur follows the distortion, still glass stays sharp
     s = vec4f(0.0);
@@ -376,7 +376,7 @@ fn clickMarks(c: vec3f, u: vec2f, aa: f32) -> vec4f {
       var l = 0.0;
       for (var j = 0; j < 8; j++) {
         let ang = f32(j) * 0.785398;
-        l += dot(screenAt(k.xy + vec2f(cos(ang), sin(ang)) * 14.0 * F.a.z, aa).rgb, vec3f(0.2126, 0.7152, 0.0722));
+        l += dot(screenAt(k.xy + vec2f(cos(ang), sin(ang)) * 14.0 * F.fin.w, aa).rgb, vec3f(0.2126, 0.7152, 0.0722));
       }
       let tone = select(vec3f(1.0), vec3f(0.0), l > 4.0);
       let inside = 1.0 - smoothstep(k.z - aa, k.z + aa, r);
@@ -387,9 +387,9 @@ fn clickMarks(c: vec3f, u: vec2f, aa: f32) -> vec4f {
       cover = max(cover, a);
     } else {
       // A violet line with a soft light rim that keeps it off dark text.
-      let w = FOCUS_W * F.a.z;
+      let w = FOCUS_W * F.fin.w;
       let d = abs(r - k.z);
-      let halo = exp(-pow(d / (1.8 * w + F.a.z), 2.0));
+      let halo = exp(-pow(d / (1.8 * w + F.fin.w), 2.0));
       let line = 1.0 - smoothstep(0.5 * (w - aa), 0.5 * (w + aa), d);
       o = mix(mix(o, vec3f(1.0), 0.5 * halo * k.w), FOCUS_TINT, 0.95 * line * k.w);
       cover = max(cover, max(0.5 * halo, line) * k.w);

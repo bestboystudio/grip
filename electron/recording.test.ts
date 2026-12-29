@@ -3,8 +3,11 @@ import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { register } from 'node:module'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { setLogSink } from './log.ts'
+import { ENGLISH, speak } from '../src/shared/i18n.ts'
+import { createProject } from '../src/shared/project.ts'
+import { recents } from './shell/captures.ts'
 
 // recording.ts runs in Electron's main process: stand in for Electron, the native addon (a fake TCC
 // that counts prompts and Settings panes), the modules that touch projects (bundles in a temp dir),
@@ -43,7 +46,7 @@ register(
     return to ? { url: to, shortCircuit: true } : next(specifier, context)
   }`),
 )
-const { capture, engine, present, recordingEvents, registerRecording } = await import('./recording.ts')
+const { capture, engine, present, recordingEvents, recordingName, registerRecording } = await import('./recording.ts')
 registerRecording()
 const opened: string[] = []
 recordingEvents.on('settings', (k: string) => opened.push(k)) // the drag-to-allow panel follows it
@@ -199,7 +202,7 @@ test('a device gone since it was picked is named when the engine saw it, and a f
 })
 
 test('a take that saved nothing keeps its bundle while a screen file is left to repair (N6)', settles, async () => {
-  for (const message of ['The recording could not be saved yet. Grip tries again the next time it opens.', 'Nothing was recorded.']) {
+  for (const message of ['The recording could not be saved yet. Grip tries again the next time you open the app.', 'Nothing was recorded.']) {
     told.length = 0
     Object.assign(nativeEngine(), { sources: { duration: 0 }, message })
     const dir = await engine.start(req)
@@ -252,4 +255,27 @@ test('a cancel the native engine answers with starting resolves only at the idle
   stuck.resolve()
   await Promise.all([cancelled, restarted])
   assert.deepEqual([engine.state(), engine.bundle(), heard('cancelled')], ['idle', null, [[dir]]])
+})
+
+test('a take is named in the language Grip speaks, and any script round-trips as a file name', async (t) => {
+  t.after(() => speak(() => ENGLISH))
+  const real: typeof import('./projects.ts') = await import('./projects.ts' + '?real')
+  const at = new Date(2026, 10, 29, 9, 5, 7)
+  const made = [
+    ['uk', { 'Recording::file name': 'Запис', '{name} {date} at {time}': '{name} {date} о {time}', Untitled: 'Без назви' }, 'Запис 2026-11-29 о 09.05.07', 'Запис', 'Без назви'],
+    ['ja', { 'Recording::file name': '収録', Untitled: '名称未設定' }, '収録 2026-11-29 at 09.05.07', '収録', '名称未設定'],
+  ] as const
+  for (const [locale, catalog, name, short, untitled] of made) {
+    speak(() => ({ ...ENGLISH, locale, catalog }))
+    assert.equal(recordingName(at), name)
+    assert.equal(recordingName(at, (n) => n === name), `${name} (2)`)
+    const bundle = await real.createBundle(recordingName(at), dir)
+    assert.equal(basename(bundle), `${name}.grip`)
+    await real.writeProject(bundle, createProject(name, { duration: 1, screen: { file: 'sources/screen.mp4', width: 640, height: 400, fps: 30, scale: 2 } }))
+    assert.equal((await real.readProject(bundle)).name, name)
+    assert.equal(basename(await real.createBundle(' .. ', dir)), `${untitled}.grip`)
+    // Recent shows it without its date, whatever language Grip speaks by then.
+    speak(() => ENGLISH)
+    assert.match(recents([{ kind: 'recording', path: bundle, at: at.getTime() }], [], at)[0].label, new RegExp(`^${short}, `))
+  }
 })

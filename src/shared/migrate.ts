@@ -113,6 +113,7 @@ function checkStyle(st: any) {
   shape(st, def, 'style.')
   const a = st.aspect
   if (!(a === 'auto' || (typeof a === 'string' && /^\d+(\.\d+)?:\d+(\.\d+)?$/.test(a)) || (isObj(a) && pos(a.w) && pos(a.h)))) fail('style.aspect')
+  if (st.fit !== undefined && typeof st.fit !== 'boolean') fail('style.fit')
   const b = st.background
   const ok = isObj(b) && typeof b.kind === 'string' && (
     b.kind === 'image' ? rel(b.file)

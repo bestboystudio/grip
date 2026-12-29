@@ -4,7 +4,9 @@
   import { blur, fly } from 'svelte/transition'
   import { cubicOut } from 'svelte/easing'
   import UiIcon from '../../ui/Icon.svelte'
-  import { letter } from '../../engine/overlays/annotate.ts'
+  import Rich from '../../ui/Rich.svelte'
+  import { letter } from '../../lib/letter.ts'
+  import { t } from '../../shared/i18n.ts'
   import { setSettings, shell } from './shell.svelte.ts'
 
   /** The keycap without its words: on the toolbar, where an app's name needs the room. */
@@ -22,9 +24,13 @@
 
 <div class="hint" class:on role="status" in:fly|global={{ y: 6, duration: 320, delay: 120, easing: cubicOut }}>
   {#key on}
-    <span class="state" in:blur={{ amount: 2, duration: 200 }}><UiIcon name={on ? 'zoom' : 'zoom-off'} size={16} />{on ? 'Auto zoom' : 'No auto zoom'}</span>
+    <span class="state" in:blur={{ amount: 2, duration: 200 }}><UiIcon name={on ? 'zoom' : 'zoom-off'} size={16} />{on ? t('Auto zoom') : t('No auto zoom')}</span>
   {/key}
-  <span class="key"><kbd>Z</kbd>{#if !short}{on ? 'to turn off' : 'to turn on'}{/if}</span>
+  <span class="key">
+    {#if short}<kbd>Z</kbd>{:else}
+      <Rich text={on ? t('<key>Z</key> to turn off') : t('<key>Z</key> to turn on')}>{#snippet key(text)}<kbd>{text}</kbd>{/snippet}</Rich>
+    {/if}
+  </span>
 </div>
 
 <style>

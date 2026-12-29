@@ -34,10 +34,10 @@
 // cursor, the cursor too. When those do not fit at that level it backs out just enough, never past
 // the shallowest zoom on. Loupes on at once are separate lenses, but loupes on one target share one.
 
-import { uid, type AutoLook, type Project, type Rect, type Sources, type Style, type Zoom, type ZoomLook } from '../../shared/project.ts'
+import { isFit, uid, type AutoLook, type Project, type Rect, type Sources, type Style, type Zoom, type ZoomLook } from '../../shared/project.ts'
 import type { InputEvent } from '../../shared/events.ts'
 import type { Edit } from '../../shared/edits.ts'
-import { mapRange, toOutput, type TimeMap } from '../../shared/timemap.ts'
+import { mapRange, toOutputs, type TimeMap } from '../../shared/timemap.ts'
 import type { Loupe, SceneInput, View } from '../scene.ts'
 import { frameOf, pipCameraAt, screenAt, type prepareLayout, type ScreenPlace } from '../layout.ts'
 import { cursorPoint, type prepareCursor } from '../motion/index.ts'
@@ -276,13 +276,16 @@ function cutsTo(from: Zoom[], to: Zoom[]): boolean {
 }
 
 /** Scale at which the screen `r` covers a square or portrait viewport narrower than it (cut to `b`, the
- *  part clear of the rounded corners); 1 otherwise. A landscape output always shows the whole screen,
+ *  part clear of the rounded corners); 1 otherwise, and in Crop's Fit. A landscape output always shows the whole screen,
  *  however much wider the recording is: cut to the height, a wide recording on 16:9 lost its sides and
  *  left no room for the background around it. Narrower takes two tests. The aspect test uses the screen
  *  itself: a large corner radius must not make a screen as wide as the output look wider. The room test
  *  uses the frame `f` around it (inset, device): an output shaped to its even padding, as Auto and a
  *  Cover crop make it, has as much room above and below as at the sides, and keeps that padding. */
-function baseScale(vp: Rect, r: Rect, f: Rect, b: Rect): number {
+function baseScale(l: ReturnType<typeof prepareLayout>, s: ScreenPlace): number {
+  if (isFit(l.input.project)) return 1
+  const { viewport: vp, visible: r } = s
+  const f = frameOf(l, s), b = inner(r, s.screenRadius)
   const narrower = vp.w <= vp.h && vp.w / vp.h < (r.w / r.h) * 0.98 && vp.h - f.h - (vp.w - f.w) > 0.02 * vp.h
   return narrower ? Math.max(1, vp.h / b.h) : 1
 }
@@ -543,8 +546,8 @@ function lens(run: Span[], layout: ReturnType<typeof prepareLayout>, cursor: Ret
 let last: { events: InputEvent[]; cursor: Float32Array; key: string; path: ZoomPath } | null = null
 
 /** The camera samples: plain data, a function of the output size, the zooms, the clips' timing, the
- *  events, the cursor path, and where the layout puts the screen and the corner camera over time (the
- *  view keeps the cursor out from under the camera). Edits that leave all of that alone (background,
+ *  events, the cursor path, Crop's Fit, and where the layout puts the screen and the corner camera over
+ *  time (the view keeps the cursor out from under the camera). Edits that leave all of that alone (background,
  *  cursor size, captions, masks) reuse the last samples. */
 // ponytail: one cached result, recomputed whole when its inputs change (~90 ms per 2 hours, in the
 // preview's worker); resume from the first changed second if zoom edits must land faster.
@@ -552,7 +555,7 @@ export function zoomPath(input: SceneInput, map: TimeMap, layout: ReturnType<typ
   const { project, events, width, height } = input
   const screens = Object.values(layout.targets).map((s) => [s.screen, s.visible, s.screenRadius, s.viewport, s.camera, s.pip, s.cameraOpacity])
   const camera = !!project.sources.camera && [project.style.camera.position, project.style.camera.visible]
-  const key = JSON.stringify([width, height, project.sources.screen ?? null, project.style.screenAnimation, project.zooms, map.clips.map((c) => [c.start, c.end, c.speed]), layout.changes, screens, camera])
+  const key = JSON.stringify([width, height, project.sources.screen ?? null, project.style.screenAnimation, project.zooms, map.clips.map((c) => [c.start, c.end, c.speed]), layout.changes, screens, camera, isFit(project)])
   if (last?.events !== events || last.cursor !== cursor.x || last.key !== key) last = { events, cursor: cursor.x, key, path: simulate(input, map, layout, cursor) }
   return last.path
 }
@@ -621,7 +624,7 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
   // Output-time windows during which a click or typing place must stay framed.
   const frames: Array<{ a: number; b: number; p: Pt }> = []
   for (const f of focusesOf(events, screen)) {
-    const outs = f.t1 > f.t0 ? mapRange(map, f.t0, f.t1) : ((o) => (o === null ? [] : [[o, o]]))(toOutput(map, f.t0))
+    const outs = f.t1 > f.t0 ? mapRange(map, f.t0, f.t1) : toOutputs(map, f.t0).map((o) => [o, o])
     for (const [a, b] of outs) frames.push({ a: a - lead, b: b + KEEP, p: toPx(screenAt(layout, a)?.screen ?? layer.screen, f.x, f.y) })
   }
   frames.sort((p, q) => p.a - q.a)
@@ -655,7 +658,7 @@ function simulate(input: SceneInput, map: TimeMap, layout: ReturnType<typeof pre
     while (si < cam.length && cam[si].b <= ts) si++
     const seg = si < cam.length && cam[si].a <= ts ? cam[si] : null
     const zs = seg?.zooms ?? []
-    const b0 = baseScale(vp, shown, frameOf(layout, place), bounds)
+    const b0 = baseScale(layout, place)
     const follow = zs.length ? zs.some((z) => z.target.kind !== 'point') : b0 > 1
     // Everything is read lag ahead so the trailing spring lands on time.
     const tl = t + lag
@@ -852,7 +855,7 @@ export function viewAt(z: ReturnType<typeof prepareZoom>, t: number): View {
 export function zoomAmount(z: ReturnType<typeof prepareZoom>, t: number, v: View): number {
   const s = screenAt(z.layout, t)
   if (!s) return 0
-  return magnified(v.scale, baseScale(s.viewport, s.visible, frameOf(z.layout, s), inner(s.visible, s.screenRadius)))
+  return magnified(v.scale, baseScale(z.layout, s))
 }
 
 /** The lenses showing at t, in start order (later ones over earlier ones). */
@@ -1245,7 +1248,7 @@ export function zoomProblems(p: Project, m: TimeMap, layout: ReturnType<typeof p
     const at = screenAt(layout, t)
     if (!at) return null
     const bounds = inner(at.visible, at.screenRadius)
-    const base = baseScale(at.viewport, at.visible, frameOf(layout, at), bounds)
+    const base = baseScale(layout, at)
     const f = framing(zs, at.screen, at.viewport, base, null)
     return { c: clampCenter(f.mid!, bounds, f.s, at.viewport, base), s: f.s, vp: at.viewport }
   }

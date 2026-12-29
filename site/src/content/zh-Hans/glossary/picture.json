@@ -1,0 +1,244 @@
+{
+	"color-banding": {
+		"title": "色带（Color banding）",
+		"description": "色带就是本该平滑的渐变里，出现了一条条的色阶，也叫色彩断层。深色的渐变和阴影，做成视频为什么会这样，又怎么去掉。",
+		"lede": "色带，就是本该平滑的渐变，出来却成了一条一条的。在很暗的电影里，你一定见过：有人拿手电筒照墙，光的周围是一圈圈的环。",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "why",
+				"title": "渐变里为什么有一道道的线",
+				"body": [
+					"大多数视频从黑到白，[亮度有 220 级](blog/why-gradients-break-into-rings)。深色的背景，用到的可能只有十级。拿这十级铺满 2,000 像素宽的屏幕，每一级就是一条 200 像素宽的带子。",
+					"浅色的背景也有台阶，只是你看不出来。同样的一级，落在暗的东西上，变化就大得多。",
+					"它往往导出以后才露面。编辑器能用很细的噪点把台阶盖住。导出要省空间，就扔掉了噪点，一条条的又回来了。所以发布之前，看一看做好的文件，别只看预览。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "在 Grip 里和别处，怎么减轻它",
+				"body": [
+					"选一个浅一点的[背景](features/backgrounds)，或者两种颜色差得远一点的渐变。能分的级数多了，每一条就变窄了。",
+					"阴影也会这样。我们的阴影以前又宽又淡，结果碎成了一圈圈的环。现在它收得很紧。"
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "GIF 里的色带",
+				"body": [
+					"视频能调出几百万种颜色。GIF [最多 256 种](glossary/gif-palette)，所以在那里，渐变早早就断开了。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "调高码率管用吗？",
+				"answer": "不怎么管用。我们试过，文件大了好几倍，一条条的还在。不如换一个渐变。"
+			}
+		],
+		"related": [
+			"blog/why-gradients-break-into-rings",
+			"features/backgrounds",
+			"glossary/gif-palette"
+		]
+	},
+	"display-p3": {
+		"title": "Display P3",
+		"description": "Display P3 是 Apple 定的一套颜色，范围比 sRGB 大。同一个红，为什么在别人的屏幕上没那么艳，放进视频里又会怎样。",
+		"lede": "Display P3 是一套颜色，范围比网上通用的 sRGB 更大。你 Mac 上的红，要是比同事显示器上的更红，原因可能就在这里。那种红，你的屏幕显示得出来，同事的不行。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "什么时候看得出来",
+				"body": [
+					"它是 [Apple 定的](https://developer.apple.com/documentation/coregraphics/cgcolorspace/displayp3)，[比 sRGB 大 50% 左右](https://webkit.org/blog/10042/wide-gamut-color-in-css-with-display-p3/)。多出来的，全是浓烈的颜色。灰灰的设置页面，在两边看着一样。亮绿色的按钮，就不一定了。",
+					"P3 的图片还带着一个标签，写明自己是 P3。有些 App 不看标签，直接把那些数当成 sRGB 来显示，于是什么都有点平淡。截图粘贴到别处就没了精神，多半是这个原因。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Grip 里的截图和视频",
+				"body": [
+					"[截图](features/one-shortcut)会保留 Display P3，和 macOS 自己截的一样。什么都不用设。",
+					"视频是 sRGB，所以特别浓的颜色，到了视频里会淡一点。要是有人得看准到底是哪个颜色，就把截图和视频一起发过去。要是整段视频都发灰，不只是那些浓的颜色，[那就是另一回事了](blog/why-screen-recordings-look-washed-out)。"
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Display P3 和 LUT",
+				"body": [
+					"Display P3 说的是画面里能有哪些颜色。[LUT](glossary/lut) 改的是已经有的那些。"
+				]
+			}
+		],
+		"related": [
+			"blog/why-screen-recordings-look-washed-out",
+			"features/one-shortcut",
+			"glossary/lut"
+		]
+	},
+	"lut": {
+		"title": "LUT",
+		"description": "LUT 是一张表，把画面里的每种颜色换成另一种。.cube 文件是什么，录屏的时候怎么用在摄像头画面上。",
+		"lede": "LUT 是一张表，画面里的每种颜色该换成哪一种，上面都写着。它是 lookup table 的缩写，中文叫颜色查找表。就像手机上的暖色滤镜：进去的是白，出来的是有点发黄的白。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "录屏里用它做什么",
+				"body": [
+					"用在你的脸上。晚上录，旁边开着一盏暖光灯，你就成了橘色的，挨着一个干干净净的白色 App。换个冷一点的色调，你和它就接近多了。",
+					"屏幕本身，别去动它。那些颜色是有人挑好的，该是什么样，就让大家看到什么样。",
+					"要是有人发给你一个 `.cube` 文件，那就是这张表，存成了文字。很多这样的表，是给故意拍得又灰又平的相机用的。放到普通的摄像头上，可能会重得过头，所以先看看肤色。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "在 Grip 里怎么用",
+				"body": [
+					{
+						"steps": [
+							"在编辑器里打开录屏，点开“摄像头”标签页。",
+							"打开“颜色”，试试“暖色”“冷色”“鲜艳”“胶片”或“黑白”。",
+							"想用自己的文件，就在那个列表的最下面选**载入 .cube LUT…**。"
+						]
+					},
+					"它只改[你的摄像头画面](features/camera-layouts)，别的都不动。没有调强弱的滑块。觉得过了，就换一个，或者回到“自然”。",
+					"Grip 认的是 3D LUT。要是它说你的是 1D，就找给你文件的人要 3D 的那一版。"
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUT 和 Display P3",
+				"body": [
+					"LUT 改的是画面里的颜色。画面本来能有哪些颜色，看的是 [Display P3](glossary/display-p3)。"
+				]
+			}
+		],
+		"related": [
+			"features/camera-layouts",
+			"glossary/display-p3",
+			"features/backgrounds"
+		]
+	},
+	"motion-blur": {
+		"title": "运动模糊",
+		"description": "东西动得快，画面里留下的那道拖影，就是运动模糊。录下来的光标少了它，为什么像在跳，又在哪里调大、调小或关掉。",
+		"lede": "相机拍下画面的那一瞬间，东西还在动，就会留下一道拖影，这就是运动模糊。对着摄像头挥挥手，再把视频暂停。你的手糊成了一片，可一播放，看着就是在挥手。",
+		"updated": "2026-12-27",
+		"media": {
+			"media": "hero",
+			"alt": "一份部署列表。光标飞向 Deploy 按钮，画面同时推近，一路上两样都带着拖影。点下按钮时，又都清晰了。",
+			"caption": "画面推近时，盯着文字看。它会糊一下，不过你几乎注意不到。"
+		},
+		"sections": [
+			{
+				"id": "why",
+				"title": "录屏为什么需要它",
+				"body": [
+					"你的 Mac 画光标，先在一个地方清清楚楚地画一个，再到下一个地方清清楚楚地画一个。慢慢移，两个地方挨得很近，看着没问题。猛地一甩，屏幕上就是几个分开的箭头，中间空着。光标像是在跳。",
+					"沿着这条路加上拖影，几个箭头就又连成一个动作了。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Grip 加在哪里",
+				"body": [
+					"光标上，缩放上，还有移动中的放大镜上。放大镜下面的画面不会糊。动得越快，拖影越长；一停下来，就都是清晰的。[光标](features/smooth-cursor)是录完之后，Grip 照着一份鼠标位置的记录画上去的，所以它走过哪条路，Grip 都知道。[录屏里没有光标，就是因为这个](blog/why-the-cursor-is-not-in-the-video)。",
+					"它一开始就是打开的。想改，就到“动画”标签页里，拖动“运动模糊”下面的“强度”。拖到最小，就是关掉。"
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "运动模糊和帧率",
+				"body": [
+					"[帧率](glossary/frame-rate)说的是一秒里有多少幅画面。运动模糊填的是它们之间的空当，所以用 30 的时候，比用 60 更需要它。"
+				]
+			}
+		],
+		"related": [
+			"features/smooth-cursor",
+			"glossary/frame-rate",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"gif-palette": {
+		"title": "GIF 调色板",
+		"description": "GIF 能用的颜色都在一张单子上，最多 256 种，这就是它的调色板。你的 App 做成 GIF，为什么会有颗粒，又该怎么办。",
+		"lede": "GIF 的颜色都从一张单子里挑，最多 256 种，这张单子就是它的调色板。所以照片存成 GIF，看着像从报纸上剪下来的。单子上没有的颜色，是用小点凑出来的。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "你的 App 会变成什么样",
+				"body": [
+					"大多数 App 窗口都没事。白色，几种灰，一个蓝色按钮，256 种绰绰有余。然后来了一张照片，或者一道渐变，或者一片柔和的阴影。这下，GIF 只能拿手头有的颜色，用小点去混。",
+					"要是整个 GIF 从头到尾只有一张单子，那就更糟。单子是照着登录页面做的，后面的相册也只能用登录页面的颜色。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Grip 怎么选颜色",
+				"body": [
+					"画面一切换，[Grip 就做一个新的调色板](features/gif-export)，只要还合适，就一直用着。所以你打字的时候，颜色不会闪。白色页面这样的大块纯色，会先拿到准确的颜色。",
+					"颜色不能自己设。要是 GIF 还是有颗粒，就是画面里的东西太多了。把壁纸去掉，或者别让照片入镜。两样都不管用，就发 MP4。"
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "小点还是条纹",
+				"body": [
+					"有了小点，就看不出少了一种颜色。没有它们，渐变就成了一条一条的，那就是[色带](glossary/color-banding)。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "GIF 为什么只有 256 种颜色？",
+				"answer": "GIF 不会给每个像素存一种颜色。它存的是一个号码，指向单子上的某一种，而[这种格式](https://www.w3.org/Graphics/GIF/spec-gif89a.txt)放不下超过 256 种的单子。"
+			}
+		],
+		"related": [
+			"features/gif-export",
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif"
+		]
+	},
+	"mask": {
+		"title": "遮罩",
+		"description": "遮罩就是画面里单独加效果的那一块，比如盖在名字上的模糊。视频一放大，模糊为什么会跑偏，又怎么避免。",
+		"lede": "遮罩在画面里圈出一块，效果只落在那里，别处都不动。新闻里打了码的车牌，就是一个。车牌在遮罩下面，周围的街道还是拍下来的样子。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "为什么要用它，它又怎么会跑偏",
+				"body": [
+					"侧边栏里有个客户的邮箱，这一遍你又不想重录。你把它模糊掉，看着没问题。然后视频一放大，邮箱往左上方挪了，模糊还留在原处。",
+					"遮罩贴在做好的画面上，就会这样。它得贴在录屏上，在缩放的下面，两样才会一起动。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Grip 里的遮罩",
+				"body": [
+					"按 `B`，拖动鼠标框住那个地方。遮罩[钉在录下来的屏幕上](features/video-blur)，所以画面放大，名字变大了，模糊也跟着变大。在时间线上右键点它，还有另外两种。“马赛克”把那一块变成一格一格的方块，“高亮”把周围都变暗。",
+					"页面一滚动，它不会跟着走。这时该怎么办，[教程](guides/how-to-blur-part-of-a-video-on-mac)里有。另外，名字还在你的项目里，就在遮罩下面，所以给别人发导出的视频就好。"
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "遮罩还是裁剪",
+				"body": [
+					"[裁剪](guides/how-to-crop-a-screen-recording-on-mac)切掉的是整个视频的边。遮罩不改画面的大小，只盖住一个地方，盖多久由你定。"
+				]
+			}
+		],
+		"related": [
+			"features/video-blur",
+			"guides/how-to-blur-part-of-a-video-on-mac",
+			"use/hide-customer-data"
+		]
+	}
+}

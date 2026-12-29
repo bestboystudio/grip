@@ -1,0 +1,524 @@
+{
+	"claude-code": {
+		"title": "Anna Claude Coden nauhoittaa muutos, jonka se teki",
+		"description": "Lisää Claude Codeen yhdellä rivillä Grip, MCP-palvelin näytön nauhoitukseen. Pyydä sitten Claude Codelta demovideo muutoksesta, jonka se juuri teki.",
+		"lede": "”Valikko toimii nyt”, sanoo Claude Code. Ehkä toimii. Voisit jättää työsi kesken ja klikata sen itse läpi, tai voisit vastata ”nauhoita se minulle”. Kun Grip on lisätty, Claude Code avaa sivun poissa näkyvistäsi, klikkaa omaa valikkoaan ja palaa MP4 mukanaan.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Deployiden hallintapaneeli: näkymä zoomaa lähemmäs, kun kursori liukuu Deploy-napille, klikkauksen pulssi kulkee näytön läpi, ja buildin tila vaihtuu Buildingista Readyksi.",
+			"caption": "Demo Deploy-napista. Omasikin zoomaa, kun automaattizoomaus on ”Sopiva” tai ”Vahva”."
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Lisää se kerran",
+				"body": [
+					{
+						"steps": [
+							"Raahaa Grip Apit-kansioon, jos se ei ole siellä vielä.",
+							"Aja alla oleva rivi päätteessä. Sen jokainen osa selitetään [Claude Coden MCP-sivulla](https://code.claude.com/docs/en/mcp).",
+							"Aja `claude mcp list` ja etsi `✔ Connected` kohdan `grip` vierestä.",
+							"Aloita uusi istunto. Kirjoita `/mcp`, jos haluat nähdä työkalut."
+						]
+					},
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Pidä `--scope user` mukana. Ilman sitä Claude Code lisää Gripin projektiin, jossa olet, eikä mihinkään muuhun. Jos kadotat tämän sivun, sama rivi on Gripin asetuksissa Agentit-osiossa.",
+					"Gripin ei tarvitse olla auki. Kun Claude Code tarvitsee sitä, valikkoriville ilmestyy kuvake, eikä mitään ikkunaa aukea."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Mitä pyydät ensin",
+				"body": [
+					{
+						"list": [
+							"**”Nauhoita tilivalikko Gripillä. Avaa se ja mene sitten laskutukseen.”** Claude Code kutsuu työkalua `record_demo`. Saat MP4:n ja GIF:n, työpöydällesi, ellet ole aiemmin vienyt toiseen kansioon. Claude Code saa kuvan jokaisesta vaiheesta, joten se näkee itse, jos valikko ei auennutkaan.",
+							"**”Tee se uudelleen 390 pikselin leveydellä.”** Samat klikkaukset sivulla, joka on kapea kuin puhelin. Katso, minne valikko menee.",
+							"**”Zoomaa, kun klikkaat laskutusta, ja vie se uudelleen.”** Claude Code lisää zoomauksen työkalulla `edit_project`, ja `export_project` kirjoittaa toisen tiedoston ensimmäisen viereen."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mitä se ei voi nauhoittaa",
+				"body": [
+					"`record_demo` nauhoittaa verkkosivuja. Päätteen tai Mac-ohjelman nauhoitat itse, [omalla pikanäppäimelläsi](features/one-shortcut).",
+					"Grip ei kysy sinulta mitään, ennen kuin se nauhoittaa sivun. Eikä macOS:kään kysy, koska näyttöäsi ei nauhoiteta. Kysymys tulee Claude Codelta, joka voi pyytää lupaa, kun se kutsuu Gripiä ensimmäisen kerran. Silloin on hyvä hetki tarkistaa, millä sivulla se aikoo klikkailla."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Voinko estää sitä kysymästä joka kerta?",
+				"answer": "Voit. Claude Coden [lupasäännöissä](https://code.claude.com/docs/en/permissions) `mcp__grip__*` tarkoittaa kaikkia Gripin työkaluja. Mukana ovat myös ne, jotka lähettävät verkkoon, joten jätä sääntö pois, jos haluat päättää siitä itse."
+			},
+			{
+				"question": "Voiko tiimini saada Gripin repon mukana?",
+				"answer": "Voi. Lisää komentoon `--scope project`, niin merkintä menee projektin tiedostoon `.mcp.json`. Jokainen tarvitsee silti Macin, jossa Grip on Apit-kansiossa, ja Claude Code kysyy jokaiselta erikseen, ennen kuin se käyttää palvelinta."
+			},
+			{
+				"question": "Voinko näyttää Claude Codelle myös kuvakaappauksen?",
+				"answer": "Voit, ja kun asia on ”tämä nappi, ei tuo”, se on videota nopeampi. [Piirrä nuoli ja liitä kuva](use/show-your-agent). Päätteessä liität näppäimillä `Ctrl+V`, iTerm2:ssa näppäimillä `⌘V`."
+			}
+		],
+		"related": ["use/show-your-agent", "use/pull-request-demo", "agents/codex"],
+		"audiences": ["agents", "developers"],
+		"close": "Kun se taas sanoo ”valmis”, pyydä nähdä se"
+	},
+	"claude-desktop": {
+		"title": "Muokkaa nauhoitusta juttelemalla Claude Desktopille",
+		"description": "Lisää Grip Claude Desktopin asetustiedostoon Macilla ja muokkaa näytön nauhoitusta MCP:n kautta: pyydä tauot pois, tekstitys oikein ja valmis MP4.",
+		"lede": "Neljätoista ”um”-sanaa. Laskit ne, etkä enää pysty olemaan kuulematta niitä. Voisit metsästää niitä aikajanalta yksi kerrallaan, tai voisit käskeä Claude Desktopia ottamaan ne pois. Se tarvitsee yhden merkinnän asetustiedostoonsa. Sen jälkeen se osaa muokata Grip-nauhoituksiasi, ja sinä kirjoitat, mikä niissä häiritsee.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Päätteessä agenttia pyydetään leikkaamaan täytesanat pois Grip-projektista, zoomaamaan yhteen klikkaukseen ja ottamaan tekstitys käyttöön. Vieressä avoin editori seuraa jokaista muokkausta.",
+			"caption": "Tämä kirjoitettiin päätteessä. Claude Desktopissa kirjoitat sen chattiin, ja editori tekee saman."
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Asetustiedosto",
+				"body": [
+					{
+						"steps": [
+							"Laita Grip Apit-kansioon.",
+							"Avaa Claude Desktopissa **Settings > Developer** ja klikkaa **Edit Config**. Se on [Anthropicin oma reitti](https://claude.com/docs/connectors/building/mcp-apps/getting-started) tiedostoon `claude_desktop_config.json`.",
+							"Liitä alla olevat rivit ja tallenna. Jos tiedostossa on jo `mcpServers`, lisää vain `grip`-osa ja pilkku niiden väliin.",
+							"Valitse **Developer**-valikosta **Reload MCP Configuration**.",
+							"Klikkaa chat-kentän alta **+** ja sitten **Connectors**. Gripin pitäisi olla luettelossa."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Kolme viestiä kokeiltavaksi",
+				"body": [
+					"Avaa nauhoitus ensin Gripin editorissa ja jätä se auki. Näet, kun leikkaukset ilmestyvät, ja `⌘Z` peruu niistä kierroksen kerrallaan.",
+					{
+						"list": [
+							"**”Mitä minulla on Gripissä?”** Claude ajaa työkalun `list_projects` ja kertoo projektien nimet, pituudet ja sen, milloin viimeksi muokkasit kutakin. Mikään ei muutu, joten ensimmäiseksi viestiksi se on turvallinen.",
+							"**”Ota täytesanat ja pitkät tauot pois projektista Hinnaston esittely. Kuinka pitkä se on nyt?”** Claude tarvitsee tähän sanasi, joten Grip tekee litteroinnin omalla Macillasi. Ensimmäisellä kerralla se lataa myös puhemallin, noin 670 MB. Sitten `edit_project` tekee leikkaukset, ja saat uuden pituuden. Grip tunnistaa täytesanat 14 kielellä, mutta suomenkieliset leikkaat itse litteroinnista.",
+							"**”Tässä on käsikirjoitukseni. Korjaa tekstitys sen mukaan, ota se käyttöön ja anna minulle MP4.”** Liitä käsikirjoitus viestin alle. Grip kohdistaa sen siihen, mitä sanoit, joten tuotteesi nimi kirjoitetaan niin kuin sinä sen kirjoitat. MP4 ei koskaan korvaa tiedostoa, joka sinulla jo on."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mikä jää sinulle",
+				"body": [
+					"Claude ei voi nauhoittaa näyttöäsi. Sinä aloitat nauhoituksen, ja se tulee mukaan vasta sen jälkeen. Ainoa, minkä se voi nauhoittaa yksin, on [verkkosivu](features/agent-demos), eikä Grip pysähdy kysymään sinulta ennen sitä.",
+					"Claude Desktop voi kuitenkin kysyä. Jos se kysyy, valitse **Allow once** äläkä **Always allow**, kunnes olet katsonut yhden kierroksen leikkauksia ja pitänyt niistä.",
+					"Taustakuvalle, musiikille ja kameralle ei myöskään ole työkalua. Ne säädät editorissa."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Katsooko Claude videoni?",
+				"answer": "Ei katso, se lukee sen. Grip antaa sille sanat, jotka sanoit, kohdat, joita klikkasit, ja yksittäisen ruudun, kun se pyytää sellaista. Jos nauhoituksen pitää pysyä Macillasi, leikkaa se itse."
+			},
+			{
+				"question": "Projekti oli kiinni, kun Claude teki leikkaukset. Saanko poistetut kohdat takaisin?",
+				"answer": "Saat, mutta et näppäimillä `⌘Z`. Pyydä Claudea palauttamaan se kohta, jota kaipaat. Nauhoituksesi on yhä kokonaan tallella, ja `restore_cut` tuo sen kohdan takaisin."
+			},
+			{
+				"question": "Onko laajennusta, jonka voin asentaa sen sijaan?",
+				"answer": "Ei ole. Anthropicin ohjekeskus suosittelee paikallisille palvelimille [työpöytälaajennuksia](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop), mutta Gripistä ei ole sellaista. Se lisätään asetustiedostoon."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "features/agent-editing", "agents/claude-code"],
+		"audiences": ["agents", "founders", "creators"],
+		"close": "Aloita ”um”-sanoista"
+	},
+	"codex": {
+		"title": "Anna Codexin laittaa video pull requestiin",
+		"description": "Lisää Grip Codex CLI:hin komennolla codex mcp add. Se on MCP-palvelin näytön nauhoitukseen, joten Codex voi nauhoittaa demon pull requestiin.",
+		"lede": "Palaveri kesti tunnin, ja sillä välin Codex sai tiketin valmiiksi. Diffissä on 900 riviä, ja ne kaikki koskevat ohjelmasi yhtä sivua. Katso siis ensin sivua. Kun Codexilla on Grip, voit pyytää sitä nauhoittamaan, mitä se rakensi, ja laittamaan linkin kuvauksen alkuun.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Ota se käyttöön",
+				"body": [
+					{
+						"steps": [
+							"Laita Grip Apit-kansioon ja avaa se. Klikkaa sen kuvaketta valikkorivillä hiiren oikealla ja valitse **Kirjaudu sisään ja jaa linkkejä**, koska ilman sitä Codex ei voi tehdä linkkiä.",
+							"Aja alla oleva rivi. Se noudattaa [Codexin MCP-ohjeiden](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) mallia.",
+							"Aja `codex mcp list`. Gripin pitäisi näkyä siinä.",
+							"Käynnistä Codex uudelleen ja kirjoita `/mcp`, niin näet, että Grip on käytössä."
+						]
+					},
+					{ "code": "codex mcp add grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Codex pitää palvelimensa tiedostossa `~/.codex/config.toml`. Jos kirjoitat merkinnän mieluummin itse, se on tämä:",
+					{ "code": "[mcp_servers.grip]\ncommand = \"/Applications/Grip.app/Contents/Resources/grip-mcp\"\nargs = []" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Mitä sanot ja milloin",
+				"body": [
+					{
+						"list": [
+							"**Kun työ on valmis:** ”Nauhoita Gripillä, mitä tämä branchi muuttaa, ja laita linkki Demo-otsikon alle kuvauksen alkuun.” Codex kutsuu työkalua `record_demo` niin, että `share` on päällä, ja saa linkin takaisin. Ohjelmasi pitää olla käynnissä tätä varten, joten kerro Codexille osoite.",
+							"**Kun jotain puuttuu:** ”Nauhoita se uudelleen, aloita tällä kertaa tyhjästä listasta ja käytä samaa linkkiä.” Uudesta videosta tulee sen linkin versio 2. Kenenkään ei tarvitse koskea kuvaukseen.",
+							"**Kun muut ovat katsoneet sen:** ”Mitä he sanoivat siinä linkissä?” `get_feedback` tuo jokaisen kommentin ja kertoo, mitä sekuntia ja mitä kohtaa kuvassa se koskee. Codex voi myös vastata, tililtä, jolla olet kirjautunut Gripiin, joten lue vastaukset, ennen kuin ne lähtevät."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ennen kuin linkki lähtee",
+				"body": [
+					"Grip ei kysy sinulta tässä mitään. Jos pyydät linkin, se nauhoittaa, vie ja lähettää yhdellä kertaa, ja näet videon samaan aikaan kuin kaikki muutkin. Jos haluat nähdä sen ennen tiimiäsi, pyydä pelkkä video, katso MP4 ja sano vasta sitten ”jaa se”.",
+					"[Codex kysyy aina](https://learn.chatgpt.com/docs/agent-approvals-security) ennen työkalua, joka on merkitty tuhoavaksi. Gripin työkaluista yksikään ei ole, koska yksikään niistä ei voi poistaa mitään. Muiden kohdalla ratkaisee asetus, jonka teet jokaiselle palvelimelle erikseen, `default_tools_approval_mode`.",
+					"Kohteen pitää myös olla verkkosivu. Jos tiketti koski Mac-ohjelmaa tai komentorivityökalua, [nauhoita se itse](use/pull-request-walkthrough).",
+					"Eivätkä linkit ole loputtomia. Kun Grip on ennakkokäytössä, saat 25 lähetystä kuussa, ja uusi versio on yksi niistä."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Voinko lisätä tiedoston ja jättää linkin väliin?",
+				"answer": "Voit. Jokainen demo tallentuu Macillesi myös MP4- ja GIF-tiedostona, ja se onnistuu ilman kirjautumista. GitHub ottaa vastaan enintään 10 MB:n GIF-tiedoston, ja [videon yläraja](guides/github-pull-request-video-size) riippuu paketista."
+			},
+			{
+				"question": "Voinko lisätä Gripin vain yhteen projektiin?",
+				"answer": "Voit. Laita merkintä projektin tiedostoon `.codex/config.toml`. Codex lukee sen tiedoston vain projekteissa, jotka olet merkinnyt luotetuiksi."
+			},
+			{
+				"question": "Tarvitseeko katselmoija tilin?",
+				"answer": "Ei tarvitse. Linkki toimii selaimessa, ja katselmoija voi kommentoida vieraana. Jos repo on yksityinen, pyydä Codexilta yksityinen linkki."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "guides/github-pull-request-video-size"],
+		"audiences": ["agents", "developers", "remote-teams"],
+		"close": "Katso sivu ja lue vasta sitten ne 900 riviä"
+	},
+	"cursor": {
+		"title": "Nauhoita demo ohjelmastasi Grok Buildissa",
+		"metaTitle": "Nauhoita demo Grok Buildissa (aiemmin Cursor)",
+		"description": "Lisää Grok Buildiin (aiemmin Cursor) Grip, MCP-palvelin näytön nauhoitukseen. Yksi merkintä tiedostoon mcp.json, ja agentti nauhoittaa ohjelmastasi demon.",
+		"lede": "Ohjelmasi pyörii localhostissa, aivan chatin vieressä, ja tähän asti vain sinä olet nähnyt sen. Anna agentin nauhoittaa se. Agentti täyttää rekisteröitymislomakkeesi ja painaa nappia, ja sinulla on video lähetettäväksi jollekulle. Tämä sivu kertoo Grok Buildista, [joka oli aiemmin Cursor](https://cursor.com/changelog).",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Yksi merkintä tiedostoon mcp.json",
+				"body": [
+					{
+						"steps": [
+							"Laita Grip Apit-kansioon.",
+							"Avaa `~/.cursor/mcp.json` tai luo tiedosto, jos sitä ei ole. Kansiolla on yhä vanha nimi, myös [Grok Buildin ohjeissa](https://docs.grok.com/build/agents-window/mcp).",
+							"Liitä alla oleva merkintä ja tallenna. Palvelimet, jotka sinulla jo on, saavat jäädä, ja `grip` tulee niiden viereen.",
+							"Käynnistä Grok Build uudelleen.",
+							"Avaa sivupalkista **Customize** ja tarkista, että Grip on päällä."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" },
+					"Ohjeissa on myös komento, `grok mcp add`. Se on Terminal UI:ta varten ja kirjoittaa toiseen tiedostoon."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Mitä nauhoitat ensin",
+				"body": [
+					{
+						"list": [
+							"**”Nauhoita Gripillä rekisteröityminen osoitteessa localhost:3000. Käytä osoitetta sam@example.com, paina Create account ja odota tervetulosivua.”** Agentti tekee siitä vaiheet työkalulle `record_demo`. Kirjaimet ilmestyvät suunnilleen samaa vauhtia kuin ihminen kirjoittaa, ja saat MP4:n ja GIF:n.",
+							"**”Jätä nyt @ pois ja nauhoita virhe.”** Toimivan version olet nähnyt sata kertaa. Juuri tämä video kannattaa katsoa.",
+							"**”Tallenna ne vaiheet tiedostoon demos/signup.json.”** Ensi kuussa et tarvitse siihen agenttia. [`grip`-komento](features/automation) nauhoittaa sivun uudelleen siitä tiedostosta."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Oikeita klikkauksia oikealla sivulla",
+				"body": [
+					"Grok Build kysyy, ennen kuin se käyttää MCP-työkalua, ellet ole muuttanut sitä. Grip ei kysy itse mitään, eikä näytölläsi näy mitään, kun se nauhoittaa. Katso siis osoite, ennen kuin annat luvan. Localhostissa klikkaus on yleensä vaaraton. Oikeassa verkkokaupassasi ”Lähetä tilaus” lähettää tilauksen.",
+					"Vaiheella on 10 sekuntia aikaa löytää nappinsa. Jos nappia ei löydy, demo pysähtyy siihen. Agentti saa tietää, mikä vaihe se oli, saa kuvan sivusta ja voi yrittää uudelleen. Käteesi ei jää puolikasta videota.",
+					"Itse Grok Buildia se ei voi nauhoittaa, eikä mitään muutakaan työpöydältäsi. Se on [yhä sinun hommasi](features/one-shortcut)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Lisäsin Gripin, ennen kuin ohjelman nimi vaihtui. Pitääkö minun aloittaa alusta?",
+				"answer": "Ei pidä. Jos Grip on tiedostossa `~/.cursor/mcp.json`, tiedosto on yhä oikea."
+			},
+			{
+				"question": "Ohjelmaani pitää kirjautua. Mitä sitten?",
+				"answer": "Jokainen demo alkaa ilman kirjautumista, joten kirjautumisen pitää olla osa vaiheita. Anna agentille testitili, koska se näkee salasanan, jonka se kirjoittaa."
+			},
+			{
+				"question": "Miksi videoni ei zoomaa?",
+				"answer": "Automaattizoomaus on pois päältä, kunnes laitat sen päälle Gripin asetuksissa. Aluksi tasona on ”Kevyt”, ja sillä oletuskokoinen sivu näkyy kokonaan. Valitse ”Sopiva” tai ”Vahva”, niin video zoomaa. Jos haluat zoomauksen yhteen klikkaukseen, pyydä sitä agentilta, niin se lisää sen."
+			}
+		],
+		"related": ["use/agent-answers-comments", "agents/vscode-copilot", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "Näytä jollekulle, mitä localhostissasi on"
+	},
+	"vscode-copilot": {
+		"title": "Lisää Grip VS Coden Copilotiin",
+		"description": "Lisää Grip, Macin nauhoitusohjelma ja MCP-palvelin, VS Codeen: code --add-mcp tai Copilotin tiedosto, esimerkki kummastakin. Copilot nauhoittaa demon.",
+		"lede": "Kukaan ei pysty kuvittelemaan asetussivua diffin perusteella. Siksi pull requestisi ensimmäinen kommentti kysyy, miltä se nyt näyttää. Anna Copilotin vastata, koska Copilot sen uusiksi rakensi. Kun Grip on lisätty, Copilot nauhoittaa sivun samalla, kun se kääntää kytkimen ja tallentaa, ja sinä pudotat GIF:n ketjuun.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Aloita Copilotin tiedostosta",
+				"body": [
+					"VS Code lukee palvelimia useammasta kuin yhdestä paikasta. Kun lisäät jotain uutta, [sen ohjeet](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) neuvovat Copilotin omaan tiedostoon.",
+					{
+						"steps": [
+							"Laita Grip Apit-kansioon.",
+							"Avaa `~/.copilot/mcp-config.json` tai luo se. Jos olet asettanut muuttujan `COPILOT_HOME`, tiedosto kuuluu siihen kansioon.",
+							"Liitä alla oleva merkintä ja tallenna.",
+							"Aloita uusi chat ja pyydä: ”Listaa Grip-projektini.” Etsi vastauksesta työkalun `list_projects` kutsu."
+						]
+					},
+					{ "code": "{\n    \"mcpServers\": {\n        \"grip\": {\n            \"type\": \"stdio\",\n            \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n            \"args\": [],\n            \"tools\": [\"*\"]\n        }\n    }\n}" },
+					"Toinen paikka on VS Code -profiilisi, ja sille on oma komento:",
+					{ "code": "code --add-mcp '{\"name\":\"grip\",\"type\":\"stdio\",\"command\":\"/Applications/Grip.app/Contents/Resources/grip-mcp\",\"args\":[]}'" },
+					"Siinä on vähemmän kirjoittamista, mutta se ei koske Copilotin tiedostoon. Jos ajoit sen eikä Copilot ole kuullutkaan Gripistä, syy voi olla siinä."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Mitä pyydät Copilotilta",
+				"body": [
+					{
+						"list": [
+							"**”Nauhoita asetussivu Gripillä. Laita viikkosähköposti päälle, paina Save ja odota tekstiä Saved.”** Se on yksi työkalun `record_demo` kutsu. Saat MP4:n ja GIF:n.",
+							"**”Toista Save-napin jälkeinen sekunti puolella nopeudella ja vie se uudelleen.”** Tästä on apua, kun viesti katoaa, ennen kuin kukaan ehtii lukea sen. `edit_project` hidastaa sen kohdan ja jättää muun rauhaan.",
+							"**”Tee siitä minulle pieni GIF, 480 pikseliä, 10 ruutua sekunnissa.”** `export_project` kirjoittaa uuden tiedoston, ja ensimmäinen pysyy paikallaan."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kuka kysyy ennen nauhoitusta",
+				"body": [
+					"VS Code kysyy. Se voi pysähtyä, ennen kuin palvelin käynnistyy ja ennen kuin työkalu ajetaan, ja [**Allow Once**](https://code.visualstudio.com/docs/agents/run/approvals) päästää läpi vain sen kutsun. Grip ei kysy sinulta mitään. Se avaa sivun siellä, missä et näe sitä, ja alkaa klikata.",
+					"VS Codea se ei voi nauhoittaa, eikä laajennusta, jota kirjoitat siihen. `record_demo` avaa verkkosivuja eikä mitään muuta. Kun aiheena on VS Code, [nauhoita esittely itse](use/pull-request-walkthrough) ja kerro samalla, mitä teet."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Copilot sanoo olevansa valmis, mutta videota ei ole. Miksi?",
+				"answer": "Etsi chatista työkalukutsu. Jos sitä ei ole, Copilot kirjoitti sinulle vastauksen eikä koskaan pyytänyt mitään Gripiltä. Aja **MCP: List Servers**, valitse Grip ja sitten **Show Output**, niin näet, mitä palvelin sanoi."
+			},
+			{
+				"question": "Siinä lukee ”running”. Onko se jumissa?",
+				"answer": "Ei ole. Grip vastaa viimeistään 45 sekunnin kuluttua, ja pidempi demo jatkuu vastauksen jälkeenkin. Copilot voi kysyä uudelleen työkalulla `export_status`, kunnes tiedostot ovat valmiina. Jos se unohtaa, käske sen kysyä."
+			},
+			{
+				"question": "Toimiiko tämä Intel-Macilla?",
+				"answer": "VS Code toimii, Grip ei. Tarvitset Macin, jossa on Applen siru ja macOS 15 tai uudempi."
+			}
+		],
+		"related": ["agents/cursor", "use/pull-request-walkthrough", "features/automation"],
+		"audiences": ["agents", "developers"],
+		"close": "Vastaa siihen kommenttiin GIF:llä"
+	},
+	"windsurf": {
+		"title": "Lisää Grip Devin Desktopiin",
+		"metaTitle": "Lisää Grip Devin Desktopiin (aiemmin Windsurf)",
+		"description": "Devin Desktopin MCP-palvelimen asetukset Macilla niille, jotka tuntevat sen nimellä Windsurf: tiedosto, jota se nyt lukee, ja siihen nauhoitusohjelma Grip.",
+		"lede": "Teit niin kuin ohjeessa neuvottiin, ja ohjelma käyttäytyy kuin et olisi tehnyt mitään. Tarkista, mitä nimeä ohje käyttää. Windsurf [on nykyään Devin Desktop](https://devin.ai/desktop), ja vanha sivu voi neuvoa toiseen tiedostoon. Tässä on se, jonka nykyiset ohjeet nimeävät, Grip valmiiksi mukana, joten voit pyytää Deviniä nauhoittamaan sivusi.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Tiedosto, jota se nyt lukee",
+				"body": [
+					{
+						"steps": [
+							"Laita Grip Apit-kansioon.",
+							"Avaa `~/.config/devin/mcp_config.json` tai luo se. [Devinin ohjeissa](https://docs.devin.ai/desktop/devin-local/customizations) se on käyttäjän oma tiedosto, joten Grip on mukana jokaisessa projektissa.",
+							"Liitä alla olevat rivit ja tallenna.",
+							"Avaa Agents-ikkunassa **Customize** ja klikkaa **MCPs**. Gripin pitäisi olla kohdassa **This computer**."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"Devin CLI käyttää samaa muotoa. Jos sinulla on se, [tämä rivi](https://docs.devin.ai/cli/extensibility/mcp/configuration) säästää sinut tiedoston muokkaamiselta:",
+					{ "code": "devin mcp add -s user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Pidä `-s user` mukana. Ilman sitä merkintä koskee vain projektia, jossa olet."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Ensimmäinen demosi",
+				"body": [
+					{
+						"list": [
+							"**”Nauhoita localhost:5173 Gripillä. Paina New project, kirjoita nimi ja paina Enter.”** Devin kutsuu työkalua `record_demo`, ja saat MP4:n ja GIF:n. Jos Grip ei ollut käynnissä, se käynnistyy ensin, joten anna sille muutama sekunti. Näet siitä vain uuden kuvakkeen valikkorivillä.",
+							"**”Vie nyt kursori kaaviossa maaliskuun päälle ja pysy siinä kolme sekuntia.”** Demo voi myös viedä kursorin jonkin päälle, vierittää ja odottaa. Niin saat työkaluvihjeen videolle niin pitkäksi aikaa, että sen ehtii lukea.",
+							"**”Avaa se Gripissä.”** `open_project` tuo editorin eteen, ja videosi on siinä. Nauhoittaminen pysyy poissa tieltäsi, mutta tämä ei, joten älä pyydä sitä kesken puhelun."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mitä Devin kysyy sinulta",
+				"body": [
+					"Devin kysyy, ennen kuin se kutsuu MCP-työkalua. Voit sallia sen työkalun tai koko Gripin, [tälle istunnolle tai pysyvästi](https://docs.devin.ai/desktop/devin-local/permissions). Kun olet antanut luvan, Grip nauhoittaa. Se ei kysy uudelleen.",
+					"Grip nauhoittaa sivun, jolla on osoite, joten työpöytäsi ja Mac-ohjelmasi jäävät ulkopuolelle. Videossa ei ole myöskään ääntä. Jos jonkun pitäisi selittää, mitä tapahtuu, [puhu videon päälle](features/voiceover) editorissa."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Voiko pilvessä toimiva Devin käyttää Gripiä?",
+				"answer": "Ei voi. Grip on ohjelma omalla Macillasi, joten agentinkin pitää toimia siellä. Sen luettelon nimi on **This computer**."
+			},
+			{
+				"question": "Kannattaako Grip laittaa projektin asetuksiin?",
+				"answer": "Mieluummin ei. `.devin/mcp_config.json` commitoidaan koodin mukana, ja tämä merkintä osoittaa ohjelmaan, joka on sinun Macillasi. Linuxia käyttävällä kollegalla ei ole siinä polussa mitään."
+			},
+			{
+				"question": "Minulla on vain HTML-tiedosto, ei palvelinta. Voiko Grip nauhoittaa sen?",
+				"answer": "Voi. `record_demo` hyväksyy myös `file://`-osoitteen. Kerro Devinille, missä tiedosto on."
+			}
+		],
+		"related": ["agents/zed", "agents/cursor", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "Nauhoita sillä jotain"
+	},
+	"gemini-cli": {
+		"title": "Nauhoita ja leikkaa video Gemini CLI:ssä",
+		"description": "Lisää Grip komennolla gemini mcp add, niin Gemini CLI tekee verkkosivusta näytön nauhoituksen, muokkaa videota ja vie sen. Esimerkki alusta loppuun.",
+		"lede": "Teet kaiken päätteessä, kunnes joku haluaa demon. Sitten oletkin videoeditorissa etsimässä nappia, joka trimmaa alun. Pyydä Gemini CLI:tä tekemään se. Kun Grip on lisätty, Gemini CLI nauhoittaa sivun, leikkaa alun pois ja laittaa GIF:n repoosi, etkä sinä lähde päätteestä minnekään.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Lisää Grip",
+				"body": [
+					"[Googlen READMEn](https://github.com/google-gemini/gemini-cli) mukaan Gemini CLI on nyt niille, joilla on Gemini Code Assist Standard- tai Enterprise-lisenssi. Ilmainen käyttö, Google AI Pro ja Google AI Ultra siirtyivät Antigravity CLI:hin 18.6.2026. Jos tämä koskee sinua, hyppää lopun ensimmäiseen kysymykseen.",
+					{
+						"steps": [
+							"Laita Grip Apit-kansioon.",
+							"Aja alla oleva rivi. Se on `gemini mcp add`, joka löytyy [ohjeiden MCP-sivulta](https://geminicli.com/docs/tools/mcp-server/).",
+							"Käynnistä Gemini CLI ja kirjoita `/mcp`. Kohdan `grip` vieressä pitäisi lukea `CONNECTED`."
+						]
+					},
+					{ "code": "gemini mcp add --scope user grip /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Kun `--scope user` on mukana, merkintä menee tiedostoon `~/.gemini/settings.json` ja toimii kaikkialla. Jos jätät sen pois, merkintä menee sen projektin asetuksiin, jossa olet."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Yksi demo alusta loppuun",
+				"body": [
+					{
+						"steps": [
+							"**”Nauhoita localhost:3000 Gripillä. Hae sanalla lasku ja avaa ensimmäinen tulos.”** `record_demo` klikkaa ja kirjoittaa sen läpi ja vastaa MP4:n ja GIF:n poluilla.",
+							"**”Leikkaa ensimmäinen sekunti pois ja toista latautuminen 4x-nopeudella.”** `edit_project` tekee molemmat kerralla ja kertoo Gemini CLI:lle uuden pituuden. Gemini CLI saa jokaisen klikkauksen ajan Gripiltä, joten sinun ei tarvitse etsiä niitä.",
+							"**”Vie se tähän repoon nimellä docs/search.gif.”** `export_project` kirjoittaa sen sinne, kunhan kansio `docs` on olemassa. Jos `search.gif` on jo siellä, uusi saa perään numeron. Se ei koskaan korvaa vanhaa."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mitä se voi aloittaa ja mitä ei",
+				"body": [
+					"Grip nauhoittaa verkkosivuja kysymättä sinulta, joten Gemini CLI:n kysymys on ainoa. **Always allow this server** vastaa siihen jokaisen Grip-työkalun puolesta, myös niiden, jotka lähettävät verkkoon.",
+					"Oma näyttösi on eri asia. Yksikään Gripin työkalu ei nauhoita sitä. Komentotulkki voi enintään ajaa komennon `open grip://record`, joka avaa [Gripin kerroksen näytön päälle](features/one-shortcut), ja sitten kerros odottaa, kunnes painat `↩︎`. Niin nauhoitat vaikka päätteen, jossa juuri olet."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Olen siirtynyt Antigravity CLI:hin. Voinko käyttää Gripiä siellä?",
+				"answer": "Emme ole tarkistaneet, miten palvelin lisätään siellä, joten emme anna komentoa, joka voi olla väärä. Jos se hyväksyy paikallisen MCP-palvelimen, anna sille `/Applications/Grip.app/Contents/Resources/grip-mcp`. Jos se osaa ajaa komentoja komentotulkissa, se voi käyttää [`grip`-komentoa](features/automation)."
+			},
+			{
+				"question": "Voinko näyttää sille ensin kuvakaappauksen?",
+				"answer": "Voit. Tallenna kuvakaappaus tiedostoksi ja raahaa se päätteeseen. Gemini CLI lisää viestiisi merkin `@` ja polun."
+			},
+			{
+				"question": "Tarvitsenko tähän agenttia lainkaan?",
+				"answer": "Et tarvitse. Samat työkalut toimivat komentotulkistasi, kun klikkaukset ovat JSON-tiedostossa. [Tästä oppaasta](guides/how-to-record-a-web-demo-from-the-terminal) näet, miten."
+			}
+		],
+		"related": ["guides/how-to-record-a-web-demo-from-the-terminal", "agents/codex", "features/agent-editing"],
+		"audiences": ["agents", "developers"],
+		"close": "Tee seuraava demo suoraan päätteestä"
+	},
+	"zed": {
+		"title": "Lisää Grip Zedin agenttiin",
+		"description": "context_servers-esimerkki Zediin Macilla. Lisää Grip, nauhoitusohjelma, jossa on MCP-palvelin, ja pyydä Zedin agenttia nauhoittamaan demo sivustasi.",
+		"lede": "Se on `context_servers`. Toisesta ohjelmasta kopioimassasi pätkässä lukee `mcpServers`, mutta Zed kutsuu samaa osaa omalla nimellään. Laita Grip sinne, niin voit pyytää Zedin agenttia nauhoittamaan valintaikkunan, jota rakennat, ja sen, miten kohdistus siirtyy kentästä toiseen.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Zedin asetustiedostossa",
+				"body": [
+					{
+						"steps": [
+							"Laita Grip Apit-kansioon.",
+							"Avaa `~/.config/zed/settings.json`. Säilytä kaikki, mitä siinä on, ja lisää alla oleva `context_servers`-osa.",
+							"Tallenna ja avaa **Settings > AI > MCP Servers**.",
+							"Etsi piste kohdan `grip` vierestä. Vihreä tarkoittaa, että palvelin on käynnissä, ja [työkaluvihjeessä lukee ”Server is active”](https://zed.dev/docs/ai/mcp)."
+						]
+					},
+					{ "code": "{\n  \"context_servers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"Etsimme Zedin ohjeista komentoa, joka tekisi tämän päätteestä, emmekä löytäneet sellaista. Palvelimen voi lisätä myös samalla Settings-sivulla, ja se päätyy samaan tiedostoon."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Mitä pyydät agentilta",
+				"body": [
+					{
+						"list": [
+							"**”Klikkaa Invite ja nauhoita valintaikkuna Gripillä. Käy kentät läpi Tab-näppäimellä ja sulje se sitten Escape-näppäimellä.”** `record_demo` painaa oikeita näppäimiä, joten näet, minne kohdistus menee. Jos se karkaa valintaikkunan taakse, näet senkin. Saat MP4:n ja GIF:n.",
+							"**”Laita luuppi siihen, missä klikkasit Invite-nappia, ja vie se uudelleen.”** Pyöreä luuppi suurentaa sen kohdan, ja [muu sivu pysyy näkyvissä](features/glass-loupe). Agentti kysyy työkalulta `get_project`, mihin sen klikkaus osui, joten sinun ei tarvitse osoittaa.",
+							"**”Jaa se yksityisenä linkkinä.”** `share_project` lähettää videon ja vastaa osoitteella. Sen saavat auki tiimisi ja ne, joille lähetät koko linkin. Sinun pitää olla kirjautunut Gripiin: klikkaa sen kuvaketta valikkorivillä hiiren oikealla ja valitse **Kirjaudu sisään ja jaa linkkejä**."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mitä tapahtuu, kun olet antanut luvan",
+				"body": [
+					"Zed kysyy ennen jokaista työkalua, ellet ole käskenyt sitä olemaan kysymättä. Grip ei kysy toista kertaa. Se avaa sivun ikkunassa, jota et koskaan näe, ja aloittaa vaiheet, joita voi olla yhdessä demossa enintään 30.",
+					"Se ikkuna ei tiedä sinusta mitään. Sinä olet kirjautunut ohjelmaasi, mutta demo ei ole, joten jos sivu on kirjautumisen takana, kirjautuminen kuuluu ensimmäisiin vaiheisiin.",
+					"Ja se on ikkuna verkkosivuille. Agentti ei voi nauhoittaa Zediä eikä Mac-ohjelmaa, jota rakennat sillä."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Piste ei ole vihreä. Mitä nyt?",
+				"answer": "Tarkista, että Grip on Apit-kansiossa ja ettei polussa ole kirjoitusvirhettä. Avaa sitten Grip itse ja käynnistä Zed uudelleen. Kun Zed joutuu käynnistämään Gripin ensin, Gripillä on siihen aikaa noin 20 sekuntia. Jos Grip on jo auki, sillä ei ole väliä."
+			},
+			{
+				"question": "Voinko lisätä Gripin Zedissä vain yhteen projektiin?",
+				"answer": "Voit, projektin tiedostoon `.zed/settings.json`. Zed käynnistää palvelimen sieltä vasta, kun olet [merkinnyt kansion luotetuksi](https://zed.dev/docs/worktree-trust)."
+			},
+			{
+				"question": "Voinko sallia nauhoittamisen enkä mitään muuta?",
+				"answer": "Zedin lupasäännöt annetaan työkalu kerrallaan, ja tämän nimi on `mcp:grip:record_demo`. Muista, että sekin lähettää videon verkkoon, kun agentti pyytää siltä linkkiä."
+			}
+		],
+		"related": ["agents/windsurf", "agents/claude-code", "use/pull-request-demo"],
+		"audiences": ["agents", "developers"],
+		"close": "Tarkista, minne Tab vie"
+	}
+}

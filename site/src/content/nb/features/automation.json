@@ -1,0 +1,244 @@
+{
+	"agent-demos": {
+		"title": "Agenten din filmer endringen den har gjort",
+		"description": "KI-agenten din kan ta opp en demo av nettappen din. Grip er en MCP-server, og record_demo klikker seg gjennom siden og lager en MP4 og en GIF.",
+		"lede": "I pull requesten står det at filteret er blitt bedre. For å finne ut hva det betyr, må du legge fra deg det du holder på med, sjekke ut branchen og starte appen. Eller så lar du agenten som skrev det, vise deg det. Be om en demo, så bruker den `record_demo` i Grip til å åpne siden, klikke seg gjennom det nye filteret og levere en MP4 og en GIF.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Slik ber du om en demo",
+				"body": [
+					{
+						"steps": [
+							"Legg til Grip i agenten din én gang. Linjen du skal kopiere, ligger i Innstillinger, under Agenter.",
+							"Ha appen din i gang, for eksempel på localhost.",
+							"Si det til agenten: «Film det nye filteret med Grip og legg videoen i pull requesten.»",
+							"Se på videoen før alle andre gjør det."
+						]
+					},
+					"For Claude Code er det denne linjen:",
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					{
+						"list": [
+							"**Hold deg til én ting.** En demo kan ha opptil 30 trinn, og et halvt minutt er mer enn nok til én endring.",
+							"**Har du rettet noe etter reviewen?** Gi agenten lenken til den første demoen. Den nye videoen legger seg bak den samme lenken, så pull requesten trenger ingen ny kommentar.",
+							"**Trinnene kan ha navn.** De blir til kapitler på lenken, for eksempel «Filtrer etter dato».",
+							"**Zoomene kommer fra innstillingene dine.** Demoen zoomer når [autozoom](features/auto-zoom) er på i Innstillinger, og den er av til du slår den på. Den starter på «Lett», og der blir en side i standardstørrelsen, 1440 ganger 900, vist uten zoom. «Balansert» zoomer til 1.3×, og «Nær» til 1.65×. Er autozoom av, kan du fortsatt be agenten legge til en zoom og eksportere videoen på nytt."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Hvem det passer for",
+				"body": [
+					{
+						"list": [
+							"[**Deg som koder med agenter**](for/agents). Agenten sier at den er ferdig. Du ser filteret gjøre jobben sin i tolv sekunder, så leser du diffen, og du er fortsatt i den samme chatten.",
+							"[**Utviklere**](for/developers). Du er dypt nede i en annen fil. Siden som blir filmet, dukker aldri opp på skjermen din, og den har sin egen musepeker, så din blir stående der du slapp den.",
+							"[**Vedlikeholdere av åpen kildekode**](for/open-source-maintainers). En du aldri har møtt, sender inn en ny datovelger. Øverst ligger det et klipp, og du ser at den er feil i ukevisningen før du har sjekket ut en eneste linje.",
+							"[**Testere og QA**](for/qa). Demoen er en liste: klikk her, skriv det, vent på «Lagret». Etter rettelsen kjører agenten den samme listen, og du kan sammenligne to videoer av de samme trinnene."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Slik virker det under panseret",
+				"body": [
+					"Grip åpner siden i et vindu som aldri vises, og henter bildet rett fra det. Skrivebordet, meldingene og de andre fanene dine kan ikke komme med, for det er ikke skjermen som blir filmet. Derfor trenger Grip heller ikke tillatelsen Skjerm- og systemlydopptak til dette.",
+					"Klikkene og tastetrykkene er ekte. Musepekeren beveger seg som en hånd ville gjort: En knapp langt unna tar lengre tid å nå enn en i nærheten, og banen svinger litt. Skrivingen går i rundt tolv bokstaver i sekundet, litt ujevnt.",
+					"Før et klikk ruller Grip knappen frem og venter til ingenting dekker den og den står stille. Tar det mer enn 10 sekunder, stopper demoen. Agenten får trinnet, grunnen og et bilde av siden, og Grip tar ikke vare på noe av det opptaket. Når alt går bra, får agenten ett enkeltbilde for hvert trinn, så den kan se på det den har filmet.",
+					"Hver demo starter utlogget, for vinduet glemmer informasjonskapslene sine hver gang. Må man logge inn i appen din, er innloggingen en del av trinnene, så lag en testkonto til det.",
+					"Agenten kan bare filme nettsider. En Mac-app, skrivebordet eller en telefon må du fortsatt ta opp selv. Det er ingen lyd heller, men demoen er et vanlig Grip-prosjekt, så du kan åpne den og [snakke over den](features/voiceover)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Hvilke agenter kan gjøre dette?",
+				"answer": "Claude Code, Codex, Grok Build (tidligere Cursor) og alle andre apper som snakker [MCP](glossary/mcp-server). Har din bare et skall, kan den kjøre [grip-kommandoen](features/automation)."
+			},
+			{
+				"question": "Havner videoen på nettet?",
+				"answer": "Bare når du ber om en lenke, og da må Grip være logget inn. Uten lenke får du to filer på Macen, i mappen du eksporterte til sist, eller på skrivebordet hvis du ikke har eksportert noe ennå."
+			},
+			{
+				"question": "Hva skjer når siden spør «Er du sikker?»",
+				"answer": "Er det nettleserens egen boks, blir svaret nei, og boksen vises aldri i videoen. En dialog som er en del av siden din, virker som en hvilken som helst annen knapp."
+			},
+			{
+				"question": "Hva trenger jeg?",
+				"answer": "En Mac med Apple-chip og macOS 15 eller nyere. Grip er gratis og har åpen kildekode."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "features/agent-editing"],
+		"audiences": ["agents", "developers", "open-source-maintainers", "qa"]
+	},
+	"agent-editing": {
+		"title": "Be agenten din klippe videoen",
+		"description": "Rediger et skjermopptak med Claude eller en annen KI-agent på Mac. Via MCP klipper den bort alle «um», zoomer og tekster, og du kan angre hver runde.",
+		"lede": "Du hadde ikke tenkt å redigere det opptaket. Det har ligget der siden tirsdag, med elleve «um» og en lang ventetid mens en side laster. Så si det til agenten: klipp bort alle «um», zoom inn på eksportknappen, legg til undertekster. (Norsk tale kan Grip dessverre ikke tekste.) Endringene lander i den åpne editoren mens du ser på, og `⌘Z` angrer hele runden.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "En agent i en terminal blir bedt om å klippe bort fyllordene i et Grip-prosjekt, zoome inn på et klikk og slå på undertekster. I editoren ved siden av lander kuttene og zoomen på tidslinjen, og så spilles den ferdige videoen av.",
+			"caption": "Beskjeden står til venstre. Tidslinjen til høyre gjør som den sier."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Slik gir du jobben videre",
+				"body": [
+					{
+						"steps": [
+							"Legg til Grip i agenten din én gang. Linjen du skal kopiere, ligger i Innstillinger, under Agenter.",
+							"Åpne opptaket i editoren i Grip, og la det stå åpent.",
+							"Si hva du vil ha: «Klipp bort alle ‘um’, kort ned pausene, zoom inn på eksportknappen og legg til undertekster.»",
+							"Spill av videoen. Liker du den ikke, trykker du på `⌘Z` eller sier hva som skal endres.",
+							"Be om MP4-en eller en lenke."
+						]
+					},
+					{
+						"list": [
+							"**Gi agenten manuset hvis du har et.** Da stemmer undertekstene med det, også navn og kommaer.",
+							"**Pek med ord.** «Zoom inn når jeg sier priser» holder. Agenten får hvert ord med tidspunktet sitt og hvert klikk med plasseringen sin.",
+							"**De første undertekstene tar lengre tid.** Grip laster ned talemodellen sin én gang, rundt 670 MB, og etter det blir de skrevet på Macen din."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Hvem det passer for",
+				"body": [
+					{
+						"list": [
+							"[**Deg som koder med agenter**](for/agents). Du skriver én linje om alle «um» og eksportknappen og går tilbake til koden. Neste gang du ser opp, er videoen klippet.",
+							"[**Sologründere**](for/founders). Klippet til endringsloggen blir redigert mens du svarer på e-post. Du angrer på et av kuttene, så du ber om å få biten tilbake, og der er den, for opptaket har aldri endret seg.",
+							"[**Produktledere**](for/product-managers). Det ligger ni kommentarer på lenken, og tre av dem handler om den samme skrivefeilen i en undertekst. Agenten din leser alle sammen, retter underteksten, deler den nye versjonen og svarer på hver enkelt.",
+							"[**Videoskapere**](for/creators). Du leste fra et manus, og likevel skrev undertekstene navnet på gjesten din på to måter. Lim inn manuset, så staves det likt i alle sammen."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Slik virker det under panseret",
+				"body": [
+					"Agenten sier hva den vil ha, og Grip finner ut hvordan. «Klipp bort alle ‘um’» kjører den samme koden som knappen i fanen Transkripsjon. Hvis et kutt ville havnet midt i et ord, flytter det seg til kanten av ordet.",
+					"Vi delte det slik for at en liten modell skal ha mindre å gjøre feil. Den slipper å telle ord for å finne en «um». Når den skal klippe eller zoome et sted den selv har valgt, er det fortsatt den som velger sekundene. [Vi har skrevet et innlegg om det](blog/small-models-make-the-same-video).",
+					"Etter hver runde svarer Grip med det som fortsatt er galt: en zoom som er for kort til at noen rekker å lese, eller et kamera som fortsatt beveger seg når det kommer et kutt. Rettelsen står rett ved siden av, og agenten kan sende den rett tilbake. Den kan også be om et hvilket som helst enkeltbilde fra den ferdige videoen og se på sitt eget arbeid.",
+					"Endringene i én runde kommer samtidig. Gir én av dem ikke mening, blir ingen av dem gjort, og agenten får vite hvilken det var.",
+					"La endelig editoren stå åpen. Når prosjektet er lukket, skriver agenten rett i filen, og da har `⌘Z` ingenting å angre etterpå.",
+					"Agenten kan klippe, endre hastigheten, zoome og ta seg av undertekstene. Bakgrunnsbildet, musikken, maskene og kameraoppsettet er fortsatt din jobb. Og den har ingen mulighet til å slette et opptak."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Får KI-selskapet opptaket mitt?",
+				"answer": "Grip gir agenten transkripsjonen, klikkene dine og enkeltbildene den ber om, og agentappen sender dem til modellen sin. Hvis ingen utenfor får se den skjermen, må du redigere selv."
+			},
+			{
+				"question": "Hvilke agenter virker det med?",
+				"answer": "Claude Code, [Claude Desktop](agents/claude-desktop), Codex, Grok Build (tidligere Cursor) og andre apper som snakker [MCP](glossary/mcp-server)."
+			},
+			{
+				"question": "Kan agenten ta opp skjermen for meg?",
+				"answer": "Nei, det er du som starter opptaket. Det eneste den filmer alene, er [en nettside](features/agent-demos)."
+			},
+			{
+				"question": "Trenger jeg en konto i Grip?",
+				"answer": "Ikke for å redigere eller eksportere. Du logger inn når du vil ha en lenke, eller når agenten skal svare på kommentarene på en."
+			},
+			{
+				"question": "Hva kjører Grip på?",
+				"answer": "En Mac med Apple-chip og macOS 15 eller nyere. Grip er gratis, og hva agenten din koster, bestemmer de som lager den."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "agents/claude-desktop", "blog/small-models-make-the-same-video"],
+		"audiences": ["agents", "founders", "product-managers", "creators"]
+	},
+	"automation": {
+		"title": "Styr Grip fra et skript, Raycast eller terminalen",
+		"description": "En skjermopptaker for Mac med kommandolinje. Kommandoen grip filmer en nettside fra en JSON-fil, og en grip://-lenke åpner opptakeren fra Raycast.",
+		"lede": "Den samme siden og de samme ni klikkene, for hver versjon. Ved den fjerde klikker du litt fortere, og ved den sjette hopper du over et trinn. Skriv ned klikkene én gang. Kommandoen `grip` filmer dem fra en fil i repoet ditt, og en `grip://`-lenke åpner opptakeren fra Raycast, Snarveier eller en testplan.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Dette skriver du",
+				"body": [
+					"Kommandoen følger med appen. Dette viser alt den kan:",
+					{ "code": "/Applications/Grip.app/Contents/Resources/grip" },
+					{
+						"steps": [
+							"Legg en lenke til den i en mappe på `PATH`, så holder det å skrive `grip`.",
+							"Lagre siden og klikkene som `demo.json`.",
+							"Kjør `grip record_demo < demo.json`.",
+							"Hent filbanene til MP4-en og GIF-en fra det den skriver ut."
+						]
+					},
+					"En liten `demo.json` ser slik ut:",
+					{ "code": "{\n  \"url\": \"http://localhost:5173\",\n  \"steps\": [\n    { \"type\": \"Ship it\", \"into\": \"#task\", \"say\": \"Add a task\" },\n    { \"click\": \"text=Add task\" },\n    { \"wait\": \"text=\\\"Ship it\\\"\" }\n  ]\n}" },
+					"Lenkene virker overalt der du kan åpne en URL. I et skall gjør du det med `open`:",
+					{ "code": "open \"grip://record?mode=area\"\nopen \"grip://stop\"\nopen \"grip://open?path=/Users/me/Movies/Demo.grip\"" },
+					{
+						"list": [
+							"**`grip://record` åpner overlegget.** Du trykker fortsatt på `↩︎` for å starte. Modusen kan være `area`, `window`, `display` eller `device`, og uten en modus får du den du brukte sist.",
+							"**`grip://stop` stopper opptaket,** akkurat som hurtigtasten din gjør."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Hvem det passer for",
+				"body": [
+					{
+						"list": [
+							"[**Utviklere**](for/developers). Skriptet som slipper en ny versjon, filmer den også. Noen har gitt knappen et nytt navn, så trinn 3 finner den ikke, og skriptet stopper med en feil. Bedre der enn i versjonsnotatene.",
+							"[**Deg som koder med agenter**](for/agents). Agenten din har et skall og ingen MCP. Den kjører `grip get_project`, leser JSON-en og begynner å klippe.",
+							"[**Testere og QA**](for/qa). Trinn 1 i testplanen forklarte hvilken modus man skulle velge. Nå er det en lenke med `mode=window` i. Folk klikker på den og tar opp.",
+							"[**Vedlikeholdere av åpen kildekode**](for/open-source-maintainers). Demoen i README-en din er en JSON-fil ved siden av koden. Verktøylinjen endrer seg, du kjører kommandoen på nytt, og så har du en ny GIF å legge der."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Slik virker det under panseret",
+				"body": [
+					"`grip` er et kort skallskript inne i appen. Det leverer kallet ditt til Grip på samme måte som kallet fra en agent kommer dit, så begge har de samme verktøyene. Det bruker bare det som finnes på alle Macer, og du trenger ikke Node.",
+					"Hvis Grip ikke er i gang, starter kommandoen appen på menylinjen og gir den opptil 20 sekunder. Det åpnes ikke noe vindu.",
+					"Kommandoen skriver ut svaret, og etter det dataene som JSON. Bilder havner i en midlertidig mappe, og du får filbanene. Exit-koden er 0 når kallet gikk bra, 1 når det feilet, og 2 når det er en skrivefeil i JSON-en din.",
+					"Én ting kommer du til å snuble i når du skriver skript. Et kall tar aldri mer enn 45 sekunder, for agentapper slutter å vente etter rundt et minutt. En lengre demo svarer med en `id` og tilstanden `running`, og det er også exit-kode 0. Kall `grip export_status` med den samme `id` til tilstanden er `done`.",
+					"Hent filbanen fra svaret også. En eksport erstatter aldri en fil, så den andre `Demo.mp4` får et nummer.",
+					"Ingen kommando starter et opptak av skjermen din uten at noen er der. `record_demo` filmer nettsider, og `grip://record` venter på deg."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kan en lenke på en nettside starte et opptak?",
+				"answer": "Nei. Det meste `grip://record` kan gjøre, er å åpne overlegget. Ingenting blir tatt opp før du trykker på `↩︎`."
+			},
+			{
+				"question": "Hvordan setter jeg det opp i Raycast?",
+				"answer": "Du lagrer `grip://`-lenken der og gir den en hurtigtast. [Denne veiledningen](guides/how-to-start-a-screen-recording-from-raycast) har trinnene."
+			},
+			{
+				"question": "Kjører det på en byggeserver med Linux?",
+				"answer": "Nei. Du trenger en Mac med Apple-chip, macOS 15 eller nyere og Grip installert."
+			},
+			{
+				"question": "Kan kommandoen klippe og eksportere også?",
+				"answer": "Ja. Alt en agent kan gjøre, er en kommando, for eksempel `grip export_project`. [Redigering med agenten](features/agent-editing) viser hva du kan klippe på den måten."
+			}
+		],
+		"related": ["guides/how-to-start-a-screen-recording-from-raycast", "guides/how-to-record-a-web-demo-from-the-terminal", "features/agent-demos"],
+		"audiences": ["developers", "agents", "qa", "open-source-maintainers"]
+	}
+}

@@ -34,10 +34,15 @@ The editor where users cut, speed up, and direct the video.
   Q and W follow the same tracks: with items selected they delete only those items' part before or after the playhead, with no ripple; with nothing selected they ripple in the clip under it, and the voiceover over that part goes with it.
   ⌫ and ⌦ do what X does, as in any Mac app: either one doing nothing reads as an editor that ignores its own platform.
   Shortcuts stay inactive while a text field has focus.
+  A letter goes by what a Latin layout types, and by the key's place on any other: the typed sign alone cannot tell, since "," is on M in AZERTY and on Q in Bulgarian.
+  A sign is itself where a command has it, and its key's digit or place where none does: AZERTY types "'" on 4, "French - PC" has its only "-" on 6, and German has "+" on the place of "]".
+  With ⌘ held, macOS drops ⇧ from what a US keyboard types, among others: ⇧⌘+ arrives as "=".
+  While an input method composes, no handler sees its keys (`src/main.ts`): Enter there confirms the text, and ran the first command of ⌘K.
+  One that composes in a window of its own never sets `isComposing`: its Enter shows only as key code 229.
 - Undo and redo cover every edit and return the playhead to the source moment it was on at that step, an edit made while playing included.
   Undoing a ripple delete puts it back inside the clip that returns, not at the far end of it, so the view stays on what came back.
   While playing, undo and redo keep the playhead on the frame it plays instead: what is heard carries on rather than jump back.
-  Timing edits keep the playhead on the source moment it shows.
+  Timing edits keep the playhead on the source moment it shows, in the copy of a duplicated clip it is in.
 - Dragging items and resizing leave the playhead in place, and a dragged edge tracks the pointer exactly, on sped-up clips too.
   Trimming a clip edge shows the frame at the edge in the preview as it moves, source being trimmed back in included, so no cut is blind.
   An edge dragged out into the source of the clip next to it in the output takes it over: that clip gives way, down to its shortest, and the split between them stays under the pointer at either clip's speed.

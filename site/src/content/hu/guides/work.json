@@ -1,0 +1,681 @@
+{
+	"github-readme-video-size": {
+		"title": "Mekkora videó fér bele egy GitHub README-be?",
+		"description": "Egy GitHub README-be ingyenes csomagban 10 MB-os videó fér, fizetősben 100 MB-os. A GIF 10 MB lehet. Így tegyél bele olyan MP4-et, ami belefér.",
+		"lede": "10 MB-os, ha a repó tulajdonosa a GitHub ingyenes csomagját használja. Fizetős csomagban 100 MB is lehet egy videó. A GIF mindkettőben megáll 10 MB-nál. Ez arra a fájlra igaz, amit a szövegbe töltesz fel. Ha a GIF-et Gittel commitolod, nagyobb is lehet, de akkor mindenkinek le kell töltenie, aki megnyitja a README-det.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Deployok listája. A kép ráközelít, ahogy egy nagy fekete kurzor a Deploy gombra siklik, és rákattint, aztán továbbmegy a build állapotához, amely épp Ready lesz.",
+			"caption": "Ugyanez a demó nyitja a mi README-nket is, nagyjából 2 MB-os fájlként."
+		},
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Mit fogad el a GitHub",
+				"body": [
+					{
+						"table": {
+							"head": ["Mit töltesz fel", "Határ"],
+							"rows": [
+								["Videó, a tulajdonos csomagja ingyenes", "10 MB"],
+								["Videó, a tulajdonos csomagja fizetős", "100 MB"],
+								["Kép vagy GIF", "10 MB"]
+							],
+							"source": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files",
+							"checked": "2026-12-26"
+						}
+					},
+					"A videó lehet MP4, MOV vagy WebM. A GitHub a [H.264-et](glossary/h264) ajánlja, mert hogy ezen kívül mi játszódik le, az a böngészőn múlik.",
+					"Magában a repóban lévő fájlra más határok vonatkoznak:",
+					{
+						"list": [
+							{
+								"text": "**A github.com oldalon feltöltve:** legfeljebb 25 MiB.",
+								"source": "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github",
+								"checked": "2026-12-26"
+							},
+							{
+								"text": "**Gittel pusholva:** a GitHub mindent letilt, ami 100 MiB-nál nagyobb.",
+								"source": "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github",
+								"checked": "2026-12-26"
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "gif",
+				"title": "GIF vagy videó",
+				"body": [
+					"A GIF képnek számít. Commitolod, egyetlen Markdown-sor megjeleníti, és kattintás nélkül mozog, hacsak az olvasó [ki nem kapcsolta az automatikus lejátszást](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings). Néhány néma másodperchez mi a GIF-et választanánk, és [itt megnézheted, hogyan készül](use/readme-gif).",
+					"Videó akkor jobb, ha a hangodat is hallaniuk kell, vagy ha a demó nagyjából 15 másodpercnél hosszabb. A GitHub 2021 óta [enged videót feltölteni a README-kbe](https://github.blog/changelog/2021-05-13-video-uploads-now-generally-available/).",
+					"A mi README-nk megint másképp csinálja. A hat mozgóképe egyenként 2-3 MB-os AVIF-fájl: `ffmpeg` készítette őket, és a szöveg mellé vannak commitolva. A GitHub dokumentációja nem említi az AVIF-ot a formátumok között, ezért mielőtt lemásolsz minket, próbáld ki egy branchen."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Csinálj 10 MB alatti MP4-et",
+				"body": [
+					{
+						"steps": [
+							"Vedd fel a demót, állítsd le a Grip gyorsbillentyűjével, és kattints a **Szerkesztés** gombra a kártyán.",
+							"Nyomj `⇧⌘E`-t. A „Formátum” maradjon MP4, a „Kodek” maradjon H.264, a „Mérethatár” pedig legyen 10 MB.",
+							"Válaszd a **Mentés másként** lehetőséget, és tedd a fájlt az íróasztalra.",
+							"Nyisd meg a README-t a github.com oldalon, kattints a ceruzára, és húzd a fájlt oda, ahol látni szeretnéd.",
+							"A GitHub beír egy címet: hagyd külön sorban. Nézd meg az előnézetet, aztán commitolj."
+						]
+					},
+					"A kártyán van **Másolás** gomb is, de az inkább chatbe való. 20 MB alatt tartja a videót, így egy hosszabb felvétel túl nagy lehet az ingyenes csomaghoz."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "A QuickTime Playerrel",
+				"body": [
+					"Nyisd meg a felvételt, válaszd a Fájl > Exportálás mint menüpontot, azon belül pedig a 720p-t. Egy H.264-es .mov fájlt kapsz, és ilyet a GitHub is elfogad. Méretet nem írhatsz be, ezért nézd meg a fájlt a Finderben. Ha még mindig 10 MB fölött van, vágj le belőle, és exportáld újra.",
+					{
+						"link": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac",
+						"text": "Az Apple oldala arról, hogyan exportálsz a QuickTime Playerből"
+					}
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Milyen hosszú lehet a videó?",
+				"answer": "A GitHub csak méretet ad meg, hosszt nem. 10 MB-os határral a Grip nagyjából 1 perc 20 másodpercig marad 1080p-ben. Utána kisebb lesz a kép, 5 és fél perc fölött pedig [már sehogy sem fér bele](features/file-size)."
+			},
+			{
+				"question": "GitHub-fiók nélkül is meg lehet nézni?",
+				"answer": "Nyilvános repóban igen. Az oda feltöltött fájlok bejelentkezés nélkül is megnyílnak. Privát repóban csak az látja őket, akinek van hozzáférése."
+			},
+			{
+				"question": "Commitolhatom az MP4-et, és mutathatok rá linkkel?",
+				"answer": "Commitolni commitolhatod, de a GitHub dokumentációja nem írja, hogy így le is játszódik a README-ben. Azt viszont írja, hogy feltöltheted, úgyhogy csináld úgy."
+			}
+		],
+		"related": ["use/readme-gif", "features/gif-export", "guides/video-size-limits"],
+		"audiences": ["open-source-maintainers", "developers"]
+	},
+	"github-pull-request-video-size": {
+		"title": "Mekkora videó fér bele egy GitHub pull requestbe?",
+		"description": "GitHub pull requestbe 10 MB-os videó fér, vagy 100 MB-os, ha a repó tulajdonosa fizet. Egy GitHub issue-hoz ugyanígy csatolsz képernyőfelvételt.",
+		"lede": "Ha a repó olyasvalakié, aki a GitHub ingyenes csomagját használja, 10 MB-os. Ha a tulajdonos fizet, akkor 100 MB-os is lehet, bár nem mindenkinek, aki ott hozzászól. A GIF egyik esetben sem mehet 10 MB fölé. Az issue-k ugyanígy működnek, úgyhogy ezt elég egyszer megjegyezned.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Mit fogad el a GitHub",
+				"body": [
+					{
+						"table": {
+							"head": ["Mit csatolsz", "Határ"],
+							"rows": [
+								["Videó, a tulajdonos csomagja ingyenes", "10 MB"],
+								["Videó, a tulajdonos csomagja fizetős", "100 MB"],
+								["Kép vagy GIF", "10 MB"],
+								["Más fájl, például ZIP", "25 MB"]
+							],
+							"source": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files",
+							"checked": "2026-12-26"
+						}
+					},
+					"Fizetős repóban akkor mehetsz 10 MB fölé, ha tagja vagy a szervezetnek, ha külső közreműködő vagy benne, vagy ha te magad is fizetsz a GitHubért. Ha a saját ingyenes fiókodból küldesz javítást egy cégnek, 10-zel számolj.",
+					"Az MP4, a MOV és a WebM is mehet, és a GitHub a [H.264-et](glossary/h264) ajánlja. És igen, egy 20 MB-os videót becsomagolhatsz ZIP-be, és azt is csatolhatod. Csak hát a reviewernek le kellene töltenie és ki kellene csomagolnia, és nem fogja."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Csatolj olyan MP4-et, ami belefér",
+				"body": [
+					{
+						"steps": [
+							"A felvétel után kattints a **Szerkesztés** gombra a kártyán.",
+							"Nyomj `⇧⌘E`-t, és a „Mérethatár” legyen 10 MB.",
+							"Válaszd a **Mentés másként** lehetőséget, és mentsd a fájlt az íróasztalra.",
+							"Húzd a fájlt a leírásba, és várd meg, amíg a címe megjelenik a szövegben."
+						]
+					},
+					"Innentől a `⌘E` ugyanezt az exportálást ismétli meg, mérethatárral együtt.",
+					"Ha a módosítás pár másodperc alatt megmutatható, hagyd ki a szerkesztőt. Kattints a **GIF** gombra a kártyán, várd meg a pipát, és húzd az előnézetet a leírásba. Az eleve 10 MB alatt van."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "A Mac saját felvevőjével",
+				"body": [
+					"A `⇧⌘5` .mov fájlt ment, és ha elég kicsi, úgy húzhatod be, ahogy van. macOS 26-on vagy újabbon egyes Maceken [formátumot is választhatsz](https://support.apple.com/102618). Az SDR-t válaszd, az H.264. A HDR [HEVC-ben](glossary/hevc) készül, és azt a reviewer böngészője nem biztos, hogy lejátssza."
+				]
+			},
+			{
+				"id": "terminal",
+				"title": "A Terminálból vagy az ügynöködtől",
+				"body": [
+					{ "code": "gh pr comment 214 --attach demo.mp4" },
+					"Ehhez push hozzáférés kell a repóhoz. Ha a szöveg közepére szánod a videót, tedd oda ezt, külön bekezdésbe, és csatold ugyanazt a fájlt:",
+					{ "code": "![](demo.mp4)" },
+					"[A GitHub lejátszót csinál belőle](https://docs.github.com/en/github-cli/github-cli/attaching-files-with-github-cli). Mondat közben csak egy link lesz.",
+					"Ha az ügynöködnek megvan a Grip, [fel tudja venni a módosítást](features/agent-demos), és ezt a parancsot is lefuttatja helyetted. Mérethatárt nem tud beállítani, ezért egyetlen folyamatot kérj tőle, 30 másodpercnél rövidebbet, és nézesd meg vele, mekkora lett a fájl.",
+					"Vagy mondd neki, hogy tegyen egy Grip-linket a leírás tetejére. A review után felveszi a javítást is, és az új videó ugyanarra a linkre kerül. Ez a link 90 napig él. Ha valaki jövőre is látni szeretné ezt a módosítást, csatold a fájlt."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ki láthatja a videót egy privát repóban?",
+				"answer": "Akinek van hozzáférése a repóhoz, más senki. Nyilvános repóban bárki megnyithatja a fájlt, bejelentkezés nélkül."
+			},
+			{
+				"question": "Eltűnik a fájl, ha kitörlöm a szövegből?",
+				"answer": "Ne számíts rá. A GitHub abban a pillanatban feltölti, amikor csatolod, még mielőtt bármit elküldenél, és az oldala nem írja, hogyan lehet visszavonni. Úgyhogy nézd végig egyszer a videót, mielőtt behúzod."
+			},
+			{
+				"question": "Adhatok alternatív szöveget egy videóhoz?",
+				"answer": "A GitHub parancssori eszközével nem, az csak képekhez tud ilyet. Írj a videó fölé egy mondatot arról, mi történik benne."
+			}
+		],
+		"related": ["use/pull-request-demo", "use/pull-request-walkthrough", "features/file-size"],
+		"audiences": ["developers", "agents"]
+	},
+	"linear-video-size": {
+		"title": "Mekkora videó fér bele egy Linear-hibajegybe?",
+		"description": "A Linear a Free csomagban 10 MB-os feltöltést enged, a fizetősekben nincs határ. Így csatolj videót egy hibajegyhez, és így marad kicsi a képernyőfelvétel.",
+		"lede": "A Linear árlistája szerint a Free csomagban 10 MB, a fizetősekben korlátlan a fájlfeltöltés. Ha tehát fizet a céged, húzd be, amit felvettél, akármekkora. Ha nem, maradj 10 MB alatt, ami nagyjából 80 másodpercnyi képernyő 1080p-ben. Egy hibához ez bőven elég, ha közvetlenül előtte indítod a felvételt.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Mit fogad el a Linear",
+				"body": [
+					{
+						"table": {
+							"head": ["Csomag", "Fájlfeltöltés"],
+							"rows": [
+								["Free", "10 MB"],
+								["Basic, Business és Enterprise", "Korlátlan"]
+							],
+							"source": "https://linear.app/pricing",
+							"checked": "2026-12-26"
+						}
+					},
+					"Az árlista ennyit ír. Azt nem, hogy a 10 MB egy fájlra vonatkozik, vagy az összesre együtt.",
+					"Ha e-mailben veszel fel hibajegyet, [az e-mail 25 MB lehet](https://linear.app/docs/creating-issues). A nagyobb nem érkezik meg.",
+					"A Linear dokumentációja egyetlen videóformátumot sem nevez meg. Mi MP4-et küldenénk, [H.264](glossary/h264) kodekkel, és a Grip is ezt készíti, hacsak át nem állítod."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Vidd a klipet 10 MB alá",
+				"body": [
+					{
+						"steps": [
+							"Vedd fel a hibát, állítsd le a Grip gyorsbillentyűjével, és kattints a **Szerkesztés** gombra a kártyán.",
+							"Vágd ki az elejét, ahol még minden rendben van. A `C` kettévág a lejátszófejnél, az `X` pedig törli a kijelölt klipet.",
+							"Nyomj `⇧⌘E`-t, a „Mérethatár” legyen 10 MB, és válaszd a **Mentés másként** lehetőséget.",
+							"A hibajegyben írj be egy `/` jelet, és válaszd az **Insert media** pontot."
+						]
+					},
+					{ "link": "https://linear.app/docs/editor", "text": "A Linear oldala a szerkesztőjéről" },
+					"Ha a hibáig négy percet kell kattintgatni, [azt a részt pörgesd át 8×-os sebességgel](features/speed). Így csak 30 másodperc, és a fájl még mindig belefér.",
+					"A Free csomagban óvatosan a kártya **Másolás** gombjával, mert akár 20 MB-os fájl is lehet belőle. A **GIF** 10 alatt marad, és azt is beillesztheted."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "A QuickTime Playerrel",
+				"body": [
+					"A `⇧⌘5` felvételét is kisebbre veheted. Nyisd meg a QuickTime Playerben, válaszd a Fájl > Exportálás mint menüpontot, azon belül a 720p-t, aztán nézd meg a méretét a Finderben. 480p is van ott, de [az legfeljebb 640 × 480 pixel](https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac), és azon már nem olvasol el egy hibaüzenetet."
+				]
+			},
+			{
+				"id": "who",
+				"title": "Ki nyithatja meg a fájlt",
+				"body": [
+					"Amit feltöltesz, a Linear privát tárhelyére kerül, és [csak bejelentkezve lehet megnyitni](https://linear.app/developers/file-storage-authentication.md). A csapatodon belül ezt senki sem veszi észre. De ha kimásolod a fájl címét, és elküldöd egy beszállítónak, nem tudja megnézni.",
+					"Neki magát a videót küldd el, vagy [egy Grip-linket](features/share-links). Azt 90 napig fiók nélkül is megnyithatja."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Betehetek helyette egy linket a hibajegybe?",
+				"answer": "Igen, és akkor a 10 MB nem számít. Kattints a **Link** gombra a kártyán, és illeszd be. Ott másodpercre pontosan hozzá lehet szólni, de ezek a hozzászólások a videó oldalán maradnak, a Linearben nem jelennek meg."
+			},
+			{
+				"question": "Lejátszódik egy YouTube-videó a hibajegyben?",
+				"answer": "Igen. [A Linear YouTube-integrációjával](https://linear.app/integrations/youtube) a beillesztett linkből olyan videó lesz, amit ott helyben lejátszhatsz."
+			},
+			{
+				"question": "Milyen hosszú lehet egy videó?",
+				"answer": "A Linear dokumentációja nem ad meg hosszt, így a Free csomagban a 10 MB dönt. Ebbe a Grip nagyjából 5 és fél percet tud belesűríteni, kisebb képpel."
+			}
+		],
+		"related": ["use/show-the-flow-you-want", "guides/jira-video-size", "features/file-size"],
+		"audiences": ["product-managers", "developers"]
+	},
+	"jira-video-size": {
+		"title": "Mekkora videó fér bele egy Jira-hibajegybe?",
+		"description": "A Jirában egy csatolmány alapból legfeljebb 1 GB lehet. Csatolj képernyőfelvételt MP4-ben, MOV-ban vagy WebM-ben, és figyelj az ingyenes oldal 2 GB-jára.",
+		"lede": "A Jirában egy elromlott legördülő menüről is csatolhatsz 1 GB-os videót, hacsak az adminotok át nem állította. A tiéd a közelébe sem ér majd. Amibe beleütközhetsz, az az ingyenes csomag, ahol az összes csatolmány együtt 2 GB-ot kap. 20 MB-os klipekből a századik tölti meg, és addigra senki sem emlékszik, ki töltötte fel az elsőt.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Mit fogad el a Jira",
+				"body": [
+					{
+						"table": {
+							"head": ["Mi", "Határ"],
+							"rows": [
+								["Egy fájl", "1 GB, vagy amit az adminotok beállított"],
+								["Minden fájl, Free csomag", "Apponként 2 GB"],
+								["Minden fájl, Standard csomag", "Apponként 250 GB"],
+								["Minden fájl, Premium csomag", "Korlátlan"],
+								["Fájlok egy hibajegyen", "2000"]
+							],
+							"source": "https://support.atlassian.com/jira-software-cloud/docs/add-an-attachment-to-an-issue/",
+							"checked": "2026-12-26"
+						}
+					},
+					"Az első számot egy admin [2 GB-ra emelheti](https://support.atlassian.com/jira-cloud-administration/docs/configure-file-attachments/), feljebb nem. Az „apponként” azt jelenti, hogy a Jirának és a Jira Service Managementnek külön-külön jár a 2 GB.",
+					"Az MP4, a MOV és a WebM is rajta van a Jira videótípusainak listáján. A GIF képként szerepel rajta."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Csatolj egy felvételt",
+				"body": [
+					{
+						"steps": [
+							"Vedd fel a hibát a Grippel, és állítsd le a gyorsbillentyűddel.",
+							"Kattints a **Másolás** gombra a kártyán, és várd meg a pipát.",
+							"Húzd át az előnézetet a kártyáról a hibajegyre."
+						]
+					},
+					"Ez egy 20 MB alatti MP4, és a szerkesztőt meg sem nyitottad. Ingyenes oldalon viszont megéri megnyitni. Kattints a **Szerkesztés** gombra, nyomj `⇧⌘E`-t, és a „Mérethatár” legyen 5 MB. Így 400 klip fér oda, ahová eddig 100, és 39 másodpercnyi képernyő még ekkor is 1080p-ben jön ki.",
+					"Azt a .mov fájlt is behúzhatod, amit a `⇧⌘5` hagy az íróasztalodon. A Jira úgy fogadja el, ahogy van."
+				]
+			},
+			{
+				"id": "names",
+				"title": "Amikor a Jirának a név nem tetszik",
+				"body": [
+					"Ezek egyike sem lehet benne a fájl nevében: `%`, `:`, `$`, `?`, `*`, perjel, fordított perjel vagy idézőjel.",
+					"Egy új Grip-felvétel a dátumról és az időről kapja a nevét, az időben pontokkal, és ezzel nincs is baj. Az exportált fájl viszont a projekt nevét viszi tovább. Legyen a projekt neve mondjuk „Kosár, 50% akció?”, és a Grip a `%` és a `?` jelet is benne hagyja a fájl nevében. Csak a perjelet és a kettőspontot cseréli le. Úgyhogy csatolás előtt nevezd át a fájlt a Finderben."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ugyanez igaz a saját szerverünkön futó Jirára is?",
+				"answer": "Ezek a számok a Jira Cloudra igazak. Ha a céged maga üzemelteti a Jirát, kérdezd meg azt, aki a gondját viseli."
+			},
+			{
+				"question": "Elküldhetem valakinek a videót a hibajegy nélkül?",
+				"answer": "Kimásolhatod a csatolmány linkjét, és aki megnyitja, egy előnézetet lát. Az Atlassian oldala nem írja, működik-e ez azoknak is, akik nincsenek bent az oldalatokon. Egy beszállítónak küldj inkább [Grip-linket](features/share-links), az fiók nélkül is megnyílik."
+			},
+			{
+				"question": "GIF-et vagy MP4-et csatoljak?",
+				"answer": "Kétmásodperces villogáshoz GIF-et. Ha beszélsz a felvételen, csak MP4-et, mert a GIF-nek nincs hangja."
+			}
+		],
+		"related": ["use/bug-report", "guides/linear-video-size"],
+		"audiences": ["qa", "product-managers"]
+	},
+	"slack-video-size": {
+		"title": "Mekkora videót küldhetsz a Slacken?",
+		"description": "A Slackre 1 GB-os fájlt tölthetsz fel, a Slackben felvett klip pedig 5 perces lehet. Így küldj képernyőfelvételt a Slacken, és ennyi ideig marad ott.",
+		"lede": "Fájlonként 1 GB-osat, tagként és vendégként is. De kérlek, ne tedd. Valaki a vonaton fogja megnyitni. Egy 20 MB alatti MP4 ugyanazt a két percet mutatja a képernyődből. Ingyenes munkaterületen pedig a dátumra is gondolj, mert a fájlok 90 nap után eltűnnek szem elől.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Mit fogad el a Slack",
+				"body": [
+					{
+						"table": {
+							"head": ["Mi", "Határ"],
+							"rows": [
+								["Egy fájl", "1 GB"],
+								["Fájlok egy üzenetben", "10"],
+								[
+									"[A Slackben felvett klip](https://slack.com/help/articles/4406235165587-Record-audio-and-video-clips-in-Slack)",
+									"5 perc"
+								],
+								[
+									"[Fájlok, amiket ingyenes munkaterületen látsz](https://slack.com/help/articles/115002422943-Usage-limits-for-free-workspaces)",
+									"Az utolsó 90 nap"
+								],
+								[
+									"[Fájlok, amiket a Slack ingyenes munkaterületen megőriz](https://slack.com/help/articles/115002422943-Usage-limits-for-free-workspaces)",
+									"1 év, aztán törli őket"
+								]
+							],
+							"source": "https://slack.com/help/articles/201330736-Add-files-to-Slack",
+							"checked": "2026-12-26"
+						}
+					}
+				]
+			},
+			{
+				"id": "builtin",
+				"title": "A Slack is fel tudja venni a képernyődet",
+				"body": [
+					"Egy gyors „ezt nézd meg” miatt nem kell másik app.",
+					{
+						"steps": [
+							"A csatornában kattints az üzenetmező pluszjelére, aztán a **Record video clip** pontra.",
+							"Válaszd ki, melyik ablakot osztod meg, és kattints a **Record** gombra.",
+							"Kattints a **Stop Recording** gombra, válassz bélyegképet, és kattints a **Done** gombra.",
+							"Küldd el."
+						]
+					},
+					{
+						"link": "https://slack.com/help/articles/4406235165587-Record-audio-and-video-clips-in-Slack",
+						"text": "A Slack oldala a klipekről"
+					},
+					"A kamerád is benne lehet, és a klipekhez a Slack feliratot is ad."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "A Grippel",
+				"body": [
+					{
+						"steps": [
+							"Nyomd meg a Grip gyorsbillentyűjét, jelöld ki húzással, amit látniuk kell, és nyomj egy `↩︎`-t.",
+							"A leállításhoz nyomd meg újra a gyorsbillentyűt.",
+							"Kattints a **Másolás** gombra a kártyán. Ha megjött a pipa, menj át a Slackbe, és illeszd be."
+						]
+					},
+					"Akkor éri meg, ha levágnád az elejét, vagy ráközelítenél valamire. Ehhez küldés előtt kattints a **Szerkesztés** gombra a kártyán. A kattintásaid így is, úgy is látszanak a videón.",
+					"A **Másolás** 20 MB alatti MP4-et készít. Nagyjából 2 perc 40 másodpercig 1080p-ben marad a felvétel, a hosszabbnak kisebb lesz a képe, tizenegy perc fölött pedig már nem fér bele. A GIF is jó, de [a Slackben le lehet állítani az animációkat](https://slack.com/help/articles/228023907-Manage-animated-images-and-emoji), és akkor a tiéd is csak áll."
+				]
+			},
+			{
+				"id": "free",
+				"title": "Meddig marad ott",
+				"body": [
+					"Ha ingyenes a munkaterületetek, és a videó a havi számlázást magyarázza el, ne hagyd a csatornában. Kiteszed januárban, és májusra már senki sem látja.",
+					"Egy Grip-link sem menti meg, mert az is 90 napig él. Az MP4-et ott tartsd, ahol a leírásaitokat, és annak az oldalnak a linkjét tedd ki."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Milyen hosszú lehet egy videó a Slacken?",
+				"answer": "A Slackben felvett klip 5 perces lehet. Feltöltött fájlhoz a Slack csak méretet ad meg."
+			},
+			{
+				"question": "Miért nem tölthetek fel egy másik céggel közös csatornába?",
+				"answer": "A Slack szerint a Slack Connect-beszélgetésekben korlátozva lehet a feltöltés. Kérdezd meg a munkaterületetek egyik tulajdonosát vagy adminját."
+			},
+			{
+				"question": "Hozzászólhatnak egy pontos pillanathoz?",
+				"answer": "A Slack az egész üzenet alatti szálba teszi a válaszokat. A Grip kártyáján lévő **Link** gombbal viszont [olyan oldalt kapsz](features/share-links), ahol minden hozzászólás annál a másodpercnél áll, amelyikről szól."
+			}
+		],
+		"related": ["features/result-card", "use/skip-the-status-meeting", "guides/discord-video-size"],
+		"audiences": ["remote-teams", "support"]
+	},
+	"discord-video-size": {
+		"title": "Milyen videó fér bele a Discord 20 MB-jába?",
+		"description": "A Discordon ingyenes fiókkal 20 MB lehet egy videó. Így tömöríts egy videót 20 MB alá Macen, és így küldj képernyőfelvételt a Discordon.",
+		"lede": "Nagyjából 2 perc 40 másodpercnyi képernyőfelvétel 1080p-ben, ha a Grip készíti a fájlt. Ha a kép kisebb is lehet, akár 11 perc is belefér. Ingyenes fiókkal fájlonként 20 MB jár, és 2026 augusztusáig csak 10 járt. A Discord még tömörítés előtt nézi meg a méretet, úgyhogy a fájlodnak már eleve kicsinek kell lennie.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Mit fogad el a Discord",
+				"body": [
+					{
+						"table": {
+							"head": ["Ki", "Fájlonként"],
+							"rows": [
+								["Ingyenes fiók", "20 MB"],
+								["Nitro Basic", "50 MB"],
+								["Nitro", "1 GB"],
+								[
+									"[Mindenki a 2. szintű szervereken](https://support.discord.com/hc/en-us/articles/360028038352-Server-Boosting-FAQ)",
+									"50 MB"
+								],
+								[
+									"[Mindenki a 3. szintű szervereken](https://support.discord.com/hc/en-us/articles/360028038352-Server-Boosting-FAQ)",
+									"100 MB"
+								]
+							],
+							"source": "https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ",
+							"checked": "2026-12-26"
+						}
+					},
+					"A Discord néhány felhasználónál nagyobb határokat is próbálgat, úgyhogy a tiéd magasabb is lehet annál, ami a táblázatban áll.",
+					"A MOV és az MP4 is rajta van a gyakori típusok listáján. Az MP4 lehet [H.264](glossary/h264), [HEVC](glossary/hevc) vagy AV1."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Küldj felvételt a Grippel",
+				"body": [
+					{
+						"steps": [
+							"Nyomd meg a Grip gyorsbillentyűjét, jelöld ki húzással, amit mutatnál, és nyomj egy `↩︎`-t.",
+							"Ha végeztél, nyomd meg újra a gyorsbillentyűt.",
+							"Kattints a **Másolás** gombra a kártyán, és várd meg a pipát.",
+							"Illeszd be az üzenetbe."
+						]
+					},
+					"A **Másolás** H.264-es MP4-et készít, és 20 MB alatt tartja. Ha hosszú a felvétel, előbb másodpercenként 60 képkockáról 30-ra vált, aztán a képet veszi kisebbre. Tizenegy perc fölött feladja, és szól, hogy vágj le belőle.",
+					"Egy boostolt szerveren több a hely, mint amennyit a Grip mérethatárai kihasználnak, mert azok 20 MB-nál véget érnek. Kattints a **Szerkesztés** gombra, nyomj `⇧⌘E`-t, a „Mérethatár” legyen „Nincs”, és nézd meg, mekkora fájlt kaptál."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Ha már megvan a felvétel",
+				"body": [
+					"Nyisd meg a QuickTime Playerben, válaszd a Fájl > Exportálás mint menüpontot, azon belül pedig a 720p-t. Egy H.264-es .mov fájlt kapsz. A QuickTime nem kérdezi meg, mekkora lehet, ezért nézd meg a Finderben, és vágj le belőle, ha még mindig 20 MB fölött van.",
+					{
+						"link": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac",
+						"text": "Az Apple oldala arról, hogyan exportálsz a QuickTime Playerből"
+					},
+					"Ezt a .mov fájlt a Gripben is megnyithatod, és 20 MB-os mérethatárral exportálhatod."
+				]
+			},
+			{
+				"id": "refused",
+				"title": "Miért írja a Discord, hogy túl nagy",
+				"body": [
+					"A telefonos app régen előbb összenyomta a videót, és csak utána nézte meg a méretét. Most rögtön megnézi, ahogy az asztali app mindig is tette. Egy 30 MB-os videó ezért ingyenes fiókkal nem megy át, akkor sem, ha a Discord kisebbre tudta volna venni."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Miért lesz rosszabb a videóm, ha a telefonomról küldöm?",
+				"answer": "Mert a telefonos app tömöríti, mégpedig 480p-re, hacsak át nem állítod. [A beállításaiban a Best Quality](https://support.discord.com/hc/en-us/articles/9665451164951-Video-Upload-Quality-Settings-on-Mobile-FAQ) 720p-ig megy, Nitróval 1080p-ig. Ha szöveget is el kell olvasni benne, a Macedről küldd el."
+			},
+			{
+				"question": "Küldhetek WebM-et?",
+				"answer": "A Discord nem említi a gyakori típusok között, és azt sem írja, hogy lejátssza-e. Exportálj MP4-et."
+			},
+			{
+				"question": "Mi van, ha sehogy sem megy 20 MB alá?",
+				"answer": "Kattints a **Link** gombra a kártyán, és azt illeszd be. A videó a böngészőben nyílik meg, [a 20 MB rá nem vonatkozik](features/share-links), és a link 90 napig él."
+			}
+		],
+		"related": ["features/result-card", "guides/slack-video-size", "guides/how-to-make-a-screen-recording-smaller-on-mac"],
+		"audiences": ["creators", "open-source-maintainers"]
+	},
+	"notion-video-size": {
+		"title": "Mekkora videó fér bele a Notionbe?",
+		"description": "A Notion Free csomagjában 5 MB lehet egy fájl, a fizetősekben 5 GB. Így ágyazz be képernyőfelvételt a Notionbe, és ezt tedd, ha nem játszódik le a videó.",
+		"lede": "Két szám van, és a kettő között semmi: a Free csomagban fájlonként 5 MB alatt kell maradnod, a fizetősekben 5 GB-ig mehetsz. Az öt megabájt nevetségesen kevésnek hangzik, de egy képernyőfelvétel nagy része nem mozog. 1080p-ben nagyjából 40 másodperc fér bele, és egy útmutatóból pont ennyi egy lépés.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Mit fogad el a Notion",
+				"body": [
+					{
+						"table": {
+							"head": ["Csomag", "Egy fájl", "Az összes fájl"],
+							"rows": [
+								["Free", "5 MB", "512 MB"],
+								[
+									"Plus",
+									"5 GB",
+									"[256 GB, és minden új taggal még 5 GB](https://www.notion.com/help/file-storage-limits-in-notion)"
+								],
+								[
+									"Business",
+									"5 GB",
+									"[512 GB, és minden új taggal még 10 GB](https://www.notion.com/help/file-storage-limits-in-notion)"
+								]
+							],
+							"source": "https://www.notion.com/help/images-files-and-media",
+							"checked": "2026-12-26"
+						}
+					},
+					"Ingyenes munkaterületen mindenki ugyanazon az 512 MB-on osztozik. Ez nagyjából száz klip, egyenként 5 MB-tal."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Csinálj 5 MB alatti klipet",
+				"body": [
+					{
+						"steps": [
+							"Vegyél fel egyetlen lépést, állítsd le a Grip gyorsbillentyűjével, és kattints a **Szerkesztés** gombra a kártyán.",
+							"Vágd le az elejét és a végét, hogy csak a lépés maradjon meg.",
+							"Nyomj `⇧⌘E`-t, a „Mérethatár” legyen 5 MB, és válaszd a **Mentés másként** lehetőséget.",
+							"A Notionben írd be, hogy `/video`, és nyomj egy `↩︎`-t. Válaszd az **Upload** lehetőséget, és keresd ki a fájlt."
+						]
+					},
+					"39 másodperc fölött kisebb lesz a kép, 2 perc 45 fölött pedig már nem fér bele. [A Grip még exportálás előtt szól](features/file-size). Ha túl hosszú, csinálj belőle két klipet. A dokumentumban mindkettő az alá a mondat alá kerülhet, amelyikhez tartozik."
+				]
+			},
+			{
+				"id": "playing",
+				"title": "Ha nem játszódik le a videó",
+				"body": [
+					"A Notion azt játssza le, amit a böngésződ és a rendszered le tud játszani. A súgóoldala arra is figyelmeztet, hogy egyes MP4-fájlok olyan tömörítéssel készülnek, amit nem támogat. A biztos választás a [H.264](glossary/h264), és a Grip azt használja, hacsak át nem állítod a „Kodek” beállítást.",
+					"A .mov fájlokról a Notion kétfélét ír. [A súgóoldal](https://www.notion.com/help/images-files-and-media) videóhoz csak az MP4-et nevezi meg, mást nem. [A fejlesztőknek szóló oldal](https://developers.notion.com/guides/data-apis/working-with-files-and-media) a MOV-ot, a WebM-et és még több mint egy tucat másikat felsorol, olyan fájlokhoz, amelyeket egy program tölt fel. Mi a súgóoldalhoz tartanánk magunkat, mert az arról az appról szól, amelyik épp előtted van.",
+					"A Mac ezt a kelleténél jobban megnehezíti. A `⇧⌘5` .mov fájlt ment, a [QuickTime Player pedig nem exportál MP4-et](https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac). A .mov fájlt megnyithatod a Gripben, és onnan már exportálhatsz MP4-et."
+				]
+			},
+			{
+				"id": "link",
+				"title": "Mikor küldj inkább linket",
+				"body": [
+					"Egy ötperces végigvezetés nem fér bele a Free csomagba. Tedd fel a YouTube-ra vagy a Vimeóra, illeszd be a címét, és a Notion be tudja ágyazni.",
+					"[Grip-linket](features/share-links) is beilleszthetsz, és ahhoz hozzá is lehet szólni. 90 napig él, úgyhogy véleményezéshez jó, a kézikönyvbe nem."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Használhatok GIF-et?",
+				"answer": "Igen, a Notion képként fogadja el a GIF-et. A Free csomagban annak is 5 MB alatt kell maradnia. A Gripben a „Formátum” legyen GIF, a „Mérethatár” pedig 5 MB."
+			},
+			{
+				"question": "Kicsi a fájlom. Miért nem tudom feltölteni?",
+				"answer": "Lehet, hogy megtelt a munkaterületed. 512 MB-nál a Notion a következő napi ellenőrzésétől [szünetelteti az új feltöltéseket](https://www.notion.com/help/file-storage-limits-in-notion). Törölj néhány fájlt, és az azutáni ellenőrzéstől újra tölthetsz fel."
+			},
+			{
+				"question": "Milyen hosszú lehet egy videó?",
+				"answer": "A Notion súgóoldala nem ad meg hosszt. A Free csomag 5 MB-jába a Grip legfeljebb 2 perc 45 másodpercet tud belesűríteni."
+			}
+		],
+		"related": ["use/help-center-video", "features/file-size", "glossary/h264"],
+		"audiences": ["docs-writers", "product-managers"]
+	},
+	"email-video-size": {
+		"title": "Mekkora videót küldhetsz e-mailben?",
+		"description": "A Gmail 25 MB-os csatolmányt enged, az iCloud Mail 20 MB-osat. Így küldj képernyőfelvételt e-mailben a Macedről, és innen tudod, mikor jobb egy link.",
+		"lede": "A Gmailben 25 MB-ot csatolhatsz, egy iCloud-üzenet pedig 20 MB lehet. Mi mégis 10 alatt maradnánk. Az e-mailben útközben megnő a fájl, és nem tudod, mennyit fogad el a postafiók a túloldalon. Tíz megabájt nagyjából 80 másodpercnyi képernyő 1080p-ben. Ha több kell, küldj linket.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Melyik mennyit enged",
+				"body": [
+					{
+						"table": {
+							"head": ["Honnan küldöd", "Határ"],
+							"rows": [
+								["Gmail, személyes fiók", "25 MB"],
+								["[iCloud Mail](https://support.apple.com/102198)", "Üzenetenként 20 MB, vagy Mail Droppal 5 GB"],
+								[
+									"[Outlook.com](https://support.microsoft.com/outlook/sending-limits-in-outlook-com)",
+									"Fájlonként 25 MB, vagy OneDrive-ról 2 GB"
+								],
+								[
+									"[Outlook app](https://support.microsoft.com/outlook/reduce-attachment-size-to-send-large-files-with-outlook), Outlook.com- vagy Gmail-fiókkal",
+									"E-mailenként 20 MB"
+								]
+							],
+							"source": "https://support.google.com/mail/answer/6584?hl=en",
+							"checked": "2026-12-26"
+						}
+					},
+					"A Microsoft két számot ír. Az egyik oldala az Outlook.comnál fájlonként 25 MB-ot ad meg. A másik az egész e-mailre 20 MB-ot, ha az Outlook appot olyan fiókkal használod, mint az Outlook.com vagy a Gmail. Mi a 20-hoz tartanánk magunkat. Ez a kisebb, és ebbe minden beleszámít, ami az e-mailben van."
+				]
+			},
+			{
+				"id": "grows",
+				"title": "Miért lehet túl nagy egy 19 MB-os fájl",
+				"body": [
+					"Az e-mail útnak indulás előtt szöveggé csomagolja a fájlt, és az ettől nagyobb lesz. A Google szerint [nagyjából 37 százalékkal](https://knowledge.workspace.google.com/admin/gmail/gmail-receiving-limits-in-google-workspace). Egy 19 MB-os videó ekkor már 26 MB.",
+					"Céges fiókoknál a Google [még ez előtt](https://knowledge.workspace.google.com/admin/gmail/gmail-sending-limits-in-google-workspace) méri a 25 MB-ot, ott tehát átmegy. A személyes fiókokról ezt nem írja meg, és az iCloudról az Apple sem. 10 MB-nál nem kell ezzel foglalkoznod."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Csinálj 10 MB-os fájlt",
+				"body": [
+					{
+						"steps": [
+							"Vedd fel a választ, állítsd le a Grip gyorsbillentyűjével, és kattints a **Szerkesztés** gombra a kártyán.",
+							"Nyomj `⇧⌘E`-t, és a „Mérethatár” legyen 10 MB.",
+							"Válaszd a **Másolás a vágólapra** lehetőséget, és illeszd be a Mailben a válaszodba.",
+							"Írj fölé egy sort arról, mit fognak látni."
+						]
+					},
+					"Ha a Gmailből küldöd, elég a **Másolás** gomb a kártyán. Az 20 MB alatti MP4-et ad, és semmit sem kell megnyitnod."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Nagyobb fájl Mail Droppal",
+				"body": [
+					"Csatold a videót a Mailben, ahogy máskor is. Ha túl nagy az üzenet, a Mail megkérdezi, használja-e a Mail Dropot. Mondj igent, és a fájl az iCloudon át megy, 5 GB-ig. Az iCloud-tárhelyedbe nem számít bele. A címzettnek 30 napja van letölteni.",
+					{ "link": "https://support.apple.com/108329", "text": "Az Apple oldala a Mail Dropról" },
+					"A Gmail is csinál valami hasonlót. A határ fölött kiveszi a fájlt, és egy Google Drive-linket tesz a helyére."
+				]
+			},
+			{
+				"id": "link",
+				"title": "Mikor jobb egy link",
+				"body": [
+					"Lehet, hogy annál a cégnél, ahová írsz, alacsonyabb a határ, és ezt kívülről nem látod. Egy link egyetlen sor szöveg, úgyhogy semmilyen csatolmányhatárba nem ütközik. Kattints a **Link** gombra a kártyán, és illeszd be. A böngészőben nézik meg, fiók nélkül, te pedig látod, hányszor nyitották meg. [90 napig él](features/share-links)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Magában az e-mailben is lejátszódik a videó?",
+				"answer": "Ezt nem ígérhetjük, mert egyik súgóoldal sem írja, amit olvastunk. Számíts arra, hogy megnyitják a fájlt, és írd oda a szövegbe, miért érdemes."
+			},
+			{
+				"question": "Segít, ha ZIP-be csomagolom a videót?",
+				"answer": "Alig. Az MP4 már tömörítve van, így a ZIP is nagyjából akkora lesz. Vágj le a videóból, vagy állíts be alacsonyabb mérethatárt."
+			},
+			{
+				"question": "Mennyi a határ egy céges Gmail-fióknál?",
+				"answer": "A rendszergazdátok állítja be, küldéshez és fogadáshoz is. Kérdezd meg, vagy maradj 10 MB-nál."
+			}
+		],
+		"related": ["use/answer-a-ticket", "use/follow-up-after-a-call", "features/share-links"],
+		"audiences": ["support", "sales"]
+	}
+}

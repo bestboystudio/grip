@@ -2,6 +2,7 @@
 <script lang="ts" module>
   import { WALLPAPERS, wallpaper, type Wallpaper } from '../../../engine/backgrounds/index.ts'
   import { invoke } from '../../../lib/ipc.ts'
+  import { number, t } from '../../../shared/i18n.ts'
 
   // Collection pills: the user's installed macOS wallpapers first, then ours in WALLPAPERS order.
   const MACOS = 'macOS'
@@ -29,19 +30,19 @@
 
   // Our gradient presets. Picking one copies its stops into the project, so editing it later never
   // changes other projects.
-  export const GRADIENTS: Array<{ name: string; stops: string[]; angle: number }> = [
-    { name: 'Nightfall', stops: ['#1e1b4b', '#6d28d9', '#db2777'], angle: 135 },
-    { name: 'Ember', stops: ['#3a1c71', '#d76d77', '#ffaf7b'], angle: 135 },
-    { name: 'Lagoon', stops: ['#0b3d91', '#1cb5e0'], angle: 135 },
-    { name: 'Peach', stops: ['#ff9a8b', '#ff6a88', '#ff99ac'], angle: 135 },
-    { name: 'Lilac', stops: ['#a18cd1', '#fbc2eb'], angle: 160 },
-    { name: 'Meadow', stops: ['#0ba360', '#3cba92'], angle: 135 },
-    { name: 'Citrus', stops: ['#f83600', '#f9d423'], angle: 135 },
-    { name: 'Glacier', stops: ['#89f7fe', '#66a6ff'], angle: 135 },
-    { name: 'Deep sea', stops: ['#0f2027', '#203a43', '#2c5364'], angle: 160 },
-    { name: 'Pine', stops: ['#134e5e', '#71b280'], angle: 135 },
-    { name: 'Graphite', stops: ['#232526', '#4a4d50'], angle: 160 },
-    { name: 'Candy', stops: ['#fc5c7d', '#6a82fb'], angle: 135 },
+  export const GRADIENTS: Array<{ name: () => string; stops: string[]; angle: number }> = [
+    { name: () => t('Nightfall'), stops: ['#1e1b4b', '#6d28d9', '#db2777'], angle: 135 },
+    { name: () => t('Ember'), stops: ['#3a1c71', '#d76d77', '#ffaf7b'], angle: 135 },
+    { name: () => t('Lagoon'), stops: ['#0b3d91', '#1cb5e0'], angle: 135 },
+    { name: () => t('Peach'), stops: ['#ff9a8b', '#ff6a88', '#ff99ac'], angle: 135 },
+    { name: () => t('Lilac'), stops: ['#a18cd1', '#fbc2eb'], angle: 160 },
+    { name: () => t('Meadow'), stops: ['#0ba360', '#3cba92'], angle: 135 },
+    { name: () => t('Citrus'), stops: ['#f83600', '#f9d423'], angle: 135 },
+    { name: () => t('Glacier'), stops: ['#89f7fe', '#66a6ff'], angle: 135 },
+    { name: () => t('Deep sea'), stops: ['#0f2027', '#203a43', '#2c5364'], angle: 160 },
+    { name: () => t('Pine'), stops: ['#134e5e', '#71b280'], angle: 135 },
+    { name: () => t('Graphite'), stops: ['#232526', '#4a4d50'], angle: 160 },
+    { name: () => t('Candy'), stops: ['#fc5c7d', '#6a82fb'], angle: 135 },
   ]
   export const COLORS = ['#000000', '#1c1c1e', '#3a3a3c', '#f2f2f7', '#ffffff', '#ff453a', '#ff9f0a', '#ffd60a', '#30d158', '#64d2ff', '#0a84ff', '#5e5ce6', '#bf5af2', '#ff375f']
 </script>
@@ -77,6 +78,11 @@
   let kind = $derived<Background['kind']>(mac ? 'wallpaper' : bg.kind)
   const pills = $derived(macs.length ? [MACOS, ...COLLECTIONS] : COLLECTIONS)
   let collection = $derived(mac ? MACOS : bg.kind === 'wallpaper' ? wallpaper(bg.id).collection : COLLECTIONS[0])
+  /** What a collection's pill reads: its id is its English name, and macOS is macOS everywhere. */
+  const pillNames: Record<string, string> = $derived({
+    Spring: t('Spring'), Sunset: t('Sunset'), Radiant: t('Radiant'), Energy: t('Energy'), Iridescent: t('Iridescent'), Midnight: t('Midnight'), Neon: t('Neon'),
+  })
+  const pillName = (c: string) => pillNames[c] ?? c
   let error = $state('')
   let converting = $state('') // the image being copied into the project
   let failed = $state(0) // remounts the tiles after a failed pick, so the checked radio matches the background again
@@ -206,7 +212,7 @@
     if (el) fade = { start: el.scrollLeft > 1, end: el.scrollLeft + el.clientWidth < el.scrollWidth - 1 }
   }
   $effect(() => {
-    void pills
+    void [pills, pillNames] // the pills or their widths
     edges()
   })
   // The chosen pill stays clear of the fades: in view the moment the row shows, and again when the
@@ -215,7 +221,7 @@
   let shown: [HTMLElement | undefined, string] | undefined
   let pillThumb = $state<{ x: number; w: number; glide: boolean }>()
   $effect(() => {
-    void pills
+    void [pills, pillNames] // the pills or their widths
     const glide = shown?.[0] === pillRow && shown?.[1] !== collection
     const on = pillRow?.querySelector<HTMLElement>('[aria-selected="true"]')
     on?.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest', behavior: glide ? 'smooth' : 'instant' } as ScrollIntoViewOptions)
@@ -255,12 +261,12 @@
   }
 
   // Switching tabs slides the next pane in from the side of its tab, as the family's menus switch.
-  const KINDS: Array<{ value: Background['kind']; label: string }> = [
-    { value: 'wallpaper', label: 'Wallpaper' },
-    { value: 'gradient', label: 'Gradient' },
-    { value: 'color', label: 'Color' },
-    { value: 'image', label: 'Custom' },
-  ]
+  const KINDS: Array<{ value: Background['kind']; label: string }> = $derived([
+    { value: 'wallpaper', label: t('Wallpaper') },
+    { value: 'gradient', label: t('Gradient') },
+    { value: 'color', label: t('Color') },
+    { value: 'image', label: t('Custom', 'backgrounds') },
+  ])
   let kindEl = $state<HTMLElement>()
   function showKind(v: Background['kind']) {
     const at = (k: Background['kind']) => KINDS.findIndex((o) => o.value === k)
@@ -337,23 +343,23 @@
 <svelte:window onpointermove={() => (dropping = false)} />
 
 <Section>
-  <Segmented ariaLabel="Background" value={kind} onchange={showKind} options={KINDS} />
+  <Segmented ariaLabel={t('Background')} value={kind} onchange={showKind} options={KINDS} />
   <!-- Every tab's pane shares one cell, so the area is as tall as the tallest pane and the controls below stay put.
        A pick anywhere moves its tray's ring at once, and the pointer leaving any tray's grid ends its preview. -->
   <div class="kind" role="presentation" bind:this={kindEl} onchange={placeRings} onpointerout={leftGrid}>
     <div class="pane" class:shown={kind === 'wallpaper'} inert={kind !== 'wallpaper'}>
-      <div class="pills" class:fade-start={fade.start} class:fade-end={fade.end} role="tablist" aria-label="Wallpaper collections" bind:this={pillRow} onscroll={edges}>
+      <div class="pills" class:fade-start={fade.start} class:fade-end={fade.end} role="tablist" aria-label={t('Wallpaper collections')} bind:this={pillRow} onscroll={edges}>
         {#if pillThumb}<span class="thumb" class:glide={pillThumb.glide} style:translate="{pillThumb.x}px 0" style:width="{pillThumb.w}px" aria-hidden="true"></span>{/if}
         {#each pills as c, i (c)}
-          <button role="tab" id="{uid}-tab-{i}" aria-selected={c === collection} aria-controls="{uid}-panel" tabindex={c === collection ? 0 : -1} onclick={() => showCollection(c)} onkeydown={pillKeys}>{c}</button>
+          <button role="tab" id="{uid}-tab-{i}" aria-selected={c === collection} aria-controls="{uid}-panel" tabindex={c === collection ? 0 : -1} onclick={() => showCollection(c)} onkeydown={pillKeys}>{pillName(c)}</button>
         {/each}
       </div>
       <div class="stack" role="tabpanel" id="{uid}-panel" aria-labelledby="{uid}-tab-{pills.indexOf(collection)}">
-        <button class="btn wide" onclick={randomWallpaper}><Icon name="shuffle" size={15} />Pick random wallpaper</button>
+        <button class="btn wide" onclick={randomWallpaper}><Icon name="shuffle" size={15} />{t('Pick random wallpaper')}</button>
         <div class="well">
           <div class="tray" style:--cols={COLS} style:--rows={ROWS} bind:this={wallTray}>
             {#key failed}
-              <div class="grid" role="radiogroup" aria-label="{collection} wallpapers" bind:clientWidth={gridWidth}>
+              <div class="grid" role="radiogroup" aria-label={t('{collection} wallpapers', { collection: pillName(collection) })} bind:clientWidth={gridWidth}>
                 {#each tiles as t (t.id)}
                   <input
                     class="tile"
@@ -378,33 +384,33 @@
     <div class="pane" class:shown={kind === 'gradient'} inert={kind !== 'gradient'}>
       <div class="well fill">
         <div class="tray" style:--cols={COLS}>
-          <div class="grid" role="radiogroup" aria-label="Gradient presets">
-            {#each GRADIENTS as g (g.name)}
+          <div class="grid" role="radiogroup" aria-label={t('Gradient presets')}>
+            {#each GRADIENTS as g (g)}
               {@const on = bg.kind === 'gradient' && bg.stops.join() === g.stops.join()}
               <input
                 class="tile"
                 type="radio"
                 name="{uid}-gradient"
                 checked={on}
-                aria-label={g.name}
+                aria-label={g.name()}
                 style:background={gradient(g.stops, g.angle)}
                 onchange={() => setBg({ kind: 'gradient', stops: [...g.stops], angle: g.angle })}
-                onpointerenter={() => preview(g.name, { kind: 'gradient', stops: [...g.stops], angle: g.angle }, on)}
-                {@attach tooltip(g.name)}
+                onpointerenter={() => preview(g.name(), { kind: 'gradient', stops: [...g.stops], angle: g.angle }, on)}
+                {@attach tooltip(g.name())}
               />
             {/each}
             <span class="ring" aria-hidden="true"></span>
           </div>
         </div>
       </div>
-      <ColorPicker label="From" value={stops[0]} onchange={(c, m) => setBg({ kind: 'gradient', stops: [c, ...stops.slice(1)], angle }, m)} />
-      <ColorPicker label="To" value={stops.at(-1)!} onchange={(c, m) => setBg({ kind: 'gradient', stops: [...stops.slice(0, -1), c], angle }, m)} />
-      <Slider label="Angle" value={angle} min={0} max={360} step={1} initial={135} format={(v) => `${Math.round(v)}°`} onchange={(a, m) => setBg({ kind: 'gradient', stops: [...stops], angle: a }, m)} />
+      <ColorPicker label={t('From')} value={stops[0]} onchange={(c, m) => setBg({ kind: 'gradient', stops: [c, ...stops.slice(1)], angle }, m)} />
+      <ColorPicker label={t('To')} value={stops.at(-1)!} onchange={(c, m) => setBg({ kind: 'gradient', stops: [...stops.slice(0, -1), c], angle }, m)} />
+      <Slider label={t('Angle')} value={angle} min={0} max={360} step={1} initial={135} format={(v) => number(v, { style: 'unit', unit: 'degree', unitDisplay: 'narrow', maximumFractionDigits: 0 })} onchange={(a, m) => setBg({ kind: 'gradient', stops: [...stops], angle: a }, m)} />
     </div>
     <div class="pane" class:shown={kind === 'color'} inert={kind !== 'color'}>
       <div class="well fill">
         <div class="tray" style:--cols={COLS}>
-          <div class="grid" role="radiogroup" aria-label="Colors">
+          <div class="grid" role="radiogroup" aria-label={t('Colors')}>
             {#each COLORS as c (c)}
               {@const on = bg.kind === 'color' && bg.color.toLowerCase() === c}
               <input
@@ -423,7 +429,7 @@
           </div>
         </div>
       </div>
-      <ColorPicker label="Color" value={color} active={bg.kind === 'color'} onchange={(c, m) => setBg({ kind: 'color', color: c }, m)} />
+      <ColorPicker label={t('Color')} value={color} active={bg.kind === 'color'} onchange={(c, m) => setBg({ kind: 'color', color: c }, m)} />
     </div>
     <div class="pane" class:shown={kind === 'image'} inert={kind !== 'image'}>
       <div
@@ -436,14 +442,14 @@
       >
         <div class="tray" style:--cols={COLS} bind:this={customTray}>
           {#key failed}
-            <div class="grid" role="radiogroup" aria-label="Custom backgrounds">
-              <button class="add" aria-label="Add image…" onclick={() => pickFile('image/png,image/jpeg,image/webp').then((p) => { if (p) addCustom([p]) })} {@attach tooltip('Add image…')}>
+            <div class="grid" role="radiogroup" aria-label={t('Custom backgrounds')}>
+              <button class="add" aria-label={t('Add image…')} onclick={() => pickFile('image/png,image/jpeg,image/webp').then((p) => { if (p) addCustom([p]) })} {@attach tooltip(t('Add image…'))}>
                 <Icon name="plus" size={15} />
               </button>
               {#if own}
                 <div class="cell">
-                  <input class="tile" type="radio" name="{uid}-custom" checked aria-label="This project's image" style:background={cover(fileUrl(`${doc.path}/${own}`))} {@attach tooltip("This project's image")} />
-                  <button class="badge" aria-label="Keep in Custom for every project" onclick={() => addCustom([`${doc.path}/${own}`])} {@attach tooltip('Keep for every project')}>
+                  <input class="tile" type="radio" name="{uid}-custom" checked aria-label={t('This project’s image')} style:background={cover(fileUrl(`${doc.path}/${own}`))} {@attach tooltip(t('This project’s image'))} />
+                  <button class="badge" aria-label={t('Keep in Custom for every project')} onclick={() => addCustom([`${doc.path}/${own}`])} {@attach tooltip(t('Keep for every project'))}>
                     <Icon name="plus" size={10} />
                   </button>
                 </div>
@@ -463,7 +469,7 @@
                     onchange={() => pickCustom(c)}
                     {@attach tooltip(c.name)}
                   />
-                  <button class="badge" tabindex={on ? 0 : -1} aria-label="Remove {c.name} from Custom" onclick={() => removeCustom(c)} {@attach tooltip('Remove from Custom')}>
+                  <button class="badge" tabindex={on ? 0 : -1} aria-label={t('Remove {name} from Custom', { name: c.name })} onclick={() => removeCustom(c)} {@attach tooltip(t('Remove from Custom'))}>
                     <Icon name="close" size={10} />
                   </button>
                 </div>
@@ -474,39 +480,39 @@
         </div>
       </div>
       <!-- What adding or dropping images failed on takes the note's place, so the tray shrinks and nothing below moves. -->
-      <p class="note" class:error={!!error} role="alert">{error || 'Images you add stay here for every project.'}</p>
+      <p class="note" class:error={!!error} role="alert">{error || t('Images you add stay here for every project.')}</p>
     </div>
   </div>
   {#if error && kind !== 'image'}<p class="error" role="alert">{error}</p>{/if}
-  <Slider label="Blur" value={st.backgroundBlur} initial={init.backgroundBlur} format={(v) => `${Math.round(v * 100)}%`} onchange={set('backgroundBlur')} />
+  <Slider label={t('Blur')} value={st.backgroundBlur} initial={init.backgroundBlur} format={(v) => number(v, { style: 'percent' })} onchange={set('backgroundBlur')} />
 </Section>
 
-<Section title="Shape">
-  <Slider label="Padding" value={st.padding} min={0} max={300} step={1} initial={init.padding} onchange={set('padding')} />
+<Section title={t('Shape')}>
+  <Slider label={t('Padding')} value={st.padding} min={0} max={300} step={1} initial={init.padding} onchange={set('padding')} />
   <!-- A device frame brings its own screen corners. -->
-  <Slider label="Roundness" value={st.radius} min={0} max={80} step={1} initial={init.radius} disabled={st.device !== 'none'} onchange={set('radius')} />
-  <Slider label="Inset" value={st.inset ?? 0} min={0} max={120} step={1} initial={0} onchange={set('inset')} />
+  <Slider label={t('Roundness')} value={st.radius} min={0} max={80} step={1} initial={init.radius} disabled={st.device !== 'none'} onchange={set('radius')} />
+  <Slider label={t('Inset')} value={st.inset ?? 0} min={0} max={120} step={1} initial={0} onchange={set('inset')} />
   <!-- The band the inset puts around the recording: the recording's own edge, stretched, or a color. -->
   <ColorPicker
-    label="Inset color"
+    label={t('Inset color')}
     value={st.insetColor ?? '#000000'}
     active={!!st.insetColor}
     disabled={!st.inset}
     swatches={COLORS.slice(0, 5)}
-    auto={{ label: 'Recording edge', on: !st.insetColor, pick: () => edit((p) => { delete p.style.insetColor }) }}
+    auto={{ label: t('Recording edge'), on: !st.insetColor, pick: () => edit((p) => { delete p.style.insetColor }) }}
     onchange={set('insetColor')}
   />
-  <Slider label="Inset opacity" value={st.insetOpacity ?? 1} initial={1} disabled={!st.inset} format={(v) => `${Math.round(v * 100)}%`} onchange={set('insetOpacity')} />
-  <Slider label="Shadow" value={st.shadow} initial={init.shadow} format={(v) => `${Math.round(v * 100)}%`} onchange={set('shadow')} />
+  <Slider label={t('Inset opacity')} value={st.insetOpacity ?? 1} initial={1} disabled={!st.inset} format={(v) => number(v, { style: 'percent' })} onchange={set('insetOpacity')} />
+  <Slider label={t('Shadow')} value={st.shadow} initial={init.shadow} format={(v) => number(v, { style: 'percent' })} onchange={set('shadow')} />
 </Section>
 
-<Section title="Device frame">
+<Section title={t('Device frame')}>
   <Segmented
     stacked
     value={st.device}
     onchange={set('device')}
     options={[
-      { value: 'none', label: 'None', icon: 'none' },
+      { value: 'none', label: t('None', 'device frame'), icon: 'none' },
       { value: 'macbook', label: 'MacBook', icon: 'laptop' },
       { value: 'iphone', label: 'iPhone', icon: 'phone' },
       { value: 'ipad', label: 'iPad', icon: 'tablet' },
