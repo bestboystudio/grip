@@ -82,6 +82,8 @@ Every domain obeys these invariants:
   A new page needs no registry: it exists in a language when its content does, a link to a missing translation goes to the English page, and `site/tests/` checks every built page.
   A page names products and fact keys and the build fills in the values, so correct a fact in `en/facts/<product>.json`.
   `site/seo.ts` runs after `vite build`: it writes a sitemap per language and `llms.txt` from the built pages, skipping `noindex` ones, and `benchmark.md` and the feeds of the blog and the changelog from the content.
+  `/grip` opens in the language the reader picked, else in the first one their browser asks for that the site has: the worker redirects it, and every other address opens the page it names, with an offer of the reader's language (`site/src/lib/Hint.svelte`).
+  A pick stays in the site's one cookie (`site/src/lib/locale.ts`).
   The hero's headline is under test in English: `site/src/lib/headline.ts` holds its lines, the worker gives each visitor one with no cookie, and every Logdash event names it as `headline`, which on a translated page is the language code.
 
 Share links, accounts, and teams are hosted by the Bestboy platform at bestboy.dev (the private `bestboystudio/platform` repo, whose `docs/api.md` is the contract).

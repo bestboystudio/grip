@@ -9,7 +9,7 @@ import { pages, sitemapFile, text } from '../seo.ts';
 import english from '../src/content/en/home/index.json' with { type: 'json' };
 import editor from '../src/lib/editor.json' with { type: 'json' };
 import { HEADLINES, NAMES } from '../src/lib/headline.ts';
-import { joined, localized, loose } from '../src/lib/locale.ts';
+import { cookie, joined, localized, loose, PICK } from '../src/lib/locale.ts';
 import { LOGDASH_SITE } from '../src/lib/logdash.ts';
 import { compares, type Page } from '../src/lib/schema.ts';
 import { track } from '../src/lib/track.ts';
@@ -295,12 +295,60 @@ function get(url: string): Promise<Response> {
 	return worker.fetch(new Request(url), assets);
 }
 
-test('the worker marks every host but bestboy.dev noindex and never sets cookies', async () => {
+test('the worker marks every host but bestboy.dev noindex and sets no cookie with a page', async () => {
 	const canonical = await get(SITE);
 	assert.equal(canonical.headers.get('X-Robots-Tag'), null);
 	assert.equal(canonical.headers.get('Set-Cookie'), null);
 	const preview = await get('https://grip-site.bestboy.workers.dev/grip');
 	assert.equal(preview.headers.get('X-Robots-Tag'), 'noindex');
+});
+
+test('the home page opens in the language a reader picked, else in the first one their browser asks for', async () => {
+	const open = async (headers: Record<string, string>, url = SITE): Promise<string | null> => {
+		const response = await worker.fetch(new Request(url, { headers }), assets);
+		const to = response.headers.get('Location');
+		assert.equal(response.status, to ? 302 : 200);
+		assert.equal(response.headers.get('Cache-Control')?.startsWith('private, no-'), new URL(url).pathname === '/grip');
+		return to;
+	};
+	const polish = { 'Accept-Language': 'pl-PL,pl;q=0.9,en;q=0.8' };
+	for (const [asked, to] of [
+		[polish['Accept-Language'], '/pl'],
+		['en;q=0.8, pl', '/pl'], // by weight, not by place
+		['ru-RU,uk;q=0.9,en;q=0.8', '/uk'], // the site is not in the first
+		['zh-HK', '/zh-hant'],
+		['pt-BR,pt;q=0.9', '/pt-br'],
+		['en-PL,pl;q=0.9', null],
+		['pl;q=0,en;q=0.5', null],
+		['ru', null],
+		['*', null],
+		['not a language;;q=x,,', null],
+		['', null],
+	] as const)
+		assert.equal(await open({ 'Accept-Language': asked }), to && `${SITE}${to}`, asked);
+	assert.equal(await open({}), null, 'a search engine asks for no language');
+	assert.equal(await open(polish, `${SITE}?utm_source=x`), `${SITE}/pl?utm_source=x`);
+	assert.equal(await open(polish, `${SITE}/de`), null, 'an address that names its language');
+	assert.equal(await open(polish, `${SITE}/changelog`), null, 'a page inside the site');
+
+	const pick = (code: string) => ({ ...polish, Cookie: `a=b; grip_language=${code}; c=d` });
+	assert.equal(await open(pick('en')), null);
+	assert.equal(await open(pick('zh-Hant')), `${SITE}/zh-hant`);
+	assert.equal(await open(pick('//evil.example')), `${SITE}/pl`, 'no language, so no pick');
+
+	assert.equal(await open({ ...pick('pl'), Referer: `${SITE}/pl` }), null, 'a link to English on the site itself');
+	for (const Referer of ['https://bestboy.dev/', 'https://bestboy.dev/gripes', 'https://example.com/grip', 'no address'])
+		assert.equal(await open({ ...polish, Referer }), `${SITE}/pl`, Referer);
+});
+
+test('a picked language comes back in a cookie that lasts, and nothing else does', async () => {
+	const send = async (Cookie: string): Promise<string | null> => {
+		const response = await worker.fetch(new Request(`https://bestboy.dev${PICK}`, { method: 'POST', headers: { Cookie } }), assets);
+		assert.equal(response.status, 204);
+		return response.headers.get('Set-Cookie');
+	};
+	assert.equal(await send(cookie('pl').split(';')[0] ?? ''), 'grip_language=pl; Path=/grip; Max-Age=31536000; SameSite=Lax; Secure');
+	assert.equal(await send('grip_language=x; other=1'), null);
 });
 
 test('the worker gives each visitor one headline, the same on every visit, and names it for the hero and the events', async () => {
@@ -310,7 +358,7 @@ test('the worker gives each visitor one headline, the same on every visit, and n
 	const visit = async (ip: string): Promise<[string, string[]]> => {
 		const request = new Request(SITE, { headers: { 'CF-Connecting-IP': ip, 'User-Agent': 'Safari' } });
 		const response = await worker.fetch(request, home);
-		assert.equal(response.headers.get('Cache-Control'), 'private, max-age=0, stale-while-revalidate=86400');
+		assert.equal(response.headers.get('Cache-Control'), 'private, no-cache');
 		const html = await response.text();
 		assert.equal(html.match(/<h1\b/gu)?.length, 1);
 		return [/<html data-headline="([^"]+)"/u.exec(html)?.[1] ?? '', h1(html)];

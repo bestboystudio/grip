@@ -1,13 +1,20 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
+	import { page } from '$app/state';
 	import GitHubIcon from './GitHubIcon.svelte';
 	import LanguageMenu from './LanguageMenu.svelte';
-	import { GITHUB_URL } from './links.ts';
+	import { BESTBOY_URL, GITHUB_URL } from './links.ts';
+	import { joined } from './locale.ts';
 	import { footer, home } from './nav.ts';
 	import { t } from './text.ts';
 	import ThemeSwitcher from './ThemeSwitcher.svelte';
 
 	let { sitemap = false }: { sitemap?: boolean } = $props();
+
+	// Nobody at Bestboy reads every language, so a reader who trips over a sentence can say so: the link opens an issue
+	// form (`.github/ISSUE_TEMPLATE/translation.yml`) with the page in it.
+	const lang = $derived(page.data.ui.lang);
+	const where = $derived(encodeURIComponent(`${BESTBOY_URL}${page.url.pathname}`));
 </script>
 
 <footer class={['footer', { sitemap }]} data-place="footer">
@@ -34,7 +41,16 @@
 	{/if}
 	<div class="line">
 		<p class="tiny">
-			<span>{t('footer.rights')}</span>
+			<span class="rights">{t('footer.rights')}</span>
+			{#if lang !== 'en'}
+				<span data-place="notice">
+					{joined(lang, [t('notice.text'), ''])}<a
+						href="{GITHUB_URL}/issues/new?template=translation.yml&language={lang}&where={where}"
+						target="_blank"
+						rel="noopener">{t('notice.link')}</a
+					>
+				</span>
+			{/if}
 		</p>
 		<div class="end tips">
 			<LanguageMenu place="foot" />
@@ -142,16 +158,28 @@
 		padding-bottom: max(32px, env(safe-area-inset-bottom));
 	}
 
+	/* Its text wraps before the controls beside it leave the line. */
 	.tiny {
 		display: flex;
+		flex: 1 1 13rem;
 		flex-wrap: wrap;
 		gap: 4px 24px;
 		color: var(--fg-faint);
 		font-size: 12px;
 	}
 
-	.tiny span {
+	.rights {
 		white-space: nowrap;
+	}
+
+	.tiny a {
+		color: var(--fg-secondary);
+		text-decoration-color: var(--border-strong);
+		text-underline-offset: 3px;
+	}
+
+	.tiny a:active {
+		color: var(--fg-default);
 	}
 
 	.end {
@@ -179,6 +207,7 @@
 
 	@media (hover: hover) and (pointer: fine) {
 		li a:hover,
+		.tiny a:hover,
 		.social:hover {
 			color: var(--fg-default);
 		}
@@ -205,7 +234,7 @@
 			margin-top: 56px;
 		}
 
-		.tiny span {
+		.rights {
 			white-space: normal;
 		}
 	}

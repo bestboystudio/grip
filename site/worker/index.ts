@@ -1,4 +1,6 @@
+import { DEFAULT_LOCALE, type Locale } from '../../src/shared/locales.ts';
 import { HEADLINES, NAMES, type Headline } from '../src/lib/headline.ts';
+import { cookie, fromTag, localized, PICK, picked } from '../src/lib/locale.ts';
 import { LOGDASH_SITE } from '../src/lib/logdash.ts';
 
 export type Env = Readonly<{ ASSETS: Readonly<{ fetch(request: Request): Promise<Response> }> }>;
@@ -7,9 +9,10 @@ const CANONICAL_HOST = 'bestboy.dev';
 const IMMUTABLE_PREFIX = '/grip/_app/immutable/';
 const IMMUTABLE = 'public, max-age=31536000, immutable';
 const PAGE = 'public, max-age=0, stale-while-revalidate=86400';
-// The landing page, which differs per visitor while its headline is under test, so no shared cache keeps it.
+// The landing page, which differs per visitor by their language, and by its headline while that is under test. So no
+// shared cache keeps it, and a browser asks again before it shows its copy, which may be from before a language was picked.
 const HOME = '/grip';
-const VISITOR = 'private, max-age=0, stale-while-revalidate=86400';
+const VISITOR = 'private, no-cache';
 const LOGDASH_SCRIPT = '/grip/_ld/script.js';
 const LOGDASH_EVENTS = '/grip/_ld/events';
 const MEDIA_PREFIX = '/grip/media/';
@@ -148,6 +151,33 @@ async function ranged(request: Request, response: Response): Promise<Response> {
 	return new Response(body.slice(start, end + 1), { status: 206, headers });
 }
 
+// The language to open the landing page in: the one the reader picked, else the first one their browser asks for that the
+// site has, never one guessed from their country. A link on the site itself opens the page it names, so English is always
+// one click away. Search engines ask for no language and get English.
+function language(request: Request, url: URL): Locale | undefined {
+	const from = URL.parse(request.headers.get('Referer') ?? '');
+	if (from?.host === url.host && `${from.pathname}/`.startsWith(`${HOME}/`)) return;
+	const choice = picked(request.headers.get('Cookie') ?? '');
+	if (choice) return choice;
+	return (request.headers.get('Accept-Language') ?? '')
+		.split(',')
+		.map((asked) => {
+			const [tag = '', weight = ''] = asked.split(';');
+			return { tag: tag.trim(), weight: Number(/q=([\d.]+)/u.exec(weight)?.[1] ?? 1) };
+		})
+		.filter(({ weight }) => weight > 0)
+		.toSorted((a, b) => b.weight - a.weight)
+		.flatMap(({ tag }) => fromTag(tag) ?? [])[0];
+}
+
+// The cookie a pick just wrote, sent back so that it lasts (`locale.ts`).
+function kept(request: Request): Response {
+	const choice = picked(request.headers.get('Cookie') ?? '');
+	const headers = new Headers({ 'Cache-Control': 'no-store' });
+	if (choice) headers.set('Set-Cookie', cookie(choice));
+	return new Response(null, { status: 204, headers });
+}
+
 // A visitor's headline, from what every request of theirs carries. Nothing is stored on their device, so the line
 // stays theirs for as long as their network and browser do.
 async function headline(request: Request): Promise<Headline> {
@@ -175,6 +205,7 @@ export default {
 		const url = new URL(request.url);
 		if (url.pathname === LOGDASH_SCRIPT) return logdashScript();
 		if (url.pathname === LOGDASH_EVENTS) return logdashEvents(request);
+		if (url.pathname === PICK) return kept(request);
 		if (url.pathname.length > 1 && url.pathname.endsWith('/')) {
 			const target = new URL(url);
 			target.pathname = url.pathname.replace(/\/+$/u, '') || '/';
@@ -182,6 +213,13 @@ export default {
 				new Response(null, { status: 301, headers: { Location: target.href } }),
 				url,
 			);
+		}
+		const lang = url.pathname === HOME ? language(request, url) : undefined;
+		if (lang && lang !== DEFAULT_LOCALE) {
+			const target = new URL(url);
+			target.pathname = localized(lang, '');
+			const headers = { Location: target.href, 'Cache-Control': 'private, no-store' };
+			return withPolicy(new Response(null, { status: 302, headers }), url);
 		}
 		const response = await env.ASSETS.fetch(request);
 		if (url.pathname === HOME) return withPolicy(await headlined(request, response), url);

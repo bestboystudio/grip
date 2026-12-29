@@ -10,7 +10,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { tick } from 'svelte';
-	import { localized, split } from './locale.ts';
+	import { localized, pick, split } from './locale.ts';
 	import { t } from './text.ts';
 
 	// `picked` runs as a language is picked: the sheet folds.
@@ -38,10 +38,11 @@
 		reveal();
 	}
 
-	function pick(): void {
+	function choose(code: typeof lang): void {
 		if (place === 'sheet') open = false;
 		else pane?.hidePopover();
 		picked?.();
+		pick(code);
 	}
 </script>
 
@@ -63,7 +64,7 @@
 				hreflang={language.code}
 				lang={language.code}
 				aria-current={language.code === lang ? 'true' : undefined}
-				onclick={pick}
+				onclick={() => choose(language.code)}
 			>
 				{@render face(language)}
 				{#if language.code === lang}
