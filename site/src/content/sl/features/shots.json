@@ -1,0 +1,332 @@
+{
+	"one-shortcut": {
+		"title": "Ena bližnjica za posnetke zaslona in videoposnetke",
+		"description": "Zamenjaj Macovo bližnjico za posnetek zaslona s tako, ki tudi snema. Pritisni jo in povleci čez območje: ⌘C kopira sliko, ↩︎ začne video.",
+		"lede": "Napaka je na zaslonu približno sekundo. To sekundo porabiš za premišljevanje, katera aplikacija slika in katera snema. Z Gripom pritisneš eno samo bližnjico, in to je lahko `⇧⌘5`, ki jo prsti že poznajo. Zaslon zamrzne, povlečeš čez napako in šele nato se odločiš: `⌘C` kopira sliko, `↩︎` začne video.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "take",
+			"alt": "Seznam strank na zamrznjenem zaslonu. Izbrano je območje, puščica kaže na Payment failed, en e-naslov je pikseliziran in slika je kopirana. Nato se isto območje snema, medtem ko se okrog Payment failed riše rdeč krog, in pokaže se kartica z gumbi Copy, GIF, Link in Edit.",
+			"caption": "Najprej slika, nato video istega mesta, z isto bližnjico."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kaj pritisniti",
+				"body": [
+					{
+						"steps": [
+							"V Nastavitvah vklopi **Snemaj z `⇧⌘5`** ali tam nastavi svoje tipke.",
+							"Ko je stvar na zaslonu, pritisni bližnjico.",
+							"Povleci čez del, ki ga želiš.",
+							"Pritisni `⌘C` za kopiranje slike ali `↩︎` za snemanje.",
+							"Če snemaš, končaj z isto bližnjico."
+						]
+					},
+					{
+						"list": [
+							"**Zadnje območje je še tam.** Vidi se kot obris z oznako »Zadnje območje«. Klikni ga in je spet izbrano.",
+							"**Odpre se tako, kot je ostalo.** Če je bilo nazadnje zajeto okno, začne z okni. Gumb za vir v orodni vrstici ponuja tudi območja, zaslone in [iPhone ali iPad na kablu](features/record-iphone).",
+							"**Za video pritisni `↩︎`, preden začneš risati.** Ko izbereš orodje za risanje, nastaja slika in `↩︎` jo kopira.",
+							"**`Esc` vse zapre** in nič se ne shrani."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Komu pride prav",
+				"body": [
+					{
+						"list": [
+							"[**Razvijalci**](for/developers). Prikaže se obvestilce s stack traceom in čez hip bo izginilo. Pritisneš tipke in že je del zamrznjenega zaslona. Ko utegneš, povleci okrog njega.",
+							"[**Programerji z agenti**](for/agents). Peti krog na isti pokvarjeni kartici. Zadnje območje je obrisano tam, kjer je bilo, zato je dovolj en klik, `⌘C` in lepljenje v klepet.",
+							"[**Podpora strankam**](for/support). Namen je bil poslati sliko pogovornega okna za tiskanje. Nato vidiš, da se težave začnejo po kliku. Na že izbranem območju pritisni `↩︎` in pokaži klik.",
+							"[**Testerji**](for/qa). Spustni meni se zapre, čim klikneš kam drugam. Odpri ga, pokaži na napačno vrstico in pritisni bližnjico. Meni je na sliki, vrstica pa je še vedno poudarjena."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kako deluje od znotraj",
+				"body": [
+					"Grip čaka v menijski vrstici z vnaprej naloženim prekrivnim slojem, po enim za vsak zaslon. Zato se pokaže že 8 ms po pritisku tipk. Zamrznjena slika pride trenutek pozneje, saj macOS potrebuje približno 100 ms, da preda cel zaslon. Ko smo pred prikazom čakali na to sliko, je vsako odpiranje trajalo 200 ms.",
+					"V tem prvem trenutku gre miška naravnost skozi prekrivni sloj, tipkovnice pa se ta ne dotika. Aplikacija pod njim sploh ne izve, da se je nad njo nekaj odprlo. Zato meniji za sliko ostanejo odprti.",
+					"Zadnje območje se vrne le kot obris. Okna se med enim in drugim posnetkom premikajo. Če bi se vrnilo že izbrano, bi en hiter `↩︎` posnel napačno mesto.",
+					"`⇧⌘5` pripada macOS. Stikalo v Nastavitvah izklopi Macovo bližnjico, dokler teče Grip, in za to ne potrebuje nobenega dovoljenja. Ko Grip zapreš ali izbereš druge tipke, spet deluje. Če raje pritisneš tipke naravnost v polje za bližnjico, prej dovoli »System & App Protection Override« (pred macOS 27 »Dostopnost«, pred 27.3 »Upravljanje naprave in dostop do podatkov«). Brez tega dovoljenja polje ne sliši tipk, ki jih macOS obdrži zase.",
+					"Privzete bližnjice ni, saj ljudje segajo po različnih tipkah. Svojo izbereš med nastavitvijo. Tudi kratka, kot je `⌘4`, je v redu, a potem teh tipk ne dobi nobena druga aplikacija, in Grip ti to pove, ko jo izbereš."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ali druge Macove tipke za posnetke zaslona še delujejo?",
+				"answer": "Delujejo. Grip vzame samo tipke, ki mu jih daš, zato `⇧⌘3` in `⇧⌘4` ostaneta pri macOS. [Tako ju spremeniš](guides/how-to-change-screenshot-shortcuts-on-mac)."
+			},
+			{
+				"question": "Mar obojega ne zna že Macova orodna vrstica?",
+				"answer": "Tista na `⇧⌘5` res zna slikati in snemati. [Ta stran](vs/macos-screenshot) ju postavi eno ob drugo, da vidiš, ali se menjava splača."
+			},
+			{
+				"question": "Kaj če imam dva zaslona?",
+				"answer": "Zamrzneta oba, orodna vrstica pa gre za kazalcem na tistega, na katerem delaš."
+			},
+			{
+				"question": "Koliko stane Grip in kaj potrebuje?",
+				"answer": "Brezplačen je, tudi za delo, in brez računa. Potrebuješ Mac s čipom Apple silicon in macOS 15 ali novejši."
+			}
+		],
+		"related": ["guides/how-to-change-screenshot-shortcuts-on-mac", "guides/mac-screenshot-shortcuts", "use/show-your-agent"],
+		"audiences": ["developers", "agents", "support", "qa"]
+	},
+	"exact-area": {
+		"title": "Izberi območje na piksel natančno",
+		"description": "Posnetek zaslona na Macu z natančnimi merami. Vpiši velikost, zakleni razmerje stranic in med vlečenjem beri vsak razmik v pikslih na ravnilu.",
+		"lede": "Na desni 44 pikslov prostora, spodaj 26. Vidiš, da nekaj ni v redu, zato obrežeš znova in zdaj je narobe v drugo smer. V Gripu modre črte med vlečenjem štejejo piksle. Drži `⇧` na vogalu in oba razmika bosta enaka.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Okrog okna se povleče območje in potisne čez rob zaslona, zaslon pa se umakne, da naredi prostor. Steklena lupa kaže vogal okna z modrima črtama, ki kažeta 44 in 26 pikslov. Ko je pritisnjen Shift, obe črti pokažeta isto število.",
+			"caption": "44 in 26. Nato gre `⇧` dol in številki sta enaki."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kako do natančne mere",
+				"body": [
+					{
+						"steps": [
+							"Pritisni bližnjico na tipkovnici in na grobo povleci okrog stvari.",
+							"Zagrabi vogal in preberi obe številki.",
+							"Za enaki meri drži `⇧` in vleci naprej, dokler ni prostora toliko, kot ti je všeč.",
+							"Ko moraš videti posamezne piksle, drži `Z`.",
+							"Pritisni `⌘C`."
+						]
+					},
+					{
+						"list": [
+							"**Velikost lahko vpišeš.** Pod območjem sta dve polji. V prvo vpiši 1200 in pritisni `↩︎`.",
+							"**Obliko lahko zakleneš.** Ob velikosti izberi 16:9, 4:3, 1:1 ali 9:16. Naslednje območje, ki ga narišeš, jo obdrži.",
+							"**Velikost se da spremeniti tudi oknu.** Kot vir izberi »Okno«, nato na kartici obliko. Pri 16:9 Grip okno nastavi na 1920 × 1080 točk ali na naslednjo običajno velikost, ki gre na zaslon.",
+							"**Okno ob robu zaslona lahko dobi prostor okrog sebe.** Potisni območje v rob zaslona in ga tam zadrži pol sekunde. Zaslon se umakne in ozadje namizja se nadaljuje čez rob."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Komu pride prav",
+				"body": [
+					{
+						"list": [
+							"[**Oblikovalci**](for/designers). Kartica visi na eno stran in želiš vedeti, za koliko. Postavi vogal območja tik znotraj vogala kartice. Črti stečeta do besedila in pokažeta 44 in 26, s tem pa je komentar že napisan.",
+							"[**Avtorji dokumentacije**](for/docs-writers). V 4. poglavju je enajst slik in vse naj bodo široke kot stolpec. 1200 vpišeš enkrat. Pri ostalih desetih klikneš zadnje območje.",
+							"[**Testerji**](for/qa). Je ta obroba široka en piksel ali dva? Nad njo drži `Z` in preštej, preden prijaviš napako.",
+							"[**Samostojni ustanovitelji**](for/founders). Aplikacija stoji čisto ob robu zaslona, slika ob izidu pa potrebuje nekaj zraka. Potisni območje v ta rob in okno dobi prostor, ki ga prej ni imelo.",
+							"[**Razvijalci**](for/developers). README potrebuje eno samo okno. Izberi »Okno«, pritisni `⌘C` in dobiš ga samega, s prosojnimi vogali. Klepetalna aplikacija za njim ostane zunaj."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kako deluje od znotraj",
+				"body": [
+					"Ko zaslon zamrzne, Grip pregleda sliko in označi vsako mesto, kjer se en piksel jasno razlikuje od naslednjega. Modre črte se ustavijo pri teh oznakah. Mehka senca se od piksla do piksla spreminja premalo, da bi štela, zato gre črta skozi senco in se ustavi pri kartici, ki jo meče.",
+					"Črte dobiš samo na straneh, ki jih vlečeš. Štiri naenkrat so že hrup. Nič se tudi ne pripenja, saj se območje, ki samo skoči na rob, tepe z roko. Za pomoč, ko jo želiš, je tu `⇧`.",
+					"Lupa na tipki `Z` vse poveča šestkrat, kazalec pa ostane na pikslu, ki ga ciljaš. Sprva se je prikazala sama, kadar koli se je miška upočasnila. Prekrivala je ravno tisto, kar je bilo treba uokviriti, zato zdaj počaka na tipko.",
+					"Dodatni prostor za robom zaslona je tvoje ozadje namizja, zrcaljeno, da ni šiva. Če okno sega čez rob zaslona, ostane tam odrezano. Ta prostor je tudi samo za slike. Videoposnetek se konča na robu zaslona, prostor okrog njega pa dodaš pozneje v urejevalniku.",
+					"Vpisana velikost ni zaklenjena. Če potem povlečeš ročico, se z njo spremeni tudi številka. Za premik območja brez spremembe velikosti ga povleci za sredino."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ali so to pravi piksli ali točke?",
+				"answer": "Pravi piksli. Na zaslonu Retina sta na vsako točko dva, zato je razmik z oznako 24 v CSS enak 12."
+			},
+			{
+				"question": "Ali lahko Grip uporabim kot ravnilo, brez slike?",
+				"answer": "Lahko. Povleci, preberi številko, pritisni `Esc`. [Ta vodnik](guides/how-to-measure-pixels-on-a-mac-screen) to razloži po korakih."
+			},
+			{
+				"question": "Ali lahko snemam v natančni velikosti?",
+				"answer": "Lahko. Namesto `⌘C` pritisni `↩︎`. Območje mora biti na zaslonu, brez česar koli čez rob."
+			},
+			{
+				"question": "Na katerih Macih deluje Grip?",
+				"answer": "Na tistih s čipom Apple silicon, z macOS 15 ali novejšim. Brezplačen je in ne potrebuje računa."
+			}
+		],
+		"related": ["guides/how-to-measure-pixels-on-a-mac-screen", "use/docs-screenshots", "use/prove-a-layout-gap"],
+		"audiences": ["designers", "docs-writers", "qa", "founders", "developers"]
+	},
+	"screenshot-editor": {
+		"title": "Polepšaj posnetek zaslona, preden ga objaviš",
+		"description": "Za posnetek zaslona na Macu postavi preliv ali tapeto. Zaobli vogale, dodaj senco in kopiraj lep posnetek zaslona, pripravljen za objavo.",
+		"lede": "Aplikacija je bela. Feed je bel. Objaviš posnetek zaslona in nihče ne ve, kje se konča stran in začne tvoja aplikacija. Na kartici, ki se pokaže po posnetku zaslona, klikni »Uredi«, izberi tapeto in zaobli vogale. `⌘C` ga spet kopira z vsakim pikslom, ki ga je imel.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "screenshot-background",
+			"alt": "V urejevalniku Gripa je odprt posnetek zaslona tedenskega koledarja. Kazalec drsi čez tapete in vsaka se pokaže za posnetkom, dokler ena ni izbrana s klikom. Vogali se zaoblijo, doda se senca in kazalec se ustavi na Copy.",
+			"caption": "Pokaži na tapeto, da jo preizkusiš. Klikni, da jo obdržiš."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kako to narediti",
+				"body": [
+					{
+						"steps": [
+							"Naredi posnetek zaslona z bližnjico na tipkovnici in `⌘C`.",
+							"Na kartici v kotu klikni **Uredi**.",
+							"Odpri zavihek Ozadje, nato »Tapeta«, in s kazalcem pojdi čez ploščice.",
+							"Klikni tisto, ki ti je všeč, nato povleci drsnika »Zaobljenost« in »Senca«.",
+							"Pritisni `⌘C` za kopiranje ali `⌘S` za shranjevanje na namizje."
+						]
+					},
+					{
+						"list": [
+							"**Tudi stara slika gre.** Spusti PNG na ikono Gripa v menijski vrstici ali v vrstici Dock.",
+							"**Izberi obliko za feed.** 16:9, 4:5, 1:1, 9:16 ali svoje številke. »Samodejno« in 16:9 pokažeta širok posnetek zaslona v celoti, s tapeto okrog. Pri 4:5, 1:1 in 9:16 posnetek zapolni višino, stranski robovi pa padejo ven. Da v eni od teh oblik ostane cel, klikni »Obreži«, izberi obliko in nato »Prilagodi«. Izpade manjši.",
+							"**Videz lahko shraniš kot prednastavitev.** Naslednji posnetek zaslona ga dobi z enim klikom.",
+							"**Narisano je še vedno premično.** Puščica izpred kopiranja se tu odpre kot puščica. Ukrivi jo ali pa pravokotnik povleci drugam."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Komu pride prav",
+				"body": [
+					{
+						"list": [
+							"[**Samostojni ustanovitelji**](for/founders). Objava ob izidu je napisana, čez minuto gre ven, slika pa je golo okno. Dodaš tapeto in senco, kopiraš in objaviš.",
+							"[**Oblikovalci**](for/designers). Nekdo ti pošlje PNG nove strani za registracijo. Spustiš ga na Grip, s kazalcem greš čez deset tapet in slika se spreminja pod roko. Dokler ne klikneš, ni nič izbrano.",
+							"[**Razvijalci**](for/developers). Slika za README je narejena in šele zdaj vidiš, da puščica prekriva številko različice. Puščico malo premakneš in kopiraš znova. Aplikacije ti ni treba spraviti nazaj v isto stanje.",
+							"[**Ustvarjalci videov**](for/creators). Feed hoče 4:5, posnetek pa je širok kot tvoj zaslon. Klikni »Obreži«, izberi 4:5 in »Zapolni« ter povleci izrez na del, ki naj ga ljudje vidijo."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kako deluje od znotraj",
+				"body": [
+					"Posnetek zaslona se odpre v istem urejevalniku kot video, in sicer kot video, ki se nikoli ne premakne. Časovnice ni, ostaneta pa dva zavihka: Prednastavitve in Ozadje. Ista koda, ki doda tapeto za videoposnetek, jo doda tudi za sliko, zato se objava in video ob izidu lahko ujemata.",
+					"Na voljo je [166 tapet](wallpapers) in nobena od njih ni slikovna datoteka. Vsako sproti nariše grafični čip Maca v velikosti, ki jo potrebuješ, zato je enako ostra za celim zaslonom 5K kot za drobnim pogovornim oknom. Gre tudi preliv, enobarvno ozadje ali lastna slika.",
+					"Posnetka zaslona ne pomanjšamo, da bi se prilegal. Slika zraste okrog njega, končno velikost pa vidiš nad predogledom. Meja je ena: 8000 pikslov po daljši stranici. Če ogromnemu zaslonu dodaš veliko roba, se onkraj te meje pomanjša cela slika.",
+					"Če izbereš tapeto, ko roba ni, ga Grip doda, sicer se tapeta sploh ne bi videla. Eno razveljavljanje vrne oboje.",
+					"Če jutri pri istem posnetku zaslona klikneš »Uredi«, dobiš isti projekt z vsemi spremembami. Če bi vsak klik naredil novega, bi bilo videti, kot da so spremembe izginile.",
+					"Urejevalnik bere datoteke PNG in zapisuje datoteke PNG, nič drugega. Tudi povezave za deljenje slike ni. Kopiraš jo ali shraniš."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ali lahko odprem JPEG?",
+				"answer": "Ne, samo PNG. Odpri JPEG v aplikaciji Predogled, ga izvozi kot PNG in tega spusti na Grip."
+			},
+			{
+				"question": "Kje je shranjena urejena slika?",
+				"answer": "Kot projekt v mapi Grip znotraj mape Filmi na tvojem Macu. Najdeš jo tudi v menijski vrstici pod »Nedavno«."
+			},
+			{
+				"question": "Ali Grip na sliko doda svoj logotip?",
+				"answer": "Ne. Vodnega žiga ni, Grip pa je brezplačen tudi za delo."
+			},
+			{
+				"question": "Ali jo lahko dam v okvir prenosnika?",
+				"answer": "Lahko. V istem zavihku so MacBook, iPhone in iPad. Podrobnosti so na strani [Okvirji naprav](features/device-frames)."
+			},
+			{
+				"question": "Na čem deluje Grip?",
+				"answer": "Na Macu s čipom Apple silicon in macOS 15 ali novejšim."
+			}
+		],
+		"related": ["guides/how-to-add-a-background-to-a-screenshot-on-mac", "use/post-your-progress", "guides/mac-screenshot-apps"],
+		"audiences": ["founders", "designers", "developers", "creators"]
+	},
+	"result-card": {
+		"title": "Po snemanju kartica: kopiraj, GIF, povezava, uredi",
+		"description": "Na Macu kopiraj videoposnetek zaslona v odložišče ali naredi GIF oziroma povezavo z majhne kartice. »Nedavno« znova odpre zadnje posnetke.",
+		"lede": "Ko v Gripu ustaviš snemanje, se urejevalnik ne odpre. V kotu dobiš majhno kartico s štirimi gumbi: »Kopiraj«, »GIF«, »Povezava« in »Uredi«. Klikni »Kopiraj«, prilepi video, kamor ga potrebuješ, in konec. Če kartico pustiš pri miru, po 4 sekundah izgine. Videoposnetek počaka v menijski vrstici pod »Nedavno«.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "take",
+			"alt": "Posnetek zaslona se kopira in kartica v kotu pove Copied to clipboard z gumbom Save to Desktop. Nato se isto mesto posname in druga kartica pokaže videoposnetek, dolg 7 sekund, z gumbi Copy, GIF, Link in Edit čez sliko.",
+			"caption": "Ena kartica po sliki, druga po videu."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kako uporabiti kartico",
+				"body": [
+					{
+						"steps": [
+							"Za konec snemanja pritisni bližnjico na tipkovnici.",
+							"Premakni miško na kartico. Čez sliko se pokažejo gumbi.",
+							"Klikni **Kopiraj**, **GIF** ali **Povezava**.",
+							"Počakaj na kljukico, nato prilepi."
+						]
+					},
+					{
+						"list": [
+							"**Posnetek zaslona je že kopiran.** Za to je poskrbel `⌘C`. Na njegovi kartici sta »Shrani na namizje« in »Uredi« za [ozadje](features/screenshot-editor).",
+							"**Predogled je datoteka.** Povleci ga v drugo aplikacijo in spusti. Pri videoposnetku prej klikni »Kopiraj« ali »GIF«, saj datoteka pred tem še ne obstaja.",
+							"**Kartica ostane, dokler je miška na njej,** in dokler kaj pripravlja. Če jo zapreš prej, Grip dela naprej in pove, ko je video v odložišču.",
+							"**Prepozno?** V menijski vrstici z desno tipko klikni Grip in odpri »Nedavno«. Klikni posnetek in njegova kartica je nazaj."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Komu pride prav",
+				"body": [
+					{
+						"list": [
+							"[**Podpora strankam**](for/support). Stranka je še v klepetu in izvoza še vedno ne najde. Enkrat posnameš, klikneš »Kopiraj« in prilepiš MP4, manjši od 20 MB, preden spet kaj napiše.",
+							"[**Razvijalci**](for/developers). V zahtevku mora biti vidno utripanje, GIF pa se predvaja kar na strani. Klikneš »GIF« in prilepiš datoteko, manjšo od 10 MB, brez pretvornika vmes.",
+							"[**Ekipe na daljavo**](for/remote-teams). Nalaganje traja še minuto, povezava pa je že v odložišču. Sporočilo pošlješ zdaj, dokler še veš, za kaj gre.",
+							"[**Testerji**](for/qa). »Imaš še tistega od včeraj?« Odpri »Nedavno« in poglej pod »Včeraj«. Tretja sličica je, tista s pokvarjeno glavo strani.",
+							"[**Programerji z agenti**](for/agents). Agent hoče datoteko, ti pa imaš sliko v odložišču. Povleci predogled s kartice v okno agenta. Namizje ostane tako prazno, kot je bilo."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kako deluje od znotraj",
+				"body": [
+					"Vsak gumb ima eno samo nastavitev in izbrali smo jo zate. »Kopiraj« naredi MP4 v 1080p, ki mora [ostati pod 20 MB](features/file-size). Posnetek, dolg dve minuti in pol, se v tej velikosti še izide. Pri daljših se slika zmanjša, nekje po enajstih minutah pa Grip pove, da je posnetek predolg.",
+					"[GIF](features/gif-export) je v 720p pri 15 sličicah na sekundo. Če preseže 10 MB, Grip sliko zmanjša in poskusi znova. Če želiš številke izbrati po svoje, je za to »Uredi«.",
+					"Pri »Povezava« Grip najprej pripravi video in nato zaprosi za naslov povezave, preden karkoli pošlje. Povezavo zato lahko prilepiš že med nalaganjem. Deljenje se vleče, če moraš sedeti in čakati na vrstico napredka.",
+					"Kartica je prej ostala, dokler je kdo ni zaprl. Po vsakem snemanju je visela čez delo, zato zdaj odide sama.",
+					"»Nedavno« hrani zadnjih sto posnetkov zaslona in videoposnetkov ter tvoje projekte pod datumi, kot jih poznaš iz aplikacije Finder. Prva različica jih je hranila pet in jutranji posnetki so do popoldneva izginili. Ko posnetek zaslona pade s konca, Grip izbriše svojo kopijo. Tisti, ki so shranjeni na namizje, ostanejo, prav tako vsi videoposnetki."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kaj prilepim, video ali njegovo sliko?",
+				"answer": "Video. »Kopiraj« da v odložišče pravo datoteko MP4, zato gre v klepet ali e-pošto kot vsaka druga datoteka."
+			},
+			{
+				"question": "Kje so moji videoposnetki?",
+				"answer": "V mapi Grip znotraj mape Filmi na tvojem Macu. Grip jih ne briše, zato nepotrebne izbriši ročno."
+			},
+			{
+				"question": "Ali potrebujem račun?",
+				"answer": "Samo za povezavo. Prijaviš se enkrat, gledalcem pa se ni treba. Povezave veljajo 90 dni, omejitve pa so na [tej strani](features/share-links)."
+			},
+			{
+				"question": "Na čem deluje Grip?",
+				"answer": "Na Macu s čipom Apple silicon in macOS 15 ali novejšim. Brezplačen je, tudi za delo."
+			}
+		],
+		"related": ["use/answer-a-ticket", "guides/slack-video-size", "guides/how-to-change-where-screenshots-save-on-mac"],
+		"audiences": ["support", "developers", "remote-teams", "qa", "agents"]
+	}
+}

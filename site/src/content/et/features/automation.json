@@ -1,0 +1,244 @@
+{
+	"agent-demos": {
+		"title": "Su agent filmib enda tehtud muudatuse",
+		"description": "AI-agent saab su veebirakendusest demo lindistada. Grip on MCP-server ja selle record_demo klõpsab lehe läbi ning teeb MP4 ja GIF-i.",
+		"lede": "Pull request ütleb, et filter sai paremaks. Et teada saada, mida see tähendab, jätad töö pooleli, võtad haru lahti ja paned rakenduse käima. Või lased agendil, kes selle kirjutas, sulle näidata. Küsi demot ja agent kasutab Gripi tööriista `record_demo`: avab lehe, klõpsab uue filtri läbi ning annab sulle MP4 ja GIF-i.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kuidas demot küsida",
+				"body": [
+					{
+						"steps": [
+							"Lisa Grip ühe korra oma agendile. Kopeeritav rida on seadetes jaotises Agendid.",
+							"Pane oma rakendus käima, näiteks localhostis.",
+							"Küsi: „Filmi Gripiga uus filter ja pane video pull requesti.“",
+							"Vaata video üle enne kõiki teisi."
+						]
+					},
+					"Claude Code’i jaoks on rida selline:",
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					{
+						"list": [
+							"**Piirdu ühe asjaga.** Demosse mahub kuni 30 sammu ja ühe muudatuse jaoks on poolest minutist küll.",
+							"**Parandasid ülevaatuse järel midagi?** Anna agendile esimese demo link. Uus video läheb sama lingi taha, nii et pull requesti pole uut kommentaari vaja.",
+							"**Sammudele saab nimed anda.** Lingi lehel saavad neist peatükid, näiteks „Filtreeri kuupäeva järgi“.",
+							"**Suumid tulevad su seadetest.** Demo suumib siis, kui [automaatsuum](features/auto-zoom) on seadetes sees, ja see on väljas, kuni selle sisse lülitad. Alguses on valitud „Kerge“ ja siis mängib vaikesuurusega, 1440 × 900, leht täislaiuses. „Tasakaalus“ suumib 1.3× ja „Lähedal“ 1.65×. Kui automaatsuum on väljas, võid ikka paluda agendil suumi lisada ja video uuesti eksportida."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kellele see kasuks tuleb",
+				"body": [
+					{
+						"list": [
+							"[**Agentidega koodijad**](for/agents). Agent ütleb, et valmis. Vaatad kaksteist sekundit, kuidas filter oma tööd teeb, siis loed diffi ja oled ikka samas vestluses.",
+							"[**Arendajad**](for/developers). Oled süvenenud teise faili. Filmitavat lehte su ekraanil kunagi ei näe ja sellel on oma kursor, nii et sinu oma jääb sinna, kuhu jätsid.",
+							"[**Avatud lähtekoodi hooldajad**](for/open-source-maintainers). Keegi, keda sa pole kunagi kohanud, saadab uue kuupäevavalija. Ülal on klipp ja näed juba enne ühegi koodirea vaatamist, et nädalavaates on see katki.",
+							"[**Testijad**](for/qa). Demo on nimekiri: klõpsa siin, kirjuta seda, oota, kuni ilmub „Salvestatud“. Pärast parandust jooksutab agent sama nimekirja uuesti ja sul on võrrelda kaks videot samadest sammudest."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kuidas see täpselt töötab",
+				"body": [
+					"Grip avab lehe aknas, mida kunagi näha pole, ja võtab pildi otse sealt. Su töölaud, sõnumid ja teised vahelehed sisse ei pääse, sest ekraani ei filmitagi. Seepärast pole vaja ka luba Screen & System Audio Recording.",
+					"Klõpsud ja klahvid on päris sisend. Kursor liigub nagu käega juhitult: kaugema nupuni jõudmine võtab rohkem aega kui lähema nupuni ja tee kaardub veidi. Kirjutamine käib umbes kaheteistkümne tähega sekundis, natuke ebaühtlaselt.",
+					"Enne klõpsu kerib Grip nupu nähtavale ja ootab, kuni miski seda ei kata ja see püsib paigal. Kui see võtab üle 10 sekundi, demo peatub. Agent saab teada sammu ja põhjuse ning näeb pilti lehest, aga sellest katsest ei hoia Grip midagi alles. Kui kõik õnnestub, saab agent iga sammu kohta ühe kaadri, et vaadata, mida ta filmis.",
+					"Iga demo algab välja logituna, sest aken unustab iga kord küpsised. Kui su rakendusse tuleb sisse logida, käib sisselogimine sammude hulka, nii et tee selleks testkonto.",
+					"Filmida saab ainult veebilehti. Maci rakenduse, töölaua või telefoni lindistad ikka ise. Heli ka pole, aga demo on tavaline Gripi projekt, nii et saad selle avada ja [peale rääkida](features/voiceover)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Millised agendid seda oskavad?",
+				"answer": "Claude Code, Codex, Grok Build (endine Cursor) ja iga muu rakendus, mis räägib [MCP-d](glossary/mcp-server). Kui sinu omal on ainult kest, saab see käivitada [käsu grip](features/automation)."
+			},
+			{
+				"question": "Kas video läheb võrku?",
+				"answer": "Läheb ainult siis, kui küsid linki, ja selleks peab Grip olema sisse logitud. Ilma lingita tekib su Maci kaks faili. Need lähevad kausta, kuhu viimati eksportisid, või töölauale, kui sa pole veel midagi eksportinud."
+			},
+			{
+				"question": "Mis saab, kui leht küsib, kas oled kindel?",
+				"answer": "Kui see on brauseri enda aken, vastatakse „ei“ ja aken videos ei paista. Su lehe osaks olev dialoog töötab nagu iga muu nupp."
+			},
+			{
+				"question": "Mida mul vaja on?",
+				"answer": "Apple siliconiga Maci, millel on macOS 15 või uuem. Grip on tasuta ja avatud lähtekoodiga."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "features/agent-editing"],
+		"audiences": ["agents", "developers", "open-source-maintainers", "qa"]
+	},
+	"agent-editing": {
+		"title": "Palu agendil video lõigata",
+		"description": "Monteeri Macis ekraanilindistust Claude’i või muu AI-agendiga. MCP kaudu lõikab see „um“-id välja, suumib ja lisab subtiitrid ning iga ringi saab tagasi võtta.",
+		"lede": "Sa ei kavatsenudki seda lindistust töödelda. See on seisnud teisipäevast saati, sees üksteist „um“-i ja pikk ootamine, kuni leht laadib. Ütle siis agendile: lõika „um“-id välja, suumi ekspordinupu peale, lisa subtiitrid. Muudatused jõuavad su silme all avatud redaktorisse ja `⌘Z` võtab kogu ringi tagasi. Parasiitsõnu leiab Grip 14 keeles. Eesti keel nende hulgas pole, nii et eestikeelses jutus lõikad need transkriptsioonis käsitsi.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Terminalis palutakse agendil lõigata Gripi projektist välja parasiitsõnad, suumida klõpsu juurde ja lülitada sisse subtiitrid. Kõrval näitab redaktor, kuidas lõiked ja suum ilmuvad ajajoonele, ning siis mängib valmis video.",
+			"caption": "Soov on vasakul. Paremal teeb ajajoon seda, mida palutud."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kuidas töö üle anda",
+				"body": [
+					{
+						"steps": [
+							"Lisa Grip ühe korra oma agendile. Kopeeritav rida on seadetes jaotises Agendid.",
+							"Ava lindistus Gripi redaktoris ja jäta see lahti.",
+							"Ütle, mida tahad: „Lõika ‚um‘-id välja, lühenda pausid, suumi ekspordinupu peale ja lisa subtiitrid.“",
+							"Vaata video läbi. Kui ei meeldi, vajuta `⌘Z` või ütle, mida muuta.",
+							"Küsi MP4-faili või linki."
+						]
+					},
+					{
+						"list": [
+							"**Kui sul on stsenaarium, anna see agendile.** Siis vastavad subtiitrid sellele, ka nimed ja komad.",
+							"**Näita sõnadega.** Piisab, kui ütled: „Suumi sisse, kui ma ütlen ‚hind‘.“ Agent saab iga sõna koos ajaga ja iga klõpsu koos kohaga.",
+							"**Esimesed subtiitrid võtavad kauem.** Grip laadib ühe korra alla kõnemudeli, umbes 670 MB, ja pärast seda kirjutab subtiitrid sinu Macis."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kellele see kasuks tuleb",
+				"body": [
+					{
+						"list": [
+							"[**Agentidega koodijad**](for/agents). Kirjutad ühe rea „um“-idest ja ekspordinupust ning lähed koodi juurde tagasi. Kui järgmine kord pilgu tõstad, on klipp lõigatud.",
+							"[**Sooloettevõtjad**](for/founders). Muudatuste logi klipp saab monteeritud, kuni vastad meilidele. Üks lõige ei meeldi, palud selle tagasi ja see on olemas, sest lindistus pole muutunud.",
+							"[**Tootejuhid**](for/product-managers). Lingil on üheksa kommentaari, neist kolm sama trükivea kohta subtiitris. Agent loeb need kõik läbi, parandab subtiitri, jagab uut versiooni ja vastab igaühele.",
+							"[**Videotegijad**](for/creators). Lugesid stsenaariumist, aga subtiitrites on külalise nimi ikka kahel kujul. Kleebi stsenaarium ja kõik subtiitrid kirjutavad nime ühtemoodi."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kuidas see täpselt töötab",
+				"body": [
+					"Agent ütleb, mida ta tahab, ja Grip mõtleb välja, kuidas. „Lõika ‚um‘-id välja“ käivitab sama koodi mis nupp vahekaardil Transkriptsioon. Kui lõige lõpeks sõna keskel, nihkub see sõna serva.",
+					"Jagasime töö nii, et väiksel mudelil oleks vähem võimalusi eksida. „Um“-i leidmiseks ei pea ta sõnu lugema. Oma lõike või suumi sekundid valib ta ikka ise. [Sellest on omaette postitus](blog/small-models-make-the-same-video).",
+					"Iga ringi järel ütleb Grip, mis on veel korrast ära: suum, mis on jälgimiseks liiga lühike, või vaade, mis liigub veel, kui tuleb lõige. Parandus on kohe kõrval ja agent saab selle otse tagasi saata. Ta võib küsida ka valmis video suvalist kaadrit ja oma tööd ise vaadata.",
+					"Ühe ringi muudatused jõustuvad koos. Kui üks neist on mõttetu, ei tehta ühtegi ja agendile öeldakse, milline see oli.",
+					"Jäta redaktor kindlasti lahti. Kui projekt on suletud, kirjutab agent otse selle faili ja `⌘Z`-l pole hiljem midagi tagasi võtta.",
+					"Agent saab lõigata, kiirust muuta, suumida ja subtiitreid teha. Taustapilt, muusika, maskid ja kaamera paigutus jäävad sinu teha. Ja lindistust kustutada ta ei saa."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kas mu lindistus läheb AI-firmale?",
+				"answer": "Grip annab agendile transkriptsiooni, su klõpsud ja kaadrid, mida agent küsib, ning agendirakendus saadab need oma mudelile. Kui seda ekraani ei tohi keegi väljast näha, töötle ise."
+			},
+			{
+				"question": "Millised agendid sobivad?",
+				"answer": "Claude Code, [Claude Desktop](agents/claude-desktop), Codex, Grok Build (endine Cursor) ja teised [MCP-d](glossary/mcp-server) rääkivad rakendused."
+			},
+			{
+				"question": "Kas see saab mu ekraani minu eest lindistada?",
+				"answer": "Ei saa, lindistust alustad sina. Ainus, mida see üksi filmib, on [veebileht](features/agent-demos)."
+			},
+			{
+				"question": "Kas mul on vaja Gripi kontot?",
+				"answer": "Töötlemiseks ega eksportimiseks mitte. Sisse logid siis, kui tahad linki või kui agent peab lingil olevatele kommentaaridele vastama."
+			},
+			{
+				"question": "Millel see töötab?",
+				"answer": "Apple siliconiga Macis, millel on macOS 15 või uuem. Grip on tasuta ja agendi hinna määrab selle tegija."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "agents/claude-desktop", "blog/small-models-make-the-same-video"],
+		"audiences": ["agents", "founders", "product-managers", "creators"]
+	},
+	"automation": {
+		"title": "Käivita Grip skriptist, Raycastist või käsurealt",
+		"description": "Maci ekraanisalvesti käsureaga. Käsk grip filmib veebilehe JSON-faili järgi ja grip:// link avab salvesti Raycastist.",
+		"lede": "Sama leht, samad üheksa klõpsu, iga väljalaske ajal. Neljandaks väljalaskeks klõpsad juba kiiremini ja kuuendal jätad sammu vahele. Pane klõpsud ühe korra kirja. Käsk `grip` filmib need sinu repos oleva faili järgi ning `grip://` link avab salvesti Raycastist, rakendusest Shortcuts või testiplaanist.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Mida kirjutada",
+				"body": [
+					"Käsk tuleb rakendusega kaasa. Nii näed kõike, mida see oskab:",
+					{ "code": "/Applications/Grip.app/Contents/Resources/grip" },
+					{
+						"steps": [
+							"Lisa `PATH`-i link sellele, et saaksid kirjutada `grip`.",
+							"Salvesta leht ja klõpsud faili `demo.json`.",
+							"Käivita `grip record_demo < demo.json`.",
+							"Võta väljundist MP4 ja GIF-i asukohad."
+						]
+					},
+					"Väike `demo.json` näeb välja selline:",
+					{ "code": "{\n  \"url\": \"http://localhost:5173\",\n  \"steps\": [\n    { \"type\": \"Ship it\", \"into\": \"#task\", \"say\": \"Add a task\" },\n    { \"click\": \"text=Add task\" },\n    { \"wait\": \"text=\\\"Ship it\\\"\" }\n  ]\n}" },
+					"Lingid töötavad igal pool, kus saab URL-i avada. Kestas on selleks `open`:",
+					{ "code": "open \"grip://record?mode=area\"\nopen \"grip://stop\"\nopen \"grip://open?path=/Users/me/Movies/Demo.grip\"" },
+					{
+						"list": [
+							"**`grip://record` avab valikuvaate.** Alustamiseks pead ikka vajutama `↩︎`. Režiim võib olla `area`, `window`, `display` või `device` ja kui seda pole, saad viimati kasutatu.",
+							"**`grip://stop` lõpetab lindistuse,** täpselt nagu su kiirklahv."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kellele see kasuks tuleb",
+				"body": [
+					{
+						"list": [
+							"[**Arendajad**](for/developers). Väljalaske skript filmib uue versiooni. Keegi nimetas nupu ümber, nii et 3. samm seda ei leia ja skript peatub veaga. Parem seal kui väljalaskemärkmetes.",
+							"[**Agentidega koodijad**](for/agents). Su agendil on kest, aga MCP-d pole. Ta käivitab `grip get_project`, loeb JSON-i ja hakkab lõikama.",
+							"[**Testijad**](for/qa). Testiplaani 1. samm seletas, milline režiim valida. Nüüd on seal link, milles on `mode=window`. Inimesed klõpsavad sellel ja lindistavad.",
+							"[**Avatud lähtekoodi hooldajad**](for/open-source-maintainers). Su README demo on JSON-fail koodi kõrval. Tööriistariba muutub, käivitad käsu uuesti ja sul on uus GIF, mille sinna panna."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kuidas see täpselt töötab",
+				"body": [
+					"`grip` on lühike kestaskript, mis on rakenduse sees. See annab su kutse Gripile edasi samamoodi, nagu jõuab kohale agendi kutse, nii et mõlemal on samad tööriistad. See kasutab ainult seda, mis on igas Macis olemas, ja Node’i pole vaja.",
+					"Kui Grip ei tööta, käivitab käsk selle menüüribas ja annab selleks kuni 20 sekundit. Ühtegi akent ei avata.",
+					"Käsk prindib vastuse ja selle järel andmed JSON-ina. Pildid lähevad ajutisse kausta ja saad nende asukohad. Väljumiskood on 0, kui kutse õnnestus, 1, kui ebaõnnestus, ja 2, kui su JSON-is on kirjaviga.",
+					"Skriptis võib üks asi sind alt vedada. Kutse ei kesta kunagi kauem kui 45 sekundit, sest agendirakendused lõpetavad ootamise umbes minuti pärast. Pikem demo vastab `id`-ga ja olekuga `running` ning ka siis on väljumiskood 0. Kutsu `grip export_status` selle `id`-ga, kuni olek on `done`.",
+					"Loe ka asukoht vastusest. Eksport ei kirjuta kunagi faili üle, nii et teine `Demo.mp4` saab numbri.",
+					"Ükski käsk ei hakka su ekraani lindistama, kui kedagi pole kohal. `record_demo` filmib veebilehti ja `grip://record` ootab sind."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kas mõne veebilehe link saab lindistamise käivitada?",
+				"answer": "Ei. Kõige rohkem saab `grip://record` avada valikuvaate. Midagi ei lindistata enne, kui vajutad `↩︎`."
+			},
+			{
+				"question": "Kuidas seda Raycastis seadistada?",
+				"answer": "Salvesta sinna `grip://` link ja määra sellele kiirklahv. Sammud on kirjas [selles juhendis](guides/how-to-start-a-screen-recording-from-raycast)."
+			},
+			{
+				"question": "Kas see töötab Linuxi buildiserveris?",
+				"answer": "Ei. Vaja on Apple siliconiga Maci, macOS 15 või uuemat ja paigaldatud Gripi."
+			},
+			{
+				"question": "Kas sellega saab ka lõigata ja eksportida?",
+				"answer": "Saab küll. Kõik, mida agent oskab, on olemas ka käsuna, näiteks `grip export_project`. [Agendiga monteerimine](features/agent-editing) näitab, mida lõiked suudavad."
+			}
+		],
+		"related": ["guides/how-to-start-a-screen-recording-from-raycast", "guides/how-to-record-a-web-demo-from-the-terminal", "features/agent-demos"],
+		"audiences": ["developers", "agents", "qa", "open-source-maintainers"]
+	}
+}

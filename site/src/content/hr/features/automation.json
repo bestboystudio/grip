@@ -1,0 +1,244 @@
+{
+	"agent-demos": {
+		"title": "Tvoj agent snima promjenu koju napravi",
+		"description": "Tvoj AI agent može snimiti demo tvoje web aplikacije. Grip je MCP server, a njegov record_demo klika po stranici i napravi MP4 i GIF.",
+		"lede": "U pull requestu piše da poboljšava filtar. Da saznaš što to znači, prekineš posao, prebaciš se na branch i pokreneš aplikaciju. Ili neka ti pokaže agent koji ga je napisao. Zatraži demo i on Gripovim `record_demo` otvori stranicu, proklika novi filtar i vrati ti MP4 i GIF.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kako ga zatražiti",
+				"body": [
+					{
+						"steps": [
+							"Dodaj Grip svom agentu, jednom. Redak za kopiranje je u Postavkama, pod „Agenti”.",
+							"Pokreni aplikaciju, na primjer na localhostu.",
+							"Zamoli: „Snimi novi filtar Gripom i stavi video u pull request.”",
+							"Pogledaj video prije nego što ga vidi itko drugi."
+						]
+					},
+					"Za Claude Code to je ovaj redak:",
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					{
+						"list": [
+							"**Drži se jedne stvari.** Demo može imati do 30 koraka, a za jednu je promjenu pola minute sasvim dovoljno.",
+							"**Popravak nakon reviewa?** Daj agentu link prvog dema. Novi video ide pod isti link, pa u pull requestu ne treba novi komentar.",
+							"**Koraci mogu imati imena.** Na linku postaju poglavlja, na primjer „Filtar po datumu”.",
+							"**Zumovi dolaze iz postavki.** Demo zumira kad je u Postavkama uključen [automatski zum](features/auto-zoom), a on je isključen dok ga ne uključiš. Počinje na razini „Blaga”, i na njoj se stranica zadane veličine, 1440 × 900, prikazuje cijela. „Srednja” zumira na 1.3×, a „Jaka” na 1.65×. I uz isključen automatski zum možeš zamoliti agenta da doda zum i ponovno izveze video."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kome će dobro doći",
+				"body": [
+					{
+						"list": [
+							"[**Programiranje s agentima**](for/agents). Agent kaže da je gotovo. Dvanaest sekundi gledaš kako filtar radi svoj posao, zatim pročitaš diff i još si u istom chatu.",
+							"[**Programeri**](for/developers). Usred si nekog drugog filea. Stranica koju agent snima nikad se ne pojavi na tvom zaslonu i ima vlastiti kursor, pa tvoj ostaje ondje gdje je i bio.",
+							"[**Održavatelji open source projekata**](for/open-source-maintainers). Netko koga ne poznaješ pošalje novi birač datuma. Na vrhu je klip i vidiš da je u tjednom prikazu pogrešan prije nego što povučeš ijedan redak koda.",
+							"[**Testeri i QA**](for/qa). Demo je popis: klikni ovo, upiši ono, pričekaj „Saved”. Nakon popravka agent prođe isti popis i imaš dva videa istih koraka za usporedbu."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kako radi iznutra",
+				"body": [
+					"Grip otvara stranicu u prozoru koji se nikad ne vidi i sliku uzima ravno iz njega. Radna površina, poruke i druge kartice ne mogu upasti u kadar, jer se zaslon uopće ne snima. Zato mu ne treba ni dopuštenje „Snimanje zaslona i zvuka sustava”.",
+					"Klikovi i tipke pravi su unos. Kursor se miče kao da ga vodi ruka: do dalekog gumba treba mu dulje nego do bliskog, a putanja se malo savija. Tipka otprilike dvanaest slova u sekundi, pomalo neujednačeno.",
+					"Prije klika Grip doskrola do gumba i čeka dok ga ništa više ne prekriva i dok se ne smiri. Ako to traje dulje od 10 sekundi, demo stane. Agent dobije korak, razlog i sliku stranice, a Grip od te snimke ništa ne zadržava. Kad sve prođe kako treba, agent dobije po jednu sličicu za svaki korak, pa može pogledati što je snimio.",
+					"Svaki demo počinje odjavljen, jer prozor svaki put zaboravi kolačiće. Ako aplikacija ima prijavu, prijava je dio koraka, pa za to napravi testni račun.",
+					"Snima samo web stranice. Aplikaciju za Mac, radnu površinu ili mobitel i dalje snimaš ti. Nema ni zvuka, ali demo je običan Gripov projekt, pa ga možeš otvoriti i [dodati naraciju](features/voiceover)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Koji agenti to znaju?",
+				"answer": "Claude Code, Codex, Grok Build (ranije Cursor) i svaka druga aplikacija koja govori [MCP](glossary/mcp-server). Ako tvoj ima samo shell, može pokretati [naredbu grip](features/automation)."
+			},
+			{
+				"question": "Ide li video na internet?",
+				"answer": "Ide samo kad zatražiš link, a za to Grip mora biti prijavljen. Bez linka dobiješ dvije datoteke na Macu, u mapi u koju je bio posljednji izvoz, ili na radnoj površini ako izvoza još nije bilo."
+			},
+			{
+				"question": "Što ako stranica pita „Sigurno?”",
+				"answer": "Ako je to preglednikov prozorčić, odgovor je ne, a prozorčić se u videu ne pojavljuje. Dijalog koji je dio stranice radi kao i svaki drugi gumb."
+			},
+			{
+				"question": "Što mi treba?",
+				"answer": "Mac s čipom Apple silicon i macOS 15 ili noviji. Grip je besplatan i open source."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "features/agent-editing"],
+		"audiences": ["agents", "developers", "open-source-maintainers", "qa"]
+	},
+	"agent-editing": {
+		"title": "Zamoli agenta da izreže video",
+		"description": "Montiraj snimku zaslona uz Claudea ili drugog AI agenta na Macu. Preko MCP-a reže „um”, zumira i dodaje titlove, a svaki krug možeš poništiti.",
+		"lede": "Ta snimka nije bila na redu za montažu. Stoji tu od utorka, s jedanaest engleskih „um” i dugim čekanjem dok se stranica učita. Zato reci agentu: izreži „um”, zumiraj gumb za izvoz, dodaj titlove. Izmjene slijeću u otvoreni uređivač dok gledaš, a `⌘Z` vrati cijeli krug.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Agent u terminalu dobije zadatak da iz Gripova projekta izreže poštapalice, zumira klik i uključi titlove. U uređivaču pokraj njega vidi se kako rezovi i zum slijeću na vremensku liniju, a onda se pusti gotov video.",
+			"caption": "Zahtjev je lijevo. Vremenska linija desno radi ono što u njemu piše."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kako mu to prepustiti",
+				"body": [
+					{
+						"steps": [
+							"Dodaj Grip svom agentu, jednom. Redak za kopiranje je u Postavkama, pod „Agenti”.",
+							"Otvori snimku u Gripovu uređivaču i ostavi ga otvorenim.",
+							"Reci što želiš: „Izreži »um«, skrati pauze, zumiraj gumb za izvoz i dodaj titlove.”",
+							"Pusti video. Ako ti se ne sviđa, pritisni `⌘Z` ili reci što promijeniti.",
+							"Zatraži MP4 ili link."
+						]
+					},
+					{
+						"list": [
+							"**Daj mu scenarij ako ga imaš.** Titlovi ga tada prate, i u imenima i u zarezima.",
+							"**Pokazuj riječima.** Dovoljno je „Zumiraj kad kažem cijene”. Agent dobije svaku riječ s vremenom i svaki klik s mjestom.",
+							"**Prvi titlovi traju dulje.** Grip jednom preuzme model za govor, oko 670 MB, a poslije ih piše na tvom Macu."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kome će dobro doći",
+				"body": [
+					{
+						"list": [
+							"[**Programiranje s agentima**](for/agents). Napišeš jedan redak o „um” i gumbu za izvoz pa se vratiš kodu. Kad opet podigneš pogled, klip je izrezan.",
+							"[**Solo osnivači**](for/founders). Klip za changelog montira se dok odgovaraš na e-mail. Jedan ti se rez nikako ne sviđa pa ga zatražiš natrag i eto ga, jer se snimka nikad nije mijenjala.",
+							"[**Product manageri**](for/product-managers). Na linku je devet komentara, a tri govore o istom tipfeleru u titlu. Agent ih sve pročita, popravi titl, podijeli novu verziju i odgovori na svaki.",
+							"[**Autori videa**](for/creators). Čitaš po scenariju, a titlovi ime gosta svejedno napišu na dva načina. Zalijepi scenarij i svaki ga titl piše jednako."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kako radi iznutra",
+				"body": [
+					"Agent kaže što želi, a Grip smisli kako. „Izreži »um«” pokreće isti kod kao gumb u kartici Transkript, a on poštapalice nalazi na 14 jezika, među kojima nema hrvatskog. Ako bi rez završio usred riječi, pomakne se na rub te riječi.",
+					"Posao smo tako podijelili da mali model ima manje prilika za pogrešku. Ne mora brojati riječi da nađe „um”. Za vlastiti rez ili zum i dalje sam bira sekunde. [O tome postoji članak](blog/small-models-make-the-same-video).",
+					"Nakon svakog kruga Grip odgovori onim što još ne valja: zumom koji je prekratak da se išta pročita ili kamerom koja se još miče kad dođe rez. Popravak stoji odmah pokraj i agent ga može izravno poslati natrag. Može zatražiti i bilo koju sličicu gotovog videa i pogledati vlastiti rad.",
+					"Izmjene jednog kruga stižu zajedno. Ako jedna od njih nema smisla, ne provodi se nijedna, a agent sazna koja je to bila.",
+					"Uređivač obavezno ostavi otvorenim. Kad je projekt zatvoren, agent piše u njegovu datoteku i `⌘Z` poslije nema što poništiti.",
+					"Agent zna rezati, mijenjati brzinu, zumirati i raditi titlove. Tapeta, glazba, maske i raspored kamere ostaju tvoji. A obrisati snimku ne može nikako."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Dobiva li AI tvrtka moju snimku?",
+				"answer": "Grip agentu daje transkript, tvoje klikove i sličice koje zatraži, a aplikacija agenta to šalje svom modelu. Ako taj zaslon ne smije vidjeti nitko izvana, montiraj ga ručno."
+			},
+			{
+				"question": "Koji agenti rade?",
+				"answer": "Claude Code, [Claude Desktop](agents/claude-desktop), Codex, Grok Build (ranije Cursor) i druge aplikacije koje govore [MCP](glossary/mcp-server)."
+			},
+			{
+				"question": "Može li agent snimati moj zaslon?",
+				"answer": "Ne može, snimanje pokrećeš ti. Jedino što snima bez tebe je [web stranica](features/agent-demos)."
+			},
+			{
+				"question": "Treba li mi Gripov račun?",
+				"answer": "Za montažu i izvoz ne treba. Prijavljuješ se kad želiš link ili kad agent treba odgovarati na komentare na njemu."
+			},
+			{
+				"question": "Na čemu Grip radi?",
+				"answer": "Radi na Macu s čipom Apple silicon, uz macOS 15 ili noviji. Grip je besplatan, a koliko stoji agent, određuje onaj tko ga radi."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "agents/claude-desktop", "blog/small-models-make-the-same-video"],
+		"audiences": ["agents", "founders", "product-managers", "creators"]
+	},
+	"automation": {
+		"title": "Pokreni Grip iz skripte, Raycasta ili shella",
+		"description": "Program za snimanje zaslona na Macu s naredbenim retkom. Naredba grip snima web stranicu iz JSON datoteke, a grip:// URL otvara snimač iz Raycasta.",
+		"lede": "Ista stranica, istih devet klikova, kod svake verzije. Do četvrte klikćeš malo brže, a do šeste preskočiš korak. Zapiši klikove jednom. Naredba `grip` snima ih iz datoteke u repozitoriju, a link `grip://` otvara snimač iz Raycasta, aplikacije Prečaci ili plana testiranja.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Što upisati",
+				"body": [
+					"Naredba dolazi s aplikacijom. Ovo ispiše što sve zna:",
+					{ "code": "/Applications/Grip.app/Contents/Resources/grip" },
+					{
+						"steps": [
+							"Dodaj link na nju u svoj `PATH` pa možeš upisivati `grip`.",
+							"Spremi stranicu i klikove kao `demo.json`.",
+							"Pokreni `grip record_demo < demo.json`.",
+							"Iz onoga što ispiše uzmi putanje do MP4 i GIF datoteke."
+						]
+					},
+					"Mali `demo.json` izgleda ovako:",
+					{ "code": "{\n  \"url\": \"http://localhost:5173\",\n  \"steps\": [\n    { \"type\": \"Ship it\", \"into\": \"#task\", \"say\": \"Add a task\" },\n    { \"click\": \"text=Add task\" },\n    { \"wait\": \"text=\\\"Ship it\\\"\" }\n  ]\n}" },
+					"Linkovi idu svugdje gdje se otvara URL. U shellu je to `open`:",
+					{ "code": "open \"grip://record?mode=area\"\nopen \"grip://stop\"\nopen \"grip://open?path=/Users/me/Movies/Demo.grip\"" },
+					{
+						"list": [
+							"**`grip://record` otvara nadsloj.** Za početak i dalje pritišćeš `↩︎`. Način može biti `area`, `window`, `display` ili `device`, a bez njega dobiješ posljednji korišteni.",
+							"**`grip://stop` zaustavlja snimanje,** isto kao tvoj prečac."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kome će dobro doći",
+				"body": [
+					{
+						"list": [
+							"[**Programeri**](for/developers). Skripta za izdavanje snima novu verziju. Netko preimenuje gumb, pa ga 3. korak ne nađe i skripta stane s greškom. Bolje tu nego u opisu verzije.",
+							"[**Programiranje s agentima**](for/agents). Tvoj agent ima shell, ali ne i MCP. Pokrene `grip get_project`, pročita JSON i krene rezati.",
+							"[**Testeri i QA**](for/qa). Korak 1 u planu testiranja objašnjavao je koji način odabrati. Sad je to link s `mode=window` u sebi. Ljudi ga kliknu i snimaju.",
+							"[**Održavatelji open source projekata**](for/open-source-maintainers). Demo u tvom README-u je JSON datoteka uz kod. Alatna se traka promijeni, opet pokreneš naredbu i imaš novi GIF za README."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kako radi iznutra",
+				"body": [
+					"`grip` je kratka shell skripta unutar aplikacije. Tvoj poziv predaje Gripu na isti način na koji do njega stiže agentov, pa oboje imaju iste alate. Koristi samo ono što ima svaki Mac i Node ti ne treba.",
+					"Ako Grip nije pokrenut, naredba ga pokrene u traci s izbornicima i da mu do 20 sekundi. Ne otvara se nijedan prozor.",
+					"Naredba ispiše odgovor, a iza njega podatke kao JSON. Slike idu u privremenu mapu, a ti dobiješ njihove putanje. Izlazni je kod 0 kad poziv uspije, 1 kad ne uspije i 2 kad u JSON-u imaš tipfeler.",
+					"Jedna te stvar u skripti može ugristi. Poziv nikad ne traje dulje od 45 sekundi, jer aplikacije agenata prestaju čekati nakon otprilike minute. Dulji demo odgovori s `id` i stanjem `running`, i to je također izlazni kod 0. Pozivaj `grip export_status` s tim `id` dok stanje ne bude `done`.",
+					"I putanju pročitaj iz odgovora. Izvoz nikad ne prepisuje datoteku, pa drugi `Demo.mp4` dobije broj.",
+					"Nijedna naredba ne pokreće snimanje zaslona kad nikoga nema. `record_demo` snima web stranice, a `grip://record` čeka tebe."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Može li link na nekoj web stranici pokrenuti snimanje?",
+				"answer": "Ne može. `grip://record` može najviše otvoriti nadsloj. Ništa se ne snima dok ne pritisneš `↩︎`."
+			},
+			{
+				"question": "Kako to namjestiti u Raycastu?",
+				"answer": "Ondje spremiš link `grip://` i dodijeliš mu prečac. [Ovaj vodič](guides/how-to-start-a-screen-recording-from-raycast) ima korake."
+			},
+			{
+				"question": "Radi li na Linux build serveru?",
+				"answer": "Ne radi. Treba mu Mac s čipom Apple silicon, macOS 15 ili noviji i instaliran Grip."
+			},
+			{
+				"question": "Zna li i rezati i izvoziti?",
+				"answer": "Zna. Sve što može agent postoji i kao naredba, na primjer `grip export_project`. [Montaža s agentom](features/agent-editing) pokazuje što rezovi mogu."
+			}
+		],
+		"related": ["guides/how-to-start-a-screen-recording-from-raycast", "guides/how-to-record-a-web-demo-from-the-terminal", "features/agent-demos"],
+		"audiences": ["developers", "agents", "qa", "open-source-maintainers"]
+	}
+}

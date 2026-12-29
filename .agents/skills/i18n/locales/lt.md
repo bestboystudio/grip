@@ -109,7 +109,7 @@ macOS has no Lithuanian, so Grip's own things take the word people say.
 | music track | foninė muzika | Its section is "Muzika". |
 | captions, subtitles | subtitrai | One word for both. |
 | transcript | transkripcija | |
-| filler words | žodžiai parazitai | At first mention: "žodžiai parazitai, tokie kaip „ėėė“ ir „nu“". |
+| filler words | žodžiai parazitai | At first mention: "žodžiai parazitai, tokie kaip „um“ ir „uh“". Grip finds none in Lithuanian, so „ėėė“ and „nu“ stand only as what a raw recording sounds like. |
 | wallpaper | fono paveikslėlis | The switch in the Background tab says "Paveikslėlis". |
 | background, backdrop | fonas | One word for both. |
 | padding, margin | paraštė | |
@@ -212,6 +212,58 @@ macOS has no Lithuanian, so Grip's own things take the word people say.
 | menu bar, desktop (not a label on screen) | meniu juosta, darbalaukis | The common nouns are Lithuanian. The folder is „Desktop“ and the bin is „Trash“, as Finder shows them. |
 | circle | skritulys | A filled one: the shape of the camera and the click effect. "apskritimas" is only its outline. |
 | the menus of Grip's menu bar: File, Edit, View, Window, Help | Failas, Redagavimas, Rodymas, Langas, Žinynas | The whole menu bar is in Lithuanian, and an item takes the word of the Grip button of the same name: "Kopijuoti", "Anuliuoti", "Rodyti programoje „Finder“". |
+| picker | pasirinkimo ekranas | The screen where you choose what to record, which opens on the shortcut: "Atsidaro pasirinkimo ekranas". |
+| inspector (of the editor) | nustatymų skydelis | The side panel with the tabs. |
+| update card | atnaujinimų langelis | The small window in the menu bar; "kortelė" is the result card. |
+| Apple silicon | „Apple“ lustas | "„Mac“ su „Apple“ lustu". |
+| source (what to record) | šaltinis | The button in the toolbar is "šaltinio mygtukas". |
+| keycap | klavišėlis | The picture of a pressed key in a video: "klavišėliai, kaip „Mac“ klaviatūroje". |
+| mark up, marks (on a screenshot) | pažymėti, žymės | The things drawn are "žymės": arrows, boxes, pen lines and text. |
+| stylus | planšetės rašiklis | "rašiklis" alone is the pen tool. |
+| repository | repozitorija | The word developers say. |
+| commit (git) | commitas, padaryti commitą | With endings and no quotation marks, like "pull requestas". |
+| attachment, attach | priedas, pridėti | "pridėti failą prie užklausos". Upload stays "įkelti". |
+| autoplay | automatinis paleidimas | A video that plays by itself "pasileidžia pats". |
+| guide (a how-to page of the site) | gidas | Plural "Gidai" in the nav and on the hub; "„Grip“ vadovas" stays the app's one manual. "vadovai" alone reads as managers. |
+| demo | demonstracija | As the app's catalog. A sales or product demo is "produkto demonstracija". |
+| benchmark (the site's page) | palyginimo lentelė | The nav and the link to the page; "Palyginimai" are the `vs` pages. |
+| slider | slankiklis | |
+| open source, closed source | atvirojo kodo, uždarojo kodo | |
+| maker (of another app) | kūrėjas | |
+| live streaming, stream live | tiesioginė transliacija, transliuoti tiesiogiai | |
+| framework (of macOS) | karkasas | "„Grip“ sukurta ant „macOS“ karkasų". |
+| post (on a social feed) | publikacija | Not "įrašas", which is a recording here. |
+| blog post | straipsnis | Not "įrašas", which is a recording. |
+| rim (of the loupe) | pakraštys | "kraštas" is the edge. |
+| shader | šeideris | "šeideris (shader)" at first mention. |
+| dithering | ditheringas | "ditheringas (dithering)" at first mention. |
+| wallpaper collection | rinkinys | As the app's "Fono paveikslėlių rinkiniai". |
+| hotspot (in a demo tool) | aktyvusis taškas | Plural "aktyvieji taškai". |
+| de-esser | šnypštimo slopintuvas | "šnypštimo slopintuvas (de-esser)" at first mention; it turns down the sharp „s“. |
+| limiter | ribotuvas | "ribotuvas (limiter)" at first mention. |
+| compressor (audio) | kompresorius | |
+| trackpad | jutiklinė planšetė | |
+| blocks (pixelation) | kvadratėliai | The tool is "Pikseliavimas", as the app's catalog. |
+| redaction tool | užjuodinimo įrankis | The verb is "užjuodinti". |
+| right-click | spustelėti dešiniuoju mygtuku | "Dešiniuoju mygtuku spustelėk". |
+| quicklink (Raycast) | sparčioji nuoroda | "sparčioji nuoroda (quicklink)" at first mention; the command "Create Quicklink" stays in English. |
+| alias (shell, launcher) | pseudonimas | "pseudonimas (alias)" at first mention. |
+| data residency | duomenų saugojimo vieta | The choice of the region where a service keeps data. |
+| resolution | raiška | As the app's "Raiška". |
+| time-stretch | laiko ištempimas | "(time-stretch)" in the glossary title and at first mention. |
+| pitch (of a sound) | tonas | |
+| media engine (of a Mac) | medijos blokas | The hardware that encodes video: "„Mac“ medijos blokas". |
+| inset border | vidinis apvadas | "rėmelis" is a device frame. |
+| onboarding | pirmas paleidimas | Say what happens: "pirmą kartą paleidus". |
+| mux | sutalpinti į failą | "(muxing)" in brackets at first mention. |
+| cursor halo | žiedas aplink kursorių | The coloured ring a pointer tool draws. |
+| coding agent | programavimo agentas | "DI agentas" where a short label has no room. |
+| token (API secret) | tokenas | With endings: "tokeną", "tokenu". |
+| web app | internetinė programa | |
+| launch video | pristatymo vaizdo įrašas | |
+| fork (of a repository) | atskira kopija (fork) | |
+| single sign-on | vieningas prisijungimas (SSO) | |
+| keyframe | raktinis kadras | |
 
 ## Patterns
 

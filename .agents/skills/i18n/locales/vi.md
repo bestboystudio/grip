@@ -102,7 +102,7 @@ A macOS thing takes Apple's word; one of Grip's own things takes the word people
 | zoom | zoom | The verb is “phóng to”. |
 | auto-zoom | zoom tự động | One spelling for "Auto zoom" and "auto-zoom". |
 | loupe, lens, glass | kính lúp | One word for all three. |
-| cursor | con trỏ chuột | “con trỏ” alone is the pointer tool. |
+| cursor | con trỏ chuột | “con trỏ” once “con trỏ chuột” is clear from context; a button or a tab named “con trỏ” is the pointer tool. |
 | smooth cursor | con trỏ mượt | |
 | click effect | hiệu ứng bấm chuột | "Click" is “bấm” and "press" a key is “nhấn”, as on macOS. |
 | motion blur | nhòe chuyển động | |
@@ -116,7 +116,7 @@ A macOS thing takes Apple's word; one of Grip's own things takes the word people
 | music track | nhạc nền | Its section is “Nhạc”. |
 | captions, subtitles | phụ đề | One word for both; Grip does not transcribe Vietnamese, see Search words, and the app says “25 ngôn ngữ châu Âu, nhưng không có tiếng Việt”. |
 | transcript | bản chép lời | The act is “chép lời”. |
-| filler words | từ đệm | At first mention “từ đệm như ‘ờ’, ‘ừm’”. |
+| filler words | từ đệm | At first mention “từ đệm như ‘um’, ‘uh’”, the ones Grip finds; “ờ” and “ừm” only as the sound of a raw recording, because Grip finds no Vietnamese one. |
 | wallpaper | hình nền | |
 | background, backdrop | nền | One word for both. |
 | padding, margin | lề | |
@@ -225,6 +225,117 @@ A macOS thing takes Apple's word; one of Grip's own things takes the word people
 | camera (the auto-zoom style) | máy quay | A film camera that moves in, beside “Kính lúp”; “camera” is the webcam. |
 | Show in Finder (Grip's own button) | Hiện trong Finder | The item of the File menu is “Hiển thị trong Finder”, as macOS has it. |
 | circle, rounded, square (camera shapes) | tròn, bo góc, vuông | The click effect Circle is “Vòng tròn”. |
+| Apple silicon | chip Apple | “máy Mac dùng chip Apple, macOS 15 trở lên”; an Intel Mac is “máy Mac dùng chip Intel”. |
+| source (what a take records) | nguồn quay | “nút chọn nguồn quay” on the toolbar; “nút nguồn” is the power button. |
+| keycap (a key drawn in the video) | hình phím | The section of the editor is “Phím”. |
+| feature | tính năng | |
+| use case | tình huống sử dụng | The name of the family; the hub's title is “Dùng Grip vào việc gì”. |
+| guide | hướng dẫn | One page is “bài hướng dẫn”. |
+| docs | tài liệu | |
+| comparison | so sánh | |
+| maker (of an app) | hãng | “trang của chính hãng”; one person is “nhà phát triển”. |
+| call (video call) | cuộc họp online | “khi đang họp online”; with one customer “cuộc gọi”. |
+| markup, annotate | vẽ và chú thích | “công cụ vẽ” for the tools; “Đánh dấu” is the name of Apple's Markup. |
+| feedback | góp ý | |
+| open source, source code | mã nguồn mở, mã nguồn | "Free and open source" is “miễn phí và mã nguồn mở”. |
+| macOS 15 or later | macOS 15 trở lên | |
+| usage stats | số liệu sử dụng | As in the app. |
+| crash | sập | “máy Mac bị sập”, “ứng dụng bị sập”; the app's own errors say “gặp sự cố”. |
+| cheat sheet | bảng tra nhanh | |
+| benchmark (the page) | benchmark | “trang benchmark”. |
+| cloud | cloud | |
+| terms, privacy policy | điều khoản dịch vụ, chính sách quyền riêng tư | |
+| registered or based (a company) | đăng ký hoặc đặt trụ sở | |
+| collection (of wallpapers) | bộ sưu tập | As in the app. |
+| picker (Grip's capture overlay) | lớp phủ | “lớp phủ để chọn chỗ quay” where the reader meets it first. |
+| inspector (of the editor) | bảng cài đặt | The panel beside the preview. |
+| fixes (in release notes) | sửa lỗi | “**Sửa lỗi:**” opens the note. |
+| click ripple | gợn sóng khi bấm | The click effects are “gợn”, “sóng”, “vòng tròn” and “vòng ngắm”, as in the app. |
+| desktop (a Space of macOS) | màn hình nền | “một màn hình nền khác”; a display is “màn hình”. |
+| crosshair | dấu chữ thập | |
+| renderer | bộ dựng hình | |
+| raw recording | bản quay gốc | The file Grip never changes; a take nobody has edited yet is “bản quay thô”. |
+| marker (of a cut on the timeline) | dấu | “dấu màu cam ở chỗ cắt”; “dấu tích” is a check mark. |
+| crossed out (a cut word) | bị gạch ngang | |
+| slider | thanh trượt | |
+| sidebar | thanh bên | |
+| pitch (of a voice) | cao độ | As in iMovie's “Giữ Cao độ”. |
+| buyer, prospect | người mua | “khách hàng” is someone who already pays. |
+| student | học sinh | |
+| chapter (of a video on a link) | chương | |
+| compressor, de-esser, limiter | compressor, de-esser, limiter | “bộ nén” reads as file compression. |
+| exit code | exit code | |
+| webcam (in a fact about another app) | webcam | Grip's own is “camera”. |
+| burned into the video (captions) | gắn cứng vào video | |
+| hotspot (of an interactive demo) | hotspot | |
+| license, license key (of an app) | bản quyền, mã bản quyền | “giấy phép” is an open source license and the text of any license. |
+| EU member state, not an EU member state | Nước thành viên EU, Không thuộc EU | |
+| United States, State of Delaware | Mỹ, Bang Delaware | “Bang Delaware, Mỹ” where the English names both. |
+| Yes, No, None, Not stated (in a table) | Có, Không, Không có, Không nêu | "None" for an account is “Không cần”. |
+| point (the unit of macOS) | point | “rộng 402 point”; “điểm” reads as a spot. |
+| desktop icons | biểu tượng trên màn hình nền | The item of the menu is “Ẩn biểu tượng màn hình nền”. |
+| flow (the steps of a user in a product) | luồng thao tác | “luồng” once the steps are clear from context. |
+| spec (of a product) | bản spec | |
+| prototype, wireframe | prototype, wireframe | |
+| standup | buổi standup | |
+| launch (of a product) | ra mắt | |
+| loop (a clip that repeats) | clip lặp | The verb is “lặp lại”. |
+| rough cut | bản quay thô | As in the title of `use/agents#agent-edits-your-video`. |
+| inspector, developer tools (of a browser) | Inspect, DevTools | “công cụ Inspect của trình duyệt”; “bảng cài đặt” is the editor's. |
+| glitch, flicker | lỗi, cú nháy | “cú nháy” is what the eye sees, “bị nháy” what the screen does. |
+| leveler (of a voice) | bộ cân âm lượng | |
+| dead air | khoảng chết | |
+| switch (in the settings) | công tắc | The verbs are “bật” and “tắt”. |
+| telemetry | telemetry | The word people search; Grip's own is “số liệu sử dụng”. |
+| firewall | tường lửa | |
+| contractor | freelancer | |
+| test plan, soak test | test plan, soak test | |
+| closed source | mã nguồn đóng | |
+| stream live, live streaming | phát trực tiếp | “phát trực tiếp (livestream)” at first mention. |
+| an upload (counted) | lượt tải lên | “mỗi tháng bạn có 25 lượt tải lên, mỗi lượt tối đa 2 GB, và link dùng được 90 ngày”. |
+| irrevocable (of the AGPL) | không thể hủy ngang | |
+| What the next years cost, What Grip does not do, What to know before you use Grip (headings) | Những năm tới tốn bao nhiêu, Những gì Grip không làm được, Nên biết trước khi dùng Grip | The sentences that all pages of `vs/` share, such as the list of limits, stand in `vs/zoom.json`. |
+| a free alternative to Loom (in a question) | phần mềm miễn phí thay thế Loom | “Grip có phải là phần mềm miễn phí thay thế Loom không?”, and the answer opens with “Đúng vậy”. |
+| time map | bản đồ thời gian | “một bản đồ thời gian chung của các chỗ cắt và các lần đổi tốc độ”. |
+| source time | thời gian gốc | |
+| event stream, input events | luồng sự kiện | What the cursor is redrawn from. |
+| pure function, pure render | hàm thuần túy, dựng hình thuần túy | |
+| media engine (of a Mac's chip) | Media Engine | “Media Engine trong chip của máy Mac”. |
+| disk image | tệp DMG | |
+| palette (of a GIF) | bảng màu | |
+| thumbnail | hình thu nhỏ | |
+| queue, in the background | xếp hàng, trong nền | “Các bản xuất xếp hàng chạy trong nền”. |
+| attach, attachment | đính kèm, tệp đính kèm | |
+| administrator (of a workspace) | quản trị viên | |
+| end user license agreement | thỏa thuận cấp phép người dùng cuối | |
+| browser extension | tiện ích | “tiện ích Chrome”; “tiện ích trình duyệt” at first mention. |
+| interactive demo, click-through demo | demo tương tác, demo để bấm qua | A video is “video để xem”. |
+| quiz (in a video) | bài trắc nghiệm | |
+| mockup (of a device) | mockup | |
+| proprietary software | phần mềm độc quyền | “mã nguồn đóng” is closed source. |
+| cursor halo | vòng sáng quanh con trỏ chuột | |
+| break timer (of a talk) | đồng hồ đếm giờ nghỉ | A timer before a capture is “hẹn giờ”. |
+| command line tool | công cụ dòng lệnh | |
+| admin console | trang quản trị tập trung | |
+| single sign-on (SSO) | đăng nhập một lần (SSO) | |
+| help desk (the software) | help desk | |
+| alt text | văn bản thay thế (alt text) | |
+| host a file yourself | tự host | “Video thì bạn tự host”. |
+| dependency (of code) | dependency | |
+| config file | tệp cấu hình | |
+| session (of an agent) | phiên | “Mở một phiên mới”. |
+| selector (of a page's element) | selector | |
+| extension (of a code editor or an agent app) | extension | A browser's is “tiện ích”. |
+| approve, request changes (on a pull request) | duyệt, yêu cầu sửa | |
+| resolve (a comment thread) | đóng (chuỗi bình luận) | |
+| key (at the end of a private link) | khóa | |
+| poster (of a video link) | ảnh bìa | |
+| time-stretch | time-stretch | The word of audio people; in prose “đổi độ dài của âm thanh mà giữ nguyên cao độ”. |
+| LUT | LUT | “lookup table” is “bảng tra”, and a look made with one is a “kiểu”. |
+| set of colors, gamut (sRGB, Display P3) | bộ màu | “bảng màu” is the palette of a GIF. |
+| fine noise, dithering (in a picture) | nhiễu | “tiếng ồn” is noise you hear; the dots of a GIF are “chấm”. |
+| checkbox | ô đánh dấu | |
+| row (of a compare table) | hàng | “dòng” is a line of text. |
 
 ## Patterns
 
@@ -259,8 +370,10 @@ A macOS thing takes Apple's word; one of Grip's own things takes the word people
   | remote-teams | Dành cho nhóm làm việc từ xa | Nhóm làm việc từ xa |
   | privacy-first-teams | Dành cho nhóm không được tải gì lên mạng | Nhóm không được tải gì lên mạng |
 
-- A button or menu name is bold where the English has bold, and stands in “ ” where it has none.
-  The name of a tab or a section stands bare after its noun: “trong tab Con trỏ chuột”, “trong mục Agent”.
+- A button or menu name is bold where the English has bold, and stands in “ ” after a verb where it has none: “bấm “Chép lời””, “bật “Đàn hồi””.
+  The name of a tab, a section, a button or a window stands bare after its noun: “trong tab Con trỏ chuột”, “trong mục Agent”, “nút Dừng”, “cửa sổ Cắt khung”.
+  The name of a setting and its values keep the “ ” everywhere: “ở mức “Sát””, “kiểu “Máy quay””, “ở mục “Ai xem được””.
+  Cài đặt as a place stands bare too, and so do the names of the permissions of macOS.
 - The headings that many pages share, each decided once:
   "Side by side" is “Bảng so sánh”, "Who it helps" “Dành cho ai”, "How it works inside" “Cách hoạt động bên trong”, "Which one to use" “Nên dùng cách nào”, "Moving to Grip" “Chuyển sang Grip”, "With Grip" “Với Grip”, "What each one does" “Mỗi bên làm gì”, "How to choose" “Cách chọn”, "In Grip" “Trong Grip”, "How to use one" “Cách dùng”, "What to watch for" “Điều cần lưu ý”, "What to press" “Nhấn phím nào”, and "What it costs" “Cái giá phải trả”, since the posts under it name a trade-off and no price.
   "Pick Loom if" is “Chọn Loom nếu”, and "Pick Grip if" “Chọn Grip nếu”, with no colon and no “…”.

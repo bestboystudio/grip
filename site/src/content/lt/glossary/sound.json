@@ -1,0 +1,172 @@
+{
+	"lufs": {
+		"title": "LUFS",
+		"description": "LUFS - skalė, parodanti, kaip garsiai visas įrašas skamba žmogui. Ką reiškia -14 LUFS ir koks garsus tavo balsas „Grip“ vaizdo įraše.",
+		"lede": "LUFS - vienetas, nusakantis, kaip garsiai įrašas skamba žmogui, dažniausiai matuojamas per visą įrašą. Vienas vaizdo įrašas šnabžda, tad pagarsini, o kitas ant tavęs šaukia. Tų dviejų LUFS skiriasi.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Kaip skaityti skaičių",
+				"body": [
+					"LUFS skaičiai yra mažesni už nulį, ir tas, kuris arčiau nulio, garsesnis. Taigi -14 garsiau už -20. Vienas žingsnis - vienas decibelas.",
+					"Palyginimui: Europos transliuotojai televizijoje ir radijuje [siekia -23 LUFS](https://tech.ebu.ch/docs/r/r128.pdf). -14 LUFS balsas už tai garsesnis 9 decibelais."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Kodėl tai svarbu ekrano įraše",
+				"body": [
+					"Pirmą pusę įrašei pirmadienį, arti mikrofono. Likusią - ketvirtadienį, atsilošus kėdėje. Sudėk abi kartu, ir žmonės vidury vaizdo įrašo puls reguliuoti garsumą. Nustatyk abiem pusėms tą patį LUFS, ir jiems nieko nereikės liesti.",
+					"Pikai to neparodys. Kosulys gali pakilti aukščiau už viską, ką pasakai, o vaizdo įrašas vis tiek nebus garsus."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Ką su juo daro „Grip“",
+				"body": [
+					"„Grip“ nustato tavo balsą į -14 LUFS, kaip įprasta internetiniuose vaizdo įrašuose. Ji matuoja tik tas dalis, kuriose kalbi, tad ilga tyla skaičiaus neiškreipia. Tai funkcijos [„Gerinti balsą“](features/clean-voice) dalis, o ši funkcija įjungta viskam, ką įrašai. Laukelio LUFS skaičiui įvesti nėra. Jei nori savo balso garsesnio ar tylesnio, skirtuke „Garsas“ patrauk „Garsumas“."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUFS ir ribotuvas",
+				"body": [
+					"LUFS apibūdina visą įrašą. [Ribotuvas](glossary/limiter) veikia atskiras akimirkas - tas, kurios per garsios, kad tilptų. Jo reikia pagarsinus tylų balsą, nes durys, trinktelėjusios tau už nugaros, irgi pagarsėjo."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ką reiškia -14 LUFS?",
+				"answer": "Visas įrašas yra 14 žingsnių žemiau nulio, o nulis - tai viršus to, ką gali sutalpinti garso failas. Praktiškai tai gerai girdimas balsas, virš kurio dar lieka šiek tiek vietos garsesnėms akimirkoms."
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"blog/why-we-left-the-compressor-out",
+			"glossary/limiter"
+		]
+	},
+	"limiter": {
+		"title": "Ribotuvas (limiter)",
+		"description": "Ribotuvas - tai garso lubos. Jis pritildo akimirkas, kurios viršytų ribą, kad jos netraškėtų. Ką jis įraše išgelbsti ir ko ne.",
+		"lede": "Ribotuvas (limiter) - tai garso lubos: jis pritildo viską, kas jas viršytų, o visa kita palieka ramybėje. Pagarsink tylų balsą, ir vienintelis juokas jame gali virsti traškesiu. Su ribotuvu tai tik garsus juokas.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Iš kur atsiranda traškesys",
+				"body": [
+					"Garso failas turi didžiausią reikšmę, ir nieko aukštesnio į jį netelpa. Kai garsas bando kilti aukščiau, jo viršūnė nukertama lygiai. Tai garso perkrova (clipping), ir ją girdi kaip traškesį ar zyzimą.",
+					"Ekrano įraše dažnai kaltas ne vienas garsas. Tu kalbi, tavo programa skambteli, o po jais dar groja muzika. Atskirai kiekvienas jų tinka. Sudėti jie viršija ribą."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Kur „Grip“ jį turi",
+				"body": [
+					"Kiekvienas iš „Grip“ eksportuotas vaizdo įrašas pereina per ribotuvą, ir peržiūra taip pat. Jis stovi paskutinis, kai tavo balsas, programų garsas ir muzika jau sumaišyti į vieną. Prieš tai tavo balsas nustatomas į -14 [LUFS](glossary/lufs). Ribotuvo įjungti nereikia, ir nieko nustatinėti nereikia. [Balso gerinimo puslapyje](features/clean-voice) aprašyti žingsniai, einantys prieš jį.",
+					"Jis neišgelbės juoko, kuris buvo per garsus mikrofonui. Tada traškesys jau yra pačiame įraše, ir joks ribotuvas jo neišims. Atsisėsk kiek toliau ir [pasakyk tą sakinį dar kartą](features/voiceover)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Ribotuvas ar kompresorius",
+				"body": [
+					"Kompresorius pritildo viską, kas viršija tam tikrą lygį, tad veikia beveik visą kalbą. Ribotuvas įsikiša tik tada, kai kas nors tuoj viršys ribą. „Grip“ kurį laiką turėjo kompresorių, bet [mes jį išėmėme](blog/why-we-left-the-compressor-out)."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/lufs",
+			"glossary/de-esser"
+		]
+	},
+	"de-esser": {
+		"title": "Šnypštimo slopintuvas (de-esser)",
+		"description": "Šnypštimo slopintuvas sušvelnina šaižius S garsus įrašytame balse ir nieko daugiau neliečia. Kodėl S šnypščia ir kaip to sumažinti dar prieš įrašymą.",
+		"lede": "Šnypštimo slopintuvas (de-esser) pritildo aštrius S garsus balse, ir tik tol, kol S tęsiasi. Jei žodžiai „šeši nustatymai“ ausinėse tau kada nors sušnypštė, pažįsti garsą, kuriam jis skirtas.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Kodėl S šnypščia",
+				"body": [
+					"S yra oras, stumiamas pro dantis. Garsas aukštas ir aštrus, o kai kurie mikrofonai jį dar paaštrina. Demonstracijoje kas kelias sekundes sakai „nustatymai“, „spausk“ ir „pasirink“, o tiems, kas žiūri, tavo balsas skamba tiesiai į ausį.",
+					"Galėtum pritildyti aukštus dažnius visame vaizdo įraše. Šnypštimas dingtų, o kartu ir kiekvieno T bei K kraštas, tad skambėtum, lyg kalbėtum pro šaliką. Šnypštimo slopintuvas laukia, kol pasirodys S.",
+					"Dalį šnypštimo gali pašalinti dar prieš įrašymą. Patrauk mikrofoną šiek tiek į šoną nuo burnos, kad oras eitų pro šalį."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Ką daro „Grip“",
+				"body": [
+					"Šnypštimo slopintuvas - vienas iš funkcijos [„Gerinti balsą“](features/clean-voice) žingsnių, o ši funkcija įjungta viskam, ką įrašai. Atskiro slankiklio jis neturi. Kad jį išgirstum, susirask sakinį su daug S, atverk skirtuką „Garsas“ ir išjunk bei vėl įjunk „Gerinti balsą“. Kartu pasikeičia ir foninis triukšmas, tad klausykis S."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Šnypštimo slopintuvas ar triukšmo šalinimas",
+				"body": [
+					"Triukšmo šalinimas gaudo garsus, kurie nėra tavo balsas, pavyzdžiui, ventiliatoriaus. S yra tavo balso dalis, tad jam reikia atskiro įrankio. Jei bėda - ventiliatorius, skaityk [šį gidą](guides/how-to-remove-background-noise-on-mac)."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/limiter",
+			"guides/how-to-remove-background-noise-on-mac"
+		]
+	},
+	"time-stretch": {
+		"title": "Laiko ištempimas (time-stretch)",
+		"description": "Laiko ištempimas leidžia garsą greičiau ar lėčiau, nekeisdamas tono. Kodėl pagreitintas balsas ima skambėti kaip burunduko ir kaip to išvengti.",
+		"lede": "Laiko ištempimas (time-stretch) garsą sutrumpina ar pailgina, o tono aukštį palieka, koks buvo. Paleisk tinklalaidę 1.5× greičiu: vedėjas kalba greičiau, bet tai vis tiek tas pats žmogus. Be laiko ištempimo klausytumeisi burunduko balso.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Kodėl pagreitintas balsas pakyla",
+				"body": [
+					"Tono aukštis - tai kiek kartų per sekundę pasikartoja garso banga. Paleisk juostą dvigubai greičiau, ir bangos lėks dvigubai dažniau, tad balsas bus oktava aukštesnis. Per pusę lėčiau - oktava žemesnis, ir visi skamba pusiau miegantys.",
+					"Laiko ištempimas keičia, kiek trunka garsas, o bangas palieka tokias, kokios yra. Prastai padarytas jis balsą paverčia robotišku."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Kada jo reikia",
+				"body": [
+					"Paaiškini formą, o tada puslapis kraunasi 20 sekundžių. Nori puslapį leisti 8× greičiu, o savo dalį - 1.25×, kad vaizdo įrašas nebūtų toks lėtas. Greitai įsikraunantis puslapis žmonėms netrukdo. Bet jie pastebi, kai vidury pasikeičia tavo balsas."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Ką daro „Grip“",
+				"body": [
+					"Programoje „Grip“ kiekvienas klipas turi [savo greitį](features/speed), nuo 0.25× iki 8×, ir tono aukštis lieka vietoje be jokio nustatymo. Tai galioja ir tavo balsui, ir tavo „Mac“ garsui.",
+					"Ji išlaiko tono aukštį, bet negali priversti žmonių greičiau klausyti. Esant 8× niekas nespės sekti nė žodžio, tad paspausk `M` ir tą klipą nutildyk."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Laiko ištempimas ir kadrų dažnis",
+				"body": [
+					"Laiko ištempimas skirtas tik garsui. Sulėtinus vaizdo įrašą, vaizde nėra ką ištempti: 60 kadrų per sekundę įraše, sulėtinus iki 0.25×, kiekvienai sekundei lieka 15. Tas skaičius ir yra [kadrų dažnis](glossary/frame-rate)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kodėl mano pagreitintas balsas toks aukštas?",
+				"answer": "Programa paleido garsą greičiau ir nepataisė tono aukščio. Ieškok nustatymo, susijusio su tono aukščiu. „iMovie“ tai žymimasis langelis [„Preserve Pitch“](https://support.apple.com/guide/imovie/change-clip-speed-mov6c442b2eb/mac)."
+			}
+		],
+		"related": [
+			"features/speed",
+			"guides/how-to-speed-up-a-video-on-mac",
+			"glossary/frame-rate"
+		]
+	}
+}

@@ -100,7 +100,7 @@ macOS has no Estonian, so every word here is the one people say or read in other
 | music track | taustamuusika | Its section is „Muusika“. |
 | captions, subtitles | subtiitrid | One word for both. |
 | transcript | transkriptsioon | |
-| filler words | parasiitsõnad | At first mention: „parasiitsõnad nagu ‚noh‘ ja ‚ee‘“. |
+| filler words | parasiitsõnad | An example keeps the English one: „parasiitsõnad nagu ‚um‘ ja ‚uh‘“. Grip finds them in 14 languages and not in Estonian, so no Estonian filler is shown as found. |
 | wallpaper | taustapilt | |
 | background, backdrop | taust | One word for both. |
 | padding, margin | veeris | Genitive „veerise“. |
@@ -205,6 +205,45 @@ macOS has no Estonian, so every word here is the one people say or read in other
 | Camera (zoom style) | Kogu pilt | The whole picture moves in, beside „Luup“ and „Mõlemad“. „Kaamera“ alone is the webcam. |
 | custom | oma | The tab with your own backgrounds is „Omad“, so an image is „omade hulgas“; the aspect ratio is „Oma kuvasuhe“. |
 | mute, muted | vaigista, vaigistatud | "Unmute" is „lülita heli sisse“. |
+| repository | repo | „repos“, „repost“. |
+| commit | commit | The verb is „commitida“; „commitid“, „commititud“. |
+| attachment | manus | The verb is „lisada manusena“ or „manustada“. |
+| keycap (on screen) | klahvinupp | Plural „klahvinupud“, as in the app. |
+| Apple silicon | Apple silicon | The name takes its ending: „Apple siliconiga Mac“. „Grip töötab Apple siliconiga Macis, kus on macOS 15 või uuem.“ |
+| picker | valikuvaade | The view over the frozen screen, where you pick what to record or shoot. |
+| camera (the view a zoom moves) | vaade | "The camera follows your cursor" is „vaade järgib kursorit“. „kaamera“ is the webcam. |
+| handle (to drag) | käepide | „kollased käepidemed“. |
+| shader | shader | „shader’is“; at first mention „väike programm, mida graafikakiip käivitab“. |
+| neural network | närvivõrk | Then „võrk“. A graphics chip is „graafikakiip“. |
+| dithering | dithering | Explain it at first mention: „lisad nii peent müra, et seda ei näe“. |
+| frosted (glass of the loupe) | matt | „tegime serva matiks“. The loupe's "rim" is „serv“. |
+| de-esser | de-esser | „de-esserit“; what it does is „pehmendab s-häälikuid“. |
+| limiter | piiraja | „piiraja (limiter)“ at first mention. |
+| compressor (audio) | kompressor | |
+| leveler (of loudness) | tasandaja | „aeglane tasandaja“. |
+| benchmark (the page comparing recorders) | võrdlustest | The nav and the page read „Võrdlustest“. |
+| use case | kasutusjuht | The nav reads „Kasutusjuhud“. |
+| mockup (of a device) | makett | „3D-makett“, „seadmemakett“. |
+| time map | ajakaart | „kaart“ alone is the result card. |
+| washed out, faded (colors) | luitunud | As in the release notes. |
+| browser extension | brauserilaiendus | „Chrome’i laiendus“; „laiendus“ once it is clear. |
+| paid plan | tasuline pakett | Beside „tasuta pakett“. |
+| redact | kinni katma | The noun is „kinnikatmine“. |
+| cheat sheet | spikker | Plural „spikrid“, as in the nav. |
+| launch (of a product) | lansseerimine | „toote lansseerimine“. |
+| plugin | pistikprogramm | „Kapi pistikprogrammid“. |
+| live stream (noun, verb) | otseülekanne, otseülekannet tegema | A tool that streams „striimib“ in a short description. |
+| slider | liugur | „liiguta liugurit“. |
+| capture card | videohõivekaart | Plural „videohõivekaardid“. |
+| time-stretch | ajavenitus | „ajavenitus (time-stretch)“ at first mention. |
+| source time | lähteaeg | Recording time, before cuts and speed changes: „elab lähteajas“. |
+| media engine (of a Mac) | meediamootor | „Maci meediamootor“. |
+| disk image | kettatõmmis | „ava kettatõmmis ja lohista Grip kausta Applications“. |
+| usage stats | kasutusstatistika | „Grip saadab kasutusstatistikat“. |
+| crash report | krahhiaruanne | Plural „krahhiaruanded“. |
+| standup (meeting) | standup | „standupil“, „enne homset standupit“. |
+| loop (of a video) | kordus | „korduses video“, as the app's „Kordus“. The setting "Loop position" is „Naase algusesse“. |
+| browser extension (in a fact, where the cell is narrow) | brauseri laiendus | „Brauseri laienduses, mitte arvutirakenduses“: „brauserilaienduses,“ is cut there on a 390 px page. |
 
 Grip's own menus and prompts are app text, so they are in Estonian, also where the item exists on every Mac:
 
@@ -258,7 +297,7 @@ In running prose the menu bar, the desktop and the trash are „menüüriba“, 
 - A button or menu name is bold where the English has bold, and stands in „ “ where it has none.
   It keeps the form of the screen, so the ending goes to a noun before it: „vajuta nuppu **Lindista**“, „vali menüüst **Ekspordi**“.
   The name of a tab or a section stands bare after its noun: „vahekaardil Kursor“, „jaotises Agendid“.
-- The headings that many pages share, each decided once: "Side by side" „Võrdlus“, "Who it helps" „Kellele see kasuks tuleb“, "How it works inside" „Kuidas see täpselt töötab“, "Which one to use" „Mida millal kasutada“, "Moving to Grip" „Üleminek Gripile“, "With Grip" „Gripiga“, "What each one does" „Mida kumbki teeb“, "How to choose" „Kuidas valida“, "In Grip" „Gripis“, "How to use one" „Kuidas taustapilti kasutada“, "What to watch for" „Mida tähele panna“, "What to press" „Mida vajutada“, "What it costs" „Mille hinnaga“, and the heading with a product's name, "Pick Loom if" „Vali Loom, kui“ beside "Pick Grip if" „Vali Grip, kui“.
+- The headings that many pages share, each decided once: "Side by side" „Võrdlus“, "Who it helps" „Kellele see kasuks tuleb“, "How it works inside" „Kuidas see täpselt töötab“, "Which one to use" „Mida millal kasutada“, "Moving to Grip" „Üleminek Gripile“, "With Grip" „Gripiga“, "What each one does" „Mida kumbki teeb“, "How to choose" „Kuidas valida“, "In Grip" „Gripis“, "How to use one" „Kuidas taustapilti kasutada“, "What to watch for" „Mida tähele panna“, "What to press" „Mida vajutada“, "What it costs" „Mille hinnaga“, "What Grip does not do" „Mida Grip ei tee“, "What the next years cost" „Järgmiste aastate hind“, "What to know before you use Grip" „Mida tasub enne Gripi kasutamist teada“, "Which jobs Grip covers" „Mida Grip ära teeb“, "Set it up once" „Sea see korra paika“, and the heading with a product's name, "Pick Loom if" „Vali Loom, kui“ beside "Pick Grip if" „Vali Grip, kui“.
   None of them takes a question mark.
   After „Vali“ the name stands in its base form, with no ending and no apostrophe: „Vali Tella, kui“, „Vali Arcade, kui“, „Vali Screen Studio, kui“, and also „Vali Maci oma tööriist, kui“.
   The first sentence of each item under it completes the heading, so it has a finite verb and starts in lowercase, unless its first word is a name: „su tiim töötab Windowsis.“, „tahad videoid pilves hoida.“

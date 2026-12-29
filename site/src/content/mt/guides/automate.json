@@ -1,0 +1,165 @@
+{
+	"how-to-start-a-screen-recording-from-raycast": {
+		"title": "Kif tibda recording tal-iskrin minn Raycast",
+		"description": "Ibda recording tal-iskrin fuq il-Mac minn Raycast, mill-app Shortcuts jew minn script. Issejvja URL grip:// bħala quicklink, u agħtih shortcut jekk trid.",
+		"lede": "Agħmel quicklink f’Raycast bi `grip://record?mode=area` bħala l-link. Ħaddmu, u jinfetaħ is-saff tal-għażla ta’ Grip. Iġbed fuq iż-żona u agħfas `↩︎`, u qed tirrekordja. Quicklink ieħor bi `grip://stop` itemm ir-recording. Huma URLs sempliċi, għalhekk Shortcuts jew script jistgħu jiftħuhom bl-istess mod.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Il-Mac għandu buttuna għal dan",
+				"body": [
+					"Jekk li trid huwa biss mod ta’ malajr biex tibda, forsi lanqas għandek bżonn Raycast.",
+					{
+						"steps": [
+							"Agħfas `⇧⌘5`.",
+							"Ikklikkja l-buttuna għall-iskrin kollu, għal tieqa jew għal parti mill-iskrin.",
+							"Ikklikkja **Record**. Jekk għażilt tieqa, ikklikkja dik it-tieqa minflok.",
+							"Agħfas `⌃⌘Esc` biex tieqaf."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Il-paġna ta’ Apple dwar kif tirrekordja l-iskrin" }
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Lesti l-quicklinks",
+				"body": [
+					"Għal dan għandek bżonn Grip fuq il-Mac. Huwa b’xejn, u jaħdem fuq macOS 15 jew aktar ġdid fuq Apple silicon.",
+					{
+						"steps": [
+							"F’Raycast, ħaddem **Create Quicklink**.",
+							"Semmih “Irrekordja żona”, daħħal `grip://record?mode=area` bħala l-link, u ssejvjah.",
+							"Agħmel ieħor bl-isem “Waqqaf ir-recording”, bi `grip://stop`.",
+							"Jekk se tużahom ħafna, agħti lil kull wieħed [alias jew shortcut](https://manual.raycast.com/command-aliases-and-hotkeys)."
+						]
+					},
+					{ "link": "https://manual.raycast.com/quicklinks", "text": "Il-paġna ta’ Raycast dwar il-quicklinks" },
+					"Hemm ftit [links `grip://`](features/automation) oħra li tista’ tissejvja:",
+					{
+						"table": {
+							"head": ["Link", "X’jagħmel"],
+							"rows": [
+								["`grip://record?mode=area`", "Jiftaħ is-saff tal-għażla, u tiġbed fuq żona"],
+								["`grip://record?mode=window`", "Jiftħu biex tagħżel tieqa waħda"],
+								["`grip://record?mode=display`", "Jiftħu biex tagħżel skrin sħiħ"],
+								["`grip://record?mode=device`", "Jiftħu għal iPhone jew iPad imqabbad b’wajer"],
+								["`grip://record`", "Jiftħu kif użajtu l-aħħar"],
+								["`grip://stop`", "Itemm ir-recording"]
+							]
+						}
+					},
+					"Fi script, uża `open`. Ħalli l-virgoletti, għax ix-shell għandu l-fehma tiegħu dwar il-punt interrogattiv.",
+					{ "code": "open \"grip://record?mode=window\"\nopen \"grip://stop\"" },
+					"L-ewwel linja twasslek biss sas-saff tal-għażla. Ir-recording jibda meta tagħfas `↩︎`, għalhekk link fuq xi sit ma jistax jibda jirrekordjak. Jekk Grip ma jkunx qed jaħdem, il-link jiftħu."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Liema tuża",
+				"body": [
+					"Grip għandu shortcut tiegħu. Jiftaħ is-saff tal-għażla, u l-istess buttuni jtemmu r-recording. Jekk dak hu kollu li tagħmel, aqbeż il-quicklinks.",
+					"Agħmilhom meta trid buttuna waħda għal tieqa u oħra għal żona. Jgħoddu wkoll fi pjan tat-testijiet jew fil-wiki tat-tim. “Ikklikkja hawn biex tirrekordja t-tieqa” huwa aktar faċli biex issegwih minn paragrafu dwar il-modalitajiet.",
+					"U jekk qed tipprova tevita installazzjoni, ibqa’ b’`⇧⌘5`."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Nista’ nippawża minn Raycast?",
+				"answer": "M’hemm l-ebda link għal dak. Agħfas `⌥⇧⌘P` waqt ir-recording, u mill-ġdid biex tkompli. [Il-buttuni kollha qegħdin f’paġna waħda](guides/grip-keyboard-shortcuts)."
+			},
+			{
+				"question": "X’jiġri jekk inħaddem il-link tar-recording darbtejn?",
+				"answer": "Ir-recording jibqa’ għaddej. Grip jgħidlek li diġà qed jirrekordja u jerġa’ jurik il-kontrolli."
+			},
+			{
+				"question": "Script jista’ jirrekordja bla ħadd quddiem il-Mac?",
+				"answer": "Mhux l-iskrin tiegħek, għax xi ħadd irid jagħfas `↩︎`. Paġna tal-web hija differenti. Grip jaf jiftaħ waħda u [jirrekordjaha waħdu](guides/how-to-record-a-web-demo-from-the-terminal)."
+			}
+		],
+		"related": ["features/automation", "guides/grip-keyboard-shortcuts", "guides/how-to-record-a-web-demo-from-the-terminal"],
+		"audiences": ["developers"]
+	},
+	"how-to-record-a-web-demo-from-the-terminal": {
+		"title": "Kif tirrekordja demo tal-web mit-terminal",
+		"description": "Irrekordja demo tal-browser mil-linja tal-kmandi fuq il-Mac. Ikteb il-klikks f’fajl JSON, ħaddem kmand wieħed, u ħu MP4 u GIF ta’ localhost.",
+		"lede": "Ikteb l-URL u l-klikks f’fajl JSON u ħaddem `grip record_demo < demo.json`. Grip jiftaħ il-paġna fejn ma tarahiex, imexxi cursor minn pass għall-ieħor, u jissejvja MP4 u GIF. M’għandekx għalfejn tmiss il-maws. Meta x-xahar id-dieħel tinbidel il-paġna, erġa’ ħaddem l-istess fajl.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Mingħajr Grip",
+				"body": [
+					"Għal demo li trid darba biss, uża r-recorder tal-Mac stess u kklikkja int:",
+					{
+						"steps": [
+							"Agħfas `⇧⌘5` u kklikkja **Record Selected Portion**.",
+							"Iġbed il-qafas madwar il-paġna.",
+							"Ikklikkja **Record**, u għaddi d-demo klikk wara klikk.",
+							"Agħfas `⌃⌘Esc` biex tieqaf."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Il-paġna ta’ Apple dwar kif tirrekordja l-iskrin" },
+					"Jekk diġà għandek testijiet ta’ Playwright għal dik il-paġna, qrib sew. Playwright jista’ [jirrekordja vidjow ta’ kull test](https://playwright.dev/docs/videos) bl-għażla `video` fil-config tiegħu. Tibqa’ mitfija sakemm tissettjaha."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Bil-kmand grip",
+				"body": [
+					{
+						"steps": [
+							"Ibda l-app, pereżempju fuq localhost.",
+							"Issejvja l-passi bħala `demo.json`.",
+							"Ħaddem iż-żewġ linji ta’ taħtu. Il-kmand [jiġi ma’ Grip](features/automation), u l-ewwel linja tagħtih isem qasir.",
+							"Ara l-MP4. Il-kmand juri fejn qiegħed. Ikun fuq id-Desktop, jew fil-folder fejn esportajt l-aħħar."
+						]
+					},
+					{
+						"code": "{\n  \"url\": \"http://localhost:3000/invoices\",\n  \"title\": \"Filter by customer\",\n  \"steps\": [\n    { \"click\": \"text=Filter\", \"say\": \"Open the filter\" },\n    { \"type\": \"Fernwood\", \"into\": \"#customer\" },\n    { \"press\": \"Enter\" },\n    { \"wait\": \"text=\\\"2 invoices\\\"\", \"say\": \"Only theirs are left\" }\n  ]\n}"
+					},
+					{ "code": "alias grip=/Applications/Grip.app/Contents/Resources/grip\ngrip record_demo < demo.json" },
+					{
+						"table": {
+							"head": ["Pass", "X’tagħtih"],
+							"rows": [
+								["`click`, `hover`, `scroll`", "Selettur CSS, jew test fil-paġna bħal `text=Filter`"],
+								["`type`", "Il-kliem, bil-qasam f’`into`"],
+								["`press`", "Buttuna, bħal `Enter` jew `Meta+K`"],
+								["`wait`", "Xi ħaġa li trid tidher, jew numru ta’ millisekondi"]
+							]
+						}
+					},
+					"Fajl wieħed jieħu sa 30 pass. Jekk buttuna ma tkunx hemm wara 10 sekondi, it-tħaddima tieqaf. Grip jgħidlek liema pass kien u għaliex, u m’hemm l-ebda vidjow nofs lest x’tħassar.",
+					"Demo twila tibqa’ għaddejja wara li l-kmand ikun wieġeb. Dan jiġri wara 45 sekonda, b’`id`, l-istat `running` u exit code 0. Erġa’ staqsi bi `grip export_status` u l-`id`, sakemm jgħid `done` jew `failed`. Fi script, ikteb il-path sħiħ, għax alias jaħdem biss fix-shell tiegħek.",
+					"Għandek bżonn Mac b’Apple silicon u macOS 15 jew aktar ġdid."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Meta jiswa l-fajl",
+				"body": [
+					"Agħmilha bl-idejn jekk qatt mhu se terġa’ tirrekordjaha. Li tikteb il-passi jieħu aktar milli tikklikkjahom darba.",
+					"Ikteb il-fajl meta l-vidjow ikun fejn in-nies iħarsu spiss, bħal README jew id-dokumentazzjoni. Poġġih fir-repository ħdejn il-kodiċi. Lanqas ma għandek għalfejn tiktbu int. [L-aġent jaf jagħmilha](agents), u jaf is-seletturi."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Jista’ jirrekordja paġna wara login?",
+				"answer": "Iva, imma fil-bidu ta’ kull tħaddima tkun barra mill-kont. Poġġi l-login bħala l-ewwel passi, u uża kont tat-testijiet, għax il-password tinsab fil-fajl għal min irid jaqraha."
+			},
+			{
+				"question": "Nista’ nirrekordja l-paġna fid-daqs ta’ telefown?",
+				"answer": "Iva. Żid `\"width\": 390` u `\"height\": 844` ħdejn l-URL. Mingħajrhom il-paġna hija 1440 b’900."
+			},
+			{
+				"question": "Nista’ xorta nibdel il-vidjow?",
+				"answer": "Iva. Kull tħaddima tissejvja wkoll proġett normali ta’ Grip. Iftħu biex taqta’ xi ħaġa, iżżid zoom jew [titkellem fuqu](features/voiceover), għax id-demo m’għandhiex ħoss."
+			}
+		],
+		"related": ["features/automation", "agents/gemini-cli", "agents"],
+		"audiences": ["developers", "open-source-maintainers", "agents"]
+	}
+}

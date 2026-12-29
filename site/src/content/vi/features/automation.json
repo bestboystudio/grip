@@ -1,0 +1,244 @@
+{
+	"agent-demos": {
+		"title": "Agent quay video về thay đổi nó vừa làm",
+		"description": "AI agent tự quay demo màn hình cho ứng dụng web của bạn. Grip là một MCP server, công cụ record_demo bấm qua từng bước trên trang rồi tạo MP4 và GIF.",
+		"lede": "Pull request ghi là đã cải thiện bộ lọc. Muốn biết cải thiện thế nào, bạn phải bỏ dở việc đang làm, checkout nhánh đó rồi chạy ứng dụng lên. Hoặc để chính agent đã viết ra nó cho bạn xem. Bảo agent quay demo, nó dùng `record_demo` của Grip để mở trang, bấm qua bộ lọc mới rồi trả về một MP4 và một GIF.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Cách nhờ agent quay demo",
+				"body": [
+					{
+						"steps": [
+							"Thêm Grip cho agent một lần. Dòng cần sao chép nằm trong Cài đặt, ở mục Agent.",
+							"Chạy sẵn ứng dụng của bạn, trên localhost chẳng hạn.",
+							"Bảo agent: “Dùng Grip quay bộ lọc mới rồi đưa video vào pull request.”",
+							"Xem trước khi người khác xem."
+						]
+					},
+					"Với Claude Code thì là dòng này:",
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					{
+						"list": [
+							"**Mỗi demo một chuyện thôi.** Một demo có tối đa 30 bước, và nửa phút là dư dả cho một thay đổi.",
+							"**Review xong lại sửa gì đó?** Đưa agent link của demo đầu tiên. Video mới nằm sau đúng link đó, nên pull request không cần thêm bình luận.",
+							"**Các bước đặt tên được.** Trên link, chúng thành các chương, như “Lọc theo ngày”.",
+							"**Zoom theo cài đặt của bạn.** Demo có zoom khi [zoom tự động](features/auto-zoom) đang bật trong Cài đặt, và mục này tắt cho đến khi bạn bật. Mức ban đầu là “Nhẹ”, và ở mức đó, một trang có kích cỡ mặc định 1440 × 900 hiện toàn cảnh. “Vừa” phóng to 1.3×, còn “Sát” là 1.65×. Nếu zoom tự động đang tắt, bạn vẫn bảo agent thêm một zoom rồi xuất lại video được."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Dành cho ai",
+				"body": [
+					{
+						"list": [
+							"[**Người code cùng agent**](for/agents). Agent báo đã xong. Bạn xem mười hai giây bộ lọc chạy, rồi đọc diff, mà vẫn ở nguyên trong cuộc chat đó.",
+							"[**Lập trình viên**](for/developers). Bạn đang cắm cúi trong một tệp khác. Trang mà agent quay không hề hiện trên màn hình của bạn, và demo có con trỏ chuột riêng, nên con trỏ chuột của bạn vẫn nằm nguyên chỗ cũ.",
+							"[**Maintainer mã nguồn mở**](for/open-source-maintainers). Một người bạn chưa gặp bao giờ gửi đến một ô chọn ngày mới. Ngay trên đầu có video, và bạn thấy nó sai ở chế độ xem theo tuần trước khi checkout một dòng code nào.",
+							"[**Tester và QA**](for/qa). Demo là một danh sách: bấm chỗ này, gõ chữ kia, chờ “Đã lưu” hiện ra. Sửa lỗi xong, agent chạy lại đúng danh sách đó, và bạn có hai video cùng các bước để so sánh."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Cách hoạt động bên trong",
+				"body": [
+					"Grip mở trang trong một cửa sổ không bao giờ hiện ra và lấy hình thẳng từ đó. Màn hình nền, tin nhắn và các tab khác của bạn không lọt vào được, vì Grip không quay màn hình. Đó cũng là lý do việc này không cần quyền Bản ghi âm thanh hệ thống & màn hình.",
+					"Cú bấm và phím gõ đều là thao tác thật. Con trỏ chuột di như có tay người cầm: nút ở xa thì đi lâu hơn nút ở gần, và đường đi hơi cong. Chữ được gõ khoảng mười hai ký tự mỗi giây, nhịp hơi không đều.",
+					"Trước mỗi cú bấm, Grip cuộn cho nút hiện ra rồi chờ đến khi không có gì che và nút đứng yên. Quá 10 giây mà chưa được thì demo dừng lại. Agent nhận được bước bị hỏng, lý do và một tấm ảnh của trang, còn Grip không giữ lại gì từ lần quay đó. Nếu mọi thứ suôn sẻ, agent nhận một khung hình cho mỗi bước để xem lại thứ nó vừa quay.",
+					"Demo nào cũng bắt đầu ở trạng thái chưa đăng nhập, vì cửa sổ đó quên sạch cookie sau mỗi lần. Nếu ứng dụng của bạn cần đăng nhập thì đăng nhập cũng là một phần của các bước, nên hãy tạo sẵn một tài khoản thử nghiệm.",
+					"Cách này chỉ quay được trang web. Ứng dụng Mac, màn hình nền hay điện thoại thì bạn vẫn phải tự quay. Demo cũng không có tiếng, nhưng nó là một dự án Grip bình thường, nên bạn mở ra rồi [nói đè lên](features/voiceover) là được."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Những agent nào làm được?",
+				"answer": "Claude Code, Codex, Grok Build (trước đây là Cursor) và mọi ứng dụng khác có hỗ trợ [MCP](glossary/mcp-server). Nếu agent của bạn chỉ có shell, nó chạy được [lệnh grip](features/automation)."
+			},
+			{
+				"question": "Video có bị đưa lên mạng không?",
+				"answer": "Chỉ khi bạn bảo tạo link, và muốn vậy thì Grip phải đăng nhập rồi. Không tạo link thì bạn có hai tệp trên máy Mac, trong thư mục bạn xuất lần gần nhất, hoặc trên màn hình nền nếu chưa từng xuất."
+			},
+			{
+				"question": "Trang hỏi “Bạn có chắc không?” thì sao?",
+				"answer": "Nếu là hộp thoại của chính trình duyệt, câu trả lời là không, và hộp đó không bao giờ hiện trong video. Còn hộp thoại nằm trong trang của bạn thì bấm được như mọi nút khác."
+			},
+			{
+				"question": "Cần những gì?",
+				"answer": "Máy Mac dùng chip Apple, macOS 15 trở lên. Grip miễn phí và mã nguồn mở."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "features/agent-editing"],
+		"audiences": ["agents", "developers", "open-source-maintainers", "qa"]
+	},
+	"agent-editing": {
+		"title": "Nhờ agent cắt video giúp bạn",
+		"description": "Chỉnh sửa bản quay màn hình trên Mac bằng Claude hoặc AI agent khác. Qua MCP, agent cắt tiếng “um”, zoom, thêm phụ đề tiếng Anh, và bạn hoàn tác được cả lượt.",
+		"lede": "Bản quay đó thì đời nào bạn ngồi sửa. Nó nằm đấy từ hôm thứ ba, với mười một tiếng “um” và một đoạn chờ trang tải dài lê thê. Vậy thì bảo agent: cắt mấy tiếng “um”, phóng to nút xuất, thêm phụ đề (tiếc là không làm được với lời nói tiếng Việt). Từng chỉnh sửa hiện ra trong trình chỉnh sửa đang mở, ngay trước mắt bạn, và `⌘Z` hoàn tác cả lượt.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Trong Terminal, một agent được nhờ cắt bỏ từ đệm khỏi một dự án Grip, phóng to chỗ có cú bấm và bật phụ đề. Trong trình chỉnh sửa bên cạnh, các chỗ cắt và zoom lần lượt hiện ra trên timeline, rồi video hoàn chỉnh được phát.",
+			"caption": "Lời nhờ nằm bên trái. Timeline bên phải làm theo."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Cách giao việc cho agent",
+				"body": [
+					{
+						"steps": [
+							"Thêm Grip cho agent một lần. Dòng cần sao chép nằm trong Cài đặt, ở mục Agent.",
+							"Mở bản quay trong trình chỉnh sửa của Grip và cứ để mở.",
+							"Nói điều bạn muốn: “Cắt mấy tiếng ‘um’, rút ngắn khoảng lặng, phóng to nút xuất và thêm phụ đề.”",
+							"Phát thử. Không ưng thì nhấn `⌘Z`, hoặc nói cần đổi gì.",
+							"Bảo agent xuất MP4 hoặc tạo link."
+						]
+					},
+					{
+						"list": [
+							"**Có kịch bản thì đưa luôn cho agent.** Phụ đề sẽ khớp theo đó, đúng đến từng cái tên và dấu phẩy.",
+							"**Chỉ chỗ bằng lời.** “Phóng to khi tôi nói đến giá” là đủ. Agent nhận được từng từ kèm thời điểm, và từng cú bấm kèm vị trí.",
+							"**Lần làm phụ đề đầu tiên lâu hơn.** Grip tải xuống mô hình nhận dạng giọng nói một lần, khoảng 670 MB, sau đó viết phụ đề ngay trên máy Mac của bạn."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Dành cho ai",
+				"body": [
+					{
+						"list": [
+							"[**Người code cùng agent**](for/agents). Bạn gõ một dòng về mấy tiếng “um” và cái nút xuất, rồi quay về với code. Lúc ngẩng lên thì video đã cắt xong.",
+							"[**Solo founder**](for/founders). Video cho changelog được chỉnh sửa trong lúc bạn trả lời email. Có một chỗ cắt bạn không chịu nổi, nên bạn đòi lại đoạn đó, và nó về ngay, vì bản quay chưa từng thay đổi.",
+							"[**Product manager**](for/product-managers). Trên link có chín bình luận, ba cái nói về cùng một lỗi chính tả trong phụ đề. Agent đọc hết, sửa phụ đề, chia sẻ bản mới rồi trả lời từng bình luận.",
+							"[**Người làm video**](for/creators). Bạn đọc theo kịch bản mà phụ đề vẫn viết tên khách mời theo hai kiểu. Dán kịch bản vào, phụ đề nào cũng viết giống nhau."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Cách hoạt động bên trong",
+				"body": [
+					"Agent nói cần làm gì, còn Grip lo làm thế nào. “Cắt mấy tiếng ‘um’” chạy đúng đoạn mã của cái nút trong tab Bản chép lời. Nếu nhát cắt rơi vào giữa một từ, Grip dời nó ra mép từ đó.",
+					"Chúng tôi chia việc như vậy để một mô hình nhỏ có ít chỗ sai hơn. Nó không phải đếm từ để tìm một tiếng “um”. Còn khi tự cắt hay tự zoom, nó vẫn phải chọn số giây. [Có một bài viết về chuyện này](blog/small-models-make-the-same-video).",
+					"Sau mỗi lượt, Grip trả lời còn gì chưa ổn: một zoom quá ngắn nên không kịp đọc, hay khung hình còn đang di chuyển thì đã đến chỗ cắt. Cách sửa ghi ngay bên cạnh, và agent gửi lại luôn được. Agent còn xin được khung hình bất kỳ của video hoàn chỉnh để xem lại việc nó vừa làm.",
+					"Các chỉnh sửa của một lượt được áp dụng cùng lúc. Nếu một cái vô lý thì không cái nào được áp dụng, và agent được báo đó là cái nào.",
+					"Nhớ để trình chỉnh sửa mở. Khi dự án đang đóng, agent ghi thẳng vào tệp của dự án, và sau đó `⌘Z` không có gì để hoàn tác.",
+					"Agent cắt, đổi tốc độ, zoom và làm phụ đề được. Hình nền, nhạc, mặt nạ và bố cục camera vẫn là phần của bạn. Và agent không có cách nào xóa bản quay."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Bản quay có bị gửi cho công ty AI không?",
+				"answer": "Grip đưa cho agent bản chép lời, các cú bấm và những khung hình nó xin, rồi ứng dụng agent gửi chúng đến mô hình của nó. Nếu không ai bên ngoài được phép thấy màn hình đó, bạn hãy tự chỉnh sửa."
+			},
+			{
+				"question": "Dùng được với những agent nào?",
+				"answer": "Claude Code, [Claude Desktop](agents/claude-desktop), Codex, Grok Build (trước đây là Cursor) và các ứng dụng khác có hỗ trợ [MCP](glossary/mcp-server)."
+			},
+			{
+				"question": "Agent có quay màn hình thay tôi được không?",
+				"answer": "Không, bạn phải tự bấm quay. Thứ duy nhất agent tự quay được là [một trang web](features/agent-demos)."
+			},
+			{
+				"question": "Có cần tài khoản Grip không?",
+				"answer": "Chỉnh sửa và xuất thì không cần. Bạn chỉ đăng nhập khi muốn có link, hoặc khi muốn agent trả lời bình luận trên link."
+			},
+			{
+				"question": "Grip chạy trên máy nào?",
+				"answer": "Máy Mac dùng chip Apple, macOS 15 trở lên. Grip miễn phí, còn agent của bạn giá bao nhiêu là tùy hãng làm ra nó."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "agents/claude-desktop", "blog/small-models-make-the-same-video"],
+		"audiences": ["agents", "founders", "product-managers", "creators"]
+	},
+	"automation": {
+		"title": "Chạy Grip từ script, Raycast hoặc shell",
+		"description": "Phần mềm quay màn hình Mac chạy được bằng dòng lệnh. Lệnh grip quay một trang web theo tệp JSON, còn URL grip:// mở Grip để quay ngay từ Raycast.",
+		"lede": "Vẫn trang đó, vẫn chín cú bấm đó, bản phát hành nào cũng vậy. Đến bản thứ tư, bạn bấm nhanh hơn một chút, đến bản thứ sáu thì bỏ sót một bước. Hãy viết các cú bấm ra một lần thôi. Lệnh `grip` quay chúng theo một tệp trong repository của bạn, còn link `grip://` mở Grip để quay từ Raycast, từ ứng dụng Phím tắt hoặc từ test plan.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Gõ lệnh gì",
+				"body": [
+					"Lệnh này đi kèm ứng dụng. Dòng sau liệt kê những gì nó làm được:",
+					{ "code": "/Applications/Grip.app/Contents/Resources/grip" },
+					{
+						"steps": [
+							"Đặt một symlink đến nó trong `PATH`, để chỉ cần gõ `grip`.",
+							"Lưu trang và các cú bấm thành `demo.json`.",
+							"Chạy `grip record_demo < demo.json`.",
+							"Lấy đường dẫn của MP4 và GIF từ kết quả nó in ra."
+						]
+					},
+					"Một tệp `demo.json` nhỏ trông như thế này:",
+					{ "code": "{\n  \"url\": \"http://localhost:5173\",\n  \"steps\": [\n    { \"type\": \"Ship it\", \"into\": \"#task\", \"say\": \"Add a task\" },\n    { \"click\": \"text=Add task\" },\n    { \"wait\": \"text=\\\"Ship it\\\"\" }\n  ]\n}" },
+					"Link thì dùng được ở bất cứ đâu mở được URL. Trong shell, đó là `open`:",
+					{ "code": "open \"grip://record?mode=area\"\nopen \"grip://stop\"\nopen \"grip://open?path=/Users/me/Movies/Demo.grip\"" },
+					{
+						"list": [
+							"**`grip://record` mở lớp phủ để chọn chỗ quay.** Bạn vẫn phải nhấn `↩︎` để bắt đầu. Chế độ có thể là `area`, `window`, `display` hoặc `device`, không ghi thì Grip dùng chế độ lần trước.",
+							"**`grip://stop` dừng quay,** giống như phím tắt của bạn."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Dành cho ai",
+				"body": [
+					{
+						"list": [
+							"[**Lập trình viên**](for/developers). Script phát hành tự quay phiên bản mới. Có người đã đổi tên nút, nên bước 3 không tìm thấy nút đó, và script dừng lại, báo lỗi. Thà lộ ra ở đó còn hơn lộ ra trong ghi chú phát hành.",
+							"[**Người code cùng agent**](for/agents). Agent của bạn có shell mà không có MCP. Nó chạy `grip get_project`, đọc JSON rồi bắt tay vào cắt.",
+							"[**Tester và QA**](for/qa). Bước 1 của test plan từng phải giải thích nên chọn chế độ nào. Giờ nó là một link có `mode=window`. Mọi người bấm vào rồi quay.",
+							"[**Maintainer mã nguồn mở**](for/open-source-maintainers). Demo trong README là một tệp JSON nằm cạnh code. Thanh công cụ thay đổi, bạn chạy lại lệnh là có GIF mới để thay vào."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Cách hoạt động bên trong",
+				"body": [
+					"`grip` là một shell script ngắn nằm trong ứng dụng. Nó chuyển lượt gọi của bạn đến Grip theo đúng đường của lượt gọi từ agent, nên hai bên có cùng bộ công cụ. Nó chỉ dùng những gì máy Mac nào cũng có, và bạn không cần Node.",
+					"Nếu Grip chưa chạy, lệnh sẽ khởi động Grip trên thanh menu và chờ tối đa 20 giây. Không có cửa sổ nào mở ra.",
+					"Lệnh in ra câu trả lời, sau đó là dữ liệu dạng JSON. Ảnh được lưu vào một thư mục tạm, và bạn nhận được đường dẫn. Exit code là 0 khi lượt gọi chạy được, 1 khi thất bại, và 2 khi JSON của bạn gõ sai.",
+					"Trong script có một chỗ dễ vấp. Một lượt gọi không bao giờ kéo dài quá 45 giây, vì sau khoảng một phút là ứng dụng agent thôi chờ. Demo dài hơn thì trả về một `id` và trạng thái `running`, và exit code lúc đó cũng là 0. Hãy gọi `grip export_status` với `id` đó cho đến khi trạng thái là `done`.",
+					"Đường dẫn thì cũng nên đọc từ câu trả lời. Bản xuất không bao giờ đè lên tệp cũ, nên tệp `Demo.mp4` thứ hai sẽ có thêm số.",
+					"Không lệnh nào tự quay màn hình của bạn khi không có ai ở đó. `record_demo` quay trang web, còn `grip://record` thì chờ bạn."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Link trên một trang web nào đó có tự bắt đầu quay được không?",
+				"answer": "Không. Cùng lắm `grip://record` chỉ mở được lớp phủ để chọn chỗ quay. Bạn chưa nhấn `↩︎` thì chưa có gì được quay."
+			},
+			{
+				"question": "Thiết lập trong Raycast thế nào?",
+				"answer": "Lưu link `grip://` vào đó rồi gán một phím tắt. [Bài hướng dẫn này](guides/how-to-start-a-screen-recording-from-raycast) có từng bước."
+			},
+			{
+				"question": "Lệnh này có chạy trên máy chủ build Linux không?",
+				"answer": "Không. Cần một máy Mac dùng chip Apple, macOS 15 trở lên, đã cài Grip."
+			},
+			{
+				"question": "Lệnh này có cắt và xuất được không?",
+				"answer": "Được. Agent làm được gì thì có lệnh đó, như `grip export_project`. [Chỉnh sửa bằng agent](features/agent-editing) cho thấy việc cắt làm được đến đâu."
+			}
+		],
+		"related": ["guides/how-to-start-a-screen-recording-from-raycast", "guides/how-to-record-a-web-demo-from-the-terminal", "features/agent-demos"],
+		"audiences": ["developers", "agents", "qa", "open-source-maintainers"]
+	}
+}

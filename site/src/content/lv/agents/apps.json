@@ -1,0 +1,524 @@
+{
+	"claude-code": {
+		"title": "Ļauj Claude Code nofilmēt, ko tas izmainīja",
+		"description": "Ar vienu rindu pievieno Grip, ekrāna ierakstīšanas MCP serveri, rīkam Claude Code. Tad palūdz nofilmēt tikko veikto izmaiņu kā demo video.",
+		"lede": "„Izvēlne tagad strādā”, saka Claude Code. Varbūt. Vari atlikt savu darbu un visu izklikšķināt ar roku, vai arī atrakstīt „nofilmē man”. Ja Grip ir pievienota, Claude Code atver lapu tur, kur tu neredzi, noklikšķina pats savu izvēlni un atnes MP4 failu.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Izvietošanas panelis: skats pietuvinās, kamēr kursors slīd uz pogu Deploy, klikšķis viļņo pār visu ekrānu, un būvējums no Building pāriet uz Ready.",
+			"caption": "Demo par pogu Deploy. Arī tavējais pietuvinās, ja automātiskais tuvinājums ir iestatīts uz „Vidējs” vai „Tuvs”."
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Pievieno vienreiz",
+				"body": [
+					{
+						"steps": [
+							"Ievelc Grip mapē Applications, ja tās tur vēl nav.",
+							"Palaid terminālī zemāk redzamo rindu. Katra tās daļa izskaidrota [Claude Code MCP lapā](https://code.claude.com/docs/en/mcp).",
+							"Palaid `claude mcp list` un pārbaudi, vai pie `grip` ir `✔ Connected`.",
+							"Sāc jaunu sesiju. Ja gribi redzēt rīkus, ieraksti `/mcp`."
+						]
+					},
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Daļu `--scope user` atstāj. Bez tās Claude Code pievieno Grip tikai tam projektam, kurā strādā. Ja šī lapa pazūd, tā pati rinda ir Grip iestatījumos, sadaļā Aģenti.",
+					"Grip nav jābūt atvērtai. Kad Claude Code to vajag, izvēļņu joslā parādās ikona, un neviens logs neatveras."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Ko palūgt vispirms",
+				"body": [
+					{
+						"list": [
+							"**„Nofilmē ar Grip konta izvēlni. Atver to un tad ej uz Billing.”** Claude Code izsauc `record_demo`. Dabūsi MP4 un GIF mapē Desktop, ja vien iepriekš eksportēšanai nav izvēlēta cita mape. Claude Code saņem katra soļa attēlu, tāpēc pats redz, ja izvēlne tā arī neatvērās.",
+							"**„Vēlreiz, 390 pikseļu platumā.”** Tie paši klikšķi lapā, kas ir tik šaura kā tālrunis. Vēro, kur paliek izvēlne.",
+							"**„Pietuvini, kad klikšķini uz Billing, un eksportē vēlreiz.”** Claude Code pievieno tuvinājumu ar `edit_project`, un `export_project` uzraksta otru failu blakus pirmajam."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ko tas nevar nofilmēt",
+				"body": [
+					"`record_demo` filmē tīmekļa lapas. Termināli vai Mac lietotni ieraksti ar roku: nospied [savu taustiņu kombināciju](features/one-shortcut).",
+					"Pirms lapas filmēšanas Grip neko nejautā. macOS arī ne, jo tavu ekrānu neviens neieraksta. Jautā Claude Code, kas pirmajā Grip izsaukumā var gribēt tavu „jā”. Tad ir īstais brīdis paskatīties, kurā lapā tas taisās klikšķināt."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Vai var panākt, lai tas nejautā katru reizi?",
+				"answer": "Jā, var. Claude Code [atļauju noteikumos](https://code.claude.com/docs/en/permissions) `mcp__grip__*` apzīmē visus Grip rīkus. Arī tos, kas augšupielādē, tāpēc, ja gribi to izlemt pats, tā neraksti."
+			},
+			{
+				"question": "Vai komanda to var dabūt kopā ar repozitoriju?",
+				"answer": "Jā, var. Lieto `--scope project`, un serveris nonāk projekta failā `.mcp.json`. Katram tāpat vajag Mac datoru ar Grip mapē Applications, un Claude Code katram pajautā, pirms lieto serveri."
+			},
+			{
+				"question": "Vai Claude Code var parādīt arī ekrānuzņēmumu?",
+				"answer": "Jā, var, un, kad runa ir par „šo pogu, nevis to”, tas ir ātrāk nekā video. [Uzzīmē bultiņu un ielīmē](use/show-your-agent). Terminālī tas ir `Ctrl+V`, bet iTerm2 - `⌘V`."
+			}
+		],
+		"related": ["use/show-your-agent", "use/pull-request-demo", "agents/codex"],
+		"audiences": ["agents", "developers"],
+		"close": "Nākamreiz, kad tas saka „gatavs”, palūdz parādīt"
+	},
+	"claude-desktop": {
+		"title": "Montē ierakstu, sarakstoties ar Claude Desktop",
+		"description": "Pievieno Grip Claude Desktop konfigurācijai Mac datorā un montē ekrāna ierakstu caur MCP: palūdz izgriezt pauzes, salabot subtitrus un iedot MP4.",
+		"lede": "Četrpadsmit liekvārdu. Tu tos saskaitīji, un tagad dzirdi tikai tos. Vari tos medīt laika skalā pa vienam vai arī palūgt Claude Desktop, lai izņem tos ārā. Tam vajag vienu bloku konfigurācijas failā. Pēc tam tas var montēt tavus Grip ierakstus, un tu raksti, kas tajos traucē.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Aģentam terminālī lūdz no Grip projekta izgriezt liekvārdus, pietuvināt klikšķi un ieslēgt subtitrus, un blakus atvērtais redaktors seko katrai izmaiņai.",
+			"caption": "Šis ir rakstīts terminālī. Lietotnē Claude Desktop to raksti čatā, un redaktors dara to pašu."
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Konfigurācijas fails",
+				"body": [
+					{
+						"steps": [
+							"Ieliec Grip mapē Applications.",
+							"Lietotnē Claude Desktop atver **Settings > Developer** un noklikšķini **Edit Config**. Tā [iesaka Anthropic](https://claude.com/docs/connectors/building/mcp-apps/getting-started) nokļūt pie `claude_desktop_config.json`.",
+							"Ielīmē zemāk redzamās rindas un saglabā. Ja failā jau ir `mcpServers`, pievieno tikai `grip` daļu un abas atdali ar komatu.",
+							"Izvēlnē **Developer** izvēlies **Reload MCP Configuration**.",
+							"Zem čata lauka noklikšķini **+** un tad **Connectors**. Sarakstā jābūt Grip."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Trīs ziņas, ko izmēģināt",
+				"body": [
+					"Vispirms atver ierakstu Grip redaktorā un atstāj to atvērtu. Tu redzi, kā parādās griezumi, un ar `⌘Z` atsauc visu, ko tas vienā piegājienā izdarīja.",
+					{
+						"list": [
+							"**„Kas man ir lietotnē Grip?”** Claude palaiž `list_projects` un pasaka projektu nosaukumus, garumus un kad katru pēdējoreiz rediģēji. Nekas nemainās, tāpēc ar šo ziņu droši var sākt.",
+							"**„Izgriez liekvārdus un garās pauzes no projekta Cenu apskats. Cik garš tas ir tagad?”** Tam Claude vajag tavus vārdus, tāpēc Grip tavā Mac datorā uzraksta transkriptu. Pirmoreiz tā lejupielādē arī runas modeli, apmēram 670 MB. Tad griezumi nonāk projektā ar `edit_project`, un tu dabū jauno garumu. Grip liekvārdus atrod 14 valodās, bet ne latviešu valodā, tāpēc latviski tos izgriez transkriptā ar roku.",
+							"**„Šeit ir mans scenārijs. Saskaņo subtitrus ar to, ieslēdz tos un iedod MP4.”** Scenāriju ielīmē zem šīs ziņas. Grip to salāgo ar izrunāto, tāpēc produkta nosaukums sanāk uzrakstīts tā, kā raksti tu. MP4 nekad nepārraksta tev jau esošu failu."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kas paliek tavā ziņā",
+				"body": [
+					"Claude nevar ierakstīt tavu ekrānu. Ierakstu sāc tu, un Claude pieslēdzas pēc tam. Vienīgais, ko Claude var nofilmēt bez tevis, ir [tīmekļa lapa](features/agent-demos), un pirms tam Grip neko nepajautā.",
+					"Toties Claude Desktop var pajautāt. Ja tā, izvēlies **Allow once**, nevis **Always allow**, līdz kāda griezumu kārta ir noskatīta un tev patikusi.",
+					"Fona tapetei, mūzikai un kamerai rīka arī nav. Tos iestati redaktorā."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Vai Claude skatās manu video?",
+				"answer": "Nē, neskatās, bet lasa. Grip iedod tam tevis pateiktos vārdus, vietas, kur klikšķināji, un pa kadram, kad Claude to palūdz. Ja ierakstam jāpaliek tavā Mac datorā, griez to ar roku."
+			},
+			{
+				"question": "Kad Claude grieza, projekts bija aizvērts. Vai griezumus var atgūt?",
+				"answer": "Ar `⌘Z` nevar. Palūdz Claude atgriezt to, kā trūkst. Ieraksts apakšā joprojām ir vesels, un `restore_cut` šo daļu ieliek atpakaļ."
+			},
+			{
+				"question": "Vai tā vietā var instalēt paplašinājumu?",
+				"answer": "Nē, nevar. Anthropic palīdzības centrs lokāliem serveriem iesaka [darbvirsmas paplašinājumus](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop), bet Grip tādā veidā nav pieejama. Paliek konfigurācijas fails."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "features/agent-editing", "agents/claude-code"],
+		"audiences": ["agents", "founders", "creators"],
+		"close": "Sāc ar liekvārdiem"
+	},
+	"codex": {
+		"title": "Lai Codex ieliek video pull requestā",
+		"description": "Pievieno Grip rīkam Codex CLI ar codex mcp add. Tas ir ekrāna ierakstīšanas MCP serveris, tāpēc Codex var ierakstīt UI demo un ielikt video pull requestā.",
+		"lede": "Sapulce ilga stundu, un Codex pa to laiku pabeidza pieteikumu. Izmaiņās kodā ir 900 rindas, un visas ir par vienu tavas lietotnes lapu. Tāpēc vispirms paskaties uz lapu. Kad Codex rīcībā ir Grip, vari palūgt nofilmēt uzbūvēto un ielikt saiti apraksta augšā.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Iestatīšana",
+				"body": [
+					{
+						"steps": [
+							"Ieliec Grip mapē Applications un atver to. Tās izvēļņu joslas izvēlnē izvēlies **Pierakstīties, lai dalītos ar saitēm**, jo bez tā Codex nevar izveidot saiti.",
+							"Palaid zemāk redzamo rindu. Paraugs ņemts no [Codex dokumentācijas par MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).",
+							"Palaid `codex mcp list`. Sarakstā jābūt Grip.",
+							"Restartē Codex un ieraksti `/mcp`, lai redzētu, ka serveris darbojas."
+						]
+					},
+					{ "code": "codex mcp add grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Codex glabā serverus failā `~/.codex/config.toml`. Ja labāk gribi bloku ierakstīt ar roku, tas ir šāds:",
+					{ "code": "[mcp_servers.grip]\ncommand = \"/Applications/Grip.app/Contents/Resources/grip-mcp\"\nargs = []" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Ko un kad teikt",
+				"body": [
+					{
+						"list": [
+							"**Kad viss gatavs:** „Nofilmē ar Grip, ko šis zars maina, un ieliec saiti apraksta augšā zem virsraksta Demo.” Codex izsauc `record_demo` ar ieslēgtu `share` un saņem atpakaļ saiti. Tam lietotnei jādarbojas, tāpēc pasaki adresi.",
+							"**Kad kaut kā trūkst:** „Nofilmē vēlreiz, šoreiz sāc ar tukšu sarakstu un lieto to pašu saiti.” Jaunais video kļūst par šīs saites 2. versiju. Apraksts nevienam nav jāaiztiek.",
+							"**Kad cilvēki noskatījušies:** „Ko viņi uzrakstīja pie tās saites?” `get_feedback` atnes katru komentāru ar tā sekundi video un vietu, uz kuru tas rāda. Codex var arī atbildēt no konta, kurā Grip ir pierakstīta, tāpēc izlasi atbildes, pirms tās aiziet."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Pirms saite aiziet",
+				"body": [
+					"Grip šeit neko nejautā. Ja gribi saiti, tā vienā piegājienā nofilmē, eksportē un augšupielādē, un tu video ieraudzīsi tad, kad arī visi pārējie var. Lai ieraudzītu to pirms komandas, palūdz tikai klipu, noskaties MP4 un tad saki „padalies”.",
+					"[Codex vienmēr pajautā](https://learn.chatgpt.com/docs/agent-approvals-security) pirms rīka, kas atzīmēts kā destruktīvs. Grip rīku vidū tāda nav, jo neviens no tiem neko nevar izdzēst. Pārējiem viss atkarīgs no iestatījuma, ko iestata katram serverim, `default_tools_approval_mode`.",
+					"Un tai jābūt tīmekļa lapai. Ja pieteikums bija par Mac lietotni vai komandrindas rīku, [ieraksti to ar roku](use/pull-request-walkthrough).",
+					"Un saites nav bezgalīgas. Kamēr Grip ir agrīnajā piekļuvē, mēnesī ir 25 augšupielādes, un jauna versija arī skaitās."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Vai var pievienot failu un iztikt bez saites?",
+				"answer": "Jā, var. Katrs demo tiek saglabāts arī tavā Mac datorā kā MP4 un GIF, un tas strādā arī bez pierakstīšanās. GitHub pieņem GIF failu līdz 10 MB, bet [video limits](guides/github-pull-request-video-size) ir atkarīgs no plāna."
+			},
+			{
+				"question": "Vai Grip var pievienot tikai vienam projektam?",
+				"answer": "Jā, var. Ieliec bloku šī projekta failā `.codex/config.toml`. Codex lasa šo failu tikai projektos, ko atzīmēji kā uzticamus."
+			},
+			{
+				"question": "Vai recenzentam vajag kontu?",
+				"answer": "Nē, nevajag. Saiti var atskaņot pārlūkā, un komentēt var kā viesis. Ja repozitorijs ir slēgts, palūdz Codex privātu saiti."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "guides/github-pull-request-video-size"],
+		"audiences": ["agents", "developers", "remote-teams"],
+		"close": "Noskaties lapu un tad lasi 900 rindas"
+	},
+	"cursor": {
+		"title": "Ieraksti savas lietotnes demo no Grok Build",
+		"metaTitle": "Ieraksti demo no Grok Build (agrāk Cursor)",
+		"description": "Pievieno Grip, ekrāna ierakstīšanas MCP serveri, rīkam Grok Build (agrāk Cursor). Viens bloks failā mcp.json, un aģents ieraksta lietotnes demo no localhost.",
+		"lede": "Tava lietotne darbojas localhost, tieši blakus čatam, un pagaidām to redzi tikai tu. Lai aģents to nofilmē. Tas ieraksta datus reģistrācijas formā, nospiež pogu, un tev ir video, ko kādam nosūtīt. Šī lapa ir par Grok Build, [agrāk Cursor](https://cursor.com/changelog).",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Viens bloks failā mcp.json",
+				"body": [
+					{
+						"steps": [
+							"Ieliec Grip mapē Applications.",
+							"Atver `~/.cursor/mcp.json` vai izveido failu, ja tā nav. Mapei palicis vecais nosaukums, arī [Grok Build dokumentācijā](https://docs.grok.com/build/agents-window/mcp).",
+							"Ielīmē zemāk redzamo bloku un saglabā. Jau esošie serveri var palikt, un `grip` būs tiem blakus.",
+							"Restartē Grok Build.",
+							"Sānjoslā atver **Customize** un pārbaudi, vai Grip ir ieslēgta."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" },
+					"Dokumentācijā ir arī komanda `grok mcp add`. Tā domāta Terminal UI un raksta citā failā."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Ko nofilmēt vispirms",
+				"body": [
+					{
+						"list": [
+							"**„Nofilmē ar Grip reģistrāciju adresē localhost:3000. Lieto sam@example.com, nospied Create account un sagaidi sveiciena lapu.”** Aģents to pārvērš `record_demo` soļos. Burti parādās apmēram tādā ātrumā, kādā raksta cilvēks, un tu dabū MP4 un GIF.",
+							"**„Tagad izlaid @ un nofilmē kļūdu.”** Strādājošo variantu tu jau skatīji simt reižu. Šis ir tas klips, ko vērts paskatīties.",
+							"**„Saglabā šos soļus kā demos/signup.json.”** Nākamajā mēnesī aģentu tam nevajadzēs. [Komanda `grip`](features/automation) no šī faila nofilmē lapu vēlreiz."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Īsti klikšķi īstā lapā",
+				"body": [
+					"Grok Build pajautā, pirms lieto MCP rīku, ja vien tas nav izmainīts. Grip pati neko nejautā, un filmēšanas laikā ekrānā nekas neparādās. Tāpēc paskaties uz adresi, pirms saki „jā”. localhost klikšķis parasti neko ļaunu nenodara. Īstā, publiskā veikalā „Place order” patiešām noformē pasūtījumu.",
+					"Katram solim ir 10 sekundes, lai atrastu pogu. Ja neatrod, demo tur apstājas. Aģents uzzina, kurā solī, saņem lapas attēlu un var mēģināt vēlreiz. Pusgatavu video tu nedabū.",
+					"Grip nevar nofilmēt pašu Grok Build vai ko citu uz darbvirsmas. Tas [joprojām ir tavs darbs](features/one-shortcut)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Grip pievienoju, pirms lietotne mainīja nosaukumu. Vai jāsāk no jauna?",
+				"answer": "Nē, nav jāsāk. Ja Grip ir failā `~/.cursor/mcp.json`, tas joprojām ir īstais fails."
+			},
+			{
+				"question": "Manā lietotnē jāpierakstās. Ko tad?",
+				"answer": "Katrs demo sākas bez pierakstīšanās, tāpēc pierakstīšanās jāieliek soļos. Iedod aģentam testa kontu, jo ierakstīto paroli tas redz."
+			},
+			{
+				"question": "Kāpēc klips nepietuvinās?",
+				"answer": "Automātiskais tuvinājums ir izslēgts, kamēr to neieslēdz Grip iestatījumos. Sākumā tas stāv uz „Viegls”, un tad noklusējuma izmēra lapa atskaņojas pilnā platumā. Izvēlies „Vidējs” vai „Tuvs”, un tas pietuvinās. Ja gribi tuvinājumu vienam klikšķim, palūdz aģentam, un tas to pievienos."
+			}
+		],
+		"related": ["use/agent-answers-comments", "agents/vscode-copilot", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "Parādi kādam, kas ir tavā localhost"
+	},
+	"vscode-copilot": {
+		"title": "Pievieno Grip rīkam Copilot programmā VS Code",
+		"description": "Pievieno Grip, Mac ekrāna ierakstīšanas MCP serveri, programmā VS Code: Copilot failā vai ar code --add-mcp, ar piemēriem. Tad Copilot var ierakstīt demo.",
+		"lede": "No izmaiņām kodā neviens nevar iztēloties iestatījumu lapu. Tāpēc pirmais komentārs pie pull requesta jautā, kā tā tagad izskatās. Lai atbild Copilot, jo pārbūvēja to tieši Copilot. Ar pievienotu Grip tas nofilmē lapu, kamēr pārslēdz slēdzi un saglabā, un tu iemet GIF pavedienā.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Sāc ar Copilot failu",
+				"body": [
+					"VS Code lasa serverus no vairākām vietām. Visam jaunajam [tā dokumentācija](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) iesaka paša Copilot failu.",
+					{
+						"steps": [
+							"Ieliec Grip mapē Applications.",
+							"Atver `~/.copilot/mcp-config.json` vai izveido to. Ja ir iestatīts `COPILOT_HOME`, fails jāliek tajā mapē.",
+							"Ielīmē zemāk redzamo bloku un saglabā.",
+							"Sāc jaunu čatu un palūdz: „Uzskaiti manus Grip projektus”. Atbildē meklē `list_projects` izsaukumu."
+						]
+					},
+					{ "code": "{\n    \"mcpServers\": {\n        \"grip\": {\n            \"type\": \"stdio\",\n            \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n            \"args\": [],\n            \"tools\": [\"*\"]\n        }\n    }\n}" },
+					"Cita vieta ir tavs VS Code profils, un tam ir sava komanda:",
+					{ "code": "code --add-mcp '{\"name\":\"grip\",\"type\":\"stdio\",\"command\":\"/Applications/Grip.app/Contents/Resources/grip-mcp\",\"args\":[]}'" },
+					"Jāraksta mazāk, bet Copilot failu tā neaiztiek. Ja palaidi to un Copilot par Grip nekad nav dzirdējis, iemesls var būt šis."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Ko palūgt Copilot",
+				"body": [
+					{
+						"list": [
+							"**„Nofilmē ar Grip iestatījumu lapu. Ieslēdz iknedēļas e-pastu, nospied Save un sagaidi Saved.”** Tas ir viens `record_demo` izsaukums. Dabūsi MP4 un GIF.",
+							"**„Sekundi pēc Save atskaņo uz pusi lēnāk un eksportē vēlreiz.”** Noder paziņojumam, kas pazūd, pirms kāds to paspēj izlasīt. `edit_project` palēnina šo daļu un pārējo atstāj, kā ir.",
+							"**„Uztaisi mazu GIF, 480 pikseļi, 10 kadri sekundē.”** `export_project` uzraksta jaunu failu, un pirmais paliek, kur bijis."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kurš pajautā pirms filmēšanas",
+				"body": [
+					"VS Code pajautā. Tas var apstāties, pirms serveris startē un pirms darbojas rīks, un [**Allow Once**](https://code.visualstudio.com/docs/agents/run/approvals) atļauj tikai šo vienu izsaukumu. Grip neko nejautā. Tā atver lapu tur, kur tu neredzi, un sāk klikšķināt.",
+					"Grip nevar nofilmēt VS Code vai paplašinājumu, ko tam raksti. `record_demo` atver tikai tīmekļa lapas. Redaktorā [ieraksti apskatu](use/pull-request-walkthrough) un stāsti, ko dari."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Copilot saka, ka gatavs, bet video nav. Kāpēc?",
+				"answer": "Čatā meklē rīka izsaukumu. Ja tā nav, Copilot uzrakstīja atbildi un Grip neko neprasīja. Palaid **MCP: List Servers**, izvēlies Grip un tad **Show Output**, lai redzētu, ko serveris atbildēja."
+			},
+			{
+				"question": "Rāda „running”. Vai tas iestrēdzis?",
+				"answer": "Nē, nav iestrēdzis. Grip atbild ne vēlāk kā pēc 45 sekundēm, un garāks demo turpinās pēc šīs atbildes. Copilot var jautāt vēlreiz ar `export_status`, kamēr faili ir klāt. Ja tas aizmirst, liec to darīt."
+			},
+			{
+				"question": "Vai tas strādā Intel Mac datorā?",
+				"answer": "VS Code strādā, Grip nestrādā. Vajag Apple silicon un macOS 15 vai jaunāku."
+			}
+		],
+		"related": ["agents/cursor", "use/pull-request-walkthrough", "features/automation"],
+		"audiences": ["agents", "developers"],
+		"close": "Atbildi uz to komentāru ar GIF"
+	},
+	"windsurf": {
+		"title": "Pievieno Grip lietotnē Devin Desktop",
+		"metaTitle": "Grip lietotnē Devin Desktop (agrāk Windsurf)",
+		"description": "Devin Desktop MCP servera iestatīšana Mac datorā tiem, kam tā zināma kā Windsurf: fails, ko tā lasa šodien, un tajā Grip ekrāna ierakstīšanai.",
+		"lede": "Izdarīji visu, kā teikts pamācībā, bet lietotne izturas, it kā nekas nebūtu noticis. Pārbaudi, kādu nosaukumu lieto pamācība. Windsurf [tagad sauc par Devin Desktop](https://devin.ai/desktop), un veca lapa var norādīt uz citu failu. Šeit ir tas, kas minēts šodienas dokumentācijā, ar Grip iekšā, lai vari palūgt Devin nofilmēt tavu lapu.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Fails, ko tā lasa šodien",
+				"body": [
+					{
+						"steps": [
+							"Ieliec Grip mapē Applications.",
+							"Atver `~/.config/devin/mcp_config.json` vai izveido to. [Devin dokumentācijā](https://docs.devin.ai/desktop/devin-local/customizations) tas ir lietotāja fails, tāpēc Grip būs katrā projektā.",
+							"Ielīmē zemāk redzamās rindas un saglabā.",
+							"Logā Agents atver **Customize** un noklikšķini **MCPs**. Grip jābūt zem **This computer**."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"Devin CLI lieto to pašu formātu. Ja tev tas ir, [šī rinda](https://docs.devin.ai/cli/extensibility/mcp/configuration) aiztaupa faila labošanu:",
+					{ "code": "devin mcp add -s user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Daļu `-s user` atstāj. Bez tās bloks ir tikai tam projektam, kurā strādā."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Tavs pirmais demo",
+				"body": [
+					{
+						"list": [
+							"**„Nofilmē localhost:5173 ar Grip. Nospied New project, ieraksti nosaukumu un nospied Enter.”** Devin izsauc `record_demo`, un tu dabū MP4 un GIF. Ja Grip nedarbojās, tā vispirms palaižas, tāpēc dod tai pāris sekundes. Redzēsi tikai jaunu ikonu izvēļņu joslā.",
+							"**„Tagad uzvirzi kursoru martam diagrammā un paliec tur trīs sekundes.”** Demo prot arī uzvirzīt kursoru, ritināt un gaidīt. Tā rīka padoms video paliek pietiekami ilgi, lai to izlasītu.",
+							"**„Atver to lietotnē Grip.”** `open_project` atnes priekšplānā redaktoru ar tavu klipu. Filmēšana netraucē, bet šis gan, tāpēc zvana vidū to neprasi."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ko Devin tev jautā",
+				"body": [
+					"Devin pajautā, pirms izsauc MCP rīku. Vari atļaut šo rīku vai visu Grip, [šai sesijai vai uz visiem laikiem](https://docs.devin.ai/desktop/devin-local/permissions). Pēc tava „jā” Grip filmē. Otrreiz tā nejautā.",
+					"Grip filmē lapu ar adresi, tāpēc darbvirsma un Mac lietotnes atkrīt. Arī skaņas klipam nav. Ja kādam jāpaskaidro, kas notiek, redaktorā [ierunā pāri balsi](features/voiceover)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Vai to var lietot Devin mākonī?",
+				"answer": "Nē, nevar. Grip ir lietotne tavā Mac datorā, tāpēc arī aģentam jādarbojas tur. Tas ir saraksts **This computer**."
+			},
+			{
+				"question": "Vai Grip ielikt projekta konfigurācijā?",
+				"answer": "Labāk nevajag. `.devin/mcp_config.json` iekomitē kopā ar kodu, un šis bloks norāda uz lietotni tavā Mac datorā. Kolēģim Linux datorā šajā ceļā nekā nav."
+			},
+			{
+				"question": "Man ir tikai HTML fails, servera nav. Vai to var nofilmēt?",
+				"answer": "Jā, var. `record_demo` pieņem arī `file://` adresi. Pasaki Devin, kur fails ir."
+			}
+		],
+		"related": ["agents/zed", "agents/cursor", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "Nofilmē ar to kaut ko"
+	},
+	"gemini-cli": {
+		"title": "Ieraksti un montē video no Gemini CLI",
+		"description": "Pievieno Grip ar gemini mcp add, un Gemini CLI var ierakstīt tīmekļa lapu, samontēt video un eksportēt to. Ar piemēru no sākuma līdz galam.",
+		"lede": "Terminālī tu dari visu, līdz kāds grib demo. Tad tu sēdi video redaktorā un meklē pogu, kas saīsina sākumu. Palūdz to izdarīt Gemini CLI. Ar pievienotu Grip tas nofilmē lapu, nogriež sākumu un ieliek GIF repozitorijā, un tu paliec terminālī.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Pievieno Grip",
+				"body": [
+					"[Google README](https://github.com/google-gemini/gemini-cli) teikts, ka Gemini CLI tagad ir tiem, kam ir Gemini Code Assist Standard vai Enterprise licence. Bezmaksas piekļuve, Google AI Pro un Google AI Ultra 2026. gada 18. jūnijā pārcēlās uz Antigravity CLI. Ja tas attiecas uz tevi, pāriet uz pirmo jautājumu lapas beigās.",
+					{
+						"steps": [
+							"Ieliec Grip mapē Applications.",
+							"Palaid zemāk redzamo rindu. Tā ir `gemini mcp add` no [dokumentācijas MCP lapas](https://geminicli.com/docs/tools/mcp-server/).",
+							"Palaid Gemini CLI un ieraksti `/mcp`. Pie `grip` jābūt `CONNECTED`."
+						]
+					},
+					{ "code": "gemini mcp add --scope user grip /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Ar `--scope user` serveris nonāk failā `~/.gemini/settings.json` un darbojas visur. Ja to izlaiž, tas nonāk tā projekta iestatījumos, kurā strādā."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Viens demo no sākuma līdz galam",
+				"body": [
+					{
+						"steps": [
+							"**„Nofilmē localhost:3000 ar Grip. Meklē invoice un atver pirmo rezultātu.”** `record_demo` pats visu izklikšķina un ieraksta laukos, un atbildē iedod ceļus uz MP4 un GIF.",
+							"**„Izgriez pirmo sekundi un ielādes daļu atskaņo ar 4x.”** `edit_project` izdara abus uzreiz un pasaka Gemini CLI jauno garumu. Gemini CLI saņem no Grip katra klikšķa laiku, tāpēc tev nekas nav jāmeklē.",
+							"**„Eksportē to kā docs/search.gif šajā repo.”** `export_project` ieraksta to tur, ja vien mape `docs` pastāv. Ja `search.gif` jau ir, jaunais fails dabū numuru. Veco tas nekad nepārraksta."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ko tas var un nevar palaist",
+				"body": [
+					"Grip filmē tīmekļa lapas, tev neko nejautājot, tāpēc Gemini CLI jautājums ir vienīgais. Atbilde **Always allow this server** der visiem Grip rīkiem, arī tiem, kas augšupielādē.",
+					"Ar tavu ekrānu ir citādi. Neviens Grip rīks to neieraksta. Visvairāk, ko čaula var, ir `open grip://record`, kas atver [atlasītāju](features/one-shortcut), un tad tā gaida, kamēr nospied `↩︎`. Tā var nofilmēt termināli, kurā strādā."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Pārgāju uz Antigravity CLI. Vai Grip var lietot tur?",
+				"answer": "Neesam pārbaudījuši, kā tur pievieno serveri, tāpēc nedosim komandu, kas varētu būt nepareiza. Ja tas pieņem lokālu MCP serveri, dod tam `/Applications/Grip.app/Contents/Resources/grip-mcp`. Ja tas var palaist čaulas komandas, tas var lietot [komandu `grip`](features/automation)."
+			},
+			{
+				"question": "Vai vispirms var parādīt ekrānuzņēmumu?",
+				"answer": "Jā, var. Saglabā attēlu failā un ievelc to terminālī. Gemini CLI ieliek uzvednē `@` un ceļu."
+			},
+			{
+				"question": "Vai tam vispār vajag aģentu?",
+				"answer": "Nē, nevajag. Tie paši rīki darbojas no čaulas, ar klikšķiem JSON failā. [Šī pamācība](guides/how-to-record-a-web-demo-from-the-terminal) rāda, kā."
+			}
+		],
+		"related": ["guides/how-to-record-a-web-demo-from-the-terminal", "agents/codex", "features/agent-editing"],
+		"audiences": ["agents", "developers"],
+		"close": "Nākamo demo uztaisi no termināļa"
+	},
+	"zed": {
+		"title": "Pievieno Grip Zed aģentam",
+		"description": "context_servers piemērs Zed redaktoram Mac datorā. Pievieno Grip, ekrāna ierakstīšanas MCP serveri, un palūdz Zed aģentam ierakstīt tavas lapas UI demo.",
+		"lede": "Īstais vārds ir `context_servers`. Fragmentā, ko nokopēji no citas lietotnes, rakstīts `mcpServers`, bet Zed serverus glabā ar savu nosaukumu. Ieliec tur Grip, un vari palūgt Zed aģentam nofilmēt dialogu, pie kura strādā, ar fokusu, kas pārvietojas no lauka uz lauku.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Tavā iestatījumu failā",
+				"body": [
+					{
+						"steps": [
+							"Ieliec Grip mapē Applications.",
+							"Atver `~/.config/zed/settings.json`. To, kas tur ir, atstāj un pievieno zemāk redzamo `context_servers` daļu.",
+							"Saglabā un atver **Settings > AI > MCP Servers**.",
+							"Atrodi punktu pie `grip`. Zaļš nozīmē, ka serveris darbojas, un [rīka padomā rakstīts „Server is active”](https://zed.dev/docs/ai/mcp)."
+						]
+					},
+					{ "code": "{\n  \"context_servers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"Meklējām termināļa komandu, kas to izdara, bet Zed dokumentācijā tādu neatradām. Serveri var pievienot arī tajā Settings lapā, un tas nonāk tajā pašā failā."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Ko palūgt aģentam",
+				"body": [
+					{
+						"list": [
+							"**„Noklikšķini Invite un nofilmē dialogu ar Grip. Izej cauri laukiem ar Tab un aizver ar Escape.”** `record_demo` nospiež īstus taustiņus, tāpēc redzams, kur aiziet fokuss. Ja tas aizklīst aiz dialoga, arī to redzēsi. Dabūsi MP4 un GIF.",
+							"**„Uzliec lupu tur, kur noklikšķināji Invite, un eksportē vēlreiz.”** Apaļa lupa palielina šo vietu, un [pārējā lapa paliek redzama](features/glass-loupe). Aģents pajautā `get_project`, kur trāpīja klikšķis, tāpēc tev nekas nav jārāda.",
+							"**„Padalies ar privātu saiti.”** `share_project` augšupielādē video un atbild ar adresi. To var atvērt tava komanda un cilvēki, kam aizsūti visu saiti. Grip jābūt pierakstītai, un **Pierakstīties, lai dalītos ar saitēm** ir tās izvēļņu joslas izvēlnē."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kas notiek pēc tava „jā”",
+				"body": [
+					"Zed pajautā pirms katra rīka, ja vien tam nav pateikts nejautāt. Grip otrreiz nejautā. Tā atver lapu logā, ko tu neredzi, un ķeras pie soļiem, vienā demo līdz 30.",
+					"Šis logs par tevi neko nezina. Tev lietotnē konts ir atvērts, bet demo - nē, tāpēc lapai aiz pierakstīšanās tā jāieliek pirmajos soļos.",
+					"Un šis logs ir tīmekļa lapām. Aģents nevar nofilmēt Zed vai Mac lietotni, ko tajā būvē."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Punkts nav zaļš. Ko tagad?",
+				"answer": "Pārbaudi, vai Grip ir mapē Applications un vai ceļā nav drukas kļūdas. Tad atver Grip ar roku un restartē Zed. Kad Zed vispirms jāpalaiž Grip, tai ir apmēram 20 sekundes. Ja tā jau atvērta, tas nav svarīgi."
+			},
+			{
+				"question": "Vai to var turēt tikai vienā projektā?",
+				"answer": "Jā, var, šī projekta failā `.zed/settings.json`. Zed palaiž serveri no turienes tikai tad, kad [mapei uzticies](https://zed.dev/docs/worktree-trust)."
+			},
+			{
+				"question": "Vai var atļaut tikai filmēšanu?",
+				"answer": "Zed atļauju noteikumi ir katram rīkam atsevišķi, un šo sauc `mcp:grip:record_demo`. Atceries, ka tas arī augšupielādē, ja aģents tam prasa saiti."
+			}
+		],
+		"related": ["agents/windsurf", "agents/claude-code", "use/pull-request-demo"],
+		"audiences": ["agents", "developers"],
+		"close": "Pārbaudi, kur aiziet Tab"
+	}
+}

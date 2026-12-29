@@ -1,0 +1,165 @@
+{
+	"how-to-start-a-screen-recording-from-raycast": {
+		"title": "Cara mulai rekam layar dari Raycast",
+		"description": "Mulai rekam layar di Mac dari Raycast, aplikasi Pintasan, atau skrip. Simpan URL grip:// sebagai quicklink, dan beri hotkey kalau kamu mau.",
+		"lede": "Buat quicklink di Raycast dengan link `grip://record?mode=area`. Jalankan, dan overlay Grip terbuka. Seret untuk memilih area, tekan `↩︎`, dan kamu sudah merekam. Quicklink kedua dengan `grip://stop` menghentikan rekamannya. Keduanya URL biasa, jadi Pintasan atau skrip juga bisa membukanya.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Mac-mu sudah punya tombolnya",
+				"body": [
+					"Kalau yang kamu cari hanya cara cepat untuk mulai, mungkin kamu tidak butuh Raycast sama sekali.",
+					{
+						"steps": [
+							"Tekan `⇧⌘5`.",
+							"Klik tombol untuk seluruh layar, satu jendela, atau sebagian layar.",
+							"Klik **Rekam**. Kalau tadi kamu memilih jendela, klik jendelanya, bukan tombol itu.",
+							"Tekan `⌃⌘Esc` untuk berhenti."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Halaman Apple tentang merekam layar" }
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Siapkan quicklink-nya",
+				"body": [
+					"Untuk ini, Grip harus ada di Mac-mu. Grip gratis, dan berjalan di macOS 15 atau lebih baru di Mac dengan Apple silicon.",
+					{
+						"steps": [
+							"Di Raycast, jalankan **Create Quicklink**.",
+							"Beri nama “Rekam area”, isi link-nya dengan `grip://record?mode=area`, lalu simpan.",
+							"Buat satu lagi dengan nama “Hentikan rekaman”, dengan `grip://stop`.",
+							"Kalau bakal sering kamu pakai, beri masing-masing [alias atau hotkey](https://manual.raycast.com/command-aliases-and-hotkeys)."
+						]
+					},
+					{ "link": "https://manual.raycast.com/quicklinks", "text": "Halaman Raycast tentang quicklink" },
+					"Masih ada beberapa [link `grip://`](features/automation) lain yang bisa kamu simpan:",
+					{
+						"table": {
+							"head": ["Link", "Fungsinya"],
+							"rows": [
+								["`grip://record?mode=area`", "Membuka overlay, lalu kamu menyeret untuk memilih area"],
+								["`grip://record?mode=window`", "Membukanya untuk memilih satu jendela"],
+								["`grip://record?mode=display`", "Membukanya untuk memilih seluruh layar"],
+								["`grip://record?mode=device`", "Membukanya untuk iPhone atau iPad yang tersambung lewat kabel"],
+								["`grip://record`", "Membukanya seperti terakhir kali kamu pakai"],
+								["`grip://stop`", "Menghentikan rekaman"]
+							]
+						}
+					},
+					"Di skrip, pakai `open`. Jangan buang tanda kutipnya, karena shell punya pendapat sendiri soal tanda tanya.",
+					{ "code": "open \"grip://record?mode=window\"\nopen \"grip://stop\"" },
+					"Yang pertama hanya membawamu sampai ke overlay. Rekamannya baru mulai saat kamu menekan `↩︎`, jadi link di situs entah mana tidak bisa diam-diam merekammu. Kalau Grip belum terbuka, link itu membukanya."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Sebaiknya pakai yang mana",
+				"body": [
+					"Grip punya shortcut sendiri. Shortcut itu membuka overlay, dan tombol yang sama menghentikan rekaman. Kalau hanya itu yang kamu lakukan, lewati saja quicklink-nya.",
+					"Buat quicklink kalau kamu mau satu tombol untuk jendela dan satu lagi untuk area. Link-nya juga cocok ditaruh di rencana tes atau wiki tim. “Klik di sini untuk merekam jendelanya” lebih mudah diikuti daripada satu paragraf tentang mode.",
+					"Dan kalau kamu sedang menghindari menginstal satu aplikasi lagi, tetap saja di `⇧⌘5`."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Bisa menjeda dari Raycast?",
+				"answer": "Tidak ada link untuk itu. Tekan `⌥⇧⌘P` selama merekam, dan sekali lagi untuk melanjutkan. [Semua tombolnya ada di satu halaman](guides/grip-keyboard-shortcuts)."
+			},
+			{
+				"question": "Apa yang terjadi kalau link rekamnya kujalankan dua kali?",
+				"answer": "Rekamanmu jalan terus. Grip memberitahumu bahwa rekaman sudah berjalan, dan menampilkan lagi kontrolnya."
+			},
+			{
+				"question": "Bisa skrip merekam tanpa ada orang di depan Mac?",
+				"answer": "Layarmu tidak bisa, karena harus ada yang menekan `↩︎`. Halaman web lain cerita. Grip bisa membukanya dan [merekamnya sendiri](guides/how-to-record-a-web-demo-from-the-terminal)."
+			}
+		],
+		"related": ["features/automation", "guides/grip-keyboard-shortcuts", "guides/how-to-record-a-web-demo-from-the-terminal"],
+		"audiences": ["developers"]
+	},
+	"how-to-record-a-web-demo-from-the-terminal": {
+		"title": "Cara merekam demo web dari Terminal",
+		"description": "Rekam demo browser dari command line di Mac. Tulis kliknya di file JSON, jalankan satu perintah, dan kamu dapat MP4 dan GIF dari localhost.",
+		"lede": "Tulis URL dan kliknya di file JSON, lalu jalankan `grip record_demo < demo.json`. Grip membuka halamannya tanpa terlihat di layarmu, menggerakkan kursor mengikuti langkah-langkahmu, lalu menyimpan MP4 dan GIF. Mouse-nya tidak perlu kamu sentuh. Kalau bulan depan halamannya berubah, jalankan lagi file yang sama.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Tanpa Grip",
+				"body": [
+					"Untuk demo yang kamu butuhkan sekali saja, pakai perekam bawaan Mac-mu dan klik sendiri:",
+					{
+						"steps": [
+							"Tekan `⇧⌘5`, lalu klik **Rekam Bagian yang Dipilih**.",
+							"Seret kotaknya ke sekeliling halaman.",
+							"Klik **Rekam**, lalu jalankan demomu klik demi klik.",
+							"Tekan `⌃⌘Esc` untuk berhenti."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Halaman Apple tentang merekam layar" },
+					"Kalau kamu sudah punya tes Playwright untuk halaman itu, tinggal sedikit lagi. Playwright bisa [merekam video setiap tes](https://playwright.dev/docs/videos) dengan opsi `video` di config-nya. Opsi itu mati sampai kamu mengaturnya."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Dengan perintah grip",
+				"body": [
+					{
+						"steps": [
+							"Jalankan aplikasimu, misalnya di localhost.",
+							"Simpan langkah-langkahnya sebagai `demo.json`.",
+							"Jalankan dua baris di bawahnya. Perintahnya [sudah ikut bersama Grip](features/automation), dan baris pertama memberinya nama pendek.",
+							"Tonton MP4-nya. Perintah itu menuliskan lokasinya, yaitu Desktop atau folder ekspormu yang terakhir."
+						]
+					},
+					{
+						"code": "{\n  \"url\": \"http://localhost:3000/invoices\",\n  \"title\": \"Filter by customer\",\n  \"steps\": [\n    { \"click\": \"text=Filter\", \"say\": \"Open the filter\" },\n    { \"type\": \"Fernwood\", \"into\": \"#customer\" },\n    { \"press\": \"Enter\" },\n    { \"wait\": \"text=\\\"2 invoices\\\"\", \"say\": \"Only theirs are left\" }\n  ]\n}"
+					},
+					{ "code": "alias grip=/Applications/Grip.app/Contents/Resources/grip\ngrip record_demo < demo.json" },
+					{
+						"table": {
+							"head": ["Langkah", "Yang kamu isi"],
+							"rows": [
+								["`click`, `hover`, `scroll`", "Selector CSS, atau teks di halaman seperti `text=Filter`"],
+								["`type`", "Kata-katanya, dengan kolom isian di `into`"],
+								["`press`", "Sebuah tombol, seperti `Enter` atau `Meta+K`"],
+								["`wait`", "Sesuatu yang harus muncul, atau angka dalam milidetik"]
+							]
+						}
+					},
+					"Satu file bisa berisi sampai 30 langkah. Kalau sebuah tombol belum ada setelah 10 detik, prosesnya berhenti. Kamu diberi tahu langkah yang mana dan kenapa, dan tidak ada video setengah jadi yang harus dihapus.",
+					"Demo yang panjang tetap berjalan setelah perintahnya menjawab. Itu terjadi di detik ke-45, dengan sebuah `id`, status `running`, dan exit code 0. Tanyakan lagi dengan `grip export_status` dan `id` itu, sampai jawabannya `done` atau `failed`. Di skrip, tulis path lengkapnya, karena alias hanya berlaku di shell-mu sendiri.",
+					"Kamu butuh Mac dengan Apple silicon dan macOS 15 atau lebih baru."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Kapan file-nya layak ditulis",
+				"body": [
+					"Rekam sendiri kalau ini tidak akan pernah kamu rekam lagi. Menulis langkahnya lebih lama daripada mengekliknya sekali.",
+					"Tulis file-nya kalau videonya ada di tempat yang terus dilihat orang, seperti README atau dokumentasimu. Taruh di repository, di sebelah kodenya. Yang menulis juga tidak harus kamu. [Agenmu bisa](agents), dan dia tahu selector-nya."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Bisa merekam halaman yang harus login dulu?",
+				"answer": "Bisa, tapi setiap kali dijalankan kamu mulai dalam keadaan belum login. Jadikan login langkah-langkah pertamamu, dan pakai akun tes, karena kata sandinya ada di file itu dan bisa dibaca siapa saja."
+			},
+			{
+				"question": "Bisa merekam halamannya dalam ukuran HP?",
+				"answer": "Bisa. Tambahkan `\"width\": 390` dan `\"height\": 844` di sebelah URL-nya. Tanpa itu, ukuran halamannya 1440 × 900."
+			},
+			{
+				"question": "Videonya masih bisa kuubah?",
+				"answer": "Bisa. Setiap kali dijalankan, tersimpan juga proyek Grip biasa. Buka untuk memotong sesuatu, menambahkan zoom, atau [mengisi narasinya](features/voiceover), karena demo itu tidak punya suara."
+			}
+		],
+		"related": ["features/automation", "agents/gemini-cli", "agents"],
+		"audiences": ["developers", "open-source-maintainers", "agents"]
+	}
+}

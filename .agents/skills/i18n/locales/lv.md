@@ -213,6 +213,51 @@ macOS has no Latvian, so Grip's own things take the word people say.
 | take a screenshot (button) | uzņemt attēlu | The button beside „Ierakstīt”; in prose „uztaisi ekrānuzņēmumu”. |
 | Custom (the user's own) | savs | It agrees with its noun: the tab of backgrounds is „Savi”, the aspect ratio „Sava attiecība”. |
 | show (bring back what is hidden) | parādīt | The pair of „paslēpt”. A setting that stays on is „rādīt”. |
+| picker (choosing what to record) | atlasītājs | What opens on the shortcut: you pick an area, a window or a display in it. |
+| demo | demo | Nelokāms vīriešu dzimtē: „šis demo”, „pull requesta demo”, „demo video”. |
+| bug, bug report | kļūda, kļūdas pieteikums | „kļūdas ziņojums” is what an app shows, an error message. |
+| keycap (a key drawn on screen) | taustiņa attēls | „Mac taustiņu attēli”; the keys you press are „nospiestie taustiņi”. |
+| guide (a how-to page of the site) | pamācība | The hub is „Pamācības”. The docs are „dokumentācija”. |
+| use case | pielietojums | The hub is „Pielietojums”. |
+| benchmark (the site's table page) | salīdzinošā tabula | It holds facts and no measurements, so not „tests”. "Comparisons" is „Salīdzinājumi”. |
+| glossary | vārdnīca | |
+| maker (of a product) | izstrādātājs | „paša izstrādātāja lapā”. |
+| post (of the blog) | raksts | „ieraksts” is a recording. |
+| post (social network) | publikācija | „ieraksts” is a recording. |
+| repository | repozitorijs | „repozitorijā”; „repo” only in speech. |
+| commit (Git) | komitēt, iekomitēt | The noun is „komits”. A push is „push”: „nosūtīts ar Git”, „rakstīšanas (push) piekļuve”. |
+| de-esser | de-esser | Without an ending; „de-esser (S skaņu slāpētājs)” in the glossary title and at first mention. |
+| limiter | limiteris | „limiteris (limiter)” in the glossary title. |
+| mockup (a picture of a device with your screen) | makets | „3D makets”, „ierīču maketi”. |
+| upgrade (paid, to a new major version) | jauninājums | „maksas jauninājums”; an update is „atjauninājums”. |
+| neural network | neironu tīkls | In prose „tīkls” once it is clear. |
+| shader | šeideris | „šeiderī”, „šeidera koda rindas”. |
+| graphics chip | grafikas čips | |
+| compression (of a file or video) | saspiešana | The verb is „saspiest”. |
+| compressor (audio), noise remover, leveler | kompresors, trokšņu noņēmējs, skaļuma izlīdzinātājs | A compressor is not „saspiešana”. |
+| dithering | dithering | The trade's English term; say what it does: „pievieno smalku troksni”. |
+| hash | jaucējvērtība (hash) | |
+| label (of colors, on a video) | atzīme | „atzīme BT.709”. |
+| dim (darkening of the picture) | aptumšojums | |
+| quicklink (Raycast) | ātrā saite | „ātrā saite (quicklink)” at first mention. |
+| the guide (`docs/guide.md`) | rokasgrāmata | As in the app's Help menu, „Grip rokasgrāmata”. A how-to page of the site is „pamācība”. |
+| onboarding | sākuma ceļvedis | |
+| focus ring (click effect) | fokusa gredzens | |
+| agent skill | instrukcija (skill) | |
+| muxing | celiņu apvienošana failā (muxing) | |
+| standup (daily meeting) | rīta sapulce | |
+| status update | atskaite, statusa atskaite | |
+| loop (a video that repeats) | cilpa | The verb phrase is „griezties pa apli”, as in the app. |
+| product launch | palaišana | „palaišanas video”, „Palaišanas diena”. |
+| wireframe | karkasa skice | |
+| halo (around the cursor) | oreols ap kursoru | |
+| markup, marks (on a picture) | atzīmes | „ekrānuzņēmumi ar atzīmēm”. A short note about the feature names the act: „Ar zīmēšanu”. |
+| open source, closed source | atvērtā koda, slēgtā koda | „atvērtā koda lietotne”, „tā ir slēgtā koda”. |
+| time-stretch | laika stiepšana | „laika stiepšana (time-stretch)” in the glossary title and at first mention. |
+| pitch (of a sound) | toņa augstums | „saglabā toņa augstumu”. |
+| hotspot (a clickable spot in an interactive demo) | aktīvais punkts | |
+| free (said of a thing) | bez maksas | „Grip ir bez maksas”, a price cell „Bez maksas”. „bezmaksas” only before its noun: „bezmaksas plāns”. |
+| creator (a seat on a paid plan) | autors | „$50 par autoru mēnesī”, „1 autors”. |
 
 ## Patterns
 

@@ -68,7 +68,7 @@ macOS has no Bulgarian, so its own names stay in English; every other thing, Gri
 | text | текст | |
 | pixelate | пикселизирай | The tool is „Пикселизиране“. |
 | blur | замъгли | The noun is „замъгляване“. |
-| highlight | открои | The noun is „открояване“. „маркирай“ is select. |
+| highlight | открой | The noun is „открояване“. „маркирай“ is select. |
 | eraser | гумичка | |
 | pointer (the tool) | показалец | |
 | copy | копирай | |
@@ -215,6 +215,103 @@ macOS has no Bulgarian, so its own names stay in English; every other thing, Gri
 | second (in the app) | сек | „до 0,5 сек“, as the app writes a length; a spec stays `8 ms`. |
 | undo, redo | отмени, върни | The same in Grip's buttons, its command menu and its „Редактиране“ menu. |
 | show, hide (a switch or a check mark) | показвай, скривай | A lasting state: „Показвай курсора“. The act of now is „Покажи курсора“, „Скрий курсора“. |
+| maker (of an app) | разработчик | „на страниците на разработчика“. The people who make Grip are „хората, които правят Grip“. |
+| macOS 15 or later | macOS 15 или по-нова версия | |
+| Apple silicon | Apple silicon | „Mac с Apple silicon“. |
+| open source | с отворен код | „безплатна програма с отворен код“; as a label alone „Отворен код“. |
+| free for work | безплатен и за работа | „Цена за служебно ползване“ for "Price for work": „цена за работа“ is the price of labour. |
+| call | разговор | „по време на разговор“; „видеоразговор“ where it is not clear. |
+| release | версия | „версия по версия“. |
+| look | вид | „видът на записа“; the app has „Запази текущия вид“. |
+| demo | демо | „демото“, plural „демота“. |
+| launch | пускане | The verb is „пусни“; the launch day is „денят на пускането“. |
+| benchmark (the page) | сравнителна таблица | It holds facts and no measurements, so not „бенчмарк“. |
+| cheat sheet | пищов | |
+| formerly (an old name) | по-рано | „Grok Build (по-рано Cursor)“: „преди Cursor“ reads as "before Cursor". |
+| film (an agent films a page) | заснеми | „агентът заснема демото“. |
+| upload (one of the 25) | качване | „25 качвания на месец“. |
+| repository | repo | „repo-то“, „в repo-то“. |
+| keycap | клавиш на екрана | „клавишите се изписват върху видеото“, as the app says it, or „клавишите се виждат на екрана“; „клавиши като на Mac“ where the look matters. |
+| signed in to an account (Grip) | с вход в акаунта | „в Grip има вход в акаунт“, „без вход в акаунт“; the act is „влез“. |
+| usage stats | статистика за използването | |
+| app | приложение | As the app writes it. „програма“ stays in „програма за запис на екрана“ and where a second „приложение“ would repeat. |
+| menu bar | menu bar | „в menu bar-а“, as the app writes it. |
+| toolbar of macOS (`⇧⌘5`) | лентата Screenshot | |
+| your shortcut | клавишната комбинация за Grip | „Натисни клавишната комбинация за Grip“; „комбинацията“ after that. |
+| drag over an area | плъзни върху областта | As the overlay says it. |
+| mockup | мокъп | „мокъп файл“. |
+| post (on a feed) | публикация | „публикация за пускането“ is a launch post. |
+| picker (of Grip, where you choose what to capture) | екран за избор | „Екранът за избор се отваря веднага.“ Only for the English "picker"; "overlay" is „слой“. |
+| inspector (of the editor) | страничен панел | „инспектор“ is a person. |
+| desktop (a Space of macOS) | работен плот | The folder stays „Desktop-а“, as the app writes it. |
+| Fixes (a label in the release notes) | Поправено | „**Поправено:**“, and after it a full sentence with a capital. |
+| setup (the first run of Grip) | първоначална настройка | „настройката“ once it is clear. |
+| crosshair (the cursor) | кръстче | |
+| handle (of a bar, of an area) | дръжка | |
+| markup, drawing on a screenshot | рисуване върху снимка | In a cell of a table „С рисуване върху тях“. Apple's own Markup keeps its name. |
+| sharp (a picture, a video) | ясен | „по-ясно видео“, as the app says it. |
+| guide (an article) | ръководство | „Това ръководство показва стъпките.“ |
+| bug | бъг | „бъгът“, plural „бъгове“. |
+| crash | срив | The verb is „се срива“; „забива“ is an app that hangs. |
+| power cut | спиране на тока | The verb is „токът спира“. |
+| point (a unit of the screen) | точка | „1920 на 1080 точки“; the size of a font is „пункт“. |
+| slider | плъзгач | |
+| switch (in settings) | превключвател | |
+| notification | известие | A notification banner too. |
+| orange marker (of a cut on the timeline) | оранжев знак | „оранжевият знак с ножица“; „маркер“ is the playhead. |
+| masks: the two looks of a covered spot | квадратчета, замъгляване | "Blocks" of a pixelated spot are „квадратчета“. |
+| standup, daily standup | дейли | „дейлито“, „преди утрешното дейли“; „стендъп“ is comedy. |
+| status meeting, status update | статус среща, отчет | „Изпрати видео вместо статус среща“. |
+| spec (what to build) | задание | „най-горе в заданието“. |
+| not stated (in a table) | не е посочено | |
+| none (in a table) | няма | An account is „Не е нужен“, and one that is required „Задължителен“. |
+| $18/mo, $29/yr | $18 на месец, $29 на година | |
+| on device, cloud (in a table) | на устройството, в облака | |
+| paid plan | платен план | |
+| personal use | лична употреба | |
+| while subscribed | докато има абонамент | |
+| live chat | чат на живо | |
+| knowledge base | база знания | |
+| webcam | уебкамера | Only where another maker says so; Grip has a „камера“. |
+| hotspot (of an interactive demo) | интерактивна точка | |
+| burned into the video (captions) | вградени във видеото | |
+| EU member state | държава членка на ЕС | No hyphen. |
+| a Delaware corporation | корпорация, регистрирана в Делауеър | "State of Delaware" is „Щат Делауеър“. |
+| doing business as, trading as | с търговско име | |
+| line (of narration) | реплика | „Кажи репликата отново“; a line of code is „ред“. |
+| de-esser, limiter, compressor | деесер, лимитер, компресор | „деесер (de-esser)“ in the glossary title; „деесерът“ in prose. |
+| post (of the blog) | статия | „всяка статия е за нещо в Grip“; „публикация“ is a post on a feed. |
+| magenta | цикламен | „цикламени дюни“. |
+| under the hood | под капака | |
+| inspector, developer tools (of a browser) | инспекторът на браузъра, инструментите за програмисти | Never alone „инспектор“ at first mention. |
+| card (a block of a web page) | блок | „картичка“ is the result card of Grip. |
+| gap, padding (between two things in a UI) | разстояние | „отстъп“ is the padding around a recording and in a layout. |
+| flicker | примигване | |
+| handover (of work) | предаване на работата | |
+| loop (a looping video) | видео, което се върти | „демо, което се върти“; „което се повтаря“ in a description. |
+| shape (of a video, above the preview) | съотношение | „смени съотношението“; „форма“ is the shape of the camera. Also where the English says "format" and means the shape: „менюто със съотношенията“. „формат“ is a kind of file (MP4, GIF, SRT) and the export field „Формат“; the headline "One take, every format", which covers both, stays „всички формати“. |
+| tall, wide (a video) | вертикално, широко | As the app says it; a tall screenshot is „висока“. |
+| commit | commit | „commit-а“; the verb is „направи commit“. |
+| quicklink (of Raycast) | quicklink | „quicklink-ове“, „quicklink-овете“. |
+| FAQ (of another maker) | въпроси и отговори | „Във въпросите и отговорите на OpenScreen пише“. |
+| stream live | излъчвай на живо | The noun is „излъчване на живо“. |
+| text recognition, OCR | разпознаване на текст | „разпознава текста в снимката“. |
+| upgrade (to a paid or a next version) | надграждане | „безплатно надграждане до 3.x“; an update is „актуализация“. |
+| time map | карта на времето | „една обща карта на времето“. |
+| source time | времето на записа | „живее във времето на записа“. |
+| input event stream, event stream | поток от събития | „потокът от събития от мишката и клавиатурата“. |
+| renderer | графичен модул | As the home page says it: „един и същ графичен модул рисува и двете“. |
+| media engine (of the Mac) | медиен чип | „медийният чип на твоя Mac“. |
+| thumbnail | миниатюра | |
+| cursor halo | ореол около курсора | Other makers' word; Grip has a „ефект при клик“. |
+| break timer | таймер за почивка | |
+| app preview (the App Store video) | app preview | „видеото app preview в App Store“; the iMovie menu items stay in English. |
+| player (of a video) | плейър | „плейърът“; in the editor and in any video app. |
+| time-stretch | разтягане на звука | „time-stretch“ in the glossary title and at first mention. |
+| entry (in a config file) | настройка | „Постави настройката отдолу“; „запис“ is a recording. |
+| sidebar | странична лента | „в страничната лента“; „страничен панел“ is the inspector. |
+| shape (in the label of a fact, where the cell is narrow) | формат | „Instagram Reels, формат“: „съотношение“ is cut there on a 390 px page. |
+| proprietary | със затворен код | As the `value` of a fact alone „Затворен“. „Собственически“ is a calque and too long for a cell. |
 
 ## Patterns
 

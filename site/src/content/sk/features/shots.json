@@ -1,0 +1,332 @@
+{
+	"one-shortcut": {
+		"title": "Jedna skratka na snímky obrazovky aj nahrávky",
+		"description": "Vymeň skratku na screenshot na Macu za takú, ktorá aj nahráva. Stlač ju, potiahni cez oblasť, a potom ⌘C skopíruje snímku a ↩︎ spustí video.",
+		"lede": "Chyba svieti na obrazovke asi sekundu. A tú sekundu minieš na spomínanie, ktorá apka robí snímky a ktorá nahráva. V Gripe stláčaš jednu skratku a môže to byť `⇧⌘5`, ktorú už máš v prstoch. Obrazovka sa zmrazí, potiahneš cez chybu a až potom sa rozhodneš: `⌘C` skopíruje snímku, `↩︎` spustí video.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "take",
+			"alt": "Zoznam zákazníkov na zmrazenej obrazovke. Vyberie sa oblasť, šípka ukáže na Payment failed, jeden e-mail sa rozpixeluje a snímka sa skopíruje. Potom sa tá istá oblasť nahráva, okolo Payment failed pribudne červený kruh a ukáže sa kartička s tlačidlami Copy, GIF, Link a Edit.",
+			"caption": "Najprv snímka, potom video toho istého miesta, a stačí na to tá istá skratka."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Čo stlačiť",
+				"body": [
+					{
+						"steps": [
+							"V Nastaveniach zapni **Nahrávať cez `⇧⌘5`** alebo si tam nastav vlastné klávesy.",
+							"Stlač skratku, keď je to, čo chceš, na obrazovke.",
+							"Potiahni cez časť, ktorú chceš zachytiť.",
+							"Stlač `⌘C` a snímka sa skopíruje, alebo `↩︎` a nahrávaš.",
+							"Nahrávanie zastavíš tou istou skratkou."
+						]
+					},
+					{
+						"list": [
+							"**Posledná oblasť tam stále je.** Vidíš jej obrys so štítkom „Posledná oblasť“. Klikni naň a je znova vybraná.",
+							"**Otvorí sa tak ako naposledy.** Ak to bolo okno, začneš oknami. Pod tlačidlom zdroja na paneli s nástrojmi sú aj oblasti, obrazovky a [iPhone alebo iPad na kábli](features/record-iphone).",
+							"**Ak chceš video, stlač `↩︎` ešte pred kreslením.** Keď si vezmeš nástroj na kreslenie, je z toho snímka a `↩︎` ju skopíruje.",
+							"**`Esc` všetko zatvorí** a nič sa neuloží."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Komu sa to hodí",
+				"body": [
+					{
+						"list": [
+							"[**Vývojári**](for/developers). Vysunie sa toast so stack traceom a o chvíľu bude preč. Stlačíš klávesy a už je súčasťou zmrazenej obrazovky. Potiahni okolo neho, až keď chceš.",
+							"[**Programovanie s agentmi**](for/agents). Piate kolo s tou istou rozbitou dlaždicou. Obrys poslednej oblasti čaká tam, kde bol, takže stačí jedno kliknutie, `⌘C` a vložiť do chatu.",
+							"[**Zákaznícka podpora**](for/support). Chceš poslať snímku okna tlače. Vtom vidíš, že problém sa začína až po kliknutí. Stlač `↩︎` na oblasti, ktorú už máš, a to kliknutie im ukáž.",
+							"[**Testeri a QA**](for/qa). Rozbaľovacie menu sa zavrie, len čo klikneš inam. Otvor ho, prejdi kurzorom na zlý riadok a stlač skratku. Menu je na snímke a ten riadok je stále zvýraznený."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Ako to funguje vnútri",
+				"body": [
+					"Grip čaká na lište a prekrytie má už načítané, jedno pre každú obrazovku. Preto je hore 8 ms po stlačení klávesov. Zmrazený obraz dorazí o chvíľu neskôr, lebo macOS potrebuje asi 100 ms, kým odovzdá celú obrazovku. Kým sme s prekrytím čakali na tento obraz, trvalo každé otvorenie 200 ms.",
+					"V tej prvej chvíli myš prechádza rovno cez prekrytie a klávesnicu Grip nechá na pokoji. Apka pod ním sa nedozvie, že sa nad ňou niečo otvorilo. Preto menu ostane otvorené aj na snímke.",
+					"Posledná oblasť sa vráti len ako obrys. Okná sa medzi nahrávkami posúvajú. Keby sa oblasť vrátila už vybraná, jedno rýchle `↩︎` by nahralo zlé miesto.",
+					"`⇧⌘5` patrí macOS. Prepínač v Nastaveniach vlastnú skratku Macu vypne, kým Grip beží, a netreba mu na to žiadne povolenie. Ukonči Grip alebo vyber iné klávesy a skratka zase funguje. Ak chceš klávesy radšej stlačiť do poľa na skratku, najprv povoľ System & App Protection Override (pred macOS 27 Prístupnosť, pred 27.3 Ovládanie zariadenia a prístup k dátam). Bez toho pole nepočuje klávesy, ktoré si macOS necháva pre seba.",
+					"Predvolená skratka nie je, lebo každý siaha po iných klávesoch. Tú svoju si vyberieš pri úvodnom nastavení. Pokojne aj krátku ako `⌘4`, no potom tieto klávesy nedostane žiadna iná apka a Grip ti to pri výbere povie."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Fungujú ďalej aj ostatné klávesy Macu na snímky?",
+				"answer": "Fungujú. Grip si vezme len klávesy, ktoré mu dáš, takže `⇧⌘3` a `⇧⌘4` ostávajú macOS. [Tu je postup, ako ich zmeniť](guides/how-to-change-screenshot-shortcuts-on-mac)."
+			},
+			{
+				"question": "Nevie oboje už panel, ktorý má Mac?",
+				"answer": "Vie, ten pod `⇧⌘5` robí snímky aj nahráva. Na [tejto stránke](vs/macos-screenshot) sú oba vedľa seba, takže uvidíš, či tú zmenu potrebuješ."
+			},
+			{
+				"question": "Čo ak mám dve obrazovky?",
+				"answer": "Zmrazia sa obe a panel s nástrojmi ide za kurzorom na tú, na ktorej pracuješ."
+			},
+			{
+				"question": "Koľko Grip stojí a čo potrebuje?",
+				"answer": "Nestojí nič, ani na prácu, a účet netreba. Potrebuje Mac s čipom Apple a macOS 15 alebo novší."
+			}
+		],
+		"related": ["guides/how-to-change-screenshot-shortcuts-on-mac", "guides/mac-screenshot-shortcuts", "use/show-your-agent"],
+		"audiences": ["developers", "agents", "support", "qa"]
+	},
+	"exact-area": {
+		"title": "Vyber oblasť s presnosťou na pixel",
+		"description": "Urob na Macu snímku obrazovky s presnými rozmermi. Napíš veľkosť, zamkni pomer strán a pri ťahaní čítaj z čiar pravítka každú medzeru v pixeloch.",
+		"lede": "Vpravo 44 pixelov miesta, dole 26. Vidíš, že niečo nesedí, tak to orežeš znova, a teraz to nesedí na druhú stranu. V Gripe ti pri ťahaní počítajú pixely modré čiary. Podrž na rohu `⇧` a obe medzery vyjdú rovnako.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Oblasť sa ťahá okolo okna a zatlačí sa až za kraj obrazovky, ktorá ustúpi, aby urobila miesto. Sklenená lupa ukazuje roh okna a pri ňom modré čiary s hodnotami 44 a 26 pixelov. Keď sa podrží Shift, obe čiary ukazujú rovnaké číslo.",
+			"caption": "44 a 26. Potom príde `⇧` a čísla sa zhodujú."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Ako to trafiť presne",
+				"body": [
+					{
+						"steps": [
+							"Stlač svoju skratku a potiahni zhruba okolo toho, čo chceš.",
+							"Chyť roh a prečítaj si obe čísla.",
+							"Podrž `⇧`, nech sa vyrovnajú, a ťahaj ďalej, kým nie je miesta toľko, koľko chceš.",
+							"Keď potrebuješ vidieť jednotlivé pixely, podrž `Z`.",
+							"Stlač `⌘C`."
+						]
+					},
+					{
+						"list": [
+							"**Veľkosť sa dá napísať.** Pod oblasťou sú dve polia. Do prvého daj 1200 a stlač `↩︎`.",
+							"**Pomer strán sa dá zamknúť.** Vedľa veľkosti vyber 16:9, 4:3, 1:1 alebo 9:16. Ďalšia oblasť, ktorú nakreslíš, ho dodrží.",
+							"**Veľkosť zmeníš aj oknu.** Ako zdroj vyber „Okno“ a potom na kartičke pomer strán. Pri 16:9 nastaví Grip oknu 1920 × 1080 bodov alebo najbližšiu bežnú veľkosť, ktorá sa zmestí na tvoju obrazovku.",
+							"**Miesto okolo seba dostane aj okno pri kraji.** Zatlač oblasť do kraja obrazovky a pol sekundy ju tam podrž. Obrazovka ustúpi a tapeta pokračuje aj za krajom."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Komu sa to hodí",
+				"body": [
+					{
+						"list": [
+							"[**Dizajnéri**](for/designers). Text v dlaždici ťahá na jednu stranu a chceš vedieť, o koľko. Daj roh oblasti tesne dovnútra rohu dlaždice. Čiary sa natiahnu k textu, ukážu 44 a 26 a komentár máš napísaný.",
+							"[**Autori dokumentácie**](for/docs-writers). V kapitole 4 je jedenásť obrázkov a všetky majú byť široké ako stĺpec. Číslo 1200 napíšeš raz. Pri zvyšných desiatich klikneš na poslednú oblasť.",
+							"[**Testeri a QA**](for/qa). Má ten rámček jeden pixel alebo dva? Podrž nad ním `Z` a spočítaj ich, skôr než kvôli tomu založíš tiket.",
+							"[**Solo founderi**](for/founders). Apka je nalepená na kraj obrazovky a obrázok k spusteniu potrebuje trochu vzduchu. Zatlač oblasť do toho kraja a okno dostane okraj, ktorý nikdy nemalo.",
+							"[**Vývojári**](for/developers). Do README treba jedno okno. Vyber „Okno“, stlač `⌘C` a na snímke je samo, s priehľadnými rohmi. Chat za ním ostane mimo."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Ako to funguje vnútri",
+				"body": [
+					"Keď sa obrazovka zmrazí, Grip prejde celý obraz a označí každé miesto, kde sa jeden pixel jasne líši od susedného. Na tých značkách sa modré čiary zastavia. Mäkký tieň sa z pixela na pixel mení príliš málo, takže čiara ním prejde a zastaví sa až pri dlaždici, ktorá ho vrhá.",
+					"Čiary sa ukážu len na stranách, ktoré ťaháš. Štyri naraz by boli zmätok. Nič sa ani neprichytáva, lebo oblasť, ktorá sama skáče k hranám, sa s tebou preťahuje o myš. Keď chceš pomoc, je tu `⇧`.",
+					"Lupa pod `Z` všetko zväčší šesťkrát a kurzor ostane na pixeli, na ktorý mieriš. Najprv sa ukazovala sama, vždy keď ruka spomalila. Zakrývala pritom presne to, čo sa malo vyberať, takže dnes čaká na kláves.",
+					"Miesto navyše za krajom obrazovky je tvoja tapeta plochy, zrkadlovo otočená, aby nebolo vidno šev. Ak okno vybieha z obrazovky, ostane tam odrezané. A to miesto je len pre snímky. Nahrávka sa končí na kraji obrazovky a priestor okolo nej pridáš neskôr v editore.",
+					"Napísaná veľkosť nie je zamknutá. Keď potom potiahneš za úchytku, číslo sa mení s ňou. Ak chceš oblasť posunúť a veľkosť jej nechať, ťahaj ju za stred."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Sú to skutočné pixely, alebo body?",
+				"answer": "Skutočné pixely. Na displeji Retina sú na každý bod dva, takže medzera, pri ktorej je 24, má v tvojom CSS 12."
+			},
+			{
+				"question": "Dá sa to použiť ako pravítko, bez snímky?",
+				"answer": "Dá. Potiahni, prečítaj číslo, stlač `Esc`. Celý postup je v [tomto návode](guides/how-to-measure-pixels-on-a-mac-screen)."
+			},
+			{
+				"question": "Dá sa v presnej veľkosti aj nahrávať?",
+				"answer": "Dá. Namiesto `⌘C` stlač `↩︎`. Oblasť musí byť celá na obrazovke, za jej kraj siahať nesmie."
+			},
+			{
+				"question": "Na ktorých Macoch Grip beží?",
+				"answer": "Na tých s čipom Apple a macOS 15 alebo novším. Je zadarmo a účet netreba."
+			}
+		],
+		"related": ["guides/how-to-measure-pixels-on-a-mac-screen", "use/docs-screenshots", "use/prove-a-layout-gap"],
+		"audiences": ["designers", "docs-writers", "qa", "founders", "developers"]
+	},
+	"screenshot-editor": {
+		"title": "Vyparáď snímku obrazovky, než ju zverejníš",
+		"description": "Daj na Macu za screenshot prechod alebo tapetu. Pridaj zaoblené rohy a tieň a skopíruj peknú snímku obrazovky, rovno do príspevku.",
+		"lede": "Apka je biela. Feed je biely. Zverejníš snímku a nikto nevie, kde sa končí stránka a kde sa začína tvoja apka. Na kartičke, ktorá sa po snímke ukáže, klikni na „Upraviť“, vyber tapetu a zaobli rohy. `⌘C` ju skopíruje späť aj s každým pixelom, ktorý mala.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "screenshot-background",
+			"alt": "V editore Gripu je otvorená snímka týždenného kalendára. Kurzor prechádza po tapetách a každá sa hneď ukáže za snímkou, až kým kliknutie jednu nevyberie. Rohy sa zaoblia, pribudne tieň a kurzor sa zastaví na tlačidle Copy.",
+			"caption": "Prejdi kurzorom na tapetu a skúsiš ju. Klikni a ostane."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Ako na to",
+				"body": [
+					{
+						"steps": [
+							"Urob snímku svojou skratkou a `⌘C`.",
+							"Na kartičke v rohu klikni na **Upraviť**.",
+							"Otvor kartu Pozadie, v nej „Tapeta“, a prechádzaj kurzorom po dlaždiciach.",
+							"Klikni na tú, čo sa ti páči, a potiahni „Zaoblenie“ a „Tieň“.",
+							"Klávesmi `⌘C` snímku skopíruješ, klávesmi `⌘S` ju uložíš na plochu."
+						]
+					},
+					{
+						"list": [
+							"**Ide to aj so starým obrázkom.** Pusti PNG na ikonu Gripu na lište alebo v Docku.",
+							"**Pomer strán vyber podľa feedu.** 16:9, 4:5, 1:1, 9:16 alebo vlastné čísla. „Automatický“ a 16:9 ukážu širokú snímku celú a okolo nej tapetu. Pri 4:5, 1:1 a 9:16 vyplní snímka výšku a boky ostanú mimo. Ak ju chceš aj tam celú, klikni na „Orezať“, vyber pomer strán a potom „Vmestiť“. Bude menšia.",
+							"**Vzhľad sa dá uložiť ako predvoľba.** Ďalšia snímka ho dostane jedným kliknutím.",
+							"**S kresbou sa dá stále hýbať.** Šípka, ktorú nakreslíš pred kopírovaním, sa tu otvorí ako šípka. Ohni ju alebo potiahni obdĺžnik inam."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Komu sa to hodí",
+				"body": [
+					{
+						"list": [
+							"[**Solo founderi**](for/founders). Príspevok k spusteniu je napísaný, o minútu ide von a na obrázku je holé okno. Pridáš tapetu a tieň, skopíruješ ho a zverejníš.",
+							"[**Dizajnéri**](for/designers). Niekto ti pošle PNG novej registračnej stránky. Pustíš ho na Grip, prejdeš kurzorom po desiatich tapetách a obrázok sa ti mení pod rukou. Kým neklikneš, nič nie je vybrané.",
+							"[**Vývojári**](for/developers). Obrázok do README je hotový a až teraz vidíš, že šípka zakrýva číslo verzie. Šípku trochu posunieš a snímku skopíruješ znova. Apku nemusíš dostávať späť do toho istého stavu.",
+							"[**Tvorcovia videí**](for/creators). Feed chce 4:5 a tvoja snímka je široká ako celá obrazovka. Klikni na „Orezať“, vyber 4:5 a „Vyplniť“ a potiahni výrez na časť, ktorú majú ľudia vidieť."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Ako to funguje vnútri",
+				"body": [
+					"Snímka sa otvorí v tom istom editore ako video, len sa v tomto videu nikdy nič nepohne. Časová os je preč a ostanú dve karty: Predvoľby a Pozadie. Tapetu dáva za snímku ten istý kód ako za nahrávku, takže príspevok k spusteniu a video k nemu môžu ladiť.",
+					"Na výber je [166 tapiet](wallpapers) a ani jedna z nich nie je obrázkový súbor. Každú kreslí grafický čip tvojho Macu v takej veľkosti, akú treba, takže je rovnako ostrá za celou 5K obrazovkou aj za maličkým dialógom. Môže tam byť aj prechod, jedna farba alebo vlastný obrázok.",
+					"Snímka sa nezmenšuje, aby sa vošla. Obrázok rastie okolo nej a výslednú veľkosť vidíš nad náhľadom. Limit je jeden: 8000 pixelov na dlhšej strane. Ak dáš okolo obrovskej obrazovky široké okraje, za touto hranicou sa celý obrázok zmenšuje.",
+					"Keď vyberieš tapetu a snímka nemá okraje, Grip ich pridá, inak by tapetu nebolo vidno. Odvoláš to raz a zmizne oboje.",
+					"Klikni zajtra pri tej istej snímke na „Upraviť“ a otvorí sa ten istý projekt so všetkými úpravami. Keby každé kliknutie založilo nový, vyzeralo by to, že sú preč.",
+					"Obrázky Grip číta aj zapisuje len ako PNG, nič iné. Ani odkaz na zdieľanie pre ne nie je. Skopíruješ ich alebo uložíš."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Dá sa otvoriť aj JPEG?",
+				"answer": "Nedá, len PNG. Otvor JPEG v apke Preview, exportuj ho ako PNG a ten pusti na Grip."
+			},
+			{
+				"question": "Kde je upravený obrázok uložený?",
+				"answer": "Na tvojom Macu ako projekt v priečinku Grip vo Filmoch. Nájdeš ho aj v menu Posledné na lište."
+			},
+			{
+				"question": "Dá Grip na obrázok svoje logo?",
+				"answer": "Nedá. Vodoznak tam nie je žiadny a Grip je zadarmo aj na prácu."
+			},
+			{
+				"question": "Dá sa snímka vložiť do rámika notebooku?",
+				"answer": "Dá. Na tej istej karte je MacBook, iPhone aj iPad. Podrobnosti sú pri [rámikoch zariadení](features/device-frames)."
+			},
+			{
+				"question": "Na čom Grip beží?",
+				"answer": "Na Macu s čipom Apple a macOS 15 alebo novším."
+			}
+		],
+		"related": ["guides/how-to-add-a-background-to-a-screenshot-on-mac", "use/post-your-progress", "guides/mac-screenshot-apps"],
+		"audiences": ["founders", "designers", "developers", "creators"]
+	},
+	"result-card": {
+		"title": "Kartička po každej nahrávke: kópia, GIF, odkaz, strih",
+		"description": "Skopíruj nahrávku obrazovky na Macu do schránky alebo z nej urob GIF či odkaz, rovno z malej kartičky. Staršie snímky a nahrávky otvoríš z lišty.",
+		"lede": "Keď v Gripe zastavíš nahrávanie, žiadny editor sa neotvorí. V rohu sa ukáže malá kartička so štyrmi tlačidlami: „Kopírovať“, „GIF“, „Odkaz“ a „Upraviť“. Klikni na „Kopírovať“, vlož video, kam treba, a hotovo. Ak si kartičku nevšímaš, po 4 sekundách odíde. Nahrávka čaká v menu Posledné na lište.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "take",
+			"alt": "Snímka sa skopíruje a kartička v rohu ukáže Copied to clipboard a tlačidlo Save to Desktop. Potom sa to isté miesto nahrá a druhá kartička ukáže nahrávku dlhú 7 sekúnd s tlačidlami Copy, GIF, Link a Edit cez jej obrázok.",
+			"caption": "Jedna kartička po snímke a druhá po videu."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Ako kartičku používať",
+				"body": [
+					{
+						"steps": [
+							"Nahrávanie zastav svojou skratkou.",
+							"Prejdi myšou na kartičku. Cez obrázok sa ukážu tlačidlá.",
+							"Klikni na **Kopírovať**, **GIF** alebo **Odkaz**.",
+							"Počkaj na fajku a vlož."
+						]
+					},
+					{
+						"list": [
+							"**Snímka je už skopírovaná.** Postaralo sa o to `⌘C`. Na jej kartičke je „Uložiť na plochu“ a „Upraviť“, kde jej dáš [pozadie](features/screenshot-editor).",
+							"**Náhľad je súbor.** Potiahni ho do inej apky a pusti. Pri nahrávke najprv klikni na „Kopírovať“ alebo „GIF“, lebo dovtedy súbor neexistuje.",
+							"**Kartička neodíde, kým na nej máš myš,** ani kým niečo vytvára. Ak ju zatvoríš skôr, Grip pokračuje a povie ti, keď je video v schránke.",
+							"**Už je preč?** Klikni na Grip na lište pravým tlačidlom myši a otvor „Posledné“. Klikni na nahrávku a kartička je späť."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Komu sa to hodí",
+				"body": [
+					{
+						"list": [
+							"[**Zákaznícka podpora**](for/support). Zákazník je stále na chate a stále nevie nájsť export. Raz to nahráš, klikneš na „Kopírovať“ a vložíš MP4 pod 20 MB, skôr než zase niečo napíše.",
+							"[**Vývojári**](for/developers). V tikete má byť vidno, ako to bliká, a GIF sa prehrá rovno na stránke. Klikneš na „GIF“, vložíš súbor pod 10 MB a žiadny konvertor netreba.",
+							"[**Tímy na diaľku**](for/remote-teams). Odosielanie potrvá ešte minútu a odkaz už máš v schránke. Správu pošleš hneď, kým vieš, o čom to bolo.",
+							"[**Testeri a QA**](for/qa). „Máš ešte tú včerajšiu?“ Otvor „Posledné“ a pozri sa pod „Včera“. Je to tretia miniatúra, tá s rozbitou hlavičkou.",
+							"[**Programovanie s agentmi**](for/agents). Agent chce súbor a ty máš v schránke obrázok. Potiahni náhľad z kartičky do okna agenta. Plocha ostane taká prázdna, ako bola."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Ako to funguje vnútri",
+				"body": [
+					"Každé tlačidlo má jedno nastavenie a vybrali sme ho za teba. „Kopírovať“ urobí MP4 v 1080p, ktoré musí [ostať pod 20 MB](features/file-size). Nahrávka dlhá dve a pol minúty sa v tejto veľkosti ešte zmestí. Pri dlhšej sa obraz zmenšuje a niekde za jedenástou minútou ti Grip povie, že je pridlhá.",
+					"[GIF](features/gif-export) je v 720p a má 15 snímok za sekundu. Ak vyjde väčší ako 10 MB, Grip obraz zmenší a skúsi to znova. Ak si chceš čísla vybrať po svojom, na to je „Upraviť“.",
+					"Pri odkaze Grip najprv vytvorí video a potom si vypýta adresu, ešte skôr než niečo odošle. Odkaz tak môžeš vložiť, kým sa video odosiela. Zdieľanie sa vlečie, keď musíš sedieť a čakať na ukazovateľ priebehu.",
+					"Kartička kedysi ostávala, kým ju niekto nezatvoril. Po každej nahrávke sedela na rozrobenej práci, takže dnes odíde sama.",
+					"V menu Posledné je posledných sto snímok a nahrávok a tvoje projekty, zoradené pod dátumami, ktoré poznáš z Findera. V prvej verzii ich bolo päť a ranné nahrávky boli poobede preč. Keď snímka zo zoznamu vypadne, Grip svoju kópiu vymaže. Snímky uložené na ploche ostanú a každá nahrávka tiež."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Čo vlastne vložím, video alebo jeho obrázok?",
+				"answer": "Video. „Kopírovať“ dá do schránky skutočný súbor MP4, takže ho do chatu alebo e-mailu vložíš ako každý iný súbor."
+			},
+			{
+				"question": "Kde sú moje nahrávky?",
+				"answer": "Na tvojom Macu, v priečinku Grip vo Filmoch. Grip ich nemaže, takže tie, ktoré nepotrebuješ, vyhoď."
+			},
+			{
+				"question": "Potrebujem účet?",
+				"answer": "Len na odkaz. Prihlásiš sa raz a tí, čo sa pozerajú, sa prihlasovať nemusia. Odkazy platia 90 dní a limity sú na [tejto stránke](features/share-links)."
+			},
+			{
+				"question": "Na čom Grip beží?",
+				"answer": "Na Macu s čipom Apple a macOS 15 alebo novším. Je zadarmo, aj na prácu."
+			}
+		],
+		"related": ["use/answer-a-ticket", "guides/slack-video-size", "guides/how-to-change-where-screenshots-save-on-mac"],
+		"audiences": ["support", "developers", "remote-teams", "qa", "agents"]
+	}
+}

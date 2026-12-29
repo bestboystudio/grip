@@ -40,8 +40,6 @@ Every domain obeys these invariants:
 - **Hostile names.** Paths and project names with `#`, emoji, accents, and spaces round-trip through every feature.
   `#` in a project name is the classic regression.
 - **Every language.** A person reads Grip in their own language: the app, the site, the README, and the guide ship in the 33 languages of `src/shared/locales.ts`.
-  The languages in `APP_ONLY` of that file have the app alone for now: no site pages, no README, and no guide, and no test asks for them.
-  A language leaves `APP_ONLY` in the change that adds all three.
   The legal pages, what agents read, and log lines stay English.
   A change to English words carries its translations in the same pull request, and tests fail on a missing or a stale one.
 - **Defaults over knobs.** Ship one tuned default before adding a setting.

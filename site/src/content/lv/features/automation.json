@@ -1,0 +1,244 @@
+{
+	"agent-demos": {
+		"title": "Tavs aģents nofilmē to, ko mainīja",
+		"description": "Tavs MI aģents var ierakstīt tīmekļa lietotnes demo. Grip ir MCP serveris: rīks record_demo izklikšķina lapu un uztaisa MP4 un GIF.",
+		"lede": "Pull requestā rakstīts, ka filtrs ir uzlabots. Lai uzzinātu, ko tas nozīmē, jāpārtrauc darbs, jāpārslēdzas uz zaru un jāpalaiž lietotne. Vai arī lai parāda aģents, kas to uzrakstīja. Palūdz demo, un tas ar Grip rīku `record_demo` atver lapu, izklikšķina jauno filtru un atdod MP4 un GIF.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kā palūgt demo",
+				"body": [
+					{
+						"steps": [
+							"Pievieno Grip savam aģentam vienreiz. Kopējamā rinda ir iestatījumos, sadaļā Aģenti.",
+							"Palaid savu lietotni, piemēram, uz localhost.",
+							"Palūdz: „Nofilmē jauno filtru ar Grip un ieliec video pull requestā”.",
+							"Noskaties to, pirms to redz kāds cits."
+						]
+					},
+					"Rīkam Claude Code rinda ir šāda:",
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					{
+						"list": [
+							"**Turies pie vienas lietas.** Demo var būt līdz 30 soļiem, un vienai izmaiņai ar pusminūti pietiek ar uzviju.",
+							"**Pēc koda apskates kaut ko salaboji?** Iedod aģentam pirmā demo saiti. Jaunais video nonāk aiz tās pašas saites, tāpēc pull requestā nevajag jaunu komentāru.",
+							"**Soļiem var dot nosaukumus.** Saitē tie kļūst par nodaļām, piemēram, „Filtrēt pēc datuma”.",
+							"**Tuvinājumi nāk no taviem iestatījumiem.** Demo pietuvina, ja iestatījumos ir ieslēgts [automātiskais tuvinājums](features/auto-zoom), un tas ir izslēgts, kamēr to neieslēdz. Sākumā līmenis ir „Viegls”, un ar to lapa noklusējuma izmērā, 1440 reiz 900, redzama visā platumā. „Vidējs” pietuvina līdz 1.3×, bet „Tuvs” - līdz 1.65×. Arī ar izslēgtu automātisko tuvinājumu var palūgt aģentam pievienot tuvinājumu un eksportēt video vēlreiz."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kam tas noder",
+				"body": [
+					{
+						"list": [
+							"[**Programmēšana ar aģentiem**](for/agents). Aģents saka, ka darbs ir padarīts. Tu divpadsmit sekundes skaties, kā filtrs dara savu, tad izlasi izmaiņas kodā, un joprojām esi tajā pašā sarunā.",
+							"[**Programmētāji**](for/developers). Tu tajā laikā strādā ar citu failu. Lapa, ko aģents filmē, tavā ekrānā neparādās, un tai ir savs kursors, tāpēc tavējais paliek, kur to atstāji.",
+							"[**Atvērtā koda uzturētāji**](for/open-source-maintainers). Kāds pilnīgi svešs atsūta jaunu datumu atlasītāju. Augšā ir klips, un, vēl neizvelkot nevienu koda rindu, redzams, ka nedēļas skatā tas ir nepareizs.",
+							"[**Testētāji**](for/qa). Demo ir saraksts: noklikšķini šo, uzraksti to, sagaidi „Saglabāts”. Pēc labojuma aģents izpilda to pašu sarakstu, un tev ir divi vienādu soļu video, ko salīdzināt."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kā tas strādā no iekšpuses",
+				"body": [
+					"Grip atver lapu logā, kas nekad neparādās, un ņem attēlu tieši no tā. Darbvirsma, ziņas un citas cilnes video netiek, jo nefilmē ekrānu. Tāpēc arī Screen & System Audio Recording atļauja nav vajadzīga.",
+					"Klikšķi un taustiņi ir īsta ievade. Kursors kustas kā roka: līdz tālai pogai jāiet ilgāk nekā līdz tuvai, un ceļš mazliet izliecas. Teksts rakstās ar apmēram divpadsmit burtiem sekundē, mazliet nevienmērīgi.",
+					"Pirms klikšķa Grip paritina pogu redzamā vietā un gaida, līdz nekas to neaizsedz un tā stāv uz vietas. Ja tas aizņem vairāk par 10 sekundēm, demo apstājas. Aģents saņem soli, iemeslu un lapas attēlu, un no šī ieraksta Grip neko nepatur. Kad viss izdodas, aģents saņem pa kadram no katra soļa, lai apskatītu, ko nofilmējis.",
+					"Katrs demo sākas bez pierakstīšanās, jo logs katru reizi aizmirst sīkdatnes. Ja tavai lietotnei vajag pierakstīties, pierakstīšanās ir viens no soļiem, tāpēc izveido tam testa kontu.",
+					"Grip filmē tikai tīmekļa lapas. Mac lietotni, darbvirsmu vai tālruni joprojām ieraksti tu. Skaņas arī nav, bet demo ir parasts Grip projekts, tāpēc to var atvērt un [ierunāt pa virsu](features/voiceover)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kuri aģenti to prot?",
+				"answer": "Claude Code, Codex, Grok Build (agrāk Cursor) un jebkura cita lietotne, kas runā [MCP](glossary/mcp-server). Ja tavējai ir tikai čaula, tā var palaist [komandu grip](features/automation)."
+			},
+			{
+				"question": "Vai video nonāk internetā?",
+				"answer": "Tikai tad, kad palūdz saiti, un saitei vajag pierakstīšanos lietotnē Grip. Bez saites tu dabū divus failus savā Mac datorā, mapē, uz kuru eksportēji pēdējoreiz, vai mapē Desktop, ja eksports vēl nav bijis."
+			},
+			{
+				"question": "Kas notiek, ja lapa jautā „Vai tiešām?”?",
+				"answer": "Ja tas ir paša pārlūka lodziņš, atbilde ir „nē”, un video šo lodziņu neredz. Uz dialogu, kas ir daļa no tavas lapas, var klikšķināt kā uz jebkuru pogu."
+			},
+			{
+				"question": "Kas man vajadzīgs?",
+				"answer": "Mac dators ar Apple silicon un macOS 15 vai jaunāku. Grip ir bez maksas, un tā kods ir atvērts."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "features/agent-editing"],
+		"audiences": ["agents", "developers", "open-source-maintainers", "qa"]
+	},
+	"agent-editing": {
+		"title": "Palūdz aģentam samontēt video",
+		"description": "Montē ekrāna ierakstu Mac datorā ar Claude vai citu MI aģentu. Caur MCP tas izgriež „um”, pietuvina un pieliek subtitrus, un katru kārtu var atsaukt.",
+		"lede": "Šo ierakstu tu tāpat negrasījies montēt. Tas stāv kopš otrdienas, ierunāts angliski, ar vienpadsmit „um” un ilgu gaidīšanu, kamēr ielādējas lapa. Tad pasaki aģentam: izgriez „um”, pietuvini eksporta pogu, pieliec subtitrus. Labojumi parādās atvērtajā redaktorā, kamēr skaties, un `⌘Z` atsauc visu kārtu.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Aģentam terminālī prasa no Grip projekta izgriezt liekvārdus, pietuvināt klikšķi un ieslēgt subtitrus. Blakus redaktorā griezumi un tuvinājums nonāk laika skalā, un tad atskaņojas gatavais video.",
+			"caption": "Lūgums ir kreisajā pusē. Laika skala labajā pusē dara, ko tajā prasa."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kā to nodot aģentam",
+				"body": [
+					{
+						"steps": [
+							"Pievieno Grip savam aģentam vienreiz. Kopējamā rinda ir iestatījumos, sadaļā Aģenti.",
+							"Atver ierakstu Grip redaktorā un atstāj to atvērtu.",
+							"Pasaki, ko gribi: „Izgriez ‚um‘, saīsini pauzes, pietuvini eksporta pogu un pieliec subtitrus”.",
+							"Noskaties. Ja nepatīk, nospied `⌘Z` vai pasaki, ko mainīt.",
+							"Palūdz MP4 vai saiti."
+						]
+					},
+					{
+						"list": [
+							"**Ja ir scenārijs, iedod to.** Tad subtitri sakrīt ar to, arī īpašvārdi un komati.",
+							"**Norādi ar vārdiem.** Pietiek ar „Pietuvini, kad saku cenas”. Aģents saņem katru vārdu ar tā laiku un katru klikšķi ar tā vietu.",
+							"**Pirmie subtitri prasa ilgāk.** Grip vienreiz lejupielādē runas modeli, apmēram 670 MB, un pēc tam raksta subtitrus tavā Mac datorā."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kam tas noder",
+				"body": [
+					{
+						"list": [
+							"[**Programmēšana ar aģentiem**](for/agents). Tu uzraksti vienu rindu par „um” un eksporta pogu un atgriezies pie koda. Kad nākamreiz paskaties, klips jau ir sagriezts.",
+							"[**Solo dibinātāji**](for/founders). Kamēr atbildi uz e-pastiem, izmaiņu žurnāla klips top pats. Viens griezums tev riebjas, tāpēc palūdz to atpakaļ, un tas ir klāt, jo ieraksts nemaz nav mainījies.",
+							"[**Produktu vadītāji**](for/product-managers). Zem saites ir deviņi komentāri, un trīs no tiem ir par vienu un to pašu drukas kļūdu subtitros. Tavs aģents izlasa visus, izlabo subtitrus, padalās ar jauno versiju un atbild uz katru.",
+							"[**Video veidotāji**](for/creators). Tu lasīji no scenārija, bet subtitri viesa vārdu tik un tā uzrakstīja divējādi. Ielīmē scenāriju, un visos subtitros tas būs uzrakstīts vienādi."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kā tas strādā no iekšpuses",
+				"body": [
+					"Aģents pasaka, ko grib, un Grip izdomā, kā to izdarīt. „Izgriez ‚um‘” palaiž to pašu kodu, ko poga cilnē Transkripts. Ja griezums beigtos vārda vidū, tas pārbīdās uz šī vārda malu. Liekvārdus Grip atrod 14 valodās. Latviešu starp tām nav, tāpēc latviešu runā tos izgriez ar roku transkriptā.",
+					"Sadalījām to tā, lai mazam modelim būtu mazāk, kur kļūdīties. Lai atrastu „um”, tam nav jāskaita vārdi. Sava griezuma vai tuvinājuma sekundes tas joprojām izvēlas pats. [Par to ir publikācija](blog/small-models-make-the-same-video).",
+					"Pēc katras kārtas Grip atbild, kas vēl nav kārtībā: tuvinājums, kas ir par īsu, lai kaut ko salasītu, vai kamera, kas vēl kustas, kad pienāk griezums. Turpat blakus ir labojums, un aģents to var uzreiz nosūtīt atpakaļ. Tas var arī palūgt jebkuru gatavā video kadru un apskatīt paša darbu.",
+					"Vienas kārtas labojumus izdara kopā. Ja kādam no tiem nav jēgas, neizdara nevienu, un aģents uzzina, kurš tas bija.",
+					"Redaktoru gan atstāj atvērtu. Kad projekts ir aizvērts, aģents raksta tā failā, un vēlāk `⌘Z` nav ko atsaukt.",
+					"Aģents prot griezt, mainīt ātrumu, tuvināt un taisīt subtitrus. Fona tapete, mūzika, maskas un kameras izkārtojums joprojām ir tavā ziņā. Un izdzēst ierakstu aģents nevar nekādi."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Vai mans ieraksts nonāk pie MI uzņēmuma?",
+				"answer": "Grip iedod aģentam transkriptu, tavus klikšķus un kadrus, ko tas palūdz, un aģenta lietotne tos nosūta savam modelim. Ja šo ekrānu nedrīkst redzēt neviens no malas, montē to ar roku."
+			},
+			{
+				"question": "Kuri aģenti der?",
+				"answer": "Claude Code, [Claude Desktop](agents/claude-desktop), Codex, Grok Build (agrāk Cursor) un citas lietotnes, kas runā [MCP](glossary/mcp-server)."
+			},
+			{
+				"question": "Vai aģents var ierakstīt ekrānu manā vietā?",
+				"answer": "Nē, nevar, ierakstīšanu sāc tu. Vienīgais, ko tas filmē viens pats, ir [tīmekļa lapa](features/agent-demos)."
+			},
+			{
+				"question": "Vai man vajag Grip kontu?",
+				"answer": "Montāžai un eksportam nevajag. Pierakstīties vajag, kad gribi saiti vai kad aģentam jāatbild uz komentāriem zem saites."
+			},
+			{
+				"question": "Kur Grip darbojas?",
+				"answer": "Mac datorā ar Apple silicon un macOS 15 vai jaunāku. Grip ir bez maksas, un, cik maksā aģents, nosaka tā izstrādātājs."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "agents/claude-desktop", "blog/small-models-make-the-same-video"],
+		"audiences": ["agents", "founders", "product-managers", "creators"]
+	},
+	"automation": {
+		"title": "Darbini Grip no skripta, Raycast vai čaulas",
+		"description": "Mac ekrāna ierakstīšanas programma ar komandrindu. Komanda grip filmē tīmekļa lapu pēc JSON faila, un grip:// saite atver ierakstīšanu no Raycast.",
+		"lede": "Katrā versijā tā pati lapa un tie paši deviņi klikšķi. Ceturtajā versijā tu klikšķini mazliet ātrāk, bet sestajā jau izlaid soli. Pieraksti klikšķus vienreiz. Komanda `grip` nofilmē tos pēc faila tavā repozitorijā, un `grip://` saite atver ierakstīšanu no Raycast, Shortcuts vai testu plāna.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Ko uzrakstīt",
+				"body": [
+					"Komanda nāk līdzi lietotnei. Šis parāda, ko tā prot:",
+					{ "code": "/Applications/Grip.app/Contents/Resources/grip" },
+					{
+						"steps": [
+							"Ieliec saiti uz to savā `PATH`, lai varētu rakstīt `grip`.",
+							"Saglabā lapu un klikšķus failā `demo.json`.",
+							"Palaid `grip record_demo < demo.json`.",
+							"No tā, ko komanda izdrukā, paņem MP4 un GIF ceļus."
+						]
+					},
+					"Mazs `demo.json` izskatās šādi:",
+					{ "code": "{\n  \"url\": \"http://localhost:5173\",\n  \"steps\": [\n    { \"type\": \"Ship it\", \"into\": \"#task\", \"say\": \"Add a task\" },\n    { \"click\": \"text=Add task\" },\n    { \"wait\": \"text=\\\"Ship it\\\"\" }\n  ]\n}" },
+					"Saites der visur, kur var atvērt URL. Čaulā to dara `open`:",
+					{ "code": "open \"grip://record?mode=area\"\nopen \"grip://stop\"\nopen \"grip://open?path=/Users/me/Movies/Demo.grip\"" },
+					{
+						"list": [
+							"**`grip://record` atver atlasītāju.** Lai sāktu, joprojām jānospiež `↩︎`. Režīms var būt `area`, `window`, `display` vai `device`, un bez režīma dabū pēdējo izmantoto.",
+							"**`grip://stop` pabeidz ierakstu,** tāpat kā tava taustiņu kombinācija."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kam tas noder",
+				"body": [
+					{
+						"list": [
+							"[**Programmētāji**](for/developers). Versijas skripts nofilmē jauno versiju. Kāds pārdēvēja pogu, tāpēc 3. solis to neatrod, un skripts apstājas ar kļūdu. Labāk tur nekā versijas aprakstā.",
+							"[**Programmēšana ar aģentiem**](for/agents). Tavam aģentam ir čaula, bet nav MCP. Tas palaiž `grip get_project`, izlasa JSON un sāk griezt.",
+							"[**Testētāji**](for/qa). Testu plāna 1. solis skaidroja, kuru režīmu izvēlēties. Tagad tā ir saite, kurā ierakstīts `mode=window`. Cilvēki noklikšķina un ieraksta.",
+							"[**Atvērtā koda uzturētāji**](for/open-source-maintainers). README demo ir JSON fails blakus kodam. Rīkjosla mainās, tu palaid komandu vēlreiz, un ir jauns GIF, ko tur ielikt."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kā tas strādā no iekšpuses",
+				"body": [
+					"`grip` ir īss čaulas skripts lietotnes iekšienē. Tas nodod tavu izsaukumu lietotnei Grip tāpat, kā tur nonāk aģenta izsaukums, tāpēc abiem ir tie paši rīki. Skripts izmanto tikai to, kas ir katrā Mac datorā, un Node nevajag.",
+					"Ja Grip nedarbojas, komanda to palaiž izvēļņu joslā un dod tam līdz 20 sekundēm. Neviens logs neatveras.",
+					"Komanda izdrukā atbildi un pēc tās datus JSON formātā. Attēli nonāk pagaidu mapē, un tu dabū to ceļus. Izejas kods ir 0, ja izsaukums izdevies, 1, ja neizdevās, un 2, ja tavā JSON ir drukas kļūda.",
+					"Skriptā viena lieta var iekost. Izsaukums nekad nav ilgāks par 45 sekundēm, jo aģentu lietotnes pēc apmēram minūtes pārstāj gaidīt. Garāks demo atbild ar `id` un stāvokli `running`, un arī tad izejas kods ir 0. Izsauc `grip export_status` ar šo `id`, līdz stāvoklis ir `done`.",
+					"Arī ceļu nolasi no atbildes. Eksports nekad neaizstāj failu, tāpēc otrais `Demo.mp4` dabū numuru.",
+					"Neviena komanda nesāk tava ekrāna ierakstu, kad neviena nav klāt. `record_demo` filmē tīmekļa lapas, bet `grip://record` gaida tevi."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Vai saite kādā vietnē var sākt ierakstu?",
+				"answer": "Nē, nevar. Vairāk par atlasītāja atvēršanu `grip://record` nespēj. Kamēr nenospied `↩︎`, Grip neko neieraksta."
+			},
+			{
+				"question": "Kā to iestatīt programmā Raycast?",
+				"answer": "Saglabā tur `grip://` saiti un piešķir tai taustiņu kombināciju. Soļi ir [šajā pamācībā](guides/how-to-start-a-screen-recording-from-raycast)."
+			},
+			{
+				"question": "Vai tas darbojas Linux būvēšanas serverī?",
+				"answer": "Nē, nedarbojas. Vajag Mac datoru ar Apple silicon, macOS 15 vai jaunāku un instalētu lietotni Grip."
+			},
+			{
+				"question": "Vai komanda var arī griezt un eksportēt?",
+				"answer": "Jā, var. Viss, ko prot aģents, ir arī komanda, piemēram, `grip export_project`. Ko var griezt, parāda [montāža ar aģentu](features/agent-editing)."
+			}
+		],
+		"related": ["guides/how-to-start-a-screen-recording-from-raycast", "guides/how-to-record-a-web-demo-from-the-terminal", "features/agent-demos"],
+		"audiences": ["developers", "agents", "qa", "open-source-maintainers"]
+	}
+}

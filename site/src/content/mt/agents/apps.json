@@ -1,0 +1,524 @@
+{
+	"claude-code": {
+		"title": "Ħalli lil Claude Code jiffilmja l-bidla li għamel",
+		"description": "Żid Grip, MCP server għar-recording tal-iskrin, ma’ Claude Code b’linja waħda. Imbagħad itlob lil Claude Code vidjow tal-bidla li għadu kif għamel.",
+		"lede": "“Il-menu issa jaħdem”, jgħid Claude Code. Forsi. Tista’ tħalli dak li qed tagħmel u tikklikkja minn ġo fih int, jew tista’ twieġeb “iffilmjahuli”. Bi Grip miżjud, Claude Code jiftaħ il-paġna fejn ma tarahiex, jikklikkja l-menu tiegħu stess u jiġi lura b’MP4.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Dashboard tad-deployments: l-istampa tiżżumja hekk kif il-cursor jiżżerżaq lejn il-buttuna Deploy, il-klikk tinfirex mal-iskrin kollu, u l-build jgħaddi minn Building għal Ready.",
+			"caption": "Demo ta’ buttuna Deploy. Anke tiegħek tersaq, biż-zoom awtomatiku fuq Medju jew Qrib."
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Żidu darba",
+				"body": [
+					{
+						"steps": [
+							"Iġbed lil Grip fil-folder Applications, jekk għadu mhux hemm.",
+							"Ħaddem il-linja ta’ taħt f’terminal. Il-[paġna tal-MCP ta’ Claude Code](https://code.claude.com/docs/en/mcp) tispjega kull parti tagħha.",
+							"Ħaddem `claude mcp list`, u fittex `✔ Connected` ħdejn `grip`.",
+							"Ibda sessjoni ġdida. Ikteb `/mcp` jekk trid tara l-għodod."
+						]
+					},
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Żomm il-parti `--scope user`. Mingħajrha, Claude Code iżid Grip mal-proġett li int fih biss, u ma’ ebda ieħor. Jekk titlef din il-paġna, l-istess linja qiegħda fis-Settings ta’ Grip, fis-sezzjoni “Aġenti”.",
+					"Grip m’għandux għalfejn ikun miftuħ. Meta Claude Code jkollu bżonnu, titfaċċa ikona fil-menu bar, u ma tinfetaħ l-ebda tieqa."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "X’titlob l-ewwel",
+				"body": [
+					{
+						"list": [
+							"**“Iffilmja l-menu tal-kont bi Grip. Iftħu, imbagħad mur f’Billing”.** Claude Code isejjaħ `record_demo`. Ikollok MP4 u GIF, fuq id-Desktop sakemm ma tkunx esportajt f’folder ieħor qabel. Claude Code jieħu stampa ta’ kull pass, allura jara waħdu meta l-menu ma nfetaħ qatt.",
+							"**“Erġa’ agħmlu b’wisa’ ta’ 390 pixel”.** L-istess klikks, fuq paġna dejqa daqs telefown. Ara fejn imur il-menu.",
+							"**“Żżumja meta tikklikkja Billing, u erġa’ esportah”.** Claude Code iżid iż-zoom b’`edit_project`, u `export_project` jikteb it-tieni fajl ħdejn l-ewwel wieħed."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "X’ma jistax jiffilmja",
+				"body": [
+					"`record_demo` jiffilmja paġni tal-web. Għat-terminal jew app tal-Mac, agħfas [ix-shortcut tiegħek](features/one-shortcut) u rrekordjah int.",
+					"Grip ma jistaqsik xejn qabel jiffilmja paġna. Lanqas macOS, għax dak li jiġi rrekordjat mhux l-iskrin tiegħek. Il-mistoqsija tiġi minn Claude Code, li jista’ jitlob iva l-ewwel darba li jsejjaħ lil Grip. Dak hu l-mument biex tiċċekkja liema paġna se jibda jikklikkja fiha."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Nista’ nwaqqfu milli jistaqsi kull darba?",
+				"answer": "Iva, tista’. Fir-[regoli tal-permessi](https://code.claude.com/docs/en/permissions) ta’ Claude Code, `mcp__grip__*` jirrappreżenta kull għodda ta’ Grip. Dan jinkludi dawk li jtellgħu, għalhekk ħallih barra jekk trid tiddeċiedi int dwar dawk."
+			},
+			{
+				"question": "It-tim tiegħi jista’ jieħdu mar-repository?",
+				"answer": "Iva, jista’. Uża `--scope project`, u l-entrata tidħol f’`.mcp.json` fil-proġett. Kulħadd xorta jrid Mac bi Grip f’Applications, u Claude Code jistaqsi lil kull wieħed minnhom qabel juża s-server."
+			},
+			{
+				"question": "Nista’ nuri screenshot lil Claude Code wkoll?",
+				"answer": "Iva, tista’, u għal “din il-buttuna, mhux dik” huwa aktar mgħaġġel minn vidjow. [Pinġi l-vleġġa u ppejstjaha](use/show-your-agent). Fit-terminal dik `Ctrl+V`, jew `⌘V` f’iTerm2."
+			}
+		],
+		"related": ["use/show-your-agent", "use/pull-request-demo", "agents/codex"],
+		"audiences": ["agents", "developers"],
+		"close": "Id-darba li jmiss li jgħid “lest”, itlob li tarah"
+	},
+	"claude-desktop": {
+		"title": "Editja recording billi titkellem ma’ Claude Desktop",
+		"description": "Żid Grip mal-config ta’ Claude Desktop fuq il-Mac, u editja screen recording permezz ta’ MCP: itolbu jneħħi l-pawżi, isewwi s-sottotitli u jagħtik l-MP4.",
+		"lede": "Erbatax-il “um”. Għadditom, u issa ma tistax tieqaf tismagħhom. Tista’ tfittixhom wieħed wieħed fuq it-timeline, jew tgħid lil Claude Desktop ineħħihom. Grip isib il-kliem żejjed f’14-il lingwa, imma mhux bil-Malti, għalhekk dak bil-Malti neħħih int fit-traskrizzjoni. Claude Desktop jeħtieġ entrata waħda fil-fajl config tiegħu. Minn hemm ’il quddiem jista’ jeditja r-recordings ta’ Grip, u int tikteb x’qed idejqek fihom.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "F’terminal, aġent jintalab jaqta’ l-kliem żejjed minn proġett ta’ Grip, jiżżumja fuq klikk u jixgħel is-sottotitli, waqt li l-editur miftuħ ħdejh isegwi kull bidla.",
+			"caption": "Dan inkiteb f’terminal. Fi Claude Desktop tiktbu fiċ-chat, u l-editur jagħmel l-istess."
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Il-fajl config",
+				"body": [
+					{
+						"steps": [
+							"Poġġi Grip fil-folder Applications.",
+							"Fi Claude Desktop, iftaħ **Settings > Developer** u kklikkja **Edit Config**. Dik hija [t-triq ta’ Anthropic](https://claude.com/docs/connectors/building/mcp-apps/getting-started) għal `claude_desktop_config.json`.",
+							"Ippejstja l-linji ta’ taħt u ssejvja. Jekk il-fajl diġà fih `mcpServers`, żid biss il-parti ta’ `grip`, b’virgola bejn it-tnejn.",
+							"Fil-menu **Developer**, agħżel **Reload MCP Configuration**.",
+							"Ikklikkja **+** taħt il-kaxxa taċ-chat, imbagħad **Connectors**. Grip għandu jkun fil-lista."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Tliet messaġġi x’tipprova",
+				"body": [
+					"L-ewwel iftaħ ir-recording fl-editur ta’ Grip u ħallih miftuħ. Tara l-qatgħat jidhru, u `⌘Z` ireġġa’ lura sensiela minnhom.",
+					{
+						"list": [
+							"**“X’għandi fi Grip?”** Claude jħaddem `list_projects` u jgħidlek l-ismijiet, it-tul u meta editjajt kull wieħed l-aħħar. Xejn ma jinbidel, allura hu l-ewwel messaġġ sigur.",
+							"**“Neħħi l-‘um’ u l-pawżi twal minn Pricing walkthrough. Kemm hu twil issa?”** Claude jeħtieġ il-kliem tiegħek għal dan, allura Grip jikteb traskrizzjoni fuq il-Mac. L-ewwel darba jniżżel ukoll il-mudell tat-traskrizzjoni, madwar 670 MB. Imbagħad il-qatgħat jidħlu b’`edit_project`, u ssir taf it-tul il-ġdid.",
+							"**“Hawn l-iskript tiegħi. Qabbel is-sottotitli miegħu, ixgħelhom, u agħtini l-MP4”.** Ippejstja l-iskript taħt dak. Grip iqabblu ma’ dak li għidt, allura l-isem tal-prodott joħroġ miktub kif tiktbu int. L-MP4 qatt ma jissostitwixxi fajl li diġà għandek."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "X’għadu f’idejk",
+				"body": [
+					"Claude ma jistax jirrekordja l-iskrin tiegħek. Int tibda r-recording, u Claude jidħol wara. L-unika ħaġa li jista’ jiffilmja waħdu hija [paġna tal-web](features/agent-demos), u Grip ma jieqafx jistaqsik qabel.",
+					"Imma Claude Desktop jista’ jistaqsik. Jekk jagħmel hekk, agħżel **Allow once** flok **Always allow** sakemm tkun rajt sensiela ta’ qatgħat u għoġbitek.",
+					"Il-wallpaper, il-mużika u l-kamera wkoll m’għandhomx għodda. Dawk tissettjahom int fl-editur."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Claude jara l-vidjow tiegħi?",
+				"answer": "Le, jaqrah. Grip jagħtih il-kliem li għidt, il-postijiet fejn ikklikkjajt, u frame wieqaf meta jitlob wieħed. Jekk recording irid jibqa’ fuq il-Mac, aqtgħu int."
+			},
+			{
+				"question": "Il-proġett kien magħluq meta għamel il-qatgħat. Nista’ nġibhom lura?",
+				"answer": "Mhux b’`⌘Z`. Itlob lil Claude jġib lura l-qatgħa li tonqsok. Ir-recording għadu sħiħ taħtha, u `restore_cut` iġib lura dik il-parti."
+			},
+			{
+				"question": "Hemm estensjoni li nista’ ninstalla minflok?",
+				"answer": "Le. Iċ-ċentru tal-għajnuna ta’ Anthropic jirrakkomanda [desktop extensions](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop) għal servers lokali, imma Grip ma jiġix bħala waħda. Jintuża l-fajl config."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "features/agent-editing", "agents/claude-code"],
+		"audiences": ["agents", "founders", "creators"],
+		"close": "Ibda mill-“um”"
+	},
+	"codex": {
+		"title": "Ħalli lil Codex ipoġġi vidjow fil-pull request",
+		"description": "Żid Grip ma’ Codex CLI b’codex mcp add. Huwa MCP server għar-recording tal-iskrin, allura Codex jista’ jirrekordja demo tal-UI u jpoġġiha fil-pull request.",
+		"lede": "Il-laqgħa damet siegħa, u sadanittant Codex spiċċa t-ticket. Id-diff fih 900 linja, u kollha dwar paġna waħda tal-app. Allura l-ewwel ħares lejn il-paġna. Ladarba Codex ikollu Grip, tista’ titolbu jiffilmja dak li bena u jpoġġi l-link fil-quċċata tad-deskrizzjoni.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Issettjah",
+				"body": [
+					{
+						"steps": [
+							"Poġġi Grip f’Applications u ftħu. Fil-menu tiegħu fil-menu bar agħżel **Idħol biex tixxerja links**, għax mingħajr dan Codex ma jistax jagħmel link.",
+							"Ħaddem il-linja ta’ taħt. Il-forma tagħha ġejja [mid-dokumentazzjoni ta’ Codex dwar l-MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).",
+							"Ħaddem `codex mcp list`. Grip għandu jkun hemm.",
+							"Erġa’ ftaħ Codex, u kteb `/mcp` biex tara li Grip attiv."
+						]
+					},
+					{ "code": "codex mcp add grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Codex iżomm is-servers tiegħu f’`~/.codex/config.toml`. Jekk tippreferi tikteb l-entrata int stess, hija din:",
+					{ "code": "[mcp_servers.grip]\ncommand = \"/Applications/Grip.app/Contents/Resources/grip-mcp\"\nargs = []" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "X’tgħid, u meta",
+				"body": [
+					{
+						"list": [
+							"**Meta jlesti:** “Iffilmja bi Grip x’ibiddel dan il-branch, u poġġi l-link taħt intestatura Demo fil-quċċata tad-deskrizzjoni”. Codex isejjaħ `record_demo` b’`share` mixgħul u jirċievi link lura. L-app tiegħek trid tkun qed taħdem għal dan, allura għidlu l-indirizz.",
+							"**Meta jonqos xi ħaġa:** “Erġa’ ffilmjah, din id-darba ibda b’lista vojta, u uża l-istess link”. Il-vidjow il-ġdid isir il-verżjoni 2 ta’ dak il-link. Ħadd m’għandu għalfejn imiss id-deskrizzjoni.",
+							"**Meta n-nies ikunu raw il-vidjow:** “X’qalu fuq dak il-link?” `get_feedback` iġib lura kull kumment bis-sekonda tiegħu fil-vidjow u l-post li jipponta lejh. Codex jista’ jwieġeb ukoll, mill-kont li bih daħal Grip, allura aqra t-tweġibiet tiegħu qabel jintbagħtu."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Qabel il-link joħroġ",
+				"body": [
+					"Grip ma jistaqsik xejn hawn. Jekk trid link, jiffilmja, jesporta u jtella’ f’daqqa, u tara l-vidjow fl-istess ħin li jarawh l-oħrajn. Biex tarah qabel it-tim, itlob il-klipp biss, ara l-MP4, u mbagħad għid “ixxerjah”.",
+					"[Codex dejjem jistaqsi](https://learn.chatgpt.com/docs/agent-approvals-security) qabel għodda mmarkata bħala destruttiva. L-ebda waħda ta’ Grip mhi hekk, għax l-ebda waħda ma tista’ tħassar xejn. Għall-bqija jiddependi minn setting li tagħmel għal kull server, `default_tools_approval_mode`.",
+					"Dak li jiffilmja Grip irid ikun ukoll paġna tal-web. Jekk it-ticket kien dwar app tal-Mac jew għodda tal-linja tal-kmandi, [irrekordja dik int stess](use/pull-request-walkthrough).",
+					"U l-links mhumiex bla limitu. Waqt li Grip hu f’aċċess bikri għandek 25 upload fix-xahar, u verżjoni ġdida tgħodd bħala wieħed."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Nista’ nehmeż il-fajl u naqbeż il-link?",
+				"answer": "Iva, tista’. Grip jissejvja kull demo fuq il-Mac ukoll bħala MP4 u GIF, u dan jaħdem anke meta ma tkunx dħalt fil-kont. GitHub jaċċetta GIF sa 10 MB, u [il-limitu għall-vidjow](guides/github-pull-request-video-size) jiddependi mill-pjan."
+			},
+			{
+				"question": "Nista’ nżid Grip ma’ proġett wieħed biss?",
+				"answer": "Iva, tista’. Poġġi l-entrata f’`.codex/config.toml` ġo dak il-proġett. Codex jaqra dak il-fajl biss fi proġetti li mmarkajt bħala fdati."
+			},
+			{
+				"question": "Ir-reviewer irid kont?",
+				"answer": "Le, ma jridx. Il-link jindaqq fi browser, u r-reviewer jista’ jikkummenta bħala mistieden. Jekk ir-repository magħluq, itlob lil Codex link privat."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "guides/github-pull-request-video-size"],
+		"audiences": ["agents", "developers", "remote-teams"],
+		"close": "Ara l-paġna, imbagħad aqra d-900 linja"
+	},
+	"cursor": {
+		"title": "Irrekordja demo tal-app minn Grok Build",
+		"metaTitle": "Irrekordja demo minn Grok Build (qabel Cursor)",
+		"description": "Żid Grip, screen recorder MCP, ma’ Grok Build, li qabel kien Cursor. Entrata waħda f’mcp.json, u l-aġent jista’ jirrekordja demo tal-app fuq localhost.",
+		"lede": "L-app qed taħdem fuq localhost, eżatt ħdejn iċ-chat, u s’issa int biss rajtha. Ħalli lill-aġent jiffilmjaha. Jikteb fil-formola tar-reġistrazzjoni, jagħfas il-buttuna, u jkollok vidjow x’tibgħat lil xi ħadd. Din il-paġna hija dwar Grok Build, [li qabel kien Cursor](https://cursor.com/changelog).",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Entrata waħda f’mcp.json",
+				"body": [
+					{
+						"steps": [
+							"Poġġi Grip fil-folder Applications.",
+							"Iftaħ `~/.cursor/mcp.json`, jew agħmel il-fajl jekk mhux hemm. Il-folder żamm l-isem il-qadim, anke [fid-dokumentazzjoni ta’ Grok Build](https://docs.grok.com/build/agents-window/mcp).",
+							"Ippejstja l-entrata ta’ taħt u ssejvja. Is-servers li diġà għandek jistgħu jibqgħu, bi `grip` ħdejhom.",
+							"Irristartja Grok Build.",
+							"Iftaħ **Customize** fis-sidebar u ċċekkja li Grip mixgħul."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" },
+					"Id-dokumentazzjoni fiha wkoll kmand, `grok mcp add`. Dak hu għat-Terminal UI, u jikteb f’fajl ieħor."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "X’tiffilmja l-ewwel",
+				"body": [
+					{
+						"list": [
+							"**“Iffilmja r-reġistrazzjoni fuq localhost:3000 bi Grip. Uża sam@example.com, agħfas Create account, u stenna l-paġna ta’ merħba”.** L-aġent jibdel dan f’passi għal `record_demo`. L-ittri jidħlu bejn wieħed u ieħor bil-veloċità li biha tikteb persuna, u jkollok MP4 u GIF.",
+							"**“Issa ħalli barra l-@, u ffilmja l-iżball”.** Il-verżjoni li taħdem rajtha mitt darba. Dan hu l-klipp li għandek tara.",
+							"**“Issejvja dawk il-passi bħala demos/signup.json”.** Ix-xahar id-dieħel mhux se jkollok bżonn l-aġent għal dan. [Il-kmand `grip`](features/automation) jerġa’ jiffilmja l-paġna minn dak il-fajl."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Klikks veri fuq paġna vera",
+				"body": [
+					"Grok Build jistaqsi qabel juża għodda MCP, sakemm ma bdiltx dan. Grip m’għandux mistoqsija tiegħu, u xejn ma jidher fuq l-iskrin waqt li jiffilmja. Allura ħares lejn l-indirizz qabel tgħid iva. Fuq localhost klikk is-soltu ma tagħmel ħsara lil ħadd. Fuq il-ħanut live tiegħek, “Place order” tassew tagħmel ordni.",
+					"Kull pass għandu 10 sekondi biex isib il-buttuna tiegħu. Jekk ma jirnexxilux, id-demo tieqaf hemm. L-aġent isir jaf liema pass kien, jirċievi stampa tal-paġna u jista’ jerġa’ jipprova. Ma tispiċċax b’nofs vidjow.",
+					"L-aġent ma jistax jiffilmja lil Grok Build innifsu jew xi ħaġa oħra fuq id-desktop. Dak [għadu xogħlok](features/one-shortcut)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Żidt Grip qabel l-app bidlet isimha. Nibda mill-ġdid?",
+				"answer": "Le, m’għandekx għalfejn. Jekk qiegħed f’`~/.cursor/mcp.json`, dak għadu l-fajl it-tajjeb."
+			},
+			{
+				"question": "L-app tiegħi għandha login. Imbagħad?",
+				"answer": "Kull demo tibda barra mill-kont, allura l-login irid ikun parti mill-passi. Agħti lill-aġent kont ta’ prova, għax jara l-password li jikteb."
+			},
+			{
+				"question": "Għaliex il-klipp ma jiżżumjax?",
+				"answer": "Iż-zoom awtomatiku jkun mitfi sakemm tixgħlu fis-Settings ta’ Grip. Jibda fuq Ħafif, u f’dak il-livell paġna tad-daqs normali tidher wiesgħa. Agħżel Medju jew Qrib, u jiżżumja. Jekk trid zoom fuq klikk waħda, itlob lill-aġent, u jżid wieħed."
+			}
+		],
+		"related": ["use/agent-answers-comments", "agents/vscode-copilot", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "Uri lil xi ħadd x’hemm fuq localhost"
+	},
+	"vscode-copilot": {
+		"title": "Żid Grip ma’ Copilot f’VS Code",
+		"description": "Żid Grip, screen recorder MCP għall-Mac, ma’ VS Code: il-fajl ta’ Copilot jew code --add-mcp, b’eżempju ta’ kull wieħed. Imbagħad Copilot jista’ jagħmel demo.",
+		"lede": "Ħadd ma jista’ jimmaġina paġna tas-settings minn diff. Allura l-ewwel kumment fuq il-pull request jistaqsi kif tidher issa. Ħalli lil Copilot iwieġeb, la darba kien hu li reġa’ bnieha. Bi Grip miżjud, jiffilmja l-paġna waqt li jbiddel is-swiċċ u jissejvja, u int titfa’ l-GIF fit-thread.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Ibda mill-fajl ta’ Copilot",
+				"body": [
+					"VS Code jaqra s-servers minn aktar minn post wieħed. Għal xi ħaġa ġdida, [id-dokumentazzjoni tiegħu](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) tibagħtek fil-fajl ta’ Copilot stess.",
+					{
+						"steps": [
+							"Poġġi Grip fil-folder Applications.",
+							"Iftaħ `~/.copilot/mcp-config.json`, jew agħmlu. Jekk issettjajt `COPILOT_HOME`, il-fajl imur f’dak il-folder.",
+							"Ippejstja l-entrata ta’ taħt u ssejvja.",
+							"Ibda chat ġdid u staqsi: “Elenka l-proġetti ta’ Grip”. Fittex sejħa għal `list_projects` fit-tweġiba."
+						]
+					},
+					{ "code": "{\n    \"mcpServers\": {\n        \"grip\": {\n            \"type\": \"stdio\",\n            \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n            \"args\": [],\n            \"tools\": [\"*\"]\n        }\n    }\n}" },
+					"Il-profil tiegħek f’VS Code huwa post ieħor, u għalih hemm kmand:",
+					{ "code": "code --add-mcp '{\"name\":\"grip\",\"type\":\"stdio\",\"command\":\"/Applications/Grip.app/Contents/Resources/grip-mcp\",\"args\":[]}'" },
+					"Hemm inqas x’tikteb, imma ma jmissx il-fajl ta’ Copilot. Jekk ħaddimtu u Copilot qatt ma sema’ bi Grip, jista’ jkun li din hi r-raġuni."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "X’titlob lil Copilot",
+				"body": [
+					{
+						"list": [
+							"**“Iffilmja l-paġna tas-settings bi Grip. Ixgħel l-email ta’ kull ġimgħa, agħfas Save, u stenna Saved”.** Dik sejħa waħda għal `record_demo`. Ikollok MP4 u GIF.",
+							"**“Daqq is-sekonda wara Save b’nofs il-veloċità, u erġa’ esporta”.** Tajjeb għal messaġġ li jisparixxi qabel ma xi ħadd jaqrah. `edit_project` jnaqqas il-veloċità ta’ dik il-parti u jħalli l-bqija kif inhi.",
+							"**“Agħmilli GIF żgħir minnu, 480 pixel, 10 frames fis-sekonda”.** `export_project` jikteb fajl ġdid, u l-ewwel wieħed jibqa’ fejn hu."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Min jistaqsik qabel jiffilmja",
+				"body": [
+					"VS Code jistaqsik. Jista’ jieqaf qabel jinxtegħel is-server u qabel titħaddem għodda, u [**Allow Once**](https://code.visualstudio.com/docs/agents/run/approvals) iħalli tgħaddi dik is-sejħa biss. Grip ma jistaqsik xejn. Jiftaħ il-paġna fejn ma tistax taraha u jibda jikklikkja.",
+					"Grip ma jistax jiffilmja lil VS Code, jew l-estensjoni li qed tiktiblu. `record_demo` jiftaħ paġni tal-web u xejn aktar. Għall-editur, [irrekordja dawra](use/pull-request-walkthrough) u għid x’qed tagħmel."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Copilot jgħid li lest, imma m’hemm l-ebda vidjow. Għaliex?",
+				"answer": "Fittex it-tool call fiċ-chat. Jekk m’hemmx, Copilot kitiblek tweġiba u qatt ma staqsa lil Grip. Ħaddem **MCP: List Servers**, agħżel Grip u mbagħad **Show Output** biex tara x’qal is-server."
+			},
+			{
+				"question": "Jgħid “running”. Weħel?",
+				"answer": "Le, ma weħilx. Grip iwieġeb mhux aktar tard minn 45 sekonda, u demo itwal tkompli taħdem wara dik it-tweġiba. Copilot jista’ jerġa’ jistaqsi b’`export_status` sakemm il-fajls ikunu hemm. Jekk jinsa, għidlu."
+			},
+			{
+				"question": "Jaħdem fuq Mac Intel?",
+				"answer": "VS Code jaħdem, Grip le. Trid Apple silicon u macOS 15 jew aktar ġdid."
+			}
+		],
+		"related": ["agents/cursor", "use/pull-request-walkthrough", "features/automation"],
+		"audiences": ["agents", "developers"],
+		"close": "Wieġeb dak il-kumment b’GIF"
+	},
+	"windsurf": {
+		"title": "Żid Grip ma’ Devin Desktop",
+		"metaTitle": "Żid Grip ma’ Devin Desktop (qabel Windsurf)",
+		"description": "Issettja MCP server f’Devin Desktop fuq Mac, jekk kont tafu bħala Windsurf: il-fajl config li jaqra llum, bi Grip ġo fih bħala screen recorder.",
+		"lede": "Għamilt li qal it-tutorial, u l-app iġġib ruħha qisek m’għamilt xejn. Iċċekkja liema isem juża t-tutorial. Windsurf [issa jismu Devin Desktop](https://devin.ai/desktop), u paġna qadima tista’ tipponta lejn fajl ieħor. Hawn hu l-fajl mid-dokumentazzjoni tal-lum, bi Grip ġo fih, biex titlob lil Devin jiffilmja l-paġna tiegħek.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Il-fajl li jaqra llum",
+				"body": [
+					{
+						"steps": [
+							"Poġġi Grip fil-folder Applications.",
+							"Iftaħ `~/.config/devin/mcp_config.json`, jew agħmlu. [Id-dokumentazzjoni ta’ Devin](https://docs.devin.ai/desktop/devin-local/customizations) tniżżlu bħala l-fajl tal-utent, allura Grip ikun hemm f’kull proġett.",
+							"Ippejstja l-linji ta’ taħt u ssejvja.",
+							"Fit-tieqa Agents, iftaħ **Customize** u kklikkja **MCPs**. Grip għandu jkun taħt **This computer**."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"Devin CLI juża l-istess format. Jekk għandek is-CLI, [din il-linja](https://docs.devin.ai/cli/extensibility/mcp/configuration) tiffrankalek l-editjar:",
+					{ "code": "devin mcp add -s user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Ħalli `-s user`. Mingħajru, l-entrata tkun biss għall-proġett li int fih."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "L-ewwel demo tiegħek",
+				"body": [
+					{
+						"list": [
+							"**“Iffilmja localhost:5173 bi Grip. Agħfas New project, ikteb isem u agħfas Enter”.** Devin isejjaħ `record_demo`, u jkollok MP4 u GIF. Jekk Grip ma kienx qed jaħdem, l-ewwel jinfetaħ, allura agħtih ftit sekondi. Kull ma tara hu ikona ġdida fil-menu bar.",
+							"**“Issa poġġi l-cursor fuq March fil-graff, u bqa’ hemm tliet sekondi”.** Demo tista’ wkoll iżżomm il-cursor fuq xi ħaġa, tagħmel scroll u tistenna. Hekk tooltip jidher fil-vidjow għal ħin biżżejjed biex jinqara.",
+							"**“Iftaħ dak fi Grip”.** `open_project` iġib l-editur quddiem bil-klipp tiegħek ġo fih. L-iffilmjar ma jtellfekx, imma dan iva, allura titlobx dan f’nofs call."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "X’jistaqsik Devin",
+				"body": [
+					"Devin jistaqsi qabel isejjaħ għodda MCP. Tista’ tippermetti dik l-għodda jew lil Grip kollu, [għal din is-sessjoni jew għal dejjem](https://docs.devin.ai/desktop/devin-local/permissions). Wara l-iva tiegħek, Grip jiffilmja. Ma jerġax jistaqsi.",
+					"Grip jiffilmja paġna b’indirizz, allura d-desktop u l-apps tal-Mac jibqgħu barra. Il-klipp lanqas m’għandu ħoss. Jekk xi ħadd għandu jispjega x’qed jiġri, [irrekordja leħnek fuqu](features/voiceover) fl-editur."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Devin fil-cloud jista’ jużah?",
+				"answer": "Le, ma jistax. Grip huwa app fuq il-Mac, allura l-aġent irid jaħdem hemm ukoll. Dik hija l-lista msejħa **This computer**."
+			},
+			{
+				"question": "Għandi npoġġi Grip fil-config tal-proġett?",
+				"answer": "Aħjar le. `.devin/mcp_config.json` jidħol fir-repository mal-kodiċi, u din l-entrata tipponta lejn app fuq il-Mac. Kollega fuq Linux m’għandu xejn f’dak il-path."
+			},
+			{
+				"question": "Għandi biss fajl HTML, bla server. Jista’ jiffilmja dak?",
+				"answer": "Iva, jista’. `record_demo` jaċċetta indirizz `file://` ukoll. Għid lil Devin fejn qiegħed il-fajl."
+			}
+		],
+		"related": ["agents/zed", "agents/cursor", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "Iffilmja xi ħaġa bih"
+	},
+	"gemini-cli": {
+		"title": "Irrekordja u aqta’ vidjow minn Gemini CLI",
+		"description": "Żid Grip b’gemini mcp add, u Gemini CLI jista’ jirrekordja paġna tal-web, jeditja l-vidjow u jesportah. B’eżempju mill-bidu sal-aħħar.",
+		"lede": "Fit-terminal tagħmel kollox, sakemm xi ħadd ma jitlobx demo. Imbagħad issib ruħek f’editur tal-vidjow, tfittex il-buttuna li tqassar il-bidu. Itlob lil Gemini CLI jagħmel dan. Bi Grip miżjud, jiffilmja l-paġna, jaqta’ l-bidu u jpoġġi GIF fir-repository, u int għadek fil-prompt.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Żid Grip",
+				"body": [
+					"[Ir-README ta’ Google](https://github.com/google-gemini/gemini-cli) jgħid li Gemini CLI issa huwa għal min għandu liċenzja Gemini Code Assist Standard jew Enterprise. L-aċċess b’xejn, Google AI Pro u Google AI Ultra marru fuq Antigravity CLI fit-18 ta’ Ġunju 2026. Jekk dan int, aqbeż għall-ewwel mistoqsija fl-aħħar.",
+					{
+						"steps": [
+							"Poġġi Grip fil-folder Applications.",
+							"Ħaddem il-linja ta’ taħt. Huwa l-kmand `gemini mcp add` li ssib [fil-paġna tal-MCP tad-dokumentazzjoni](https://geminicli.com/docs/tools/mcp-server/).",
+							"Iftaħ Gemini CLI u kteb `/mcp`. Ħdejn `grip` trid tara `CONNECTED`."
+						]
+					},
+					{ "code": "gemini mcp add --scope user grip /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"B’`--scope user` jidħol f’`~/.gemini/settings.json` u jaħdem kullimkien. Jekk tħallih barra, jidħol fis-settings tal-proġett li int fih."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Demo waħda, mill-bidu sal-aħħar",
+				"body": [
+					{
+						"steps": [
+							"**“Iffilmja localhost:3000 bi Grip. Fittex invoice u ftaħ l-ewwel riżultat”.** `record_demo` jikklikkja u jikteb it-triq kollha, u jwieġeb bil-paths ta’ MP4 u GIF.",
+							"**“Aqta’ l-ewwel sekonda, u ħaddem il-parti fejn qed titgħabba l-paġna b’4x”.** `edit_project` jagħmel it-tnejn f’daqqa u jgħid lil Gemini CLI t-tul il-ġdid. Gemini CLI jieħu l-ħin ta’ kull klikk mingħand Grip, allura m’għandek għalfejn tfittex xejn.",
+							"**“Esportah bħala docs/search.gif f’dan ir-repo”.** `export_project` jiktbu hemm, sakemm il-folder `docs` jeżisti. Jekk diġà hemm `search.gif`, il-ġdid jieħu numru. Qatt ma jissostitwixxi l-qadim."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "X’jista’ u x’ma jistax jibda",
+				"body": [
+					"Grip jiffilmja paġni tal-web mingħajr ma jistaqsik, allura l-mistoqsija ta’ Gemini CLI hija l-unika waħda. **Always allow this server** twieġebha għal kull għodda ta’ Grip, inklużi dawk li jtellgħu.",
+					"L-iskrin tiegħek huwa differenti. L-ebda għodda ta’ Grip ma tirrekordjah. L-aktar li jista’ jagħmel shell hu `open grip://record`, li jiftaħ [is-saff tal-għażla](features/one-shortcut), u mbagħad jistenna sakemm tagħfas `↩︎`. Hekk tiffilmja t-terminal li qed taħdem fih."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Qlibt għal Antigravity CLI. Nista’ nuża Grip hemm?",
+				"answer": "Ma ċċekkjajniex kif iżżid server hemm, allura mhux se nagħtuk kmand li jista’ jkun ħażin. Jekk jaċċetta MCP server lokali, dak li għandek tagħtih hu `/Applications/Grip.app/Contents/Resources/grip-mcp`. Jekk jista’ jħaddem kmandi fix-shell, jista’ juża [l-kmand `grip`](features/automation)."
+			},
+			{
+				"question": "Nista’ nurih screenshot l-ewwel?",
+				"answer": "Iva, tista’. Issejvja l-iscreenshot bħala fajl u ġbed il-fajl ġot-terminal. Gemini CLI jpoġġi `@` u l-path fil-prompt."
+			},
+			{
+				"question": "Għandi bżonn aġent għal dan?",
+				"answer": "Le. L-istess għodod jaħdmu mix-shell, bil-klikks f’fajl JSON. [Din il-gwida](guides/how-to-record-a-web-demo-from-the-terminal) turik kif."
+			}
+		],
+		"related": ["guides/how-to-record-a-web-demo-from-the-terminal", "agents/codex", "features/agent-editing"],
+		"audiences": ["agents", "developers"],
+		"close": "Agħmel id-demo li jmiss mill-prompt"
+	},
+	"zed": {
+		"title": "Żid Grip mal-aġent f’Zed",
+		"description": "Eżempju ta’ context_servers għal Zed fuq Mac. Żid Grip, screen recorder b’MCP server, u itlob lill-aġent ta’ Zed jirrekordja demo tal-UI tal-paġna.",
+		"lede": "Huwa `context_servers`. L-isnippet li kkopjajt minn app oħra jgħid `mcpServers`, u Zed iżomm is-servers tiegħu taħt isem tiegħu stess. Poġġi Grip hemm, u tista’ titlob lill-aġent ta’ Zed jiffilmja d-dialog li qed taħdem fuqu, bil-focus jimxi minn qasam għal ieħor.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Fil-fajl tas-settings",
+				"body": [
+					{
+						"steps": [
+							"Poġġi Grip fil-folder Applications.",
+							"Iftaħ `~/.config/zed/settings.json`. Żomm dak li fih, u żid il-parti `context_servers` ta’ taħt.",
+							"Issejvja, u ftaħ **Settings > AI > MCP Servers**.",
+							"Sib it-tikka ħdejn `grip`. Jekk hi ħadra, is-server qed jaħdem, u [t-tooltip jgħid “Server is active”](https://zed.dev/docs/ai/mcp)."
+						]
+					},
+					{ "code": "{\n  \"context_servers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"Fittixna kmand tat-terminal li jagħmel dan u ma sibna xejn fid-dokumentazzjoni ta’ Zed. Tista’ żżid server minn dik il-paġna tas-Settings ukoll, u jispiċċa fl-istess fajl."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "X’titlob lill-aġent",
+				"body": [
+					{
+						"list": [
+							"**“Ikklikkja Invite u ffilmja d-dialog bi Grip. Għaddi minn kull qasam b’Tab, imbagħad agħlqu b’Escape”.** `record_demo` jagħfas buttuni tat-tastiera veri, allura tara fejn imur il-focus. Jekk jitlaq wara d-dialog, tara dan ukoll. Ikollok MP4 u GIF.",
+							"**“Poġġi l-lenti fejn ikklikkjajt Invite, u erġa’ esporta”.** Lenti tonda tkabbar dak il-post, u [l-bqija tal-paġna tibqa’ tidher](features/glass-loupe). L-aġent jistaqsi lil `get_project` fejn waqgħet il-klikk, allura m’għandekx għalfejn tipponta.",
+							"**“Ixxerjah bħala link privat”.** `share_project` jtella’ l-vidjow u jwieġeb bl-indirizz. It-tim jista’ jiftħu, u anke n-nies li tibgħatilhom il-link kollu. Grip irid ikun daħal fil-kont, u **Idħol biex tixxerja links** qiegħed fil-menu tiegħu fil-menu bar."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "X’jiġri wara li tgħid iva",
+				"body": [
+					"Zed jistaqsi qabel kull għodda, sakemm ma għidtlux biex ma jagħmilx hekk. Grip ma jistaqsix it-tieni darba. Jiftaħ il-paġna f’tieqa li qatt ma tara u jibda l-passi, sa 30 minnhom f’demo waħda.",
+					"Dik it-tieqa ma taf xejn dwarek. Int dħalt fl-app tiegħek, imma d-demo le, allura paġna wara login trid il-login bħala l-ewwel passi.",
+					"U hija tieqa għal paġni tal-web. L-aġent ma jistax jiffilmja lil Zed, jew app tal-Mac li qed tibni fih."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "It-tikka mhix ħadra. Issa x’nagħmel?",
+				"answer": "Iċċekkja li Grip qiegħed f’Applications u li l-path m’għandux żball fil-kitba. Imbagħad iftaħ Grip int stess u rristartja Zed. Meta Zed ikollu jiftaħ Grip l-ewwel, Grip ikollu madwar 20 sekonda. Jekk Grip diġà miftuħ, dan ma jimpurtax."
+			},
+			{
+				"question": "Nista’ nkollu fi proġett wieħed biss?",
+				"answer": "Iva, tista’, f’`.zed/settings.json` ġo dak il-proġett. Zed jibda server minn hemm biss meta tkun [fdajt il-folder](https://zed.dev/docs/worktree-trust)."
+			},
+			{
+				"question": "Nista’ nippermetti l-iffilmjar u xejn aktar?",
+				"answer": "Ir-regoli tal-permessi ta’ Zed jmorru għodda b’għodda, u din jisimha `mcp:grip:record_demo`. Żomm f’moħħok li ttella’ wkoll meta l-aġent jitlobha link."
+			}
+		],
+		"related": ["agents/windsurf", "agents/claude-code", "use/pull-request-demo"],
+		"audiences": ["agents", "developers"],
+		"close": "Iċċekkja fejn imur Tab"
+	}
+}

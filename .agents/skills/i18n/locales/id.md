@@ -118,7 +118,7 @@ A macOS thing takes Apple's word; one of Grip's own things takes the word people
 | music track | musik latar | Its section is “Musik”. |
 | captions, subtitles | subtitle | One word for both; Grip does not transcribe Indonesian, see Search words. |
 | transcript | transkrip | The act is “transkripsi”. |
-| filler words | kata pengisi | At first mention “kata pengisi seperti ‘em’ dan ‘anu’”. |
+| filler words | kata pengisi | At first mention “kata pengisi seperti ‘um’”: Grip finds no Indonesian ones, so “em” is only the sound of a raw recording. |
 | wallpaper | wallpaper | |
 | background, backdrop | latar belakang | One word for both. |
 | padding, margin | margin | |
@@ -135,7 +135,7 @@ A macOS thing takes Apple's word; one of Grip's own things takes the word people
 | share | bagikan | |
 | link, share link | link | The word people say, not Apple's “tautan”. |
 | upload | unggah | Download is “unduh”. |
-| sign in, sign out | masuk, keluar | |
+| sign in, sign out | masuk, keluar | To bestboy.dev; in the reader's own web app or another maker's it is “login”, the word people say. |
 | watermark | watermark | The word people say, not Apple's “cap air”. |
 | project | proyek | |
 | agent | agen | “agen AI” at first mention. |
@@ -236,6 +236,143 @@ A macOS thing takes Apple's word; one of Grip's own things takes the word people
 | Show in Finder (Grip's own button) | Tampilkan di Finder | The item of the File menu is “Tampilkan pada Finder”, as macOS has it. |
 | cut filler words | hapus kata pengisi | The words leave the video, so “hapus” and not “potong”. |
 | muted (a volume of 0%) | tanpa suara | The state; the action is “bisukan”. |
+| feature | fitur | |
+| use case | kegunaan | |
+| guide | panduan | |
+| docs | dokumentasi | |
+| cheat sheet | contekan | |
+| maker (of an app) | pembuat | “di situs pembuatnya”. |
+| call | meeting | The word people say for a call at work. A private one is “video call”, and “panggilan” is only an agent's “panggilan tool”. |
+| markup, annotate | anotasi | What was drawn is “coretan”, and in light prose the verb is “coret-coret”. |
+| feedback | feedback | |
+| cloud | cloud | The word people say, not “awan”. |
+| source code | kode sumber | |
+| free and open source | gratis dan open source | |
+| macOS 15 or later | macOS 15 atau lebih baru | |
+| benchmark | benchmark | The page with the table of recorders. |
+| usage stats | statistik penggunaan | |
+| repository | repository | The word developers say, not “repositori”. |
+| file size limit | batas ukuran | In a question “ukuran maksimal”: “Berapa ukuran maksimal video di Notion?”. The setting in Grip is “Batas ukuran”. |
+| attachment | lampiran | The verb is “melampirkan”. |
+| paid plan | paket berbayar | |
+| closed source | closed source | |
+| wide, square, tall (of a video) | lebar, persegi, vertikal | The names in the format menu, “menu format di atas pratinjau”. |
+| slider | slider | “Geser slider”. |
+| keycap | gambar tombol | The picture of a pressed key in the video, as the app says it. A key on the keyboard is “tombol”. |
+| comment | komentar | The verb is “berkomentar”. |
+| swell (of a click) | layar membesar sesaat | The effect is “Membesar” in the app. |
+| test account | akun tes | “uji coba” is the trial of an app. |
+| invoice | invoice | The word people say at work. |
+| coworker, teammate | rekan kerja, rekan tim | |
+| phone | HP | The word people say, not “ponsel”: “di HP”, “HP-mu”. |
+| play controls | kontrol pemutaran | |
+| embed (a video) | menyematkan | |
+| What Grip does not do (heading) | Yang tidak bisa dilakukan Grip | |
+| Grip and Loom, side by side (link) | Perbandingan Grip dan Loom | |
+| works on your device | bekerja di perangkatmu | “berjalan di” is only for the system an app runs on: “Berjalan di macOS 13 atau lebih baru”. |
+| free for work too | gratis, termasuk untuk kerja | |
+| personal use | pemakaian pribadi | |
+| by default (in a fact about an app) | bawaannya | “Bawaannya, FocuSee menyimpan rekaman di perangkatmu”, not “secara default”. |
+| step counter, number badge | nomor langkah, label nomor | Of other makers' apps; the first is the same word as "step number". |
+| Snipping Tool | Snipping Tool | The Windows app keeps its English name. |
+| handle (to drag) | pegangan | “pegangan kuning” in QuickTime Player. |
+| green screen | green screen | The word people type. |
+| jump cut | jump cut | |
+| quicklink (in Raycast) | quicklink | “Create Quicklink” is Raycast's own command, in English. |
+| CSS selector | selector CSS | |
+| black bars (around a video) | bar hitam | |
+| caret | tanda topi | The mark that the symbol of the Control key looks like. |
+| source button (in the toolbar) | tombol sumber | “klik tombol sumber di toolbar Grip”. |
+| audio driver | driver | “tanpa driver”. |
+| notification banner | banner notifikasi | |
+| limiter | limiter | |
+| passcode (of an iPhone) | kode sandi | “masukkan kode sandinya”. A password is “kata sandi”. |
+| student (of a teacher) | murid | “muridmu”, not “siswa”. |
+| launch (of a product) | peluncuran | “video peluncuran”, “hari peluncuran”. |
+| flow (in an app) | alur | “alur pendaftaran”. |
+| spec (of a product) | spesifikasi | |
+| prospect, buyer | calon pembeli | |
+| standup | standup | The daily team meeting. |
+| loop (a clip) | loop | The verb is “berulang”: “video yang terus berulang”. |
+| rough cut | rekaman mentah | “Serahkan rekaman mentahnya ke agenmu”. |
+| picker (of what to record) | overlay | “`grip://record` membuka overlay”. |
+| marker (of a cut on the timeline) | penanda | |
+| chapter (of a shared video) | bab | |
+| sidebar | sidebar | |
+| compressor, de-esser | kompresor, de-esser | |
+| exit code | exit code | |
+| knowledge base | knowledge base | The word people say, not “basis pengetahuan”. |
+| burned into the video (of captions) | ditanam di video | |
+| click ripple | riak klik | The effect is “Gelombang” in the app. |
+| crosshair (the cursor) | tanda bidik | |
+| proprietary | proprietary | “closed source” when the English says closed. |
+| plugin | plugin | |
+| a Delaware corporation | perusahaan berbadan hukum Delaware | “berbadan hukum di Delaware” for "incorporated in Delaware". |
+| doing business as, trading as | beroperasi dengan nama | |
+| EU member state | negara anggota UE | |
+| State of Delaware (governing law) | Negara Bagian Delaware | “Amerika Serikat” follows when the English names the country. |
+| time map | peta waktu | “satu peta waktu”: the one map of cuts and speed changes. |
+| source time | waktu rekaman asli | The moment in the raw recording, before any cut; “waktu sumber” is a calque. |
+| pure function, pure render | fungsi murni, render murni | |
+| renderer, compositor | renderer, compositor | |
+| input event stream | aliran event input | The clicks, moves and keys as data; one of them is an “event”. |
+| audio graph | graf audio | “grafik” is a chart. |
+| addon (of an app) | addon | “addon Rust”. |
+| media engine (of the Mac's chip) | Media Engine | Apple's own word on apple.com/id, with capitals. |
+| disk image | file DMG | “buka file DMG-nya”. |
+| keyboard layout | layout keyboard | |
+| leveler | perata volume | In prose “meratakan volume”. |
+| fork | fork | The verb is “mem-fork”. |
+| views (of a link) | tayangan | “menghitung tayangan, tanpa nama”. |
+| pricing page, home page, help page | halaman harga, halaman depan, halaman bantuan | |
+| terms (of a maker) | ketentuan layanan | |
+| library (of videos or captures) | library | “library-mu di Loom”. |
+| text recognition | pengenalan teks | “mengambil teks dari gambar” for "get the text out of a picture". |
+| live streaming | live streaming | |
+| thumbnail (after a screenshot) | gambar mini | The picture of a video on a page is a “thumbnail”. |
+| revenue team | tim revenue | |
+| mockup | mockup | “mockup HP”. |
+| hotspot (in a click-through demo) | hotspot | |
+| upgrade (paid) | upgrade | “upgrade berbayar”; an app's own update is “pembaruan”. |
+| break timer | timer istirahat | |
+| color picker | pemilih warna | |
+| preview build, test build | build pra-rilis, build uji | |
+| Freeform, Quick markup, Text actions, Quick redact (in Snipping Tool) | Bentuk bebas, Markup cepat, Tindakan teks, Redaksi cepat | The names on Microsoft's own Indonesian page. |
+| palette (of a GIF) | palet | “Palet GIF (GIF palette)” is the glossary title; “satu set warna” in light prose. |
+| pitch (of a voice) | nada | |
+| time-stretch, LUFS, LUT, Display P3, sRGB | as in English | |
+| gradient, smooth fade (of colors) | gradien, peralihan warna | |
+| noise reduction, noise remover | peredam bising | The noise itself is “suara bising”. |
+| neural network | jaringan saraf | “jaringannya” after the first mention. |
+| graphics chip | chip grafis | |
+| washed out (of colors) | pudar | |
+| piece (of a video exported ahead) | penggalan | “potongan” is a cut. |
+| power cut | listrik mati | |
+| wallpaper collection | koleksi | |
+| dune (on a wallpaper) | bukit pasir | |
+| teal, navy, dark blue, deep blue | toska tua, biru tua, biru gelap, biru pekat | “toska” alone is turquoise. |
+| hot pink, wine red, lilac, cream | merah muda menyala, merah anggur, lila, krem | |
+| admin console | konsol admin | |
+| single sign-on | single sign-on | The word IT teams say; “SSO” when the English says SSO. |
+| screen reader | pembaca layar | |
+| alt text | teks alt | |
+| procurement | bagian pengadaan | The department of a company. |
+| quote (a price) | penawaran harga | |
+| config file | file konfigurasi | |
+| entry (in a config file) | entri | “entri `grip`”. |
+| MCP client | klien MCP | |
+| but | tapi | “Tapi” at the start of a sentence; “tetapi” sounds like a letter from an office. |
+| formerly, was (of a renamed app) | sebelumnya | “Grok Build (sebelumnya Cursor)”. |
+| bar (of a presentation) | bar, bar presentasi | It is not the “toolbar” that captures: “Ambil di bar membuka toolbar”. |
+| add a watermark | memberi watermark | |
+| compress | mengompres, dikompres | Not “dikompresi”. |
+| click (verb) | mengeklik | Not “mengklik”; the bare verb is “klik”. |
+| scroll | scroll | “halaman yang di-scroll”, not “menggulir”. |
+| group company | perusahaan satu grup | |
+| crash (of an app) | tertutup tiba-tiba | “crash” stays in “laporan crash” and on the pages about bugs, where people search for it. |
+| I (the reader who asks) | aku | “Rekamanku dikirim ke mana?”; Grip's own "we" is “kami”. |
+| handover (between shifts) | handover | The word people say at work; “serah terima” in a title. |
+| works for me | di tempatku jalan | |
 
 ## Patterns
 
@@ -279,6 +416,8 @@ A macOS thing takes Apple's word; one of Grip's own things takes the word people
   Each item under “Pilih Loom kalau” completes the sentence, so it is a clause with no second “kalau”: “Timmu memakai Windows.”
 
 ## macOS names
+
+A permission name stands bare, with no quotation marks, as in English: “mengizinkan Rekaman Layar & Audio Sistem”.
 
 | English | Indonesian |
 | --- | --- |

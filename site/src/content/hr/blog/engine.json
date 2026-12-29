@@ -1,0 +1,293 @@
+{
+	"how-a-take-survives-a-power-cut": {
+		"title": "Kako snimka preživi nestanak struje",
+		"description": "Zašto se video nakon rušenja ne otvara, kako Grip to zaobilazi malim popisom koji zapisuje svake sekunde i što još nismo uspjeli testirati.",
+		"lede": "Nestane struje, a s njom se ugasi i Mac. Snimanje je trajalo već sat vremena. Kad se struja vrati, na disku je datoteka, i to velika, pa je taj sat sigurno u njoj. Dvaput klikneš na nju, a player je ne otvara. Slika je u redu. Nedostaje popis koji kaže gdje se što nalazi.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "list",
+				"title": "Popis na kraju",
+				"body": [
+					"MP4 datoteka ima dva dijela. Jedan su podaci, dugi niz komprimiranih slika ili zvuka. Drugi je popis onoga što je u podacima: sličica 1 počinje na ovom bajtu i ovoliko je duga, sličica 2 počinje tamo. Standard taj popis zove `moov` box. Bez njega player ne zna gdje jedna sličica završava, a sljedeća počinje.",
+					"Cijeli popis znaš tek kad imaš zadnju sličicu. Zato se obično zapiše kad pritisneš Stop. Ugasi li se Mac prije toga, popis se nikad ne zapiše i ostaje sat vremena dobrog videa koji nijedan program ne može pročitati."
+				]
+			},
+			{
+				"id": "fragments",
+				"title": "Kratak popis svake sekunde",
+				"body": [
+					"MP4 standard ima rješenje za to, zvano fragmenti. Zapišeš komadić videa i kratak popis za njega, pa idući komadić i njegov popis. Ako sve stane, svaki komadić koji je dobio popis i dalje se može pustiti.",
+					"Naše datoteke zapisuje Appleov `AVAssetWriter`, i radi upravo to ako ga zamoliš. Mi tražimo popis svake sekunde:",
+					{
+						"code": "/// Seconds between movie fragments: the most a crash can lose.\nconst FRAGMENT_SECS: f64 = 1.0;\n\nw.setMovieFragmentInterval(CMTime::with_seconds(FRAGMENT_SECS, 600));"
+					},
+					"Zaslon, kamera, tvoj mikrofon i zvuk samog Maca dobivaju svaki svoju datoteku, i sve se tako zapisuju. Umjesto toga mogli smo svaki put napraviti novu malu datoteku. Ali tri sata snimanja tada bi bila deseci tisuća datoteka, a takve se sporo kopiraju i sporo idu u sigurnosnu kopiju.",
+					"S mišem i tipkama je lakše. Idu u tekstualnu datoteku, po jedan redak za svaku radnju, a datoteka se osvježava četiri puta u sekundi. Ako je zadnji redak prekinut napola, Grip ga preskoči."
+				]
+			},
+			{
+				"id": "still",
+				"title": "Kad se ništa ne miče",
+				"body": [
+					"macOS šalje novu sliku samo kad se nešto na zaslonu promijeni. Pričaj deset minuta uz jedan slajd i nema ničega novog za zapisati. Nakon rušenja video bi završio na zadnjem pomaku, deset minuta prije nego tvoj glas.",
+					"Zato, dok zaslon miruje, Grip svakih pola sekunde ponovno zapisuje zadnju sliku. Datoteka i dalje raste i duga je koliko treba."
+				]
+			},
+			{
+				"id": "launch",
+				"title": "Što se dogodi kad ponovno otvoriš Grip",
+				"body": [
+					"Snimka koja završi kako treba dobije datoteku `project.json`. Pri pokretanju Grip traži snimke koje imaju video ili zvuk, a nemaju tu datoteku. To su one koje su prekinute.",
+					"Svaku datoteku čita od početka dok ne naiđe na nešto pokidano, pa je odreže do zadnje cijele sličice. Ako zadnji popis pokazuje iza kraja datoteke, Appleov čitač odbije sve, i jedna pokidana sekunda odnese sa sobom cijeli sat.",
+					"Zatim Grip sličice prekopira u običan MP4 s jednim potpunim popisom. Ništa se ne komprimira ponovno, pa je slika točno ona koja je snimljena. Pokidana datoteka zamijeni se tek kad kopija uspije. Ugasi li se Mac i usred popravka, sljedeće ga pokretanje napravi ispočetka.",
+					"Nakon toga snimka se otvori u uređivaču s retkom „Ova snimka je vraćena nakon što se Grip neočekivano zatvorio.”"
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Kako to testiramo",
+				"body": [
+					"Jedan test pokrene snimanje u zasebnom procesu, da mu otprilike tri i pol sekunde i ubije ga s `kill -9`. Proces nema priliku pospremiti za sobom. Ono što ostane mora se dati pustiti, i barem dvije sekunde moraju biti tu.",
+					"Drugi test namjerno pravi pokidane datoteke. Uzme prekinutu snimku i reže je opet: na rubu svakog boxa u datoteci, devet bajtova dublje, na pola i usred sličice. Nakon svakog reza pokrene popravak i broji. Svaka cijela sličica mora biti tu, i nijedna druga.",
+					"Tvoje izmjene imaju vlastiti test. Skripta u petlji sprema projekt, a mi je sto puta ubijemo u nasumičnom trenutku. Datoteka na disku mora biti stara ili nova verzija, nikad mješavina. To uspijeva jer Grip novu verziju zapiše u zasebnu datoteku, s `F_FULLFSYNC` natjera disk da to potvrdi i tek onda ih zamijeni."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Što ne možemo obećati",
+				"body": [
+					"Nikad u testu nismo iskopčali kabel. Kad padne samo Grip, macOS i dalje radi i dovrši zapisivanje onoga što mu je Grip predao. Kad nestane struje, to nitko ne učini. Da video stigne na disk, prepuštamo klasi `AVAssetWriter`, a nismo mjerili koliko može kasniti. „Otprilike sekunda” je dakle ono što znamo za rušenje. Nakon nestanka struje isti popravak radi s onim što je stiglo na disk, pa ti može nedostajati i više.",
+					"Slaba je točka i sam početak. Dok se ne zapiše prvi popis, nema se što popravljati.",
+					"A koliko su sitni pikseli tvog zaslona, Grip zabilježi kad zaustaviš snimanje, pa prekinuta snimka to nema. Popravak pretpostavlja da je riječ o glavnom zaslonu. Ako je snimljen zaslon druge vrste, automatski zum može krivo procijeniti veličinu teksta, pa te zumove možda poželiš namjestiti ručno.",
+					"Sve to živi na jednom disku. Ako crkne sam disk, ne možemo pomoći."
+				]
+			}
+		],
+		"related": [
+			"features/safe-takes",
+			"use/record-a-lesson",
+			"blog/one-time-map"
+		]
+	},
+	"one-time-map": {
+		"title": "Jedna karta vremena i titlovi koji ne bježe",
+		"description": "Titlovi nakon reza pobjegnu kad svaki dio uređivača računa za sebe. U Gripu svi pitaju jednu malu datoteku, a evo kako ona radi.",
+		"lede": "Izbaciš deset sekundi iz sredine i video je bolji. A onda titlovi iza reza kasne deset sekundi, pod krivom rečenicom. Zum koji je stajao na gumbu „Spremi” sad pokazuje prazan kut stranice. Svi su ostali ondje gdje su bili prije reza.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Gripov uređivač s otvorenim kratkim demom. U transkriptu su prekrižena dva „um” i jedan „ah”. Na vremenskoj liniji su četiri klipa s narančastom oznakom škara na svakom od tri reza, dva zuma iznad klipova te tipke i riječi u redovima ispod njih.",
+			"caption": "Tri reza, četiri klipa. Zumovi, tipke i riječi pomaknuli su se i zatvorili rupe."
+		},
+		"sections": [
+			{
+				"id": "clocks",
+				"title": "Dvije štoperice",
+				"body": [
+					"Montirani video ima dvije štoperice. „Klikni na Spremi” izgovoreno je minutu i pol nakon početka snimke, i to ostaje istina. Ali izrežeš li prije toga deset sekundi, gledatelj to čuje u 1:20. Ide li početak dvostrukom brzinom, čuje i prije.",
+					"Zato sve mora prijeći iz vremena snimke u vrijeme videa: titlovi, zumovi, tipke na zaslonu, tvoj glas. U uređivačima poput našeg svako od toga obično računa za sebe i dobije svoj bug. Datoteka s titlovima zaboravi na rezove. Mikrofon se razmakne od slike čim se rezova nakupi. Zumovi se pomaknu kad se klip produlji."
+				]
+			},
+			{
+				"id": "recording",
+				"title": "Sve čuva vrijeme snimke",
+				"body": [
+					"U Gripu ništa što dodaš ne zna kad će se prikazati u videu. Zum je spremljen kao „od 1:29 do 1:33 snimke”. Isto vrijedi za svaku riječ transkripta, svako zamagljeno područje, svaki klik i svaku pritisnutu tipku. Čak se i kliznik reprodukcije sprema tako.",
+					"Kad režeš, ništa se od toga ne mijenja. Mijenja se popis klipova, komada koji ostaju. Svaki ima početak i kraj u snimci te brzinu. Na slici gore ih je četiri, a prekrižene riječi i dalje su u transkriptu jer su i dalje u snimci."
+				]
+			},
+			{
+				"id": "map",
+				"title": "Karta",
+				"body": [
+					"Između tih dviju štoperica stoji mala datoteka `timemap.ts`. Da bi znala gdje se u videu nalazi koji klip, zbroji sve prije njega:",
+					{
+						"code": "for (const c of clips) {\n  outStarts.push(t)\n  t += (c.end - c.start) / c.speed\n}"
+					},
+					"Možeš je pitati dvije stvari. Da iscrta video na 0:45, Grip pita koji se trenutak snimke tu prikazuje. Da postavi titl, pita obrnuto: kad se prikazuje ova riječ? Odgovor na to može biti „nikad”, jer je izrezana. Ako je klip udvostručen, mjesta je više, i svaka kopija pokazuje svoje titlove, svoje efekte klika, svoje tipke i ono što je na njoj nacrtano.",
+					"Ovu datoteku pitaju i pregled i izvoz. Pitaju je i titlovi, `.srt` datoteka, zvuk, vremenska linija i AI agent koji montira video umjesto tebe. Na vrhu stoji komentar za one koji u ponoć dobiju pametnu ideju: „Ovo preslikavanje nikad nemoj ponovno pisati nigdje drugdje.”"
+				]
+			},
+			{
+				"id": "edges",
+				"title": "Uz sam rez",
+				"body": [
+					"„Nikad” se kod klikova pokazalo kao kriv odgovor. Kad klikneš, Grip može pokazati mali efekt koji traje oko pola sekunde. Recimo da izrežeš dio u kojem tražiš gumb, a rez završi treptaj nakon klika. Trenutak samog klika nestao je, pa je nestao i efekt, a u videu se stranica otvorila sama od sebe.",
+					"Od studenoga se ono što od efekta ostane nastavlja na snimci odmah iza reza. Isto vrijedi i za pritisnutu tipku.",
+					"Riječi trebaju drugo pravilo. Ako rez prođe kroz riječ, njezin se titl prikazuje samo ako se čuje više od polovice riječi. A kad iz rečenice izrežeš „um”, redak ostaje cijel.",
+					"Mora biti i brzo. Dok povlačiš rub klipa, sve na vremenskoj liniji u svakoj sličici dobiva novo mjesto. Zato karta ne ide klip po klip. Pogleda sredinu popisa, odluči u kojoj je polovici odgovor i tako sve dok ne stigne do njega. Isto kao kad tražiš ime u telefonskom imeniku."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Kako to testiramo",
+				"body": [
+					"Jedan test napravi 200 krugova nasumičnih rezova, brisanja i promjena brzine. Nakon svakog kruga unutar svakog titla odabere tri trenutka i pita kartu što se tu čuje. Mora biti riječ iz titla.",
+					"Za zvuk snimku sa sto kratkih bipova isjeckamo na 300 klipova. Svaki bip mora izaći unutar dvije milisekunde od mjesta koje mu odredi karta.",
+					"Imamo i izmišljeni projekt dug dva sata, s 500 klipova, 300 zumova i oko 20.000 riječi. Ako ponovni izračun svih njegovih mjesta traje 40 milisekundi ili više, test padne."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Gdje još zapne",
+				"body": [
+					"Glazbena podloga ne koristi kartu. Pjesma pripada videu, pa svira dalje dok ispod nje režeš sliku. Ako je udarac poravnat s klikom, rez prije tog mjesta pomakne klik, a udarac ostane gdje je bio."
+				]
+			}
+		],
+		"related": [
+			"features/keyboard-timeline",
+			"features/captions",
+			"glossary/ripple-delete",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"why-the-export-is-done-early": {
+		"title": "Zašto izvoz počne prije nego što pritisneš Izvezi",
+		"description": "Dok montiraš, Grip kodira video u komadima od dvije sekunde i ponovno koristi one koji još vrijede. Kako ih prepozna i kad mora početi ispočetka.",
+		"lede": "Minuta 4K videa sa 60 sličica u sekundi ima 3.600 slika. U našim testovima enkoder za video u Macu obradi ih oko 80 u sekundi. To je 45 sekundi gledanja u traku napretka za svaku minutu videa koji se činio gotovim. Zato Grip, kad je Mac na punjaču, počinje već dok montiraš.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "work",
+				"title": "Što zapravo čekaš",
+				"body": [
+					"Da izveze video, Grip iscrta svaku njegovu sličicu, s tapetom, zumom, kursorom i titlovima. Zatim svaka sličica ide u enkoder, dio Macova čipa koji slike pretvara u H.264 ili HEVC.",
+					"Probali smo pustiti više enkodera usporedno. Jedan ili četiri, ukupno je ostalo oko 80 sličica u sekundi u 4K, jer dijele isti hardver. Posao nismo mogli bitno skratiti. Mogli smo ga samo početi ranije."
+				]
+			},
+			{
+				"id": "pieces",
+				"title": "Komadi od dvije sekunde",
+				"body": [
+					"Promijeni jedan titl u videu od deset minuta i gotovo je sve isto kao prije. Želiš zadržati stari izvoz i zamijeniti samo ono što se promijenilo. Ali većina sličica u videu spremljena je otprilike ovako: „ista kao susjedna, osim ovdje”, a neke se oslanjaju na sličice s obje strane. To su [B-sličice](glossary/b-frame). Izvadiš li komad iz sredine, može ostati bez sličica na koje se oslanja.",
+					"Zato Grip video radi u komadima od dvije sekunde. Svaki komad počinje sličicom spremljenom u cijelosti i ništa se u njemu ne oslanja na sličicu izvan njega. Gotovi komadi idu u konačnu datoteku jedan za drugim, prekopirani bajt po bajt."
+				]
+			},
+			{
+				"id": "name",
+				"title": "Kako zna da je komad još dobar",
+				"body": [
+					"Mogli smo pratiti tvoje izmjene: pomaknut je zum, pa su ova tri komada zastarjela. Ali zaboraviš li samo jedan slučaj, netko izveze video s prošlotjednim titlom.",
+					"Umjesto toga komad dobiva ime po onome što se u njemu vidi. Za svaku njegovu sličicu Grip zapiše sve što će biti nacrtano: koji trenutak snimke, gdje je kamera, koje su riječi na zaslonu. Doda postavke enkodera i datoteke iz kojih čita te sve to pretvori u kratak otisak, SHA-256 hash.",
+					{
+						"code": "for (let i = from; i < to; i++) {\n  const { t, ...scene } = sceneAt(p, i / fps)\n  parts.push(JSON.stringify([scene, motionAt(p, i / fps) ?? 0], steady))\n}"
+					},
+					"`sceneAt` kaže kako sličica izgleda. `t` koji vraća vrijeme je kad se ta sličica prikazuje u videu, i namjerno ga izbacujemo. Izreži prve dvije sekunde i svaki se kasniji komad prikazuje dvije sekunde ranije, ali s istim slikama. Ime mu se nije promijenilo, pa ga Grip ponovno koristi.",
+					"Promijeni marginu oko prozora i svaka sličica izgleda drukčije. Tada su sva imena nova i sve se radi ispočetka."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Kad radi",
+				"body": [
+					"Posao kreće tri sekunde nakon što se spremi zadnja izmjena, u prozoru koji nikad ne vidiš. Koristi postavke zadnjeg izvoza. Ako je to bio GIF ili je imao ograničenje veličine, napravi verziju koju bi koristio link za dijeljenje.",
+					"Miče se s puta dok snimaš, izvoziš ili puštaš pregled. Staje i kad Mac radi na bateriji ili se zagrije. Gotovi komadi ostaju na disku.",
+					"Kad pritisneš Izvezi, Grip potraži ime svakog komada, uzme one koje ima i kodira ostale. Zvuk se ovako ne dijeli. Promijeni bilo što u njemu i cijeli se radi ponovno. To ide oko 90 puta brže od reprodukcije, pa videu od deset minuta treba oko sedam sekundi."
+				]
+			},
+			{
+				"id": "warm",
+				"title": "Komadi koji su izgledali lošije",
+				"body": [
+					"Kad smo komade sastavljali, oni napravljeni nakon izmjene ispali su lošiji od ostalih. Koliko će detalja potrošiti na sličicu, enkoder dijelom odlučuje prema onome što je dosad vidio. Naš je bio uključen usred videa i nije vidio ništa. Trošio je premalo, i to je trajalo 14 sekundi.",
+					"Sad dobiva zalet. Prije nego što enkoder napravi komad iz sredine, dobije osam sekundi ispred njega, a taj dio bacimo. Rezultat uspoređujemo s videom napravljenim odjednom, pomoću VMAF-a, ocjene od 0 do 100 koja kaže koliko video izgleda kao original. Razlika među njima je unutar 0,05."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kad ipak kreće ispočetka",
+				"body": [
+					"Komadi stoje na čvrstoj mreži, po jedan svake dvije sekunde od početka videa. Izrežeš li 1,3 sekunde, sve iza reza padne između crta i ti se komadi svi rade ponovno. Nova mreža kod svakog klipa to bi riješila. Još to nismo napravili.",
+					"GIF kreće od nule kad pritisneš Izvezi, a tako i video s [ograničenjem veličine](features/file-size).",
+					"Komadi zauzimaju i mjesto. Grip ih čuva do 20 GB, baca one koje najdulje nije koristio i prestaje dodavati nove kad na disku ostane zadnjih 20 GB. Nova verzija Gripa počinje bez ijednog, jer sličicu možda crta drukčije."
+				]
+			}
+		],
+		"related": [
+			"glossary/b-frame",
+			"features/every-format",
+			"features/file-size",
+			"blog/one-time-map"
+		]
+	},
+	"why-screen-recordings-look-washed-out": {
+		"title": "Zašto snimke ekrana izgledaju isprano",
+		"description": "Pratimo jednu sivu od zaslona preko datoteke do web stranice i nalazimo oznaku koja je posvjetljuje. Uz popravak koji smo u studenome pustili pa povukli.",
+		"lede": "Stavi svoju aplikaciju i njezinu snimku jednu do druge. Siva u bočnoj traci na videu je svjetlija. Crno je i dalje crno, bijelo je i dalje bijelo, a sve između kao da je prošlo kroz jedno pranje previše. Boju nitko nije dirao.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "label",
+				"title": "Broj i oznaka",
+				"body": [
+					"Sivi piksel spremljen je kao broj. Uzmimo 128, otprilike na pola puta između crne na 0 i bijele na 255.",
+					"Sam broj ne kaže koliko piksel treba biti svijetao. To ovisi o krivulji, a ima ih više. Aplikacije na tvom zaslonu uglavnom koriste onu koja se zove sRGB. Video ima svoju, iz standarda BT.709. Zato video datoteka nosi oznaku koja kaže za koju su krivulju njezini brojevi.",
+					"Krivulje se sastaju na crnoj i bijeloj, a između ne. Stavi videu krivu oznaku i player svaku sivu učini malo svjetlijom ili tamnijom nego što je bila. Kad sve posvijetle, video izgleda isprano."
+				]
+			},
+			{
+				"id": "capture",
+				"title": "Kriva oznaka na samom početku",
+				"body": [
+					"Na Macu sliku zaslona daje Appleov ScreenCaptureKit. Daje nam točne brojeve s krivom oznakom. Tvojih 128 stiže kao 128, s oznakom BT.709. Spremi li se tako, QuickTime povjeruje oznaci i pokaže 139.",
+					"Zato Grip svakoj sličici prije spremanja oznaku promijeni u sRGB. Brojevi ostaju kakvi jesu.",
+					"Snimke napravljene prije tog popravka i dalje imaju staru oznaku, a mi se ne vraćamo mijenjati tvoje datoteke. Kad se takva pusti u Gripu, svaki piksel na grafičkom čipu prođe kroz ovo:",
+					{
+						"code": "let linear = select(pow((s + 0.055) / 1.055, vec3f(2.4)), s / 12.92, s <= vec3f(0.04045));\nreturn pow(linear, vec3f(1.0 / 1.961));"
+					},
+					"Prvi redak skida krivulju sRGB. Drugi poništava onu kojom macOS prikazuje BT.709, a to je broj na potenciju 1,961. Uđe 139, izađe 128."
+				]
+			},
+			{
+				"id": "export",
+				"title": "Popravak koji smo povukli",
+				"body": [
+					"Ako je poštena oznaka upalila kod snimki, trebala bi i kod izvoza. Zato smo 2. studenoga, u verziji 0.28.1, i izvoze označili kao sRGB. U opisu verzije pisalo je „Boje ostaju točne i u QuickTimeu više ne izgledaju isprano.” U QuickTimeu je to bila istina.",
+					"A onda su na nekim web stranicama tamni dijelovi videa pocrnjeli. Stranica koja primi tvoj video obično radi vlastitu kopiju i hoće je u BT.709. Pročitala je našu oznaku, vidjela sRGB i pretvorila boje. Tamnosiva 17 izašla je kao 7, a to je gotovo ništa.",
+					"Video tu oznaku ima na dva mjesta, jednom u datoteci i jednom u samom video streamu. Promijenili smo bili samo onu u datoteci. Ni promjena druge ne pomaže, jer neke stranice čitaju nju i svejedno pretvaraju.",
+					"Zato od verzije 0.44, od 19. studenoga, naši izvozi na oba mjesta kažu BT.709, a brojevi su i dalje oni s tvog zaslona. Strogo uzevši, ta je oznaka kriva. Ali to je i ona koju web stranice ne diraju.",
+					"To ima cijenu. QuickTime opet posvijetli sive, pa 136 izgleda kao 146, kao i kod drugih videa s weba. Radije to nego crne sjene. Player video samo prikaže svjetlijim, a datoteka je i dalje u redu. Kad ga stranica pretvori, tamni detalji nestanu iz njezine kopije."
+				]
+			},
+			{
+				"id": "missing",
+				"title": "Kad oznaka otpadne",
+				"body": [
+					"Video može izblijedjeti i iz drugog razloga. Klipove u našem README-u smanjimo prije nego što ih tamo stavimo, a tim se korakom oznaka izgubi. Preglednik koji na videu ne nađe oznaku pretpostavi BT.709, pa bi naši tamni prozori posivjeli, iako su originali u redu. Skripta koja radi te klipove vrati im oznaku.",
+					"Ako tvoje snimke izblijede tek nakon što prođu kroz neki drugi alat, najprije provjeri ovo. Oznaka se lako izgubi, a nitko te ne upozori."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Kako to testiramo",
+				"body": [
+					"Jedan test napravi sivu 128 s krivom oznakom, onako kako je predaje macOS, i snimi je. U datoteci mora pisati 128, i mora pisati sRGB.",
+					"Drugi izveze tri boje: sivu iz stare snimke, sivu iz nove i čistu crvenu. Svaka se mora vratiti najviše tri koraka od one od koje je krenula, s oznakom BT.709."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Što još ne štima",
+				"body": [
+					"Izvoz u QuickTimeu izgleda malo svjetlije nego u Gripu. Ne znamo za oznaku koja je ondje točna, a sigurna na svakoj web stranici.",
+					"Grip uz to snima u sRGB-u, a mnogi Macovi zasloni mogu prikazati jače boje nego što u sRGB stane. Taj veći raspon zove se [Display P3](glossary/display-p3). Ako tvoja aplikacija ima vrlo živu boju za isticanje, u snimci ona izgubi dio snage. Slike zaslona je zadrže."
+				]
+			}
+		],
+		"related": [
+			"glossary/display-p3",
+			"guides/youtube-export-settings",
+			"features/every-format"
+		]
+	}
+}

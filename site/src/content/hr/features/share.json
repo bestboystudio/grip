@@ -1,0 +1,349 @@
+{
+	"file-size": {
+		"title": "Zadaj veličinu i video stane ispod nje",
+		"description": "Izvezi video na Macu ispod 20 MB, ili ispod 5, 10 ili 15. Prvo odaberi ograničenje veličine. Bez ograničenja ide do 4K pri 60 fps.",
+		"lede": "Polje za prijenos prima 10 MB, a datoteka ima 61. Zato izvezeš ponovno, manje, i dobiješ 14. Pa 11. U Gripu ograničenje odabereš prije izvoza i ono što izađe stane ispod njega. Ako je video za to predug, izbornik to kaže odmah i ne čekaš ni na što.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kako zadati ograničenje",
+				"body": [
+					{
+						"steps": [
+							"U uređivaču pritisni `⇧⌘E`.",
+							"Pod „Ograničenje veličine” odaberi 5, 10, 15 ili 20 MB.",
+							"Ako nešto mora popustiti, pojavi se redak, pa ga pogledaj. Piše u kojoj veličini izlazi video, a i broj sličica u sekundi ako padne.",
+							"Spremi video u mapu ili ga kopiraj."
+						]
+					},
+					"Idući put `⌘E` ponovi isti izvoz, zajedno s ograničenjem. Uz H.264 stane otprilike ovoliko:",
+					{
+						"table": {
+							"head": ["Granica", "1080p ostaje do", "Uopće stane do"],
+							"rows": [
+								["5 MB", "39 sekundi", "2 min 45 s"],
+								["10 MB", "1 min 20 s", "5 i pol minuta"],
+								["15 MB", "2 minute", "8 min 20 s"],
+								["20 MB", "2 min 40 s", "11 minuta"]
+							]
+						}
+					},
+					{
+						"list": [
+							"**Treba ti još malo?** Prebaci kodek na HEVC. Tada 1080p potraje otprilike 40 posto dulje, ali stariji playeri ne mogu otvoriti datoteku.",
+							"**Želiš ga samo zalijepiti?** „Kopiraj” na prozorčiću nakon snimanja napravi MP4 ispod 20 MB i ništa te ne pita."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kome će dobro doći",
+				"body": [
+					{
+						"list": [
+							"[**Korisnička podrška**](for/support). Dobavljačev obrazac za tikete prima 10 MB. Priložiš 50 sekundi greške i već prva datoteka prođe.",
+							"[**Autori videa**](for/creators). Onaj u 4K pri 60 fps ide na tvoj kanal. Mali ide prijatelju koji uvijek nađe tipfeler. Pokreneš oba izvoza i režeš dalje.",
+							"[**Programeri**](for/developers). Na besplatnom planu GitHuba video u pull requestu smije imati 10 MB. Namjestiš to jednom i otad `⌘E` radi datoteku koju GitHub prima. [Popisana su i ostala ograničenja](guides/github-pull-request-video-size).",
+							"[**Testeri i QA**](for/qa). Test izdržljivosti trajao je sat vremena, a sat vremena ne stane u 20 MB. Namjesti [brzinu 8×](features/speed) i to je sedam i pol minuta, a toliko stane."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kako radi iznutra",
+				"body": [
+					"Grip popušta što manje može. Prvo video dobije manje bitova. Zatim sa 60 sličica u sekundi padne na 30, a tek se onda smanjuje slika, sve do 360p.",
+					"Postoji granica nakon koje više ne uzima bitove. Ispod nje se tekst pretvori u kašu čim skrolaš, a manju oštru sliku lakše je čitati.",
+					"Cilja 10 posto ispod ograničenja, jer enkoder ne pogodi uvijek kamo ga usmjeriš. Ako je datoteka i dalje prevelika, radi se ponovno s manje, najviše dvaput.",
+					"To može trajati dulje od običnog izvoza. Kad je Mac na struji, hladan i ima mjesta na disku, Grip [priprema video u stankama dok montiraš](blog/why-the-export-is-done-early), pa dio može biti gotov kad zatražiš izvoz. Uz ograničenje svaka sekunda ovisi o tome koliko traje cijeli video, pa izvoz mora krenuti od nule.",
+					"Vlastiti broj ne možeš upisati, a popis staje na 20 MB. Ograničenje datoteku nikad ni ne povećava. Ako klip izađe s 3 MB, ostaje na 3 MB."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "A ako je video predug za ograničenje?",
+				"answer": "Izbornik to kaže. Možeš ga skratiti, ubrzati spori dio ili poslati [link](features/share-links), za koji ograničenje ne vrijedi."
+			},
+			{
+				"question": "Moram li znati što je kodek?",
+				"answer": "Ne moraš. H.264 je već odabran i radi svugdje. HEVC datoteke su otprilike trećinu manje, za one koji znaju da ih druga strana može otvoriti."
+			},
+			{
+				"question": "Mogu li stvarno izvesti 4K pri 60 fps?",
+				"answer": "Možeš, bez zadanog ograničenja. H.264 staje na 4096 piksela po stranici, pa odaberi HEVC ako je video širi od toga."
+			},
+			{
+				"question": "Koliko stoji?",
+				"answer": "Ništa, ni u jednoj veličini, i nema vodenog žiga. Treba ti Mac s čipom Apple silicon i macOS 15 ili noviji."
+			}
+		],
+		"related": [
+			"guides/video-size-limits",
+			"guides/how-to-make-a-screen-recording-smaller-on-mac",
+			"glossary/bitrate"
+		],
+		"audiences": ["support", "creators", "developers", "qa"]
+	},
+	"gif-export": {
+		"title": "GIF koji čuva boje i poštuje ograničenje",
+		"description": "Pretvori snimku zaslona u GIF aplikacijom za Mac koja pita koliko smije biti velik. Dobiješ kvalitetan GIF ispod 10 MB koji se ponavlja i ne treperi.",
+		"lede": "Sličica GIF-a može imati 256 boja. Tvoja aplikacija ima ih nešto više. Zato GIF treperi, sjene se pretvore u prstenove, a stranica datoteku ionako odbije jer ima 38 MB. Grip bira nove boje kad se prizor promijeni i u međuvremenu ih drži mirnima. Ti kažeš koliko megabajta smije imati, a slika se tome prilagodi.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kako ga napraviti",
+				"body": [
+					{
+						"steps": [
+							"Zaustavi snimanje. Iskoči prozorčić sa snimkom.",
+							"Na prozorčiću klikni „GIF”. Dobiješ 720p sa 15 sličica u sekundi, ispod 10 MB.",
+							"Zalijepi ga. Već je kopiran."
+						]
+					},
+					"Ako želiš birati više od toga, klikni „Uredi”, pritisni `⇧⌘E` i postavi format na GIF.",
+					{
+						"list": [
+							"**Ograničenje veličine** može biti 5, 10, 15 ili 20 MB, ili „Nema”.",
+							"**Ponavljanje** ide beskonačno, jednom, dvaput ili triput.",
+							"**Broj sličica u sekundi** ide od 10 do 30. Za obrazac ili izbornik 10 je sasvim dobro, a slika može biti veća.",
+							"**Dulje od minute?** Izbornik upozori da će GIF biti velik i spor. Vjeruj mu i pošalji MP4."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kome će dobro doći",
+				"body": [
+					{
+						"list": [
+							"[**Održavatelji open source projekata**](for/open-source-maintainers). Netko otvori tvoj README i da mu četiri sekunde. Demo se dotad već vrti i stane u [10 MB koliko GitHub prima](guides/github-readme-video-size).",
+							"[**Programeri**](for/developers). Bug je izbornik koji se prerano zatvara. U pull requestu se zatvara iznova i iznova, a reviewer ne mora pritisnuti play.",
+							"[**Autori dokumentacije**](for/docs-writers). Korak 3 glasi „odvuci stupac preko ruba”, a to iz rečenice nitko ne shvati. Sad se odmah pokraj to povlačenje stalno ponavlja.",
+							"[**Dizajneri**](for/designers). Zaglavlje prelazi iz breskvine u ružičastu. U GIF-u i dalje prelazi glatko, ondje gdje inače nastane pet pruga."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kako radi iznutra",
+				"body": [
+					"Najveći je posao odabrati boje. Grip drži jedan skup boja sve dok odgovara onome na zaslonu. Kad prijeđeš na drugu stranicu ili se pojavi boja koje u skupu nema, napravi novi. Dok tipkaš u neko polje ništa se ne mijenja, pa ništa ni ne treperi.",
+					"Jednobojne plohe, kao bijela stranica ili siva bočna traka, prve dobiju svoju točnu boju. Gradijenti se miješaju od sitnih točkica u stalnom uzorku. Točkicu koja miruje ne treba spremati ponovno, a Grip sprema samo dio slike koji se promijenio. Tri sekunde tvog čitanja ne teže gotovo ništa.",
+					"Da pogodi veličinu, Grip prvo cijeli GIF napravi sasvim malim, u 240p, i izvaže ga. Ne može izmjeriti samo početak, jer se snimke zaslona mijenjaju na mahove. Deset sekundi ništa, a onda skrolaš kroz galeriju fotografija. Nakon probe sliku napravi onoliko veliku koliko ograničenje dopušta.",
+					"I ovdje su tamne sjene prije izlazile u prstenovima. Boje smo zaokruživali pregrubo, a sad više ne.",
+					"Zvuka nema, jer ga ni format nema. Vlastitu veličinu ne možeš upisati ni boje ugađati. A ako bi se slika morala smanjiti ispod 120 piksela, Grip stane i kaže ti da skratiš klip."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "GIF ili MP4?",
+				"answer": "GIF za nekoliko sekundi koje se trebaju vrtjeti a da nitko ne pritisne play. MP4 za sve dulje od minute ili s tvojim glasom."
+			},
+			{
+				"question": "Mogu li napraviti GIF od videa koji već imam?",
+				"answer": "Možeš. Otvori MP4 ili MOV u Gripu i izvezi ga kao GIF."
+			},
+			{
+				"question": "Zašto je moj GIF manji od 720p?",
+				"answer": "Morao je, da ostane ispod ograničenja. Grip smanji sliku, a broj sličica i boje ne dira. Izreži nekoliko sekundi i bit će veći."
+			},
+			{
+				"question": "Je li besplatan i radi li na mom Macu?",
+				"answer": "Besplatan je, i za posao. Radi ako tvoj Mac ima Apple silicon i macOS 15 ili noviji."
+			}
+		],
+		"related": [
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif",
+			"guides/mac-screen-recorders-that-make-gifs"
+		],
+		"audiences": ["open-source-maintainers", "developers", "docs-writers", "designers"],
+		"others": ["export"]
+	},
+	"share-links": {
+		"title": "Link koji tvoj tim može komentirati",
+		"description": "Pošalji snimku s Maca kao link. Ljudi je gledaju u pregledniku i ostavljaju komentare na točnom trenutku videa, a račun im ne treba.",
+		"lede": "„Negdje na sredini, ono plavo.” Takav komentar dobiješ na datoteku od devet minuta. Idući put, kad zaustaviš snimanje, klikni „Link”. Čim je video gotov, adresa je kopirana i možeš je zalijepiti dok prijenos još traje. Tko je otvori, može staviti komentar na točnu sekundu i na ono plavo.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kako ga poslati",
+				"body": [
+					{
+						"steps": [
+							"Zaustavi snimanje i klikni „Link” na prozorčiću sa snimkom.",
+							"Prvi put se jednom prijavi u pregledniku. Prijava ide preko Googlea ili koda koji stigne e-mailom, pa nema nove lozinke.",
+							"Zalijepi link. Ako ga netko otvori prerano, stranica pokazuje dokle je stigao prijenos.",
+							"Kasnije otvori stranicu i pročitaj što su napisali."
+						]
+					},
+					{
+						"list": [
+							"**U uređivaču** je to „Podijeli”, pa „Napravi link”. Ondje biraš između „Svatko tko ima link” i „Privatni link”.",
+							"**Privatni link** je za tvoj tim i za ljude kojima pošalješ točno tu adresu. Prvi link snimke druge je vrste, osim ako u uređivaču odabereš „Privatni link”. Nakon toga je novi link na video privatan koliko i najnoviji koji projekt još ima, i kad ga radiš s prozorčića. Ako ne ostane nijedan ili prijenos najnovijeg ne uspije, Grip gleda što je bilo zadnje: link koji napraviš, makar i na sam projekt, ili izbor pod „Vidljivost”. „Podijeli” pokazuje koju ćeš vrstu dobiti prije nego što link napraviš. Ako link kasnije učiniš privatnim, dobije novu adresu, a stara prestane raditi.",
+							"**Nestao je Wi-Fi?** Prijenos se nastavlja gdje je stao, čak i ako u međuvremenu zatvoriš Grip.",
+							"**Da pošalješ sam projekt**, u „Podijeli” koristi karticu Projekt. Drugoj osobi treba Grip. Dobiva i sirovu snimku: ono što izrežeš, ono [pod maskom](features/video-blur) i tipke koje pritisneš, osim u poljima za lozinku."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kome će dobro doći",
+				"body": [
+					{
+						"list": [
+							"[**Dizajneri**](for/designers). „Razmak ne valja.” Komentar stoji na 0:42, na lijevom rubu pločice s cijenom, pa ne moraš odgovarati i pitati gdje.",
+							"[**Timovi na daljinu**](for/remote-teams). Vanjski suradnik je devet sati ispred i nema pristup nijednom tvom alatu. Pogleda video uz doručak i ostavi dva komentara, a nitko ga ne mora pozivati.",
+							"[**Product manageri**](for/product-managers). Tiket od prošlog mjeseca još vodi na bug. Zamoliš agenta da [snimi popravak](features/agent-demos) u web aplikaciji i stavi ga pod isti link. Sad stari tiket pokazuje novi video.",
+							"[**Prodaja**](for/sales). Prikaz korak po korak ode u četvrtak, a u petak ima četiri gledanja. Gledanja tvog tima ne broje se, dakle netko s druge strane gleda.",
+							"[**Timovi koji ne smiju ništa slati u oblak**](for/privacy-first-teams). Većina tvojih snimki nikad ne napusti Mac. Ova smije, pa u uređivaču napraviš privatni link. Do tog klika ništa nikamo ne ide."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kako radi iznutra",
+				"body": [
+					"Grip prvo napravi MP4 i za njega dobije adresu od bestboy.dev. Kopira adresu i tek onda počne prijenos. Dijeljenje videa čini se sporim zbog čekanja na prijenos, pa ovdje link dolazi prvi.",
+					"Prenose se video s naslovom i imenom datoteke, njegova duljina i veličina te jedna sličica za pregled. Demo koji snimi agent nosi i svoja poglavlja i GIF. Transkript ostaje na tvom Macu.",
+					"Linkovi su besplatni dok je Grip u ranom pristupu. Imaš 25 prijenosa mjesečno, svaki do 2 GB, a link traje 90 dana. Podijeljeni projekt broji se kao prijenos. Gledanja i komentari nemaju ograničenje.",
+					"U Gripu nema brojača tih 25. Izostavili smo ga da nitko ne važe isplati li se snimku podijeliti. Ako ih ipak potrošiš, linkovi i dalje rade, a Grip ti kaže datum kad se prijenosi opet otvaraju.",
+					"Link nema lozinku, a gledanja su broj bez imena. Uređivač pokazuje koliko ima komentara, ali čitaš ih na stranici. A ako video promijeniš ručno, „Novi link” daje novu adresu. Samo agent može staviti novi video pod staru."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Mora li se druga osoba registrirati?",
+				"answer": "Ne mora, ni za gledanje ni za komentiranje. Prijavljuješ se jedino ti."
+			},
+			{
+				"question": "Mogu li povući link?",
+				"answer": "Možeš. U uređivaču otvori „Podijeli” i klikni „Obriši link”."
+			},
+			{
+				"question": "A ako mi treba dulje od 90 dana?",
+				"answer": "Snimka je i dalje na tvom Macu, pa iz nje možeš napraviti novi link. Za nešto što mora stajati godinama, izvezi datoteku i stavi je na svoju stranicu."
+			},
+			{
+				"question": "Mogu li dijeliti bez ikakvog prijenosa?",
+				"answer": "Možeš. „Kopiraj” na prozorčiću kopira MP4 [ispod 20 MB](features/file-size), a ti ga zalijepiš gdje želiš."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"guides/screen-recorders-with-share-links",
+			"use/send-a-private-link"
+		],
+		"audiences": ["designers", "remote-teams", "product-managers", "sales", "privacy-first-teams"],
+		"others": ["links"]
+	},
+	"private-by-design": {
+		"title": "Što ostaje na tvom Macu, a što ne",
+		"description": "Offline program za snimanje zaslona na Macu, bez računa za snimanje i montažu. Pogledaj što ide na internet i kada te kako isključiti telemetriju.",
+		"lede": "Sigurnosni tim želi znati kamo idu snimke, i to u jednoj rečenici. Evo je: ostaju na Macu na kojem nastanu, sve dok netko neku ne podijeli. Grip snima, montira, piše titlove i uklanja pozadinu baš ondje. Na internet se spaja zbog još nekoliko stvari, i svaka je u tablici niže.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Što isključiti",
+				"body": [
+					{
+						"steps": [
+							"U Gripu pritisni `⌘,` da otvoriš Postavke.",
+							"Isključi „Dijeli statistiku upotrebe”.",
+							"Preskoči prijavu. Treba ti samo za linkove."
+						]
+					},
+					{
+						"list": [
+							"**Da se ne pošalje nijedna brojka**, postavi `DO_NOT_TRACK=1` prije nego što se Grip prvi put pokrene. Statistika je uključena dok ne kažeš ne.",
+							"**Redak u profilu shella** vrijedi samo kad Grip pokreneš iz tog shella. Ako ga otvaraš iz Docka, postavi varijablu za cijelu sesiju prijave ili koristi prekidač.",
+							"**Titlovi traže jedno preuzimanje.** Model za govor ima oko 670 MB i stiže kad prvi put zatražiš transkript. Nakon toga titlovi rade i u avionu."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kome će dobro doći",
+				"body": [
+					{
+						"list": [
+							"[**Timovi koji ne smiju ništa slati u oblak**](for/privacy-first-teams). Dijeliš 40 Macova i ne želiš na svakom otvarati Postavke. Pri pripremi postavi `DO_NOT_TRACK=1` za sesiju prijave i nijedan neće slati statistiku upotrebe.",
+							"[**Programeri**](for/developers). Web stranici o ovome ne moraš vjerovati. Kod je [na GitHubu](https://github.com/bestboystudio/grip), a `electron/usage.ts` je datoteka koja šalje statistiku. Kreni odatle.",
+							"[**Korisnička podrška**](for/support). U snimci je adresa kupca. [Prekriješ je](features/video-blur) i video izrežeš na svom laptopu, a u oblaku nema kopije koju bi trebalo dodati na popis mjesta s njegovim podacima.",
+							"[**Nastavnici**](for/teachers). Snimiš radni listić i staviš datoteku na školski disk. To je 28 učenika i jedan nastavnik, a nitko od njih ne otvara novi račun."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Što ide na internet i kada",
+				"body": [
+					{
+						"table": {
+							"head": ["Što", "Kada", "Kamo"],
+							"rows": [
+								["Provjere ažuriranja, s nasumičnim ID-em, i preuzimanja", "Pri pokretanju, pa otprilike svaka četiri sata", "`github.com`"],
+								["Model za govor", "Jednom, za prvi transkript koji zatražiš ti ili tvoj agent", "`huggingface.co`"],
+								["Statistika upotrebe", "Dok koristiš Grip, osim ako je isključena", "`bestboy.dev`"],
+								["Tvoj račun", "Pri prijavi i odjavi te svaki put kad uz prijavljen račun otvoriš snimku u uređivaču", "`bestboy.dev`"],
+								["Video ili projekt koji dijeliš, s naslovom i jednom sličicom", "Kad ti ili tvoj agent napravite link. Prekinuti prijenos nastavlja se kad se Grip opet otvori", "`bestboy.dev`"],
+								["Promjene linka te broj gledanja i komentara", "Kad promijeniš tko smije gledati, obrišeš link ili otvoriš „Podijeli”", "`bestboy.dev`"],
+								["Komentari na linku", "Kad ih tvoj agent čita ili na njih odgovara", "`bestboy.dev`"],
+								["Projekt koji ti netko pošalje", "Kad njegov link otvoriš u Gripu", "Adresa iz njegova linka"],
+								["Stranica koju tvoj agent snima", "Dok je snima", "Ta stranica"]
+							]
+						}
+					},
+					"Statistika upotrebe su brojke. Jedna kaže da je snimanje završilo, koliko je trajalo i je li kamera bila uključena. Druga kaže da je izvezen GIF. Broje se i dani u kojima koristiš Grip i koraci postavljanja do kojih dođeš. Uz to idu verzija Gripa i macOS-a te tvoj račun ako je prijava aktivna, a inače nasumični ID. Imena datoteka, putanje i ono što je na slici ne idu.",
+					"Kad je isključiš, posljednja brojka to javi, bez ID-a, a ID se obriše.",
+					"Za ažuriranja nema prekidača, a `DO_NOT_TRACK` ih ne zaustavlja. Bolje da ti to kažemo ovdje nego da to nađeš u zapisu vatrozida.",
+					"Izvještaji o rušenju ostaju u mapi na tvom Macu i Grip ih nikad ne šalje. Ako spojiš agenta, on i Grip razgovaraju na tvom Macu. Što njegova aplikacija šalje svom proizvođaču, stvar je između tebe i njih."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Mogu li ga koristiti sasvim bez interneta?",
+				"answer": "Možeš, za snimanje, montažu i izvoz. Ako želiš titlove, model za govor preuzmi dok imaš internet. Za linkove, naravno, treba veza."
+			},
+			{
+				"question": "Gdje su točno moje datoteke?",
+				"answer": "Snimke su u `~/Movies/Grip`. Grip uz to čuva posljednjih stotinu tvojih slika zaslona u svojoj mapi unutar Application Support, i originale onih po kojima crtaš."
+			},
+			{
+				"question": "A video koji ipak podijelim?",
+				"answer": "Na bestboy.dev je, a link radi 90 dana ili dok ga ne obrišeš. Ako podijeliš projekt, s njim ide i sirova snimka. Pojedinosti su na stranici [Linkovi za dijeljenje](features/share-links)."
+			},
+			{
+				"question": "Koristi li uklanjanje pozadine server?",
+				"answer": "Ne koristi. macOS sam zna naći osobu na slici, a Grip to iskoristi."
+			},
+			{
+				"question": "Na čemu Grip radi?",
+				"answer": "Na Macovima s čipom Apple silicon, uz macOS 15 ili noviji. Besplatan je i open source."
+			}
+		],
+		"related": [
+			"use/record-what-cannot-leave",
+			"guides/screen-recorders-that-keep-video-on-your-mac",
+			"glossary/on-device"
+		],
+		"audiences": ["privacy-first-teams", "developers", "support", "teachers"],
+		"others": ["storage"]
+	}
+}

@@ -1,0 +1,244 @@
+{
+	"color-banding": {
+		"title": "Color banding",
+		"description": "Garis-garis di peralihan warna yang seharusnya halus. Kenapa gradien dan bayangan gelap jadi bergaris di video, dan cara menghilangkannya.",
+		"lede": "Color banding terjadi saat peralihan warna yang halus berubah jadi garis-garis. Kamu pasti pernah melihatnya di film yang gelap, saat seseorang mengarahkan senter ke tembok dan cahayanya dikelilingi lingkaran-lingkaran.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Kenapa gradienmu bergaris",
+				"body": [
+					"Kebanyakan video punya [220 tingkat kecerahan](blog/why-gradients-break-into-rings) di antara hitam dan putih. Latar belakang yang gelap mungkin hanya memakai sepuluh di antaranya. Rentangkan yang sepuluh itu di layar selebar 2.000 piksel, dan masing-masing jadi garis selebar 200 piksel.",
+					"Latar belakang yang terang juga bertingkat-tingkat, tapi kamu tidak melihatnya. Selisih satu tingkat yang sama terasa jauh lebih besar di warna gelap.",
+					"Sering kali garisnya baru muncul setelah diekspor. Editor bisa menyembunyikan tingkat-tingkat itu di bawah noise yang halus sekali. Saat diekspor, ukuran file harus dihemat, jadi noise-nya dibuang, dan garis-garisnya kembali. Lihat file jadinya sebelum kamu mengunggahnya, jangan hanya pratinjaunya."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Yang membantu, di Grip dan di aplikasi lain",
+				"body": [
+					"Pilih [latar belakang](features/backgrounds) yang lebih terang, atau gradien yang kedua warnanya lebih berjauhan. Tingkat yang bisa dipakai jadi lebih banyak, dan setiap garisnya makin tipis.",
+					"Bayangan juga bisa begitu. Bayangan kami dulu lebar dan samar, lalu pecah jadi lingkaran-lingkaran. Sekarang bayangannya sempit."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Color banding di GIF",
+				"body": [
+					"Video bisa mencampur jutaan warna. GIF punya [paling banyak 256](glossary/gif-palette), jadi di sana peralihan warna jauh lebih cepat pecah."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Apakah bitrate yang lebih tinggi bisa mengatasinya?",
+				"answer": "Tidak juga. Waktu kami mencobanya, file-nya jadi beberapa kali lebih besar dan garis-garisnya masih ada. Lebih baik ganti gradiennya."
+			}
+		],
+		"related": [
+			"blog/why-gradients-break-into-rings",
+			"features/backgrounds",
+			"glossary/gif-palette"
+		]
+	},
+	"display-p3": {
+		"title": "Display P3",
+		"description": "Rentang warna buatan Apple yang lebih luas daripada sRGB. Kenapa warna merah terlihat lebih kusam di layar orang lain, dan apa jadinya di video.",
+		"lede": "Display P3 adalah rentang warna yang lebih luas daripada sRGB, yang biasa dipakai di web. Kalau merah di Mac-mu lebih merah daripada di monitor rekan kerjamu, bisa jadi ini sebabnya. Layarmu bisa menampilkan merah itu, dan layar rekan kerjamu tidak.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Kapan bedanya terlihat",
+				"body": [
+					"Display P3 [dibuat Apple](https://developer.apple.com/documentation/coregraphics/cgcolorspace/displayp3), dan [sekitar 50 persen lebih luas daripada sRGB](https://webkit.org/blog/10042/wide-gamut-color-in-css-with-display-p3/). Tambahannya semua ada di warna-warna yang kuat. Halaman pengaturan yang abu-abu terlihat sama di keduanya. Tombol hijau terang belum tentu.",
+					"Gambar P3 juga membawa label yang menyebut bahwa isinya P3. Ada aplikasi yang tidak membaca label itu. Angkanya ditampilkan seolah-olah sRGB, dan semuanya terlihat agak datar. Kalau warna screenshot-mu jadi kurang hidup setelah ditempel di suatu tempat, kemungkinan itu sebabnya."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Screenshot dan video di Grip",
+				"body": [
+					"[Screenshot](features/one-shortcut) tetap memakai Display P3, sama seperti screenshot dari macOS. Tidak ada yang perlu diatur.",
+					"Video memakai sRGB, jadi warna yang sangat kuat sedikit berkurang di tengah jalan. Kalau ada yang harus menilai warna persisnya, kirim juga screenshot bersama videonya. Dan kalau seluruh videonya terlihat pudar, bukan hanya warna-warna yang kuat, [itu masalah lain](blog/why-screen-recordings-look-washed-out)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Display P3 dan LUT",
+				"body": [
+					"Display P3 menentukan warna apa saja yang bisa dimiliki sebuah gambar. [LUT](glossary/lut) mengubah warna yang sudah ada di gambar itu."
+				]
+			}
+		],
+		"related": [
+			"blog/why-screen-recordings-look-washed-out",
+			"features/one-shortcut",
+			"glossary/lut"
+		]
+	},
+	"lut": {
+		"title": "LUT",
+		"description": "Tabel yang menukar setiap warna di gambar dengan warna lain. Apa itu file .cube, dan cara memakainya untuk kameramu di rekaman layar.",
+		"lede": "LUT adalah tabel yang menyebutkan, untuk setiap warna di gambar, warna apa yang harus tampil sebagai gantinya. Singkatannya dari lookup table. Cara kerjanya seperti filter hangat di HP-mu: yang masuk putih, dan yang keluar putih yang sedikit kekuningan.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Gunanya di rekaman layar",
+				"body": [
+					"Gunanya untuk wajahmu. Kamu merekam malam-malam dengan lampu kuning menyala, dan wajahmu jadi oranye di sebelah aplikasi yang putih bersih. Warna yang lebih sejuk membuat keduanya lebih serasi.",
+					"Layarnya sendiri biarkan saja. Ada orang yang memilih warna-warna itu, dan penonton sebaiknya melihatnya apa adanya.",
+					"Kalau ada yang mengirimimu file `.cube`, itulah tabelnya, disimpan sebagai teks. Banyak di antaranya dibuat untuk kamera yang gambarnya sengaja abu-abu dan datar. Di webcam biasa, hasilnya bisa jauh terlalu kuat, jadi lihat dulu warna kulitmu."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Cara memakainya di Grip",
+				"body": [
+					{
+						"steps": [
+							"Buka rekamannya di editor, lalu pindah ke tab Kamera.",
+							"Buka “Warna” dan coba “Hangat”, “Sejuk”, “Cerah”, “Film”, atau “Hitam putih”.",
+							"Untuk file-mu sendiri, pilih **Muat LUT .cube…** di akhir daftar itu."
+						]
+					},
+					"Yang berubah hanya [kameramu](features/camera-layouts), tidak ada yang lain. Tidak ada slider untuk kekuatannya. Kalau hasilnya berlebihan, pilih yang lain, atau kembali ke “Alami”.",
+					"Grip membaca LUT 3D. Kalau Grip memberi tahu bahwa LUT-mu 1D, minta versi 3D-nya ke orang yang mengirimnya."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUT dan Display P3",
+				"body": [
+					"LUT mengubah warna di sebuah gambar. [Display P3](glossary/display-p3) menentukan warna apa saja yang bisa dimiliki gambar itu sejak awal."
+				]
+			}
+		],
+		"related": [
+			"features/camera-layouts",
+			"glossary/display-p3",
+			"features/backgrounds"
+		]
+	},
+	"motion-blur": {
+		"title": "Motion blur",
+		"description": "Jejak buram yang ditinggalkan gerakan cepat di gambar. Kenapa tanpa itu kursor rekaman seperti melompat, dan di mana mengatur atau mematikannya.",
+		"lede": "Kalau sesuatu bergerak saat kamera mengambil gambar, jejak buramnya tertinggal di gambar itu. Itulah motion blur. Lambaikan tangan ke webcam, lalu jeda videonya. Tanganmu hanya berupa jejak, tapi saat diputar, terlihat seperti orang melambai.",
+		"updated": "2026-12-27",
+		"media": {
+			"media": "hero",
+			"alt": "Daftar deployment. Kursor melesat ke tombol Deploy sementara gambarnya mendekat, dan keduanya buram di sepanjang jalan. Saat tombolnya diklik, keduanya sudah tajam lagi.",
+			"caption": "Perhatikan teksnya saat gambarnya mendekat. Sesaat teksnya buram, dan kamu hampir tidak menyadarinya."
+		},
+		"sections": [
+			{
+				"id": "why",
+				"title": "Kenapa rekaman layar membutuhkannya",
+				"body": [
+					"Mac-mu menggambar kursor yang tajam di satu tempat, lalu sama tajamnya di tempat berikutnya. Kalau gerakannya pelan, jarak antartempat itu dekat sekali, jadi tidak ada yang aneh. Kalau kursornya kamu lempar ke seberang layar, yang terlihat adalah beberapa panah terpisah dengan celah di antaranya. Kursornya seperti melompat.",
+					"Beri jejak buram di sepanjang jalurnya, dan panah-panah itu menyatu lagi jadi satu gerakan."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Di mana Grip menambahkannya",
+				"body": [
+					"Di kursor, di zoom, dan di kaca pembesar selama kacanya berpindah. Yang ada di balik kaca tetap tajam. Makin cepat gerakannya, makin panjang jejaknya, dan apa pun yang berhenti jadi tajam. Grip menggambar [kursornya](features/smooth-cursor) setelah kamu merekam, dari daftar posisi mouse-mu, jadi Grip tahu jalurnya. [Itu sebabnya kursornya tidak ada di rekaman](blog/why-the-cursor-is-not-in-the-video).",
+					"Motion blur sudah aktif sejak awal. Untuk mengubahnya, buka tab Animasi, lalu geser “Intensitas” di bawah “Motion blur”. Kalau digeser sampai mentok ke kiri, motion blur-nya mati."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Motion blur dan frame rate",
+				"body": [
+					"[Frame rate](glossary/frame-rate) adalah jumlah gambar dalam satu detik. Motion blur menutupi celah di antara gambar-gambar itu, jadi kamu lebih membutuhkannya di 30 daripada di 60."
+				]
+			}
+		],
+		"related": [
+			"features/smooth-cursor",
+			"glossary/frame-rate",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"gif-palette": {
+		"title": "Palet GIF (GIF palette)",
+		"description": "Daftar warna yang boleh dipakai sebuah GIF, paling banyak 256. Kenapa GIF dari aplikasimu jadi berbintik, dan apa yang bisa kamu lakukan.",
+		"lede": "GIF mengambil warnanya dari sebuah daftar berisi paling banyak 256 warna, dan daftar itulah paletnya. Karena itu foto yang disimpan sebagai GIF terlihat seperti dipotong dari koran. Warna yang tidak ada di daftar ditiru dengan titik-titik.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Pengaruhnya ke aplikasimu",
+				"body": [
+					"Kebanyakan jendela aplikasi aman-aman saja. Ada putih, beberapa abu-abu, dan tombol biru, dan 256 cukup untuk itu. Lalu muncul foto, atau gradien, atau bayangan yang lembut. Sekarang GIF-nya harus mencampur titik-titik dari warna yang dipunyainya.",
+					"Lebih parah lagi kalau satu daftar harus cukup untuk seluruh GIF. Kalau daftarnya dibuat untuk halaman login, galeri foto sesudahnya terpaksa memakai warna halaman login."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Cara Grip memilih warnanya",
+				"body": [
+					"[Grip membuat palet baru](features/gif-export) saat adegannya berganti, dan memakainya selama masih cocok. Jadi warnanya tidak berkedip saat kamu mengetik. Bidang yang rata, seperti halaman putih, mendapat warna persisnya lebih dulu.",
+					"Warnanya tidak bisa kamu atur sendiri. Kalau GIF-mu masih berbintik, isi gambarnya terlalu banyak. Lepas wallpaper-nya, atau jangan sampai fotonya ikut terlihat. Kalau dua-duanya tidak menolong, kirim MP4."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Titik-titik atau garis-garis",
+				"body": [
+					"Titik-titik itu ada untuk menyamarkan warna yang tidak tersedia. Tanpa titik-titik, peralihan warna berubah jadi garis-garis, dan itu namanya [color banding](glossary/color-banding)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kenapa GIF hanya punya 256 warna?",
+				"answer": "GIF tidak menyimpan warna untuk setiap piksel. Yang disimpannya adalah nomor yang menunjuk ke daftar itu, dan [formatnya](https://www.w3.org/Graphics/GIF/spec-gif89a.txt) tidak punya tempat untuk daftar yang lebih panjang dari 256."
+			}
+		],
+		"related": [
+			"features/gif-export",
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif"
+		]
+	},
+	"mask": {
+		"title": "Mask",
+		"description": "Bagian gambar yang mendapat efeknya sendiri, seperti blur di atas sebuah nama. Kenapa blur-nya meleset saat video di-zoom, dan cara mencegahnya.",
+		"lede": "Mask menandai satu bagian gambar, supaya sebuah efek hanya mengenai bagian itu. Pelat nomor yang di-blur di berita adalah contohnya. Pelatnya ada di bawah mask, dan jalan di sekitarnya tetap seperti saat direkam.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Kenapa kamu butuh mask, dan kenapa bisa meleset",
+				"body": [
+					"Ada email pelanggan di sidebar, di rekaman yang tidak mau kamu ulang. Kamu memberinya blur, dan hasilnya terlihat beres. Lalu videonya di-zoom, email itu bergeser ke kiri atas, dan blur-nya diam di tempat semula.",
+					"Itu terjadi kalau mask-nya menempel di gambar yang sudah jadi. Mask harus menempel di rekamannya, di bawah zoom, supaya keduanya bergerak bersama."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Mask di Grip",
+				"body": [
+					"Tekan `B`, lalu seret di atas bagian itu. Mask-nya [menempel di layar yang direkam](features/video-blur), jadi saat zoom membuat namanya lebih besar, blur-nya ikut membesar. Klik kanan mask-nya di timeline untuk dua jenis lainnya. “Sensor” mengubah bagian itu jadi kotak-kotak, dan “Sorot” menggelapkan semua yang ada di sekitarnya.",
+					"Mask tidak mengikuti halaman yang di-scroll. Untuk itu, [panduannya](guides/how-to-blur-part-of-a-video-on-mac) menunjukkan apa yang harus kamu lakukan. Dan namanya masih ada di proyekmu, di bawah mask, jadi yang kamu kirim ke orang lain sebaiknya video hasil ekspornya."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Mask atau crop",
+				"body": [
+					"[Crop](guides/how-to-crop-a-screen-recording-on-mac) memotong tepi seluruh video. Mask membiarkan gambarnya sebesar semula dan menutupi satu titik, selama yang kamu tentukan."
+				]
+			}
+		],
+		"related": [
+			"features/video-blur",
+			"guides/how-to-blur-part-of-a-video-on-mac",
+			"use/hide-customer-data"
+		]
+	}
+}

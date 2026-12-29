@@ -1,0 +1,349 @@
+{
+	"file-size": {
+		"title": "Määra suurus ja video mahub selle alla",
+		"description": "Ekspordi Macis video alla 20 MB või alla 5, 10 või 15 MB. Vali kõigepealt suuruspiirang. Ilma selleta on video kuni 4K ja 60 fps.",
+		"lede": "Üleslaadimiskast võtab 10 MB, aga sinu failis on 61. Ekspordid selle uuesti, väiksemalt, ja saad 14. Siis 11. Gripis valid piirangu enne eksporti ja tulemus jääb selle alla. Kui video on selle jaoks liiga pikk, ütleb menüü seda kohe ja sa pole asjata oodanud.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kuidas piirang määrata",
+				"body": [
+					{
+						"steps": [
+							"Vajuta redaktoris `⇧⌘E`.",
+							"Vali jaotises „Suuruspiirang“ 5, 10, 15 või 20 MB.",
+							"Kui midagi peab järele andma, ilmub üks rida. Seal on kirjas, kui suure faili saad, ja ka kaadrisagedus, kui see langeb.",
+							"Salvesta see kausta või kopeeri lõikelauale."
+						]
+					},
+					"Järgmisel korral teeb `⌘E` sama ekspordi uuesti, koos piiranguga. H.264 puhul mahub umbes nii palju:",
+					{
+						"table": {
+							"head": ["Piirang", "1080p kuni", "Mahub kuni"],
+							"rows": [
+								["5 MB", "39 sekundit", "2 min 45 s"],
+								["10 MB", "1 min 20 s", "5 ja pool minutit"],
+								["15 MB", "2 minutit", "8 min 20 s"],
+								["20 MB", "2 min 40 s", "11 minutit"]
+							]
+						}
+					},
+					{
+						"list": [
+							"**Vaja veidi rohkem?** Vaheta kodek HEVC vastu. Siis mahub 1080p-s umbes 40 protsenti pikem video, aga vanemad mängijad faili ei ava.",
+							"**Tahad lihtsalt kleepida?** Nupp „Kopeeri“ lindistamise järel ilmuval kaardil teeb alla 20 MB MP4-faili ja ei küsi midagi."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kellele see kasuks tuleb",
+				"body": [
+					{
+						"list": [
+							"[**Klienditugi**](for/support). Tarnija piletivorm võtab vastu 10 MB. Lisad 50 sekundit veast ja esimene fail läheb läbi.",
+							"[**Videotegijad**](for/creators). 4K versioon 60 fps juures on su kanalile. Väike läheb sõbrale, kes märkab alati trükiviga. Paned mõlemad ekspordid käima ja lõikad edasi.",
+							"[**Arendajad**](for/developers). GitHubi tasuta paketis võib video pull requestis olla kuni 10 MB. Määrad selle ühe korra ja sealtpeale teeb `⌘E` faili, mille GitHub vastu võtab. Kirjas on ka [teised piirangud](guides/github-pull-request-video-size).",
+							"[**Testijad**](for/qa). Kestvustest jooksis tund aega ja tund 20 MB sisse ei mahu. Määra [8× kiirus](features/speed) ja jääb seitse ja pool minutit, mis mahub."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kuidas see täpselt töötab",
+				"body": [
+					"Grip annab järele nii vähe kui võimalik. Kõigepealt saab video vähem bitte. Siis langeb 60 kaadrit sekundis 30 kaadrile ja alles pärast seda läheb pilt väiksemaks, kõige väiksem on 360p.",
+					"On piir, millest alates Grip enam bitte ära ei võta. Sellest allpool muutub tekst kerimisel kohe pudruks ja väiksem, aga terav pilt on loetavam.",
+					"Grip sihib 10 protsenti sinu piirist allapoole, sest kodeerija ei taba alati täpselt sinna, kuhu sihitakse. Kui fail on ikka liiga suur, tehakse see uuesti vähemaga, kõige rohkem kaks korda.",
+					"See võib võtta kauem kui tavaline eksport. Kui Mac on vooluvõrgus, jahe ja kettal on ruumi, [valmistab Grip videot töötlemise pauside ajal ette](blog/why-the-export-is-done-early) ning osa sellest võib olla eksportimise hetkel juba valmis. Piirangu puhul sõltub iga sekund kogu video pikkusest, nii et alustada tuleb nullist.",
+					"Oma arvu sisestada ei saa ja nimekiri lõpeb 20 MB juures. Piirang ei tee faili kunagi suuremaks. Kui su klipp tuleb välja 3 MB, jääb see 3 MB."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Mis siis, kui video on piirangu jaoks liiga pikk?",
+				"answer": "Menüü ütleb seda. Saad video kärpida, aeglase koha kiirendada või saata [lingi](features/share-links), millele piirang ei kehti."
+			},
+			{
+				"question": "Kas pean teadma, mis on kodek?",
+				"answer": "Ei pea. H.264 on juba valitud ja see mängib igal pool. HEVC-failid on umbes kolmandiku võrra väiksemad, neile, kes teavad, et teine pool saab need avada."
+			},
+			{
+				"question": "Kas tõesti saab eksportida 4K videot 60 fps juures?",
+				"answer": "Saab, kui piirangut pole. H.264 ülempiir on ühel küljel 4096 pikslit, nii et kui video on laiem, vali HEVC."
+			},
+			{
+				"question": "Mis see maksab?",
+				"answer": "Mitte midagi, ükskõik kui suur fail on, ja vesimärki pole. Vaja on Apple siliconiga Maci, millel on macOS 15 või uuem."
+			}
+		],
+		"related": [
+			"guides/video-size-limits",
+			"guides/how-to-make-a-screen-recording-smaller-on-mac",
+			"glossary/bitrate"
+		],
+		"audiences": ["support", "creators", "developers", "qa"]
+	},
+	"gif-export": {
+		"title": "GIF, mis hoiab värve ja suuruspiirangut",
+		"description": "Tee videost GIF Maci rakendusega, mis küsib, kui suur see võib olla. Saad alla 10 MB kvaliteetse GIF-i, mis kordub ega virvenda.",
+		"lede": "Ühel GIF-i kaadril võib olla 256 värvi. Su rakenduses on neid veidi rohkem. Seepärast GIF virvendab, varjudesse tekivad rõngad ja lõpuks sait faili vastu ei võtagi, sest see on 38 MB. Grip valib uued värvid, kui stseen muutub, ja hoiab neid vahepeal paigal. Sina ütled, mitu megabaiti sel olla võib, ja pilt tehakse selle sisse mahtuvaks.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kuidas GIF teha",
+				"body": [
+					{
+						"steps": [
+							"Lõpeta lindistus. Ekraanile ilmub väike kaart.",
+							"Klõpsa kaardil „GIF“. Saad 720p, 15 kaadrit sekundis, alla 10 MB.",
+							"Kleebi. See on juba lõikelaual."
+						]
+					},
+					"Kui tahad rohkem valida, klõpsa „Töötle“, vajuta `⇧⌘E` ja vali vorminguks GIF.",
+					{
+						"list": [
+							"**Suuruspiirang** võib olla 5, 10, 15 või 20 MB või puududa.",
+							"**Kordus** käib lõputult, üks, kaks või kolm korda.",
+							"**Kaadrisagedus** on 10 kuni 30. Vormi või menüü jaoks piisab 10-st ja pilt saab olla suurem.",
+							"**Üle minuti pikk?** Menüü hoiatab, et fail tuleb suur ja aeglane. Usu seda ja saada MP4."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kellele see kasuks tuleb",
+				"body": [
+					{
+						"list": [
+							"[**Avatud lähtekoodi hooldajad**](for/open-source-maintainers). Keegi avab su README ja annab sellele neli sekundit. Demo mängib selleks ajaks juba ja mahub [10 MB sisse, mille GitHub vastu võtab](guides/github-readme-video-size).",
+							"[**Arendajad**](for/developers). Viga on menüü, mis sulgub liiga vara. Pull requestis sulgub see ikka ja jälle ning ülevaataja ei pidanud esitamisnuppu vajutama.",
+							"[**Dokumentatsiooni kirjutajad**](for/docs-writers). 3. samm on „lohista veerg üle serva“ ja lausest ei saa seda keegi aru. Nüüd kordub lohistamine kohe selle kõrval.",
+							"[**Disainerid**](for/designers). Su päis läheb virsikukarvast üle roosaks. GIF-is on see üleminek ikka sujuv, kuigi tavaliselt loeksid seal viis triipu."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kuidas see täpselt töötab",
+				"body": [
+					"Suurem osa tööst on värvide valimine. Grip hoiab üht komplekti nii kaua, kui see sobib ekraanil olevaga. Kui lähed teisele lehele või ilmub värv, mida komplektis pole, teeb Grip uue. Kuni väljale kirjutad, ei muutu midagi, nii et miski ei virvenda.",
+					"Ühtlased pinnad, näiteks valge leht või hall külgriba, saavad kõigepealt oma täpse värvi. Gradiendid segatakse tillukestest punktidest kindlas mustris. Paigal püsivat punkti pole vaja uuesti salvestada ja Grip hoiab alles ainult pildi muutunud osa. Kolm sekundit sinu lugemist ei kaalu peaaegu midagi.",
+					"Suuruse tabamiseks teeb Grip esmalt kogu GIF-i väga väikesena, 240p, ja kaalub selle ära. Ainult algust mõõta ei saa, sest ekraanilindistused käivad hoogudena. Kümme sekundit ei juhtu midagi ja siis kerid läbi fotogalerii. Pärast katset teeb Grip pildi nii suureks, kui piirang lubab.",
+					"Ka siin tulid tumedad varjud varem rõngastena välja. Ümardasime värve liiga jämedalt ja enam me seda ei tee.",
+					"Heli pole, sest selles vormingus seda pole. Oma suurust sisestada ega värve häälestada ei saa. Ja kui pilt peaks kahanema alla 120 piksli, peatub Grip ja palub klipi lühemaks teha."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "GIF või MP4?",
+				"answer": "GIF mõne sekundi jaoks, mis peab korduma ilma, et keegi peaks esitamisnuppu vajutama. MP4 kõige jaoks, mis on üle minuti pikk või kus on su hääl."
+			},
+			{
+				"question": "Kas saan teha GIF-i videost, mis mul juba olemas on?",
+				"answer": "Saad. Ava MP4 või MOV Gripis ja ekspordi GIF-ina."
+			},
+			{
+				"question": "Miks tuli mu GIF väiksem kui 720p?",
+				"answer": "Teisiti ei saanud, sest see pidi piirangu alla mahtuma. Grip vähendab pilti ning jätab kaadrisageduse ja värvid rahule. Lõika mõni sekund välja ja pilt tuleb suurem."
+			},
+			{
+				"question": "Kas see on tasuta ja töötab minu Macis?",
+				"answer": "Tasuta on, ka tööks. Töötab Apple siliconiga Macis, kus on macOS 15 või uuem."
+			}
+		],
+		"related": [
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif",
+			"guides/mac-screen-recorders-that-make-gifs"
+		],
+		"audiences": ["open-source-maintainers", "developers", "docs-writers", "designers"],
+		"others": ["export"]
+	},
+	"share-links": {
+		"title": "Link, mida tiim saab kommenteerida",
+		"description": "Saada Macist lindistus lingina. Seda vaadatakse brauseris, kommentaarid lähevad video kindlale sekundile ja kontot pole vaja.",
+		"lede": "„Umbes keskel, see sinine asi.“ Niisuguse tagasiside said üheksaminutise faili kohta. Järgmisel korral klõpsa lindistust lõpetades nuppu „Link“. Niipea kui video valmis on, on aadress lõikelaual ja saad selle kleepida, kuigi üleslaadimine alles käib. Kes lingi avab, saab panna kommentaari täpsele sekundile ja sinisele asjale.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kuidas link saata",
+				"body": [
+					{
+						"steps": [
+							"Lõpeta lindistus ja klõpsa kaardil „Link“.",
+							"Esimesel korral logi brauseris ühe korra sisse. Kasutad Google’it või e-postiga saadetud koodi, nii et uut parooli pole.",
+							"Kleebi link. Kui keegi avab selle liiga vara, näitab leht, kui kaugel üleslaadimine on.",
+							"Ava hiljem leht ja loe, mida kirjutati."
+						]
+					},
+					{
+						"list": [
+							"**Redaktoris** on see „Jaga“ ja siis „Loo link“. Seal valid „Kõik, kellel on link“ ja „Privaatne link“ vahel.",
+							"**Privaatne link** on su tiimile ja neile, kellele saadad just selle aadressi. Lindistuse esimene link on teist sorti, kui sa redaktoris „Privaatne link“ ei vali. Pärast seda on uus videolink sama privaatne kui kõige uuem, mis projektil veel alles on, ka kaardilt tehes. Kui ühtegi pole alles või kui kõige uuema lingi üleslaadimine ebaõnnestus, lähtub Grip sellest, mis oli viimane: sinu tehtud link, isegi projekti enda oma, või valik menüüs „Nähtavus“. „Jaga“ näitab enne tegemist, millist sorti lingi saad. Kui muudad lingi hiljem privaatseks, saab see uue aadressi ja vana enam ei tööta.",
+							"**Wi-Fi kadus?** Üleslaadimine jätkub sealt, kus pooleli jäi, ka siis, kui vahepeal Gripist väljud.",
+							"**Projekti enda saatmiseks** kasuta jagamise aknas vahekaarti Projekt. Teisel inimesel on vaja Gripi. Ta saab ka toorlindistuse: selle, mille välja lõikasid, selle, mis on [maski all](features/video-blur), ja su vajutatud klahvid, välja arvatud paroolivälju kirjutatud."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kellele see kasuks tuleb",
+				"body": [
+					{
+						"list": [
+							"[**Disainerid**](for/designers). „Vahed on paigast ära.“ Kommentaar on ajahetkel 0:42 hinnakaardi vasakus servas, nii et sa ei pea tagasi kirjutama ega küsima, kus.",
+							"[**Kaugtöötiimid**](for/remote-teams). Väline tegija on üheksa tundi ees ja teie tööriistades teda pole. Ta vaatab videot hommikusöögi kõrvale ja jätab kaks kommentaari ning kedagi kutsuda polnud vaja.",
+							"[**Tootejuhid**](for/product-managers). Eelmise kuu pilet viitab ikka veale. Palud agendil [paranduse veebirakenduses filmida](features/agent-demos) ja panna see sama lingi taha. Nüüd näitab vana pilet uut videot.",
+							"[**Müügiinimesed**](for/sales). Saatsid tutvustuse neljapäeval ja reedel on sellel neli vaatamist. Sinu tiimi omi ei loeta, nii et keegi seal vaatab.",
+							"[**Tiimid, kes ei tohi midagi üles laadida**](for/privacy-first-teams). Enamik teie lindistusi ei lahku Macist kunagi. See üks tohib, nii et teed redaktoris privaatse lingi. Enne seda klõpsu polnud midagi kuhugi läinud."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kuidas see täpselt töötab",
+				"body": [
+					"Grip teeb kõigepealt MP4 ja küsib sellele aadressi saidilt bestboy.dev. Aadressi kopeerib ära ja alles siis hakkab üles laadima. Video jagamise teeb aeglaseks just üleslaadimise ootamine, seega tuleb siin kõigepealt link.",
+					"Üles läheb video koos pealkirja ja failinime, pikkuse ja suurusega ning üks kaader eelvaate jaoks. Agendi filmitud demo toob kaasa ka peatükid ja GIF-i. Transkriptsioon jääb sinu Maci.",
+					"Lingid on tasuta, kuni Grip on varajases ligipääsus. Kuus saad 25 üleslaadimist, igaüks kuni 2 GB, ja link püsib 90 päeva. Jagatud projekt loetakse üheks üleslaadimiseks. Vaatamistel ja kommentaaridel piiri pole.",
+					"Gripis nende 25 kohta loendurit pole. Jätsime selle välja, et keegi ei peaks kaaluma, kas lindistust tasub jagada. Kui need siiski otsa saavad, töötavad su lingid edasi ja Grip ütleb kuupäeva, mil saad jälle üles laadida.",
+					"Lingil parooli pole ja vaatamised on arv ilma nimedeta. Redaktor näitab, mitu kommentaari on, aga neid loed lehel. Ja kui muudad videot ise, annab „Uus link“ uue aadressi. Uue video saab vana aadressi taha panna ainult agent."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kas teine inimene peab konto tegema?",
+				"answer": "Ei pea, ei vaatamiseks ega kommenteerimiseks. Sisse logid ainult sina."
+			},
+			{
+				"question": "Kas saan lingi tagasi võtta?",
+				"answer": "Saad. Ava redaktoris „Jaga“ ja klõpsa „Kustuta link“."
+			},
+			{
+				"question": "Aga kui mul on seda vaja kauem kui 90 päeva?",
+				"answer": "Lindistus on ikka su Macis, nii et saad sellest uue lingi teha. Kui miski peab aastaid üleval püsima, ekspordi fail ja pane see oma saidile."
+			},
+			{
+				"question": "Kas saan jagada ilma midagi üles laadimata?",
+				"answer": "Saad. Kaardil olev „Kopeeri“ paneb lõikelauale [alla 20 MB](features/file-size) MP4 ja kleebid selle, kuhu tahad."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"guides/screen-recorders-with-share-links",
+			"use/send-a-private-link"
+		],
+		"audiences": ["designers", "remote-teams", "product-managers", "sales", "privacy-first-teams"],
+		"others": ["links"]
+	},
+	"private-by-design": {
+		"title": "Mis jääb Maci ja mis mitte",
+		"description": "Ilma internetita töötav Maci ekraanisalvesti, lindistamiseks ega töötlemiseks kontot pole vaja. Mis läheb võrku ja kuidas telemeetria välja lülitada.",
+		"lede": "Turvatiim tahab teada, kuhu lindistused lähevad, ja soovib vastust ühe reaga. Siin see on: need jäävad Maci, kus need tehti, kuni keegi mõnda neist jagab. Grip lindistab, töötleb, teeb subtiitrid ja eemaldab tausta otse seal. Mõne muu asja jaoks käib Grip siiski võrgus ja kõik need on allolevas tabelis.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Mida välja lülitada",
+				"body": [
+					{
+						"steps": [
+							"Seadete avamiseks vajuta Gripis `⌘,`.",
+							"Lülita välja „Jaga kasutusstatistikat“.",
+							"Jäta sisselogimine vahele. Seda on vaja ainult linkide jaoks."
+						]
+					},
+					{
+						"list": [
+							"**Et ühtegi arvu kunagi ei saadetaks**, sea `DO_NOT_TRACK=1` enne Gripi esimest käivitamist. Statistika on sees, kuni ütled ei.",
+							"**Rida kesta profiilis** toimib ainult siis, kui käivitad Gripi sellest kestast. Kui avad selle Dockist, sea muutuja kogu sisselogimisseansiks või kasuta lülitit.",
+							"**Subtiitrid vajavad üht allalaadimist.** Kõnemudel on umbes 670 MB ja see laaditakse alla, kui küsid esimest korda transkriptsiooni. Pärast seda töötavad subtiitrid ka lennukis."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kellele see kasuks tuleb",
+				"body": [
+					{
+						"list": [
+							"[**Tiimid, kes ei tohi midagi üles laadida**](for/privacy-first-teams). Jagad välja 40 Maci ega taha igaühes seadeid avada. Sea neid ette valmistades sisselogimisseansiks `DO_NOT_TRACK=1` ja ükski neist ei saada kasutusstatistikat.",
+							"[**Arendajad**](for/developers). Sa ei pea selles asjas veebilehte uskuma. Kood on [GitHubis](https://github.com/bestboystudio/grip) ja statistikat saadab fail `electron/usage.ts`. Alusta sealt.",
+							"[**Klienditugi**](for/support). Lindistuses on kliendi aadress. [Katad selle kinni](features/video-blur) ja lõikad video oma sülearvutis ning pole ühtegi pilvekoopiat, mida lisada nimekirja kohtadest, kus tema andmed on.",
+							"[**Õpetajad**](for/teachers). Lindistad töölehe ja paned faili kooli kettale. Need on 28 õpilast ja üks õpetaja ning uut kontot pole vaja kellelgi."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Mis läheb võrku ja millal",
+				"body": [
+					{
+						"table": {
+							"head": ["Mis", "Millal", "Kuhu"],
+							"rows": [
+								["Uuenduste kontroll juhusliku ID-ga ja allalaadimised", "Käivitamisel, siis umbes iga nelja tunni järel", "`github.com`"],
+								["Kõnemudel", "Ühe korra, kui sina või su agent küsib esimest transkriptsiooni", "`huggingface.co`"],
+								["Kasutusstatistika", "Gripi kasutamise ajal, kui sa pole seda välja lülitanud", "`bestboy.dev`"],
+								["Su konto", "Sisse- ja väljalogimisel ning iga kord, kui avad sisselogituna redaktoris lindistuse", "`bestboy.dev`"],
+								["Jagatav video või projekt koos pealkirja ja ühe kaadriga", "Kui sina või su agent teeb lingi. Katkenud üleslaadimine jätkub, kui Grip uuesti avaneb", "`bestboy.dev`"],
+								["Lingi muudatused ning selle vaatamiste ja kommentaaride arv", "Kui muudad, kes vaadata saab, kustutad lingi või avad „Jaga“", "`bestboy.dev`"],
+								["Lingi kommentaarid", "Kui su agent neid loeb või neile vastab", "`bestboy.dev`"],
+								["Sulle saadetud projekt", "Kui avad saatja lingi Gripis", "Lingis olev aadress"],
+								["Leht, mida su agent filmib", "Filmimise ajal", "See leht"]
+							]
+						}
+					},
+					"Kasutusstatistika on loendid. Üks ütleb, et lindistus lõppes, kui pikk see oli ja kas kaamera oli sees. Teine ütleb, et eksportisid GIF-i. Samuti loetakse päevi, mil Gripi kasutad, ja seadistamise samme, milleni jõudsid. Kaasa läheb Gripi ja macOS-i versioon ning sisselogituna su konto, muidu juhuslik ID. Failinimed, asukohad ja pildi sisu kaasa ei lähe.",
+					"Kui statistika välja lülitad, annab viimane loend sellest ilma ID-ta teada ja ID kustutatakse.",
+					"Uuendustele lülitit pole ja `DO_NOT_TRACK` neid ei peata. Ütleme selle parem siin välja, kui et sa leiaksid selle tulemüüri logist.",
+					"Krahhiaruanded jäävad Macis ühte kausta ja Grip neid kunagi ei saada. Kui ühendad agendi, räägib see Gripiga sinu Macis. Mida agendi enda rakendus oma tegijale saadab, on sinu ja nende asi."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kas saan seda ilma internetita kasutada?",
+				"answer": "Saad, lindistamiseks, töötlemiseks ja eksportimiseks. Kui tahad subtiitreid, lae kõnemudel alla, kuni oled võrgus. Lingid vajavad muidugi ühendust."
+			},
+			{
+				"question": "Kus mu failid täpselt on?",
+				"answer": "Lindistused on kaustas `~/Movies/Grip`. Lisaks hoiab Grip oma kaustas Application Supportis su sada viimast ekraanipilti ja märkmetega piltide originaale."
+			},
+			{
+				"question": "Aga video, mida ma jagasin?",
+				"answer": "See on aadressil bestboy.dev ja link töötab 90 päeva või kuni selle kustutad. Kui jagasid projekti, läks toorlindistus kaasa. Täpsemalt on kirjas [jagamislinkide lehel](features/share-links)."
+			},
+			{
+				"question": "Kas tausta eemaldamine kasutab serverit?",
+				"answer": "Ei kasuta. macOS oskab ise pildilt inimese üles leida ja Grip kasutab seda."
+			},
+			{
+				"question": "Millel see töötab?",
+				"answer": "Apple siliconiga Macides, millel on macOS 15 või uuem. See on tasuta ja avatud lähtekoodiga."
+			}
+		],
+		"related": [
+			"use/record-what-cannot-leave",
+			"guides/screen-recorders-that-keep-video-on-your-mac",
+			"glossary/on-device"
+		],
+		"audiences": ["privacy-first-teams", "developers", "support", "teachers"],
+		"others": ["storage"]
+	}
+}

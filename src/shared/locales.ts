@@ -1,4 +1,4 @@
-// Every language Grip speaks. The app, the site and the README share this list, the last two without APP_ONLY.
+// Every language Grip speaks. The app, the site and the README share this list.
 export const LOCALES = [
   { code: 'en', name: 'English', english: 'English', flag: 'US' },
   { code: 'bg', name: 'Български', english: 'Bulgarian', flag: 'BG' },
@@ -37,11 +37,6 @@ export const LOCALES = [
 
 export type Locale = (typeof LOCALES)[number]['code']
 export const DEFAULT_LOCALE: Locale = 'en'
-
-/** The languages the app speaks, but whose site pages, README, and guide are not translated yet.
- *  ponytail: a list by hand. A code leaves it in the change that adds its pages and docs, and the list and its readers go
- *  when it is empty. */
-export const APP_ONLY: readonly Locale[] = ['bg', 'et', 'hr', 'id', 'lt', 'lv', 'mt', 'sk', 'sl', 'vi']
 
 /** The flag emoji for a region code such as PL. */
 export const flag = (region: string) =>

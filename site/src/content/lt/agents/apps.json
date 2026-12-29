@@ -1,0 +1,524 @@
+{
+	"claude-code": {
+		"title": "Tegul „Claude Code“ nufilmuoja savo pakeitimą",
+		"description": "Pridėk „Grip“, ekrano įrašymo MCP serverį, į „Claude Code“ viena eilute. Tada paprašyk įrašyti jo naujausio pakeitimo demonstraciją.",
+		"lede": "„Meniu jau veikia“, praneša „Claude Code“. Gal ir veikia. Gali atidėti savo darbą ir viską spustelėti ranka arba atsakyti „nufilmuok“. Kai „Grip“ pridėta, „Claude Code“ atidaro puslapį ten, kur jo nematai, spustelėja savo meniu ir grįžta su MP4.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Diegimų skydelis: kursoriui slystant prie mygtuko Deploy vaizdas priartėja, spustelėjimas banga nuvilnija per ekraną, ir buildas iš Building tampa Ready.",
+			"caption": "Mygtuko Deploy demonstracija. Tavo demonstracijoje vaizdas irgi priartės, jei automatinis priartinimas nustatytas į „Vidutinis“ arba „Stiprus“."
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Pridėk vieną kartą",
+				"body": [
+					{
+						"steps": [
+							"Jei „Grip“ dar nėra aplanke „Applications“, nutempk ją ten.",
+							"Terminale paleisk žemiau esančią eilutę. Kiekviena jos dalis paaiškinta [„Claude Code“ MCP puslapyje](https://code.claude.com/docs/en/mcp).",
+							"Paleisk `claude mcp list` ir prie `grip` paieškok `✔ Connected`.",
+							"Pradėk naują sesiją. Jei nori pamatyti įrankius, parašyk `/mcp`."
+						]
+					},
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Dalį `--scope user` palik. Be jos „Claude Code“ prideda „Grip“ tik tam projektui, kuriame esi, ir jokiam kitam. Jei pamesi šį puslapį, ta pati eilutė yra „Grip“ nustatymuose, skiltyje „Agentai“.",
+					"„Grip“ nebūtina laikyti atidarytos. Kai „Claude Code“ jos prireikia, meniu juostoje atsiranda piktograma, o joks langas neatsidaro."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Ko paprašyti pirmiausia",
+				"body": [
+					{
+						"list": [
+							"**„Nufilmuok su „Grip“ paskyros meniu. Atidaryk jį ir eik į Billing.“** „Claude Code“ iškviečia `record_demo`. Gauni MP4 ir GIF aplanke „Desktop“, jei anksčiau neeksportavai į kitą aplanką. „Claude Code“ gauna kiekvieno žingsnio nuotrauką, tad pats mato, jei meniu taip ir neatsidarė.",
+							"**„Padaryk dar kartą, kai plotis 390 pikselių.“** Tie patys spustelėjimai puslapyje, siaurame kaip telefono ekranas. Pažiūrėk, kur nukeliauja meniu.",
+							"**„Priartink, kai spustelėji Billing, ir eksportuok iš naujo.“** „Claude Code“ prideda priartinimą su `edit_project`, o `export_project` šalia pirmo failo sukuria antrą."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ko jis nenufilmuos",
+				"body": [
+					"`record_demo` filmuoja interneto puslapius. Terminalą ar „Mac“ programą įrašyk ranka: paspausk [savo klavišų kombinaciją](features/one-shortcut).",
+					"Prieš filmuodama puslapį „Grip“ nieko neklausia. „macOS“ irgi ne, nes įrašomas ne tavo ekranas. Klausimas ateina iš „Claude Code“: pirmą kartą kviesdamas „Grip“, jis gali paprašyti sutikimo. Tada ir patikrink, kuriame puslapyje jis tuoj spustelės."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ar galima, kad jis neklaustų kaskart?",
+				"answer": "Galima. „Claude Code“ [leidimų taisyklėse](https://code.claude.com/docs/en/permissions) `mcp__grip__*` reiškia visus „Grip“ įrankius. Tarp jų yra ir įkeliantys, tad jei nori, kad jiems reikėtų tavo sutikimo, šios eilutės nedėk."
+			},
+			{
+				"question": "Ar komanda gali gauti „Grip“ kartu su repozitorija?",
+				"answer": "Gali. Naudok `--scope project`, ir konfigūracija atsidurs projekto faile `.mcp.json`. Kiekvienam vis tiek reikia „Mac“ kompiuterio su „Grip“ aplanke „Applications“, o „Claude Code“ prieš naudodamas serverį paklausia kiekvieno."
+			},
+			{
+				"question": "Ar galiu „Claude Code“ parodyti ir ekrano nuotrauką?",
+				"answer": "Gali, ir kai reikia pasakyti „šitas mygtukas, o ne tas“, tai greičiau nei vaizdo įrašas. [Nupiešk rodyklę ir įklijuok](use/show-your-agent). Terminale tai `Ctrl+V`, o programoje „iTerm2“ - `⌘V`."
+			}
+		],
+		"related": ["use/show-your-agent", "use/pull-request-demo", "agents/codex"],
+		"audiences": ["agents", "developers"],
+		"close": "Kai kitą kartą išgirsi „baigta“, paprašyk parodyti"
+	},
+	"claude-desktop": {
+		"title": "Montuok įrašą pokalbyje su „Claude Desktop“",
+		"description": "„Mac“ kompiuteryje pridėk „Grip“ į „Claude Desktop“ konfigūraciją ir montuok ekrano įrašą per MCP: paprašyk iškirpti pauzes, pataisyti subtitrus ir duoti MP4.",
+		"lede": "Keturiolika „um“. Suskaičiavai, ir dabar nebegali jų negirdėti. Gali gaudyti juos laiko juostoje po vieną arba pasakyti programai „Claude Desktop“, kad iškirptų. Tam reikia vieno bloko jo konfigūracijos faile. Paskui jis gali montuoti tavo „Grip“ įrašus, o tu parašai, kas juose kliūva.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Terminale agento paprašoma iš „Grip“ projekto iškirpti žodžius parazitus, priartinti spustelėjimą ir įjungti subtitrus, o šalia atidarytas redaktorius seka kiekvieną pakeitimą.",
+			"caption": "Šis prašymas parašytas terminale. Programoje „Claude Desktop“ jį rašai pokalbyje, ir redaktorius daro tą patį."
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Konfigūracijos failas",
+				"body": [
+					{
+						"steps": [
+							"Įdėk „Grip“ į aplanką „Applications“.",
+							"Programoje „Claude Desktop“ atidaryk **Settings > Developer** ir spustelėk **Edit Config**. Taip [„Anthropic“ siūlo](https://claude.com/docs/connectors/building/mcp-apps/getting-started) pasiekti `claude_desktop_config.json`.",
+							"Įklijuok žemiau esančias eilutes ir išsaugok. Jei faile jau yra `mcpServers`, pridėk tik `grip` dalį ir abi atskirk kableliu.",
+							"Meniu **Developer** pasirink **Reload MCP Configuration**.",
+							"Po pokalbio laukeliu spustelėk **+**, tada **Connectors**. Sąraše turėtų būti „Grip“."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Trys žinutės pradžiai",
+				"body": [
+					"Pirma atidaryk įrašą „Grip“ redaktoriuje ir palik atidarytą. Matysi, kaip atsiranda pjūviai, o `⌘Z` anuliuoja visą jų partiją.",
+					{
+						"list": [
+							"**„Ką turiu programoje „Grip“?“** „Claude“ paleidžia `list_projects` ir pasako pavadinimus, trukmes ir kada kiekvieną redagavai paskutinį kartą. Niekas nesikeičia, tad pradėti nuo šios žinutės saugu.",
+							"**„Iškirpk iš Pricing walkthrough visus um ir ilgas pauzes. Kiek dabar trunka?“** Tam „Claude“ reikia tavo žodžių, tad „Grip“ tavo „Mac“ kompiuteryje padaro transkripciją. Pirmą kartą ji atsisiunčia ir kalbos atpažinimo modelį, maždaug 670 MB. Paskui pjūviai sudedami su `edit_project`, ir sužinai naują trukmę. „Grip“ randa žodžius parazitus 14 kalbų, bet lietuvių tarp jų nėra, tad lietuviškus iškirpk transkripcijoje ranka.",
+							"**„Štai mano scenarijus. Suderink su juo subtitrus, įjunk juos ir duok MP4.“** Po šia žinute įklijuok scenarijų. „Grip“ sulygina jį su tuo, ką pasakei, tad produkto pavadinimas parašomas taip, kaip rašai tu. Esamo failo MP4 niekada neperrašo."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kas lieka tau",
+				"body": [
+					"„Claude“ negali įrašyti tavo ekrano. Įrašymą paleidi tu, o „Claude“ prisideda paskui. Vienintelis dalykas, kurį jis gali nufilmuoti pats, yra [interneto puslapis](features/agent-demos), ir prieš tai „Grip“ neklausia.",
+					"Tiesa, „Claude Desktop“ gali paklausti. Jei paklausia, rinkis **Allow once**, o ne **Always allow**, kol pamatysi vieną karpymo ratą ir jis tau patiks.",
+					"Fono paveikslėliui, muzikai ir kamerai įrankių irgi nėra. Juos nustatai redaktoriuje."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ar „Claude“ žiūri mano vaizdo įrašą?",
+				"answer": "Ne, jis jį skaito. „Grip“ duoda jam pasakytus žodžius, spustelėtas vietas ir nejudantį kadrą, kai „Claude“ jo paprašo. Jei įrašas turi likti tavo „Mac“ kompiuteryje, karpyk ranka."
+			},
+			{
+				"question": "Projektas buvo uždarytas, kai jis darė pjūvius. Ar galima juos sugrąžinti?",
+				"answer": "Su `⌘Z` negalima. Paprašyk „Claude“ grąžinti tai, ko pasigendi. Pats įrašas liko visas, o `restore_cut` iškirptą dalį įdeda atgal."
+			},
+			{
+				"question": "Ar vietoj to galima įsidiegti plėtinį?",
+				"answer": "Negalima. „Anthropic“ pagalbos centras vietiniams serveriams rekomenduoja [darbalaukio plėtinius](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop), bet „Grip“ plėtinio neturi. Lieka konfigūracijos failas."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "features/agent-editing", "agents/claude-code"],
+		"audiences": ["agents", "founders", "creators"],
+		"close": "Pradėk nuo „um“"
+	},
+	"codex": {
+		"title": "Tegul „Codex“ įdeda vaizdo įrašą į pull requestą",
+		"description": "Pridėk „Grip“ į „Codex CLI“ su codex mcp add. Tai ekrano įrašymo MCP serveris, tad „Codex“ gali įrašyti UI demonstraciją ir įdėti ją į pull requestą.",
+		"lede": "Susitikimas užtruko valandą, o „Codex“ per tą laiką baigė užklausą. Diffe 900 eilučių, ir visos jos apie vieną programos puslapį. Tad pirma pažiūrėk į puslapį. Kai „Codex“ turi „Grip“, gali paprašyti, kad nufilmuotų, ką padarė, ir įdėtų nuorodą aprašymo viršuje.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Kaip nustatyti",
+				"body": [
+					{
+						"steps": [
+							"Įdėk „Grip“ į aplanką „Applications“ ir atidaryk ją. Jos meniu, esančiame meniu juostoje, pasirink **Prisijungti ir dalintis nuorodomis**, nes be to „Codex“ nuorodos nesukurs.",
+							"Paleisk žemiau esančią eilutę. Tokia komandos forma yra [„Codex“ MCP dokumentacijoje](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).",
+							"Paleisk `codex mcp list`. Sąraše turėtų būti „Grip“.",
+							"Paleisk „Codex“ iš naujo ir parašyk `/mcp`, kad pamatytum, jog serveris aktyvus."
+						]
+					},
+					{ "code": "codex mcp add grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"„Codex“ savo serverius laiko faile `~/.codex/config.toml`. Jei mieliau konfigūraciją rašytum ranka, ji atrodo taip:",
+					{ "code": "[mcp_servers.grip]\ncommand = \"/Applications/Grip.app/Contents/Resources/grip-mcp\"\nargs = []" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Ką sakyti ir kada",
+				"body": [
+					{
+						"list": [
+							"**Kai darbas baigtas:** „Nufilmuok su „Grip“, ką keičia ši šaka, ir įdėk nuorodą po antrašte Demo aprašymo viršuje.“ „Codex“ iškviečia `record_demo` su įjungtu `share` ir gauna nuorodą. Tam programa turi veikti, tad pasakyk jam adresą.",
+							"**Kai ko nors trūksta:** „Nufilmuok dar kartą, šįsyk pradėk nuo tuščio sąrašo ir naudok tą pačią nuorodą.“ Naujas vaizdo įrašas tampa tos nuorodos 2 versija. Aprašymo niekam nereikia liesti.",
+							"**Kai žmonės peržiūrėjo:** „Ką jie parašė prie tos nuorodos?“ `get_feedback` parneša kiekvieną komentarą su vaizdo įrašo sekunde ir vieta, į kurią jis rodo. „Codex“ gali ir atsakyti iš paskyros, prie kurios prisijungusi „Grip“, tad perskaityk atsakymus prieš jiems iškeliaujant."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Prieš išsiunčiant nuorodą",
+				"body": [
+					"„Grip“ čia tavęs nieko neklausia. Jei nori nuorodos, ji vienu ypu nufilmuoja, eksportuoja ir įkelia, o vaizdo įrašą pamatai tada, kai jau gali visi. Kad pamatytum anksčiau už komandą, paprašyk vien klipo, peržiūrėk MP4 ir tada pasakyk „pasidalink“.",
+					"[„Codex“ visada klausia](https://learn.chatgpt.com/docs/agent-approvals-security) prieš įrankį, pažymėtą kaip destruktyvų. „Grip“ tokių įrankių nėra, nes nė vienas nieko negali ištrinti. Dėl kitų sprendžia nustatymas `default_tools_approval_mode`, kurį nurodai kiekvienam serveriui.",
+					"Be to, tai turi būti interneto puslapis. Jei užklausa buvo apie „Mac“ programą ar komandinės eilutės įrankį, [įrašyk tai ranka](use/pull-request-walkthrough).",
+					"Ir nuorodų ne begalybė. Kol trunka „Grip“ ankstyvoji prieiga, per mėnesį gauni 25 įkėlimus, o nauja versija skaičiuojama kaip vienas."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ar galiu pridėti failą ir apsieiti be nuorodos?",
+				"answer": "Gali. Kiekviena demonstracija dar išsaugoma tavo „Mac“ kompiuteryje kaip MP4 ir GIF failai, ir tam prisijungti nereikia. „GitHub“ priima GIF iki 10 MB, o [vaizdo įrašo riba](guides/github-pull-request-video-size) priklauso nuo plano."
+			},
+			{
+				"question": "Ar galima „Grip“ pridėti tik vienam projektui?",
+				"answer": "Galima. Įdėk konfigūraciją į to projekto failą `.codex/config.toml`. „Codex“ šį failą skaito tik projektuose, kuriuos pažymėjai kaip patikimus."
+			},
+			{
+				"question": "Ar revieweriui reikia paskyros?",
+				"answer": "Nereikia. Nuoroda paleidžiama naršyklėje, ir revieweris gali komentuoti kaip svečias. Jei repozitorija uždara, paprašyk „Codex“ privačios nuorodos."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "guides/github-pull-request-video-size"],
+		"audiences": ["agents", "developers", "remote-teams"],
+		"close": "Pažiūrėk puslapį, tada skaityk 900 eilučių"
+	},
+	"cursor": {
+		"title": "Įrašyk programos demonstraciją iš „Grok Build“",
+		"metaTitle": "Demonstracija iš „Grok Build“ (anksčiau „Cursor“)",
+		"description": "Į „Grok Build“ (anksčiau „Cursor“) pridėk „Grip“, ekrano įrašymo MCP serverį. Vienas blokas faile mcp.json, ir agentas filmuos programą per localhost.",
+		"lede": "Tavo programa veikia localhost adresu, čia pat šalia pokalbio, ir kol kas ją matei tik tu. Tegul agentas ją nufilmuoja. Jis užpildo registracijos formą, spustelėja mygtuką, o tau lieka vaizdo įrašas, kurį gali kam nors nusiųsti. Šis puslapis apie „Grok Build“, [anksčiau „Cursor“](https://cursor.com/changelog).",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Vienas blokas faile mcp.json",
+				"body": [
+					{
+						"steps": [
+							"Įdėk „Grip“ į aplanką „Applications“.",
+							"Atidaryk `~/.cursor/mcp.json` arba sukurk failą, jei jo nėra. Aplankas išlaikė seną pavadinimą, ir [„Grok Build“ dokumentacijoje](https://docs.grok.com/build/agents-window/mcp) jis toks pat.",
+							"Įklijuok žemiau esantį bloką ir išsaugok. Jau turimi serveriai gali likti, o `grip` atsiras šalia jų.",
+							"Paleisk „Grok Build“ iš naujo.",
+							"Šoninėje juostoje atidaryk **Customize** ir patikrink, ar „Grip“ įjungta."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" },
+					"Dokumentacijoje yra ir komanda `grok mcp add`. Ji skirta terminalo sąsajai ir rašo į kitą failą."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Ką filmuoti pirmiausia",
+				"body": [
+					{
+						"list": [
+							"**„Nufilmuok su „Grip“ registraciją adresu localhost:3000. Naudok sam@example.com, paspausk Create account ir palauk pasveikinimo puslapio.“** Agentas paverčia tai `record_demo` žingsniais. Raidės suvedamos maždaug tokiu greičiu, kaip rašo žmogus, ir gauni MP4 bei GIF.",
+							"**„O dabar praleisk @ ir nufilmuok klaidą.“** Veikiantį variantą matei šimtą kartų. Šį klipą verta pažiūrėti.",
+							"**„Išsaugok tuos žingsnius faile demos/signup.json.“** Kitą mėnesį agento tam nebereikės. [Komanda `grip`](features/automation) pagal tą failą nufilmuoja puslapį iš naujo."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Tikri spustelėjimai tikrame puslapyje",
+				"body": [
+					"„Grok Build“ klausia prieš naudodamas MCP įrankį, jei to nepakeitei. „Grip“ savo klausimo neturi, o filmuojant ekrane nieko nematyti. Tad pirma pažiūrėk į adresą ir tik tada sutik. Adresu localhost spustelėjimas paprastai nekenkia. Veikiančioje parduotuvėje „Place order“ pateikia tikrą užsakymą.",
+					"Žingsnis mygtukui rasti turi 10 sekundžių. Jei neranda, demonstracija ten ir sustoja. Agentas sužino, kuris tai žingsnis, gauna puslapio nuotrauką ir gali bandyti dar kartą. Pusės vaizdo įrašo negausi.",
+					"Paties „Grok Build“ ar ko nors kito darbalaukyje ji nenufilmuos. Tai [vis dar tavo darbas](features/one-shortcut)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "„Grip“ pridėjau dar prieš programai pakeičiant pavadinimą. Ar reikia viską daryti iš naujo?",
+				"answer": "Nereikia. Jei ji yra faile `~/.cursor/mcp.json`, tai vis dar tinkamas failas."
+			},
+			{
+				"question": "Mano programoje reikia prisijungti. Kas tada?",
+				"answer": "Kiekviena demonstracija prasideda neprisijungus, tad prisijungimas turi būti tarp žingsnių. Duok agentui bandomąją paskyrą, nes jis mato slaptažodį, kurį įveda."
+			},
+			{
+				"question": "Kodėl mano klipas nepriartėja?",
+				"answer": "Automatinis priartinimas išjungtas, kol neįjungi jo „Grip“ nustatymuose. Pradžioje nustatyta „Švelnus“, ir tada numatytojo dydžio puslapis rodomas visas. Pasirink „Vidutinis“ arba „Stiprus“, ir ji priartins. Jei nori priartinimo ties vienu spustelėjimu, paprašyk agento, ir jis tokį pridės."
+			}
+		],
+		"related": ["use/agent-answers-comments", "agents/vscode-copilot", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "Parodyk kam nors, kas yra tavo localhost"
+	},
+	"vscode-copilot": {
+		"title": "Pridėk „Grip“ prie „Copilot“ programoje „VS Code“",
+		"description": "Pridėk „Grip“, „Mac“ ekrano įrašymo MCP serverį, į „VS Code“: „Copilot“ failu arba code --add-mcp, su abiem pavyzdžiais. Tada „Copilot“ galės filmuoti.",
+		"lede": "Iš diffo niekas neįsivaizduos nustatymų puslapio. Todėl pirmas komentaras tavo pull requeste klausia, kaip jis dabar atrodo. Tegul atsako „Copilot“, juk jis puslapį ir perdarė. Su pridėta „Grip“ jis nufilmuoja, kaip puslapyje perjungia jungiklį ir išsaugo, o tu įmeti GIF į giją.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Pradėk nuo „Copilot“ failo",
+				"body": [
+					"„VS Code“ serverius skaito ne iš vienos vietos. Naujiems serveriams [jos dokumentacija](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) siūlo paties „Copilot“ failą.",
+					{
+						"steps": [
+							"Įdėk „Grip“ į aplanką „Applications“.",
+							"Atidaryk `~/.copilot/mcp-config.json` arba sukurk jį. Jei nustatei `COPILOT_HOME`, failas dedamas į tą aplanką.",
+							"Įklijuok žemiau esantį bloką ir išsaugok.",
+							"Pradėk naują pokalbį ir paprašyk: „Išvardyk mano „Grip“ projektus.“ Atsakyme ieškok `list_projects` iškvietimo."
+						]
+					},
+					{ "code": "{\n    \"mcpServers\": {\n        \"grip\": {\n            \"type\": \"stdio\",\n            \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n            \"args\": [],\n            \"tools\": [\"*\"]\n        }\n    }\n}" },
+					"„VS Code“ profilis yra dar viena vieta, ir jai skirta komanda:",
+					{ "code": "code --add-mcp '{\"name\":\"grip\",\"type\":\"stdio\",\"command\":\"/Applications/Grip.app/Contents/Resources/grip-mcp\",\"args\":[]}'" },
+					"Rašyti reikia mažiau, bet „Copilot“ failo ji neliečia. Jei ją paleidai, o „Copilot“ apie „Grip“ nieko negirdėjęs, priežastis gali būti ši."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Ko paprašyti „Copilot“",
+				"body": [
+					{
+						"list": [
+							"**„Nufilmuok su „Grip“ nustatymų puslapį. Įjunk savaitinį laišką, paspausk Save ir palauk, kol pasirodys Saved.“** Tai vienas `record_demo` iškvietimas. Gauni MP4 ir GIF.",
+							"**„Sekundę po Save paleisk perpus lėčiau ir eksportuok iš naujo.“** Tinka pranešimui, kuris dingsta niekam nespėjus perskaityti. `edit_project` tą dalį sulėtina, o kitų neliečia.",
+							"**„Padaryk man iš to mažą GIF, 480 pikselių, 10 kadrų per sekundę.“** `export_project` sukuria naują failą, o pirmasis lieka, kur buvo."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kas paklausia prieš filmuojant",
+				"body": [
+					"Klausia „VS Code“. Ji gali sustoti prieš paleisdama serverį ir prieš vykdydama įrankį, o [**Allow Once**](https://code.visualstudio.com/docs/agents/run/approvals) praleidžia tik tą iškvietimą. „Grip“ tavęs nieko neklausia. Ji atidaro puslapį ten, kur jo nematai, ir pradeda spaudinėti.",
+					"Pačios „VS Code“ ar jai rašomo plėtinio „Grip“ nenufilmuos. `record_demo` atidaro tik interneto puslapius. Jei reikia parodyti redaktorių, [įrašyk apžvalgą](use/pull-request-walkthrough) ir pasakok, ką darai."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "„Copilot“ sako, kad baigta, bet vaizdo įrašo nėra. Kodėl?",
+				"answer": "Pokalbyje paieškok įrankio iškvietimo. Jei jo nėra, „Copilot“ parašė atsakymą, bet į „Grip“ taip ir nesikreipė. Paleisk **MCP: List Servers**, pasirink „Grip“ ir **Show Output**, kad pamatytum, ką pasakė serveris."
+			},
+			{
+				"question": "Rašoma „running“. Ar užstrigo?",
+				"answer": "Neužstrigo. „Grip“ atsako vėliausiai po 45 sekundžių, o ilgesnė demonstracija po to atsakymo tęsiasi toliau. „Copilot“ gali klausti iš naujo su `export_status`, kol atsiras failai. Jei pamiršta, primink."
+			},
+			{
+				"question": "Ar veikia „Mac“ kompiuteryje su „Intel“ lustu?",
+				"answer": "„VS Code“ veikia, o „Grip“ ne. Reikia „Apple“ lusto ir „macOS 15“ ar naujesnės."
+			}
+		],
+		"related": ["agents/cursor", "use/pull-request-walkthrough", "features/automation"],
+		"audiences": ["agents", "developers"],
+		"close": "Į tą komentarą atsakyk GIF failu"
+	},
+	"windsurf": {
+		"title": "Pridėk „Grip“ į „Devin Desktop“",
+		"metaTitle": "Pridėk „Grip“ į „Devin Desktop“ (buvo „Windsurf“)",
+		"description": "MCP serverio nustatymas „Mac“ programoje „Devin Desktop“, anksčiau „Windsurf“: kurį failą ji skaito dabar ir kaip jame įrašyti „Grip“.",
+		"lede": "Padarei, kaip parašyta instrukcijoje, o programa elgiasi, lyg nieko nebūtų įvykę. Pažiūrėk, kokį pavadinimą vartoja instrukcija. „Windsurf“ [dabar vadinasi „Devin Desktop“](https://devin.ai/desktop), o senas puslapis gali rodyti į kitą failą. Štai failas iš šiandienos dokumentacijos su jame įdėta „Grip“, kad galėtum paprašyti „Devin“ nufilmuoti puslapį.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Failas, kurį ji skaito dabar",
+				"body": [
+					{
+						"steps": [
+							"Įdėk „Grip“ į aplanką „Applications“.",
+							"Atidaryk `~/.config/devin/mcp_config.json` arba sukurk jį. [„Devin“ dokumentacija](https://docs.devin.ai/desktop/devin-local/customizations) jį vadina naudotojo failu, tad „Grip“ bus kiekviename projekte.",
+							"Įklijuok žemiau esančias eilutes ir išsaugok.",
+							"Lange „Agents“ atidaryk **Customize** ir spustelėk **MCPs**. „Grip“ turėtų būti po antrašte **This computer**."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"„Devin CLI“ naudoja tą patį formatą. Jei ją turi, [ši eilutė](https://docs.devin.ai/cli/extensibility/mcp/configuration) atstoja rankinį redagavimą:",
+					{ "code": "devin mcp add -s user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Palik `-s user`. Be jo konfigūracija galioja tik projektui, kuriame esi."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Pirmoji demonstracija",
+				"body": [
+					{
+						"list": [
+							"**„Nufilmuok su „Grip“ localhost:5173. Paspausk New project, parašyk pavadinimą ir paspausk Enter.“** „Devin“ iškviečia `record_demo`, ir gauni MP4 bei GIF. Jei „Grip“ neveikė, pirma ji pasileidžia, tad duok jai kelias sekundes. Matysi tik naują piktogramą meniu juostoje.",
+							"**„Dabar grafike užvesk pelę ant March ir palaikyk tris sekundes.“** Demonstracija moka ir užvesti pelę, ir slinkti, ir palaukti. Taip užuomina vaizdo įraše išbūna tiek, kad spėtum perskaityti.",
+							"**„Atidaryk tą demonstraciją programoje „Grip“.“** `open_project` iškelia į priekį redaktorių su tavo klipu. Filmavimas tau netrukdo, o šis veiksmas trukdo, tad neprašyk jo per skambutį."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ko „Devin“ tavęs klausia",
+				"body": [
+					"„Devin“ klausia prieš kviesdamas MCP įrankį. Gali leisti tą įrankį arba visą „Grip“, [šiai sesijai arba visam laikui](https://docs.devin.ai/desktop/devin-local/permissions). Kai sutinki, „Grip“ filmuoja. Daugiau ji neklausia.",
+					"Ji filmuoja puslapį, turintį adresą, tad darbalaukis ir „Mac“ programos atkrinta. Klipas taip pat be garso. Jei kažkas turėtų paaiškinti, kas vyksta, redaktoriuje [įgarsink jį savo balsu](features/voiceover)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ar debesyje veikiantis „Devin“ gali naudotis „Grip“?",
+				"answer": "Negali. „Grip“ yra programa tavo „Mac“ kompiuteryje, tad ir agentas turi veikti ten. Tai sąrašas **This computer**."
+			},
+			{
+				"question": "Ar dėti „Grip“ į projekto konfigūraciją?",
+				"answer": "Geriau nedėk. `.devin/mcp_config.json` keliauja į repozitoriją kartu su kodu, o ši konfigūracija rodo į programą tavo „Mac“ kompiuteryje. Kolega su „Linux“ tuo keliu nieko neras."
+			},
+			{
+				"question": "Turiu tik HTML failą, jokio serverio. Ar „Grip“ jį nufilmuos?",
+				"answer": "Nufilmuos. `record_demo` priima ir `file://` adresą. Pasakyk „Devin“, kur yra failas."
+			}
+		],
+		"related": ["agents/zed", "agents/cursor", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "Nufilmuok su ja ką nors"
+	},
+	"gemini-cli": {
+		"title": "Įrašyk ir karpyk vaizdo įrašą iš „Gemini CLI“",
+		"description": "Pridėk „Grip“ su gemini mcp add, ir „Gemini CLI“ įrašys interneto puslapį, sumontuos vaizdo įrašą ir jį eksportuos. Su pavyzdžiu nuo pradžios iki galo.",
+		"lede": "Terminale darai viską, kol kas nors neužsimano demonstracijos. Tada sėdi vaizdo įrašų redaktoriuje ir ieškai mygtuko, kuris nukerpa pradžią. Paprašyk, kad tai padarytų „Gemini CLI“. Su pridėta „Grip“ ji nufilmuoja puslapį, nukerpa pradžią ir įdeda GIF į repozitoriją, o tau nereikia palikti terminalo.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Pridėk „Grip“",
+				"body": [
+					"[„Google“ README faile](https://github.com/google-gemini/gemini-cli) rašoma, kad „Gemini CLI“ dabar skirta turintiems „Gemini Code Assist Standard“ arba „Enterprise“ licenciją. Nemokamos prieigos, „Google AI Pro“ ir „Google AI Ultra“ naudotojai 2026 m. birželio 18 d. perkelti į „Antigravity CLI“. Jei tai apie tave, peršok prie pirmo klausimo pabaigoje.",
+					{
+						"steps": [
+							"Įdėk „Grip“ į aplanką „Applications“.",
+							"Paleisk žemiau esančią eilutę. Tai `gemini mcp add` iš [dokumentacijos MCP puslapio](https://geminicli.com/docs/tools/mcp-server/).",
+							"Paleisk „Gemini CLI“ ir parašyk `/mcp`. Prie `grip` turi matytis `CONNECTED`."
+						]
+					},
+					{ "code": "gemini mcp add --scope user grip /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Su `--scope user` konfigūracija rašoma į `~/.gemini/settings.json` ir veikia visur. Be šios dalies ji atsiduria nustatymuose to projekto, kuriame esi."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Viena demonstracija nuo pradžios iki galo",
+				"body": [
+					{
+						"steps": [
+							"**„Nufilmuok su „Grip“ localhost:3000. Ieškok invoice ir atidaryk pirmą rezultatą.“** `record_demo` spustelėja ir rašo, kol pereina visą kelią, o atsakyme pateikia MP4 ir GIF kelius.",
+							"**„Iškirpk pirmą sekundę, o vietą, kur kraunasi, paleisk 4x greičiu.“** `edit_project` padaro abu veiksmus iškart ir praneša „Gemini CLI“ naują trukmę. Kiekvieno spustelėjimo laiką „Gemini CLI“ gauna iš „Grip“, tad tau ieškoti nereikia.",
+							"**„Eksportuok šioje repozitorijoje kaip docs/search.gif.“** `export_project` padeda failą ten, jei tik yra aplankas `docs`. Jei `search.gif` jau yra, naujas gauna numerį. Senojo niekada neperrašo."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ką ji gali paleisti, o ko ne",
+				"body": [
+					"„Grip“ interneto puslapius filmuoja neklausdama, tad „Gemini CLI“ klausimas yra vienintelis. **Always allow this server** atsako į jį už visus „Grip“ įrankius, ir už įkeliančius.",
+					"Tavo ekranas - kita istorija. Joks „Grip“ įrankis jo neįrašo. Daugiausia, ką gali apvalkalas, yra `open grip://record`: ši komanda atveria [pasirinkimo ekraną](features/one-shortcut), ir jis laukia, kol paspausi `↩︎`. Taip nufilmuotum terminalą, kuriame sėdi."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Perėjau į „Antigravity CLI“. Ar ten galiu naudoti „Grip“?",
+				"answer": "Kaip ten pridėti serverį, netikrinome, tad neduosime komandos, kuri gali būti klaidinga. Jei ji priima vietinį MCP serverį, duok jai `/Applications/Grip.app/Contents/Resources/grip-mcp`. Jei ji gali vykdyti apvalkalo komandas, gali naudoti [komandą `grip`](features/automation)."
+			},
+			{
+				"question": "Ar galima pirma parodyti jai ekrano nuotrauką?",
+				"answer": "Galima. Išsaugok nuotrauką faile ir nutempk į terminalą. „Gemini CLI“ į tavo rašomą tekstą įdės `@` ir kelią."
+			},
+			{
+				"question": "Ar tam apskritai reikia agento?",
+				"answer": "Nereikia. Tie patys įrankiai veikia iš tavo apvalkalo, o spustelėjimai surašomi JSON faile. Kaip tai daryti, rodo [šis gidas](guides/how-to-record-a-web-demo-from-the-terminal)."
+			}
+		],
+		"related": ["guides/how-to-record-a-web-demo-from-the-terminal", "agents/codex", "features/agent-editing"],
+		"audiences": ["agents", "developers"],
+		"close": "Kitą demonstraciją padaryk iš terminalo"
+	},
+	"zed": {
+		"title": "Pridėk „Grip“ prie „Zed“ agento",
+		"description": "context_servers pavyzdys „Mac“ programai „Zed“. Pridėk „Grip“, ekrano įrašymo programą su MCP serveriu, ir paprašyk „Zed“ agento nufilmuoti tavo puslapį.",
+		"lede": "Turi būti `context_servers`. Iš kitos programos nukopijuotame fragmente parašyta `mcpServers`, o „Zed“ serveriams turi savą pavadinimą. Įdėk „Grip“ ten, ir galėsi paprašyti „Zed“ agento nufilmuoti dialogo langą, prie kurio dirbi, su fokusu, šokinėjančiu iš lauko į lauką.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Nustatymų faile",
+				"body": [
+					{
+						"steps": [
+							"Įdėk „Grip“ į aplanką „Applications“.",
+							"Atidaryk `~/.config/zed/settings.json`. Tai, kas ten jau yra, palik ir pridėk žemiau esančią dalį `context_servers`.",
+							"Išsaugok ir atidaryk **Settings > AI > MCP Servers**.",
+							"Prie `grip` rask tašką. Žalias reiškia, kad serveris veikia, o [užuominoje parašyta „Server is active“](https://zed.dev/docs/ai/mcp)."
+						]
+					},
+					{ "code": "{\n  \"context_servers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"Ieškojome terminalo komandos, kuri tai padarytų, ir „Zed“ dokumentacijoje neradome. Serverį galima pridėti ir tame nustatymų puslapyje, ir jis atsiduria tame pačiame faile."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Ko paprašyti agento",
+				"body": [
+					{
+						"list": [
+							"**„Spustelėk Invite ir su „Grip“ nufilmuok dialogo langą. Per laukus pereik klavišu Tab, tada uždaryk klavišu Escape.“** `record_demo` spaudžia tikrus klavišus, tad matai, kur eina fokusas. Jei jis nuklysta už dialogo lango, matysi ir tai. Gauni MP4 ir GIF.",
+							"**„Uždėk lupą ten, kur spustelėjai Invite, ir eksportuok iš naujo.“** Apvali lupa padidina tą vietą, o [likęs puslapis lieka matomas](features/glass-loupe). Kur pataikė spustelėjimas, agentas sužino iš `get_project`, tad rodyti nereikia.",
+							"**„Pasidalink privačia nuoroda.“** `share_project` įkelia vaizdo įrašą ir atsako adresu. Jį gali atsidaryti tavo komanda ir žmonės, kuriems nusiųsi visą nuorodą. „Grip“ turi būti prisijungusi, o **Prisijungti ir dalintis nuorodomis** yra jos meniu, esančiame meniu juostoje."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kas nutinka, kai sutinki",
+				"body": [
+					"„Zed“ klausia prieš kiekvieną įrankį, jei nepaliepei kitaip. „Grip“ antrą kartą neklausia. Ji atidaro puslapį lange, kurio nepamatysi, ir imasi žingsnių, iki 30 vienoje demonstracijoje.",
+					"Tas langas apie tave nieko nežino. Tavo programa tave pažįsta, o demonstracija - ne, tad puslapiui, kuriam reikia prisijungti, prisijungimas turi būti pirmi žingsniai.",
+					"Ir tai langas interneto puslapiams. Agentas nenufilmuos „Zed“ ar joje kuriamos „Mac“ programos."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Taškas nežalias. Kas dabar?",
+				"answer": "Patikrink, ar „Grip“ yra aplanke „Applications“ ir ar kelyje nėra rašybos klaidos. Tada ranka atidaryk „Grip“ ir paleisk „Zed“ iš naujo. Kai „Zed“ pirmiausia turi paleisti „Grip“, tam duodama maždaug 20 sekundžių. Jei „Grip“ jau atidaryta, tai nesvarbu."
+			},
+			{
+				"question": "Ar galima tik viename projekte?",
+				"answer": "Galima, to projekto faile `.zed/settings.json`. Iš ten „Zed“ paleidžia serverį tik tada, kai [aplankas pažymėtas kaip patikimas](https://zed.dev/docs/worktree-trust)."
+			},
+			{
+				"question": "Ar galima leisti filmavimą ir nieko daugiau?",
+				"answer": "„Zed“ leidimų taisyklės taikomos kiekvienam įrankiui atskirai, o šis vadinasi `mcp:grip:record_demo`. Atmink, kad kai agentas paprašo nuorodos, šis įrankis ir įkelia."
+			}
+		],
+		"related": ["agents/windsurf", "agents/claude-code", "use/pull-request-demo"],
+		"audiences": ["agents", "developers"],
+		"close": "Patikrink, kur eina Tab"
+	}
+}

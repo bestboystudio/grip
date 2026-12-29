@@ -1,0 +1,343 @@
+{
+	"how-we-drew-an-arrow": {
+		"title": "Kako smo nacrtali strelicu, pa je crtali ponovno",
+		"description": "Strelica na slici zaslona u pet verzija: kako se savija, zašto se tanka izgubila i koji brojevi stoje iza današnje Gripove strelice, zajedno s kodom.",
+		"lede": "Pošalješ sliku cijelog kalendara s jednom strelicom na njoj, a stigne ti: „koji točno?” Strelica je bila tamo. Samo je bila tanka, a kalendar je hrpa pravokutnika. Takvu smo strelicu pustili u studenome. Bila nam je treća. Ova koju Grip ima danas peta je.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Tjedni kalendar s dvije nacrtane strelice: kratka ravna crvena pokazuje na događaj Design review, a duga zakrivljena plava na Launch day. Obje imaju puni vrh i crtu koja se prema njemu širi.",
+			"caption": "Četvrta strelica. U petoj dugačke, poput ove plave, imaju veći vrh."
+		},
+		"sections": [
+			{
+				"id": "first",
+				"title": "Crta s trokutom na kraju",
+				"body": [
+					"Prva je strelica stigla s verzijom 0.3, 6. listopada. Bila je to crta široka 4 točke s punim trokutom na kraju. (Točka je jedinica u kojoj macOS mjeri zaslon. Na Retina zaslonu to su dva piksela.) Naslikali smo crtu, pa trokut, i oboje je bacalo meku sjenu. Tako je vrh bacao sjenu na vlastitu crtu.",
+					"Ta je izdržala jedan dan. Verzija od idućeg jutra bila je jedan jedini oblik, s tankim repom koji se širi sve do vrha. Jedan oblik baca jednu sjenu. No znala je ići samo ravno, i tako je ostalo sedam tjedana."
+				]
+			},
+			{
+				"id": "bend",
+				"title": "Kako se naučila savijati",
+				"body": [
+					"Ravna strelica do gumba u kutu prijeđe preko teksta pokraj njega. Zato smo 28. studenoga napravili strelice koje ga zaobilaze.",
+					"U prvom je pokušaju strelica imala jednu ručicu, u sredini. Povučeš je i strelica postane komad kružnice. Tako dobiješ jedan zavoj. Nije prošlo ni pola sata, a umjesto ručice imala je točke: strelica prolazi kroz onoliko njih koliko joj zadaš, a između svake dvije stoji točkica koju povučeš da dodaš novu.",
+					"Crta kroz te točke lanac je kubnih Bézierovih krivulja, onih s ručicama koje znaš iz programa za crtanje. U svakoj točki ručica ide u istom smjeru kao crta od točke prije do točke poslije. Tako se dvije krivulje koje se ondje sastaju slažu oko toga kamo idu. Ručica je duga koliko i ta crta, puta 1,25, podijeljeno sa 6. Izbaci 1,25 i imaš krivulju iz udžbenika koja se zove Catmull-Rom. Naša je malo punija.",
+					"Na krivulji s vrhom treba malo pripaziti. Ne možeš ga usmjeriti od repa prema šiljku, jer crta stiže s neke druge strane. Zato oko šiljka opiši kružnicu kojoj je polumjer duljina vrha. Vrh počinje ondje gdje crta siječe tu kružnicu i odande gleda prema šiljku.",
+					"Isprva je odabrana strelica stalno pokazivala sve te točkice, pa je od njih bila pretrpana. Sad se one koje dodaju točku vide samo dok je kursor na strelici."
+				]
+			},
+			{
+				"id": "thin",
+				"title": "Ona tanka",
+				"body": [
+					"Iste smo večeri promijenili i izgled. Probali smo vrh koji raste sa strelicom i dug je desetinu njezine duljine. Četrnaest minuta poslije više ga nije bilo, a imali smo jednu jednako debelu crtu s otvorenim V na kraju, kao da je crtana olovkom. Dvije minute kasnije povećali smo V, jer je na vrhu duge strelice, na slici cijelog zaslona, izgledao slabašno.",
+					{
+						"media": "arrow-before",
+						"alt": "Isti tjedni kalendar s iste dvije strelice, ovaj put nacrtane kao tanke, jednako debele crte s otvorenim V umjesto vrha. Teže ih je naći među šarenim događajima.",
+						"caption": "Treća strelica, na istom kalendaru."
+					},
+					"U opisu verzije 0.48 pisalo je „Čišće strelice”. I bile su čiste. Kod za crtanje ponovno smo otvorili 13. prosinca i zapisali zašto: crta jedne debljine s otvorenim V na slici cijelog zaslona izgleda slabašno. Bila je to ista pritužba kao 15 dana prije, a veći V nije pomogao."
+				]
+			},
+			{
+				"id": "back",
+				"title": "Stražnja strana vrha",
+				"body": [
+					"Zato smo se vratili na jedan ispunjeni oblik. Rep je zaobljen i širok 2,4 točke, a crta se širi do 8 točaka ondje gdje dodiruje vrh. Vrh je dug 24 točke, gotovo toliko i širok, a kutovi su mu zaobljeni. To je strelica od drugog dana, samo skoro dvostruko deblja.",
+					"Ostao je stražnji rub vrha, dio o kojem nitko ne razmišlja. Ravno odrezan izgledao je tupo. Oba smo kuta povukli prema repu za petinu duljine vrha, i to je bilo previše. Stali smo na osmini.",
+					"Te je večeri izašla kao 0.59. Otprilike tri sata poslije zamijenili smo je."
+				]
+			},
+			{
+				"id": "length",
+				"title": "Kratke i duge strelice",
+				"body": [
+					"U verziji 0.59 sve su strelice imale isti vrh, a na dugoj je to izgledalo čudno. Na prvu se čini da je dovoljno sve povećati. No kad bi crta rasla jednako brzo kao vrh, izgledala bi debelo. A veći vrh traži da mu se kutovi povuku još više unatrag.",
+					"Zato svaki dio raste svojom brzinom. Svaki put kad se duljina strelice udvostruči, od 80 do 640 točaka, vrh naraste za 6 točaka, a crta se proširi za 1 točku.",
+					{
+						"table": {
+							"head": ["Duljina strelice", "Crta kod vrha", "Duljina vrha", "Kutovi unatrag"],
+							"rows": [
+								["80 točaka", "8", "24", "osmina vrha"],
+								["160 točaka", "9", "30", "0,15 vrha"],
+								["320 točaka", "10", "36", "0,175 vrha"],
+								["640 točaka i više", "11", "42", "petina vrha"]
+							]
+						}
+					},
+					"U zadnjem je retku ista ona petina koja je na malom vrhu bila previše. Strelica kraća od 80 točaka smanjuje se cijela.",
+					"A vrh koji raste sa strelicom ideja je koju smo u studenome izbacili nakon 14 minuta."
+				]
+			},
+			{
+				"id": "shape",
+				"title": "Oblik, za ponijeti",
+				"body": [
+					"Ovo su brojevi, a `len` je duljina cijele crte. Sve je u točkama.",
+					{
+						"code": "const g = Math.min(3, Math.log2(Math.max(1, len / 80))) // doublings past 80\nconst base = 8 * Math.min(1, len / 80)                  // under 80, all of it shrinks\n\nconst head = 3 * base * (1 + g / 4)    // length of the head\nconst half = 0.48 * head               // half its width\nconst sweep = head * (0.125 + g / 40)  // how far the corners are pulled back\nconst shaft = base * (1 + g / 8)       // width of the line at the head\n\n// width of the line on the way: t is 0 at the tail and 1 at the head\nconst width = (t) => shaft * (0.3 + 0.7 * t)"
+					},
+					"Za crtanje idi duž krivulje i sa svake strane označi pola od `width(t)`. Spoji oba ruba s vrhom, kutove vrha zaobli za 0,06 njegove duljine i sve ispuni kao jednu putanju.",
+					"Prava stvar je funkcija `arrowShape` u [Gripovu izvornom kodu](https://github.com/bestboystudio/grip). Taj je kod pod licencom AGPL, pa je pročitaj prije nego što ga zalijepiš u nešto zatvoreno."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Što još ne zna",
+				"body": [
+					"Debljinu ne možeš namjestiti, a nema ni isprekidanih strelica ni onih s dva vrha. Rast staje i na 640 točaka. Na velikom zaslonu možeš nacrtati dvostruko dužu, a dobit će isti vrh od 42 točke."
+				]
+			}
+		],
+		"related": ["features/arrow", "use/show-your-agent", "blog/how-we-made-glass-from-pixels"]
+	},
+	"how-we-made-glass-from-pixels": {
+		"title": "Kako smo od piksela napravili staklo",
+		"description": "Kako se crta Gripovo stakleno povećalo: što se savija na rubu, zašto je mat sloj nestao nakon 12 dana i koje linije shader koda savijaju sliku.",
+		"lede": "Izreži krug iz zaslona, prikaži ga dvostruko većeg i posao je obavljen. Samo što izgleda kao naljepnica. Mi smo htjeli komad stakla koji leži na stranici. To je potrajalo od prvog tjedna listopada do prvog dana prosinca, a 12 dana u sredini staklo je bilo mat.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "loupe",
+			"alt": "Nadzorna ploča s prihodima i okruglim staklenim povećalom na njoj. Povećalo prati kursor duž grafikona i povećava iznos za svaki dan. Crte koje dođu do njegova ruba savijaju se, uz tanke šarene obrise, a ispod povećala pada meka sjena.",
+			"caption": "Gledaj crte grafikona ondje gdje dođu do ruba."
+		},
+		"sections": [
+			{
+				"id": "sticker",
+				"title": "Kolut s bijelim prstenom",
+				"body": [
+					"Mi ga zovemo povećalo. Prvo je povećalo, ono od 5. listopada, bilo uvećani krug s naslikanim dodacima: bijelim prstenom, bijelim odsjajem od gore lijevo i sjenom. Slika u njemu bila je gotovo ravna.",
+					"Prsten i sjenu maknuli smo 16. listopada i krenuli oponašati kap vode na zaslonu. Sredina kapi je ravna i uvećava ono ispod. Prema rubu se spušta, i ondje se slika mora saviti.",
+					"Slika se savija u shaderu, malom programu koji grafički čip pokrene jednom za svaki piksel. Za povećalo on odgovara na jedno pitanje: toliko sam daleko od središta, pa koje mjesto na snimci da pokažem? U ravnoj sredini povećala 2× to je mjesto upola bliže središtu. Za rub su nam trebala četiri pokušaja."
+				]
+			},
+			{
+				"id": "rim",
+				"title": "Četiri ruba",
+				"body": [
+					{
+						"list": [
+							"**Stisnut.** Na vanjskih 22% polumjera slika se vraćala na normalnu veličinu, tako da se na rubu spojila sa stranicom. To je puno stranice u tankom pojasu, pa se raspala na crtice.",
+							"**Zaustavljen.** Dva dana poslije slika je preko ruba sve više usporavala i na samom kraju stala. Tako se svaki potez slova koji bi stigao dotamo razmazao do samog ruba.",
+							"**Presavijen.** 3. studenoga slika je počela stajati malo prije kraja i vraćati se natrag. Vanjski dio ruba postao je zrcalo onoga odmah unutra.",
+							"**S kukicom.** Od 15. studenoga zadnji se komadić vraća 4,5 puta brže. Sad crta koja dođe do ruba završi malom kukicom, kao u debelom staklu."
+						]
+					},
+					"Četvrti je ostao. Ovako se savija slika u povećalu od 1.5× ili jačem:",
+					{
+						"code": "// rho: how far this pixel is from the center, 1 at the edge of the lens\n// returns how far from the center to look in the recording\nfn look(rho: f32, mag: f32) -> f32 {\n  if (rho <= 0.85) { return rho / mag; } // the flat middle\n  let s = (rho - 0.85) / 0.15;           // 0 to 1 across the rim\n  let c = max(s - 0.72, 0.0);            // the hook, in its last part\n  return (0.85 + 0.15 * (s - 0.5 * s * s / 0.6 - 6.76 * c * c)) / mag;\n}"
+					},
+					"Ispod 1.5× rub se postupno pretvara u ravno staklo, pa povećalo na 1× pokazuje točno ono što je ispod njega."
+				]
+			},
+			{
+				"id": "light",
+				"title": "Boja i svjetlo",
+				"body": [
+					"Staklo plavo svjetlo lomi jače od crvenog, zato debela leća uz rub pokazuje boje. Svoje šarene rubove isprva smo dobili tako da smo crvenu i plavu čitali s malo udaljenijeg i malo bližeg mjesta. Kad se slika na rubu počela presavijati, to je boje rastrgalo u duge. Sad se crvena i plava razmiču za djelić onoga za koliko staklo na tom mjestu pomakne sliku. U ravnoj sredini ništa se ne savija, pa tekst ondje nema šarenih obrisa.",
+					"Sa sjajem je lako pretjerati. Široki svijetli polumjeseci uz rub pretvorili su povećalo u komad plastike. Ni obris nije pomogao: taman je na svijetloj stranici siv prsten, a svijetao na tamnoj bijel. Ostala je tanka crta svjetla uz gornji rub. Svjetlo je prije dolazilo od gore lijevo, pa je sjena povećala padala pod čudnim kutom u odnosu na sjene ispod prozora i kamere. Sad dolazi ravno odozgo."
+				]
+			},
+			{
+				"id": "frost",
+				"title": "Dvanaest dana mat stakla",
+				"body": [
+					"Rub smo zamaglili 3. studenoga. Na vanjskom se rubu vidjelo uglavnom široko zamagljenje, pa je poprimio ton stranice. U našim bilješkama od te noći piše kako je izgledao: „mliječno preko svijetlog sučelja, zadimljeno preko tamnog”.",
+					"Mat sloj maknuli smo 15. studenoga. U bilješkama od te noći piše što s njim nije valjalo, istim riječima: „mliječno preko svijetlog sučelja, zadimljeno preko tamnog”.",
+					"Sad je staklo bistro sve do ruba i završava čistim rezom."
+				]
+			},
+			{
+				"id": "around",
+				"title": "Stranica oko njega",
+				"body": [
+					"Povećalo se mora izdvojiti od stranice, i neko smo to vrijeme postizali tako da smo zatamnili sve ostalo. Probali smo ravnomjerno, a probali smo i najtamnije uz povećalo pa sve svjetlije prema van. Zatamnjenje s prijelazom imalo je [svoj vlastiti problem](blog/why-gradients-break-into-rings). Navečer 2. studenoga vratili smo se na ravnomjerno i za otprilike 12 minuta prošli put od 15% preko 10% do 8%.",
+					"Na kraju smo zatamnjenje izbacili. Povećalo sad ima široku, meku sjenu i to je dovoljno. Ostatak stranice zadržava svjetlinu sa snimke."
+				]
+			},
+			{
+				"id": "arrive",
+				"title": "Kako se pojavi",
+				"body": [
+					"Povećalo je 17. studenoga počelo rasti iz mjesta koje će tek pokazati. Tako je ostalo dva dana. Nešto što nabubri iz točke izgleda kao greška.",
+					"Zato sad vidiš kako se diže. Kreće polegnuto na stranici, na 1×, s nešto više od tri četvrtine svoje veličine. Zatim se za otprilike trećinu sekunde podigne na 2×, a sjena mu tamni i širi se dok se odvaja od stranice. Spuštanje je 30% brže."
+				]
+			},
+			{
+				"id": "blur",
+				"title": "Opis gumba koji baš želiš pročitati",
+				"body": [
+					"Grip na ono što se miče dodaje [zamućenje pokreta](glossary/motion-blur), a prije je mutio i ono u povećalu. Povećalo bi pratilo spori kursor, a opis gumba koji je trebalo pokazati razmazao bi se preko 7 piksela.",
+					"Od 1. prosinca ono što vidiš kroz staklo ostaje oštro dok se povećalo miče. Rub i svjetlo i dalje se zamute. I slova dobivaju malu pomoć, jer na 2× snimka za njih nema dovoljno piksela. O tome je [drugi članak](blog/how-zoomed-text-stays-sharp)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Što ne radi",
+				"body": [
+					"Povećalo je okruglo i drugog oblika nema. (Opcija „Rastezljivo” rasteže ga dok se miče.) Prekriva i sve što je pokraj onoga što pokazuješ. Ako gledatelji trebaju vidjeti i susjedstvo, uzmi obični zum."
+				]
+			}
+		],
+		"related": ["features/glass-loupe", "blog/how-zoomed-text-stays-sharp", "guides/how-to-zoom-in-on-a-screen-recording-on-mac"]
+	},
+	"how-zoomed-text-stays-sharp": {
+		"title": "Mala mreža zbog koje zumirani tekst ostaje oštar",
+		"description": "Zumiraj snimku zaslona i tekst omekša. Kako smo mrežu od 121 KB na izmišljenim stranicama aplikacija naučili da ga iscrta i što još ne može popraviti.",
+		"lede": "Zumiraj snimku na dvostruko i slova se pretvore u kašu. Snimka ima samo one piksele koje je imao tvoj zaslon. Na 2× svaki od njih mora popuniti mjesto za četiri, a netko mora odlučiti što tamo ide. U Gripu to radi neuronska mreža. Ima 121 KB i učila je na stranicama koje nemaju nikakvog smisla.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "soup",
+				"title": "Odakle kaša",
+				"body": [
+					"Praznina se obično popuni prosjekom okolnih piksela. To se zove bilinearno skaliranje i ugrađeno je u svaki grafički čip. Na fotografiji se to jedva primijeti. No slovo je oštar rub, crno uz bijelo, a prosjek crne i bijele je siva. Tako svaki potez dobije meki sivi obrub.",
+					"Do toga dolazi i bez zuma. Snimi područje široko 1.526 piksela i izvezi ga u 1440p, pa će se svaki snimljeni piksel razvući na 1,7 piksela videa.",
+					"I Grip je tako radio, sve do verzije 0.45 krajem studenoga."
+				]
+			},
+			{
+				"id": "pages",
+				"title": "Stranice za učenje",
+				"body": [
+					"Mreža to uči iz parova: mala slika i ista ta slika sa svim svojim pikselima. Za zaslone aplikacija takve parove možeš napraviti bez ičije pomoći, jer preglednik istu stranicu iscrtava u bilo kojoj gustoći.",
+					"Zato imamo skriptu koja izmišlja stranice. Na njima su bočne trake, alatne trake, tablice, obrasci, izbornici, chatovi i kod. Riječi se nasumce vade iz rječničke datoteke koja dolazi sa svakim Macom, a kod je Gripov. Nešto manje od polovice stranica je tamno. Zamisli obrazac koji je ispunio rječnik.",
+					"Svaka se stranica iscrta u normalnoj veličini, na 2× i na 4×. Gušći je crtež točan odgovor. Mreža dobije taj isti crtež smanjen uprosječivanjem i mora pronaći put natrag.",
+					"U pola slučajeva mala slika prije toga prođe i kroz [HEVC](glossary/hevc) kompresiju kojom se Grip služi pri snimanju. Prava je snimka također prošla kroz nju, pa mreža treba znati što ona radi slovima.",
+					"Na tim su stranicama i slike, gradijenti i šum. Tako nauči da ih pusti na miru."
+				]
+			},
+			{
+				"id": "network",
+				"title": "Što stane u 121 KB",
+				"body": [
+					"U datoteci su dvije mreže: jedna sliku povećava dvostruko, a druga četverostruko. Svaka ima četiri sloja, a svaki sloj gleda kvadrate 3 × 3. Prva ima otprilike 5.400 brojeva, a druga otprilike 7.100.",
+					"Gledaju samo svjetlinu. Snimka boju ionako sprema u pola razlučivosti, pa za boju ostaje obični prosjek.",
+					"A mreža slovo ne crta iz ničega. Kreće od meke, uprosječene slike i dodaje ono što nedostaje."
+				]
+			},
+			{
+				"id": "score",
+				"title": "Koliko pomaže",
+				"body": [
+					"Iz treninga izostavimo 24 stranice, pa mrežu provjeravamo na nečemu što nikad nije vidjela. Ocjena je u decibelima. Kaže koliko je slika blizu točne, a 10 više znači da je kvadratna pogreška deset puta manja.",
+					{
+						"table": {
+							"head": ["Na neviđenim stranicama", "Bolje od prosjeka za"],
+							"rows": [
+								["Bikubično skaliranje, pametniji prosjek", "1,5 decibela"],
+								["Mreža", "oko 10 decibela"]
+							]
+						}
+					},
+					"Imamo i test koji iscrta tekst od 11 do 20 piksela, prikaže ga na 2× i padne ako mreža obični prosjek nadmaši za manje od 4 decibela."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Kad radi",
+				"body": [
+					"Radi na grafičkom čipu, u pregledu i u izvozu, i to samo na dijelu zaslona koji se vidi. Dok slika miruje, posao obavi jednom i zadrži rezultat.",
+					"Mora se i uključiti neprimjetno. Da slova u jednoj sličici skoče iz mekih u oštra, vidio bi se trzaj usred zuma. Zato se oštra slika postupno pretapa preko meke dok se pogled približava.",
+					"Ne moraš ništa uključivati. Radi i u [zumovima](features/auto-zoom) i pod [staklenim povećalom](blog/how-we-made-glass-from-pixels)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Što ostaje meko",
+				"body": [
+					"Boja. Crvena slova na jednako svijetloj sivoj nemaju rub koji bi mreža vidjela, pa ostaju meka kao i prije.",
+					"A kad je snimka ogromna, Grip s mreže 4× prijeđe na mrežu 2×, jer bi inače trebalo iznova iscrtati previše piksela. Za to imamo test s 8K zaslonom zumiranim na 3×."
+				]
+			}
+		],
+		"related": ["features/auto-zoom", "glossary/punch-in", "blog/how-we-made-glass-from-pixels"]
+	},
+	"why-gradients-break-into-rings": {
+		"title": "Zašto se meka sjena pretvori u prstenove",
+		"description": "Sjena u pregledu može biti glatka, a iz izvoza izaći u prstenovima. Zašto enkoder poništi uobičajeni popravak i koliko širok meki rub smije biti.",
+		"lede": "U listopadu se meka tamna aura oko našeg povećala, okrugle staklene leće, raspala u prstenove, kao meta. Otkrili smo zašto, popravili to i slika je bila glatka. Dva tjedna poslije prstenovi su i dalje bili tu, u svakom videu koji je izašao iz izvoza. Ono što smo popravili bio je samo pregled.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Odakle prstenovi",
+				"body": [
+					"Video ima stalan broj razina svjetline. U [H.264](glossary/h264), formatu u kojem dolazi većina videa, ima ih 220. Meki rub uzme nekoliko tih razina i razvuče ih preko puno piksela. Ako je razina premalo za toliku udaljenost, svaka postane jednobojna pruga. Oko okruglog povećala te su pruge prstenovi. To se zove [color banding](glossary/color-banding).",
+					"Naš je nastao od zatamnjenja. Dok je povećalo bilo na slici, ostatak slike malo bi potamnio, najviše odmah uz povećalo. Bio je to blag prijelaz na dugom putu, pa su prstenovi bili široki od 10 do 30 piksela."
+				]
+			},
+			{
+				"id": "noise",
+				"title": "Popravak koji je popravio pregled",
+				"body": [
+					"Uobičajeni lijek zove se dithering. Dodaš šum, toliko sitan da se ne vidi, pa se granica između dviju razina rasprši umjesto da napravi crtu. Grip je to već radio, ali snimljeni video nije dirao. Šum smo 18. listopada uključili i ispod zatamnjenja, devet sati nakon što je stiglo ono s prijelazom. Pregled je bio gladak.",
+					"Enkoder video smanji tako da baci ono što ti neće nedostajati. Šum presitan da se vidi upravo je to. Zato ga izbaci, i pruge se vrate.",
+					"Poslije smo to izmjerili. Šum jačine dvije razine, sa zrnom od 2 piksela, ne preživi H.264 u kvaliteti koju koristimo za ovu web stranicu. U boljoj je kvaliteti datoteka nekoliko puta veća, a pruge su i dalje u njoj.",
+					"Od prijelaza smo odustali 2. studenoga. Zatamnjenje je postalo jednakih 8% preko cijele slike. Ono što je ravno nema stepenica."
+				]
+			},
+			{
+				"id": "dark",
+				"title": "Zašto je na tamnim zaslonima gore",
+				"body": [
+					"Zatamnjenje je 15. studenoga nestalo, a [povećalo](blog/how-we-made-glass-from-pixels) je dobilo široku, meku sjenu. Na svijetloj je stranici to u redu. Na tamnoj se opet izvozila kao prstenovi, široki desetke piksela.",
+					"Sjena oduzme dio svjetla, a tamna stranica nema ga puno za oduzeti. U mraku se i svaka stepenica bolje vidi.",
+					{
+						"table": {
+							"head": ["Naša sjena", "Na bijeloj", "Na tamnoj"],
+							"rows": [
+								["Razine na raspolaganju", "137", "9"],
+								["Koliko jedan korak mijenja svjetlo", "oko 1%", "oko 8%"]
+							]
+						}
+					},
+					"Sa 137 razina sjena smije biti vrlo široka. Na svijetloj stranici ni stepenica svakih 30 piksela ne upada u oči. S 9 razina to ne ide."
+				]
+			},
+			{
+				"id": "width",
+				"title": "Koliko širok smije biti meki rub",
+				"body": [
+					"Zato sjena sad gleda na što pada. Za svaki piksel pročita koliko je stranica ondje svijetla i izračuna za koliko će je razina potamniti. Za svaku od tih razina smije se rasplinuti preko 2 piksela (u videu od 1080p), i ne više. Na svijetloj stranici dobiješ široku sjenu. Na tamnoj se drži blizu povećala.",
+					"To je 16. studenoga izašlo kao 0.41, a pravilo možeš posuditi za bilo koji video. Prebroji razine između najtamnijeg dijela mekog ruba i stranice oko njega. Ako na svaku razinu dođe pruga šira od nekoliko piksela, suzi rub.",
+					"Sjene ispod snimke i kamere ne gledaju ni u što, jer su dovoljno uske. Na tamnoj tapeti u najgorem slučaju imaju stepenicu svakih 9 piksela."
+				]
+			},
+			{
+				"id": "gif",
+				"title": "GIF je imao svoje prstenove",
+				"body": [
+					"GIF je još gori, jer mora izaći na kraj s [256 boja](glossary/gif-palette). No nisu nam ondje zbog toga pucale sjene. Dok je tražio najbližu boju u paleti, Grip je boje najprije razvrstavao u pretince od po četiri razine. Razine 12, 13, 14 i 15 tamne sjene izašle bi kao jedna boja, čak i kad je paleta imala sve četiri.",
+					"Popravili smo to isti dan kad i sjenu. Sad traži točnu boju."
+				]
+			},
+			{
+				"id": "check",
+				"title": "Skripta koja traži stepenice",
+				"body": [
+					"Pregled nas je već jednom prevario, pa smo taj dan napisali i malu skriptu koja čita izvezenu datoteku. U tamnom dijelu sličice traži tri ili više jednobojnih pruga zaredom, svaku za razinu ili dvije drukčiju od prethodne i debelu barem 24 piksela. Ako ih nađe, ispiše koliko su široke i javi grešku."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Gdje se još mogu pojaviti pruge",
+				"body": [
+					"Ako stranica koju snimaš ima vlastiti gradijent, Grip ga ne dira, a enkoder ga i dalje može izrezati na pruge. Pruge se mogu pojaviti i na tapeti u GIF-u. A video koji se komprimira drugi put, kao na mnogim stranicama na koje ga prenosiš, može dobiti prstenove kojih u tvojoj datoteci nije bilo."
+				]
+			}
+		],
+		"related": ["glossary/color-banding", "wallpapers/midnight", "features/backgrounds"]
+	}
+}

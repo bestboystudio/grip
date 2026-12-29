@@ -1,0 +1,293 @@
+{
+	"how-a-take-survives-a-power-cut": {
+		"title": "Cara rekamanmu selamat saat listrik mati",
+		"description": "Kenapa file video tidak bisa dibuka kalau Mac mati mendadak, cara Grip mengakalinya dengan daftar kecil setiap detik, dan apa yang belum bisa kami tes.",
+		"lede": "Listrik padam, dan Mac-mu ikut mati. Padahal kamu sudah satu jam merekam. Begitu menyala lagi, ada sebuah file di disk, dan ukurannya besar, jadi satu jam itu pasti ada di dalamnya. Kamu klik dua kali, dan pemutarnya tidak mau membukanya. Gambarnya baik-baik saja. Yang hilang adalah daftar yang menjelaskan apa ada di mana.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "list",
+				"title": "Daftar di bagian akhir",
+				"body": [
+					"File MP4 punya dua bagian. Yang satu datanya, deretan panjang gambar atau suara yang sudah dikompres. Yang lain adalah daftar isi data itu: frame 1 mulai di byte ini dan sepanjang ini, frame 2 mulai di sebelah sana. Di standarnya, daftar itu bernama kotak `moov`. Tanpa daftar itu, pemutar tidak tahu di mana satu frame berakhir dan yang berikutnya mulai.",
+					"Daftarnya baru lengkap setelah frame terakhir ada. Jadi biasanya daftar itu ditulis saat kamu menekan Stop. Kalau Mac-nya mati sebelum itu, daftarnya tidak pernah ditulis, dan yang tersisa adalah satu jam video bagus yang tidak bisa dibuka aplikasi mana pun."
+				]
+			},
+			{
+				"id": "fragments",
+				"title": "Daftar pendek setiap detik",
+				"body": [
+					"Standar MP4 punya jalan keluarnya, namanya fragmen. Tulis sepotong video dan daftar pendek untuk potongan itu, lalu potongan berikutnya dan daftarnya. Kalau semuanya berhenti, setiap potongan yang sudah punya daftar tetap bisa diputar.",
+					"File kami ditulis oleh `AVAssetWriter` dari Apple, dan dia bisa melakukannya kalau diminta. Kami minta satu daftar setiap detik:",
+					{
+						"code": "/// Seconds between movie fragments: the most a crash can lose.\nconst FRAGMENT_SECS: f64 = 1.0;\n\nw.setMovieFragmentInterval(CMTime::with_seconds(FRAGMENT_SECS, 600));"
+					},
+					"Layar, kamera, mikrofonmu, dan suara Mac-nya sendiri masing-masing mendapat satu file, dan semuanya ditulis dengan cara ini. Bisa saja kami membuat file kecil baru setiap kali. Tapi tiga jam rekaman akan jadi puluhan ribu file, dan itu lambat disalin maupun dicadangkan.",
+					"Mouse dan keyboard lebih gampang. Semuanya masuk ke satu file teks, satu baris untuk setiap hal yang kamu lakukan, dan file itu diperbarui empat kali per detik. Kalau baris terakhirnya robek di tengah, Grip melewatinya."
+				]
+			},
+			{
+				"id": "still",
+				"title": "Saat tidak ada yang bergerak",
+				"body": [
+					"macOS hanya mengirim gambar baru kalau ada yang berubah di layar. Bicarakan satu slide selama sepuluh menit, dan tidak ada yang baru untuk ditulis. Kalau rekamannya lalu terputus, videonya berakhir di hal terakhir yang bergerak, sepuluh menit sebelum suaramu.",
+					"Jadi selama layarnya diam, Grip menulis lagi gambar terakhir setiap setengah detik. File-nya terus bertambah, dan panjangnya sesuai dengan yang seharusnya."
+				]
+			},
+			{
+				"id": "launch",
+				"title": "Yang terjadi saat kamu membuka Grip lagi",
+				"body": [
+					"Rekaman yang berakhir normal mendapat file bernama `project.json`. Saat dibuka, Grip mencari rekaman yang punya video atau suara tapi tidak punya file itu. Itulah rekaman yang terputus.",
+					"Grip membaca setiap file dari awal sampai menemukan bagian yang robek, lalu memangkasnya sampai ke frame utuh yang terakhir. Kalau daftar terakhirnya menunjuk ke luar ujung file, pembaca dari Apple sendiri menolak semuanya, dan satu detik yang robek menyeret satu jam penuh bersamanya.",
+					"Lalu Grip menyalin frame-nya ke MP4 biasa dengan satu daftar lengkap. Tidak ada yang dikompres lagi, jadi gambarnya persis seperti yang kamu rekam. File yang robek baru diganti setelah penyalinannya beres. Kalau Mac-nya mati lagi di tengah perbaikan, Grip mengulanginya saat dibuka berikutnya.",
+					"Setelah itu, rekamannya terbuka di editor dengan tulisan “Rekaman ini dipulihkan setelah Grip tertutup tiba-tiba.”"
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Cara kami mengetesnya",
+				"body": [
+					"Satu tes memulai rekaman di proses kedua, memberinya waktu sekitar tiga setengah detik, lalu mematikannya dengan `kill -9`. Proses itu tidak sempat beres-beres. Yang tersisa harus bisa diputar, dan paling sedikit dua detiknya harus ada.",
+					"Tes lain sengaja membuat file robek. Tes itu mengambil rekaman yang terputus dan memotongnya lagi: di tepi setiap kotak di file, sembilan byte lebih dalam, di tengah-tengahnya, dan di tengah sebuah frame. Setelah setiap potongan, tes itu menjalankan perbaikannya dan menghitung. Setiap frame yang utuh harus ada, dan tidak boleh ada yang lain.",
+					"Editanmu punya tes sendiri. Sebuah skrip menyimpan proyek berulang-ulang, dan kami mematikannya di saat yang acak, seratus kali. File di disk harus versi lama atau versi baru, tidak pernah campurannya. Itu bisa karena Grip menulis versi baru ke file terpisah, meminta disk memastikannya dengan `F_FULLFSYNC`, dan baru setelah itu menukar keduanya."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Yang tidak bisa kami janjikan",
+				"body": [
+					"Kami belum pernah mencabut listriknya dalam tes. Kalau hanya Grip yang mati, macOS masih berjalan dan menyelesaikan apa yang sudah diserahkan Grip. Kalau listriknya yang mati, tidak ada yang melakukannya. Urusan membawa videonya sampai ke disk kami serahkan ke `AVAssetWriter`, dan seberapa jauh dia bisa tertinggal belum kami ukur. Jadi “sekitar satu detik” itu yang kami tahu kalau Grip tertutup tiba-tiba. Setelah listrik mati, perbaikan yang sama dijalankan pada apa pun yang sempat sampai ke disk, dan yang hilang bisa lebih banyak.",
+					"Bagian paling awal juga titik lemah. Sebelum daftar pertama ditulis, tidak ada yang bisa diperbaiki.",
+					"Grip juga baru mencatat seberapa rapat piksel layarmu saat kamu berhenti, jadi rekaman yang terputus tidak punya catatan itu. Perbaikannya menganggap itu layar utamamu. Kalau yang kamu rekam layar jenis lain, zoom otomatis bisa salah mengira ukuran teksmu, dan mungkin kamu lebih suka mengatur zoom itu sendiri.",
+					"Semua ini ada di satu disk. Kalau disk-nya sendiri yang mati, kami tidak bisa membantu."
+				]
+			}
+		],
+		"related": [
+			"features/safe-takes",
+			"use/record-a-lesson",
+			"blog/one-time-map"
+		]
+	},
+	"one-time-map": {
+		"title": "Satu peta waktu, dan subtitle yang tidak meleset",
+		"description": "Subtitle meleset setelah videonya dipotong kalau setiap bagian editor berhitung sendiri. Di Grip semuanya bertanya ke satu file kecil. Begini cara kerjanya.",
+		"lede": "Kamu membuang sepuluh detik di tengah, dan videonya jadi lebih bagus. Lalu subtitle sesudah potongan itu muncul sepuluh detik terlambat, di bawah kalimat yang salah. Zoom yang kamu taruh di tombol Simpan sekarang menampilkan pojok halaman yang kosong. Semuanya masih duduk di tempat yang sama seperti sebelum kamu memotong.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Editor Grip dengan demo pendek yang terbuka. Di transkripnya ada dua “um” dan satu “ah” yang dicoret. Timeline-nya berisi empat klip dengan penanda gunting oranye di ketiga potongannya, dua zoom di atas klip, serta tombol dan kata-kata di baris-baris di bawahnya.",
+			"caption": "Tiga potongan, empat klip. Zoom, tombol, dan kata-katanya semua maju untuk menutup celahnya."
+		},
+		"sections": [
+			{
+				"id": "clocks",
+				"title": "Dua hitungan waktu",
+				"body": [
+					"Video yang sudah diedit punya dua hitungan waktu. Kamu bilang “klik Simpan” satu setengah menit setelah rekaman mulai, dan itu akan selalu benar. Tapi kalau kamu membuang sepuluh detik sebelumnya, penontonmu mendengarnya di 1:20. Putar bagian awalnya dengan kecepatan dua kali lipat, dan mereka mendengarnya lebih awal lagi.",
+					"Jadi semuanya harus dipindahkan dari waktu rekaman ke waktu video: subtitle, zoom, tombol di layar, suaramu. Di editor seperti punya kami, masing-masing cenderung berhitung sendiri dan memelihara bug-nya sendiri. File subtitle lupa soal potongan. Mikrofon bergeser dari gambar kalau potongannya sudah banyak. Zoom berpindah saat sebuah klip memanjang."
+				]
+			},
+			{
+				"id": "recording",
+				"title": "Semuanya menyimpan waktu rekaman",
+				"body": [
+					"Di Grip, apa pun yang kamu tambahkan tidak tahu kapan dia diputar di video. Zoom disimpan sebagai “dari 1:29 sampai 1:33 di rekaman”. Begitu juga setiap kata di transkrip (tidak ada untuk ucapan bahasa Indonesia), setiap area yang di-blur, setiap klik, dan setiap tombol yang kamu tekan. Posisi playhead pun disimpan begitu.",
+					"Saat kamu memotong, semua itu tidak berubah. Yang berubah adalah daftar klip, yaitu bagian-bagian yang kamu simpan. Masing-masing punya awal dan akhir di rekaman, dan kecepatan. Di gambar di atas ada empat klip, dan kata-kata yang dicoret masih ada di transkrip karena masih ada di rekaman."
+				]
+			},
+			{
+				"id": "map",
+				"title": "Petanya",
+				"body": [
+					"Di antara kedua hitungan itu ada file kecil bernama `timemap.ts`. Untuk tahu di mana setiap klip jatuh di video, file itu menjumlahkan klip-klip sebelumnya:",
+					{
+						"code": "for (const c of clips) {\n  outStarts.push(t)\n  t += (c.end - c.start) / c.speed\n}"
+					},
+					"Ada dua hal yang bisa ditanyakan ke sana. Untuk menggambar video di 0:45, Grip bertanya momen rekaman mana yang diputar di situ. Untuk menaruh subtitle, pertanyaannya dibalik: kapan kata ini diputar? Jawaban untuk yang itu bisa “tidak pernah”, karena kamu sudah membuangnya. Kalau kamu menduplikat sebuah klip, jawabannya lebih dari satu tempat, dan setiap salinan menampilkan subtitle, efek klik, tombol, dan coretannya.",
+					"Pratinjau dan ekspor sama-sama bertanya ke file ini. Begitu juga subtitle, file `.srt`, suara, timeline, dan agen AI yang mengedit videomu untukmu. Di bagian atasnya ada komentar untuk siapa pun yang mendapat ide cemerlang tengah malam: “Jangan pernah membuat ulang pemetaan ini di tempat lain.”"
+				]
+			},
+			{
+				"id": "edges",
+				"title": "Di sebelah potongan",
+				"body": [
+					"“Tidak pernah” ternyata salah untuk klik. Saat kamu mengeklik, Grip bisa menampilkan efek kecil yang bertahan sekitar setengah detik. Misalnya kamu membuang bagian saat kamu mencari-cari tombolnya, dan potongannya berakhir sekejap setelah klik. Momen kliknya sendiri hilang, jadi efeknya ikut hilang, dan di video ada halaman yang terbuka sendiri.",
+					"Sejak November, sisa efeknya tetap diputar di gambar tepat setelah potongan. Begitu juga tombol yang kamu tekan.",
+					"Kata-kata butuh aturan lain. Kalau potongannya lewat di tengah kata, subtitle-nya hanya muncul kalau lebih dari separuh kata itu terdengar. Dan saat kamu menghapus satu “um” dari sebuah kalimat, barisnya tetap utuh.",
+					"Petanya juga harus cepat. Selama kamu menyeret tepi sebuah klip, semua yang ada di timeline mendapat tempat baru di setiap frame. Jadi petanya tidak memeriksa klip satu per satu. Dia melihat ke tengah daftar, menentukan jawabannya ada di paruh yang mana, lalu mengulanginya sampai ketemu. Seperti caramu mencari nama di buku telepon."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Cara kami mengetesnya",
+				"body": [
+					"Satu tes menjalankan 200 putaran potongan, penghapusan, dan perubahan kecepatan yang acak. Setelah setiap putaran, tes itu memilih tiga momen di dalam setiap subtitle dan bertanya ke peta apa yang diputar di situ. Jawabannya harus kata yang ada di subtitle itu.",
+					"Untuk suara, kami mencincang rekaman berisi seratus bunyi bip pendek jadi 300 klip. Setiap bip harus terdengar paling jauh dua milidetik dari tempat yang ditentukan peta.",
+					"Ada juga proyek rekaan sepanjang dua jam, dengan 500 klip, 300 zoom, dan sekitar 20.000 kata. Kalau menghitung ulang semua tempatnya butuh 40 milidetik atau lebih, tesnya gagal."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Yang masih bisa meleset",
+				"body": [
+					"Musik latar tidak memakai petanya. Lagu itu milik videonya, jadi terus diputar biarpun gambarnya kamu potong. Kalau kamu sudah menyamakan satu ketukan dengan sebuah klik, potongan sebelum titik itu menggeser kliknya dan meninggalkan ketukannya di tempat semula."
+				]
+			}
+		],
+		"related": [
+			"features/keyboard-timeline",
+			"features/captions",
+			"glossary/ripple-delete",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"why-the-export-is-done-early": {
+		"title": "Kenapa ekspor dimulai sebelum kamu menekan Ekspor",
+		"description": "Grip meng-encode videomu per dua detik selama kamu mengedit, lalu memakai lagi bagian yang masih cocok. Cara mengenalinya, dan kapan harus mulai dari awal.",
+		"lede": "Satu menit video 4K di 60 frame per detik itu 3.600 gambar. Di tes kami, encoder video di Mac menyelesaikan sekitar 80 gambar per detik. Artinya 45 detik menatap bar progres, untuk setiap menit video yang kamu kira sudah selesai. Jadi kalau Mac-mu tersambung ke listrik, Grip mulai selagi kamu masih mengedit.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "work",
+				"title": "Apa yang sebenarnya kamu tunggu",
+				"body": [
+					"Untuk mengekspor video, Grip menggambar setiap frame-nya, lengkap dengan wallpaper, zoom, kursor, dan subtitle. Setiap frame lalu masuk ke encoder, bagian dari chip Mac yang mengubah gambar jadi H.264 atau HEVC.",
+					"Kami mencoba menjalankan beberapa encoder berdampingan. Satu atau empat, totalnya tetap sekitar 80 frame per detik di 4K, karena semuanya berbagi perangkat keras yang sama. Pekerjaannya tidak bisa kami persingkat banyak. Yang bisa kami lakukan adalah mulai lebih awal."
+				]
+			},
+			{
+				"id": "pieces",
+				"title": "Penggalan dua detik",
+				"body": [
+					"Ubah satu subtitle di video sepuluh menit, dan hampir semuanya masih sama seperti tadi. Maunya hasil ekspor yang lama dipertahankan, dan hanya bagian yang berubah yang ditukar. Tapi kebanyakan frame di video disimpan sebagai “seperti frame di sebelahku, kecuali di sini”, dan ada yang bersandar pada frame di kedua arah. Itu namanya [B-frame](glossary/b-frame). Angkat satu bagian dari tengah, dan bagian itu bisa kehilangan frame tempatnya bersandar.",
+					"Jadi Grip membuat videonya dalam penggalan dua detik. Setiap penggalan diawali frame yang disimpan utuh, dan tidak ada isinya yang bersandar pada frame di luarnya. Penggalan yang sudah jadi masuk ke file akhir satu per satu, disalin byte demi byte."
+				]
+			},
+			{
+				"id": "name",
+				"title": "Cara Grip tahu sebuah penggalan masih bisa dipakai",
+				"body": [
+					"Bisa saja kami mencatat editanmu: kamu memindahkan zoom, jadi tiga penggalan ini sudah basi. Tapi lupa satu kasus saja, dan ada orang yang mengekspor video dengan subtitle minggu lalu di dalamnya.",
+					"Sebagai gantinya, sebuah penggalan mendapat nama dari apa yang terlihat di dalamnya. Untuk setiap frame-nya, Grip menulis semua yang akan digambar: momen rekaman yang mana, kameranya ada di mana, kata apa yang ada di layar. Pengaturan encoder dan file yang dibacanya ikut ditambahkan, lalu semua itu dijadikan sidik jari pendek, sebuah hash SHA-256.",
+					{
+						"code": "for (let i = from; i < to; i++) {\n  const { t, ...scene } = sceneAt(p, i / fps)\n  parts.push(JSON.stringify([scene, motionAt(p, i / fps) ?? 0], steady))\n}"
+					},
+					"`sceneAt` menjelaskan seperti apa sebuah frame. `t` yang dikembalikannya adalah kapan frame itu diputar di video, dan itu sengaja kami buang. Potong dua detik pertama, dan setiap penggalan sesudahnya diputar dua detik lebih awal, tapi gambarnya sama. Namanya tidak berubah, jadi Grip memakainya lagi.",
+					"Ubah margin di sekeliling jendelanya, dan setiap frame terlihat berbeda. Semua namanya jadi baru, dan semuanya dibuat lagi."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Kapan ini bekerja",
+				"body": [
+					"Kerjanya mulai tiga detik setelah perubahan terakhirmu disimpan, di jendela yang tidak pernah kamu lihat. Pengaturannya diambil dari ekspor terakhirmu. Kalau itu GIF, atau punya batas ukuran, yang dibuat adalah versi yang akan dipakai link.",
+					"Grip minggir dulu saat kamu merekam, mengekspor, atau memutar pratinjau. Grip juga berhenti saat Mac-mu memakai baterai atau kepanasan. Penggalan yang sudah jadi tetap ada di disk.",
+					"Saat kamu menekan Ekspor, Grip mencari nama setiap penggalan, mengambil yang sudah ada, dan meng-encode sisanya. Suaranya tidak dibagi seperti ini. Ubah sedikit saja, dan seluruhnya dibuat lagi. Itu sekitar 90 kali lebih cepat daripada memutarnya, jadi video sepuluh menit butuh kira-kira tujuh detik."
+				]
+			},
+			{
+				"id": "warm",
+				"title": "Penggalan yang hasilnya lebih jelek",
+				"body": [
+					"Waktu penggalan-penggalannya kami gabungkan, yang dibuat setelah pengeditan hasilnya lebih jelek daripada yang lain. Encoder menentukan seberapa banyak detail untuk sebuah frame antara lain dari apa yang sudah dilihatnya. Encoder kami baru dinyalakan di tengah video dan belum melihat apa-apa. Detail yang diberikannya terlalu sedikit, dan itu berlangsung selama 14 detik.",
+					"Sekarang encoder-nya mendapat ancang-ancang. Sebelum membuat penggalan di tengah, dia mendapat delapan detik yang ada sebelumnya, dan hasil bagian itu kami buang. Kami membandingkannya dengan video yang dibuat sekali jalan, memakai VMAF, nilai dari 0 sampai 100 untuk seberapa mirip sebuah video dengan aslinya. Selisih keduanya paling besar 0,05."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kapan tetap harus mulai dari awal",
+				"body": [
+					"Penggalannya mengikuti garis yang tetap, satu setiap dua detik dari awal video. Kalau kamu membuang 1,3 detik, semua yang ada setelah potongan jatuh di antara garis, dan penggalan-penggalan itu dibuat lagi semua. Memulai garis baru di setiap klip akan membereskannya. Itu belum kami kerjakan.",
+					"GIF mulai dari nol saat kamu menekan Ekspor, begitu juga video dengan [batas ukuran](features/file-size).",
+					"Penggalannya juga makan tempat. Grip menyimpan paling banyak 20 GB, membuang yang paling lama tidak dipakai, dan berhenti menambah kalau ruang disk-mu tinggal 20 GB terakhir. Versi baru Grip mulai dari kosong, karena bisa jadi cara menggambar frame-nya berbeda."
+				]
+			}
+		],
+		"related": [
+			"glossary/b-frame",
+			"features/every-format",
+			"features/file-size",
+			"blog/one-time-map"
+		]
+	},
+	"why-screen-recordings-look-washed-out": {
+		"title": "Kenapa warna rekaman layar terlihat pudar",
+		"description": "Kami mengikuti satu abu-abu dari layar ke file lalu ke situs web, dan menemukan label yang membuatnya lebih terang. Plus perbaikan November yang kami cabut.",
+		"lede": "Taruh aplikasimu dan rekamannya berdampingan. Abu-abu di sidebar-nya lebih terang di video. Hitam tetap hitam, putih tetap putih, dan semua yang ada di antaranya seperti sudah terlalu sering masuk mesin cuci. Padahal tidak ada yang menyentuh warnanya.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "label",
+				"title": "Angka dan label",
+				"body": [
+					"Piksel abu-abu disimpan sebagai angka. Ambil 128, kira-kira di tengah antara hitam di 0 dan putih di 255.",
+					"Angkanya sendiri tidak menjelaskan seberapa terang piksel itu seharusnya. Itu tergantung kurvanya, dan kurvanya lebih dari satu. Aplikasi di layarmu kebanyakan memakai yang bernama sRGB. Video punya kurvanya sendiri, dari standar bernama BT.709. Jadi file video membawa label yang menyebut untuk kurva mana angkanya dibuat.",
+					"Kedua kurva itu bertemu di hitam dan di putih, tapi tidak di antaranya. Beri video label yang salah, dan pemutarnya membuat setiap abu-abu sedikit lebih terang atau lebih gelap daripada aslinya. Kalau semuanya jadi lebih terang, warnanya terlihat pudar."
+				]
+			},
+			{
+				"id": "capture",
+				"title": "Label yang salah sejak awal",
+				"body": [
+					"Di Mac, gambar layarmu datang dari ScreenCaptureKit milik Apple. Angkanya benar, labelnya salah. 128-mu tiba sebagai 128, dengan label BT.709. Simpan begitu saja, dan QuickTime percaya pada labelnya lalu menampilkan 139.",
+					"Jadi Grip mengganti label di setiap frame jadi sRGB sebelum frame itu disimpan. Angkanya tidak diubah.",
+					"Rekaman dari sebelum perbaikan itu masih punya label lama, dan kami tidak kembali untuk mengubah file-mu. Saat rekaman seperti itu diputar di Grip, setiap piksel melewati ini di chip grafis:",
+					{
+						"code": "let linear = select(pow((s + 0.055) / 1.055, vec3f(2.4)), s / 12.92, s <= vec3f(0.04045));\nreturn pow(linear, vec3f(1.0 / 1.961));"
+					},
+					"Baris pertama melepas kurva sRGB. Baris kedua membatalkan kurva yang dipakai macOS untuk menampilkan BT.709, yaitu angkanya dipangkatkan 1,961. Yang masuk 139, yang keluar 128."
+				]
+			},
+			{
+				"id": "export",
+				"title": "Perbaikan yang kami tarik lagi",
+				"body": [
+					"Kalau label yang jujur berhasil untuk rekaman, seharusnya berhasil juga untuk hasil ekspor. Tanggal 2 November, di versi 0.28.1, hasil ekspor juga kami beri label sRGB. Catatan rilisnya bilang “Warnanya tetap persis, dan tidak lagi terlihat pudar di QuickTime.” Di QuickTime, itu benar.",
+					"Lalu bagian gelap di video jadi hitam di beberapa situs. Situs yang menerima videomu biasanya membuat salinannya sendiri, dan maunya salinan itu dalam BT.709. Situs itu membaca label kami, melihat sRGB, lalu mengonversinya. Abu-abu gelap 17 keluar sebagai 7, yang nyaris bukan apa-apa.",
+					"Video punya label ini di dua tempat, satu di file-nya dan satu di dalam aliran videonya. Yang kami ganti hanya yang di file. Mengganti yang satunya juga tidak menolong, karena ada situs yang membaca yang itu dan tetap saja mengonversinya.",
+					"Jadi sejak 0.44, tanggal 19 November, hasil ekspor kami menyebut BT.709 di kedua tempat, dan angkanya tetap angka dari layarmu. Kalau mau teliti, label itu salah. Tapi label itu juga yang tidak diutak-atik situs web.",
+					"Ada harganya. QuickTime mengangkat lagi abu-abunya, jadi 136 terlihat seperti 146, sama seperti pada video web lainnya. Kami memilih itu daripada bayangan yang hitam. Pemutar hanya menampilkan videonya lebih terang, dan file-mu tetap baik-baik saja. Kalau situs yang mengonversinya, detail gelapnya hilang dari salinan mereka."
+				]
+			},
+			{
+				"id": "missing",
+				"title": "Saat labelnya lepas",
+				"body": [
+					"Klip juga bisa jadi pucat karena hal lain. Klip di README kami diperkecil dulu sebelum ditaruh di sana, dan langkah itu menghilangkan labelnya. Browser yang tidak menemukan label di video menebak BT.709, jadi jendela gelap kami akan berubah abu-abu, padahal aslinya baik-baik saja. Skrip yang membuat klip itu memasang labelnya lagi.",
+					"Kalau rekamanmu baru terlihat pucat setelah melewati alat lain, cek ini dulu. Labelnya gampang hilang, dan tidak ada peringatannya."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Cara kami mengetesnya",
+				"body": [
+					"Satu tes membuat abu-abu 128 dengan label yang salah, persis seperti yang diserahkan macOS, lalu merekamnya. File-nya harus menyebut 128, dan harus menyebut sRGB.",
+					"Tes lain mengekspor tiga warna: abu-abu dari rekaman lama, abu-abu dari rekaman baru, dan merah murni. Masing-masing harus kembali paling jauh tiga tingkat dari angka awalnya, dengan BT.709 di labelnya."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Yang masih kurang pas",
+				"body": [
+					"Hasil ekspor terlihat sedikit lebih terang di QuickTime daripada di Grip. Kami belum tahu label yang benar di sana sekaligus aman di semua situs.",
+					"Grip juga merekam dalam sRGB, sedangkan banyak layar Mac bisa menampilkan warna yang lebih kuat daripada yang muat di sRGB. Rentang yang lebih luas itu namanya [Display P3](glossary/display-p3). Kalau aplikasimu punya warna aksen yang sangat terang, warna itu agak kehilangan tenaganya di rekaman. Di screenshot tidak."
+				]
+			}
+		],
+		"related": [
+			"glossary/display-p3",
+			"guides/youtube-export-settings",
+			"features/every-format"
+		]
+	}
+}

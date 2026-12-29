@@ -1,0 +1,165 @@
+{
+	"how-to-start-a-screen-recording-from-raycast": {
+		"title": "Kako pokrenuti snimanje ekrana iz Raycasta",
+		"description": "Pokreni snimanje ekrana na Macu iz Raycasta, aplikacije Prečaci ili skripte. Spremi grip:// URL kao quicklink i, ako želiš, daj mu tipkovni prečac.",
+		"lede": "Napravi u Raycastu quicklink s linkom `grip://record?mode=area`. Pokreni ga i otvorit će se Gripov nadsloj. Povuci preko područja, pritisni `↩︎` i snimanje kreće. Drugi quicklink, s `grip://stop`, zaustavlja snimanje. To su obični URL-ovi, pa ih jednako dobro mogu otvoriti Prečaci ili skripta.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Mac za to već ima tipke",
+				"body": [
+					"Ako ti treba samo brz početak, Raycast ti možda uopće ne treba.",
+					{
+						"steps": [
+							"Pritisni `⇧⌘5`.",
+							"Klikni gumb za cijeli zaslon, za prozor ili za dio zaslona.",
+							"Klikni **Snimi**. Ako snimaš prozor, umjesto toga klikni taj prozor.",
+							"Za kraj pritisni `⌃⌘Esc`."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Appleova stranica o snimanju zaslona" }
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Kako napraviti quicklinkove",
+				"body": [
+					"Za ovo ti na Macu treba Grip. Besplatan je, a radi na macOS 15 ili novijem, na Macu s čipom Apple silicon.",
+					{
+						"steps": [
+							"U Raycastu pokreni **Create Quicklink**.",
+							"Nazovi ga „Snimi područje”, kao link upiši `grip://record?mode=area` i spremi.",
+							"Napravi još jedan, „Zaustavi snimanje”, s linkom `grip://stop`.",
+							"Ako će ti često trebati, svakom daj [alias ili tipkovni prečac](https://manual.raycast.com/command-aliases-and-hotkeys)."
+						]
+					},
+					{ "link": "https://manual.raycast.com/quicklinks", "text": "Raycastova stranica o quicklinkovima" },
+					"Ima još nekoliko [`grip://` linkova](features/automation) koje možeš spremiti:",
+					{
+						"table": {
+							"head": ["Link", "Što radi"],
+							"rows": [
+								["`grip://record?mode=area`", "Otvara nadsloj, a ti povučeš preko područja"],
+								["`grip://record?mode=window`", "Otvara ga za odabir jednog prozora"],
+								["`grip://record?mode=display`", "Otvara ga za odabir cijelog zaslona"],
+								["`grip://record?mode=device`", "Otvara ga za iPhone ili iPad na kabelu"],
+								["`grip://record`", "Otvara ga onako kako je korišten zadnji put"],
+								["`grip://stop`", "Zaustavlja snimanje"]
+							]
+						}
+					},
+					"U skripti koristi `open`. Navodnike ostavi, jer shell o upitniku ima svoje mišljenje.",
+					{ "code": "open \"grip://record?mode=window\"\nopen \"grip://stop\"" },
+					"Prva naredba dovede te samo do nadsloja. Snimanje kreće tek kad pritisneš `↩︎`, pa te link na nekoj web stranici ne može početi snimati. Ako Grip nije pokrenut, link ga otvori."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Što odabrati",
+				"body": [
+					"Grip ima i svoj prečac. Njime otvaraš nadsloj, a istim tipkama zaustavljaš snimanje. Ako ti je to dovoljno, preskoči quicklinkove.",
+					"Napravi ih ako želiš jednu tipku za prozor, a drugu za područje. Dobro dođu i u planu testiranja ili na timskom wikiju. „Klikni ovdje za snimanje prozora” lakše je pratiti nego odlomak o načinima rada.",
+					"A ako ne želiš ništa instalirati, ostani na `⇧⌘5`."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Mogu li pauzirati iz Raycasta?",
+				"answer": "Za pauzu nema linka. Tijekom snimanja pritisni `⌥⇧⌘P`, a za nastavak još jednom. [Sve su tipke na jednoj stranici](guides/grip-keyboard-shortcuts)."
+			},
+			{
+				"question": "Što se dogodi ako link za snimanje pokrenem dvaput?",
+				"answer": "Snimanje ide dalje. Grip ti javi da već snima i ponovno pokaže kontrole snimanja."
+			},
+			{
+				"question": "Može li skripta snimati kad za Macom nikoga nema?",
+				"answer": "Tvoj zaslon ne može, jer netko mora pritisnuti `↩︎`. S web stranicom je drukčije. Grip je može otvoriti i [snimiti bez ičije pomoći](guides/how-to-record-a-web-demo-from-the-terminal)."
+			}
+		],
+		"related": ["features/automation", "guides/grip-keyboard-shortcuts", "guides/how-to-record-a-web-demo-from-the-terminal"],
+		"audiences": ["developers"]
+	},
+	"how-to-record-a-web-demo-from-the-terminal": {
+		"title": "Kako snimiti web demo iz terminala",
+		"description": "Snimi demo u pregledniku iz naredbenog retka na Macu. Upiši klikove u JSON datoteku, pokreni jednu naredbu i dobij MP4 i GIF stranice s localhosta.",
+		"lede": "Upiši URL i klikove u JSON datoteku i pokreni `grip record_demo < demo.json`. Grip otvori stranicu tako da je ne vidiš, kursorom prođe kroz tvoje korake i spremi MP4 i GIF. Miš ne moraš ni taknuti. Kad se stranica idući mjesec promijeni, pokreni istu datoteku ponovno.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Bez Gripa",
+				"body": [
+					"Za demo koji ti treba samo jednom posluži se ugrađenim snimanjem na Macu, a klikove odradi ručno:",
+					{
+						"steps": [
+							"Pritisni `⇧⌘5` i klikni **Snimi odabrani dio**.",
+							"Razvuci okvir oko stranice.",
+							"Klikni **Snimi** pa proklikaj demo.",
+							"Za kraj pritisni `⌃⌘Esc`."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Appleova stranica o snimanju zaslona" },
+					"Ako za tu stranicu već imaš Playwright testove, na pola si puta. Playwright može [snimiti video svakog testa](https://playwright.dev/docs/videos) uz opciju `video` u konfiguraciji. Dok se ne postavi, ta je opcija isključena."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Naredbom grip",
+				"body": [
+					{
+						"steps": [
+							"Pokreni aplikaciju, na primjer na localhostu.",
+							"Spremi korake kao `demo.json`.",
+							"Pokreni dva retka ispod. Naredbu [donosi Grip](features/automation), a prvi redak daje joj kratko ime.",
+							"Pogledaj MP4. Naredba ispiše gdje je. To je radna površina ili mapa u koju je otišao zadnji izvoz."
+						]
+					},
+					{
+						"code": "{\n  \"url\": \"http://localhost:3000/invoices\",\n  \"title\": \"Filter by customer\",\n  \"steps\": [\n    { \"click\": \"text=Filter\", \"say\": \"Open the filter\" },\n    { \"type\": \"Fernwood\", \"into\": \"#customer\" },\n    { \"press\": \"Enter\" },\n    { \"wait\": \"text=\\\"2 invoices\\\"\", \"say\": \"Only theirs are left\" }\n  ]\n}"
+					},
+					{ "code": "alias grip=/Applications/Grip.app/Contents/Resources/grip\ngrip record_demo < demo.json" },
+					{
+						"table": {
+							"head": ["Korak", "Što mu daješ"],
+							"rows": [
+								["`click`, `hover`, `scroll`", "CSS selektor ili tekst na stranici, npr. `text=Filter`"],
+								["`type`", "Riječi, a polje u `into`"],
+								["`press`", "Tipku, npr. `Enter` ili `Meta+K`"],
+								["`wait`", "Nešto što se mora pojaviti ili broj milisekundi"]
+							]
+						}
+					},
+					"Jedna datoteka prima do 30 koraka. Ako gumba nema ni nakon 10 sekundi, izvođenje staje. Grip ti javi koji je korak zapeo i zašto, a nema napola gotovog videa koji treba brisati.",
+					"Dug demo nastavlja se i nakon što naredba odgovori. To se dogodi u 45. sekundi, uz `id`, stanje `running` i izlazni kod 0. Provjeravaj naredbom `grip export_status` i tim `id`-om dok ne piše `done` ili `failed`. U skripti napiši punu putanju, jer alias radi samo u tvom shellu.",
+					"Treba ti Mac s čipom Apple silicon i macOS 15 ili noviji."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Kad se datoteka isplati",
+				"body": [
+					"Ako ovo više nikad nećeš snimati, odradi sve ručno. Za zapisivanje koraka treba više vremena nego da ih jednom proklikaš.",
+					"Datoteku napiši kad video stoji ondje gdje ga ljudi stalno gledaju, na primjer u README-u ili dokumentaciji. Spremi je u repozitorij uz kod. Ne moraš je pisati ni ručno. [To može tvoj agent](agents), a selektore već poznaje."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Može li snimiti stranicu iza prijave?",
+				"answer": "Može, ali svako pokretanje kreće bez prijave. Neka prvi koraci budu prijava, i to testnim računom, jer lozinka stoji u datoteci i svatko je može pročitati."
+			},
+			{
+				"question": "Mogu li snimiti stranicu u veličini mobitela?",
+				"answer": "Možeš. Uz URL dodaj `\"width\": 390` i `\"height\": 844`. Bez toga stranica je 1440 × 900."
+			},
+			{
+				"question": "Mogu li video poslije još mijenjati?",
+				"answer": "Možeš. Svako pokretanje spremi i običan Gripov projekt. Otvori ga da nešto izrežeš, dodaš zum ili [snimiš naraciju](features/voiceover), jer demo nema zvuka."
+			}
+		],
+		"related": ["features/automation", "agents/gemini-cli", "agents"],
+		"audiences": ["developers", "open-source-maintainers", "agents"]
+	}
+}

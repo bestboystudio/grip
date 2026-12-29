@@ -1,0 +1,512 @@
+{
+	"agents": {
+		"title": "Tiems, kas programuoja su agentais",
+		"description": "„Mac“ ekrano nuotraukų ir įrašymo programa programavimui su DI. Parodyk agentui ekraną su rodykle ir tegul įrašo demonstraciją to, ką sukūrė.",
+		"lede": "Tavo agentas pajudino ne tą mygtuką. Parašei „tą kitą“, tai jis pajudino ir tą kitą, o dabar apibūdinėji mygtukus kaip advokatas. Parodyk jam ekraną. Paspausk klavišų kombinaciją, pažymėk sritį, nutempk rodyklę prie mygtuko, paspausk `⌘C` ir įklijuok nuotrauką į pokalbį klavišais `⌘V`. O kai pasakys, kad baigė, tegul nufilmuoja, ką padarė.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Savaitės kalendorius su dviem nupieštomis rodyklėmis. Trumpa raudona rodo į įvykį Design review, o ilga mėlyna išsilenkia į viršų, aplenkia Farmers market ir pasiekia Launch day.",
+			"caption": "Paimk dvi spalvas, ir „raudoną pajudink, mėlyną palik“ jau yra visa žinutė."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Ką jam parodyti ir ko paprašyti",
+				"body": [
+					{
+						"list": [
+							"**Pakeitė ne tai.** Paspausk `A` ir [nutempk rodyklę](features/arrow) prie to, ką turėjai omenyje. [Visa eiga](use/show-your-agent) yra keturi žingsniai.",
+							"**Negerai du dalykai, o vienas gali palaukti.** Aplink skubųjį su `R` nubrėžk [stačiakampį](features/markup), o šalia su `T` parašyk „pirma šitą“.",
+							"**Nuotraukoje matyti klientas.** Kol nenukopijavai, klavišu `B` [užpikseliuok vardą](features/pixelate), nes tai, ką įklijuoji, keliauja ir į modelį. Slaptažodžio į pažymėtą sritį išvis neįtrauk.",
+							"**Sako, kad baigė.** Paprašyk vaizdo įrašo. Agentas tavo internetinėje programoje spustelėdamas pereis per pakeitimą ir [įdės klipą į pull requestą](use/pull-request-demo).",
+							"**Komanda tą klipą pakomentavo.** Agentas gali [perskaityti komentarus, pataisyti puslapį ir atsakyti](use/agent-answers-comments). Tegul atsakymus pirma parodo tau.",
+							"**Įrašas tavo, bet per ilgas.** Pasakyk agentui, [ką iškirpti](use/agent-edits-your-video), ir stebėk, kaip pjūviai atsiranda atidarytame redaktoriuje."
+						]
+					}
+				]
+			},
+			{
+				"id": "words",
+				"title": "Ką parašyti po nuotrauka",
+				"body": [
+					"Rodyklė parodo, kur, o ką daryti, vis tiek reikia pasakyti. Užtenka „padaryk šitą mėlyną“, nes agentas mato, apie kurį kalbi. O parašius „pataisyk“, jam belieka spėlioti, kas tau kliūva.",
+					"Palik šiek tiek puslapio aplink tą vietą. Antraštė ar užrašas duoda agentui, ko ieškoti kode.",
+					"Jei kalbi apie meniu, kuris užsidaro spustelėjus šalia, pirma jį atidaryk, o tada paspausk klavišų kombinaciją. Ekranas sustingsta [su atidarytu meniu](guides/how-to-screenshot-an-open-menu-on-mac).",
+					"Klaidos pranešimą, kurį galima nukopijuoti, įklijuok tekstu, visą. Nuotrauką palik tam, ko nukopijuoti nepavyksta."
+				]
+			},
+			{
+				"id": "film",
+				"title": "Kai kamerą laiko agentas",
+				"body": [
+					"„Grip“ yra [MCP serveris](glossary/mcp-server), todėl agentas juo naudojasi kaip kitais savo įrankiais. Prie [„Claude Code“](agents/claude-code) jį pridėsi viena eilute:",
+					{
+						"code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp"
+					},
+					"[„Codex“](agents/codex) turi panašią eilutę. [„Grok Build“](agents/cursor) (anksčiau „Cursor“) ir [„Devin Desktop“](agents/windsurf) (anksčiau „Windsurf“) reikia kelių JSON eilučių. Jei agentas turi tik apvalkalą, tuos pačius įrankius duoda [komanda `grip`](features/automation).",
+					"Tada paprašyk: „Nufilmuok su Grip naują kvietimo formą ir įdėk nuorodą į pull requestą.“ Agentas [surašo žingsnius](features/agent-demos), o „Grip“ juos nufilmuoja lange, kurio nematai, tad gali dirbti toliau. Gauni MP4 ir GIF, o jei programoje „Grip“ prisijungta, dar ir nuorodą.",
+					"Kai demonstracija trunka ilgiau nei 45 sekundes, agentas gauna atsakymą `running` ir turi paklausti dar kartą. Jei jis grįžta be vaizdo įrašo, liepk paklausti.",
+					"Paprašyk, kad žingsnius dar ir išsaugotų tavo repozitorijoje. Po kito perdarymo [paleisi tą failą](use/refresh-a-demo), ir agento neprireiks."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ką žinoti prieš naudojant „Grip“",
+				"body": [
+					"„Grip“ neparodo agentui tavo ekrano. Programa jam filmuoja interneto puslapius, o visa kita įklijuoji tu. „Mac“ programos, terminalo ar telefono įrašymą paleidi tu.",
+					"Kai agentą prijungi, jis pasiekia ir tuos įrašus, kuriuos jau turi programoje „Grip“. Žodžiai ir kadrai, kuriuos jis ten perskaito, [keliauja į jo modelį](features/agent-editing).",
+					"Kiekviena demonstracija prasideda neprisijungus. Jei tavo programoje reikia prisijungti, duok agentui bandomąją paskyrą.",
+					"Diffą vis tiek turėsi perskaityti. Klipas parodys, ar jau verta.",
+					"Be to, nuorodos baigiasi. Jos nustoja veikti po 90 dienų, o kol trunka „Grip“ ankstyvoji prieiga, per mėnesį gauni 25 įkėlimus. Mažam pakeitimui užteks GIF."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Su kuriais agentais veikia „Grip“?",
+				"answer": "Nuotraukoms tinka bet kuris, kuriam galima įklijuoti paveikslėlį. Terminale klavišai gali būti `Ctrl+V`, kaip [„Claude Code“](agents/claude-code). Filmavimui ir karpymui tinka bet kuris, kuris kalba MCP protokolu arba gali vykdyti apvalkalo komandas. Kiekvieno sąranką rasi [šiame puslapyje](agents)."
+			},
+			{
+				"question": "Ar „Grip“ manęs paklausia prieš filmuodama?",
+				"answer": "„Grip“ nepaklausia. Programa, kurioje veikia agentas, gali paklausti prieš iškviesdama „Grip“. Spustelėjimai tikri, tad pirma pažiūrėk į adresą ir tik tada sutik."
+			},
+			{
+				"question": "Ar reikia paskyros?",
+				"answer": "Paskyros reikia tik nuorodoms. „Grip“ nemokama, ir darbui taip pat, o jai reikia „Mac“ kompiuterio su „Apple“ lustu ir „macOS 15“ ar naujesnės. Kiek kainuoja tavo agentas, sprendžia jo kūrėjas."
+			}
+		],
+		"related": [
+			"use/show-your-agent",
+			"features/agent-demos",
+			"agents"
+		]
+	},
+	"developers": {
+		"title": "Programuotojams",
+		"description": "Ekrano įrašymo ir nuotraukų programa programuotojams su „Mac“. Įrašyk kodo demonstraciją, klaidą ar pull requestą ir įklijuok.",
+		"lede": "Rašai jau trečią pull requesto aprašymo pastraipą ir vis dar aiškini, kurį išskleidžiamąjį sąrašą turi omenyje. Vaizdo įraše tai užtruktų keturias sekundes. Su „Grip“ paspaudi klavišų kombinaciją, pažymi sritį, atveri sąrašą ir įklijuoji klipą ten, kur buvo pastraipos. Toliau apie tai, kurį failą kur dėti.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "capture",
+			"alt": "Po „Grip“ perdanga sustingusi internetinė programa. Raudonas stačiakampis žymi formos lauką, rodyklė su prierašu rodo į mygtuką Create project, o šalia srities stovi piešimo įrankių stulpelis.",
+			"caption": "Ekranas čia sustingęs, ir niekas dar nenukopijuota. Pirma pieši."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Ką įrašyti ir kur tai dėti",
+				"body": [
+					"Visam tam yra [viena klavišų kombinacija](features/one-shortcut), ir tai gali būti jau pažįstama `⇧⌘5`. Pažymėk sritį, tada paspausk `⌘C` nuotraukai arba `↩︎` vaizdo įrašui. Ta pati kombinacija baigia įrašymą.",
+					{
+						"list": [
+							"**Klaida svetimame kode.** Įkelk puslapį iš naujo ir [įrašyk, kaip jis lūžta](use/bug-report). Kortelėje, kuri pasirodo po įrašymo, spustelėk **Kopijuoti** ir įklijuok MP4 į užklausą.",
+							"**Didelis pull requestas.** Įsijunk mikrofoną, atidaryk diffą ir [eik tiesiai prie svarbiausio failo](use/pull-request-walkthrough). `⌥⇧⌘D` duoda rašiklį eilutei apibraukti.",
+							"**README.** Mažas langas, didelis šriftas, paleisk komandą, spustelėk **GIF**. [Failas](features/gif-export) lieka mažesnis nei 10 MB, o [čia visa eiga](use/readme-gif) su jam reikalinga „Markdown“ eilute.",
+							"**Mygtukas su ne tuo žodžiu.** Čia darbas nuotraukai. `A` nutempia [rodyklę](features/arrow) prie mygtuko, o su `T` šalia parašai teisingą žodį."
+						]
+					}
+				]
+			},
+			{
+				"id": "keys",
+				"title": "Ką žmonės mato, kol programuoji",
+				"body": [
+					"Klavišų kombinacijos įraše pasirodo [kaip klavišėliai](features/keystrokes), kai „Grip“ suteiki leidimą „System & App Protection Override“ (iki „macOS 27“ - „Accessibility“, iki „macOS 27.3“ - „Device Control and Data Access“). Atidaryk failą su `⌘P`, ir niekam nereikės klausti, kaip tai padarei. Rašant tekstą klavišėliai nerodomi, o viena raidė irgi laikoma rašymu. Tad jei demonstruoji „Vim“, žmonės dažnai matys `Esc` ir nelabai ką daugiau.",
+					"Jei buildas lėtas, redaktoriuje paspausk `C` ten, kur jis prasideda, ir `C` ten, kur baigiasi. Spustelėk tą klipą dešiniuoju mygtuku ir meniu punkte [„Greitis“](features/speed) pasirink 8×. Dvi minutės eigos juostos praeina per penkiolika sekundžių.",
+					"Kol nieko neišsiuntei, patikrink, ar kur nors nematyti terminalo su tokenu. Nuotraukoje klavišu `B` jį [užpikseliuosi](features/pixelate). Vaizdo įraše redaktoriuje [uždėsi ant jo kaukę](features/video-blur). O tokeną paskui vis tiek pakeisk."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Demonstracija, kurią tektų filmuoti iš naujo",
+				"body": [
+					"Jei tavo programa yra interneto puslapis, spustelėjimai gali gyventi repozitorijoje. Surašyk adresą ir žingsnius į JSON failą, įtrauk [komandą `grip`](features/automation) į savo `PATH`, ir ji nufilmuos puslapį lange, kurio niekada nepamatysi.",
+					{
+						"code": "grip record_demo < demos/invite.json"
+					},
+					"Gauni MP4 ir GIF. Jei kas nors pervadino mygtuką, vykdymas sustoja ir pasako, ties kuriuo žingsniu. Kaip viską paruošti, rasi [šiame gide](guides/how-to-record-a-web-demo-from-the-terminal). Arba tegul [tavo agentas](features/agent-demos) pats surašo žingsnius, juk jis ir mygtuką parašė, ir [įdeda vaizdo įrašą į pull requestą](use/pull-request-demo)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ką vis tiek teks parašyti",
+				"body": [
+					"„Grip“ įrašo ekraną, spustelėjimus ir klavišus. Konsolės ir „Network“ skirtuko įraše nebus, nebent jie atidaryti pažymėtoje srityje. Klaidos seką (stack trace) įklijuok dar ir tekstu, nes iš vaizdo įrašo eilutės numerio niekas nenukopijuos.",
+					"Kol nepridėjai vaizdo įrašo prie pull requesto, pažiūrėk, kiek jis sveria. **Kopijuoti** žada tik tiek, kad failas bus mažesnis nei 20 MB, o nemokamo „GitHub“ plano repozitorijoje [riba yra 10](guides/github-pull-request-video-size). Eksportuojant iš redaktoriaus galima [nustatyti 10](features/file-size).",
+					"O nuoroda skirta šios savaitės peržiūrai. Ji nustoja veikti po 90 dienų. Commito žinutė niekur nedingsta, tad „kodėl“ rašyk į ją."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ar „Grip“ galima paleisti iš „Raycast“ ar skripto?",
+				"answer": "Galima. `open \"grip://record?mode=window\"` atidaro pasirinkimo ekraną, o įrašymą pradedi tu. Skriptas negali priversti „Grip“ įrašinėti tavo ekrano už nugaros. [Štai kaip tai nustatyti su „Raycast“](guides/how-to-start-a-screen-recording-from-raycast)."
+			},
+			{
+				"question": "Ar mano kodas kur nors įkeliamas?",
+				"answer": "Įkeliamas tik tada, kai nuorodą sukuri tu arba tavo prijungtas agentas. Įrašymas, montavimas ir eksportavimas vyksta tavo „Mac“ kompiuteryje, o **Kopijuoti** įdeda failą į iškarpinę."
+			},
+			{
+				"question": "Ar galiu susikompiliuoti „Grip“ iš kodo?",
+				"answer": "Gali. Kodas yra [„GitHub“ puslapyje](https://github.com/bestboystudio/grip) pagal AGPL-3.0 licenciją, o reikia „Node 24“, „Rust“ ir „Xcode“ komandinės eilutės įrankių. Paruošta programa irgi nemokama, ir darbui taip pat. Bet kuriuo atveju reikia „Mac“ kompiuterio su „Apple“ lustu ir „macOS 15“ ar naujesnės."
+			}
+		],
+		"related": [
+			"use/pull-request-walkthrough",
+			"features/automation",
+			"guides/github-pull-request-video-size"
+		]
+	},
+	"founders": {
+		"title": "Solo įkūrėjams",
+		"description": "Nemokama „Mac“ ekrano įrašymo programa solo kūrėjams ir startuoliams. Demonstraciją, nukreipimo puslapio klipą ir pagalbos vaizdo įrašą padarysi be dizainerio.",
+		"lede": "Nuo pirmadienio tu dar ir vaizdo įrašų skyrius. Ar to norėjai, niekas neklausė. Nukreipimo puslapyje (landing page), ten, kur turėtų būti demonstracija, stūkso pilkas stačiakampis, ir jau savaitę aplink jį vaikštai ratais. Vieną kartą įrašyk savo produktą taip, kaip parodytum draugui, ir tegul priartinimai seka tavo spustelėjimus. „Grip“ nemokama, tad bent jau sąskaitos segti nereikės.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Puslapis su diegimų sąrašu. Kursorius nuslysta prie mygtuko Deploy, vaizdas priartėja spustelėjimui, o sąrašo viršuje naujas buildas iš Building tampa Ready.",
+			"caption": "Penkios sekundės, kai kažkas naudojasi produktu. Automatinis priartinimas buvo įjungtas, tad to priartinimo niekas nedėjo ranka."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Ką daryti pirmiausia",
+				"body": [
+					"Pradėk nuo pilko stačiakampio, nes žmonės jį mato kasdien. Savo programoje padaryk vieną veiksmą ir baik ten, kur pradėjai, kad [klipas galėtų suktis ratu](use/landing-page-loop). Jei atrodo plikai, skirtuke „Fonas“ apgaubk jį [„MacBook“ rėmeliu](features/device-frames).",
+					"Tada pristatymo vaizdo įrašas. Nustatymuose įjunk [automatinį priartinimą](features/auto-zoom), nes kol neįjungi, jis išjungtas. Pereik per tą vieną dalyką, dėl kurio produktas sukurtas, ir kalbėk, kol spustelėji. [Štai visi žingsniai](use/launch-video), nuo pirmo spustelėjimo iki failo.",
+					"Trečias įrašas visai ne apie rinkodarą. Kažkas parašo ir klausia, kur rasti eksportavimą, o tu į tai jau atsakinėjai. Įrašyk, kaip tai darai, kortelėje, kuri pasirodo po įrašymo, spustelėk **Kopijuoti** ir [įklijuok vaizdo įrašą į atsakymą](use/answer-a-ticket). Redaktoriaus tam atidaryti nereikia.",
+					"Savaitę, kai nieko nepaleidi, užtenka paskelbti [vieną ekrano nuotrauką to, ką sukūrei](use/post-your-progress)."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Kad atrodytų kaip viena įmonė",
+				"body": [
+					"Tokius įrašus darysi kas kelis mėnesius, ir prie trečio jau neprisiminsi, kokia ten buvo mėlyna. Tad kai pirmas atrodys gerai, atidaryk skirtuką „Šablonai“ ir spustelėk **Išsaugoti šią išvaizdą**. Meniu ⋯ šalia naujo šablono pasirink **Naudoti naujiems įrašams**. Kitas vaizdo įrašas prasidės su tuo pačiu [fono paveikslėliu, kampais ir šešėliu](features/backgrounds).",
+					"Jei socialiniam tinklui reikia kvadratinio ar vertikalaus vaizdo įrašo, [tą patį įrašą eksportuok tokia forma](use/one-take-every-feed). Vaizdas [seka kursorių](features/every-format), o plataus įrašo šonai lieka už kadro. Jei žmonės turi matyti visą langą, spustelėk **Apkarpyti**, pasirink formą ir **Sutalpinti**. Vertikaliame vaizdo įraše langas tada tampa mažas, tad jei jame yra smulkaus teksto, skelbk platųjį."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kada reikia kitos programos ar žmogaus",
+				"body": [
+					"Programoje „Grip“ nėra titulinių kadrų, muzikos su ja negauni, o dviejų įrašų ji nesujungia. Jei pradžioje nori savo logotipo juodame fone, pridėk jį paskui programoje „iMovie“.",
+					"Ką sakyti, „Grip“ irgi nepatars. Jei visi, kam rodei produktą, klausia to paties, pradėk vaizdo įrašą atsakymu.",
+					"Ir nestatyk svetainės ant [dalinimosi nuorodų](features/share-links). Kol trunka „Grip“ ankstyvoji prieiga, jos nemokamos, bet per mėnesį gauni 25 įkėlimus, o kiekviena nuoroda nustoja veikti po 90 dienų. MP4 talpink savo serveryje. Nuorodos puikiai tinka investuotojui, kurį reikia [pravesti per šio mėnesio skaičius](use/walk-investors-through-numbers)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ar „Grip“ nemokama ir įmonei?",
+				"answer": "Taip, ji nemokama ir komerciniam naudojimui. Nėra nei prenumeratos, nei vandens ženklo, o paskyros reikia tik nuorodai sukurti. Reikia „Mac“ kompiuterio su „Apple“ lustu ir „macOS 15“ ar naujesnės. [Šis gidas](guides/free-screen-recorders-mac) palygina nemokamas „Mac“ ekrano įrašymo programas."
+			},
+			{
+				"question": "Mano produktas yra „iPhone“ programa. Ar „Grip“ tiks?",
+				"answer": "Tiks, per laidą. Įrašai paties telefono ekraną, o paskui [apgaubi jį „iPhone“ rėmeliu](use/show-your-iphone-app). Telefonas nepraneša tavo „Mac“ kompiuteriui, kur palieti ekraną, tad priartinimus pridedi ranka."
+			},
+			{
+				"question": "Vaizdo įrašų niekada nemontavau. Nuo ko pradėti?",
+				"answer": "Nuo dviejų galų. Patrauk klipo pradžią ten, kur kas nors ima vykti, ir tą patį padaryk kitame gale. Jei sakinys viduryje išėjo ne toks, [ištrink jį transkripcijoje](features/edit-by-transcript). `⌘Z` anuliuoja bet kurį iš šių veiksmų."
+			}
+		],
+		"related": [
+			"use/launch-video",
+			"use/landing-page-loop",
+			"guides/free-screen-recorders-mac"
+		]
+	},
+	"designers": {
+		"title": "Dizaineriams",
+		"description": "„Mac“ ekrano įrašymo programa dizaineriams. Įrašyk prototipo apžvalgą, gauk atsiliepimus tiesiai vaizdo įraše ir išmatuok ne tokį tarpą.",
+		"lede": "„Gal galima, kad tai labiau kristų į akį?“ Tai vienintelis komentaras po ekranu, kurį visą popietę stumdei po vieną pikselį. Žmonių neatpratinsi taip rašyti. Bet gali nusiųsti jiems prototipo vaizdo įrašą, kuriame komentaras priklauso vienai sekundei ir gali rodyti į konkrečią vietą. Tada bent jau žinosi, kas yra tas „tai“.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Aplink langą tempiama fiksavimo sritis. Apvali lupa padidina lango kampą, o mėlynos linijos rodo, kiek pikselių yra tarp lango ir srities kraštų.",
+			"caption": "Kol tempi, mėlynos linijos skaičiuoja tarpą aplink langą. Laikant `⇧`, abi pusės išeina vienodos."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Nuo prototipo iki buildo",
+				"body": [
+					"Kai reikia nuomonės, įsijunk mikrofoną ir įrašyk, kaip pereini per prototipą. Ties vieta, dėl kurios abejoji, paspausk `⌥⇧⌘D`, [apibrauk ją](features/draw-while-recording) ir užduok klausimą. Tada kortelėje, kuri pasirodo po įrašymo, spustelėk **Nuoroda** ir išsiųsk [nuorodą](features/share-links) kam reikia. [Šiame puslapyje](use/design-review) rasi kelis klausimus, kurie veikia geriau nei „kaip jums?“.",
+					"Kai grįžta buildas ir jame kuri nors kortelė stovi per aukštai, išmatuok. Paspausk klavišų kombinaciją, pažymėk sritį ir patrauk jos kraštą per tarpą. [Mėlyna linija](features/exact-area) suskaičiuos pikselius. Prieš lyginant su dizaino failu, „Retina“ ekrane [skaičių padalyk per pusę](use/prove-a-layout-gap). Tada su `T` užrašyk jį šalia tarpo, paspausk `⌘C` ir įklijuok į užklausą.",
+					"Jei ekrano dar nėra, o jūs visi kartu skambutyje, pristatymo režime paspausk `2` ir [nupiešk jį tuščioje lentoje](use/sketch-on-a-blank-board)."
+				]
+			},
+			{
+				"id": "motion",
+				"title": "Kai svarbu, kaip juda",
+				"body": [
+					"Prašei meniu, kuris, artėdamas į vietą, lėtėja. Gautas variantas atrodo ne taip, o baigiasi anksčiau, nei spėji pasakyti kodėl. Įrašyk, kaip jis atsidaro, patrumpink klipą iki tos pusės sekundės ir [paleisk jį 0.25× greičiu](use/catch-a-glitch). Dabar matyti, ar jis lėtėja, ar sustoja kaip įbestas.",
+					"Tą patį padaryk su prototipu ir abu klipus įdėk į vieną užklausą."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Skaidrėms ir portfoliui",
+				"body": [
+					"Aukštas stačiakampis skaidrėje gali būti bet kas. Po įrašymo skiltyje [„Įrenginio rėmelis“](features/device-frames) pasirink „iPhone“, ir [tai jau telefonas](use/show-your-iphone-app). Yra ir „iPad“, ir „MacBook“, o už jų gali padėti [savo fono paveikslėlį](features/backgrounds).",
+					"Jei prototipas veikia tikrame telefone, [prijunk jį laidu](features/record-iphone) ir įrašyk jo ekraną iš ten. Tekstas, kurį naršyklės lange lengva perskaityti, telefone gali būti mažytis, ir taip tai pamatys ir klientas."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kas lieka tavo dizaino įrankyje",
+				"body": [
+					"Norint sužinoti, ar žmonės ras meniu, duok jiems prototipą ir stebėk. Vaizdo įrašas parodo tik tiek, kad jį randi tu.",
+					"„Grip“ skaičiuoja tai, kas ekrane, o tavo failo niekada nėra mačiusi. Ji pasakys 12, o tu turi žinoti, kad turėtų būti 16.",
+					"Rėmeliai žiūri tiesiai į tave, po vieną kiekvieno įrenginio modelį. Kampu ore pakibusiam nešiojamajam kompiuteriui reikia 3D įrankio. O įrašymo metu rašiklis yra raudonas. Redaktoriuje gali paslėpti visą piešinį, bet vieno apskritimo pašalinti negalėsi."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ar spalvos tikslios?",
+				"answer": "Nuotraukoje, kurią nukopijuoji su `⌘C`, taip. Ji išlaiko „Display P3“ spalvas, kokias rodo tavo „Mac“. Vaizdo įrašas yra sRGB, kaip ir redaktoriuje papuošta nuotrauka, tad už sRGB ribų esanti akcentinė spalva praranda dalį ryškumo. GIF kadre telpa daugiausia 256 spalvos, tad gradiento pagal jį nevertink."
+			},
+			{
+				"question": "Ar klientui reikia paskyros komentuoti?",
+				"answer": "Nereikia. Klientas atsidaro nuorodą naršyklėje ir rašo. Naujam įrašui kortelė sukuria nuorodą, kurią atsidarys kiekvienas, kas ją turi. Jei įrašą turi matyti tik klientas, spustelėk **Redaguoti** ir skiltyje **Dalintis** sukurk [privačią nuorodą](use/send-a-private-link)."
+			},
+			{
+				"question": "Ar „Grip“ veikia su mano dizaino įrankiu?",
+				"answer": "Veikia, nes įrašo ekraną, ir jai nesvarbu, kokia programa jame atidaryta. Dėl tos pačios priežasties ji negali perskaityti sluoksnių ar įdėti komentaro į tavo failą. „Grip“ nemokama, ir darbui taip pat, o reikia „Mac“ kompiuterio su „Apple“ lustu ir „macOS 15“ ar naujesnės."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"use/prove-a-layout-gap",
+			"features/device-frames"
+		]
+	},
+	"product-managers": {
+		"title": "Produktų vadovams",
+		"description": "„Mac“ ekrano įrašymo programa produktų vadovams. Įrašyk funkcijos apžvalgą, nupiešk, kas turi keistis, o išleidus paruošk naujienų vaizdo įrašą.",
+		"lede": "Kol kas funkcija turėjo vieną premjerą. Ji įvyko tavo galvoje ir praėjo puikiai. Visi kiti gavo užklausą. Atidaryk eigą tokią, kokia ji veikia šiandien, įrašyk, kaip per ją pereini, ir nupiešk, kas turi būti kitaip. Tai tiems, kas ją kurs. Kai funkcija išeis, įrašysi tikrąją tiems, kas už ją moka.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Programos „Grip“ redaktoriuje atidarytas įrašas. Kairėje transkripcijoje perbraukti trys žodžiai parazitai, dešinėje peržiūroje virš mygtuko matyti stiklinė lupa, o apačioje eina laiko juosta.",
+			"caption": "Apžvalga redaktoriuje. Perbrauktų žodžių nebėra ir vaizdo įraše."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Tiems, kas kurs",
+				"body": [
+					"Įdėk klipą [specifikacijos viršuje](use/show-the-flow-you-want), virš punktų sąrašo. Kol įrašai, `⌥⇧⌘D` duoda [raudoną rašiklį](features/draw-while-recording). Perbrauk žingsnį, kurio nebeliks, ir pasakyk, kas bus vietoj jo.",
+					"Tada pereik dar kartą kaip klientas, kuris palieka lauką tuščią. Šį atvejį užklausose dažnai pamiršta.",
+					"Jei naujas ekranas dar tik eskizas (wireframe), filmuoti nėra ko. Paspausk klavišų kombinaciją, pažymėk jį ir su `T` [parašyk ant nuotraukos](features/markup)."
+				]
+			},
+			{
+				"id": "customers",
+				"title": "Tiems, kas moka",
+				"body": [
+					"„Greitesni filtrai“, sako versijos aprašymas. Įrašyk, kaip kas nors filtruoja, patrumpink iki [akimirkos, kai viskas suveikia](use/changelog-clip), ir padėk šalia tos eilutės. Tai ir puikus atsakymas klientui, kuris to prašė pavasarį.",
+					"Kartais naujiena yra vienas skaičius didelėje lentelėje. Redaktoriuje paspausk `Z` ir lauke „Tipas“ pasirink [„Lupa“](features/glass-loupe). Tas skaičius padidės, o lentelė aplink liks vietoje, tad žmonės matys, kurioje eilutėje jis yra."
+				]
+			},
+			{
+				"id": "cut",
+				"title": "Kai kalbėjai per ilgai",
+				"body": [
+					"Turėjo būti trys minutės, o išėjo devynios, nes vis atsakinėjai į klausimus, kurių niekas neuždavė. Po įrašymo pasirodžiusioje kortelėje spustelėk **Redaguoti**, atidaryk [skirtuką „Transkripcija“](features/edit-by-transcript) ir spustelėk **Transkribuoti**. Dabar vaizdo įrašą [karpyti galima tiesiog skaitant](use/cut-the-rambling): pažymėk sakinį, paspausk `Delete`, ir tos vaizdo įrašo dalies nebėra.",
+					"**Iškirpti žodžius parazitus** suranda visus „um“, o **Iškirpti** juos pašalina. „Grip“ randa žodžius parazitus 14 kalbų, bet lietuvių tarp jų nėra, tad lietuviškus iškirpk transkripcijoje ranka. Pirmai transkripcijai atsisiunčiamas maždaug 670 MB kalbos atpažinimo modelis, tad nebandyk to pirmą kartą likus penkioms minutėms iki peržiūros."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ko vaizdo įrašas už tave nepadarys",
+				"body": [
+					"Punktų sąrašo neatsisakyk. Niekas neieškos „daugiausia 50 eilučių“ sukdamas vaizdo įrašą, tad skaičiai ir mygtukų tekstai turi būti specifikacijoje.",
+					"Kai pardavimai ir inžinieriai nori priešingų dalykų, klipas ginčo neišspręs. Suburk juos į skambutį ir, kol jie kalba, [piešk ekrane, kurį visi mato](use/draw-on-a-call).",
+					"Ir nesužinosi, kas žiūrėjo. [Nuoroda](features/share-links) skaičiuoja peržiūras be vardų. Jei reikia žinoti, ar konkretus žmogus matė, paklausk jo."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ar visai komandai reikia „Mac“ kompiuterio?",
+				"answer": "Reikia tik tiems, kas įrašo, ir kompiuteris turi būti su „Apple“ lustu ir „macOS 15“ ar naujesne. „Grip“ visiems jiems nemokama, ir darbui taip pat. Visi kiti nuorodą atsidaro naršyklėje. Ten gali komentuoti be paskyros."
+			},
+			{
+				"question": "Ar galima pakeisti vaizdo įrašą už jau išsiųstos nuorodos?",
+				"answer": "Jei įrašei tu, negalima. Nauja versija gauna naują nuorodą. Jei [demonstraciją nufilmavo agentas](features/agent-demos), jis gali [sutvarkyti komentarus](use/agent-answers-comments) ir kitą versiją įkelti už senos nuorodos."
+			},
+			{
+				"question": "Funkcija dar nepaskelbta. Ar nuoroda pakankamai saugi?",
+				"answer": "Naujam įrašui kortelė sukuria nuorodą, kurią atsidarys kiekvienas, kas ją turi. Redaktoriaus skiltyje **Dalintis** gali sukurti [privačią nuorodą](use/send-a-private-link) savo komandai ir žmonėms, kuriems ją nusiųsi. Tai vis tiek įkėlimas į bestboy.dev. Jei tai per daug, eksportuok MP4 ir padėk ten, kur laikai specifikacijas."
+			}
+		],
+		"related": [
+			"use/show-the-flow-you-want",
+			"use/changelog-clip",
+			"features/edit-by-transcript"
+		]
+	},
+	"qa": {
+		"title": "Testuotojams ir QA",
+		"description": "Klaidų įrašymo įrankis testuotojams su „Mac“. Įrašyk ekraną su spustelėjimais ir klavišais arba pažymėk klaidą nuotraukoje ir įklijuok į užklausą.",
+		"lede": "Užklausa vėl tavo stulpelyje su prierašu „man veikia“. Dėl viso pikto pabandai dar kartą. Nustatai filtrą, grįžti atgal, nustatai vėl, ir sąrašas tuščias. Tai užtruko šešias sekundes. Įrašyk tas šešias sekundes su „Grip“, su visais spustelėjimais, ir įklijuok po komentaru. Sunku parašyti „man veikia“ po vaizdo įrašu, kuriame neveikia.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Kažkas už kampo tempia sritį aplink langą. Laikant klavišą Shift, vaizdo apačioje pasirodo Shift klavišėlis, o atleidus dingsta.",
+			"caption": "`⇧` apačioje yra todėl, kad kažkas jį laikė. Tavo užklausoje tai kaip tik tas žingsnis, kurį žmonės praleidžia."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Kuriai klaidai ko reikia",
+				"body": [
+					{
+						"table": {
+							"head": [
+								"Klaida",
+								"Ką dėti į užklausą"
+							],
+							"rows": [
+								[
+									"Iki jos keturi žingsniai",
+									"[Įrašas nuo švaraus puslapio](use/bug-report)"
+								],
+								[
+									"Reikia laikyti klavišą",
+									"[Klavišas ekrane](use/show-the-keys-that-break-it) šalia spustelėjimo"
+								],
+								[
+									"Blyksteli ir dingsta",
+									"[Ta pati pusė sekundės 0.25× greičiu](use/catch-a-glitch)"
+								],
+								[
+									"Nesutampa keturiais pikseliais",
+									"[Nuotrauka su tuo skaičiumi](use/prove-a-layout-gap)"
+								],
+								[
+									"Nutinka tik telefone",
+									"[Paties „iPhone“ ekranas](use/iphone-bug), per laidą"
+								],
+								[
+									"Kliento paskyroje",
+									"Bet kas iš šių, tik [su uždengtu vardu](use/hide-customer-data)"
+								]
+							]
+						}
+					},
+					"Kol tempi sritį, [mėlyna linija](features/exact-area) suskaičiuoja tuos keturis pikselius. Jei iki klaidos eiti kelias minutes, tą kelią palik ir [paleisk jį 8× greičiu](features/speed).",
+					"[Spustelėjimai](features/click-effects) vaizdo įraše matyti nuo pat pirmo karto. [Klavišai](features/keystrokes) rodomi tik tada, kai „Grip“ suteiki leidimą „System & App Protection Override“ (iki „macOS 27“ - „Accessibility“, iki „macOS 27.3“ - „Device Control and Data Access“), tad padaryk tai pirmą dieną. Jei įrašant jis buvo išjungtas, klavišų įraše nėra, ir jų nesugrąžinsi."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Kai ateina pataisymas",
+				"body": [
+					"Pirmąjį įrašą rasi meniu juostoje, punkte **Naujausi**, kur laikomas paskutinis šimtas nuotraukų ir įrašų. Vieną kartą jį peržiūrėk, kad kartotum tuos pačius žingsnius ta pačia tvarka, ir įrašyk iš naujo. Dabar užklausoje yra „prieš“ ir „po“.",
+					"Jei tai interneto puslapis, nereikia kaskart spustelėti ranka. [Komanda `grip`](features/automation) nufilmuoja puslapį pagal žingsnių sąrašą ir sustoja su klaida, kai mygtuko nėra. Vis dėlto tai ne testų rinkinys. Ji žino tik tiek, kad spustelėti pavyko. Ar suma teisinga, vis tiek reikia pažiūrėti."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ko „Grip“ nepagaus",
+				"body": [
+					"„Grip“ turi tik tai, kas nutiko po to, kai paspaudei „Įrašyti“. Klaidai, kuri pasitaiko kartą per dieną, pradėk įrašymą, atlik įprastą ratą ir [iškirpk visa kita](features/keyboard-timeline). Stebėk diską. „Grip“ įspės, kai ims trūkti vietos, ir nepradės, jei laisvos mažiau nei 1 GB.",
+					"Buildo numerio, naršyklės ar konsolės žurnalo „Grip“ neužsirašo ir užklausos neužregistruoja. Vaizdo įrašą įklijuoji ir visa tai parašai ranka.",
+					"Dar jai reikia „Mac“ kompiuterio su „Apple“ lustu ir „macOS 15“ ar naujesnės. Ji įrašo tą „Mac“ arba [laidu prijungtą „iPhone“ ar „iPad“](features/record-iphone). Klaidai „Windows“ ar „Android“ sistemoje reikia kitos programos."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ar „Jira“ priims failą?",
+				"answer": "**Kopijuoti** duoda MP4, mažesnį nei 20 MB, o „Jira“ priima iki 1 GB, jei administratorius to nepakeitė. Smulkiau rašoma [šiame puslapyje](guides/jira-video-size)."
+			},
+			{
+				"question": "Ar mano bandomasis slaptažodis atsiduria vaizdo įraše?",
+				"answer": "Klavišėliais jis nepasirodo, o to, ką rašai į slaptažodžio lauką, „Grip“ neišsaugo. Kitas tavo rašomas tekstas lieka projekte tavo „Mac“ kompiuteryje. Tad pridėk MP4, o projekto nesiųsk."
+			},
+			{
+				"question": "Ar galiu įtraukti „Grip“ į testų planą?",
+				"answer": "Gali. Nuoroda `grip://record?mode=window` atidaro pasirinkimo ekraną, tad testuotojui nereikia žinoti, kurį režimą rinktis. Įrašymą vis tiek pradeda testuotojas, o jo „Mac“ kompiuteryje turi būti „Grip“. Ji visiems nemokama, ir darbui taip pat."
+			}
+		],
+		"related": [
+			"use/bug-report",
+			"use/catch-a-glitch",
+			"guides/jira-video-size"
+		]
+	},
+	"open-source-maintainers": {
+		"title": "Atvirojo kodo projektų prižiūrėtojams",
+		"description": "„Mac“ kompiuteryje įrašyk savo „GitHub“ projekto demonstraciją ir įdėk į README kaip GIF. Atvirojo kodo ekrano įrašymo programa prižiūrėtojams.",
+		"lede": "Tavo įrankis išspausdina visą priklausomybių medį, spalvotą, su sunkiais paketais raudonai. O README parašyta: „CLI priklausomybėms tikrinti“. Kad sužinotų, koks jis geras, žmogus pirma turi jį įsidiegti. O galėtų tiesiog pažiūrėti, kaip jis veikia. Įrašyk dešimt sekundžių savo terminalo ir įdėk GIF virš diegimo komandos. Ekrano įrašymo programa irgi atvirojo kodo.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Demonstracija iš pačios „Grip“ README. Kursorius nuvažiuoja prie mygtuko Deploy ir jį spustelėja, vaizdas seka paskui, sąrašo viršuje buildas iš Building virsta Ready, ir vaizdas vėl atitolsta.",
+			"caption": "Tai įrašas iš mūsų pačių README viršaus. Jis penkių sekundžių ir baigiasi ten, kur prasideda, tad sukasi ratu."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Kur paveikslėlis sutaupo rašymo",
+				"body": [
+					"Pirmiausia README. Padaryk terminalą mažą, o šriftą didelį, vieną kartą paleisk įrankį ir po įrašymo pasirodžiusioje kortelėje spustelėk **GIF**. [Failas lieka mažesnis nei 10 MB](features/gif-export), o būtent [tiek „GitHub“ priima](guides/github-readme-video-size), kai paveikslėlį pridedi kaip priedą. [README puslapyje](use/readme-gif) yra visi žingsniai, iki pat „Markdown“ eilutės.",
+					"Tada klausimas, kuris vis grįžta nauja užklausa. Žmogus neranda nustatymo, o tu tiksliai žinai, kur jis. Paspausk klavišų kombinaciją, pažymėk sritį ir su `A` nutempk rodyklę prie jo. [Tekstui ir stačiakampiams](features/markup) irgi yra po klavišą. `⌘C` nukopijuoja, o tu įklijuoji į komentarą. Kitą kartą duok nuorodą į tą komentarą.",
+					"Versijos aprašyme išsirink pakeitimą, kurio žmonės prašė, ir [parodyk jį](use/changelog-clip). Priklausomybių atnaujinimai gali likti tekstu.",
+					"Paveikslėlių gali ir paprašyti. Į pull requesto šabloną įdėk eilutę: „Jei tai ką nors keičia ekrane, pridėk įrašą.“ Nesvarbu, kokia programa jį padarys."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Demonstraciją laikyk šalia kodo",
+				"body": [
+					"Jei projektas yra internetinė programa, demonstracija gali būti failas repozitorijoje. Jame surašytas puslapis ir spustelėjimai, o [komanda `grip`](features/automation) juos nufilmuoja.",
+					{
+						"code": "grip record_demo < demos/quickstart.json"
+					},
+					"Kai perkelsi įrankių juostą, paleisk dar kartą ir padaryk commitą su nauju GIF. [Štai kas rašoma į failą](use/refresh-a-demo). Tavo agentas irgi gali [jį parašyti ir nufilmuoti](features/agent-demos). Komandinės eilutės įrankį ar „Mac“ programą vis dar įrašai ranka."
+				]
+			},
+			{
+				"id": "license",
+				"title": "Mūsų atvirojo kodo pusė",
+				"body": [
+					"„Grip“ yra [„GitHub“ puslapyje](https://github.com/bestboystudio/grip) pagal AGPL-3.0 licenciją, tad gali ją skaityti, kompiliuoti ir pasidaryti atskirą kopiją (fork). Licencija neapima „Grip“ ir „Bestboy“ pavadinimų nei jų logotipų, tad kopijai reikia savo pavadinimo.",
+					"Pull requestų iš šalies nepriimame. Jei dėl to „Grip“ netinka, geriau žinoti dabar, o [šiame gide](guides/open-source-screen-recorders-mac) rasi kitas atvirojo kodo „Mac“ ekrano įrašymo programas. Užklausos atviros, ir mes tikrai norime išgirsti apie priartinimą, kuris pataikė ne ten."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kas negalės naudotis",
+				"body": [
+					"Tavo projekto talkininkai su „Linux“ ir „Windows“. „Grip“ reikia „Mac“ kompiuterio su „Apple“ lustu ir „macOS 15“ ar naujesnės. To paties reikia ir komandai terminale, vadinasi, „Linux“ runneris negali nufilmuoti demonstracijos po kiekvieno push.",
+					"O po GIF palik tekstą. Paieška neranda to, kas paveikslėlyje, o „GitHub“ leidžia žmonėms [išjungti animuotus paveikslėlius](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ar „Grip“ ką nors siunčia namo?",
+				"answer": "„Grip“ siunčia skaitiklius, pavyzdžiui, „įrašymas baigtas“, o to, ką įrašei, niekada. Tai galima išjungti nustatymuose arba nustatyti `DO_NOT_TRACK=1`. Kodas yra faile `electron/usage.ts`, o [šiame puslapyje](features/private-by-design) surašyta visa kita, kas keliauja į internetą."
+			},
+			{
+				"question": "Ar ant GIF yra vandens ženklas?",
+				"answer": "Nėra. Paskyros GIF sukurti irgi nereikia, ir „Grip“ nemokama, net jei projektas uždirba."
+			},
+			{
+				"question": "Gal geriau vaizdo įrašas, o ne GIF?",
+				"answer": "Jei įraše kalbi arba jis ilgesnis nei minutė, geriau vaizdo įrašas. GIF neturi garso ir greitai išsipučia. [Šiame gide](guides/github-readme-video-size) yra abiejų ribos."
+			}
+		],
+		"related": [
+			"use/readme-gif",
+			"guides/open-source-screen-recorders-mac",
+			"guides/github-readme-video-size"
+		]
+	}
+}

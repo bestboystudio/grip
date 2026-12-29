@@ -1,0 +1,172 @@
+{
+	"lufs": {
+		"title": "LUFS",
+		"description": "LUFS ir skala tam, cik skaļš cilvēkam šķiet viss ieraksts. Ko nozīmē -14 LUFS un cik skaļa ir tava balss Grip video.",
+		"lede": "LUFS ir mērvienība tam, cik skaļš cilvēkam šķiet ieraksts, parasti visā tā garumā. Viens video čukst, tāpēc tu to pagriez skaļāk, un nākamais uz tevi bļauj. Šiem diviem ir atšķirīgs LUFS.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Kā lasīt skaitli",
+				"body": [
+					"LUFS skaitļi ir zem nulles, un skaļāks ir tas, kas tuvāk nullei. Tātad -14 ir skaļāks par -20. Viens solis ir viens decibels.",
+					"Salīdzinājumam: Eiropas raidorganizācijas televīzijā un radio [tēmē uz -23 LUFS](https://tech.ebu.ch/docs/r/r128.pdf). Balss ar -14 LUFS ir par 9 decibeliem skaļāka."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Kāpēc tas ir svarīgi ekrāna ierakstā",
+				"body": [
+					"Pirmo pusi ierakstīji pirmdien, tuvu mikrofonam. Ceturtdien - pārējo, atgāžoties krēslā. Savieno abas daļas, un vidū cilvēki ķersies pie skaļuma. Iestati abām pusēm vienādu LUFS, un skaļumu var neaiztikt.",
+					"Skaņas virsotnes to neparāda. Klepus var pacelties augstāk par visu, ko saki, bet video tik un tā nav skaļš."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Ko Grip ar to dara",
+				"body": [
+					"Grip iestata tavu balsi uz -14 LUFS, tāpat kā citos tiešsaistes video. Tā mēra tikai vietas, kur tu runā, tāpēc garš klusums skaitli neizkropļo. Tas ir daļa no iestatījuma [Uzlabot balsi](features/clean-voice), kas ir ieslēgts visam, ko ieraksti. Lauciņa, kurā ierakstīt LUFS, nav. Ja balsij jābūt skaļākai vai klusākai, cilnē Skaņa pavelc „Skaļums”."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUFS un limiteris",
+				"body": [
+					"LUFS raksturo visu ierakstu. [Limiteris](glossary/limiter) strādā ar atsevišķiem brīžiem, tiem, kas ir par skaļu, lai ietilptu. To vajag, kad kluso balsi pagriez skaļāk, jo arī durvis, kas aiz muguras aizcirtās, ir kļuvušas skaļākas."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ko nozīmē -14 LUFS?",
+				"answer": "Viss ieraksts kopumā ir 14 soļus zem nulles, un nulle ir augstākais, ko skaņas failā var ierakstīt. Praksē tā ir labi dzirdama balss, un virs tās vēl ir vieta skaļākiem brīžiem."
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"blog/why-we-left-the-compressor-out",
+			"glossary/limiter"
+		]
+	},
+	"limiter": {
+		"title": "Limiteris (limiter)",
+		"description": "Limiteris ir skaņas griesti. Tas pieklusina brīžus, kas sniegtos pāri, lai tie nekrakšķētu. Ko tas ierakstā var glābt un ko nevar.",
+		"lede": "Limiteris ir skaņas griesti: tas pieklusina visu, kas ietu tiem pāri, un pārējo neaiztiek. Pagriez klusu balsi skaļāk, un vienīgie smiekli tajā var sanākt kā krakšķis. Ar limiteri tie ir tikai skaļi smiekli.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "No kurienes rodas krakšķis",
+				"body": [
+					"Skaņas failam ir augstākā vērtība, un nekas virs tās neietilpst. Kad skaņa mēģina tikt augstāk, tās augšu nogriež plakanu. Tā ir skaņas pārslodze (clipping), un to dzird kā krakšķi vai dūkoņu.",
+					"Ekrāna ierakstā tā bieži nav viena skaņa. Tu runā, lietotne atskaņo signālu, un zem abiem skan mūzika. Katra atsevišķi ir kārtībā. Saskaitītas kopā, tās iet pāri."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Kur Grip tas ir",
+				"body": [
+					"Katrs video, ko eksportē no Grip, iet caur limiteri, un priekšskatījums tāpat. Tas nāk pēdējais, kad tava balss, lietotņu skaņa un mūzika jau ir viens mikss. Pirms tam balsi iestata uz -14 [LUFS](glossary/lufs). Limiteris nav jāieslēdz, un nekas nav jāiestata. Soļus, kas nāk pirms tā, apraksta lapa [Tīra balss](features/clean-voice).",
+					"Smieklus, kas mikrofonam bijuši par skaļu, tas nevar glābt. Tad krakšķis ir pašā ierakstā, un neviens limiteris to neizņems. Atsēdies mazliet tālāk un [ierunā to teikumu vēlreiz](features/voiceover)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Limiteris vai kompresors",
+				"body": [
+					"Kompresors pieklusina visu, kas pārsniedz noteiktu līmeni, tāpēc runā tas strādā gandrīz visu laiku. Limiteris iejaucas tikai tad, kad kaut kas tūlīt ietu pāri. Kādu laiku Grip bija kompresors, un [mēs to izņēmām](blog/why-we-left-the-compressor-out)."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/lufs",
+			"glossary/de-esser"
+		]
+	},
+	"de-esser": {
+		"title": "De-esser (S skaņu slāpētājs)",
+		"description": "De-esser mīkstina asas S skaņas ierakstītā balsī un pārējo neaiztiek. Kāpēc S šņāc un kā to mazināt vēl pirms ierakstīšanas.",
+		"lede": "De-esser (S skaņu slāpētājs) pieklusina asās S skaņas balsī, un tikai tik ilgi, kamēr skan S. Ja vārdi „sešas sesijas” austiņās tev kādreiz ir šņākuši, tu zini, kādai skaņai tas domāts.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Kāpēc S šņāc",
+				"body": [
+					"S ir gaiss, ko izspiež gar zobiem. Skaņa ir augsta un asa, un daži mikrofoni to padara vēl asāku. Demo ik pēc dažām sekundēm saki „saglabāt”, „saraksts” un „sadaļa”, un skatītāji to dzird pašās ausīs.",
+					"Tu varētu visā video nogriezt augstās frekvences. Tas noņemtu šņākoņu, bet reizē arī katra T un K asumu, un skanētu tā, it kā tu runātu caur šalli. De-esser gaida S.",
+					"Daļu šņākoņas var noņemt vēl pirms ierakstīšanas. Pavirzi mikrofonu mazliet sāņus no mutes, lai gaiss iet tam garām."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Ko dara Grip",
+				"body": [
+					"De-esser ir viens no soļiem iestatījumā [Uzlabot balsi](features/clean-voice), un tas ir ieslēgts visam, ko ieraksti. Atsevišķa slīdņa tam nav. Lai to dzirdētu, atrodi teikumu ar daudz S, atver cilni Skaņa, izslēdz un atkal ieslēdz „Uzlabot balsi”. Reizē mainās arī fona troksnis, tāpēc klausies tieši S."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "De-esser vai trokšņu noņemšana",
+				"body": [
+					"Trokšņu noņemšana cīnās ar skaņām, kas neesi tu, piemēram, ventilatoru. S ir daļa no tavas balss, tāpēc tam vajag savu rīku. Ja traucē ventilators, izlasi [šo pamācību](guides/how-to-remove-background-noise-on-mac)."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/limiter",
+			"guides/how-to-remove-background-noise-on-mac"
+		]
+	},
+	"time-stretch": {
+		"title": "Laika stiepšana (time-stretch)",
+		"description": "Laika stiepšana atskaņo skaņu ātrāk vai lēnāk, nemainot toņa augstumu. Kāpēc paātrināta balss skan kā burunduks un kā saglabāt savējo.",
+		"lede": "Laika stiepšana (time-stretch) padara skaņu īsāku vai garāku, bet toņa augstumu atstāj, kur bija. Atskaņo raidierakstu ar 1.5×, un vadītājs runā ātrāk, bet ir tas pats cilvēks. Bez tās tu klausītos burunduku.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Kāpēc paātrināta balss kļūst augstāka",
+				"body": [
+					"Toņa augstums ir tas, cik reižu sekundē atkārtojas skaņas vilnis. Atskaņo lenti divreiz ātrāk, un viļņi iet garām divreiz biežāk, tāpēc balss ir par oktāvu augstāka. Ar pusātrumu tā ir par oktāvu zemāka, un visi skan pusaizmiguši.",
+					"Laika stiepšana maina to, cik ilgi skaņa skan, un viļņus atstāj, kā bija. Ja to dara slikti, balss skan kā robotam."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Kad to vajag",
+				"body": [
+					"Tu skaidro veidlapu, un tad lapa ielādējas 20 sekundes. Lapu gribi ar 8×, savu daļu - ar 1.25×, lai video nevelkas. Par ātru lapas ielādi cilvēkiem nav iebildumu. Bet, ja balss pusceļā mainās, to pamana."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Ko dara Grip",
+				"body": [
+					"Lietotnē Grip katram klipam ir [savs ātrums](features/speed), no 0.25× līdz 8×, un toņa augstums paliek, neko neiestatot. Tas attiecas gan uz tavu balsi, gan uz Mac datora skaņu.",
+					"Toņa augstumu tā saglabā, bet piespiest cilvēkus klausīties ātrāk nevar. Ar 8× nevienam vārdam nevar izsekot, tāpēc nospied `M`, lai šim klipam izslēgtu skaņu."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Laika stiepšana un kadru ātrums",
+				"body": [
+					"Laika stiepšana attiecas tikai uz skaņu. Palēninot video, attēlā nav, ko stiept: ierakstam ar 60 attēliem sekundē, palēninātam līdz 0.25×, katrai sekundei paliek 15. Šis skaitlis ir [kadru ātrums](glossary/frame-rate)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kāpēc mana paātrinātā balss skan augstu?",
+				"answer": "Lietotne atskaņoja skaņu ātrāk un toņa augstumu neizlaboja. Meklē iestatījumu, kas saistīts ar toņa augstumu. Programmā iMovie tā ir izvēles rūtiņa [ar nosaukumu Preserve Pitch](https://support.apple.com/guide/imovie/change-clip-speed-mov6c442b2eb/mac)."
+			}
+		],
+		"related": [
+			"features/speed",
+			"guides/how-to-speed-up-a-video-on-mac",
+			"glossary/frame-rate"
+		]
+	}
+}

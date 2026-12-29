@@ -1,0 +1,172 @@
+{
+	"lufs": {
+		"title": "LUFS",
+		"description": "LUFS je stupnica, ktorá hovorí, ako hlasno znie človeku celá nahrávka. Čo znamená -14 LUFS a aký hlasný je tvoj hlas vo videu z Gripu.",
+		"lede": "LUFS je jednotka, ktorá hovorí, ako hlasno znie nahrávka človeku, a zvyčajne sa meria cez celú jej dĺžku. Jedno video šepká, tak ho zosilníš, a to ďalšie na teba zreve. Tie dve majú rôzne LUFS.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Ako to číslo čítať",
+				"body": [
+					"Čísla LUFS sú pod nulou a to, ktoré je bližšie k nule, je hlasnejšie. Takže -14 je hlasnejšie než -20. Jeden stupeň je jeden decibel.",
+					"Na porovnanie: európske televízie a rádiá [mieria na -23 LUFS](https://tech.ebu.ch/docs/r/r128.pdf). Hlas na -14 je o 9 decibelov hlasnejší."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Prečo na tom pri nahrávke obrazovky záleží",
+				"body": [
+					"V pondelok nahráš prvú polovicu, tesne pri mikrofóne. Vo štvrtok nahráš zvyšok, s chrbtom pohodlne opretým o stoličku. Spoj ich a ľudia v polovici videa siahnu po hlasitosti. Nastav obom rovnaké LUFS a môžu ju nechať na pokoji.",
+					"Zo špičiek to nezistíš. Zakašľanie môže mať vyššiu špičku než čokoľvek, čo povieš, a video aj tak nie je hlasné."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Čo s tým robí Grip",
+				"body": [
+					"Grip nastaví tvoj hlas na -14 LUFS, ako majú ostatné videá na webe. Meria len miesta, kde hovoríš, takže dlhé ticho to číslo nepokazí. Je to súčasť funkcie [Vylepšiť hlas](features/clean-voice), ktorá je zapnutá pri všetkom, čo nahráš. Políčko, do ktorého by sa písali LUFS, tu nie je. Ak má byť tvoj hlas silnejší alebo tichší, potiahni na karte Zvuk posuvník Hlasitosť."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUFS a limiter",
+				"body": [
+					"LUFS opisuje celú nahrávku. [Limiter](glossary/limiter) rieši jednotlivé okamihy, ktoré sú také hlasné, že sa nezmestia. Potrebuješ ho, keď zosilníš tichý hlas, lebo s ním zosilneli aj dvere, ktoré za tebou buchli."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Čo znamená -14 LUFS?",
+				"answer": "Nahrávka ako celok je 14 stupňov pod nulou a nula je strop toho, čo sa do zvukového súboru zmestí. V praxi je to hlas, ktorý dobre počuť, a nad ním ostáva trochu miesta na hlasnejšie okamihy."
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"blog/why-we-left-the-compressor-out",
+			"glossary/limiter"
+		]
+	},
+	"limiter": {
+		"title": "Limiter",
+		"description": "Limiter je strop pre zvuk. Stíši miesta, ktoré by cez strop prešli, aby nechrčali. Čo v nahrávke zachráni a čo už nie.",
+		"lede": "Limiter je strop pre zvuk: čo by cez strop prešlo, to stíši, a zvyšok nechá na pokoji. Keď zosilníš tichý hlas, jediný smiech v ňom môže zachrčať. S limiterom je to len hlasný smiech.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Odkiaľ sa chrčanie berie",
+				"body": [
+					"Zvukový súbor má najvyššiu hodnotu a nad ňu sa nič nezmestí. Keď chce ísť zvuk vyššie, vršok sa mu odreže naplocho. Volá sa to prebudenie, po anglicky clipping, a počuješ ho ako prasknutie alebo chrčanie.",
+					"V nahrávke obrazovky to často nespraví jeden zvuk. Ty hovoríš, apka cinkne a pod tým hrá hudba. Každý z nich je sám v poriadku. Spolu idú cez strop."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Kde ho má Grip",
+				"body": [
+					"Limiterom prejde každé video, ktoré z Gripu exportuješ, a náhľad tiež. Je celkom na konci, keď sú tvoj hlas, zvuk apiek a hudba už jeden mix. Ešte pred tým sa tvoj hlas nastaví na -14 [LUFS](glossary/lufs). Limiter netreba zapínať a nastavovať na ňom nie je čo. Kroky, ktoré idú pred ním, sú na stránke [o čistom hlase](features/clean-voice).",
+					"Smiech, ktorý bol príliš hlasný už pre mikrofón, nezachráni. Chrčanie je vtedy priamo v nahrávke a žiadny limiter ho z nej nedostane. Sadni si kúsok ďalej a [povedz tú vetu znova](features/voiceover)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Limiter alebo kompresor",
+				"body": [
+					"Kompresor stíši všetko nad určitou úrovňou, takže pracuje skoro celý čas, čo hovoríš. Limiter zasiahne, len keď sa niečo chystá cez strop. Grip kompresor chvíľu mal, ale [dali sme ho preč](blog/why-we-left-the-compressor-out)."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/lufs",
+			"glossary/de-esser"
+		]
+	},
+	"de-esser": {
+		"title": "De-esser",
+		"description": "De-esser zjemní ostré S v nahratom hlase a zvyšok nechá na pokoji. Prečo S syčí a ako toho syčania ubrať ešte pred nahrávaním.",
+		"lede": "De-esser stíši ostré S v hlase, a to len dovtedy, kým to S trvá. Ak na teba zo slúchadiel niekedy zasyčalo „sedem súborov“, vieš, na aký zvuk je.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Prečo S syčí",
+				"body": [
+					"S je vzduch, ktorý pretlačíš pomedzi zuby. Je to vysoký a ostrý zvuk a niektoré mikrofóny ho ešte priostria. V deme každú chvíľu povieš „stlač“, „súbor“ alebo „spusť“ a ľudia, čo ho pozerajú, ťa majú rovno v ušiach.",
+					"Dajú sa stíšiť výšky v celom videu. Syčanie zmizne, no s ním aj hrana každého T a K, takže hlas znie ako cez šál. De-esser počká na S.",
+					"Časti syčania sa zbavíš ešte pred nahrávaním. Posuň mikrofón trochu nabok od úst, aby vzduch prúdil popri ňom."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Čo robí Grip",
+				"body": [
+					"De-esser je jeden z krokov funkcie [Vylepšiť hlas](features/clean-voice) a tá je zapnutá pri všetkom, čo nahráš. Vlastný posuvník nemá. Ak ho chceš počuť, nájdi vetu, v ktorej je veľa S, otvor kartu Zvuk a „Vylepšiť hlas“ vypni a zapni. Zároveň sa mení aj šum v pozadí, takže počúvaj to S."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "De-esser alebo odstránenie šumu",
+				"body": [
+					"Odstránenie šumu ide po zvukoch, ktoré nevydávaš ty, napríklad po ventilátore. S je súčasť tvojho hlasu, takže naň treba vlastný nástroj. Ak je tvoj problém ventilátor, prečítaj si [tento návod](guides/how-to-remove-background-noise-on-mac)."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/limiter",
+			"guides/how-to-remove-background-noise-on-mac"
+		]
+	},
+	"time-stretch": {
+		"title": "Time-stretch",
+		"description": "Time-stretch prehrá zvuk rýchlejšie alebo pomalšie a nezmení jeho výšku. Prečo je zo zrýchleného hlasu šmolko a ako si nechať ten svoj.",
+		"lede": "Time-stretch zvuk skráti alebo natiahne a jeho výšku nechá, kde bola. Pusti si podcast pri 1.5× a moderátor hovorí rýchlejšie, no je to stále ten istý človek. Bez time-stretchu by hovoril ako šmolko.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Prečo zrýchlený hlas vyskočí",
+				"body": [
+					"Výška je to, koľkokrát za sekundu sa zopakuje zvuková vlna. Pusti kazetu dvakrát rýchlejšie a vlny idú dvakrát častejšie, takže hlas je o oktávu vyššie. Pri polovičnej rýchlosti je o oktávu nižšie a všetci znejú, akoby zaspávali.",
+					"Time-stretch zmení, ako dlho zvuk trvá, a vlny nechá, aké sú. Keď sa to urobí zle, hlas znie ako robot."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Kedy sa to hodí",
+				"body": [
+					"Vysvetľuješ formulár a potom sa 20 sekúnd načítava stránka. Stránku chceš pri 8× a svoju časť pri 1.25×, aby video nebolo také pomalé. Že sa stránka načíta rýchlo, to nikomu neprekáža. Ale že sa ti v polovici zmení hlas, to si všimnú."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Čo robí Grip",
+				"body": [
+					"V Gripe má každý klip [vlastnú rýchlosť](features/speed), od 0.25× do 8×, a výška ostane, kde je, bez nastavovania. Platí to pre tvoj hlas aj pre zvuk Macu.",
+					"Výšku Grip udrží, ale rýchlejšie počúvať ľudí nenaučí. Pri 8× nikto nezachytí ani slovo, preto stlač `M` a klip stíš."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Time-stretch a snímková frekvencia",
+				"body": [
+					"Time-stretch je len na zvuk. Keď video spomalíš, obraz sa nemá ako natiahnuť: nahrávke so 60 snímkami za sekundu ich pri 0.25× ostane na každú sekundu 15. To číslo je [snímková frekvencia](glossary/frame-rate)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Prečo znie môj zrýchlený hlas tak vysoko?",
+				"answer": "Apka prehrala zvuk rýchlejšie a výšku neopravila. Pohľadaj nastavenie, v ktorom sa píše o výške. V iMovie je to políčko [s názvom „Zachovať výšku“](https://support.apple.com/guide/imovie/change-clip-speed-mov6c442b2eb/mac)."
+			}
+		],
+		"related": [
+			"features/speed",
+			"guides/how-to-speed-up-a-video-on-mac",
+			"glossary/frame-rate"
+		]
+	}
+}

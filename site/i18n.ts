@@ -20,13 +20,13 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { APP_ONLY, DEFAULT_LOCALE, type Locale } from '../src/shared/locales.ts';
+import { DEFAULT_LOCALE, type Locale } from '../src/shared/locales.ts';
 import { CONTENT, fileOf, forget, groupsOf, known, LANGS, pagesOf, productsOf, releasesOf, stringsOf } from './content.ts';
 import { suits } from './rules.ts';
 import { compares, FAMILIES, loose, OWN_SHAPE, parse, refOf, refs, tokens, validate, validateProduct, validateRelease, type Family, type Mark, type Page } from './src/lib/schema.ts';
 
 /** The languages that have the pages, or must have. */
-export const TRANSLATED: readonly Locale[] = LANGS.filter((lang) => lang !== DEFAULT_LOCALE && !APP_ONLY.includes(lang));
+export const TRANSLATED: readonly Locale[] = LANGS.filter((lang) => lang !== DEFAULT_LOCALE);
 
 type Entry = Readonly<{ id: string; file: string; at: string; value: unknown; family?: Family; group?: string; slug?: string }>;
 
@@ -374,9 +374,7 @@ export const unify = (lang: Locale): ReturnType<typeof winners> =>
 function run([command, code, ...ids]: string[]): void {
 	const lang = LANGS.find((lang) => lang === code);
 	if (code && !lang) throw new Error(`${code} is no language of src/shared/locales.ts. They are ${LANGS.join(', ')}`);
-	if (lang && APP_ONLY.includes(lang) && (command === 'status' || command === 'check')) {
-		console.log(`${lang} has no pages yet: it is in APP_ONLY of src/shared/locales.ts`);
-	} else if (command === 'status') {
+	if (command === 'status') {
 		for (const each of lang ? [lang] : TRANSLATED) {
 			const { missing, stale } = status(each);
 			console.log(`${each.padEnd(7)} ${missing.length} missing, ${stale.length} stale`);

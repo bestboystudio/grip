@@ -16,7 +16,7 @@ import { join, posix } from 'node:path'
 import { parse } from 'svelte/compiler'
 import { joined } from '../site/src/lib/locale.ts'
 import { keyOf, parts, pluralKey, type Catalog } from '../src/shared/i18n.ts'
-import { APP_ONLY, DEFAULT_LOCALE, flag, LOCALES, type Locale } from '../src/shared/locales.ts'
+import { DEFAULT_LOCALE, flag, LOCALES, type Locale } from '../src/shared/locales.ts'
 
 const ROOT = join(import.meta.dirname, '..')
 const DIR = join(ROOT, 'src/shared/i18n')
@@ -134,8 +134,6 @@ export function lproj(): Map<string, string> {
 const DOCS = { README: 'README.md', guide: 'docs/guide.md' }
 export const docs = Object.keys(DOCS) as Array<keyof typeof DOCS>
 type Doc = (typeof docs)[number]
-/** The languages that have a copy of each, or must have. */
-export const copied = catalogs.filter((c) => !APP_ONLY.includes(c))
 export const docPath = (code: string, doc: Doc) => (code === DEFAULT_LOCALE ? DOCS[doc] : `docs/i18n/${code}/${doc}.md`)
 /** A document's text; null before a language has it. */
 export const readDoc = (code: string, doc: Doc) => (existsSync(join(ROOT, docPath(code, doc))) ? readFileSync(join(ROOT, docPath(code, doc)), 'utf8') : null)
@@ -144,7 +142,7 @@ const HEAD = /<!-- languages -->\n[^]*?<!-- \/languages -->\n/
 /** What stands between the `languages` marks: the row, and on a copy the note that it was translated automatically. */
 export function docHead(code: string, doc: Doc) {
   const [english, ...others] = LOCALES // in the order of the site's menu
-  const row = [english, ...others.filter((l) => !APP_ONLY.includes(l.code)).toSorted((a, b) => a.name.localeCompare(b.name, 'en'))].map(
+  const row = [english, ...others.toSorted((a, b) => a.name.localeCompare(b.name, 'en'))].map(
     (l) => `  <a href="${posix.relative(posix.dirname(docPath(code, doc)), docPath(l.code, doc))}">${`${flag(l.flag)} ${l.name}`.replaceAll(' ', '&nbsp;')}</a>`,
   )
   const ui = code !== DEFAULT_LOCALE && JSON.parse(readFileSync(join(ROOT, `site/src/content/${code}/ui.json`), 'utf8'))
@@ -260,9 +258,8 @@ export function docProblems(code: string, read = readDoc): string[] {
 
 function runDocs([command, code, ...ids]: string[]) {
   if (code && !catalogs.some((c) => c === code)) throw new Error(`no language ${code}: ${catalogs.join(', ')}`)
-  if (command === 'status' && APP_ONLY.some((c) => c === code)) console.log(`${code} has no README and no guide yet: it is in APP_ONLY of src/shared/locales.ts`)
-  else if (command === 'status') {
-    for (const l of code ? [code] : copied) {
+  if (command === 'status') {
+    for (const l of code ? [code] : catalogs) {
       const [gaps, wrong] = [docStatus(l), docProblems(l)]
       const count = (state: string) => gaps.filter((g) => g.state === state).length
       console.log(`${l.padEnd(8)}${count('missing')} missing, ${count('stale')} stale, ${wrong.length} to fix`)
@@ -286,7 +283,7 @@ function runDocs([command, code, ...ids]: string[]) {
         const next = text.replace(HEAD, () => docHead(l, doc))
         if (next !== text) writeFileSync(join(ROOT, docPath(l, doc)), next)
       }
-    console.log(`${copied.length + 1} languages in each row`)
+    console.log(`${catalogs.length + 1} languages in each row`)
   } else throw new Error('node scripts/i18n.ts docs status [code] | stamp <code> <section …> | stamp <code> --all | row [code]')
 }
 

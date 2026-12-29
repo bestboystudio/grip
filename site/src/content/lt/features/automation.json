@@ -1,0 +1,252 @@
+{
+	"agent-demos": {
+		"title": "Tavo agentas nufilmuoja, ką pakeitė",
+		"description": "Tavo DI agentas gali įrašyti tavo internetinės programos demonstraciją. „Grip“ yra MCP serveris, o jo record_demo pereina puslapį ir sukuria MP4 ir GIF.",
+		"lede": "Pull requeste parašyta, kad filtras patobulintas. Kad sužinotum, ką tai reiškia, turi mesti savo darbą, persijungti į šaką ir paleisti programą. Arba leisk parodyti agentui, kuris tai parašė. Paprašyk demonstracijos, ir jis „Grip“ įrankiu `record_demo` atvers puslapį, išbandys naują filtrą ir atiduos MP4 ir GIF failus.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kaip paprašyti demonstracijos",
+				"body": [
+					{
+						"steps": [
+							"Vieną kartą pridėk „Grip“ prie savo agento. Eilutę, kurią reikia nukopijuoti, rasi nustatymuose, skiltyje „Agentai“.",
+							"Paleisk savo programą, pavyzdžiui, localhost adresu.",
+							"Paprašyk: „Nufilmuok naują filtrą su „Grip“ ir įdėk vaizdo įrašą į pull requestą.“",
+							"Peržiūrėk jį anksčiau nei kiti."
+						]
+					},
+					"Su „Claude Code“ eilutė tokia:",
+					{
+						"code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp"
+					},
+					{
+						"list": [
+							"**Rodyk vieną dalyką.** Demonstracijoje telpa iki 30 žingsnių, o vienam pakeitimui pusės minutės visiškai užtenka.",
+							"**Po peržiūros ką nors pataisei?** Duok agentui pirmosios demonstracijos nuorodą. Naujas vaizdo įrašas atsidurs po ta pačia nuoroda, tad pull requeste naujo komentaro nereikės.",
+							"**Žingsnius galima pavadinti.** Nuorodos puslapyje jie virsta skyriais, pavyzdžiui, „Filtruoti pagal datą“.",
+							"**Priartinimai imami iš tavo nustatymų.** Demonstracija priartina, kai nustatymuose įjungtas [automatinis priartinimas](features/auto-zoom), o iš pradžių jis išjungtas. Iš pradžių lygis yra „Švelnus“, ir su juo numatytojo dydžio puslapis, 1440 × 900, rodomas visas. „Vidutinis“ priartina 1.3×, o „Stiprus“ - 1.65×. Kai automatinis priartinimas išjungtas, vis tiek gali paprašyti agento pridėti priartinimą ir eksportuoti vaizdo įrašą iš naujo."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kam praverčia",
+				"body": [
+					{
+						"list": [
+							"[**Programuojantys su agentais**](for/agents). Agentas sako, kad baigė. Dvylika sekundžių žiūri, kaip filtras daro savo darbą, tada perskaitai diffą ir vis dar esi tame pačiame pokalbyje.",
+							"[**Programuotojai**](for/developers). Galva - visai kitame faile. Filmuojamas puslapis tavo ekrane nepasirodo ir turi savo kursorių, tad tavasis lieka ten, kur palikai.",
+							"[**Atvirojo kodo prižiūrėtojai**](for/open-source-maintainers). Visai nepažįstamas žmogus atsiunčia naują datos parinkiklį. Viršuje yra klipas, ir klaidą savaitės rodinyje pamatai anksčiau, nei atsisiunti bent vieną eilutę.",
+							"[**Testuotojai**](for/qa). Demonstracija - tai sąrašas: spustelėk čia, parašyk tą, palauk, kol pasirodys „Saved“. Po pataisymo agentas paleidžia tą patį sąrašą, ir turi du tų pačių žingsnių vaizdo įrašus, kuriuos gali palyginti."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kaip tai veikia iš vidaus",
+				"body": [
+					"„Grip“ atveria puslapį lange, kurio nematyti, ir vaizdą ima tiesiai iš jo. Tavo darbalaukis, žinutės ir kiti skirtukai į kadrą nepatenka, nes filmuojamas ne ekranas. Todėl nereikia ir „Screen & System Audio Recording“ leidimo.",
+					"Spustelėjimai ir klavišų paspaudimai yra tikri. Kursorius juda kaip ranka: iki tolimo mygtuko keliauja ilgiau nei iki artimo, o kelias šiek tiek išlinksta. Tekstas renkamas maždaug po dvylika raidžių per sekundę, truputį netolygiai.",
+					"Prieš spustelėdama „Grip“ paslenka puslapį, kad mygtukas būtų matomas, ir laukia, kol jo niekas neuždengia ir jis nejuda. Jei tai trunka ilgiau nei 10 sekundžių, demonstracija nutrūksta. Agentas gauna žingsnį, priežastį ir puslapio nuotrauką, o iš to bandymo „Grip“ nieko nepasilieka. Kai viskas pavyksta, agentas gauna po vieną kadrą kiekvienam žingsniui, tad gali pasižiūrėti, ką nufilmavo.",
+					"Kiekviena demonstracija prasideda neprisijungus, nes langas kaskart pamiršta slapukus. Jei programoje reikia prisijungti, prisijungimas yra vienas iš žingsnių, tad tam susikurk bandomąją paskyrą.",
+					"Taip filmuojami tik tinklalapiai. „Mac“ programą, darbalaukį ar telefoną vis dar teks įrašyti tau. Garso irgi nėra, bet demonstracija yra įprastas „Grip“ projektas, tad gali jį atverti ir [įgarsinti](features/voiceover)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kurie agentai tai moka?",
+				"answer": "Moka „Claude Code“, „Codex“, „Grok Build“ (anksčiau „Cursor“) ir bet kuri kita programa, kuri palaiko [MCP](glossary/mcp-server). Jei tavasis turi tik apvalkalą, jis gali paleisti [komandą grip](features/automation)."
+			},
+			{
+				"question": "Ar vaizdo įrašas patenka į internetą?",
+				"answer": "Tik tada, kai paprašai nuorodos, o tam programoje „Grip“ turi būti prisijungta. Be nuorodos gauni du failus savo „Mac“ kompiuteryje: aplanke, į kurį paskutinį kartą eksportavai, arba „Desktop“, jei dar neeksportavai."
+			},
+			{
+				"question": "Kas nutinka, kai puslapis paklausia, ar tikrai?",
+				"answer": "Jei tai pačios naršyklės langelis, atsakoma „ne“, o langelis vaizdo įraše nepasirodo. Dialogas, kuris yra puslapio dalis, veikia kaip ir bet kuris mygtukas."
+			},
+			{
+				"question": "Ko man reikia?",
+				"answer": "„Mac“ kompiuterio su „Apple“ lustu ir „macOS 15“ ar naujesne. „Grip“ nemokama ir atvirojo kodo."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "features/agent-editing"],
+		"audiences": ["agents", "developers", "open-source-maintainers", "qa"]
+	},
+	"agent-editing": {
+		"title": "Paprašyk agento sukarpyti vaizdo įrašą",
+		"description": "Montuok ekrano įrašą „Mac“ kompiuteryje su „Claude“ ar kitu DI agentu. Per MCP jis iškerpa „um“, priartina ir prideda subtitrus, o raundą gali anuliuoti.",
+		"lede": "To įrašo taip ir neketinai montuoti. Jis guli nuo antradienio su vienuolika „um“ ir ilgu laukimu, kol įsikrauna puslapis. Tad pasakyk agentui: iškirpk „um“, priartink eksportavimo mygtuką, pridėk subtitrus. Pakeitimai atsiranda atidarytame redaktoriuje tau žiūrint, o `⌘Z` anuliuoja visą raundą. Žodžius parazitus „Grip“ randa 14 kalbų, o lietuvių tarp jų nėra, tad lietuviškus tektų išsikirpti rankomis transkripcijoje.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Agento terminale paprašoma iškirpti „Grip“ projekto žodžius parazitus, priartinti spustelėjimą ir įjungti subtitrus. Šalia esančiame redaktoriuje matyti, kaip pjūviai ir priartinimas atsiduria laiko juostoje, o tada paleidžiamas gatavas vaizdo įrašas.",
+			"caption": "Kairėje - prašymas. Laiko juosta dešinėje daro, kas jame parašyta."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kaip perduoti darbą agentui",
+				"body": [
+					{
+						"steps": [
+							"Vieną kartą pridėk „Grip“ prie savo agento. Eilutę, kurią reikia nukopijuoti, rasi nustatymuose, skiltyje „Agentai“.",
+							"Atidaryk įrašą „Grip“ redaktoriuje ir neuždaryk.",
+							"Pasakyk, ko nori: „Iškirpk visus „um“, sutrumpink pauzes, priartink eksportavimo mygtuką ir pridėk subtitrus.“",
+							"Paleisk ir peržiūrėk. Jei nepatinka, paspausk `⌘Z` arba pasakyk, ką pakeisti.",
+							"Paprašyk MP4 failo arba nuorodos."
+						]
+					},
+					{
+						"list": [
+							"**Jei turi scenarijų, duok jį agentui.** Tada subtitrai jį atitiks, net vardai ir kableliai.",
+							"**Rodyk žodžiais.** Užtenka „Priartink, kai kalbu apie kainas“. Agentas gauna kiekvieną žodį su jo laiku ir kiekvieną spustelėjimą su jo vieta.",
+							"**Pirmieji subtitrai užtrunka ilgiau.** „Grip“ vieną kartą atsisiunčia kalbos atpažinimo modelį, apie 670 MB, o paskui juos rašo tavo „Mac“ kompiuteryje."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kam praverčia",
+				"body": [
+					{
+						"list": [
+							"[**Programuojantys su agentais**](for/agents). Parašai vieną eilutę apie „um“ ir eksportavimo mygtuką ir grįžti prie kodo. Kai vėl pakeli akis, klipas jau sukarpytas.",
+							"[**Solo įkūrėjai**](for/founders). Pakeitimų žurnalo klipas montuojamas, kol atsakinėji į laiškus. Vienas pjūvis labai nepatinka, tad paprašai tą vietą grąžinti, ir ji grįžta, nes įrašas niekada nesikeitė.",
+							"[**Produktų vadovai**](for/product-managers). Nuorodoje devyni komentarai, iš jų trys - apie tą pačią klaidą subtitre. Agentas perskaito visus, pataiso subtitrą, pasidalina nauja versija ir atsako į kiekvieną.",
+							"[**Vaizdo įrašų kūrėjai**](for/creators). Skaitei iš scenarijaus, o subtitruose svečio vardas vis tiek parašytas dvejaip. Įklijuok scenarijų, ir visuose subtitruose jis bus parašytas vienodai."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kaip tai veikia iš vidaus",
+				"body": [
+					"Agentas pasako, ko nori, o „Grip“ sugalvoja, kaip tai padaryti. Paprašius iškirpti „um“, veikia tas pats kodas, kaip ir paspaudus mygtuką skirtuke „Transkripcija“. Jei pjūvis turėtų baigtis žodžio viduryje, jis persikelia prie to žodžio krašto.",
+					"Darbą taip padalinome, kad mažas modelis turėtų mažiau progų suklysti. Jam nereikia skaičiuoti žodžių, kad rastų „um“. Bet savo sugalvotam pjūviui ar priartinimui sekundes jis vis tiek parenka pats. [Apie tai yra straipsnis](blog/small-models-make-the-same-video).",
+					"Po kiekvieno raundo „Grip“ atsako, kas dar negerai: priartinimas per trumpas, kad spėtum ką nors įžiūrėti, arba kamera pjūvio metu dar juda. Šalia yra ir pataisymas, ir agentas gali jį iškart nusiųsti atgal. Jis taip pat gali paprašyti bet kurio gatavo vaizdo įrašo kadro ir apžiūrėti savo darbą.",
+					"Vieno raundo pakeitimai pritaikomi visi kartu. Jei kuris nors neturi prasmės, nepritaikomas nė vienas, o agentas sužino, kuris tai buvo.",
+					"Redaktorių verčiau palik atidarytą. Kai projektas uždarytas, agentas rašo tiesiai į jo failą, ir vėliau `⌘Z` neturi ko anuliuoti.",
+					"Agentas gali karpyti, keisti greitį, priartinti ir tvarkyti subtitrus. Fono paveikslėlis, muzika, kaukės ir kameros išdėstymas lieka tau. O ištrinti įrašo jis niekaip negali."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ar mano įrašą gauna DI bendrovė?",
+				"answer": "„Grip“ duoda agentui transkripciją, tavo spustelėjimus ir kadrus, kurių jis paprašo, o agento programa visa tai nusiunčia savo modeliui. Jei to ekrano niekam iš šalies matyti nevalia, sumontuok savo rankomis."
+			},
+			{
+				"question": "Su kuriais agentais tai veikia?",
+				"answer": "Veikia su „Claude Code“, [„Claude Desktop“](agents/claude-desktop), „Codex“, „Grok Build“ (anksčiau „Cursor“) ir kitomis programomis, kurios palaiko [MCP](glossary/mcp-server)."
+			},
+			{
+				"question": "Ar agentas gali įrašyti mano ekraną už mane?",
+				"answer": "Negali: įrašymo mygtuką spaudi tu. Vienintelis dalykas, kurį jis nufilmuoja vienas, - [tinklalapis](features/agent-demos)."
+			},
+			{
+				"question": "Ar man reikia „Grip“ paskyros?",
+				"answer": "Montuoti ir eksportuoti - nereikia. Prisijungi, kai nori nuorodos arba kai agentas turi atsakyti į komentarus po ja."
+			},
+			{
+				"question": "Kokiame kompiuteryje veikia „Grip“?",
+				"answer": "„Mac“ kompiuteryje su „Apple“ lustu ir „macOS 15“ ar naujesne. „Grip“ nemokama, o kiek kainuoja tavo agentas, sprendžia jo kūrėjas."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "agents/claude-desktop", "blog/small-models-make-the-same-video"],
+		"audiences": ["agents", "founders", "product-managers", "creators"]
+	},
+	"automation": {
+		"title": "Valdyk „Grip“ iš skripto, „Raycast“ ar apvalkalo",
+		"description": "„Mac“ ekrano įrašymo programa su komandine eilute. Komanda grip filmuoja tinklalapį pagal JSON failą, o grip:// nuoroda atveria įrašymą iš „Raycast“.",
+		"lede": "Tas pats puslapis, tie patys devyni spustelėjimai, su kiekvienu išleidimu. Per ketvirtą išleidimą spustelėji kiek greičiau, o per šeštą vieną žingsnį praleidi. Užrašyk spustelėjimus vieną kartą. Komanda `grip` juos nufilmuoja pagal failą tavo repozitorijoje, o `grip://` nuoroda atveria įrašymą iš „Raycast“, „Shortcuts“ ar testavimo plano.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Ką įvesti",
+				"body": [
+					"Komanda ateina kartu su programa. Taip pamatysi, ką ji moka:",
+					{
+						"code": "/Applications/Grip.app/Contents/Resources/grip"
+					},
+					{
+						"steps": [
+							"Įdėk simbolinę nuorodą į ją į savo `PATH`, kad galėtum rašyti tiesiog `grip`.",
+							"Puslapį ir spustelėjimus išsaugok faile `demo.json`.",
+							"Paleisk `grip record_demo < demo.json`.",
+							"Iš to, ką komanda išveda, pasiimk MP4 ir GIF failų kelius."
+						]
+					},
+					"Mažas `demo.json` atrodo taip:",
+					{
+						"code": "{\n  \"url\": \"http://localhost:5173\",\n  \"steps\": [\n    { \"type\": \"Ship it\", \"into\": \"#task\", \"say\": \"Add a task\" },\n    { \"click\": \"text=Add task\" },\n    { \"wait\": \"text=\\\"Ship it\\\"\" }\n  ]\n}"
+					},
+					"Nuorodos veikia visur, kur galima atverti URL. Apvalkale tam yra `open`:",
+					{
+						"code": "open \"grip://record?mode=area\"\nopen \"grip://stop\"\nopen \"grip://open?path=/Users/me/Movies/Demo.grip\""
+					},
+					{
+						"list": [
+							"**`grip://record` atveria pasirinkimo ekraną.** Kad pradėtum, vis tiek paspaudi `↩︎`. Režimas gali būti `area`, `window`, `display` arba `device`, o be jo gauni paskutinį naudotą.",
+							"**`grip://stop` baigia įrašymą,** kaip ir tavo klavišų kombinacija."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kam praverčia",
+				"body": [
+					{
+						"list": [
+							"[**Programuotojai**](for/developers). Išleidimo skriptas nufilmuoja naują versiją. Kažkas pervadino mygtuką, tad 3 žingsnyje jo nerandama ir skriptas sustoja su klaida. Geriau ten nei versijos aprašyme.",
+							"[**Programuojantys su agentais**](for/agents). Agentas turi apvalkalą, bet ne MCP. Jis paleidžia `grip get_project`, perskaito JSON ir ima karpyti.",
+							"[**Testuotojai**](for/qa). Testavimo plano 1 žingsnyje buvo aiškinama, kurį režimą pasirinkti. Dabar tai nuoroda su `mode=window`. Žmonės ją spusteli ir įrašo.",
+							"[**Atvirojo kodo prižiūrėtojai**](for/open-source-maintainers). README demonstracija - tai JSON failas šalia kodo. Pasikeitus įrankių juostai, paleidi komandą iš naujo ir turi naują GIF failą, kurį ten įdėti."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kaip tai veikia iš vidaus",
+				"body": [
+					"`grip` yra trumpas apvalkalo skriptas programos viduje. Tavo iškvietimą jis perduoda programai „Grip“ taip pat, kaip ten patenka agento iškvietimas, tad abu turi tuos pačius įrankius. Skriptui užtenka to, kas yra kiekviename „Mac“ kompiuteryje, ir „Node“ nereikia.",
+					"Jei „Grip“ neveikia, komanda paleidžia ją meniu juostoje ir duoda jai iki 20 sekundžių. Joks langas neatsidaro.",
+					"Komanda išveda atsakymą, o po jo - duomenis JSON formatu. Paveikslėliai atsiduria laikinajame aplanke, o tu gauni jų kelius. Išėjimo kodas yra 0, kai iškvietimas pavyko, 1, kai nepavyko, ir 2, kai JSON tekste įsivėlusi korektūros klaida.",
+					"Skripte vienas dalykas gali įgelti. Iškvietimas niekada netrunka ilgiau nei 45 sekundes, nes agentų programos maždaug po minutės nustoja laukti. Į ilgesnės demonstracijos iškvietimą grąžinamas `id` ir būsena `running`, ir tai irgi išėjimo kodas 0. Kviesk `grip export_status` su tuo `id`, kol būsena bus `done`.",
+					"Kelią irgi imk iš atsakymo. Eksportuojant joks failas neperrašomas, tad antrasis `Demo.mp4` gauna numerį.",
+					"Nėra komandos, kuri pradėtų įrašyti ekraną, kai prie jo nieko nėra. `record_demo` filmuoja tinklalapius, o `grip://record` laukia tavęs."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ar nuoroda kokioje nors svetainėje gali pradėti įrašymą?",
+				"answer": "Negali. Daugiausia, ką gali `grip://record`, - atverti pasirinkimo ekraną. Nieko neįrašoma, kol nepaspaudi `↩︎`."
+			},
+			{
+				"question": "Kaip tai susitvarkyti programoje „Raycast“?",
+				"answer": "Ten išsaugai `grip://` nuorodą ir priskiri jai klavišų kombinaciją. Žingsnius rasi [šiame gide](guides/how-to-start-a-screen-recording-from-raycast)."
+			},
+			{
+				"question": "Ar tai veikia „Linux“ buildų serveryje?",
+				"answer": "Neveikia. Reikia „Mac“ kompiuterio su „Apple“ lustu, „macOS 15“ ar naujesnės ir įdiegtos programos „Grip“."
+			},
+			{
+				"question": "Ar galima ir karpyti bei eksportuoti?",
+				"answer": "Galima. Viskas, ką gali agentas, yra komanda, pavyzdžiui, `grip export_project`. Ką galima nuveikti karpant, rodo [montavimas su agentu](features/agent-editing)."
+			}
+		],
+		"related": ["guides/how-to-start-a-screen-recording-from-raycast", "guides/how-to-record-a-web-demo-from-the-terminal", "features/agent-demos"],
+		"audiences": ["developers", "agents", "qa", "open-source-maintainers"]
+	}
+}

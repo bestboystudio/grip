@@ -1,0 +1,244 @@
+{
+	"color-banding": {
+		"title": "Color banding",
+		"description": "Pruge ondje gdje bi prijelaz trebao biti gladak. Zašto ih u videu dobivaju tamni gradijenti i sjene i kako ih se riješiti.",
+		"lede": "Color banding je kad gladak prijelaz ispadne kao pruge. Poznato je iz mračnih filmova: netko uperi svjetiljku u zid, a oko svjetla se vide prstenovi.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Zašto tvoj gradijent ima crte",
+				"body": [
+					"Većina videa ima [220 razina svjetline](blog/why-gradients-break-into-rings) između crne i bijele. Tamna pozadina možda koristi deset od njih. Rastegni tih deset preko zaslona širokog 2.000 piksela i svaka je pruga od 200 piksela.",
+					"I svijetle pozadine imaju stepenice, ali ih ne vidiš. Ista je stepenica na nečemu tamnom puno veća promjena.",
+					"Često se pojavi tek nakon izvoza. Uređivač stepenice može sakriti pod vrlo sitnim šumom. Izvoz mora štedjeti prostor, pa šum izbaci i pruge se vrate. Prije objave pogledaj gotovu datoteku, a ne samo pregled."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Što pomaže, u Gripu i drugdje",
+				"body": [
+					"Odaberi svjetliju [pozadinu](features/backgrounds) ili gradijent čije su dvije boje dalje jedna od druge. Tada ima više razina za raspodjelu i svaka pruga postaje tanja.",
+					"I sjene to rade. Naša je nekad bila široka i blijeda pa se raspala u prstenove. Sad je zbijena."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Banding u GIF-u",
+				"body": [
+					"Video može miješati milijune boja. GIF ima [najviše 256](glossary/gif-palette), pa se prijelaz tamo raspada puno prije."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Popravlja li to veći bitrate?",
+				"answer": "Ne baš. Kad smo probali, datoteka je narasla nekoliko puta, a pruge su ostale. Bolje promijeni gradijent."
+			}
+		],
+		"related": [
+			"blog/why-gradients-break-into-rings",
+			"features/backgrounds",
+			"glossary/gif-palette"
+		]
+	},
+	"display-p3": {
+		"title": "Display P3",
+		"description": "Appleov skup boja, širi od sRGB-a. Zašto crvena na tuđem zaslonu djeluje mutnije i što se s njom događa u videu.",
+		"lede": "Display P3 je skup boja koji ide dalje od sRGB-a, uobičajenog na webu. Ako je crvena na tvom Macu crvenija nego na monitoru nekoga iz tima, ovo može biti razlog. Tvoj zaslon može prikazati tu crvenu, a onaj drugi ne.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Kad to primijetiš",
+				"body": [
+					"Apple ga je [stvorio](https://developer.apple.com/documentation/coregraphics/cgcolorspace/displayp3), a [oko 50 posto je veći od sRGB-a](https://webkit.org/blog/10042/wide-gamut-color-in-css-with-display-p3/). Sav je taj dodatni prostor u jakim bojama. Siva stranica s postavkama izgleda jednako u oba. Jarko zeleni gumb možda ne.",
+					"P3 slika nosi i bilješku da je P3. Neke aplikacije tu bilješku ne čitaju. Brojke prikazuju kao da su sRGB i sve djeluje pomalo blijedo. Ako slika zaslona izgubi snagu kad je negdje zalijepiš, vjerojatno je to razlog."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Slike zaslona i videi u Gripu",
+				"body": [
+					"[Slika zaslona](features/one-shortcut) zadržava Display P3, kao i ona iz macOS-a. Ne treba ništa postavljati.",
+					"Video je sRGB, pa vrlo jaka boja putem nešto izgubi. Ako netko mora ocijeniti točnu nijansu, uz video pošalji i sliku zaslona. A ako cijeli video djeluje blijedo, ne samo jake boje, [to je druga priča](blog/why-screen-recordings-look-washed-out)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Display P3 i LUT",
+				"body": [
+					"Display P3 određuje koje boje slika može imati. [LUT](glossary/lut) mijenja one koje ima."
+				]
+			}
+		],
+		"related": [
+			"blog/why-screen-recordings-look-washed-out",
+			"features/one-shortcut",
+			"glossary/lut"
+		]
+	},
+	"lut": {
+		"title": "LUT",
+		"description": "Tablica koja svaku boju na slici zamijeni drugom. Što je .cube datoteka i kako je upotrijebiti na kameri u snimci zaslona.",
+		"lede": "LUT je tablica koja za svaku boju na slici kaže koju boju prikazati umjesto nje. Kratica je od lookup table. Radi kao topli filtar na mobitelu: bijela uđe, a izađe blago žućkasta bijela.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Čemu služi u snimci zaslona",
+				"body": [
+					"Služi za tvoje lice. Snimaš navečer uz toplu lampu i lice ti pokraj čiste bijele aplikacije ispadne narančasto. Hladniji izgled približi te njoj.",
+					"Sam zaslon ne diraj. Netko je birao te boje i ljudi ih trebaju vidjeti kakve jesu.",
+					"Ako ti je netko poslao datoteku `.cube`, to je ta tablica spremljena kao tekst. Mnoge su napravljene za kamere koje namjerno snimaju sivo i bez kontrasta. Na običnoj web-kameri mogu biti puno prejake, pa najprije pogledaj kako ti izgleda koža."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Kako ga upotrijebiti u Gripu",
+				"body": [
+					{
+						"steps": [
+							"Otvori snimku u uređivaču i idi na karticu Kamera.",
+							"Otvori „Boja” i isprobaj „Topla”, „Hladna”, „Živa”, „Filmska” ili „Crno-bijela”.",
+							"Za vlastitu datoteku na kraju tog popisa odaberi **Učitaj .cube LUT**."
+						]
+					},
+					"Mijenja [kameru](features/camera-layouts) i ništa drugo. Klizača za jačinu nema. Ako je neki izgled prejak, odaberi drugi ili se vrati na „Prirodna”.",
+					"Grip čita 3D LUT-ove. Ako ti kaže da je tvoj 1D, zatraži 3D verziju od onoga tko ti ga je poslao."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUT i Display P3",
+				"body": [
+					"LUT mijenja boje na slici. [Display P3](glossary/display-p3) određuje koje boje slika uopće može imati."
+				]
+			}
+		],
+		"related": [
+			"features/camera-layouts",
+			"glossary/display-p3",
+			"features/backgrounds"
+		]
+	},
+	"motion-blur": {
+		"title": "Zamućenje pokreta (motion blur)",
+		"description": "Trag koji brz pokret ostavi na slici. Zašto snimljeni kursor bez njega naizgled skače i gdje ga pojačati, smanjiti ili isključiti.",
+		"lede": "Kad se nešto miče dok kamera snima sliku, ostane trag, i to je zamućenje pokreta. Mahni u web-kameru i pauziraj video. Ruka je samo trag, ali kad pokreneš video, izgleda kao mahanje.",
+		"updated": "2026-12-27",
+		"media": {
+			"media": "hero",
+			"alt": "Popis deploya. Kursor leti prema gumbu Deploy dok prikaz zumira, i oboje se putem zamute. Ponovno su oštri kad se gumb klikne.",
+			"caption": "Gledaj tekst dok se prikaz približava. Na trenutak se zamuti i jedva primijetiš."
+		},
+		"sections": [
+			{
+				"id": "why",
+				"title": "Zašto ga snimka zaslona treba",
+				"body": [
+					"Tvoj Mac crta oštar kursor na jednom mjestu, pa opet oštar na sljedećem. Miči ga polako i mjesta su tako blizu da izgleda dobro. Prebaci ga naglo preko zaslona i dobiješ nekoliko odvojenih strelica s prazninama među njima. Kursor naizgled skače.",
+					"Stavi trag duž putanje i strelice opet postaju jedan pokret."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Gdje ga Grip dodaje",
+				"body": [
+					"Na kursor, na zumove i na stakleno povećalo dok putuje. Ono pod staklom ostaje oštro. Što je pokret brži, to je trag dulji, a sve što stane oštro je. Grip nakon snimanja crta [kursor](features/smooth-cursor) prema popisu mjesta na kojima je bio miš, pa zna putanju. [Zato kursora nema u snimci](blog/why-the-cursor-is-not-in-the-video).",
+					"Na početku je uključeno. Za promjenu otvori karticu Animacija i povuci „Jačina” pod „Zamućenje pokreta”. Skroz dolje znači isključeno."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Zamućenje pokreta i broj sličica",
+				"body": [
+					"[Broj sličica u sekundi](glossary/frame-rate) govori koliko slika ima u sekundi. Zamućenje pokreta popunjava praznine među njima, pa ti treba više pri 30 nego pri 60."
+				]
+			}
+		],
+		"related": [
+			"features/smooth-cursor",
+			"glossary/frame-rate",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"gif-palette": {
+		"title": "Paleta GIF-a (GIF palette)",
+		"description": "Popis boja koje GIF smije koristiti, najviše 256. Zašto GIF tvoje aplikacije postane zrnat i što se tu može.",
+		"lede": "GIF boje uzima s popisa od najviše 256, i taj je popis njegova paleta. Zato fotografija spremljena kao GIF izgleda kao iz novina. Boje kojih na popisu nema glume se točkicama.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Što radi tvojoj aplikaciji",
+				"body": [
+					"Većina prozora aplikacija prođe dobro. Tu je bijela, nekoliko sivih i plavi gumb, i 256 je za to dovoljno. Onda se pojavi fotografija, gradijent ili mekana sjena. Sad GIF mora miješati točkice od boja koje ima.",
+					"Gore je kad jedan popis mora trajati cijeli GIF. Ako je napravljen za stranicu za prijavu, galerija fotografija nakon nje dobije boje stranice za prijavu."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Kako Grip bira boje",
+				"body": [
+					"[Grip radi novu paletu](features/gif-export) kad se scena promijeni i zadrži je dok odgovara. Zato boje ne trepere dok tipkaš. Jednobojne površine, kao što je bijela stranica, prve dobiju svoju točnu boju.",
+					"Boje se ne mogu ručno postaviti. Ako je GIF i dalje zrnat, na slici je previše toga. Makni tapetu ili ostavi fotografiju izvan kadra. Ako ne pomogne ni jedno ni drugo, pošalji MP4."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Točkice ili pruge",
+				"body": [
+					"Točkice skrivaju to da neka boja nedostaje. Bez njih se prijelaz pretvori u pruge, a to je [color banding](glossary/color-banding)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Zašto GIF ima samo 256 boja?",
+				"answer": "GIF ne sprema boju za svaki piksel. Sprema broj koji pokazuje na popis, a u [formatu](https://www.w3.org/Graphics/GIF/spec-gif89a.txt) nema mjesta za popis dulji od 256."
+			}
+		],
+		"related": [
+			"features/gif-export",
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif"
+		]
+	},
+	"mask": {
+		"title": "Maska",
+		"description": "Dio slike s vlastitim efektom, npr. zamagljenjem preko imena. Zašto zamagljenje sklizne kad video zumira i kako to izbjeći.",
+		"lede": "Maska odvaja jedan dio slike, pa efekt padne samo na njega. Zamagljena registarska pločica u vijestima jedan je primjer. Pločica je pod maskom, a ulica oko nje ostaje kako je snimljena.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Zašto ti treba i kako sklizne",
+				"body": [
+					"U bočnoj traci stoji klijentov e-mail, a snimku ne želiš ponavljati. Zamagliš ga i izgleda dobro. Onda video zumira, e-mail se pomakne gore i ulijevo, a zamagljenje ostane gdje je bilo.",
+					"To se događa kad maska stoji na gotovoj slici. Mora stajati na snimci, ispod zuma, da se oboje miče zajedno."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Maske u Gripu",
+				"body": [
+					"Pritisni `B` i povuci preko mjesta. Maska je [prikvačena za snimljeni zaslon](features/video-blur), pa kad zum poveća ime, poveća se i zamagljenje. Klikni je desnom tipkom na vremenskoj liniji za druge dvije vrste. „Pikselizacija” pretvara mjesto u kockice, a „Isticanje” potamni sve oko njega.",
+					"Ne prati stranicu koja se skrola. [Vodič](guides/how-to-blur-part-of-a-video-on-mac) pokazuje što tada napraviti. A ime je i dalje u projektu, ispod maske, pa ljudima šalji izvezeni video."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Maska ili obrezivanje",
+				"body": [
+					"[Obrezivanje](guides/how-to-crop-a-screen-recording-on-mac) odsiječe rubove cijelog videa. Maska ostavlja sliku iste veličine i prekriva jedno mjesto, onoliko dugo koliko kažeš."
+				]
+			}
+		],
+		"related": [
+			"features/video-blur",
+			"guides/how-to-blur-part-of-a-video-on-mac",
+			"use/hide-customer-data"
+		]
+	}
+}

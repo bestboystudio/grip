@@ -1,0 +1,349 @@
+{
+	"file-size": {
+		"title": "Tentukan batasnya, dan ukuran videonya menyesuaikan",
+		"description": "Ekspor video di bawah 20 MB di Mac, atau di bawah 5, 10, atau 15. Pilih batas ukurannya dulu. Tanpa batas, videonya bisa sampai 4K di 60 fps.",
+		"lede": "Kolom unggahnya menerima 10 MB, padahal file-mu 61. Jadi kamu mengekspor lagi, lebih kecil, dan dapat 14. Lalu 11. Di Grip, kamu memilih batasnya sebelum mengekspor, dan hasilnya ada di bawah batas itu. Kalau videonya terlalu panjang, menunya langsung bilang, dan kamu belum menunggu apa pun.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Cara menentukan batasnya",
+				"body": [
+					{
+						"steps": [
+							"Tekan `⇧⌘E` di editor.",
+							"Di Batas ukuran, pilih 5, 10, 15, atau 20 MB.",
+							"Kalau ada yang harus dikorbankan, muncul satu baris keterangan. Di situ tertulis ukuran gambar yang akan kamu dapat, juga frame rate-nya kalau ikut turun.",
+							"Simpan ke sebuah folder, atau salin ke papan klip."
+						]
+					},
+					"Lain kali, `⌘E` mengulang ekspor yang sama, termasuk batasnya. Dengan H.264, kira-kira inilah yang muat:",
+					{
+						"table": {
+							"head": ["Batas", "Tetap 1080p sampai", "Masih muat sampai"],
+							"rows": [
+								["5 MB", "39 detik", "2 menit 45 detik"],
+								["10 MB", "1 menit 20 detik", "5,5 menit"],
+								["15 MB", "2 menit", "8 menit 20 detik"],
+								["20 MB", "2 menit 40 detik", "11 menit"]
+							]
+						}
+					},
+					{
+						"list": [
+							"**Kurang sedikit lagi?** Ganti codec-nya ke HEVC. 1080p jadi bertahan sekitar 40 persen lebih lama, tapi pemutar video lama tidak bisa membuka file-nya.",
+							"**Cuma mau menempelnya?** “Salin”, di kartu kecil yang muncul setelah merekam, membuat MP4 di bawah 20 MB tanpa bertanya apa-apa."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Cocok untuk siapa",
+				"body": [
+					{
+						"list": [
+							"[**Tim support**](for/support). Formulir tiket vendormu menerima 10 MB. Kamu melampirkan 50 detik rekaman error-nya, dan file pertama langsung diterima.",
+							"[**Kreator video**](for/creators). Yang 4K di 60 fps untuk channel-mu. Yang kecil untuk teman yang selalu menemukan salah ketikmu. Kamu memulai kedua ekspor itu, lalu lanjut memotong.",
+							"[**Developer**](for/developers). Di paket gratis GitHub, video di pull request boleh sampai 10 MB. Kamu mengaturnya sekali, dan sejak itu `⌘E` membuat file yang diterimanya. [Batas-batas lainnya](guides/github-pull-request-video-size) juga sudah kami catat.",
+							"[**Tester dan QA**](for/qa). Soak test-nya berjalan satu jam, dan satu jam tidak akan muat di 20 MB. Atur ke [kecepatan 8×](features/speed), dan videonya jadi tujuh setengah menit. Itu muat."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Cara kerja di balik layar",
+				"body": [
+					"Grip mengorbankan sesedikit mungkin. Pertama, videonya mendapat lebih sedikit bit. Lalu turun dari 60 frame per detik ke 30, dan baru setelah itu gambarnya mengecil, paling kecil sampai 360p.",
+					"Ada titik di mana Grip berhenti mengurangi bit. Di bawah itu, teks jadi bubur begitu kamu scroll, dan gambar yang lebih kecil tapi tajam lebih mudah dibaca.",
+					"Grip membidik 10 persen di bawah batasmu, karena encoder tidak selalu mendarat di tempat yang kamu tunjuk. Kalau file-nya masih terlalu besar, Grip membuatnya lagi dengan bit yang lebih sedikit, paling banyak dua kali.",
+					"Ini bisa lebih lama daripada ekspor biasa. Kalau Mac-mu tersambung ke listrik, tidak panas, dan masih punya ruang di disk, Grip [menyiapkan videonya di sela-sela kamu mengedit](blog/why-the-export-is-done-early), dan sebagian bisa jadi sudah selesai saat kamu memintanya. Dengan batas ukuran, setiap detik bergantung pada panjang seluruh videonya, jadi Grip harus mulai dari nol.",
+					"Kamu tidak bisa mengetik angkamu sendiri, dan daftarnya berhenti di 20 MB. Batas juga tidak pernah membuat file jadi lebih besar. Kalau klipmu hanya 3 MB, ukurannya tetap 3 MB."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Bagaimana kalau videoku terlalu panjang untuk batasnya?",
+				"answer": "Menunya akan bilang begitu. Kamu bisa memangkasnya, mempercepat bagian yang lambat, atau mengirim [link](features/share-links), yang tidak mengikuti batas itu."
+			},
+			{
+				"question": "Aku harus tahu apa itu codec?",
+				"answer": "Tidak. H.264 sudah terpilih, dan bisa diputar di mana saja. File HEVC sekitar sepertiga lebih kecil, cocok kalau kamu tahu penerimanya bisa membukanya."
+			},
+			{
+				"question": "Benar bisa mengekspor 4K di 60 fps?",
+				"answer": "Bisa, kalau tidak ada batas yang dipasang. H.264 berhenti di 4096 piksel per sisi, jadi pilih HEVC kalau videomu lebih lebar dari itu."
+			},
+			{
+				"question": "Berapa harganya?",
+				"answer": "Gratis, berapa pun ukurannya, dan tanpa watermark. Kamu butuh Apple silicon dan macOS 15 atau lebih baru."
+			}
+		],
+		"related": [
+			"guides/video-size-limits",
+			"guides/how-to-make-a-screen-recording-smaller-on-mac",
+			"glossary/bitrate"
+		],
+		"audiences": ["support", "creators", "developers", "qa"]
+	},
+	"gif-export": {
+		"title": "GIF yang menjaga warna dan batas ukurannya",
+		"description": "Ubah rekaman layar jadi GIF dengan aplikasi Mac yang bertanya dulu berapa besar maksimalnya. GIF berkualitas di bawah 10 MB, berulang, tanpa kedip.",
+		"lede": "Satu frame GIF hanya boleh punya 256 warna. Aplikasimu punya sedikit lebih banyak dari itu. Jadi GIF-nya berkedip, bayangannya berubah jadi lingkaran-lingkaran, dan situsnya tetap menolak file itu, karena ukurannya 38 MB. Grip memilih warna baru saat adegannya berganti, dan menahannya di antara pergantian itu. Kamu tinggal bilang boleh berapa megabyte, dan gambarnya dibuat supaya muat.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Cara membuatnya",
+				"body": [
+					{
+						"steps": [
+							"Hentikan rekaman. Sebuah kartu kecil muncul.",
+							"Klik “GIF” di kartu itu. Hasilnya 720p dengan 15 frame per detik, di bawah 10 MB.",
+							"Tempel. GIF-nya sudah ada di papan klipmu."
+						]
+					},
+					"Kalau mau memilih lebih dari itu, klik “Edit”, tekan `⇧⌘E`, lalu atur formatnya ke GIF.",
+					{
+						"list": [
+							"**Batas ukurannya** bisa 5, 10, 15, atau 20 MB, atau tanpa batas.",
+							"**Pengulangannya** bisa tanpa henti, sekali, dua kali, atau tiga kali.",
+							"**Frame rate-nya** dari 10 sampai 30. Untuk formulir atau menu, 10 sudah cukup, dan gambarnya bisa lebih besar.",
+							"**Lebih dari satu menit?** Menunya memperingatkan bahwa hasilnya akan besar dan lambat. Percaya saja, dan kirim MP4."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Cocok untuk siapa",
+				"body": [
+					{
+						"list": [
+							"[**Maintainer open source**](for/open-source-maintainers). Seseorang membuka README-mu dan memberinya waktu empat detik. Saat itu demonya sudah diputar, dan ukurannya di bawah [10 MB yang diterima GitHub](guides/github-readme-video-size).",
+							"[**Developer**](for/developers). Bug-nya adalah menu yang menutup terlalu cepat. Di pull request, menu itu menutup lagi dan lagi, dan reviewer-nya tidak perlu menekan tombol putar.",
+							"[**Penulis dokumentasi**](for/docs-writers). Langkah 3 berbunyi “seret kolomnya melewati tepi”, dan tidak ada yang paham dari kalimat itu saja. Sekarang gerakan menyeretnya berulang tepat di sebelahnya.",
+							"[**Desainer**](for/designers). Warna header-mu berubah halus dari peach ke pink. Di GIF ini tetap halus, padahal biasanya kamu bisa menghitung lima garis di sana."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Cara kerja di balik layar",
+				"body": [
+					"Sebagian besar pekerjaannya adalah memilih warna. Grip memakai satu set warna selama set itu cocok dengan yang ada di layar. Saat kamu pindah ke halaman lain, atau muncul warna yang tidak ada di set itu, Grip membuat set baru. Selama kamu mengetik di sebuah kolom, tidak ada yang berubah, jadi tidak ada yang berkedip.",
+					"Bidang yang rata, seperti halaman putih atau sidebar abu-abu, mendapat warna persisnya lebih dulu. Gradien dicampur dari titik-titik mungil dalam pola yang tetap. Titik yang diam tidak perlu disimpan lagi, dan Grip hanya menyimpan bagian gambar yang berubah. Tiga detik saat kamu cuma membaca hampir tidak ada beratnya.",
+					"Supaya ukurannya pas, Grip membuat dulu seluruh GIF-nya dalam ukuran sangat kecil, 240p, lalu menimbangnya. Mengukur bagian awalnya saja tidak cukup, karena gerakan di rekaman layar tidak merata. Sepuluh detik tidak terjadi apa-apa, lalu kamu scroll galeri foto. Setelah percobaan itu, Grip membuat gambarnya sebesar yang diizinkan batasmu.",
+					"Dulu, bayangan yang gelap juga keluar sebagai lingkaran-lingkaran di sini. Kami membulatkan warnanya terlalu kasar, dan sekarang tidak lagi.",
+					"GIF tidak bersuara, karena formatnya memang tidak punya suara. Kamu tidak bisa mengetik ukuranmu sendiri atau menyetel warnanya. Dan kalau gambarnya harus mengecil sampai di bawah 120 piksel, Grip berhenti dan memintamu memendekkan klipnya."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "GIF atau MP4?",
+				"answer": "GIF untuk beberapa detik yang harus berulang tanpa ada yang menekan tombol putar. MP4 untuk apa pun yang lebih dari satu menit, atau yang ada suaramu di dalamnya."
+			},
+			{
+				"question": "Bisa membuat GIF dari video yang sudah ada?",
+				"answer": "Bisa. Buka MP4 atau MOV-nya di Grip, lalu ekspor sebagai GIF."
+			},
+			{
+				"question": "Kenapa GIF-ku jadi lebih kecil dari 720p?",
+				"answer": "Supaya tetap di bawah batasnya. Grip mengecilkan gambarnya, dan tidak menyentuh frame rate dan warnanya. Potong beberapa detik, dan gambarnya jadi lebih besar."
+			},
+			{
+				"question": "Gratis, dan bisa dipakai di Mac-ku?",
+				"answer": "Gratis, termasuk untuk kerja. Bisa dipakai kalau Mac-mu punya Apple silicon dan macOS 15 atau lebih baru."
+			}
+		],
+		"related": [
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif",
+			"guides/mac-screen-recorders-that-make-gifs"
+		],
+		"audiences": ["open-source-maintainers", "developers", "docs-writers", "designers"],
+		"others": ["export"]
+	},
+	"share-links": {
+		"title": "Link yang bisa dikomentari timmu",
+		"description": "Kirim rekaman sebagai link dari Mac-mu. Orang menontonnya di browser dan menulis komentar tepat di detiknya, tanpa perlu punya akun.",
+		"lede": "“Di sekitar tengah, yang biru itu.” Itu feedback yang kamu dapat untuk file sembilan menit. Lain kali, klik “Link” setelah kamu berhenti merekam. Begitu videonya jadi, alamatnya sudah ada di papan klipmu, dan bisa kamu tempel selagi unggahannya masih berjalan. Siapa pun yang membukanya bisa menaruh komentar tepat di detiknya, dan tepat di yang biru itu.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Cara mengirimnya",
+				"body": [
+					{
+						"steps": [
+							"Hentikan rekaman, lalu klik “Link” di kartu kecil yang muncul.",
+							"Pertama kali, masuk dulu lewat browser, cukup sekali. Kamu memakai Google atau kode yang dikirim lewat email, jadi tidak ada kata sandi baru.",
+							"Tempel link-nya. Kalau ada yang membukanya terlalu cepat, halamannya menunjukkan sudah sampai mana unggahannya.",
+							"Buka halamannya nanti, dan baca apa yang mereka tulis."
+						]
+					},
+					{
+						"list": [
+							"**Di editor,** klik “Bagikan”, lalu “Buat link”. Di situ kamu memilih antara “Siapa saja yang punya link” dan “Link privat”.",
+							"**Link privat** itu untuk timmu dan untuk orang yang kamu kirimi alamat lengkapnya. Link pertama dari sebuah rekaman bukan link privat, kecuali kamu memilih “Link privat” di editor. Setelah itu, link video yang baru sama privatnya dengan link terbaru yang masih ada di proyek itu, juga kalau dibuat dari kartu. Kalau tidak ada yang tersisa, atau unggahan link terbarunya gagal, Grip mengikuti yang terakhir terjadi: link yang kamu buat, bahkan kalau itu link ke proyeknya, atau pilihanmu di “Akses”. “Bagikan” menunjukkan jenis mana yang akan kamu dapat sebelum kamu membuatnya. Kalau sebuah link kamu jadikan privat belakangan, link itu mendapat alamat baru, dan alamat yang lama berhenti berfungsi.",
+							"**Wi-Fi putus?** Unggahannya lanjut dari titik terakhir, bahkan kalau sementara itu kamu keluar dari Grip.",
+							"**Untuk mengirim proyeknya sendiri**, pakai tab Proyek di “Bagikan”. Penerimanya harus punya Grip. Dia juga mendapat rekaman mentahnya: yang kamu potong, yang ada [di bawah mask](features/video-blur), dan tombol yang kamu ketik, kecuali di kolom kata sandi."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Cocok untuk siapa",
+				"body": [
+					{
+						"list": [
+							"[**Desainer**](for/designers). “Jaraknya kurang pas.” Komentarnya ada di 0:42, di tepi kiri kartu harga, jadi kamu tidak perlu membalas dan bertanya di mana.",
+							"[**Tim remote**](for/remote-teams). Freelancer-mu ada di zona waktu yang sembilan jam lebih cepat, dan tidak ada di satu pun aplikasi kalian. Dia menontonnya sambil sarapan dan meninggalkan dua komentar, dan tidak ada yang harus mengundangnya.",
+							"[**Product manager**](for/product-managers). Tiket bulan lalu masih menaut ke bug-nya. Kamu minta agenmu [merekam perbaikannya](features/agent-demos) di aplikasi web dan menaruhnya di link yang sama. Sekarang tiket lama itu menampilkan video yang baru.",
+							"[**Tim sales**](for/sales). Kamu mengirim video penjelasannya hari Kamis, dan hari Jumat sudah ada empat tayangan. Tayangan dari timmu sendiri tidak dihitung, jadi ada orang di sana yang menonton.",
+							"[**Tim yang tidak boleh mengunggah**](for/privacy-first-teams). Sebagian besar rekamanmu tidak pernah keluar dari Mac. Yang satu ini boleh, jadi kamu membuat link privat di editor. Sebelum klik itu, tidak ada yang pergi ke mana-mana."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Cara kerja di balik layar",
+				"body": [
+					"Grip membuat MP4-nya dulu, lalu meminta alamat untuknya dari bestboy.dev. Alamat itu disalin, dan baru setelah itu unggahannya mulai. Menunggu unggahan itulah yang bikin berbagi video terasa lama, jadi di sini link-nya datang duluan.",
+					"Yang diunggah adalah videonya beserta judul dan nama file-nya, durasi dan ukurannya, dan satu frame untuk pratinjau. Demo yang direkam agenmu juga membawa bab-babnya dan sebuah GIF. Transkripnya tetap di Mac-mu.",
+					"Link gratis selama Grip masih dalam akses awal. Kamu dapat 25 unggahan per bulan, masing-masing hingga 2 GB, dan sebuah link berlaku 90 hari. Proyek yang dibagikan juga dihitung sebagai unggahan. Tayangan dan komentar tidak dibatasi.",
+					"Di Grip tidak ada penghitung untuk yang 25 itu. Kami sengaja tidak memasangnya, supaya tidak ada yang menimbang-nimbang apakah sebuah rekaman layak dibagikan. Kalau jatahmu memang habis, semua link-mu tetap bisa diputar, dan Grip memberi tahu tanggal kapan kamu bisa mengunggah lagi.",
+					"Link tidak punya kata sandi, dan tayangannya hanya angka, tanpa nama. Editor menunjukkan ada berapa komentar, tapi membacanya di halaman link itu. Dan kalau videonya kamu ubah sendiri, “Link baru” memberimu alamat baru. Hanya agen yang bisa menaruh video baru di alamat yang lama."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Apakah penerimanya harus mendaftar?",
+				"answer": "Tidak, baik untuk menonton maupun berkomentar. Yang perlu masuk hanya kamu."
+			},
+			{
+				"question": "Bisa menarik kembali sebuah link?",
+				"answer": "Bisa. Buka “Bagikan” di editor, lalu klik “Hapus link”."
+			},
+			{
+				"question": "Bagaimana kalau aku butuh lebih dari 90 hari?",
+				"answer": "Rekamannya masih ada di Mac-mu, jadi kamu bisa membuat link baru dari sana. Untuk yang harus tetap ada bertahun-tahun, ekspor file-nya dan taruh di situsmu sendiri."
+			},
+			{
+				"question": "Bisa berbagi tanpa mengunggah apa pun?",
+				"answer": "Bisa. “Salin”, di kartu tadi, menaruh MP4 [di bawah 20 MB](features/file-size) di papan klipmu, dan kamu menempelnya di mana pun kamu mau."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"guides/screen-recorders-with-share-links",
+			"use/send-a-private-link"
+		],
+		"audiences": ["designers", "remote-teams", "product-managers", "sales", "privacy-first-teams"],
+		"others": ["links"]
+	},
+	"private-by-design": {
+		"title": "Apa yang tetap di Mac-mu, dan apa yang tidak",
+		"description": "Perekam layar offline untuk Mac, tanpa akun untuk merekam atau mengedit. Lihat apa yang keluar ke internet dan kapan, dan cara mematikan telemetrinya.",
+		"lede": "Tim keamanan IT ingin tahu ke mana rekamannya pergi, dan kalau bisa jawabannya satu baris. Ini dia: rekaman tetap di Mac yang membuatnya sampai ada yang membagikannya. Grip merekam, mengedit, menulis subtitle (kecuali untuk ucapan bahasa Indonesia), dan menghapus latar belakangmu di sana juga. Grip memang memakai internet untuk beberapa hal lain, dan semuanya ada di tabel di bawah.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Yang bisa dimatikan",
+				"body": [
+					{
+						"steps": [
+							"Tekan `⌘,` di Grip untuk membuka Pengaturan.",
+							"Matikan “Bagikan statistik penggunaan”.",
+							"Tidak usah masuk ke akun. Akun hanya dibutuhkan untuk link."
+						]
+					},
+					{
+						"list": [
+							"**Supaya tidak satu hitungan pun terkirim**, atur `DO_NOT_TRACK=1` sebelum Grip dibuka untuk pertama kalinya. Statistiknya aktif sampai kamu bilang tidak.",
+							"**Satu baris di profil shell-mu** hanya berlaku kalau kamu membuka Grip dari shell itu. Kalau kamu membukanya dari Dock, atur variabelnya untuk seluruh sesi login, atau pakai tombol di Pengaturan.",
+							"**Subtitle butuh satu unduhan.** Model transkripsinya sekitar 670 MB dan diunduh saat kamu pertama kali meminta transkrip. Setelah itu, subtitle bisa dibuat di pesawat."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Cocok untuk siapa",
+				"body": [
+					{
+						"list": [
+							"[**Tim yang tidak boleh mengunggah**](for/privacy-first-teams). Kamu membagikan 40 Mac dan tidak mau membuka Pengaturan di setiap Mac. Atur `DO_NOT_TRACK=1` untuk sesi login saat menyiapkannya, dan tidak satu pun mengirim statistik penggunaan.",
+							"[**Developer**](for/developers). Kamu tidak harus percaya pada halaman web soal ini. Kodenya ada [di GitHub](https://github.com/bestboystudio/grip), dan `electron/usage.ts` adalah file yang mengirim statistiknya. Mulai dari sana.",
+							"[**Tim support**](for/support). Ada alamat pelanggan di rekaman itu. Kamu [menutupinya](features/video-blur) dan memotong videonya di laptopmu sendiri, dan tidak ada salinan di cloud yang harus ditambahkan ke daftar tempat datanya disimpan.",
+							"[**Guru**](for/teachers). Kamu merekam lembar kerjanya dan menaruh file-nya di drive sekolah. Itu berarti 28 murid tanpa akun baru, dan satu guru."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Apa yang keluar ke internet, dan kapan",
+				"body": [
+					{
+						"table": {
+							"head": ["Apa", "Kapan", "Ke mana"],
+							"rows": [
+								["Pemeriksaan pembaruan, dengan ID acak, dan unduhannya", "Saat Grip dibuka, lalu kira-kira setiap empat jam", "`github.com`"],
+								["Model transkripsi", "Sekali, untuk transkrip pertama yang diminta kamu atau agenmu", "`huggingface.co`"],
+								["Statistik penggunaan", "Selama kamu memakai Grip, kecuali kamu sudah mematikannya", "`bestboy.dev`"],
+								["Akunmu", "Saat kamu masuk atau keluar, dan setiap kali kamu membuka rekaman di editor dalam keadaan sudah masuk", "`bestboy.dev`"],
+								["Video atau proyek yang kamu bagikan, dengan judulnya dan satu frame", "Saat kamu atau agenmu membuat link-nya. Unggahan yang terputus dilanjutkan saat Grip dibuka lagi", "`bestboy.dev`"],
+								["Perubahan pada link, juga jumlah tayangan dan komentarnya", "Saat kamu mengubah siapa yang bisa menonton, menghapus link-nya, atau membuka “Bagikan”", "`bestboy.dev`"],
+								["Komentar di sebuah link", "Saat agenmu membaca atau membalasnya", "`bestboy.dev`"],
+								["Proyek yang dikirim orang kepadamu", "Saat kamu membuka link-nya di Grip", "Alamat di link itu"],
+								["Halaman yang direkam agenmu", "Selama agenmu merekam", "Halaman itu"]
+							]
+						}
+					},
+					"Statistik penggunaannya berupa hitungan. Yang satu mencatat bahwa sebuah rekaman selesai, berapa lama, dan apakah kameranya aktif. Yang lain mencatat bahwa kamu mengekspor GIF. Dihitung juga hari-hari saat kamu memakai Grip dan langkah persiapan awal yang sudah kamu capai. Versi Grip dan macOS ikut terkirim, dengan akunmu kalau kamu sudah masuk dan ID acak kalau belum. Nama file, lokasinya, dan isi gambarnya tidak ikut.",
+					"Saat kamu mematikannya, satu hitungan terakhir memberitahukan itu, tanpa ID, lalu ID-nya dihapus.",
+					"Untuk pembaruan tidak ada tombolnya, dan `DO_NOT_TRACK` tidak menghentikannya. Lebih baik kami bilang di sini daripada kamu menemukannya di log firewall.",
+					"Laporan crash tetap di sebuah folder di Mac-mu, dan Grip tidak pernah mengirimnya. Kalau kamu menghubungkan agen, dia bicara dengan Grip di Mac-mu. Apa yang dikirim aplikasi agen itu ke pembuatnya adalah urusan antara kamu dan mereka."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Bisa dipakai tanpa internet sama sekali?",
+				"answer": "Bisa, untuk merekam, mengedit, dan mengekspor. Unduh model transkripsinya selagi online kalau kamu mau subtitle. Untuk link, tentu saja butuh koneksi."
+			},
+			{
+				"question": "File-ku persisnya ada di mana?",
+				"answer": "Rekaman ada di `~/Movies/Grip`. Grip juga menyimpan seratus screenshot terakhirmu di foldernya sendiri di Application Support, beserta versi asli dari yang kamu coret-coret."
+			},
+			{
+				"question": "Bagaimana dengan video yang sudah kubagikan?",
+				"answer": "Video itu ada di bestboy.dev, dan link-nya berfungsi selama 90 hari atau sampai kamu menghapusnya. Kalau yang kamu bagikan proyeknya, rekaman mentahnya ikut terkirim. Selengkapnya ada di halaman [link berbagi](features/share-links)."
+			},
+			{
+				"question": "Apakah menghapus latar belakangku memakai server?",
+				"answer": "Tidak. macOS bisa menemukan orang di gambar tanpa bantuan siapa pun, dan Grip memakai kemampuan itu."
+			},
+			{
+				"question": "Bisa dipakai di Mac apa?",
+				"answer": "Mac dengan Apple silicon dan macOS 15 atau lebih baru. Grip gratis dan open source."
+			}
+		],
+		"related": [
+			"use/record-what-cannot-leave",
+			"guides/screen-recorders-that-keep-video-on-your-mac",
+			"glossary/on-device"
+		],
+		"audiences": ["privacy-first-teams", "developers", "support", "teachers"],
+		"others": ["storage"]
+	}
+}

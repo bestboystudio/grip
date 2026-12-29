@@ -1,0 +1,332 @@
+{
+	"one-shortcut": {
+		"title": "Một phím tắt cho cả ảnh chụp lẫn bản quay",
+		"description": "Thay phím tắt chụp màn hình Mac bằng một phím quay được cả video. Nhấn phím, kéo chọn vùng, rồi ⌘C sao chép ảnh, còn ↩︎ bắt đầu quay.",
+		"lede": "Thông báo lỗi chỉ hiện trên màn hình chừng một giây. Bạn tốn đúng giây đó để nhớ xem ứng dụng nào chụp ảnh, ứng dụng nào quay video. Với Grip, chỉ có một phím tắt để nhấn, và đó có thể chính là `⇧⌘5` mà tay bạn đã quen. Màn hình đóng băng, bạn kéo chọn chỗ có lỗi, rồi mới quyết định: `⌘C` sao chép ảnh, `↩︎` bắt đầu quay video.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "take",
+			"alt": "Một danh sách khách hàng trên màn hình đóng băng. Một vùng được chọn, mũi tên chỉ vào Payment failed, một địa chỉ email bị che mosaic, và ảnh được sao chép. Sau đó đúng vùng ấy được quay trong lúc một vòng đỏ được vẽ quanh Payment failed, rồi một tấm thẻ hiện ra với Copy, GIF, Link và Edit.",
+			"caption": "Đầu tiên là ảnh, rồi đến video của đúng chỗ đó, từ cùng một phím tắt."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Nhấn phím nào",
+				"body": [
+					{
+						"steps": [
+							"Bật **Quay bằng `⇧⌘5`** trong Cài đặt, hoặc đặt phím tắt của riêng bạn ở đó.",
+							"Nhấn phím tắt khi thứ bạn cần đang hiện trên màn hình.",
+							"Kéo chọn phần bạn muốn.",
+							"Nhấn `⌘C` để sao chép ảnh, hoặc `↩︎` để quay.",
+							"Nếu đang quay, nhấn lại đúng phím tắt đó để dừng."
+						]
+					},
+					{
+						"list": [
+							"**Vùng lần trước vẫn còn đó.** Nó hiện thành một đường viền với nhãn “Vùng lần trước”. Bấm vào là vùng đó được chọn lại.",
+							"**Lần trước dừng ở đâu, lần này mở ra ở đó.** Nếu lần trước bạn chụp cửa sổ, Grip bắt đầu với cửa sổ. Nút chọn nguồn quay trên thanh công cụ còn có vùng, màn hình, và cả [iPhone hoặc iPad cắm cáp](features/record-iphone).",
+							"**Muốn quay video, hãy nhấn `↩︎` trước khi vẽ.** Bạn đã chọn một công cụ vẽ thì đó là ảnh, và `↩︎` sẽ sao chép ảnh.",
+							"**`Esc` để đóng,** và không có gì được lưu."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Dành cho ai",
+				"body": [
+					{
+						"list": [
+							"[**Lập trình viên**](for/developers). Một toast có stack trace trượt vào, và chốc nữa là biến mất. Bạn nhấn phím tắt, và giờ nó nằm yên trên màn hình đóng băng. Khi nào sẵn sàng thì kéo chọn quanh nó.",
+							"[**Người code cùng agent**](for/agents). Vòng thứ năm, vẫn cái card hỏng đó. Vùng lần trước vẫn có đường viền ở chỗ cũ, nên chỉ cần bấm một cái, `⌘C`, rồi dán vào chat.",
+							"[**Nhóm hỗ trợ khách hàng**](for/support). Bạn định gửi ảnh chụp hộp thoại in. Rồi bạn nhận ra rắc rối bắt đầu sau cú bấm. Nhấn `↩︎` với vùng đang chọn, và cho khách xem cú bấm đó.",
+							"[**Tester và QA**](for/qa). Menu thả xuống đóng lại ngay khi bạn bấm ra chỗ khác. Mở menu, trỏ vào dòng bị sai, rồi nhấn phím tắt. Menu nằm trong ảnh, và dòng đó vẫn đang sáng."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Cách hoạt động bên trong",
+				"body": [
+					"Grip chờ trên thanh menu với lớp phủ đã nạp sẵn, mỗi màn hình một lớp. Nhờ vậy lớp phủ hiện ra 8 ms sau khi bạn nhấn phím. Hình đóng băng đến sau đó một chút, vì macOS cần khoảng 100 ms để đưa hình của cả một màn hình. Hồi chúng tôi còn chờ có hình rồi mới hiện lớp phủ, lần mở nào cũng mất 200 ms.",
+					"Trong khoảnh khắc đầu tiên đó, chuột của bạn đi xuyên qua lớp phủ, và lớp phủ không đụng gì đến bàn phím. Ứng dụng bên dưới không hề biết có thứ vừa mở đè lên. Vì vậy các menu vẫn mở để lọt vào ảnh.",
+					"Vùng lần trước trở lại chỉ là một đường viền. Giữa hai lần quay, cửa sổ có thể đã dời chỗ. Nếu vùng đó được chọn sẵn, một cú `↩︎` nhanh tay sẽ quay nhầm chỗ.",
+					"`⇧⌘5` là của macOS. Công tắc trong Cài đặt tắt phím tắt này của máy Mac trong lúc Grip chạy, và việc đó không cần quyền nào. Thoát Grip hoặc chọn phím khác là phím tắt của Mac hoạt động lại. Nếu bạn thích tự nhấn các phím đó vào ô phím tắt, hãy cho phép System & App Protection Override (trước macOS 27 là Trợ năng, trước 27.3 là Điều khiển thiết bị và truy cập dữ liệu) trước đã. Không có quyền này, ô đó không nhận được những phím macOS giữ cho riêng nó.",
+					"Grip không có phím tắt mặc định, vì mỗi người quen tay một kiểu. Bạn chọn phím của bạn lúc thiết lập. Phím ngắn như `⌘4` cũng được, nhưng khi đó không ứng dụng nào khác nhận được phím này, và Grip báo cho bạn biết ngay lúc chọn."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Các phím chụp màn hình khác của Mac có còn dùng được không?",
+				"answer": "Có. Grip chỉ nhận những phím bạn giao, nên `⇧⌘3` và `⇧⌘4` vẫn là của macOS. [Đây là cách đổi các phím đó](guides/how-to-change-screenshot-shortcuts-on-mac)."
+			},
+			{
+				"question": "Thanh công cụ có sẵn của Mac làm được cả hai rồi mà?",
+				"answer": "Đúng, thanh công cụ của `⇧⌘5` vừa chụp ảnh vừa quay được. [Trang này](vs/macos-screenshot) đặt hai bên cạnh nhau, để bạn xem có cần đổi hay không."
+			},
+			{
+				"question": "Nếu tôi có hai màn hình thì sao?",
+				"answer": "Cả hai cùng đóng băng, và thanh công cụ đi theo con trỏ chuột đến màn hình bạn đang làm việc."
+			},
+			{
+				"question": "Giá bao nhiêu, và cần những gì?",
+				"answer": "Miễn phí, dùng cho công việc cũng vậy, và không cần tài khoản. Bạn cần một máy Mac dùng chip Apple, macOS 15 trở lên."
+			}
+		],
+		"related": ["guides/how-to-change-screenshot-shortcuts-on-mac", "guides/mac-screenshot-shortcuts", "use/show-your-agent"],
+		"audiences": ["developers", "agents", "support", "qa"]
+	},
+	"exact-area": {
+		"title": "Chọn vùng chính xác từng pixel",
+		"description": "Chụp màn hình Mac đúng kích thước bạn cần. Gõ kích cỡ, khóa tỷ lệ khung hình, và đọc từng khoảng cách bằng pixel trên đường thước lúc kéo.",
+		"lede": "Bên phải trống 44 pixel, bên dưới 26. Nhìn là biết có gì đó lệch, nên bạn cắt lại, và giờ nó lệch sang phía kia. Trong Grip, các đường màu xanh đếm pixel ngay lúc bạn kéo. Giữ `⇧` khi kéo một góc, và hai khoảng trống ra bằng nhau.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Một vùng được kéo quanh một cửa sổ rồi đẩy quá mép màn hình, và màn hình lùi lại để nhường chỗ. Kính lúp cho thấy góc cửa sổ, với các đường màu xanh ghi 44 và 26 pixel. Khi giữ Shift, cả hai đường ghi cùng một số.",
+			"caption": "44 và 26. Rồi `⇧` được nhấn xuống, và hai số bằng nhau."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Cách chọn cho thật chính xác",
+				"body": [
+					{
+						"steps": [
+							"Nhấn phím tắt của bạn rồi kéo áng chừng quanh thứ cần chụp.",
+							"Nắm một góc và đọc hai con số.",
+							"Giữ `⇧` để hai số bằng nhau, rồi kéo tiếp đến khi khoảng trống vừa ý bạn.",
+							"Giữ `Z` khi cần nhìn từng pixel.",
+							"Nhấn `⌘C`."
+						]
+					},
+					{
+						"list": [
+							"**Gõ kích cỡ cũng được.** Bên dưới vùng chọn có hai ô. Gõ 1200 vào ô đầu rồi nhấn `↩︎`.",
+							"**Khóa tỷ lệ cũng được.** Chọn 16:9, 4:3, 1:1 hoặc 9:16 bên cạnh kích cỡ. Vùng tiếp theo bạn kéo sẽ giữ tỷ lệ đó.",
+							"**Cửa sổ cũng đổi được kích cỡ.** Chọn “Cửa sổ” làm nguồn quay, rồi chọn một tỷ lệ trên bảng nhỏ hiện ra. Với 16:9, Grip chỉnh cửa sổ về 1920 × 1080 point, hoặc về cỡ thông dụng gần nhất vừa với màn hình của bạn.",
+							"**Cửa sổ sát mép màn hình vẫn có lề.** Đẩy vùng chọn vào mép màn hình rồi giữ ở đó nửa giây. Màn hình lùi lại, và hình nền của bạn chạy tiếp ra ngoài mép."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Dành cho ai",
+				"body": [
+					{
+						"list": [
+							"[**Designer**](for/designers). Nội dung trong card lệch về một bên, và bạn muốn biết lệch bao nhiêu. Đặt góc vùng chọn vào ngay bên trong góc card. Các đường chạy tới chữ và ghi 44 với 26, thế là viết xong góp ý.",
+							"[**Người viết tài liệu**](for/docs-writers). Chương 4 có mười một tấm ảnh, và tấm nào cũng phải rộng bằng cột chữ. Bạn gõ 1200 một lần. Với mười tấm còn lại, bạn chỉ bấm vào vùng lần trước.",
+							"[**Tester và QA**](for/qa). Đường viền đó dày một pixel hay hai? Giữ `Z` ở đó mà đếm, rồi hãy báo lỗi.",
+							"[**Solo founder**](for/founders). Ứng dụng của bạn nằm sát mép màn hình, mà ảnh ra mắt thì cần thoáng. Đẩy vùng chọn vào mép đó, và cửa sổ có một khoảng lề trước giờ chưa từng có.",
+							"[**Lập trình viên**](for/developers). README chỉ cần một cửa sổ. Chọn “Cửa sổ”, nhấn `⌘C`, và cửa sổ ra ảnh một mình, với góc trong suốt. Ứng dụng chat phía sau không lọt vào."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Cách hoạt động bên trong",
+				"body": [
+					"Khi màn hình đóng băng, Grip rà khắp tấm hình và đánh dấu mọi chỗ mà một pixel khác hẳn pixel kế bên. Các đường màu xanh dừng ở những dấu đó. Bóng đổ mềm thay đổi quá ít giữa hai pixel nên không được tính, vì vậy đường thước chạy xuyên qua bóng và dừng ở chính cái card đổ bóng.",
+					"Bạn chỉ thấy đường thước ở những cạnh đang kéo. Hiện cả bốn cạnh một lúc thì rối mắt. Cũng không có gì tự hút vào mép, vì một vùng chọn tự nhảy tới mép là đang giằng co với tay bạn. Khi nào cần giúp thì đã có `⇧`.",
+					"Kính lúp của phím `Z` phóng to mọi thứ gấp sáu lần, và con trỏ chuột vẫn nằm trên đúng pixel bạn đang nhắm. Hồi đầu, hễ bạn kéo chậm lại là kính tự hiện. Nó che đúng thứ bạn đang cố đưa vào khung, nên giờ nó chờ bạn nhấn phím.",
+					"Khoảng trống ngoài mép màn hình chính là hình nền của bạn, lật gương lại để không lộ đường nối. Nếu cửa sổ tràn ra ngoài màn hình, nó vẫn bị cắt ở đó. Khoảng trống này cũng chỉ dành cho ảnh. Bản quay dừng ở mép màn hình, và bạn thêm lề sau, trong trình chỉnh sửa.",
+					"Kích cỡ đã gõ thì không bị khóa. Sau đó bạn kéo một điểm nắm là con số thay đổi theo. Muốn dời vùng chọn mà giữ nguyên kích cỡ, hãy kéo từ giữa vùng."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Đó là pixel thật hay là point?",
+				"answer": "Pixel thật. Trên màn hình Retina, mỗi point là hai pixel, nên khoảng cách ghi 24 thì trong CSS là 12."
+			},
+			{
+				"question": "Có dùng làm thước đo mà không chụp ảnh được không?",
+				"answer": "Được. Kéo, đọc con số, rồi nhấn `Esc`. [Bài hướng dẫn này](guides/how-to-measure-pixels-on-a-mac-screen) đi từng bước."
+			},
+			{
+				"question": "Có quay ở một kích cỡ chính xác được không?",
+				"answer": "Được. Nhấn `↩︎` thay cho `⌘C`. Vùng chọn phải nằm trọn trong màn hình, không lấn ra ngoài mép."
+			},
+			{
+				"question": "Grip chạy trên máy Mac nào?",
+				"answer": "Máy Mac dùng chip Apple, macOS 15 trở lên. Miễn phí và không cần tài khoản."
+			}
+		],
+		"related": ["guides/how-to-measure-pixels-on-a-mac-screen", "use/docs-screenshots", "use/prove-a-layout-gap"],
+		"audiences": ["designers", "docs-writers", "qa", "founders", "developers"]
+	},
+	"screenshot-editor": {
+		"title": "Làm đẹp ảnh chụp màn hình trước khi đăng",
+		"description": "Đặt nền gradient hoặc hình nền phía sau ảnh chụp màn hình trên Mac. Bo góc, thêm bóng đổ, rồi sao chép một tấm ảnh đẹp để đăng luôn.",
+		"lede": "Ứng dụng của bạn màu trắng. Feed cũng màu trắng. Bạn đăng ảnh chụp màn hình lên, và chẳng ai biết trang web hết ở đâu, ứng dụng bắt đầu từ đâu. Bấm “Chỉnh sửa” trên tấm thẻ nhỏ hiện ra sau khi chụp, chọn một hình nền, rồi bo góc. `⌘C` sao chép ảnh ra, còn đủ từng pixel.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "screenshot-background",
+			"alt": "Ảnh chụp một lịch tuần mở trong trình chỉnh sửa của Grip. Con trỏ chuột lướt qua các hình nền, và từng hình nền hiện ra phía sau ảnh cho đến khi một cú bấm chọn lấy một cái. Các góc được bo tròn, bóng đổ được thêm vào, và con trỏ chuột dừng ở Copy.",
+			"caption": "Trỏ vào một hình nền để xem thử. Bấm để giữ lại."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Cách làm",
+				"body": [
+					{
+						"steps": [
+							"Chụp màn hình bằng phím tắt của bạn và `⌘C`.",
+							"Bấm **Chỉnh sửa** trên tấm thẻ ở góc màn hình.",
+							"Mở tab Nền, rồi mục Hình nền, và lướt con trỏ chuột qua các ô.",
+							"Bấm vào hình nền bạn thích, rồi kéo “Độ bo góc” và “Bóng đổ”.",
+							"Nhấn `⌘C` để sao chép, hoặc `⌘S` để lưu ra màn hình nền."
+						]
+					},
+					{
+						"list": [
+							"**Ảnh cũ cũng được.** Thả một tệp PNG vào biểu tượng Grip trên thanh menu hoặc trên Dock.",
+							"**Chọn tỷ lệ hợp với feed.** 16:9, 4:5, 1:1, 9:16 hoặc con số của riêng bạn. “Tự động” và 16:9 hiện trọn một ảnh ngang, với hình nền bao quanh. Ở 4:5, 1:1 và 9:16, ảnh lấp đầy chiều cao, còn hai bên bị khuất ra ngoài. Muốn giữ trọn ảnh ở một tỷ lệ như vậy, hãy bấm “Cắt khung”, chọn tỷ lệ rồi chọn “Vừa khung”. Ảnh sẽ nhỏ hơn.",
+							"**Lưu kiểu thành preset cũng được.** Ảnh chụp sau chỉ cần một cú bấm là có đúng kiểu đó.",
+							"**Những gì bạn đã vẽ vẫn sửa được.** Mũi tên vẽ trước lúc sao chép mở ra ở đây vẫn là mũi tên. Uốn cong nó, hoặc kéo một khung sang chỗ khác."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Dành cho ai",
+				"body": [
+					{
+						"list": [
+							"[**Solo founder**](for/founders). Bài ra mắt đã viết xong, một phút nữa là lên, mà ảnh thì chỉ có mỗi cửa sổ trơ trọi. Bạn thêm hình nền và bóng đổ, sao chép, rồi bấm “Đăng”.",
+							"[**Designer**](for/designers). Ai đó gửi cho bạn một tệp PNG của trang đăng ký mới. Bạn thả vào Grip rồi lướt con trỏ chuột qua mười hình nền, và tấm ảnh đổi ngay dưới tay bạn. Chưa bấm thì chưa chọn gì cả.",
+							"[**Lập trình viên**](for/developers). Ảnh cho README đã xong, và đến giờ bạn mới thấy mũi tên che mất số phiên bản. Bạn nhích mũi tên ra rồi sao chép lại. Khỏi phải đưa ứng dụng về đúng trạng thái lúc nãy.",
+							"[**Người làm video**](for/creators). Feed cần 4:5, mà ảnh chụp của bạn rộng bằng cả màn hình. Bấm “Cắt khung”, chọn 4:5 và “Lấp đầy”, rồi kéo khung tới phần mọi người cần xem."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Cách hoạt động bên trong",
+				"body": [
+					"Ảnh chụp màn hình mở trong cùng một trình chỉnh sửa với video, như một video không bao giờ nhúc nhích. Timeline biến mất, và chỉ còn hai tab: Preset và Nền. Đoạn code đặt hình nền sau bản quay cũng là đoạn đặt hình nền sau ảnh của bạn, nên bài ra mắt và video ra mắt trông ăn khớp với nhau.",
+					"Grip có [166 hình nền](wallpapers), và không cái nào là tệp ảnh. Chip đồ họa của máy Mac vẽ từng cái theo đúng kích cỡ bạn cần, nên phía sau cả màn hình 5K hay phía sau một hộp thoại bé tí, hình nền đều sắc nét như nhau. Gradient, màu trơn hay ảnh của riêng bạn cũng được.",
+					"Ảnh chụp không bị thu nhỏ cho vừa. Tấm ảnh nở ra quanh nó, và bạn thấy kích cỡ cuối cùng ở phía trên khung xem trước. Có một giới hạn: 8000 pixel ở cạnh dài. Nếu bạn thêm thật nhiều lề quanh một màn hình rất lớn thì quá mức đó, cả tấm ảnh nhỏ lại.",
+					"Nếu bạn chọn hình nền khi chưa có lề, Grip tự thêm một ít, không thì bạn chẳng bao giờ thấy hình nền. Hoàn tác một lần là cả hai cùng mất.",
+					"Ngày mai bạn bấm “Chỉnh sửa” trên đúng ảnh đó, và bạn có lại đúng dự án đó với mọi thứ đã làm. Nếu mỗi cú bấm lại tạo một dự án mới, các chỉnh sửa của bạn trông như đã mất.",
+					"Với ảnh, Grip đọc tệp PNG và ghi tệp PNG, ngoài ra không có gì khác. Ảnh cũng không có link chia sẻ. Bạn sao chép ảnh hoặc lưu lại."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Có mở được tệp JPEG không?",
+				"answer": "Không, chỉ mở được PNG. Hãy mở tệp JPEG trong Xem trước, xuất thành PNG, rồi thả tệp PNG vào Grip."
+			},
+			{
+				"question": "Ảnh đã chỉnh sửa nằm ở đâu?",
+				"answer": "Nằm trong thư mục Grip của thư mục Phim, trên máy Mac của bạn, dưới dạng một dự án. Bạn cũng thấy nó trong mục Gần đây trên thanh menu."
+			},
+			{
+				"question": "Grip có đóng logo lên ảnh không?",
+				"answer": "Không. Ảnh không có watermark, và dùng cho công việc cũng miễn phí."
+			},
+			{
+				"question": "Có đặt ảnh vào khung laptop được không?",
+				"answer": "Được. Cũng trong tab đó có MacBook, iPhone và iPad. Trang [Khung thiết bị](features/device-frames) nói kỹ hơn."
+			},
+			{
+				"question": "Grip chạy trên máy nào?",
+				"answer": "Máy Mac dùng chip Apple, macOS 15 trở lên."
+			}
+		],
+		"related": ["guides/how-to-add-a-background-to-a-screenshot-on-mac", "use/post-your-progress", "guides/mac-screenshot-apps"],
+		"audiences": ["founders", "designers", "developers", "creators"]
+	},
+	"result-card": {
+		"title": "Quay xong hiện thẻ: sao chép, GIF, link, chỉnh sửa",
+		"description": "Sao chép bản quay màn hình Mac vào bảng nhớ tạm, tạo GIF hoặc link ngay từ một tấm thẻ nhỏ. Mục Gần đây mở lại ảnh chụp hay bản quay trước.",
+		"lede": "Khi bạn dừng quay trong Grip, không có trình chỉnh sửa nào bật ra. Chỉ có một tấm thẻ nhỏ ở góc màn hình với bốn nút: Sao chép, GIF, Link và Chỉnh sửa. Bấm “Sao chép”, dán video vào chỗ bạn cần, là xong. Không đụng tới thì 4 giây sau tấm thẻ tự biến mất. Bản quay chờ bạn trong mục Gần đây trên thanh menu.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "take",
+			"alt": "Một ảnh chụp màn hình được sao chép, và tấm thẻ ở góc ghi Copied to clipboard, kèm nút Save to Desktop. Sau đó đúng chỗ ấy được quay, và tấm thẻ thứ hai hiện bản quay dài 7 giây, với Copy, GIF, Link và Edit nằm trên hình.",
+			"caption": "Một tấm thẻ sau khi chụp, và một tấm nữa sau khi quay."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Cách dùng tấm thẻ",
+				"body": [
+					{
+						"steps": [
+							"Nhấn phím tắt của bạn để dừng quay.",
+							"Đưa chuột lên tấm thẻ. Các nút hiện ra trên hình.",
+							"Bấm **Sao chép**, **GIF** hoặc **Link**.",
+							"Chờ dấu tích hiện lên rồi dán."
+						]
+					},
+					{
+						"list": [
+							"**Ảnh chụp thì đã được sao chép sẵn.** `⌘C` lo việc đó rồi. Thẻ của ảnh có “Lưu ra màn hình nền”, và “Chỉnh sửa” để [thêm nền](features/screenshot-editor).",
+							"**Hình trên thẻ là một tệp.** Kéo nó sang ứng dụng khác rồi thả. Với bản quay, hãy bấm “Sao chép” hoặc “GIF” trước, vì lúc đó tệp mới được tạo.",
+							"**Tấm thẻ ở lại khi chuột còn nằm trên đó,** và khi Grip đang tạo tệp. Nếu bạn đóng thẻ sớm, Grip vẫn làm tiếp và báo cho bạn khi video đã vào bảng nhớ tạm.",
+							"**Lỡ mất tấm thẻ?** Bấm chuột phải vào Grip trên thanh menu rồi mở “Gần đây”. Bấm vào một bản quay là thẻ của nó hiện lại."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Dành cho ai",
+				"body": [
+					{
+						"list": [
+							"[**Nhóm hỗ trợ khách hàng**](for/support). Khách vẫn còn trong khung chat và vẫn chưa tìm ra nút xuất. Bạn quay một lần, bấm “Sao chép”, và dán một tệp MP4 dưới 20 MB trước khi họ kịp gõ tiếp.",
+							"[**Lập trình viên**](for/developers). Issue cần cho thấy cú nháy trên màn hình, và GIF thì chạy ngay trên trang. Bạn bấm “GIF” rồi dán một tệp dưới 10 MB, không phải qua công cụ chuyển đổi nào.",
+							"[**Nhóm làm việc từ xa**](for/remote-teams). Còn một phút nữa mới tải lên xong, mà link đã nằm trong bảng nhớ tạm. Bạn gửi tin nhắn luôn, lúc vẫn còn nhớ định nói gì.",
+							"[**Tester và QA**](for/qa). “Cái hôm qua còn không?” Mở “Gần đây” và nhìn vào mục Hôm qua. Nó là hình thu nhỏ thứ ba, cái có phần đầu trang bị vỡ.",
+							"[**Người code cùng agent**](for/agents). Agent cần một tệp, mà bạn thì có ảnh trong bảng nhớ tạm. Kéo hình từ tấm thẻ vào cửa sổ của agent. Màn hình nền vẫn trống trơn như trước."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Cách hoạt động bên trong",
+				"body": [
+					"Mỗi nút có một cấu hình, và chúng tôi đã chọn sẵn cho bạn. “Sao chép” tạo tệp MP4 1080p phải [nằm dưới 20 MB](features/file-size). Bản quay dài hai phút rưỡi vẫn vừa mà không phải thu nhỏ hình. Dài hơn nữa thì hình nhỏ lại, và quá mười một phút một chút thì Grip báo là bản quay quá dài.",
+					"[GIF](features/gif-export) là 720p ở 15 khung hình mỗi giây. Nếu tệp vượt quá 10 MB, Grip thu nhỏ hình rồi thử lại. Bạn muốn tự chọn các con số thì đã có “Chỉnh sửa”.",
+					"Với “Link”, Grip tạo video trước, rồi xin địa chỉ trước khi gửi đi bất cứ thứ gì. Vì vậy bạn dán được link trong lúc video còn đang tải lên. Phải ngồi chờ thanh tiến trình thì chia sẻ gì cũng thấy lâu.",
+					"Trước đây tấm thẻ nằm lại cho đến khi bạn đóng. Quay xong lần nào nó cũng che mất việc bạn đang làm, nên giờ nó tự biến mất.",
+					"Mục Gần đây giữ một trăm ảnh chụp và bản quay mới nhất, cùng các dự án của bạn, xếp theo những mốc ngày quen thuộc của Finder. Phiên bản đầu tiên giữ năm mục, và bản quay buổi sáng thì đến chiều đã trôi mất. Khi một ảnh chụp rơi khỏi cuối danh sách, Grip xóa bản sao Grip đang giữ. Ảnh bạn đã lưu ra màn hình nền vẫn còn, và mọi bản quay cũng vậy."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Tôi dán ra cái gì, video hay chỉ là hình của nó?",
+				"answer": "Bạn dán ra video. “Sao chép” đưa một tệp MP4 thật vào bảng nhớ tạm, nên tệp vào chat hay email như mọi tệp khác."
+			},
+			{
+				"question": "Các bản quay nằm ở đâu?",
+				"answer": "Nằm trong thư mục Grip của thư mục Phim, trên máy Mac của bạn. Grip không xóa chúng, nên bản nào không cần thì bạn tự xóa."
+			},
+			{
+				"question": "Có cần tài khoản không?",
+				"answer": "Chỉ cần khi dùng “Link”. Bạn đăng nhập một lần, còn người xem thì không cần. Link dùng được 90 ngày, và [trang này](features/share-links) ghi rõ các giới hạn."
+			},
+			{
+				"question": "Grip chạy trên máy nào?",
+				"answer": "Máy Mac dùng chip Apple, macOS 15 trở lên. Miễn phí, dùng cho công việc cũng vậy."
+			}
+		],
+		"related": ["use/answer-a-ticket", "guides/slack-video-size", "guides/how-to-change-where-screenshots-save-on-mac"],
+		"audiences": ["support", "developers", "remote-teams", "qa", "agents"]
+	}
+}

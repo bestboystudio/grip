@@ -1,0 +1,677 @@
+{
+	"bug-report": {
+		"title": "Prijavi bug koji nitko ne može krivo shvatiti",
+		"description": "Snimanje ekrana na Macu za prijavu buga. Snimi deset sekundi u kojima puca, s koracima za reprodukciju, i zalijepi video u tiket.",
+		"lede": "„Ne mogu reproducirati” uljudan je način da ti netko kaže kako prijava ima samo tri rečenice. Zato ne piši četvrtu. Ponovno učitaj stranicu, pritisni prečac i sve pokvari još jednom dok Grip snima. Klikovi i prečaci vide se u videu. Zalijepi ga u tiket i svi mogu gledati kako se to događa.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Pokvari pred kamerom",
+				"body": [
+					{
+						"steps": [
+							"Vrati se tamo gdje još radi i ponovno učitaj.",
+							"Pritisni prečac i povuci pravokutnik oko stranice. Uhvati i adresnu traku, da se vidi gdje si.",
+							"Pritisni `↩︎`. Nakon 3-2-1 napravi sve ponovno, uobičajenom brzinom.",
+							"Kad pukne, pričekaj dvije sekunde. Onda zaustavi prečacem.",
+							"Na [prozorčiću sa snimkom](features/result-card) klikni **Kopiraj** i zalijepi video u tiket."
+						]
+					}
+				]
+			},
+			{
+				"id": "begin",
+				"title": "Odakle početi snimku",
+				"body": [
+					"Ako video počinje porukom o grešci, developer te i dalje mora pitati kako je do nje došlo. Zato prvo ponovno učitaj. Developer vidi čistu stranicu, a onda svaki korak od nje do nereda.",
+					"Imaš li još deset sekundi, pokvari to dvaput u istoj snimci. Jednom može biti slučajnost."
+				]
+			},
+			{
+				"id": "seen",
+				"title": "Što se vidi u videu",
+				"body": [
+					"Uz [svaki klik](features/click-effects) stranica na trenutak nabubri. Ako je gumb Pay pritisnut dvaput, to se da i prebrojiti.",
+					"Prečaci se pojavljuju kao [tipke na zaslonu](features/keystrokes) kad Gripu dozvoliš System & App Protection Override (Pristupačnost prije macOS 27, Upravljanje uređajem i pristup podacima prije 27.3). Ono što upisuješ u polje ne prikazuje se kao tipke, pa ako bug ovisi o točno određenoj riječi, stavi je u tiket."
+				]
+			},
+			{
+				"id": "words",
+				"title": "Što i dalje moraš napisati",
+				"body": [
+					{
+						"list": [
+							"**Naslov sa simptomom.** „Checkout naplaćuje dvaput nakon dvostrukog klika” nađe pravu osobu. „Checkout ne radi” ne nađe nikoga.",
+							"**Što bi trebalo biti.** U videu je samo ona druga polovica.",
+							"**Preglednik, njegova verzija i vrsta računa.** Grip ništa od toga ne prikuplja.",
+							"**Poruka o grešci kao tekst.** Tko je dobije sljedeći, tražit će je, a tražilica ne čita video."
+						]
+					}
+				]
+			},
+			{
+				"id": "size",
+				"title": "Kad tiket ne prima datoteku",
+				"body": [
+					"**Kopiraj** daje MP4 manji od 20 MB. Jira prima [datoteke do 1 GB](guides/jira-video-size), osim ako je admin to promijenio. Besplatni plan Lineara staje [na 10 MB](guides/linear-video-size), a tako i [GitHubov repozitorij na besplatnom planu](guides/github-pull-request-video-size). Za ta dva klikni **GIF**, koji ostaje ispod 10, ili izvezi MP4 s [ograničenjem veličine](features/file-size)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Što Grip ne može uhvatiti",
+				"body": [
+					"Grip snima od trenutka kad mu kažeš. Ne može ti dati trideset sekundi prije toga, pa za bug koji se javlja dvaput dnevno moraš snimati baš kad se javi.",
+					"Ni greške iz konzole ni mrežni pozivi nisu u snimci, osim ako otvoriš razvojne alate i ostaviš ih unutar pravokutnika.",
+					"A za tipfeler na gumbu video ne treba. Uslikaj ga s `⇧⌘4` i napiši jednu rečenicu."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Do buga se dolazi četiri minute. Šaljem li sve?",
+				"answer": "Ne moraš. Klikni **Uredi** na prozorčiću i izreži sredinu ili je pusti [na 8×](features/speed). I dalje se vidi da usput nije bilo ničeg čudnog."
+			},
+			{
+				"question": "Trebam li pričati?",
+				"answer": "Samo ako bi drugima inače nešto promaklo, recimo zbroj u kutu koji se ne mijenja. Mikrofon je isključen dok ga ne odabereš na alatnoj traci."
+			},
+			{
+				"question": "Na stranici je ime korisnika. Mogu li je svejedno poslati?",
+				"answer": "Možeš, ali prvo prekrij ime. Ovako se [to radi](use/hide-customer-data) na slici zaslona i u videu."
+			}
+		],
+		"related": ["guides/jira-video-size", "features/click-effects", "use/show-the-keys-that-break-it"],
+		"audiences": ["qa", "developers", "support", "open-source-maintainers"],
+		"close": "Isprobaj na onom koji su zatvorili"
+	},
+	"show-the-keys-that-break-it": {
+		"title": "Pokaži točno koje tipke sve pokvare",
+		"description": "Snimi bug s tipkovnicom na Macu tako da se tipke vide. Prečaci i modifikatorske tipke koje držiš dok klikaš pojavljuju se u snimci.",
+		"lede": "Puca samo kad držiš `⇧` dok klikaš. Ta je rečenica već u četiri tiketa, a svaki put netko klikne bez `⇧` i napiše „kod mene radi”. Snimi to jednom u Gripu. Tipka je na zaslonu dok klikaš i ovaj je put nitko ne može previdjeti.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Pravokutnik se za kut povlači oko prozora. Dok je tipka Shift pritisnuta, na dnu videa stoji tipka sa simbolom Shift, a nestane kad se tipka pusti.",
+			"caption": "Pogledaj dno. Tipka `⇧` tu je dok je pritisnuta tijekom povlačenja."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Ubaci tipke u video",
+				"body": [
+					{
+						"steps": [
+							"Prvi put otvori Gripove Postavke, idi na Dopuštenja i dozvoli System & App Protection Override (Pristupačnost prije macOS 27, Upravljanje uređajem i pristup podacima prije 27.3). Bez toga u videu nema tipki.",
+							"Pritisni prečac, povuci pravokutnik oko aplikacije i pritisni `↩︎`.",
+							"Napravi to bez tipke, da se vidi da radi.",
+							"Ponovi uz pritisnutu tipku i pusti da pukne.",
+							"Zaustavi prečacem, klikni **Kopiraj** na prozorčiću i zalijepi video u tiket."
+						]
+					}
+				]
+			},
+			{
+				"id": "pair",
+				"title": "Zašto na oba načina",
+				"body": [
+					"Jedan klik radi. Pet sekundi kasnije isti klik ne radi, a jedino novo na zaslonu je `⇧`. Tko dobije tiket, zna što držati i gdje kliknuti i može krenuti tražiti uzrok.",
+					"I sam klik [se vidi](features/click-effects), pa je jasno da je oba puta pogođen isti gumb."
+				]
+			},
+			{
+				"id": "shows",
+				"title": "Što se vidi, a što ne",
+				"body": [
+					{
+						"table": {
+							"head": ["Što radiš", "Što video pokazuje"],
+							"rows": [
+								["Držiš `⌥` i povlačiš", "`⌥`, do tren nakon puštanja"],
+								["Pritisneš `⌘Z` tri puta", "`⌘Z` i mali ×3"],
+								["Pritisneš `Esc`, `F5` ili tipku sa strelicom", "Tu tipku"],
+								["Pritisneš `↩︎` odmah nakon tipkanja", "Ništa, jer se računa kao tipkanje"],
+								["Pritisneš `V` za odabir alata", "Ništa, jer i jedno slovo izgleda kao tipkanje"],
+								["Upišeš lozinku", "Ništa, a Grip je i ne sprema"]
+							]
+						}
+					},
+					"Zato za bug kojem treba `↩︎` u obrascu upiši tekst, pričekaj dvije sekunde i tek onda pritisni tu tipku. Za jedno slovo uključi mikrofon i izgovori ga naglas."
+				]
+			},
+			{
+				"id": "layout",
+				"title": "Kad je kriva tipkovnica",
+				"body": [
+					"Prečac radi u uredu u Berlinu i nigdje drugdje, ili obrnuto. [Tipke u videu](features/keystrokes) slijede tvoj raspored tipkovnice. Njemačka tipkovnica ima Ö ondje gdje američka ima točku sa zarezom i u videu piše Ö. Developer to pročita i zna gdje tražiti."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Što tipke u videu ne mogu",
+				"body": [
+					"Stoje u sredini, pri dnu, i ne daju se pomaknuti. Ako je bug baš ondje, povuci pravokutnik malo niže nego što treba, da tipke padnu na nešto drugo.",
+					"Ne pokazuju vrijeme. Ako puca kad dvije tipke dođu s razmakom od 40 milisekundi, zapiši taj broj.",
+					"Macov ugrađeni snimač može pokazati klikove, ali [na Appleovu popisu opcija](https://support.apple.com/102618) nema ničega za tipke. A ako `⌘S` ne radi ništa, ta je rečenica cijela prijava. Video ti ne treba."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Snimka je gotova, a tipki nema. Što se dogodilo?",
+				"answer": "Grip nije imao dopuštenje System & App Protection Override. Dozvoli ga i snimi ponovno. U staroj snimci nema tipki koje bi se mogle vratiti."
+			},
+			{
+				"question": "Može li developer vidjeti sve što upišem?",
+				"answer": "U videu ne može. Projekt na tvom Macu ipak čuva popis upisanog, osim lozinki. Zato pošalji MP4, a ne projekt."
+			},
+			{
+				"question": "Tipka prebrzo nestane. Može li ostati duže?",
+				"answer": "Može, ako je duže držiš. Ako klikaš uz `⇧`, drži i tipku miša. Tipka ostaje dok ne pustiš i još 1,2 sekunde nakon toga."
+			}
+		],
+		"related": ["features/keystrokes", "use/bug-report", "guides/mac-keyboard-symbols"],
+		"audiences": ["qa", "developers"],
+		"close": "Snimi prije petog tiketa"
+	},
+	"hide-customer-data": {
+		"title": "Podijeli bug bez imena korisnika",
+		"description": "Sakrij podatke korisnika na screenshotu i osobne podatke u snimci ekrana na Macu. Prvo prekrij ime, a onda podijeli sliku ili video.",
+		"lede": "Testni računi su, naravno, u redu. Ali faktura s krivim zbrojem pripada pravom korisniku, s pravom adresom ispod iznosa. Ipak je možeš pokazati timu. Na slici zaslona pritisni `B` i povuci preko imena prije kopiranja. U videu ga prekrij u uređivaču prije slanja.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "capture",
+			"alt": "Web aplikacija zamrznuta u Gripu. Crveni pravokutnik i strelica označavaju polje u obrascu i gumb, a dva imena na popisu projekata prekrivena su blokovima.",
+			"caption": "Dva imena na popisu pretvorena su u blokove. Pravokutnik i strelica i dalje govore svoje."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Na slici zaslona",
+				"body": [
+					{
+						"steps": [
+							"Pritisni prečac i povuci najmanji pravokutnik na kojem se bug još vidi.",
+							"Pritisni `B` i povuci preko imena.",
+							"Pročitaj sve što je ostalo, od kuta do kuta.",
+							"Pritisni `⌘C` i zalijepi sliku u tiket."
+						]
+					},
+					"Ako ime možeš ostaviti izvan pravokutnika, radije napravi to. Tada nema što [pikselizirati](features/pixelate).",
+					{
+						"link": "guides/how-to-hide-part-of-a-screenshot-on-mac",
+						"text": "Imaš Mac, ali ne i Grip? Napravi to u Pregledu"
+					}
+				]
+			},
+			{
+				"id": "video",
+				"title": "U snimci",
+				"body": [
+					{
+						"steps": [
+							"Zaustavi snimku i klikni **Uredi** na prozorčiću. **Kopiraj** bi dao video na kojem ime još stoji.",
+							"Idi na mjesto gdje se ime prvi put vidi, pritisni `B` i povuci preko njega u pregledu.",
+							"Na vremenskoj liniji razvuci krajeve maske preko svake sekunde u kojoj se ime vidi. Isprva traje 3 sekunde.",
+							"Pusti video jednom i gledaj samo to mjesto.",
+							"Pritisni `⌘E`, izvezi i pošalji tu datoteku."
+						]
+					},
+					"[Maska](features/video-blur) ostaje na mjestu kad video zumira. Ne prati stranicu koja se skrola, pa u toj snimci nemoj skrolati. Prikazuje se samo jedna maska odjednom, pa za dva imena nacrtaj jedan pravokutnik preko oba."
+				]
+			},
+			{
+				"id": "places",
+				"title": "Gdje je još ime",
+				"body": [
+					{
+						"list": [
+							"**Kartica preglednika i adresna traka.** Mnogi admin alati u obje stave korisnikov e-mail.",
+							"**Tvoj glas.** Ako je ime izgovoreno, ono je u zvuku, a i u titlovima ako ih ima. [Obriši riječ](features/edit-by-transcript) u transkriptu i nestat će iz oboje."
+						]
+					}
+				]
+			},
+			{
+				"id": "stays",
+				"title": "Što ostaje na tvom Macu",
+				"body": [
+					"Slika koju zalijepiš spljoštena je. Gdje je bilo ime, sad su samo blokovi, bez sloja koji bi se mogao skinuti.",
+					"Ali slika bez tvojih blokova ostaje na tvom Macu, u mapi Unmarked. Grip je čuva da blokove kasnije možeš pomaknuti i briše je nakon stotinjak novijih slika i snimki. Ako klikneš **Uredi** na prozorčiću, ima je i projekt koji se otvori. Projekt snimke sadrži cijelu snimku, s imenom, dok ga ne baciš. **Podijeli** može poslati i cijeli taj projekt, pa provjeri da šalješ video."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kad prekrivanje nije dovoljno",
+				"body": [
+					"Grip ne traži imena. Prekriva ono preko čega povučeš, a ime koje ti promakne ode s tiketom.",
+					"Blokovi su prosjek onoga ispod njih, pa se iz njih kratak broj ponekad može pogoditi. Brojeve kartica i lozinke drži izvan pravokutnika.",
+					"Na web stranici ne moraš ništa prekrivati. Otvori inspektor preglednika, dvaput klikni ime i upiši „Ana Primjer”. Ostaje dok ne učitaš stranicu ponovno."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Link s imenom već je poslan. Što sad?",
+				"answer": "Otvori snimku u uređivaču, klikni **Podijeli** pa **Obriši link**. Tko je video pogledao prije toga, vidio je ime, pa javi onome tko to mora znati."
+			},
+			{
+				"question": "Prenosi li se slika zaslona na internet?",
+				"answer": "Ne prenosi se. `⌘C` je samo kopira. Kamo ide dalje, ovisi o tebi."
+			},
+			{
+				"question": "Je li ovo dovoljno za naša pravila o privatnosti?",
+				"answer": "Pitaj onoga tko ih je napisao i spomeni mapu Unmarked. Ako ti podaci uopće ne smiju biti na laptopu, nemoj ih ni slikati ni snimati."
+			}
+		],
+		"related": ["features/pixelate", "features/video-blur", "guides/how-to-hide-part-of-a-screenshot-on-mac"],
+		"audiences": ["support", "qa", "privacy-first-teams", "sales"],
+		"close": "Sljedeće ime prekrij prije lijepljenja"
+	},
+	"iphone-bug": {
+		"title": "Pokaži bug s mobitela, a ne fotku mobitela",
+		"description": "Snimi bug s iPhonea za developere preko Maca. Priključi mobitel, snimi rušenje na njegovu zaslonu i zalijepi video u prijavu iOS buga.",
+		"lede": "Netko je mobitel snimio drugim mobitelom, a odsjaj je točno tamo gdje je bug. Možeš tražiti novi pokušaj s ugašenim svjetlima. Ili taj mobitel priključi na Mac i odaberi ga u Gripu. Dobiješ ono što je na njegovu zaslonu, piksel po piksel, sa zvukom.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Snimi zaslon samog mobitela",
+				"body": [
+					{
+						"steps": [
+							"Spoji iPhone kabelom i na njemu upiši šifru.",
+							"Na mobitelu stani jedan zaslon prije buga.",
+							"Na Macu pritisni prečac, klikni gumb za izvor i pod „Uređaj” odaberi mobitel. Odbrojavanje 3-2-1 kreće odmah.",
+							"Izazovi bug.",
+							"Na Macu zaustavi prečacem, klikni **Kopiraj** na [prozorčiću](features/result-card) i zalijepi video u tiket."
+						]
+					},
+					"I QuickTime Player snima spojeni iPhone, a već je na tvom Macu. [Evo kako](guides/how-to-record-an-iphone-screen-on-mac). Grip uz to daje datoteku manju od 20 MB, spremnu za lijepljenje, i uređivač za slučaj da je bug sitan ili brz."
+				]
+			},
+			{
+				"id": "taps",
+				"title": "Reci gdje dodiruješ",
+				"body": [
+					"Mobitel šalje sliku i zvuk. Prst ne šalje. U videu se zaslon sam mijenja, a developer ne zna je li to bio dodir, povlačenje ili samo čekanje.",
+					"Zato prije odabira mobitela na alatnoj traci odaberi mikrofon i govori dok radiš. „Diram Save. Ništa. Diram opet.” Glas se snima [zajedno s mobitelom](features/record-iphone)."
+				]
+			},
+			{
+				"id": "before",
+				"title": "Prije odbrojavanja",
+				"body": [
+					{
+						"list": [
+							"**Uključi Fokus.** Grip obavijesti s Maca ne pušta u video, ali one s mobitela dio su njegove slike.",
+							"**Prvo okreni mobitel.** Ako bug traži polegnut mobitel, okreni ga prije odabira. Okreneš li ga na pola puta, ostatak videa leži na boku.",
+							"**Gledaj u mobitel.** Dok se snima, na Macu nema slike uživo."
+						]
+					}
+				]
+			},
+			{
+				"id": "crash",
+				"title": "Ako se aplikacija sruši",
+				"body": [
+					"Nastavi snimati. Aplikacije nema, vidi se Početni zaslon, i to je dokaz. Otvori aplikaciju ponovno i pokaži što je ostalo. Je li skica još tu? To je sljedeće pitanje koje ćeš dobiti.",
+					"Ako kabel ispadne, snimka tu završava i Grip je sprema do te točke."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kad kabel ne pomaže",
+				"body": [
+					"Ako je mobitel u drugom gradu, ne možeš ga spojiti. Zamoli za snimku iPhoneovim ugrađenim snimanjem zaslona i da ti pošalju tu datoteku. Ako je treba rezati, prevuci je na Grip.",
+					"Grip vidi iPhonee i iPade, a Android mobitele ne. Video ne kaže ni zašto se aplikacija srušila. Ako imaš zapisnik rušenja, priloži ga."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Zašto macOS pita za kameru?",
+				"answer": "Za Mac priključeni iPhone izgleda kao kamera. Dozvoli, čak i ako tvoja kamera ostaje isključena."
+			},
+			{
+				"question": "Bug je sićušan. Mogu li ga zumirati?",
+				"answer": "Možeš, ručno. Na prozorčiću klikni **Uredi**, pritisni `Z` i klikni to mjesto u pregledu. Grip ovdje ne može zumirati sam, jer tvoje dodire ne vidi."
+			},
+			{
+				"question": "Mogu li umjesto toga poslati samo sliku?",
+				"answer": "Možeš, ali sliku zaslona snimi na mobitelu. Grip s njega snima samo video."
+			}
+		],
+		"related": ["features/record-iphone", "guides/how-to-record-an-iphone-screen-on-mac", "use/bug-report"],
+		"audiences": ["qa", "developers", "support"],
+		"close": "Nađi kabel"
+	},
+	"catch-a-glitch": {
+		"title": "Uhvati grešku koja traje pola sekunde",
+		"description": "Snimi treperenje na sučelju, uspori snimku ekrana da vidiš bug i stani na sličici koja ga pokazuje. Što pritisnuti na Macu.",
+		"lede": "„Eno!” „Gdje?” „Već je nestalo.” Ovo je već treći put, a developer je i dalje pristojan. Snimi treperenje, izdvoji dio u kojem se događa i pusti ga na 0.25×. Pola sekunde sad traje dvije, pa konačno gledate istu stvar.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "trim-lens",
+			"alt": "Kraj klipa povlači se po Gripovoj vremenskoj liniji. Iznad njega otvara se povećalo sa sličicama s obje strane reza, a kursor se podiže u povećalo i skraćuje sličicu po sličicu.",
+			"caption": "Dok povlačiš, pomakni se gore u povećalo i kraj klipa ide sličicu po sličicu."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Od treperenja do usporene snimke",
+				"body": [
+					{
+						"steps": [
+							"Pritisni prečac, povuci pravokutnik oko dijela koji treperi i pritisni `↩︎`.",
+							"Izazovi to nekoliko puta. Treba ti jedan dobar primjerak.",
+							"Prečacem zaustavi snimanje i klikni **Uredi** na prozorčiću.",
+							"Pritisni `C` neposredno prije treperenja i opet `C` odmah nakon njega.",
+							"Desnom tipkom klikni klip između, otvori „Brzina” i odaberi 0.25×.",
+							"Pritisni `⌘E` i izvezi MP4."
+						]
+					}
+				]
+			},
+			{
+				"id": "frame",
+				"title": "Stani na krivoj sličici",
+				"body": [
+					"Pritisni `⌘+` nekoliko puta da se vremenska linija produlji. Zatim povlači po ravnalu na njezinu vrhu dok se pokvarena sličica ne pojavi u pregledu. Strelice na tipkovnici za ovo nisu dobre. Skaču po pola sekunde, a toliko traje cijela greška.",
+					"Da video završi na toj sličici, povuci kraj klipa natrag do nje, a za zadnji komadić [posluži se povećalom](features/keyboard-timeline). Obriši klipove nakon njega.",
+					"Trebaš je i kao sliku? Uslikaj pregled Macovim `⇧⌘4`. Grip svoje prozore ne stavlja na svoje slike zaslona."
+				]
+			},
+			{
+				"id": "numbers",
+				"title": "Koliko je prekratko",
+				"body": [
+					"Grip snima do 60 sličica u sekundi, pa u pola sekunde imaš otprilike 30 sličica za gledanje. Bljesak od jedne sličice daje ti jednu. Na 0.25× ona ostaje petnaestinu sekunde, što se vidi, ali na njoj ćeš ipak htjeti stati.",
+					"[Usporena snimka](features/speed) izgleda malo isprekidano, jer Grip ne izmišlja međusličice. Za ovaj posao to je dobro. Sve što u njoj vidiš bilo je na tvom zaslonu."
+				]
+			},
+			{
+				"id": "send",
+				"title": "Što poslati",
+				"body": [
+					"Pošalji MP4. GIF s prozorčića ima 15 sličica u sekundi, pa vrlo kratak bljesak može ispasti između dvije.",
+					"I developer ga može pregledati. U aplikaciji QuickTime Player `→` pomiče jednu sličicu naprijed, a `←` jednu natrag. [Apple ovdje nabraja tipke](https://support.apple.com/guide/quicktime-player/keyboard-shortcuts-and-gestures-qtpa4808515d/mac)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Što snimka ne pokazuje",
+				"body": [
+					"Grip se ne može vratiti u prošlost. Ako se greška javlja jednom na sat, pokreni snimanje, radi dalje, a ostalo kasnije izreži. Pripazi na mjesto na disku.",
+					"Na zaslonu od 120 Hz nešto što traje samo jednu sličicu može promaknuti pri snimanju na 60.",
+					"A ako treperenje vidiš na zaslonu, ali nikad u videu, pogledaj monitor i kabel. Grip snima ono što Mac crta, prije nego što to stigne do zaslona."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Mogu li usporiti ispod 0.25×?",
+				"answer": "Ne možeš, to je najsporije što klip ide. Dalje samo stani na sličici."
+			},
+			{
+				"question": "Što se događa sa zvukom?",
+				"answer": "Zvuk traje četiri puta dulje i zadržava visinu. Ako ga ne želiš, odaberi klip i pritisni `M`."
+			},
+			{
+				"question": "Greška je na mom iPhoneu. Radi li ovo i tamo?",
+				"answer": "Radi. [Snimi mobitel preko kabela](use/iphone-bug), pa snimku na isti način izreži i uspori."
+			}
+		],
+		"related": ["features/speed", "features/keyboard-timeline", "guides/how-to-speed-up-a-video-on-mac"],
+		"audiences": ["qa", "designers", "developers"],
+		"close": "Ovaj put uhvati je u videu"
+	},
+	"prove-a-layout-gap": {
+		"title": "Dokaži da je razmak 12 piksela, a ne 16",
+		"description": "Provjeri razmake na sučelju na Macu. Izmjeri marginu na zaslonu u pikselima, upiši broj na sliku i zaključi raspravu o dizajnu.",
+		"lede": "Dizajn kaže 16. Stranica kaže nešto drugo, a četiri komentara kasnije svađa je već o tome tko bolje vidi. U Gripu povuci rub pravokutnika preko razmaka i plava crta broji piksele umjesto tebe. Upiši broj na sliku i zalijepi je ispod zadnjeg komentara.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Pravokutnik se povlači oko prozora. Povećalo izbliza pokazuje kut prozora, s dvije plave crte koje broje prostor pokraj njega i ispod njega: 44 i 26 piksela.",
+			"caption": "Svaka plava crta ide od ruba koji povlačiš do prve stvari na koju naiđe."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Izmjeri",
+				"body": [
+					{
+						"steps": [
+							"U pregledniku pritisni `⌘0` da stranica bude na 100%.",
+							"Pritisni Gripov prečac i povuci pravokutnik oko kartice ispod razmaka.",
+							"Uhvati gornji rub pravokutnika i povuci ga preko razmaka, gotovo do zaglavlja.",
+							"Pročitaj plavi broj prije nego što pustiš. Crta nestane čim pustiš tipku miša.",
+							"Pritisni `T`, klikni pokraj razmaka, upiši „12, treba biti 16” i pritisni `↩︎`.",
+							"Pritisni `⌘C` i zalijepi."
+						]
+					},
+					"Broj nije na slici koju kopiraš, pa ne preskači upisivanje. Ako ti treba samo broj, postoji [vodič za mjerenje](guides/how-to-measure-pixels-on-a-mac-screen) koji tu i staje."
+				]
+			},
+			{
+				"id": "retina",
+				"title": "Zašto piše 24",
+				"body": [
+					"Grip broji stvarne piksele, a [Retina zaslon](features/exact-area) ima ih dva za svaki u CSS-u. Razmak od 12 pokazuje 24, a željenih 16 pokazalo bi 32. Prije upisivanja prepolovi broj. Ako monitor nije Retina, broj je točan takav kakav jest."
+				]
+			},
+			{
+				"id": "edges",
+				"title": "Pogodi rubove",
+				"body": [
+					{
+						"list": [
+							"**Dok povlačiš, drži `Z`.** Povećalo sve uveća šest puta, pa vidiš na kojem si pikselu.",
+							"**Broj naglo padne na 1 ili 2?** Pravokutnik je ušao u zaglavlje. Vrati se malo.",
+							"**Računaj na jedan manje.** Staneš li piksel prije zaglavlja, razmak od 24 pokazuje 23. Nitko to neće zamijeniti za 32.",
+							"**Ne mjeri do teksta.** Grip broji do vrha slova. Dizajnerska datoteka broji do okvira oko njih, a u tom okviru ima praznine. Koristi karticu, gumb ili ikonu."
+						]
+					}
+				]
+			},
+			{
+				"id": "picture",
+				"title": "Slika koju mogu provjeriti",
+				"body": [
+					"Prije upisivanja razvuci ostale rubove dok se ne vidi koja je to stranica. Zatim [strelica](features/arrow) s `A` pokaže na koji razmak misliš.",
+					"Isto napravi s dizajnom otvorenim na 100% i zalijepi obje slike. Dvije slike s dva broja ne ostavljaju puno za raspravu.",
+					"Ako će to popravljati agent, [zalijepi sliku njemu](use/show-your-agent), s istim tekstom na njoj."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kad je inspektor bolji",
+				"body": [
+					"Ako je to web stranica i možeš otvoriti inspektor preglednika, kreni od njega. Daje ti marginu i pravilo koje ju je postavilo.",
+					"Grip je za ono što ne možeš pregledati inspektorom: nativnu aplikaciju, dizajn poslan kao PNG ili build koji radi samo na testnom računalu ispred tebe.",
+					"Ne uspoređuje stranicu s dizajnom i pojma nema da voliš višekratnike broja 8. Broji jedan po jedan razmak, a rasprava ostaje tebi."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Lijepi li se pravokutnik za karticu?",
+				"answer": "Ne lijepi se, staviš ga gdje želiš. Drži `⇧` dok povlačiš kut i dva razmaka uz taj kut ispadnu jednaka."
+			},
+			{
+				"question": "Moram li snimiti sliku zaslona?",
+				"answer": "Ne moraš. Pročitaj broj i pritisni `Esc`."
+			},
+			{
+				"question": "Računa li se sjena kao rub?",
+				"answer": "Mekana se ne računa. Crta prođe kroz nju i stane na kartici. Obrub se računa, čak i tanak sivi."
+			}
+		],
+		"related": ["features/exact-area", "guides/how-to-measure-pixels-on-a-mac-screen", "use/show-your-agent"],
+		"audiences": ["designers", "qa", "agents"],
+		"close": "Izmjeri taj razmak"
+	},
+	"pull-request-walkthrough": {
+		"title": "Provedi reviewera kroz svoj pull request",
+		"description": "Objasni promjene u kodu videom. Snimi obilazak koda na Macu, zaokruži bitan redak i podijeli link za asinkroni code review.",
+		"lede": "Datoteka 28. To je ona bitna od njih 41, a reviewer upravo kreće od datoteke 1. Dok stigne do nje, bit će već umoran. Snimi dvije minute sebe u diffu. Idi ravno na 28, reci čemu ta promjena, zaokruži redak i stavi link na vrh opisa.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Dvije minute u diffu",
+				"body": [
+					{
+						"steps": [
+							"Otvori diff na bitnoj datoteci i povećaj stranicu tako da se čita sa susjednog stola.",
+							"Pritisni prečac, na alatnoj traci odaberi mikrofon i povuci pravokutnik oko diffa.",
+							"Pritisni `↩︎` i, prije nego što pokažeš kod, reci zašto ta promjena postoji.",
+							"Kod bitnog retka pritisni `⌥⇧⌘D` i zaokruži ga.",
+							"Pritisni `Esc` da ti se vrati miš i skrolaj dalje.",
+							"Zaustavi prečacem, klikni **Link** na prozorčiću i zalijepi link u opis."
+						]
+					}
+				]
+			},
+			{
+				"id": "say",
+				"title": "Što reći",
+				"body": [
+					"Da je funkcija preimenovana, reviewer pročita i sam. Reci mu ono što diff ne kaže:",
+					{
+						"list": [
+							"Koje datoteke može samo preletjeti. „Od 1 do 27 je preimenovanje.”",
+							"Što je najprije isprobano i zašto toga nema unutra.",
+							"Redak u koji najmanje vjeruješ. Reci to naglas i reviewer će pogledati baš tamo."
+						]
+					}
+				]
+			},
+			{
+				"id": "pen",
+				"title": "Dok je olovka uključena",
+				"body": [
+					"[Potezi](features/draw-while-recording) ostaju 3 sekunde nakon zadnjeg i onda izblijede, pa datoteka 29 počinje čista. Stoje na zaslonu, a ne na kodu. Skrolaš li prerano, krug završi oko krive funkcije.",
+					"Tvoje lice ovdje ne treba. Ako se još niste upoznali, ipak uključi kameru. [Kružić s kamerom](features/camera-bubble) ne snima se sa zaslona. Lice se isprva nalazi dolje desno, a ako tamo prekriva kod, u uređivaču ga možeš pomaknuti."
+				]
+			},
+			{
+				"id": "link",
+				"title": "Koliko dugo link traje",
+				"body": [
+					"[Gripov link](features/share-links) traje 90 dana, a dok je Grip u ranom pristupu imaš 25 prijenosa mjesečno. Za dvije godine netko će na tom retku pokrenuti `git blame` i naći mrtav link. Zato razlog upiši i u opis. Dovoljne su dvije rečenice.",
+					"Ako ti je draže da video bude na samom GitHubu, priloži MP4. Video smije imati [10 MB u repozitoriju na besplatnom planu i 100 MB na plaćenom](guides/github-pull-request-video-size). **Kopiraj** jamči samo da je manji od 20, pa ga za besplatni plan izvezi uz ograničenje od 10."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kad je dovoljan komentar",
+				"body": [
+					"Za tri datoteke i dobar naslov video ne treba.",
+					"I sam review spada na GitHub, uz redak. Video se može komentirati na sekundi na koju se misli, ali odobriti pull request odande nitko ne može.",
+					{
+						"link": "use/pull-request-demo",
+						"text": "Želiš pokazati promjenu na djelu, a ne kod? Neka je snimi agent"
+					}
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Repozitorij je privatan. Tko može otvoriti link?",
+				"answer": "Može ga otvoriti svatko tko ga ima. U uređivaču ga pod **Podijeli** možeš [učiniti privatnim](use/send-a-private-link): tada ga otvaraju tim i osobe kojima pošalješ baš taj link. Time se link mijenja, pa to postavi prije lijepljenja. Ako kod ne smije napustiti Mac, link nemoj ni praviti."
+			},
+			{
+				"question": "Hoće li se vidjeti moje druge kartice?",
+				"answer": "Vidi se samo ono unutar pravokutnika. Povuci ga oko diffa i ostavi traku s karticama izvan njega."
+			},
+			{
+				"question": "U svakoj rečenici čuje se „um”. Snimam li ispočetka?",
+				"answer": "Ne moraš. Klikni **Uredi** na prozorčiću, otvori karticu Transkript i [izreži poštapalice](features/filler-words). Grip ih pronalazi na 14 jezika, ali ne na hrvatskom, pa hrvatske izrežeš ručno u istom transkriptu. Zatim video podijeli odatle."
+			}
+		],
+		"related": ["features/draw-while-recording", "use/pull-request-demo", "guides/github-pull-request-video-size"],
+		"audiences": ["developers", "remote-teams", "open-source-maintainers"],
+		"close": "Kreni od datoteke 28"
+	},
+	"hand-over-across-time-zones": {
+		"title": "Predaj posao prije nego što se odjaviš",
+		"description": "Snimi primopredaju za kolegu u drugoj vremenskoj zoni. Video s Maca na kraju dana: pokaži dokle se stiglo, reci što slijedi, zalijepi link.",
+		"lede": "Kolega počinje raditi dok ti spavaš, a ima samo tvoju bilješku: „skoro radi, vidi branch”. Idućih osam sati nitko te ne može pitati što znači „skoro”. Prije nego što zaklopiš laptop, odvoji tri minute. Snimi što radi, a što ne, reci što bi sljedeće trebalo napraviti i ostavi link.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Zadnje tri minute radnog dana",
+				"body": [
+					{
+						"steps": [
+							"Pushaj branch. Video koda koji postoji samo na tvom laptopu nikome ne pomaže.",
+							"Prozore ostavi otvorene kakvi jesu. Pritisni prečac, kao [izvor](features/record-any-source) odaberi „Zaslon” i uključi mikrofon.",
+							"Pritisni `↩︎` i pokreni stvar. Pokaži dio koji radi, a zatim dio koji ne radi.",
+							"Završi onim što bi bilo prvo na redu da imaš još sat vremena.",
+							"Zaustavi prečacem i klikni **Link** na prozorčiću.",
+							"Zalijepi ga tamo gdje će kolega prvo pogledati."
+						]
+					}
+				]
+			},
+			{
+				"id": "lid",
+				"title": "Pričekaj prijenos",
+				"body": [
+					"Link je kopiran prije nego što se video prenese. U podne je to super, a u šest navečer zamka. Ako Mac zaspi usred prijenosa, nastavlja se tek kad ponovno otvoriš poklopac. Dotad kolega već pola dana radi bez videa. Zato pričekaj da prijenos završi."
+				]
+			},
+			{
+				"id": "type",
+				"title": "Što napisati ispod linka",
+				"body": [
+					"Ime brancha nitko ne može kopirati iz videa. Napiši ga, uz tiket i naredbu koju pokrećeš.",
+					"U videu pak reci ono što ti se ne bi dalo pisati, recimo da je popravak isproban u četiri popodne samo pogoršao stvar. Tako ga kolega neće probati u devet."
+				]
+			},
+			{
+				"id": "follow",
+				"title": "Da se lako prati",
+				"body": [
+					{
+						"list": [
+							"**Ako brzo pričaš, uključi titlove.** Klikni **Uredi**, otvori karticu Titlovi i klikni **Transkribiraj**. [Titlovi](features/captions) su na jeziku na kojem govoriš. Prvi put Grip preuzima oko 670 MB, pa to obavi za vrijeme ručka.",
+							"**Ubrzaj build.** Tri minute trake napretka [na 8×](features/speed) traju oko 23 sekunde.",
+							"**Ujutro pogledaj link.** Kolega može ostaviti komentar na sekundi na kojoj se izgubi."
+						]
+					},
+					"Ako video montiraš, podijeli ga gumbom **Podijeli** na vrhu uređivača. Link s prozorčića nastao je prije tvojih izmjena."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Večeri bez videa",
+				"body": [
+					"Dok je Grip u ranom pristupu, imaš 25 prijenosa mjesečno. Primopredaja svaki radni dan potroši ih oko 21. U običan dan klikni **Kopiraj** i zalijepi MP4 u thread na Slacku. Manji je od 20 MB, a kolega ga i dalje može pustiti više puta.",
+					"[Linkovi](features/share-links) usto prestaju raditi nakon 90 dana. Ako je nešto u videu važno dulje od toga, spada u tiket.",
+					"A kad je posao gotov, „mergano, ništa otvoreno” savršena je primopredaja. Idi kući."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Treba li kolegi Grip ili račun?",
+				"answer": "Ne treba. Link se otvara u pregledniku i ondje se može komentirati bez računa. Ti se prijaviš jednom, kad praviš prvi link."
+			},
+			{
+				"question": "U terminalu se vidjela lozinka. Mogu li video svejedno poslati?",
+				"answer": "Možeš, ali prije dijeljenja klikni **Uredi** i [prekrij je](use/hide-customer-data). Ako lozinka još radi, promijeni je."
+			},
+			{
+				"question": "Kad me uhvati umor, pričam nadugo i naširoko. Ima li pomoći?",
+				"answer": "Ima. Prije početka upiši tri retka u [bilješke govornika](features/speaker-notes). Vidiš ih dok snimaš, a u videu ih nema."
+			}
+		],
+		"related": ["features/share-links", "use/skip-the-status-meeting", "guides/slack-video-size"],
+		"audiences": ["remote-teams", "developers", "support"],
+		"close": "Večerašnju snimi prije nego što se odjaviš"
+	}
+}

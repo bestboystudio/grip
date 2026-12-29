@@ -1,0 +1,349 @@
+{
+	"file-size": {
+		"title": "Izvēlies lielumu, un video tajā ietilpst",
+		"description": "Eksportē video līdz 20 MB Mac datorā vai līdz 5, 10 vai 15. Vispirms izvēlies faila lieluma limitu. Bez limita tas sniedzas līdz 4K ar 60 fps.",
+		"lede": "Augšupielādes lauks pieņem 10 MB, bet tavā failā ir 61. Tu eksportē vēlreiz, mazāku, un sanāk 14. Tad 11. Lietotnē Grip limitu izvēlas pirms eksporta, un iznākums ir zem tā. Ja video tam ir par garu, izvēlne to pasaka uzreiz, un nekas nav velti gaidīts.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kā iestatīt limitu",
+				"body": [
+					{
+						"steps": [
+							"Redaktorā nospied `⇧⌘E`.",
+							"Pie „Lieluma limits” izvēlies 5, 10, 15 vai 20 MB.",
+							"Apskati rindu, kas parādās, ja no kaut kā jāatsakās. Tajā ir izmērs, ko dabūsi, un kadru ātrums, ja tas samazinās.",
+							"Saglabā mapē vai nokopē starpliktuvē."
+						]
+					},
+					"Nākamreiz `⌘E` atkārto to pašu eksportu, arī limitu. Ar H.264 ietilpst apmēram tik:",
+					{
+						"table": {
+							"head": ["Limits", "1080p līdz", "Ietilpst līdz"],
+							"rows": [
+								["5 MB", "39 sekundes", "2 min 45 s"],
+								["10 MB", "1 min 20 s", "5 ar pusi minūtes"],
+								["15 MB", "2 minūtes", "8 min 20 s"],
+								["20 MB", "2 min 40 s", "11 minūtes"]
+							]
+						}
+					},
+					{
+						"list": [
+							"**Vajag mazliet vairāk?** Pārslēdz kodeku uz HEVC. Tad 1080p turas apmēram par 40 procentiem ilgāk, bet vecāki atskaņotāji failu neatver.",
+							"**Gribi tikai ielīmēt?** „Kopēt” kartītē pēc ierakstīšanas uztaisa MP4 zem 20 MB, neko neprasot."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kam tas noder",
+				"body": [
+					{
+						"list": [
+							"[**Klientu atbalsts**](for/support). Piegādātāja pieteikumu veidlapa pieņem 10 MB. Tu pievieno 50 sekundes, kurās redzama kļūda, un pirmais fails iziet cauri.",
+							"[**Video veidotāji**](for/creators). 4K versija ar 60 fps ir tavam kanālam. Mazā aiziet draugam, kurš vienmēr pamana drukas kļūdu. Tu palaid abus eksportus un turpini griezt.",
+							"[**Programmētāji**](for/developers). GitHub bezmaksas plānā video pull requestā var būt 10 MB. Iestati to vienreiz, un turpmāk `⌘E` uztaisa failu, ko tur pieņem. Arī [pārējie limiti](guides/github-pull-request-video-size) ir pierakstīti.",
+							"[**Testētāji**](for/qa). Ilgizturības tests ilga stundu, un stunda 20 MB neietilpst. Iestati [8× ātrumu](features/speed), un paliek septiņas ar pusi minūtes, kas ietilpst."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kā tas strādā no iekšpuses",
+				"body": [
+					"Grip upurē tik maz, cik vien var. Vispirms video dabū mazāk bitu. Tad no 60 kadriem sekundē pāriet uz 30, un tikai pēc tam samazinās attēls, līdz 360p.",
+					"Ir robeža, aiz kuras bitus vairs neatņem. Zem tās teksts, tiklīdz ritini, pārvēršas putrā, un mazāku, bet asu attēlu ir vieglāk salasīt.",
+					"Grip mērķē 10 procentus zem limita, jo kodētājs ne vienmēr trāpa, kur notēmēts. Ja fails joprojām ir par lielu, to uztaisa vēlreiz ar mazāk bitiem, ne vairāk kā divas reizes.",
+					"Tas var aizņemt ilgāk nekā parasts eksports. Kad Mac dators ir pieslēgts lādētājam, nav sakarsis un diskā ir vieta, Grip [sagatavo video pauzēs, kamēr montē](blog/why-the-export-is-done-early), un daļa jau var būt gatava, kad to palūdz. Ar limitu katra sekunde ir atkarīga no visa video garuma, tāpēc jāsāk no nulles.",
+					"Savu skaitli ierakstīt nevar, un saraksts beidzas pie 20 MB. Limits arī nekad nepadara failu lielāku. Ja klips sanāk 3 MB, tas paliek 3 MB."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Un ja video limitam ir par garu?",
+				"answer": "Izvēlne to pasaka. Video var saīsināt, paātrināt lēno daļu vai nosūtīt [saiti](features/share-links), uz ko limits neattiecas."
+			},
+			{
+				"question": "Vai jāzina, kas ir kodeks?",
+				"answer": "Nē, nav jāzina. H.264 jau ir izvēlēts, un to atskaņo visur. HEVC faili ir apmēram par trešdaļu mazāki, un tie der tiem, kas zina, ka otra puse tos atvērs."
+			},
+			{
+				"question": "Vai tiešām var eksportēt 4K ar 60 fps?",
+				"answer": "Jā, var, ja limits nav iestatīts. H.264 vienā malā sniedzas līdz 4096 pikseļiem, tāpēc platākam video izvēlies HEVC."
+			},
+			{
+				"question": "Cik tas maksā?",
+				"answer": "Neko, jebkurā lielumā, un ūdenszīmes nav. Vajag Apple silicon un macOS 15 vai jaunāku."
+			}
+		],
+		"related": [
+			"guides/video-size-limits",
+			"guides/how-to-make-a-screen-recording-smaller-on-mac",
+			"glossary/bitrate"
+		],
+		"audiences": ["support", "creators", "developers", "qa"]
+	},
+	"gif-export": {
+		"title": "GIF, kas patur krāsas un iekļaujas lielumā",
+		"description": "Pārvērt ekrāna ierakstu GIF ar Mac lietotni, kas prasa, cik liels tas drīkst būt. Kvalitatīvs GIF zem 10 MB, kas atkārtojas un nemirgo.",
+		"lede": "GIF kadrā var būt 256 krāsas. Tavā lietotnē to ir mazliet vairāk. Tāpēc GIF mirgo, ēnas sadalās gredzenos, un vietne failu tik un tā nepieņem, jo tas ir 38 MB. Grip izvēlas jaunas krāsas, kad mainās aina, un pa vidu tās nemaina. Tu pasaki, cik megabaitu tas drīkst būt, un attēlu pielāgo.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kā to uztaisīt",
+				"body": [
+					{
+						"steps": [
+							"Pabeidz ierakstu. Parādās kartīte.",
+							"Kartītē noklikšķini „GIF”. Dabūsi 720p ar 15 kadriem sekundē, zem 10 MB.",
+							"Ielīmē to. Tas jau ir starpliktuvē."
+						]
+					},
+					"Ja gribi izvēlēties vairāk, noklikšķini „Rediģēt”, nospied `⇧⌘E` un pie „Formāts” iestati GIF.",
+					{
+						"list": [
+							"**Lieluma limits** var būt 5, 10, 15 vai 20 MB, vai arī nekāds.",
+							"**Atkārtošana** var būt bez gala, vienreiz, divreiz vai trīsreiz.",
+							"**Kadru ātrums** ir no 10 līdz 30. Veidlapai vai izvēlnei ar 10 pietiek, un attēls var būt lielāks.",
+							"**Garāks par minūti?** Izvēlne brīdina, ka tas būs liels un lēns. Tici tai un sūti MP4."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kam tas noder",
+				"body": [
+					{
+						"list": [
+							"[**Atvērtā koda uzturētāji**](for/open-source-maintainers). Kāds atver tavu README un velta tam četras sekundes. Demo tad jau rit, un tas ir zem [10 MB, ko pieņem GitHub](guides/github-readme-video-size).",
+							"[**Programmētāji**](for/developers). Kļūda ir izvēlne, kas aizveras pārāk agri. Pull requestā tā aizveras atkal un atkal, un tam, kas skatās tavu kodu, nav jāspiež atskaņošana.",
+							"[**Dokumentācijas autori**](for/docs-writers). 3. solis ir „pārvelc kolonnu pāri malai”, un no teikuma to neviens nesaprot. Tagad vilkšana atkārtojas tieši blakus.",
+							"[**Dizaineri**](for/designers). Tava galvene pāriet no persiku krāsas uz rozā. GIF failā pāreja joprojām ir gluda, lai gan parasti tur varētu saskaitīt piecas joslas."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kā tas strādā no iekšpuses",
+				"body": [
+					"Lielākā daļa darba ir krāsu izvēle. Grip patur vienu komplektu, kamēr tas der tam, kas ir ekrānā. Kad pārej uz citu lapu vai parādās krāsa, kuras komplektā nav, Grip uztaisa jaunu. Kamēr raksti laukā, nekas nemainās, tāpēc nekas nemirgo.",
+					"Vienkrāsaini laukumi, piemēram, balta lapa vai pelēka sānjosla, savu precīzo krāsu dabū pirmie. Gradientus sajauc no sīkiem punktiņiem nemainīgā rakstā. Punktu, kas stāv uz vietas, nevajag saglabāt vēlreiz, un Grip glabā tikai to attēla daļu, kas mainījusies. Trīs sekundes, kurās tu lasi, nesver gandrīz neko.",
+					"Lai trāpītu lielumā, Grip vispirms uztaisa visu GIF ļoti mazu, 240p, un to nosver. Izmērīt tikai sākumu nevar, jo ekrāna ierakstos viss notiek uzliesmojumiem. Desmit sekundes nekas nenotiek, un tad tu ritini cauri foto galerijai. Pēc mēģinājuma attēlu uztaisa tik lielu, cik ļauj limits.",
+					"Arī šeit tumšas ēnas agrāk iznāca gredzenos. Mēs krāsas noapaļojām pārāk rupji, un tagad tā vairs nedarām.",
+					"Skaņas nav, jo formātam tās nav. Savu lielumu ierakstīt un krāsas regulēt nevar. Un, ja attēls būtu jāsamazina zem 120 pikseļiem, Grip apstājas un saka, lai saīsini klipu."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "GIF vai MP4?",
+				"answer": "GIF - dažām sekundēm, kam jāatkārtojas, nevienam nespiežot atskaņošanu. MP4 - visam, kas garāks par minūti vai kur skan tava balss."
+			},
+			{
+				"question": "Vai var uztaisīt GIF no video, kas man jau ir?",
+				"answer": "Jā, var. Atver MP4 vai MOV lietotnē Grip un eksportē kā GIF."
+			},
+			{
+				"question": "Kāpēc GIF sanāca mazāks par 720p?",
+				"answer": "Citādi tas neietilptu limitā. Grip samazina attēlu, bet kadru ātrumu un krāsas neaiztiek. Izgriez dažas sekundes, un attēls kļūs lielāks."
+			},
+			{
+				"question": "Vai tas ir bez maksas, un vai tas darbosies manā Mac datorā?",
+				"answer": "Ir bez maksas, arī darbam. Darbosies, ja tavā Mac datorā ir Apple silicon un macOS 15 vai jaunāks."
+			}
+		],
+		"related": [
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif",
+			"guides/mac-screen-recorders-that-make-gifs"
+		],
+		"audiences": ["open-source-maintainers", "developers", "docs-writers", "designers"],
+		"others": ["export"]
+	},
+	"share-links": {
+		"title": "Saite, ko tava komanda var komentēt",
+		"description": "Nosūti ierakstu kā saiti no Mac datora. To skatās pārlūkā un komentē pie konkrētas video sekundes, un konts skatītājiem nav vajadzīgs.",
+		"lede": "„Kaut kur pa vidu, tas zilais.” Tādas atsauksmes tu saņēmi par deviņu minūšu failu. Nākamreiz, kad pabeidz ierakstu, noklikšķini „Saite”. Tiklīdz video ir gatavs, adrese ir starpliktuvē, un to var ielīmēt, kamēr augšupielāde vēl notiek. Kas saiti atver, var komentēt precīzu sekundi un tieši to zilo.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kā to nosūtīt",
+				"body": [
+					{
+						"steps": [
+							"Pabeidz ierakstu un kartītē noklikšķini „Saite”.",
+							"Pirmajā reizē vienreiz pieraksties pārlūkā. Der Google vai kods, ko atsūta e-pastā, tāpēc jaunas paroles nav.",
+							"Ielīmē saiti. Ja kāds to atver par agru, lapa rāda, cik tālu ir augšupielāde.",
+							"Vēlāk atver lapu un izlasi, ko tur uzrakstījuši."
+						]
+					},
+					{
+						"list": [
+							"**Redaktorā** tas ir „Dalīties” un tad „Izveidot saiti”. Tur izvēlas starp „Ikviens, kam ir saite” un „Privāta saite”.",
+							"**Privāta saite** ir tavai komandai un cilvēkiem, kam nosūti precīzu adresi. Ieraksta pirmā saite ir otra veida, ja vien redaktorā neizvēlies „Privāta saite”. Pēc tam jauna video saite ir tikpat privāta kā jaunākā, kas projektam vēl ir, arī no kartītes. Ja nevienas vairs nav vai jaunākās saites augšupielāde neizdevās, Grip skatās, kas bija pēdējais: saite, ko izveidoji, pat ja tā ir uz pašu projektu, vai izvēle pie „Redzamība”. „Dalīties” parāda, kāda veida saiti dabūsi, vēl pirms to izveido. Ja saiti vēlāk padari privātu, tā dabū jaunu adresi, un vecā vairs nestrādā.",
+							"**Pazuda Wi-Fi?** Augšupielāde turpinās no vietas, kur apstājās, pat ja pa to laiku aizver Grip.",
+							"**Lai nosūtītu pašu projektu**, logā „Dalīties” atver cilni Projekts. Otram cilvēkam vajag Grip. Viņš dabū arī neapstrādāto ierakstu: to, ko izgriezi, to, kas ir [zem maskas](features/video-blur), un nospiestos taustiņus, izņemot paroļu laukos."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kam tas noder",
+				"body": [
+					{
+						"list": [
+							"[**Dizaineri**](for/designers). „Atstarpes kaut kā nesēž.” Komentārs stāv pie 0:42, cenu kartītes kreisajā malā, tāpēc nav jāraksta atpakaļ un jāprasa, kur.",
+							"[**Attālinātas komandas**](for/remote-teams). Ārštata darbinieks ir deviņas stundas priekšā un nav nevienā no taviem rīkiem. Video noskatās pie brokastīm un atstāj divus komentārus, un nevienam ielūgumu sūtīt nevajadzēja.",
+							"[**Produktu vadītāji**](for/product-managers). Pagājušā mēneša pieteikumā joprojām ir saite uz kļūdu. Palūdz aģentam [nofilmēt labojumu](features/agent-demos) tīmekļa lietotnē un ielikt to aiz tās pašas saites. Tagad vecais pieteikums rāda jauno video.",
+							"[**Pārdošanas speciālisti**](for/sales). Demo aizsūtīji ceturtdien, un piektdien tam ir četri skatījumi. Tavas komandas skatījumus neskaita, tātad kāds tajā pusē skatās.",
+							"[**Komandas, kas neko nedrīkst augšupielādēt**](for/privacy-first-teams). Lielākā daļa ierakstu nekad nepamet Mac datoru. Šis drīkst, tāpēc redaktorā izveido privātu saiti. Līdz šim klikšķim nekas nekur nebija aizgājis."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kā tas strādā no iekšpuses",
+				"body": [
+					"Grip vispirms uztaisa MP4 un dabū tam adresi no bestboy.dev. Tad nokopē adresi un tikai pēc tam sāk augšupielādēt. Tieši augšupielādes gaidīšanas dēļ dalīšanās ar video šķiet lēna, tāpēc šeit saite ir pirmā.",
+					"Augšup aiziet video ar virsrakstu un faila nosaukumu, ilgumu un izmēru, un viens kadrs priekšskatījumam. Aģenta filmētam demo līdzi iet arī nodaļas un GIF. Transkripts paliek tavā Mac datorā.",
+					"Kamēr Grip ir agrīnajā piekļuvē, saites ir bez maksas. Mēnesī ir 25 augšupielādes, katra līdz 2 GB, un saite dzīvo 90 dienas. Arī projekts, ar ko dalies, skaitās augšupielāde. Skatījumiem un komentāriem limita nav.",
+					"Skaitītāja šīm 25 lietotnē Grip nav. Mēs to izlaidām, lai nevienam nebūtu jāsver, vai ieraksts ir tā vērts, lai ar to dalītos. Ja augšupielādes tomēr beidzas, saites turpina darboties, un Grip pasaka datumu, kad augšupielādēt atkal varēs.",
+					"Paroles saitei nav, un skatījumi ir skaitlis bez vārdiem. Redaktors rāda, cik ir komentāru, bet lasāmi tie ir lapā. Un, ja video maini tu, „Jauna saite” iedod jaunu adresi. Jaunu video aiz vecās var ielikt tikai aģents."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Vai otram cilvēkam jāreģistrējas?",
+				"answer": "Nē, nav jāreģistrējas - ne lai skatītos, ne lai komentētu. Pierakstās tikai tu."
+			},
+			{
+				"question": "Vai saiti var paņemt atpakaļ?",
+				"answer": "Jā, var. Redaktorā atver „Dalīties” un noklikšķini „Dzēst saiti”."
+			},
+			{
+				"question": "Un ja to vajag ilgāk par 90 dienām?",
+				"answer": "Ieraksts joprojām ir tavā Mac datorā, tāpēc no tā var uztaisīt jaunu saiti. Ja kaut kam jāstāv gadiem, eksportē failu un ieliec savā vietnē."
+			},
+			{
+				"question": "Vai var dalīties, neko neaugšupielādējot?",
+				"answer": "Jā, var. „Kopēt” kartītē ieliek starpliktuvē MP4 [zem 20 MB](features/file-size), un tu to ielīmē, kur gribi."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"guides/screen-recorders-with-share-links",
+			"use/send-a-private-link"
+		],
+		"audiences": ["designers", "remote-teams", "product-managers", "sales", "privacy-first-teams"],
+		"others": ["links"]
+	},
+	"private-by-design": {
+		"title": "Kas paliek tavā Mac datorā un kas ne",
+		"description": "Bezsaistes ekrāna ierakstīšanas programma Mac datoram, bez konta ierakstīšanai un montāžai. Kas un kad nonāk tīklā un kā izslēgt telemetriju.",
+		"lede": "Drošības komanda grib zināt, kur paliek ieraksti, un vēlas atbildi vienā rindā. Lūk: tie paliek tajā Mac datorā, kurā ierakstīti, līdz kāds ar kādu no tiem padalās. Grip turpat ieraksta, montē, raksta subtitrus un noņem fonu. Dažu citu lietu dēļ lietotne tīklā tomēr iet, un visas tās ir tabulā zemāk.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Ko izslēgt",
+				"body": [
+					{
+						"steps": [
+							"Lietotnē Grip nospied `⌘,`, lai atvērtu iestatījumus.",
+							"Izslēdz „Dalīties ar lietošanas statistiku”.",
+							"Nepieraksties. Konts vajadzīgs tikai saitēm."
+						]
+					},
+					{
+						"list": [
+							"**Lai neaizsūtītu nevienu pašu skaitli**, iestati `DO_NOT_TRACK=1`, pirms pirmoreiz palaid Grip. Statistika ir ieslēgta, līdz pasaki nē.",
+							"**Rinda čaulas profilā** strādā tikai tad, ja palaid Grip no šīs čaulas. Ja atver lietotni no Dock, iestati mainīgo visai pierakstīšanās sesijai vai izmanto slēdzi.",
+							"**Subtitriem vajag vienu lejupielādi.** Runas modelis ir apmēram 670 MB, un tas atnāk, kad pirmoreiz palūdz transkriptu. Pēc tam subtitri strādā arī lidmašīnā."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kam tas noder",
+				"body": [
+					{
+						"list": [
+							"[**Komandas, kas neko nedrīkst augšupielādēt**](for/privacy-first-teams). Tu izdali 40 Mac datorus un negribi katrā vērt iestatījumus. Sagatavojot tos, iestati `DO_NOT_TRACK=1` pierakstīšanās sesijai, un neviens no tiem nesūtīs lietošanas statistiku.",
+							"[**Programmētāji**](for/developers). Tīmekļa lapai par šo nav jātic uz vārda. Kods ir [vietnē GitHub](https://github.com/bestboystudio/grip), un statistiku sūta fails `electron/usage.ts`. Sāc ar to.",
+							"[**Klientu atbalsts**](for/support). Ierakstā ir klienta adrese. Tu to [aizsedz](features/video-blur) un sagriez video savā portatīvajā datorā, un mākonī nav kopijas, ko pierakstīt pie vietām, kur glabājas klienta dati.",
+							"[**Skolotāji**](for/teachers). Tu ieraksti darba lapu un ieliec failu skolas diskā. Tie ir 28 skolēni bez jauna konta un viens skolotājs."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kas un kad nonāk tīklā",
+				"body": [
+					{
+						"table": {
+							"head": ["Kas", "Kad", "Kur"],
+							"rows": [
+								["Atjauninājumu pārbaudes ar nejaušu ID un lejupielādes", "Palaižot un tad apmēram ik pēc četrām stundām", "`github.com`"],
+								["Runas modelis", "Vienreiz, kad tu vai aģents pirmoreiz palūdz transkriptu", "`huggingface.co`"],
+								["Lietošanas statistika", "Kamēr lieto Grip, ja vien statistika nav izslēgta", "`bestboy.dev`"],
+								["Tavs konts", "Pierakstoties un izrakstoties, kā arī katru reizi, kad ar pievienotu kontu atver ierakstu redaktorā", "`bestboy.dev`"],
+								["Video vai projekts, ar ko dalies, ar virsrakstu un vienu kadru", "Kad tu vai aģents izveido saiti. Pārtraukta augšupielāde turpinās, kad Grip atver no jauna", "`bestboy.dev`"],
+								["Saites izmaiņas, tās skatījumu un komentāru skaits", "Kad maini, kas drīkst skatīties, dzēs saiti vai atver „Dalīties”", "`bestboy.dev`"],
+								["Komentāri pie saites", "Kad aģents tos lasa vai uz tiem atbild", "`bestboy.dev`"],
+								["Projekts, ko tev kāds atsūtījis", "Kad atver šo saiti lietotnē Grip", "Adrese šajā saitē"],
+								["Lapa, ko filmē aģents", "Filmēšanas laikā", "Šī lapa"]
+							]
+						}
+					},
+					"Lietošanas statistika ir skaitīšana. Viens ziņojums pasaka, ka ieraksts beidzies, cik garš tas bija un vai bija ieslēgta kamera. Cits pasaka, ka tu eksportēji GIF. Skaita arī dienas, kurās lieto Grip, un uzstādīšanas soļus, līdz kuriem tiki. Līdzi iet Grip un macOS versija un tavs konts, ja tas ir pievienots, vai nejaušs ID, ja nav. Failu nosaukumi, ceļi un attēlā redzamais līdzi neiet.",
+					"Kad statistiku izslēdz, par to pavēsta vēl viens pēdējais ziņojums bez ID, un ID izdzēš.",
+					"Atjauninājumiem slēdža nav, un `DO_NOT_TRACK` tos neaptur. Labāk to pasakām šeit, nekā tu to atrodi ugunsmūra žurnālā.",
+					"Avāriju atskaites paliek mapē tavā Mac datorā, un Grip tās nekad nesūta. Ja pieslēdz aģentu, tas ar Grip sarunājas tavā Mac datorā. Ko aģenta lietotne sūta savam izstrādātājam, tas ir starp tevi un izstrādātāju."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Vai var lietot pavisam bez interneta?",
+				"answer": "Jā, var - ierakstīt, montēt un eksportēt. Ja gribi subtitrus, lejupielādē runas modeli, kamēr ir internets. Saitēm, protams, vajag savienojumu."
+			},
+			{
+				"question": "Kur tieši ir mani faili?",
+				"answer": "Ieraksti ir mapē `~/Movies/Grip`. Savā mapē iekš Application Support Grip glabā arī pēdējos simt ekrānuzņēmumus un oriģinālus tiem, kuros kaut ko atzīmēji."
+			},
+			{
+				"question": "Un video, ar ko padalījos?",
+				"answer": "Tas ir vietnē bestboy.dev, un saite darbojas 90 dienas vai līdz to izdzēs. Ja padalījies ar projektu, līdzi aizgāja neapstrādātais ieraksts. Sīkāk lapā par [saitēm](features/share-links)."
+			},
+			{
+				"question": "Vai fona noņemšanai vajag serveri?",
+				"answer": "Nē, nevajag. macOS pats prot attēlā atrast cilvēku, un Grip to izmanto."
+			},
+			{
+				"question": "Kur Grip darbojas?",
+				"answer": "Mac datorā ar Apple silicon un macOS 15 vai jaunāku. Grip ir bez maksas, un tā kods ir atvērts."
+			}
+		],
+		"related": [
+			"use/record-what-cannot-leave",
+			"guides/screen-recorders-that-keep-video-on-your-mac",
+			"glossary/on-device"
+		],
+		"audiences": ["privacy-first-teams", "developers", "support", "teachers"],
+		"others": ["storage"]
+	}
+}

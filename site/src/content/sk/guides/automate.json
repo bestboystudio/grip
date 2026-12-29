@@ -1,0 +1,165 @@
+{
+	"how-to-start-a-screen-recording-from-raycast": {
+		"title": "Ako spustiť nahrávanie obrazovky z Raycastu",
+		"description": "Ako spustiť nahrávanie obrazovky na Macu z Raycastu, z apky Skratky alebo zo skriptu. Ulož si URL grip:// ako quicklink a môžeš mu dať aj skratku.",
+		"lede": "Vytvor v Raycaste quicklink s odkazom `grip://record?mode=area`. Spusti ho a otvorí sa prekrytie Gripu. Vyznač myšou oblasť, stlač `↩︎` a nahrávaš. Druhý quicklink s `grip://stop` nahrávanie zastaví. Sú to obyčajné URL, takže ich rovnako dobre otvorí aj apka Skratky alebo skript.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Mac má na to vlastné klávesy",
+				"body": [
+					"Ak chceš len rýchlo začať nahrávať, Raycast možno vôbec nepotrebuješ.",
+					{
+						"steps": [
+							"Stlač `⇧⌘5`.",
+							"Klikni na tlačidlo pre celú obrazovku, okno alebo časť obrazovky.",
+							"Klikni na **Nahrať**. Pri okne klikni namiesto toho priamo na to okno.",
+							"Zastavíš klávesmi `⌃⌘Esc`."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Stránka Applu o nahrávaní obrazovky" }
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Nastav si quicklinky",
+				"body": [
+					"Potrebuješ na to Grip na Macu. Je zadarmo a beží na macOS 15 alebo novšom, na Macoch s čipom Apple.",
+					{
+						"steps": [
+							"Spusti v Raycaste **Create Quicklink**.",
+							"Daj mu názov „Nahrať oblasť“, ako odkaz napíš `grip://record?mode=area` a ulož ho.",
+							"Urob ešte jeden s názvom „Zastaviť nahrávanie“ a odkazom `grip://stop`.",
+							"Ak ich budeš používať často, daj každému [alias alebo klávesovú skratku](https://manual.raycast.com/command-aliases-and-hotkeys)."
+						]
+					},
+					{ "link": "https://manual.raycast.com/quicklinks", "text": "Stránka Raycastu o quicklinkoch" },
+					"Uložiť si môžeš aj ďalšie [odkazy `grip://`](features/automation):",
+					{
+						"table": {
+							"head": ["Odkaz", "Čo robí"],
+							"rows": [
+								["`grip://record?mode=area`", "Otvorí prekrytie na výber a vyznačíš oblasť"],
+								["`grip://record?mode=window`", "Otvorí ho na výber jedného okna"],
+								["`grip://record?mode=display`", "Otvorí ho na výber celej obrazovky"],
+								["`grip://record?mode=device`", "Otvorí ho pre iPhone alebo iPad na kábli"],
+								["`grip://record`", "Otvorí ho v poslednom režime"],
+								["`grip://stop`", "Zastaví nahrávanie"]
+							]
+						}
+					},
+					"V skripte použi `open`. Úvodzovky nechaj, lebo shell má na otáznik vlastný názor.",
+					{ "code": "open \"grip://record?mode=window\"\nopen \"grip://stop\"" },
+					"Prvý príkaz ťa dostane len k prekrytiu na výber. Nahrávanie sa spustí, až keď stlačíš `↩︎`, takže odkaz na nejakom webe ťa nahrávať nezačne. Ak Grip nebeží, odkaz ho otvorí."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Čo použiť",
+				"body": [
+					"Grip má aj vlastnú skratku. Otvorí prekrytie na výber a tie isté klávesy nahrávanie zastavia. Ak ti to stačí, quicklinky vynechaj.",
+					"Urob si ich, keď chceš jeden kláves na okno a iný na oblasť. Hodia sa aj do testovacieho plánu alebo do tímovej wiki. „Klikni sem a nahraj okno“ pochopí každý rýchlejšie než odsek o režimoch.",
+					"A ak si chceš ušetriť inštaláciu, ostaň pri `⇧⌘5`."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Dá sa nahrávanie z Raycastu aj pozastaviť?",
+				"answer": "Na to odkaz nie je. Počas nahrávania stlač `⌥⇧⌘P` a tými istými klávesmi potom pokračuj. [Všetky klávesy sú na jednej stránke](guides/grip-keyboard-shortcuts)."
+			},
+			{
+				"question": "Čo sa stane, keď odkaz na nahrávanie spustím dvakrát?",
+				"answer": "Nahrávanie pokračuje. Grip ti povie, že už nahráva, a znova ukáže ovládanie nahrávania."
+			},
+			{
+				"question": "Môže skript nahrávať, keď pri Macu nikto nie je?",
+				"answer": "Tvoju obrazovku nie, lebo niekto musí stlačiť `↩︎`. S webovou stránkou je to inak. Tú Grip otvorí a [nahrá sám](guides/how-to-record-a-web-demo-from-the-terminal)."
+			}
+		],
+		"related": ["features/automation", "guides/grip-keyboard-shortcuts", "guides/how-to-record-a-web-demo-from-the-terminal"],
+		"audiences": ["developers"]
+	},
+	"how-to-record-a-web-demo-from-the-terminal": {
+		"title": "Ako nahrať demo webu z terminálu",
+		"description": "Ako nahrať demo v prehliadači z príkazového riadka na Macu. Kliknutia napíš do súboru JSON, spusti jeden príkaz a máš MP4 aj GIF z localhostu.",
+		"lede": "Napíš URL a kliknutia do súboru JSON a spusti `grip record_demo < demo.json`. Grip otvorí stránku tak, že ju ani neuvidíš, prejde kurzorom tvoje kroky a uloží MP4 aj GIF. Myši sa nemusíš dotknúť. Keď sa stránka o mesiac zmení, spusti ten istý súbor znova.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Bez Gripu",
+				"body": [
+					"Na demo, ktoré potrebuješ raz, použi nahrávanie, ktoré má Mac v sebe, a klikaj ručne:",
+					{
+						"steps": [
+							"Stlač `⇧⌘5` a klikni na **Nahrá vybranú časť**.",
+							"Potiahni okraje výberu okolo stránky.",
+							"Klikni na **Nahrať** a celé demo preklikaj.",
+							"Zastavíš klávesmi `⌃⌘Esc`."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Stránka Applu o nahrávaní obrazovky" },
+					"Ak máš k tej stránke testy v Playwrighte, chýba ti už len kúsok. Playwright vie [nahrať video z každého testu](https://playwright.dev/docs/videos), stačí voľba `video` v jeho konfigurácii. Kým ju nenastavíš, je vypnutá."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "S príkazom grip",
+				"body": [
+					{
+						"steps": [
+							"Spusti svoju apku, napríklad na localhoste.",
+							"Ulož kroky ako `demo.json`.",
+							"Spusti dva riadky, ktoré sú pod ním. Príkaz [je súčasťou Gripu](features/automation) a prvý riadok mu dá krátky názov.",
+							"Pozri si MP4. Príkaz vypíše, kde je. Bude na ploche alebo v priečinku, kam išiel tvoj posledný export."
+						]
+					},
+					{
+						"code": "{\n  \"url\": \"http://localhost:3000/invoices\",\n  \"title\": \"Filter by customer\",\n  \"steps\": [\n    { \"click\": \"text=Filter\", \"say\": \"Open the filter\" },\n    { \"type\": \"Fernwood\", \"into\": \"#customer\" },\n    { \"press\": \"Enter\" },\n    { \"wait\": \"text=\\\"2 invoices\\\"\", \"say\": \"Only theirs are left\" }\n  ]\n}"
+					},
+					{ "code": "alias grip=/Applications/Grip.app/Contents/Resources/grip\ngrip record_demo < demo.json" },
+					{
+						"table": {
+							"head": ["Krok", "Čo mu dáš"],
+							"rows": [
+								["`click`, `hover`, `scroll`", "Selektor CSS alebo text zo stránky, napríklad `text=Filter`"],
+								["`type`", "Text, ktorý sa má napísať, a pole v `into`"],
+								["`press`", "Kláves, napríklad `Enter` alebo `Meta+K`"],
+								["`wait`", "Niečo, čo sa má ukázať, alebo počet milisekúnd"]
+							]
+						}
+					},
+					"Do jedného súboru sa zmestí až 30 krokov. Ak sa tlačidlo neukáže ani po 10 sekundách, nahrávanie sa zastaví. Dozvieš sa, ktorý krok to bol a prečo, a nemusíš mazať žiadne nedokončené video.",
+					"Dlhé demo beží ďalej aj potom, keď už príkaz odpovie. Stane sa to po 45 sekundách a v odpovedi je `id`, stav `running` a návratový kód 0. Pýtaj sa znova cez `grip export_status` s tým `id`, kým neodpovie `done` alebo `failed`. V skripte napíš celú cestu, lebo alias funguje len v tvojom vlastnom shelli.",
+					"Potrebuješ Mac s čipom Apple a macOS 15 alebo novší."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Kedy sa súbor oplatí",
+				"body": [
+					"Ak to už nikdy nebudeš nahrávať znova, preklikaj to ručne. Písanie krokov trvá dlhšie než jedno preklikanie.",
+					"Súbor napíš, keď je video na mieste, kam sa ľudia stále chodia pozerať, napríklad v README alebo v dokumentácii. Daj ho do repozitára hneď vedľa kódu. Ani ho nemusíš písať ručne. [Napíše ho tvoj agent](agents) a selektory už pozná."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Dá sa nahrať aj stránka, kde sa treba prihlásiť?",
+				"answer": "Dá, ale každé spustenie sa začína bez prihlásenia. Daj ho teda hneď do prvých krokov a použi testovací účet, lebo heslo v súbore si prečíta každý, kto ho otvorí."
+			},
+			{
+				"question": "Dá sa stránka nahrať vo veľkosti telefónu?",
+				"answer": "Dá. Pridaj k URL `\"width\": 390` a `\"height\": 844`. Bez nich má stránka 1440 × 900."
+			},
+			{
+				"question": "Dá sa to video ešte upraviť?",
+				"answer": "Dá. Každé spustenie uloží aj bežný projekt Gripu. Otvor ho a niečo vystrihni, pridaj zoom alebo [hlasový komentár](features/voiceover), lebo demo nemá zvuk."
+			}
+		],
+		"related": ["features/automation", "agents/gemini-cli", "agents"],
+		"audiences": ["developers", "open-source-maintainers", "agents"]
+	}
+}

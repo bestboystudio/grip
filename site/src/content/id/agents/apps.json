@@ -1,0 +1,524 @@
+{
+	"claude-code": {
+		"title": "Suruh Claude Code merekam perubahan yang dia buat",
+		"description": "Tambahkan Grip, server MCP untuk merekam layar, ke Claude Code dengan satu baris. Lalu minta Claude Code merekam video demo perubahan yang baru dia buat.",
+		"lede": "“Menunya sudah jalan,” kata Claude Code. Mungkin saja. Kamu bisa menghentikan pekerjaanmu dan mengekliknya sendiri, atau cukup menjawab “coba rekam”. Kalau Grip sudah ditambahkan, Claude Code membuka halamannya di luar pandanganmu, mengeklik menu buatannya sendiri, lalu kembali membawa MP4.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Dashboard deployment: gambar mendekat saat kursor meluncur ke tombol Deploy, layar membesar sesaat di titik klik, dan status build berubah dari Building ke Ready.",
+			"caption": "Demo sebuah tombol Deploy. Demomu juga di-zoom kalau zoom otomatis diatur ke “Seimbang” atau “Dekat”."
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Cukup ditambahkan sekali",
+				"body": [
+					{
+						"steps": [
+							"Seret Grip ke folder Aplikasi, kalau belum ada di sana.",
+							"Jalankan baris di bawah ini di terminal. Setiap bagiannya dijelaskan di [halaman MCP Claude Code](https://code.claude.com/docs/en/mcp).",
+							"Jalankan `claude mcp list`, lalu cari `✔ Connected` di sebelah `grip`.",
+							"Mulai sesi baru. Ketik `/mcp` kalau mau melihat tool-nya."
+						]
+					},
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Jangan hapus `--scope user`. Tanpa itu, Claude Code hanya menambahkan Grip ke proyek yang sedang kamu buka. Kalau nanti halaman ini susah ketemu lagi, baris yang sama ada di Pengaturan Grip, di bagian Agen.",
+					"Grip tidak harus terbuka. Saat Claude Code membutuhkannya, muncul ikon di bar menu, dan tidak ada jendela yang terbuka."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Yang bisa diminta pertama kali",
+				"body": [
+					{
+						"list": [
+							"**“Rekam menu akun dengan Grip. Buka menunya, lalu pilih Tagihan.”** Claude Code memanggil `record_demo`. Kamu dapat MP4 dan GIF, di Desktop kecuali kalau kamu pernah mengekspor ke folder lain. Claude Code mendapat gambar dari setiap langkah, jadi dia bisa melihat sendiri kalau menunya ternyata tidak terbuka.",
+							"**“Ulangi dengan lebar 390 piksel.”** Klik yang sama, di halaman sesempit HP. Perhatikan menunya lari ke mana.",
+							"**“Zoom saat kamu mengeklik Tagihan, lalu ekspor lagi.”** Claude Code menambahkan zoom-nya dengan `edit_project`, dan `export_project` menulis file kedua di sebelah yang pertama."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Yang tidak bisa dia rekam",
+				"body": [
+					"`record_demo` merekam halaman web. Untuk terminal atau aplikasi Mac, tekan [shortcut-mu](features/one-shortcut) dan rekam sendiri.",
+					"Grip tidak bertanya apa-apa sebelum merekam sebuah halaman. macOS juga tidak, karena yang direkam bukan layarmu. Yang bertanya adalah Claude Code, yang mungkin minta persetujuanmu saat pertama kali memanggil Grip. Itu saat yang tepat untuk mengecek halaman mana yang akan dia klik-klik."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Bisakah dia berhenti bertanya setiap kali?",
+				"answer": "Bisa. Di [aturan izin](https://code.claude.com/docs/en/permissions) Claude Code, `mcp__grip__*` berarti semua tool Grip. Yang mengunggah juga termasuk, jadi jangan pasang aturan ini kalau kamu mau ikut memutuskan soal itu."
+			},
+			{
+				"question": "Bisakah timku mendapatkannya bersama repository?",
+				"answer": "Bisa. Pakai `--scope project`, dan entrinya masuk ke `.mcp.json` di proyek itu. Setiap orang tetap butuh Mac dengan Grip di folder Aplikasi, dan Claude Code bertanya ke masing-masing sebelum memakai servernya."
+			},
+			{
+				"question": "Bisakah aku menunjukkan screenshot juga ke Claude Code?",
+				"answer": "Bisa, dan untuk urusan “tombol ini, bukan yang itu”, screenshot lebih cepat daripada video. [Gambar panahnya, lalu tempel](use/show-your-agent). Di terminal, menempelnya dengan `Ctrl+V`, atau `⌘V` di iTerm2."
+			}
+		],
+		"related": ["use/show-your-agent", "use/pull-request-demo", "agents/codex"],
+		"audiences": ["agents", "developers"],
+		"close": "Lain kali dia bilang “sudah selesai”, minta videonya"
+	},
+	"claude-desktop": {
+		"title": "Edit rekaman sambil chat dengan Claude Desktop",
+		"description": "Tambahkan Grip ke konfigurasi Claude Desktop di Mac-mu, lalu edit rekaman layar lewat MCP: minta jedanya dihapus, subtitle Inggrisnya dibetulkan, dan MP4-nya.",
+		"lede": "Empat belas “um”. Kamu sudah menghitungnya, dan sekarang cuma itu yang kamu dengar. Kamu bisa memburunya satu per satu di timeline, atau menyuruh Claude Desktop menghapusnya. Dia hanya butuh satu entri di file konfigurasinya. Setelah itu dia bisa mengedit rekamanmu di Grip, dan kamu tinggal mengetik apa yang mengganggumu. (Ucapan bahasa Indonesia tidak ditranskripsi.)",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Di terminal, agen diminta menghapus kata pengisi dari sebuah proyek Grip, memberi zoom pada satu klik, dan mengaktifkan subtitle, sementara editor yang terbuka di sebelahnya mengikuti setiap editan.",
+			"caption": "Yang ini diketik di terminal. Di Claude Desktop kamu mengetiknya di chat, dan editornya melakukan hal yang sama."
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "File konfigurasinya",
+				"body": [
+					{
+						"steps": [
+							"Taruh Grip di folder Aplikasi.",
+							"Di Claude Desktop, buka **Settings > Developer**, lalu klik **Edit Config**. Itu [cara dari Anthropic](https://claude.com/docs/connectors/building/mcp-apps/getting-started) untuk sampai ke `claude_desktop_config.json`.",
+							"Tempel baris-baris di bawah, lalu simpan. Kalau di file-nya sudah ada `mcpServers`, tambahkan bagian `grip` saja, dengan koma di antara keduanya.",
+							"Di menu **Developer**, pilih **Reload MCP Configuration**.",
+							"Klik **+** di bawah kotak chat, lalu **Connectors**. Grip seharusnya ada di daftarnya."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Tiga pesan untuk dicoba",
+				"body": [
+					"Buka dulu rekamannya di editor Grip, dan biarkan terbuka. Kamu melihat potongannya masuk, dan `⌘Z` mengurungkan satu putaran sekaligus.",
+					{
+						"list": [
+							"**“Aku punya apa saja di Grip?”** Claude menjalankan `list_projects`, lalu menyebutkan nama, panjang, dan kapan masing-masing terakhir kamu edit. Tidak ada yang berubah, jadi ini aman untuk pesan pertama.",
+							"**“Hapus ‘um’ dan jeda panjang dari Pricing walkthrough. Sekarang panjangnya berapa?”** Untuk ini Claude butuh kata-katamu, jadi Grip menulis transkripnya di Mac-mu. Pertama kali, Grip juga mengunduh model transkripsinya, sekitar 670 MB. Lalu potongannya masuk lewat `edit_project`, dan kamu mendapat panjang yang baru.",
+							"**“Ini naskahku. Samakan subtitle-nya dengan naskah ini, aktifkan, dan kasih aku MP4-nya.”** Tempel naskahnya di bawah pesan itu. Grip mencocokkannya dengan yang kamu ucapkan, jadi nama produkmu ditulis dengan ejaanmu. MP4-nya tidak pernah menimpa file yang sudah ada."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Yang tetap jadi bagianmu",
+				"body": [
+					"Claude tidak bisa merekam layarmu. Kamu yang menekan tombol rekam, dan dia baru ikut setelahnya. Satu-satunya yang bisa dia rekam sendiri adalah [halaman web](features/agent-demos), dan sebelum itu Grip tidak bertanya dulu.",
+					"Tapi Claude Desktop bisa bertanya. Kalau dia bertanya, pilih **Allow once**, jangan langsung **Always allow**, sampai kamu menonton satu putaran potongan dan suka hasilnya.",
+					"Untuk wallpaper, musik, dan kamera juga tidak ada tool-nya. Itu kamu atur di editor."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Apakah Claude menonton videoku?",
+				"answer": "Tidak, dia membacanya. Grip memberinya kata-kata yang kamu ucapkan, titik-titik yang kamu klik, dan satu frame kalau dia memintanya. Kalau rekamannya harus tetap di Mac-mu, potong sendiri."
+			},
+			{
+				"question": "Proyeknya tertutup saat dia memotong. Bisakah bagian itu dikembalikan?",
+				"answer": "Tidak dengan `⌘Z`. Minta Claude mengembalikan bagian yang kamu butuhkan. Di balik potongannya, rekamanmu masih utuh, dan `restore_cut` memasang bagian itu lagi."
+			},
+			{
+				"question": "Apakah ada ekstensi yang tinggal diinstal?",
+				"answer": "Tidak ada. Pusat bantuan Anthropic menyarankan [ekstensi desktop](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop) untuk server lokal, tapi Grip tidak tersedia dalam bentuk itu. Jadi tetap lewat file konfigurasi."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "features/agent-editing", "agents/claude-code"],
+		"audiences": ["agents", "founders", "creators"],
+		"close": "Mulai dari “um”-nya"
+	},
+	"codex": {
+		"title": "Suruh Codex menaruh video di pull request",
+		"description": "Tambahkan Grip ke Codex CLI dengan codex mcp add. Grip itu server MCP perekam layar, jadi Codex bisa merekam demo UI dan menaruh videonya di pull request.",
+		"lede": "Meeting-nya makan waktu satu jam, dan sementara itu Codex sudah menyelesaikan tiketnya. Diff-nya 900 baris, dan semuanya soal satu halaman di aplikasimu. Jadi lihat dulu halamannya. Setelah Codex punya Grip, kamu bisa menyuruhnya merekam apa yang dia buat dan menaruh link-nya di bagian paling atas deskripsi.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Cara memasangnya",
+				"body": [
+					{
+						"steps": [
+							"Taruh Grip di folder Aplikasi, lalu buka. Pilih **Masuk untuk Membagikan Link** di menu Grip di bar menu, karena tanpa itu Codex tidak bisa membuat link.",
+							"Jalankan baris di bawah. Polanya dari [dokumentasi Codex tentang MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).",
+							"Jalankan `codex mcp list`. Grip seharusnya ada di sana.",
+							"Mulai ulang Codex, lalu ketik `/mcp` untuk memastikan Grip aktif."
+						]
+					},
+					{ "code": "codex mcp add grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Codex menyimpan daftar servernya di `~/.codex/config.toml`. Kalau kamu lebih suka menulis entrinya sendiri, ini isinya:",
+					{ "code": "[mcp_servers.grip]\ncommand = \"/Applications/Grip.app/Contents/Resources/grip-mcp\"\nargs = []" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Yang perlu kamu bilang, dan kapan",
+				"body": [
+					{
+						"list": [
+							"**Kalau sudah selesai:** “Rekam perubahan di branch ini dengan Grip, lalu taruh link-nya di bawah judul Demo di bagian paling atas deskripsi.” Codex memanggil `record_demo` dengan `share` aktif dan mendapat link. Untuk ini aplikasimu harus sedang berjalan, jadi kasih tahu dia alamatnya.",
+							"**Kalau ada yang kurang:** “Rekam lagi, kali ini mulai dari daftar yang kosong, dan pakai link yang sama.” Video barunya jadi versi 2 di link itu. Tidak ada yang perlu menyentuh deskripsinya.",
+							"**Kalau orang sudah menontonnya:** “Apa kata mereka di link itu?” `get_feedback` mengambil setiap komentar, lengkap dengan detiknya di video dan titik yang ditunjuknya. Codex juga bisa membalas, dari akun yang dipakai Grip, jadi baca balasannya sebelum dikirim."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Sebelum link-nya dikirim",
+				"body": [
+					"Di sini Grip tidak bertanya apa-apa. Kalau kamu minta link, Grip merekam, mengekspor, dan mengunggah sekaligus, jadi kamu baru melihat videonya saat yang lain juga sudah bisa melihatnya. Kalau mau melihatnya sebelum timmu, minta klipnya saja, tonton MP4-nya, baru bilang “bagikan”.",
+					"[Codex selalu bertanya](https://learn.chatgpt.com/docs/agent-approvals-security) sebelum memakai tool yang ditandai destruktif. Tidak satu pun tool Grip ditandai begitu, karena tidak ada yang bisa menghapus apa pun. Selebihnya tergantung pengaturan yang kamu buat untuk setiap server, `default_tools_approval_mode`.",
+					"Yang direkam juga harus halaman web. Kalau tiketnya soal aplikasi Mac atau tool command line, [rekam sendiri](use/pull-request-walkthrough).",
+					"Dan link ada jatahnya. Kamu dapat 25 unggahan per bulan selama Grip masih dalam akses awal, dan setiap versi baru memakai satu."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Bisakah aku melampirkan file-nya saja, tanpa link?",
+				"answer": "Bisa. Setiap demo juga tersimpan di Mac-mu sebagai MP4 dan GIF, dan untuk itu kamu tidak perlu masuk ke akun. GitHub menerima GIF hingga 10 MB, dan [batas untuk video](guides/github-pull-request-video-size) tergantung paketnya."
+			},
+			{
+				"question": "Bisakah Grip ditambahkan ke satu proyek saja?",
+				"answer": "Bisa. Taruh entrinya di `.codex/config.toml` di dalam proyek itu. Codex hanya membaca file itu di proyek yang sudah kamu tandai tepercaya."
+			},
+			{
+				"question": "Apakah reviewer-nya butuh akun?",
+				"answer": "Tidak. Link-nya diputar di browser, dan dia bisa berkomentar sebagai tamu. Kalau repository-nya tertutup, minta link privat ke Codex."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "guides/github-pull-request-video-size"],
+		"audiences": ["agents", "developers", "remote-teams"],
+		"close": "Tonton halamannya, baru baca 900 barisnya"
+	},
+	"cursor": {
+		"title": "Rekam demo aplikasimu dari Grok Build",
+		"metaTitle": "Rekam demo dari Grok Build (sebelumnya Cursor)",
+		"description": "Tambahkan Grip, perekam layar MCP, ke Grok Build, sebelumnya Cursor. Cukup satu entri di mcp.json, dan agennya bisa merekam demo aplikasimu di localhost.",
+		"lede": "Aplikasimu berjalan di localhost, tepat di sebelah chat, dan sejauh ini baru kamu yang melihatnya. Biarkan agennya merekam. Dia mengisi formulir pendaftaranmu, menekan tombolnya, dan kamu punya video untuk dikirim ke orang lain. Halaman ini tentang Grok Build, [sebelumnya Cursor](https://cursor.com/changelog).",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Satu entri di mcp.json",
+				"body": [
+					{
+						"steps": [
+							"Taruh Grip di folder Aplikasi.",
+							"Buka `~/.cursor/mcp.json`, atau buat kalau file-nya belum ada. Foldernya masih memakai nama lama, dan di [dokumentasi Grok Build](https://docs.grok.com/build/agents-window/mcp) juga begitu.",
+							"Tempel entri di bawah, lalu simpan. Server yang sudah ada biarkan saja, dengan `grip` di sebelahnya.",
+							"Mulai ulang Grok Build.",
+							"Buka **Customize** di sidebar, lalu pastikan Grip aktif."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" },
+					"Di dokumentasinya juga ada perintah `grok mcp add`. Perintah itu untuk Terminal UI, dan menulis ke file yang lain."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Yang bisa direkam pertama kali",
+				"body": [
+					{
+						"list": [
+							"**“Rekam pendaftaran di localhost:3000 dengan Grip. Pakai sam@example.com, tekan Buat akun, dan tunggu halaman selamat datangnya.”** Agennya mengubah itu jadi langkah-langkah untuk `record_demo`. Huruf-hurufnya muncul kira-kira secepat orang mengetik, dan kamu dapat MP4 dan GIF.",
+							"**“Sekarang hilangkan @-nya, lalu rekam error-nya.”** Versi yang berfungsi sudah seratus kali kamu lihat. Klip inilah yang perlu ditonton.",
+							"**“Simpan langkah-langkah itu sebagai demos/signup.json.”** Bulan depan kamu tidak butuh agennya lagi untuk ini. [Perintah `grip`](features/automation) merekam halamannya lagi dari file itu."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Klik sungguhan di halaman sungguhan",
+				"body": [
+					"Grok Build bertanya sebelum memakai tool MCP, kecuali kalau itu sudah kamu ubah. Grip sendiri tidak bertanya, dan selama merekam tidak ada yang muncul di layarmu. Jadi lihat alamatnya sebelum bilang ya. Di localhost, satu klik biasanya tidak berbahaya. Di toko online-mu yang sudah buka, “Buat pesanan” benar-benar membuat pesanan.",
+					"Setiap langkah punya waktu 10 detik untuk menemukan tombolnya. Kalau tidak ketemu, demonya berhenti di situ. Agennya diberi tahu langkah yang mana, mendapat gambar halamannya, dan bisa mencoba lagi. Kamu tidak akan mendapat video setengah jadi.",
+					"Grok Build sendiri tidak bisa direkam dengan cara ini, begitu juga yang lain di desktop-mu. [Itu tetap tugasmu](features/one-shortcut)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Aku menambahkan Grip sebelum aplikasinya ganti nama. Harus mulai dari awal?",
+				"answer": "Tidak. Kalau entrinya ada di `~/.cursor/mcp.json`, itu masih file yang benar."
+			},
+			{
+				"question": "Aplikasiku butuh login. Lalu bagaimana?",
+				"answer": "Setiap demo dimulai dalam keadaan belum login, jadi login-nya harus jadi bagian dari langkah-langkahnya. Beri agennya akun tes, karena dia melihat kata sandi yang dia ketik."
+			},
+			{
+				"question": "Kenapa klipku tidak di-zoom?",
+				"answer": "Zoom otomatis mati sampai kamu mengaktifkannya di Pengaturan Grip. Awalnya diatur ke “Halus”, dan dengan itu halaman berukuran default tampil utuh. Pilih “Seimbang” atau “Dekat”, dan klipnya di-zoom. Kalau kamu mau zoom di satu klik saja, minta ke agennya, dan dia menambahkannya."
+			}
+		],
+		"related": ["use/agent-answers-comments", "agents/vscode-copilot", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "Tunjukkan ke orang apa yang ada di localhost"
+	},
+	"vscode-copilot": {
+		"title": "Tambahkan Grip ke Copilot di VS Code",
+		"description": "Tambahkan Grip, perekam layar MCP untuk Mac, ke VS Code lewat file Copilot atau code --add-mcp, lengkap dengan contohnya. Lalu Copilot bisa merekam demo.",
+		"lede": "Tidak ada yang bisa membayangkan halaman pengaturan dari sebuah diff. Jadi komentar pertama di pull request-mu bertanya, sekarang tampilannya seperti apa. Biarkan Copilot yang menjawab, karena Copilot yang merombaknya. Dengan Grip, dia merekam halamannya sambil mengaktifkan satu opsi dan menyimpannya, lalu kamu menaruh GIF-nya di thread itu.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Mulai dari file Copilot",
+				"body": [
+					"VS Code membaca daftar server dari beberapa tempat. Untuk yang baru, [dokumentasinya](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) mengarahkanmu ke file milik Copilot sendiri.",
+					{
+						"steps": [
+							"Taruh Grip di folder Aplikasi.",
+							"Buka `~/.copilot/mcp-config.json`, atau buat kalau belum ada. Kalau kamu sudah mengatur `COPILOT_HOME`, file-nya masuk ke folder itu.",
+							"Tempel entri di bawah, lalu simpan.",
+							"Mulai chat baru dan minta: “Tampilkan daftar proyekku di Grip.” Cari panggilan ke `list_projects` di jawabannya."
+						]
+					},
+					{ "code": "{\n    \"mcpServers\": {\n        \"grip\": {\n            \"type\": \"stdio\",\n            \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n            \"args\": [],\n            \"tools\": [\"*\"]\n        }\n    }\n}" },
+					"Tempat lainnya adalah profilmu di VS Code, dan untuk yang itu ada perintahnya:",
+					{ "code": "code --add-mcp '{\"name\":\"grip\",\"type\":\"stdio\",\"command\":\"/Applications/Grip.app/Contents/Resources/grip-mcp\",\"args\":[]}'" },
+					"Mengetiknya lebih sedikit, tapi file Copilot tidak ikut berubah. Kalau kamu sudah menjalankannya dan Copilot tetap tidak kenal Grip, mungkin itu sebabnya."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Yang bisa diminta ke Copilot",
+				"body": [
+					{
+						"list": [
+							"**“Rekam halaman pengaturan dengan Grip. Aktifkan email mingguan, tekan Simpan, dan tunggu sampai muncul Tersimpan.”** Itu satu panggilan ke `record_demo`. Kamu dapat MP4 dan GIF.",
+							"**“Putar satu detik setelah Simpan dengan setengah kecepatan, lalu ekspor lagi.”** Cocok untuk pesan yang hilang sebelum ada yang sempat membacanya. `edit_project` memperlambat bagian itu dan tidak mengubah sisanya.",
+							"**“Buatkan GIF kecilnya, 480 piksel, 10 frame per detik.”** `export_project` menulis file baru, dan yang pertama tetap di tempatnya."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Siapa yang bertanya sebelum merekam",
+				"body": [
+					"VS Code yang bertanya. Dia bisa berhenti dulu sebelum servernya dinyalakan dan sebelum sebuah tool dijalankan, dan [**Allow Once**](https://code.visualstudio.com/docs/agents/run/approvals) hanya mengizinkan panggilan yang itu. Grip tidak bertanya apa-apa. Grip membuka halamannya di luar pandanganmu dan mulai mengeklik.",
+					"VS Code tidak bisa direkam dengan cara ini, begitu juga ekstensi yang sedang kamu buat untuknya. `record_demo` hanya membuka halaman web. Untuk editornya, [rekam sendiri penjelasanmu](use/pull-request-walkthrough) dan sebutkan apa yang sedang kamu lakukan."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Copilot bilang sudah selesai, tapi videonya tidak ada. Kenapa?",
+				"answer": "Cari panggilan tool-nya di chat. Kalau tidak ada, Copilot cuma menulis jawaban dan tidak pernah memanggil Grip. Jalankan **MCP: List Servers**, pilih Grip, lalu pilih **Show Output** untuk melihat apa kata servernya."
+			},
+			{
+				"question": "Tulisannya “running”. Apa macet?",
+				"answer": "Tidak. Grip menjawab paling lambat setelah 45 detik, dan demo yang lebih panjang tetap berjalan di balik jawaban itu. Copilot bisa bertanya lagi dengan `export_status` sampai file-nya ada. Kalau dia lupa, suruh dia."
+			},
+			{
+				"question": "Bisa dipakai di Mac Intel?",
+				"answer": "VS Code bisa, Grip tidak. Kamu butuh Apple silicon dan macOS 15 atau lebih baru."
+			}
+		],
+		"related": ["agents/cursor", "use/pull-request-walkthrough", "features/automation"],
+		"audiences": ["agents", "developers"],
+		"close": "Jawab komentar itu dengan GIF"
+	},
+	"windsurf": {
+		"title": "Tambahkan Grip ke Devin Desktop",
+		"metaTitle": "Tambahkan Grip ke Devin Desktop (sebelumnya Windsurf)",
+		"description": "Cara memasang server MCP di Devin Desktop di Mac, untuk yang mengenalnya sebagai Windsurf: file konfigurasi yang dibaca sekarang, plus Grip sebagai perekamnya.",
+		"lede": "Kamu sudah mengikuti tutorialnya, tapi aplikasinya berlagak seolah-olah belum. Cek nama apa yang dipakai tutorial itu. Windsurf [sekarang bernama Devin Desktop](https://devin.ai/desktop), dan halaman lama bisa jadi menunjuk ke file lain. Ini file dari dokumentasi yang sekarang, dengan Grip di dalamnya, supaya kamu bisa menyuruh Devin merekam halamanmu.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "File yang dibaca sekarang",
+				"body": [
+					{
+						"steps": [
+							"Taruh Grip di folder Aplikasi.",
+							"Buka `~/.config/devin/mcp_config.json`, atau buat kalau belum ada. Di [dokumentasi Devin](https://docs.devin.ai/desktop/devin-local/customizations), itu file tingkat pengguna, jadi Grip ada di setiap proyek.",
+							"Tempel baris-baris di bawah, lalu simpan.",
+							"Di jendela Agents, buka **Customize**, lalu klik **MCPs**. Grip seharusnya ada di bawah **This computer**."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"CLI Devin memakai format yang sama. Kalau kamu punya CLI-nya, dengan [baris ini](https://docs.devin.ai/cli/extensibility/mcp/configuration) kamu tidak perlu mengedit file:",
+					{ "code": "devin mcp add -s user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Jangan hapus `-s user`. Tanpa itu, entrinya hanya berlaku untuk proyek yang sedang kamu buka."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Demo pertamamu",
+				"body": [
+					{
+						"list": [
+							"**“Rekam localhost:5173 dengan Grip. Tekan Proyek baru, ketik sebuah nama, lalu tekan Enter.”** Devin memanggil `record_demo`, dan kamu dapat MP4 dan GIF. Kalau Grip belum berjalan, Grip dinyalakan dulu, jadi tunggu beberapa detik. Yang kamu lihat cuma ikon baru di bar menu.",
+							"**“Sekarang arahkan kursor ke Maret di grafiknya, dan diam di sana tiga detik.”** Demo juga bisa mengarahkan kursor, scroll, dan menunggu. Begitulah caranya merekam tooltip cukup lama sampai bisa dibaca.",
+							"**“Buka yang itu di Grip.”** `open_project` memunculkan editor di depan, dengan klipmu di dalamnya. Perekamannya tidak mengganggumu, tapi yang ini iya, jadi jangan memintanya di tengah meeting."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Yang ditanyakan Devin",
+				"body": [
+					"Devin bertanya sebelum memanggil tool MCP. Kamu bisa mengizinkan tool itu saja atau semua tool Grip, [untuk sesi ini atau seterusnya](https://docs.devin.ai/desktop/devin-local/permissions). Setelah kamu bilang ya, Grip merekam, dan tidak bertanya lagi.",
+					"Yang direkam adalah halaman yang punya alamat, jadi desktop dan aplikasi Mac-mu tidak bisa. Klipnya juga tidak bersuara. Kalau perlu ada yang menjelaskan apa yang terjadi, [rekam suaramu di atasnya](features/voiceover) di editor."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Bisakah Devin yang ada di cloud memakainya?",
+				"answer": "Tidak. Grip itu aplikasi di Mac-mu, jadi agennya juga harus berjalan di sana. Itulah daftar yang bernama **This computer**."
+			},
+			{
+				"question": "Apakah Grip sebaiknya ditaruh di konfigurasi proyek?",
+				"answer": "Sebaiknya jangan. `.devin/mcp_config.json` ikut di-commit bersama kodenya, dan entri ini menunjuk ke aplikasi di Mac-mu. Buat rekan tim yang memakai Linux, di lokasi itu tidak ada apa-apa."
+			},
+			{
+				"question": "Aku cuma punya file HTML, tanpa server. Bisa direkam?",
+				"answer": "Bisa. `record_demo` juga menerima alamat `file://`. Kasih tahu Devin di mana file-nya."
+			}
+		],
+		"related": ["agents/zed", "agents/cursor", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "Coba rekam sesuatu"
+	},
+	"gemini-cli": {
+		"title": "Rekam dan potong video dari Gemini CLI",
+		"description": "Tambahkan Grip dengan gemini mcp add, dan Gemini CLI bisa merekam halaman web, mengedit videonya, lalu mengekspornya. Dengan contoh, dari awal sampai akhir.",
+		"lede": "Semuanya kamu kerjakan di terminal, sampai ada yang minta demo. Lalu kamu terdampar di editor video, mencari tombol untuk memangkas bagian awalnya. Suruh Gemini CLI saja. Dengan Grip, dia merekam halamannya, memangkas awalnya, dan menaruh GIF di repository-mu, sementara kamu masih di prompt yang sama.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Tambahkan Grip",
+				"body": [
+					"[README dari Google](https://github.com/google-gemini/gemini-cli) bilang Gemini CLI sekarang untuk yang punya lisensi Gemini Code Assist Standard atau Enterprise. Akses gratis, Google AI Pro, dan Google AI Ultra pindah ke Antigravity CLI pada 18 Juni 2026. Kalau kamu termasuk, langsung saja ke pertanyaan pertama di bagian akhir.",
+					{
+						"steps": [
+							"Taruh Grip di folder Aplikasi.",
+							"Jalankan baris di bawah. Itu `gemini mcp add` dari [halaman MCP di dokumentasinya](https://geminicli.com/docs/tools/mcp-server/).",
+							"Jalankan Gemini CLI, lalu ketik `/mcp`. Di sebelah `grip` harus tertulis `CONNECTED`."
+						]
+					},
+					{ "code": "gemini mcp add --scope user grip /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Dengan `--scope user`, entrinya masuk ke `~/.gemini/settings.json` dan berlaku di mana saja. Tanpa itu, entrinya masuk ke pengaturan proyek yang sedang kamu buka."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Satu demo, dari awal sampai akhir",
+				"body": [
+					{
+						"steps": [
+							"**“Rekam localhost:3000 dengan Grip. Cari kata invoice, lalu buka hasil yang pertama.”** `record_demo` mengeklik dan mengetik sampai selesai, lalu menjawab dengan lokasi file MP4 dan GIF.",
+							"**“Hapus detik pertamanya, dan putar bagian saat memuat dengan kecepatan 4x.”** `edit_project` mengerjakan keduanya sekaligus, lalu memberi tahu Gemini CLI panjangnya yang baru. Gemini CLI mendapat waktu setiap klik dari Grip, jadi kamu tidak perlu mencarinya.",
+							"**“Ekspor sebagai docs/search.gif di repo ini.”** `export_project` menulisnya di sana, asalkan folder `docs` sudah ada. Kalau sudah ada `search.gif`, yang baru mendapat nomor. Yang lama tidak pernah ditimpa."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Yang bisa dan tidak bisa dia mulai",
+				"body": [
+					"Grip merekam halaman web tanpa bertanya, jadi satu-satunya pertanyaan yang kamu dapat datang dari Gemini CLI. **Always allow this server** menjawabnya untuk semua tool Grip, termasuk yang mengunggah.",
+					"Layarmu sendiri lain cerita. Tidak ada tool Grip yang merekamnya. Paling jauh, sebuah shell bisa menjalankan `open grip://record`, yang membuka [overlay](features/one-shortcut), dan overlay itu menunggu sampai kamu menekan `↩︎`. Begitulah caranya merekam terminal yang sedang kamu pakai."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Aku sudah pindah ke Antigravity CLI. Bisakah Grip dipakai di sana?",
+				"answer": "Kami belum memeriksa cara menambahkan server di sana, jadi kami tidak akan memberimu perintah yang mungkin salah. Kalau aplikasi itu menerima server MCP lokal, yang harus diisi adalah `/Applications/Grip.app/Contents/Resources/grip-mcp`. Kalau bisa menjalankan perintah shell, dia bisa memakai [perintah `grip`](features/automation)."
+			},
+			{
+				"question": "Bisakah aku menunjukkan screenshot dulu?",
+				"answer": "Bisa. Simpan screenshot-nya sebagai file, lalu seret ke terminal. Gemini CLI menaruh `@` dan lokasi file-nya di prompt-mu."
+			},
+			{
+				"question": "Apakah untuk ini aku memang butuh agen?",
+				"answer": "Tidak. Tool yang sama bisa dijalankan dari shell-mu, dengan klik-kliknya di file JSON. [Panduan ini](guides/how-to-record-a-web-demo-from-the-terminal) menunjukkan caranya."
+			}
+		],
+		"related": ["guides/how-to-record-a-web-demo-from-the-terminal", "agents/codex", "features/agent-editing"],
+		"audiences": ["agents", "developers"],
+		"close": "Buat demo berikutnya langsung dari prompt"
+	},
+	"zed": {
+		"title": "Tambahkan Grip ke agen di Zed",
+		"description": "Contoh context_servers untuk Zed di Mac. Tambahkan Grip, perekam layar dengan server MCP, lalu minta agen di Zed merekam demo UI halamanmu.",
+		"lede": "Namanya `context_servers`. Potongan kode yang kamu salin dari aplikasi lain menulis `mcpServers`, sedangkan Zed menyimpan servernya dengan nama sendiri. Taruh Grip di situ, dan kamu bisa menyuruh agen di Zed merekam dialog yang sedang kamu kerjakan, dengan fokus yang berpindah dari kolom ke kolom.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Di file pengaturanmu",
+				"body": [
+					{
+						"steps": [
+							"Taruh Grip di folder Aplikasi.",
+							"Buka `~/.config/zed/settings.json`. Jangan ubah yang sudah ada, dan tambahkan bagian `context_servers` dari bawah ini.",
+							"Simpan, lalu buka **Settings > AI > MCP Servers**.",
+							"Cari titik di sebelah `grip`. Hijau berarti servernya berjalan, dan [tooltip-nya bertuliskan “Server is active”](https://zed.dev/docs/ai/mcp)."
+						]
+					},
+					{ "code": "{\n  \"context_servers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"Kami sudah mencari perintah terminal untuk ini, dan di dokumentasi Zed tidak ada. Kamu juga bisa menambahkan server di halaman Settings itu, dan hasilnya masuk ke file yang sama."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Yang bisa diminta ke agennya",
+				"body": [
+					{
+						"list": [
+							"**“Klik Undang dan rekam dialognya dengan Grip. Pindah dari kolom ke kolom dengan Tab, lalu tutup dengan Escape.”** `record_demo` menekan tombol sungguhan, jadi kamu melihat fokusnya pindah ke mana. Kalau fokusnya nyasar ke belakang dialog, itu juga kelihatan. Kamu dapat MP4 dan GIF.",
+							"**“Taruh kaca pembesar di tempat kamu mengeklik Undang, lalu ekspor lagi.”** Kaca pembesar bulat memperbesar titik itu, dan [sisa halamannya tetap terlihat](features/glass-loupe). Agennya bertanya ke `get_project` di mana letak kliknya, jadi kamu tidak perlu menunjuknya.",
+							"**“Bagikan sebagai link privat.”** `share_project` mengunggah videonya dan menjawab dengan alamatnya. Link itu bisa dibuka timmu, juga orang yang kamu kirimi link lengkapnya. Grip harus sudah masuk ke akun, dan **Masuk untuk Membagikan Link** ada di menu Grip di bar menu."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Setelah kamu bilang ya",
+				"body": [
+					"Zed bertanya sebelum setiap tool, kecuali kalau kamu sudah menyuruhnya berhenti bertanya. Grip tidak bertanya lagi. Grip membuka halamannya di jendela yang tidak pernah kamu lihat dan mulai menjalankan langkah-langkahnya, sampai 30 langkah dalam satu demo.",
+					"Jendela itu tidak tahu apa-apa tentang kamu. Kamu sudah login di aplikasimu, tapi demonya belum, jadi untuk halaman di balik login, langkah-langkah pertamanya harus login dulu.",
+					"Dan jendela itu untuk halaman web. Agennya tidak bisa merekam Zed, atau aplikasi Mac yang sedang kamu buat di dalamnya."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Titiknya tidak hijau. Sekarang bagaimana?",
+				"answer": "Pastikan Grip ada di folder Aplikasi dan tidak ada salah ketik di lokasinya. Lalu buka Grip sendiri dan mulai ulang Zed. Kalau Zed harus menyalakan Grip dulu, waktunya cuma sekitar 20 detik. Kalau Grip sudah terbuka, itu tidak jadi soal."
+			},
+			{
+				"question": "Bisa dipakai di satu proyek saja?",
+				"answer": "Bisa, di `.zed/settings.json` di dalam proyek itu. Zed baru menyalakan server dari sana kalau kamu sudah [memercayai foldernya](https://zed.dev/docs/worktree-trust)."
+			},
+			{
+				"question": "Bisakah aku mengizinkan perekamannya saja, yang lain tidak?",
+				"answer": "Aturan izin di Zed berlaku per tool, dan yang ini bernama `mcp:grip:record_demo`. Ingat, tool ini juga mengunggah kalau agennya minta link."
+			}
+		],
+		"related": ["agents/windsurf", "agents/claude-code", "use/pull-request-demo"],
+		"audiences": ["agents", "developers"],
+		"close": "Cek Tab-nya lari ke mana"
+	}
+}
