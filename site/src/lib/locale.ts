@@ -34,6 +34,23 @@ export function fromTag(tag: string): Locale | undefined {
 	}
 }
 
+// The language a reader picked, in the site's one cookie, which the worker reads before it answers `/grip`. The browser
+// writes it at once, so the page they go to knows. Safari drops what a script wrote after a week without a visit, so the
+// worker then sends the same cookie back, which stays for a year.
+export const PICK = `${BASE}/_language`;
+const COOKIE = 'grip_language=';
+export const cookie = (lang: Locale): string => `${COOKIE}${lang}; Path=${BASE}; Max-Age=31536000; SameSite=Lax; Secure`;
+
+export function picked(cookies: string): Locale | undefined {
+	const code = cookies.split('; ').find((pair) => pair.startsWith(COOKIE))?.slice(COOKIE.length);
+	return LOCALES.find((locale) => locale.code === code)?.code;
+}
+
+export function pick(lang: Locale): void {
+	document.cookie = cookie(lang);
+	fetch(PICK, { method: 'POST', keepalive: true }).catch(() => {}); // the browser's own cookie holds for now
+}
+
 // A number never ends one line with its unit on the next, in Polish, Czech, and Slovak no line ends with a one-letter
 // word, in Greek none ends with an elided one, as in άσ’ το, and in Finnish none starts with the noun that a hyphen adds to
 // a name, as in App Store -sivu, so the build joins each pair with a no-break space. A word with a digit, such as AGPL-3.0,

@@ -1,10 +1,11 @@
-<!-- When the browser asks for another language the page is in, a line under the bar offers the page in it, in that
-     language, until the reader closes it. It never sends anyone there by itself. The offer comes after the first paint, so
-     it lies over the space at the top of the page and moves nothing. -->
+<!-- When the reader picked another language the page is in, or picked none and the browser asks for one, a line under the
+     bar offers the page in it, in that language, until the reader closes it. Only the home page's address opens in the
+     reader's language by itself (`worker/index.ts`); a link to any other page opens the page it names. The offer comes
+     after the first paint, so it lies over the space at the top of the page and moves nothing. -->
 <script lang="ts">
 	import { page } from '$app/state';
 	import Arrow from './Arrow.svelte';
-	import { fromTag, localized, split } from './locale.ts';
+	import { fromTag, localized, pick, picked, split } from './locale.ts';
 
 	const lang = $derived(page.data.ui.lang);
 
@@ -16,9 +17,10 @@
 		}
 	};
 
-	// The first language the browser asks for that the page is in, down to the page's own.
+	// The first language the reader asks for that the page is in, down to the page's own.
 	async function other(own: typeof lang, locales: readonly (typeof lang)[]) {
-		const asked = navigator.languages.flatMap((tag) => fromTag(tag) ?? []);
+		const choice = picked(document.cookie);
+		const asked = choice ? [choice] : navigator.languages.flatMap((tag) => fromTag(tag) ?? []);
 		const code = asked.slice(0, asked.includes(own) ? asked.indexOf(own) : undefined).find((code) => locales.includes(code));
 		if (!code || closed()) return;
 		const words = (await import('content:hints')).default[code];
@@ -34,6 +36,10 @@
 		return () => (left = true);
 	});
 
+	function take(): void {
+		if (offer) pick(offer.code);
+	}
+
 	function close(): void {
 		offer = undefined;
 		try {
@@ -48,7 +54,7 @@
 	{#if offer}
 		<div class="hint" data-place="hint" lang={offer.code}>
 			<p class="wrap">
-				<a href={localized(offer.code, split(page.url.pathname).path)} hreflang={offer.code}
+				<a href={localized(offer.code, split(page.url.pathname).path)} hreflang={offer.code} onclick={take}
 					>{offer.text}<Arrow class="ahead" /></a
 				>
 				<button type="button" aria-label={offer.close} onclick={close}>
