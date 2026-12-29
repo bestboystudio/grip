@@ -1,0 +1,349 @@
+{
+	"file-size": {
+		"title": "Chọn mức dung lượng, video tự nén cho vừa",
+		"description": "Xuất video dưới 20 MB trên Mac, hoặc dưới 5, 10 hay 15 MB. Bạn chọn giới hạn dung lượng trước. Không đặt giới hạn thì xuất được đến 4K ở 60 fps.",
+		"lede": "Ô tải lên chỉ nhận 10 MB, còn tệp của bạn nặng 61. Bạn xuất lại cho nhỏ hơn và được 14. Rồi 11. Trong Grip, bạn chọn giới hạn trước khi xuất, và tệp nhận về nằm dưới mức đó. Nếu video quá dài so với giới hạn, menu báo ngay, và bạn chưa phải chờ gì cả.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Cách đặt giới hạn",
+				"body": [
+					{
+						"steps": [
+							"Nhấn `⇧⌘E` trong trình chỉnh sửa.",
+							"Ở mục Dung lượng tối đa, chọn 5, 10, 15 hoặc 20 MB.",
+							"Khi có thứ phải giảm, một dòng chữ hiện ra. Dòng đó ghi kích cỡ bạn sẽ nhận, và cả tốc độ khung hình nếu bị giảm.",
+							"Lưu vào một thư mục hoặc sao chép vào bảng nhớ tạm."
+						]
+					},
+					"Lần sau, `⌘E` xuất lại y như vậy, kể cả giới hạn. Với H.264, chừng này thì vừa:",
+					{
+						"table": {
+							"head": ["Giới hạn", "Giữ được 1080p đến", "Vẫn nén vừa đến"],
+							"rows": [
+								["5 MB", "39 giây", "2 phút 45 giây"],
+								["10 MB", "1 phút 20 giây", "5 phút rưỡi"],
+								["15 MB", "2 phút", "8 phút 20 giây"],
+								["20 MB", "2 phút 40 giây", "11 phút"]
+							]
+						}
+					},
+					{
+						"list": [
+							"**Cần thêm một chút?** Đổi codec sang HEVC. Video 1080p khi đó dài thêm được khoảng 40 phần trăm, nhưng các trình phát cũ không mở được tệp.",
+							"**Chỉ muốn dán luôn?** “Sao chép”, trên tấm thẻ hiện ra sau khi quay, tạo một MP4 dưới 20 MB mà không hỏi bạn câu nào."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Dành cho ai",
+				"body": [
+					{
+						"list": [
+							"[**Nhóm hỗ trợ khách hàng**](for/support). Form gửi ticket của nhà cung cấp chỉ nhận 10 MB. Bạn đính kèm 50 giây quay lại lỗi, và ngay tệp đầu tiên đã gửi được.",
+							"[**Người làm video**](for/creators). Bản 4K ở 60 fps là cho kênh của bạn. Bản nhỏ thì gửi cho người bạn lúc nào cũng soi ra lỗi chính tả. Bạn cho xuất cả hai rồi cắt tiếp.",
+							"[**Lập trình viên**](for/developers). Ở gói miễn phí của GitHub, video trong pull request được tối đa 10 MB. Bạn đặt mức đó một lần, và từ đó `⌘E` ra tệp nào GitHub cũng nhận. [Các giới hạn khác](guides/github-pull-request-video-size) cũng đã ghi sẵn cho bạn.",
+							"[**Tester và QA**](for/qa). Bài soak test chạy một tiếng, mà một tiếng thì không nén vừa 20 MB. Đặt [tốc độ 8×](features/speed) thì còn bảy phút rưỡi, và chừng đó thì vừa."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Cách hoạt động bên trong",
+				"body": [
+					"Grip hy sinh ít nhất có thể. Đầu tiên, video nhận ít bit hơn. Sau đó video giảm từ 60 khung hình mỗi giây xuống 30, và chỉ sau bước đó hình mới nhỏ lại, thấp nhất là 360p.",
+					"Đến một mức nào đó, Grip thôi không bớt bit nữa. Dưới mức ấy, chữ nhòe nhoẹt ngay khi bạn cuộn trang, còn một hình nhỏ hơn mà nét thì dễ đọc hơn.",
+					"Grip nhắm thấp hơn giới hạn của bạn 10 phần trăm, vì bộ mã hóa không phải lúc nào cũng ra đúng mức đã nhắm. Nếu tệp vẫn quá lớn, Grip làm lại với ít bit hơn, nhiều nhất là hai lần.",
+					"Vì vậy có khi lâu hơn một lần xuất bình thường. Khi máy Mac đang cắm sạc, không nóng và ổ đĩa còn chỗ, Grip [chuẩn bị sẵn video vào những lúc bạn ngừng tay chỉnh sửa](blog/why-the-export-is-done-early), nên đến lúc bạn cần, một phần có thể đã xong. Còn khi có giới hạn, từng giây đều phụ thuộc vào độ dài của cả video, nên Grip phải làm từ đầu.",
+					"Bạn không tự gõ được một con số khác, và danh sách dừng ở 20 MB. Giới hạn cũng không bao giờ làm tệp to lên. Nếu video của bạn chỉ ra 3 MB thì vẫn là 3 MB."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Video của tôi quá dài so với giới hạn thì sao?",
+				"answer": "Menu sẽ báo. Bạn cắt ngắn, tua nhanh đoạn chậm, hoặc gửi [link](features/share-links), vì link không tính giới hạn này."
+			},
+			{
+				"question": "Tôi có cần biết codec là gì không?",
+				"answer": "Không. H.264 đã chọn sẵn, và ở đâu cũng phát được. Tệp HEVC nhỏ hơn khoảng một phần ba, dành cho ai biết chắc bên kia mở được."
+			},
+			{
+				"question": "Có xuất được 4K ở 60 fps thật không?",
+				"answer": "Được, khi không đặt giới hạn. H.264 dừng ở 4096 pixel mỗi cạnh, nên hãy chọn HEVC nếu video của bạn rộng hơn thế."
+			},
+			{
+				"question": "Giá bao nhiêu?",
+				"answer": "Miễn phí, dung lượng nào cũng vậy, và không có watermark. Bạn cần máy Mac dùng chip Apple, macOS 15 trở lên."
+			}
+		],
+		"related": [
+			"guides/video-size-limits",
+			"guides/how-to-make-a-screen-recording-smaller-on-mac",
+			"glossary/bitrate"
+		],
+		"audiences": ["support", "creators", "developers", "qa"]
+	},
+	"gif-export": {
+		"title": "GIF giữ đúng màu và không quá dung lượng",
+		"description": "Biến bản quay màn hình thành GIF bằng ứng dụng Mac biết hỏi trước GIF được nặng bao nhiêu. GIF chất lượng cao, dưới 10 MB, tự lặp lại, không nhấp nháy.",
+		"lede": "Một khung hình GIF chứa được 256 màu. Ứng dụng của bạn thì nhiều hơn thế một chút. Vậy nên GIF nhấp nháy, bóng đổ vỡ thành từng vòng, mà đằng nào trang web cũng không nhận tệp, vì nó nặng 38 MB. Grip chọn màu mới khi cảnh thay đổi, rồi giữ yên các màu đó cho đến lần đổi sau. Bạn nói GIF được nặng bao nhiêu megabyte, và hình tự co lại cho vừa.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Cách tạo GIF",
+				"body": [
+					{
+						"steps": [
+							"Dừng quay. Một tấm thẻ nhỏ hiện ra.",
+							"Bấm “GIF” trên tấm thẻ. Bạn có ngay 720p ở 15 khung hình mỗi giây, dưới 10 MB.",
+							"Dán. GIF đã nằm sẵn trong bảng nhớ tạm."
+						]
+					},
+					"Muốn chọn nhiều hơn thế, bấm “Chỉnh sửa”, nhấn `⇧⌘E` rồi đặt định dạng thành GIF.",
+					{
+						"list": [
+							"**Dung lượng tối đa** là 5, 10, 15 hoặc 20 MB, hoặc không giới hạn.",
+							"**Vòng lặp** chạy liên tục, một lần, hai lần hoặc ba lần.",
+							"**Tốc độ khung hình** từ 10 đến 30. Với một form hay một menu thì 10 là đủ, và hình được lớn hơn.",
+							"**Dài hơn một phút?** Menu cảnh báo rằng GIF sẽ nặng và chậm. Hãy tin menu, và gửi MP4."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Dành cho ai",
+				"body": [
+					{
+						"list": [
+							"[**Maintainer mã nguồn mở**](for/open-source-maintainers). Có người mở README của bạn và cho nó bốn giây. Lúc đó demo đã chạy rồi, và vẫn nằm dưới mức [10 MB mà GitHub nhận](guides/github-readme-video-size).",
+							"[**Lập trình viên**](for/developers). Lỗi là một menu đóng quá sớm. Trong pull request, menu cứ đóng đi đóng lại, và người review không phải bấm phát.",
+							"[**Người viết tài liệu**](for/docs-writers). Bước 3 là “kéo cột qua khỏi mép”, và chẳng ai đọc câu đó mà hiểu. Giờ thì cảnh kéo cột lặp lại ngay bên cạnh.",
+							"[**Designer**](for/designers). Header của bạn chuyển dần từ màu đào sang hồng. Trong GIF, màu vẫn chuyển dần, ở đúng chỗ mà bình thường bạn đếm được năm sọc."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Cách hoạt động bên trong",
+				"body": [
+					"Phần lớn công sức nằm ở khâu chọn màu. Grip giữ một bộ màu chừng nào bộ đó còn hợp với những gì trên màn hình. Khi bạn chuyển sang trang khác, hoặc có một màu không nằm trong bộ, Grip tạo bộ mới. Lúc bạn gõ chữ vào một ô, bộ màu không đổi, nên không có gì nhấp nháy.",
+					"Những mảng phẳng như trang trắng hay thanh bên màu xám nhận đúng màu của chúng trước tiên. Gradient thì được pha từ những chấm li ti xếp theo một mẫu cố định. Chấm nào nằm yên thì không cần lưu lại lần nữa, và Grip chỉ lưu phần hình có thay đổi. Ba giây bạn ngồi đọc gần như không nặng gì.",
+					"Để ra đúng dung lượng, trước hết Grip làm cả GIF ở cỡ rất nhỏ, 240p, rồi đem cân. Chỉ đo đoạn đầu thì không được, vì trong bản quay màn hình, mọi thứ hay dồn vào một lúc. Mười giây chẳng có gì xảy ra, rồi bạn cuộn qua cả một thư viện ảnh. Sau lần thử đó, Grip làm hình lớn hết mức mà giới hạn của bạn cho phép.",
+					"Trước đây, bóng đổ tối trong Grip cũng vỡ thành từng vòng. Chúng tôi đã làm tròn màu quá thô, và giờ thì không còn nữa.",
+					"GIF không có tiếng, vì định dạng này vốn không có. Bạn không tự gõ được dung lượng và cũng không tinh chỉnh được màu. Và nếu hình phải nhỏ xuống dưới 120 pixel, Grip dừng lại và bảo bạn cắt ngắn video."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "GIF hay MP4?",
+				"answer": "GIF cho vài giây cần tự lặp lại mà không ai phải bấm phát. MP4 cho video dài hơn một phút, hoặc có giọng của bạn."
+			},
+			{
+				"question": "Video có sẵn thì làm thành GIF được không?",
+				"answer": "Được. Mở tệp MP4 hoặc MOV trong Grip rồi xuất thành GIF."
+			},
+			{
+				"question": "Sao GIF của tôi lại nhỏ hơn 720p?",
+				"answer": "Phải vậy mới nằm dưới giới hạn. Grip thu nhỏ hình, còn tốc độ khung hình và màu thì giữ nguyên. Cắt bớt vài giây là hình lớn hơn."
+			},
+			{
+				"question": "Có miễn phí không, và có chạy trên máy Mac của tôi không?",
+				"answer": "Miễn phí, dùng cho công việc cũng vậy. Grip chạy được nếu máy Mac của bạn dùng chip Apple, macOS 15 trở lên."
+			}
+		],
+		"related": [
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif",
+			"guides/mac-screen-recorders-that-make-gifs"
+		],
+		"audiences": ["open-source-maintainers", "developers", "docs-writers", "designers"],
+		"others": ["export"]
+	},
+	"share-links": {
+		"title": "Một link để cả nhóm vào bình luận",
+		"description": "Gửi bản quay từ máy Mac bằng một link. Mọi người xem trong trình duyệt, bình luận vào đúng từng giây của video, và không cần tài khoản.",
+		"lede": "“Khoảng giữa, cái màu xanh ấy.” Đó là góp ý bạn nhận được cho một tệp dài chín phút. Lần sau, quay xong thì bấm “Link”. Video vừa tạo xong là địa chỉ đã nằm trong bảng nhớ tạm, và bạn dán được ngay cả khi video còn đang tải lên. Ai mở link cũng đặt được bình luận vào đúng giây đó, và vào đúng cái màu xanh ấy.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Cách gửi link",
+				"body": [
+					{
+						"steps": [
+							"Dừng quay rồi bấm “Link” trên tấm thẻ nhỏ hiện ra.",
+							"Lần đầu, đăng nhập một lần trong trình duyệt. Bạn dùng Google hoặc mã gửi qua email, nên không có thêm mật khẩu nào.",
+							"Dán link. Nếu có người mở quá sớm, trang cho họ thấy video đã tải lên đến đâu.",
+							"Lát sau, mở trang đó và đọc những gì họ viết."
+						]
+					},
+					{
+						"list": [
+							"**Trong trình chỉnh sửa** thì bấm “Chia sẻ” rồi “Tạo link”. Ở đó bạn chọn giữa “Bất kỳ ai có link” và “Link riêng tư”.",
+							"**Link riêng tư** dành cho nhóm của bạn và những ai được bạn gửi trọn vẹn cả link. Link đầu tiên của một bản quay là loại kia, trừ khi bạn chọn “Link riêng tư” trong trình chỉnh sửa. Sau đó, link video mới có riêng tư hay không là theo link mới nhất mà dự án còn giữ, kể cả khi bạn tạo từ tấm thẻ. Nếu không còn link nào, hoặc link mới nhất bị lỗi lúc tải lên, Grip theo điều xảy ra sau cùng: một link bạn đã tạo, kể cả link tới chính dự án, hoặc một lựa chọn ở mục “Ai xem được”. “Chia sẻ” cho bạn thấy sẽ ra loại nào trước khi bạn tạo. Nếu sau này bạn chuyển một link thành riêng tư, link có địa chỉ mới và địa chỉ cũ ngừng hoạt động.",
+							"**Mất Wi-Fi?** Grip tải lên tiếp từ chỗ đã dừng, kể cả khi bạn thoát Grip giữa chừng.",
+							"**Muốn gửi cả dự án**, dùng tab Dự án trong “Chia sẻ”. Người nhận cần có Grip. Họ nhận luôn cả bản quay gốc: những gì bạn đã cắt, những gì nằm [dưới mặt nạ](features/video-blur), và các phím bạn đã gõ, trừ trong ô mật khẩu."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Dành cho ai",
+				"body": [
+					{
+						"list": [
+							"[**Designer**](for/designers). “Khoảng cách bị lệch.” Bình luận nằm ở 0:42, ngay mép trái của thẻ giá, nên bạn không phải viết lại để hỏi là chỗ nào.",
+							"[**Nhóm làm việc từ xa**](for/remote-teams). Freelancer của nhóm sống ở múi giờ sớm hơn chín tiếng và không có mặt trong công cụ nào của bạn. Họ vừa ăn sáng vừa xem, để lại hai bình luận, và không ai phải mời họ vào đâu cả.",
+							"[**Product manager**](for/product-managers). Ticket tháng trước vẫn dẫn đến video quay cái lỗi. Bạn bảo agent [quay bản sửa](features/agent-demos) trong ứng dụng web rồi đặt video vào đúng link đó. Giờ ticket cũ hiện video mới.",
+							"[**Người làm sales**](for/sales). Bạn gửi video giới thiệu hôm thứ Năm, đến thứ Sáu đã có bốn lượt xem. Lượt xem của nhóm bạn không tính, nên bên kia đang có người xem.",
+							"[**Nhóm không được tải gì lên mạng**](for/privacy-first-teams). Phần lớn bản quay của bạn không bao giờ rời máy Mac. Bản này thì được phép, nên bạn tạo link riêng tư trong trình chỉnh sửa. Trước cú bấm đó, chưa có gì đi đâu cả."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Cách hoạt động bên trong",
+				"body": [
+					"Grip tạo MP4 trước rồi lấy một địa chỉ cho nó từ bestboy.dev. Grip sao chép địa chỉ, sau đó mới bắt đầu tải lên. Chia sẻ video thấy chậm là vì phải chờ tải lên, nên ở đây link có trước.",
+					"Thứ được tải lên là video cùng tiêu đề và tên tệp, độ dài và dung lượng, và một khung hình để xem trước. Demo do agent quay còn có các chương và một GIF. Bản chép lời nằm lại trên máy Mac của bạn.",
+					"Link miễn phí trong giai đoạn truy cập sớm của Grip. Mỗi tháng bạn có 25 lượt tải lên, mỗi lượt tối đa 2 GB, và link dùng được 90 ngày. Chia sẻ một dự án cũng tính là một lượt. Lượt xem và bình luận thì không giới hạn.",
+					"Grip không có bộ đếm cho 25 lượt đó. Chúng tôi bỏ đi để không ai phải cân nhắc xem một bản quay có đáng chia sẻ không. Nếu bạn dùng hết thật, link của bạn vẫn xem được, và Grip cho biết từ ngày nào bạn lại tải lên được.",
+					"Link không có mật khẩu, và lượt xem chỉ là một con số, không có tên ai. Trình chỉnh sửa cho biết có bao nhiêu bình luận, nhưng muốn đọc thì bạn mở trang. Còn nếu bạn tự sửa video, “Link mới” cho bạn một địa chỉ mới. Chỉ agent mới đặt được video mới vào địa chỉ cũ."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Người kia có phải đăng ký không?",
+				"answer": "Không, xem hay bình luận đều không cần. Chỉ có bạn phải đăng nhập."
+			},
+			{
+				"question": "Gửi link rồi có thu lại được không?",
+				"answer": "Được. Mở “Chia sẻ” trong trình chỉnh sửa rồi bấm “Xóa link”."
+			},
+			{
+				"question": "Tôi cần link lâu hơn 90 ngày thì sao?",
+				"answer": "Bản quay vẫn nằm trên máy Mac của bạn, nên bạn cứ tạo một link mới từ đó. Với thứ phải ở trên mạng nhiều năm, hãy xuất tệp rồi đặt lên trang web của bạn."
+			},
+			{
+				"question": "Có chia sẻ được mà không tải gì lên không?",
+				"answer": "Được. “Sao chép”, trên tấm thẻ, đưa một MP4 [dưới 20 MB](features/file-size) vào bảng nhớ tạm, và bạn muốn dán vào đâu thì dán."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"guides/screen-recorders-with-share-links",
+			"use/send-a-private-link"
+		],
+		"audiences": ["designers", "remote-teams", "product-managers", "sales", "privacy-first-teams"],
+		"others": ["links"]
+	},
+	"private-by-design": {
+		"title": "Thứ gì ở lại máy Mac của bạn, thứ gì thì không",
+		"description": "Quay màn hình Mac không cần mạng, không cần tài khoản để quay hay chỉnh sửa. Xem thứ gì lên mạng, vào lúc nào, và cách tắt telemetry.",
+		"lede": "Bên bảo mật muốn biết các bản quay đi đâu, và muốn câu trả lời gói trong một dòng. Đây: bản quay ở lại chiếc máy Mac đã quay nó cho đến khi có người chia sẻ. Grip quay, chỉnh sửa, làm phụ đề (tiếc là không làm được với tiếng Việt) và xóa nền ngay tại đó. Grip có lên mạng cho vài việc khác, và việc nào cũng nằm trong bảng bên dưới.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Cần tắt những gì",
+				"body": [
+					{
+						"steps": [
+							"Nhấn `⌘,` trong Grip để mở Cài đặt.",
+							"Tắt “Gửi số liệu sử dụng”.",
+							"Bỏ qua bước đăng nhập. Bạn chỉ cần đăng nhập để tạo link."
+						]
+					},
+					{
+						"list": [
+							"**Để không gửi đi dù chỉ một con số**, đặt `DO_NOT_TRACK=1` trước khi Grip mở lần đầu tiên. Grip gửi số liệu cho đến khi bạn nói không.",
+							"**Một dòng trong shell profile** chỉ có tác dụng khi bạn mở Grip từ chính shell đó. Nếu bạn mở từ Dock, hãy đặt biến cho cả phiên đăng nhập hoặc dùng công tắc.",
+							"**Phụ đề cần tải xuống một lần.** Mô hình nhận dạng giọng nói nặng khoảng 670 MB và được tải về khi bạn chép lời lần đầu. Sau đó, ngồi trên máy bay cũng làm được phụ đề."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Dành cho ai",
+				"body": [
+					{
+						"list": [
+							"[**Nhóm không được tải gì lên mạng**](for/privacy-first-teams). Bạn phát 40 máy Mac và không muốn mở Cài đặt trên từng máy. Lúc chuẩn bị máy, đặt `DO_NOT_TRACK=1` cho phiên đăng nhập, và không máy nào gửi số liệu sử dụng.",
+							"[**Lập trình viên**](for/developers). Chuyện này thì bạn không cần tin lời một trang web. Code nằm [trên GitHub](https://github.com/bestboystudio/grip), và `electron/usage.ts` là tệp gửi số liệu. Cứ bắt đầu từ đó.",
+							"[**Nhóm hỗ trợ khách hàng**](for/support). Trong bản quay có địa chỉ của một khách hàng. Bạn [che địa chỉ](features/video-blur) rồi cắt video ngay trên laptop của bạn, và không có bản sao nào trên cloud để ghi thêm vào danh sách những nơi giữ dữ liệu của họ.",
+							"[**Giáo viên**](for/teachers). Bạn quay tờ bài tập rồi đặt tệp lên ổ đĩa của trường. Vậy là 28 học sinh không phải lập thêm tài khoản, và một giáo viên cũng không."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Thứ gì lên mạng, và vào lúc nào",
+				"body": [
+					{
+						"table": {
+							"head": ["Thứ gì", "Khi nào", "Đi đâu"],
+							"rows": [
+								["Kiểm tra bản cập nhật, kèm một ID ngẫu nhiên, và tải bản cập nhật", "Khi mở Grip, rồi khoảng bốn tiếng một lần", "`github.com`"],
+								["Mô hình nhận dạng giọng nói", "Một lần, khi bạn hoặc agent chép lời lần đầu", "`huggingface.co`"],
+								["Số liệu sử dụng", "Trong lúc bạn dùng Grip, trừ khi bạn đã tắt", "`bestboy.dev`"],
+								["Tài khoản của bạn", "Khi bạn đăng nhập hoặc đăng xuất, và mỗi lần bạn mở một bản quay trong trình chỉnh sửa khi đang đăng nhập", "`bestboy.dev`"],
+								["Video hoặc dự án bạn chia sẻ, kèm tiêu đề và một khung hình", "Khi bạn hoặc agent tạo link. Nếu bị ngắt giữa chừng, Grip tải lên tiếp trong lần mở tới", "`bestboy.dev`"],
+								["Thay đổi của một link, cùng lượt xem và số bình luận", "Khi bạn thay đổi ai xem được, xóa link hoặc mở “Chia sẻ”", "`bestboy.dev`"],
+								["Bình luận trên một link", "Khi agent của bạn đọc hoặc trả lời", "`bestboy.dev`"],
+								["Dự án người khác gửi cho bạn", "Khi bạn mở link của họ trong Grip", "Địa chỉ trong link của họ"],
+								["Trang web mà agent của bạn quay", "Trong lúc quay", "Chính trang đó"]
+							]
+						}
+					},
+					"Số liệu sử dụng là những con số đếm. Có cái cho biết một lần quay đã xong, dài bao lâu và có bật camera không. Có cái cho biết bạn đã xuất một GIF. Grip cũng đếm số ngày bạn dùng Grip và các bước thiết lập bạn đã đi đến. Đi kèm là phiên bản của Grip và macOS, cùng tài khoản của bạn nếu bạn đã đăng nhập, hoặc một ID ngẫu nhiên nếu chưa. Tên tệp, đường dẫn và những gì có trong hình thì không gửi.",
+					"Khi bạn tắt, Grip gửi con số cuối cùng để báo là bạn đã tắt, không kèm ID, rồi ID bị xóa.",
+					"Bản cập nhật thì không có công tắc, và `DO_NOT_TRACK` cũng không chặn được. Chúng tôi thà nói ở đây còn hơn để bạn tự tìm thấy trong log của tường lửa.",
+					"Báo cáo sự cố nằm trong một thư mục trên máy Mac của bạn, và Grip không bao giờ gửi đi. Nếu bạn kết nối một agent, agent nói chuyện với Grip ngay trên máy Mac của bạn. Còn ứng dụng của agent gửi gì về cho hãng làm ra nó là chuyện giữa bạn và họ."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Hoàn toàn không có mạng thì có dùng được không?",
+				"answer": "Được, để quay, chỉnh sửa và xuất. Nếu muốn có phụ đề, hãy tải mô hình nhận dạng giọng nói lúc còn mạng. Link thì dĩ nhiên cần kết nối."
+			},
+			{
+				"question": "Chính xác thì tệp của tôi nằm ở đâu?",
+				"answer": "Bản quay nằm trong `~/Movies/Grip`. Grip còn giữ một trăm ảnh chụp gần nhất của bạn trong thư mục riêng ở Application Support, cùng bản gốc của những ảnh bạn đã vẽ lên."
+			},
+			{
+				"question": "Còn video tôi đã chia sẻ thì sao?",
+				"answer": "Video nằm trên bestboy.dev, và link dùng được 90 ngày hoặc đến khi bạn xóa. Nếu bạn chia sẻ dự án thì bản quay gốc cũng đi theo. Trang [Link chia sẻ](features/share-links) ghi chi tiết."
+			},
+			{
+				"question": "Xóa nền có dùng đến máy chủ không?",
+				"answer": "Không. macOS tự tìm được người trong hình, và Grip dùng chính khả năng đó."
+			},
+			{
+				"question": "Grip chạy trên máy nào?",
+				"answer": "Máy Mac dùng chip Apple, macOS 15 trở lên. Miễn phí và mã nguồn mở."
+			}
+		],
+		"related": [
+			"use/record-what-cannot-leave",
+			"guides/screen-recorders-that-keep-video-on-your-mac",
+			"glossary/on-device"
+		],
+		"audiences": ["privacy-first-teams", "developers", "support", "teachers"],
+		"others": ["storage"]
+	}
+}

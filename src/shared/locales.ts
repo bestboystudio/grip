@@ -41,7 +41,7 @@ export const DEFAULT_LOCALE: Locale = 'en'
 /** The languages the app speaks, but whose site pages, README, and guide are not translated yet.
  *  ponytail: a list by hand. A code leaves it in the change that adds its pages and docs, and the list and its readers go
  *  when it is empty. */
-export const APP_ONLY: readonly Locale[] = ['bg', 'et', 'hr', 'id', 'lt', 'lv', 'mt', 'sk', 'sl', 'vi']
+export const APP_ONLY: readonly Locale[] = []
 
 /** The flag emoji for a region code such as PL. */
 export const flag = (region: string) =>

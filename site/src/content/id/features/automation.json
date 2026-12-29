@@ -1,0 +1,244 @@
+{
+	"agent-demos": {
+		"title": "Agenmu merekam sendiri perubahan yang dia buat",
+		"description": "Agen AI-mu bisa merekam demo aplikasi web buatanmu. Grip itu server MCP, dan record_demo mengeklik halamannya sampai selesai, lalu membuat MP4 dan GIF.",
+		"lede": "Pull request-nya bilang filternya sudah lebih baik. Untuk tahu apa maksudnya, kamu menghentikan pekerjaanmu, checkout branch-nya, lalu menjalankan aplikasinya. Atau suruh agen yang menulisnya menunjukkannya kepadamu. Minta demo, dan dia memakai `record_demo` dari Grip untuk membuka halamannya, mengeklik filter yang baru, lalu menyerahkan MP4 dan GIF.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Cara memintanya",
+				"body": [
+					{
+						"steps": [
+							"Tambahkan Grip ke agenmu sekali saja. Baris yang perlu disalin ada di Pengaturan, di bagian Agen.",
+							"Pastikan aplikasimu sedang berjalan, misalnya di localhost.",
+							"Minta: “Rekam filter yang baru dengan Grip, lalu taruh videonya di pull request.”",
+							"Tonton dulu sebelum orang lain menontonnya."
+						]
+					},
+					"Untuk Claude Code, barisnya ini:",
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					{
+						"list": [
+							"**Satu demo, satu hal saja.** Sebuah demo bisa berisi sampai 30 langkah, dan untuk satu perubahan, setengah menit sudah lebih dari cukup.",
+							"**Ada yang diperbaiki setelah review?** Beri agenmu link demo yang pertama. Video barunya masuk ke link yang sama, jadi pull request-nya tidak perlu komentar baru.",
+							"**Langkah bisa diberi nama.** Di link-nya, nama itu jadi bab, misalnya “Filter menurut tanggal”.",
+							"**Zoom mengikuti pengaturanmu.** Demonya di-zoom kalau [zoom otomatis](features/auto-zoom) aktif di Pengaturan, dan zoom itu mati sampai kamu mengaktifkannya. Awalnya diatur ke “Halus”, dan dengan itu halaman berukuran standar, 1440 × 900, tampil utuh tanpa zoom. “Seimbang” memperbesar sampai 1.3×, dan “Dekat” sampai 1.65×. Kalau zoom otomatis mati, kamu tetap bisa meminta agenmu menambahkan zoom dan mengekspor videonya sekali lagi."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Cocok untuk siapa",
+				"body": [
+					{
+						"list": [
+							"[**Coding dengan agen AI**](for/agents). Agennya bilang sudah selesai. Kamu menonton filternya bekerja selama dua belas detik, lalu membaca diff-nya, dan kamu masih di chat yang sama.",
+							"[**Developer**](for/developers). Kamu sedang tenggelam di file lain. Halaman yang direkam tidak pernah muncul di layarmu, dan demonya punya kursor sendiri, jadi kursormu tetap di tempat kamu meninggalkannya.",
+							"[**Maintainer open source**](for/open-source-maintainers). Orang yang belum pernah kamu kenal mengirim date picker baru. Di paling atas ada klip, dan kamu bisa melihat tampilan minggunya salah sebelum checkout satu baris pun.",
+							"[**Tester dan QA**](for/qa). Demonya berupa daftar: klik ini, ketik itu, tunggu “Tersimpan”. Setelah diperbaiki, agennya menjalankan daftar yang sama, dan kamu punya dua video dengan langkah yang sama untuk dibandingkan."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Cara kerja di balik layar",
+				"body": [
+					"Grip membuka halamannya di jendela yang tidak pernah terlihat, dan mengambil gambarnya langsung dari sana. Desktop, pesan, dan tab-tabmu yang lain tidak mungkin ikut masuk, karena yang direkam memang bukan layarmu. Karena itu juga, izin Rekaman Layar & Audio Sistem tidak diperlukan.",
+					"Klik dan ketikannya input sungguhan. Kursornya bergerak seperti digerakkan tangan: tombol yang jauh butuh waktu lebih lama daripada yang dekat, dan jalurnya sedikit melengkung. Kecepatan mengetiknya sekitar dua belas huruf per detik, dengan irama yang tidak terlalu rata.",
+					"Sebelum mengeklik, Grip men-scroll sampai tombolnya terlihat, lalu menunggu sampai tidak ada yang menutupinya dan tombolnya diam. Kalau itu makan waktu lebih dari 10 detik, demonya berhenti. Agenmu mendapat langkahnya, alasannya, dan gambar halamannya, dan Grip tidak menyimpan apa pun dari rekaman itu. Kalau semuanya lancar, agenmu mendapat satu frame untuk setiap langkah, jadi dia bisa melihat apa yang barusan dia rekam.",
+					"Setiap demo dimulai dalam keadaan belum login, karena jendelanya selalu melupakan cookie-nya. Kalau aplikasimu butuh login, login itu jadi bagian dari langkah-langkahnya, jadi buatkan akun tes.",
+					"Yang bisa direkam dengan cara ini hanya halaman web. Aplikasi Mac, desktop, atau HP tetap harus kamu rekam sendiri. Demonya juga tidak bersuara, tapi hasilnya proyek Grip biasa, jadi bisa kamu buka dan [isi narasinya](features/voiceover)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Agen apa saja yang bisa melakukannya?",
+				"answer": "Claude Code, Codex, Grok Build (sebelumnya Cursor), dan aplikasi lain yang mendukung [MCP](glossary/mcp-server). Kalau agenmu hanya punya shell, dia bisa menjalankan [perintah grip](features/automation)."
+			},
+			{
+				"question": "Apakah videonya masuk ke internet?",
+				"answer": "Hanya kalau kamu minta link, dan untuk itu kamu harus masuk ke akunmu di Grip. Tanpa link, kamu dapat dua file di Mac-mu, di folder ekspormu yang terakhir, atau di Desktop kalau kamu belum pernah mengekspor."
+			},
+			{
+				"question": "Bagaimana kalau halamannya bertanya “Kamu yakin?”",
+				"answer": "Kalau itu kotak dialog dari browser, jawabannya tidak, dan kotaknya tidak pernah terlihat di video. Dialog yang jadi bagian dari halamanmu berfungsi seperti tombol lainnya."
+			},
+			{
+				"question": "Apa saja yang dibutuhkan?",
+				"answer": "Mac dengan Apple silicon dan macOS 15 atau lebih baru. Grip gratis dan open source."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "features/agent-editing"],
+		"audiences": ["agents", "developers", "open-source-maintainers", "qa"]
+	},
+	"agent-editing": {
+		"title": "Minta agenmu memotong videonya",
+		"description": "Edit rekaman layar dengan Claude atau agen AI lain di Mac. Lewat MCP, agenmu menghapus “um”, memberi zoom dan subtitle, dan tiap putaran bisa diurungkan.",
+		"lede": "Sebenarnya kamu tidak berniat mengedit rekaman itu. Dari Selasa file-nya menganggur di sana, dengan sebelas “um” dan satu bagian panjang yang isinya cuma menunggu halaman dimuat. Jadi bilang ke agenmu: hapus “um”-nya, zoom ke tombol ekspor, tambahkan subtitle. Editannya masuk ke editor yang terbuka sambil kamu menonton, dan `⌘Z` mengurungkan satu putaran sekaligus. (Ucapan bahasa Indonesia belum bisa ditranskripsi.)",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Di terminal, agen diminta menghapus kata pengisi dari sebuah proyek Grip, memberi zoom pada satu klik, dan mengaktifkan subtitle. Di editor di sebelahnya, potongan dan zoom-nya muncul di timeline, lalu video yang sudah jadi diputar.",
+			"caption": "Permintaannya di kiri. Timeline di kanan menurutinya."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Cara menyerahkannya",
+				"body": [
+					{
+						"steps": [
+							"Tambahkan Grip ke agenmu sekali saja. Baris yang perlu disalin ada di Pengaturan, di bagian Agen.",
+							"Buka rekamannya di editor Grip, dan biarkan terbuka.",
+							"Bilang apa yang kamu mau: “Hapus semua ‘um’, pendekkan jedanya, zoom ke tombol ekspor, dan tambahkan subtitle.”",
+							"Putar hasilnya. Kalau kurang cocok, tekan `⌘Z`, atau bilang apa yang harus diubah.",
+							"Minta MP4-nya atau link."
+						]
+					},
+					{
+						"list": [
+							"**Kalau punya naskah, berikan.** Subtitle-nya akan sama persis dengan naskah itu, sampai ke nama dan komanya.",
+							"**Tunjuk dengan kata-katamu.** “Zoom waktu aku menyebut harga” sudah cukup. Agenmu tahu waktu setiap kata, dan tahu letak setiap klik.",
+							"**Subtitle pertama butuh waktu lebih lama.** Grip mengunduh model transkripsinya satu kali, sekitar 670 MB, dan setelah itu subtitle ditulis di Mac-mu."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Cocok untuk siapa",
+				"body": [
+					{
+						"list": [
+							"[**Coding dengan agen AI**](for/agents). Kamu mengetik satu baris soal “um” dan tombol ekspor, lalu kembali ke kodemu. Begitu kamu menengok lagi, klipnya sudah dipotong.",
+							"[**Solo founder**](for/founders). Klip untuk changelog diedit sementara kamu membalas email. Ada satu potongan yang kamu benci, jadi kamu minta bagian itu dikembalikan, dan bagian itu masih ada, karena rekamannya tidak pernah berubah.",
+							"[**Product manager**](for/product-managers). Ada sembilan komentar di link-nya, dan tiga di antaranya soal salah ketik yang sama di subtitle. Agenmu membaca semuanya, membetulkan subtitle-nya, membagikan versi yang baru, dan membalas satu per satu.",
+							"[**Kreator video**](for/creators). Kamu membaca dari naskah, tapi subtitle-nya tetap saja menulis nama tamumu dengan dua ejaan. Tempel naskahnya, dan semua subtitle memakai ejaan yang sama."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Cara kerja di balik layar",
+				"body": [
+					"Agen bilang apa yang dia mau, dan Grip yang memikirkan caranya. “Hapus semua ‘um’” menjalankan kode yang sama dengan tombol di tab Transkrip. Kalau sebuah potongan akan berakhir di tengah kata, potongan itu digeser ke tepi kata tersebut.",
+					"Kami membaginya begitu supaya model kecil punya lebih sedikit peluang untuk salah. Dia tidak perlu menghitung kata untuk menemukan sebuah “um”. Untuk potongan atau zoom yang dia tentukan sendiri, detiknya tetap dia yang memilih. [Kami menulis soal ini di blog](blog/small-models-make-the-same-video).",
+					"Setelah setiap putaran, Grip menjawab dengan apa yang masih salah: zoom yang terlalu singkat untuk dibaca, atau kamera yang masih bergerak saat ada potongan. Perbaikannya tertulis tepat di sebelahnya, dan agenmu bisa langsung mengirimnya balik. Dia juga bisa meminta frame mana pun dari video jadinya dan memeriksa pekerjaannya sendiri.",
+					"Semua editan dalam satu putaran masuk bersamaan. Kalau satu saja tidak masuk akal, tidak ada yang dijalankan, dan agenmu diberi tahu editan yang mana.",
+					"Jangan lupa, biarkan editornya terbuka. Kalau proyeknya tertutup, agenmu menulis langsung ke file-nya, dan nanti tidak ada yang bisa diurungkan dengan `⌘Z`.",
+					"Agenmu bisa memotong, mengubah kecepatan, memberi zoom, dan mengurus subtitle. Wallpaper, musik, mask, dan tata letak kamera tetap urusanmu. Dan dia tidak punya cara untuk menghapus rekaman."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Apakah rekamanku dikirim ke perusahaan AI?",
+				"answer": "Grip memberi agenmu transkrip, klik-klikmu, dan frame yang dia minta, lalu aplikasi agen itu mengirimkannya ke modelnya. Kalau layar itu tidak boleh dilihat orang luar, edit sendiri saja."
+			},
+			{
+				"question": "Agen apa saja yang bisa dipakai?",
+				"answer": "Claude Code, [Claude Desktop](agents/claude-desktop), Codex, Grok Build (sebelumnya Cursor), dan aplikasi lain yang mendukung [MCP](glossary/mcp-server)."
+			},
+			{
+				"question": "Bisakah agenku merekam layarku?",
+				"answer": "Tidak, yang menekan tombol rekam tetap kamu. Satu-satunya yang bisa dia rekam sendiri adalah [halaman web](features/agent-demos)."
+			},
+			{
+				"question": "Perlu akun Grip?",
+				"answer": "Untuk mengedit dan mengekspor, tidak. Kamu baru perlu masuk kalau mau link, atau kalau agenmu harus membalas komentar di sebuah link."
+			},
+			{
+				"question": "Bisa dipakai di Mac apa?",
+				"answer": "Mac dengan Apple silicon dan macOS 15 atau lebih baru. Grip gratis, dan biaya agenmu tergantung pembuatnya."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "agents/claude-desktop", "blog/small-models-make-the-same-video"],
+		"audiences": ["agents", "founders", "product-managers", "creators"]
+	},
+	"automation": {
+		"title": "Jalankan Grip dari skrip, Raycast, atau shell",
+		"description": "Perekam layar Mac dengan command line. Perintah grip merekam halaman web dari file JSON, dan URL grip:// membuka perekamnya dari Raycast.",
+		"lede": "Halaman yang sama, sembilan klik yang sama, di setiap rilis. Di rilis keempat kamu mengeklik sedikit lebih cepat, dan di rilis keenam satu langkah terlewat. Tulis saja kliknya sekali. Perintah `grip` merekamnya dari sebuah file di repository-mu, dan link `grip://` membuka perekamnya dari Raycast, Pintasan, atau rencana tes.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Yang perlu diketik",
+				"body": [
+					"Perintahnya sudah ikut bersama aplikasinya. Yang ini menampilkan apa saja yang bisa dilakukan:",
+					{ "code": "/Applications/Grip.app/Contents/Resources/grip" },
+					{
+						"steps": [
+							"Buat link ke perintah itu di `PATH`-mu, supaya kamu cukup mengetik `grip`.",
+							"Simpan halaman dan kliknya sebagai `demo.json`.",
+							"Jalankan `grip record_demo < demo.json`.",
+							"Ambil lokasi file MP4 dan GIF-nya dari jawaban yang muncul."
+						]
+					},
+					"Contoh `demo.json` yang kecil:",
+					{ "code": "{\n  \"url\": \"http://localhost:5173\",\n  \"steps\": [\n    { \"type\": \"Ship it\", \"into\": \"#task\", \"say\": \"Add a task\" },\n    { \"click\": \"text=Add task\" },\n    { \"wait\": \"text=\\\"Ship it\\\"\" }\n  ]\n}" },
+					"Link-nya bisa ditaruh di mana saja yang bisa membuka URL. Di shell, pakai `open`:",
+					{ "code": "open \"grip://record?mode=area\"\nopen \"grip://stop\"\nopen \"grip://open?path=/Users/me/Movies/Demo.grip\"" },
+					{
+						"list": [
+							"**`grip://record` membuka overlay.** Untuk mulai, kamu tetap harus menekan `↩︎`. Mode-nya bisa `area`, `window`, `display`, atau `device`, dan tanpa mode, yang dipakai adalah mode terakhirmu.",
+							"**`grip://stop` menghentikan rekaman,** sama seperti shortcut-mu."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Cocok untuk siapa",
+				"body": [
+					{
+						"list": [
+							"[**Developer**](for/developers). Skrip rilisnya merekam versi yang baru. Ada yang mengganti nama tombolnya, jadi langkah 3 tidak menemukannya, dan skripnya berhenti dengan error. Lebih baik ketahuan di situ daripada di catatan rilis.",
+							"[**Coding dengan agen AI**](for/agents). Agenmu punya shell, tapi tidak punya MCP. Dia menjalankan `grip get_project`, membaca JSON-nya, lalu mulai memotong.",
+							"[**Tester dan QA**](for/qa). Dulu langkah 1 di rencana tes menjelaskan mode mana yang harus dipilih. Sekarang isinya link dengan `mode=window` di dalamnya. Orang tinggal mengekliknya, lalu merekam.",
+							"[**Maintainer open source**](for/open-source-maintainers). Demo di README-mu adalah file JSON di sebelah kodenya. Toolbar-nya berubah, kamu menjalankan perintahnya lagi, dan ada GIF baru untuk ditaruh di sana."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Cara kerja di balik layar",
+				"body": [
+					"`grip` itu skrip shell pendek di dalam aplikasinya. Skrip ini meneruskan panggilanmu ke Grip lewat jalur yang sama dengan panggilan dari agen, jadi tool keduanya sama. Yang dipakai hanya yang sudah ada di setiap Mac, dan kamu tidak butuh Node.",
+					"Kalau Grip belum berjalan, perintahnya menyalakan Grip di bar menu dan menunggunya sampai 20 detik. Tidak ada jendela yang terbuka.",
+					"Perintahnya mencetak jawabannya, lalu datanya sebagai JSON. Gambar disimpan di folder sementara, dan kamu mendapat lokasinya. Exit code-nya 0 kalau panggilannya berhasil, 1 kalau gagal, dan 2 kalau ada salah ketik di JSON-mu.",
+					"Ada satu hal yang bakal menjebakmu di skrip. Sebuah panggilan tidak pernah lebih lama dari 45 detik, karena aplikasi agen berhenti menunggu setelah sekitar satu menit. Demo yang lebih panjang menjawab dengan `id` dan status `running`, dan itu exit code 0 juga. Panggil `grip export_status` dengan `id` itu sampai statusnya `done`.",
+					"Baca juga lokasi file dari jawabannya. Ekspor tidak pernah menimpa file yang sudah ada, jadi `Demo.mp4` yang kedua mendapat nomor.",
+					"Tidak ada perintah yang bisa merekam layarmu tanpa ada orang di depannya. `record_demo` merekam halaman web, dan `grip://record` menunggumu."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Bisakah link di sebuah situs memulai rekaman?",
+				"answer": "Tidak. Paling jauh, `grip://record` hanya membuka overlay. Tidak ada yang direkam sampai kamu menekan `↩︎`."
+			},
+			{
+				"question": "Bagaimana cara memasangnya di Raycast?",
+				"answer": "Simpan link `grip://` di sana, lalu beri hotkey. [Panduan ini](guides/how-to-start-a-screen-recording-from-raycast) memuat langkah-langkahnya."
+			},
+			{
+				"question": "Bisa berjalan di server build Linux?",
+				"answer": "Tidak. Yang dibutuhkan adalah Mac dengan Apple silicon, macOS 15 atau lebih baru, dan Grip yang sudah terinstal."
+			},
+			{
+				"question": "Bisa memotong dan mengekspor juga?",
+				"answer": "Bisa. Semua yang bisa dilakukan agen ada perintahnya, misalnya `grip export_project`. [Halaman tentang mengedit lewat agen](features/agent-editing) menunjukkan apa saja yang bisa dipotong."
+			}
+		],
+		"related": ["guides/how-to-start-a-screen-recording-from-raycast", "guides/how-to-record-a-web-demo-from-the-terminal", "features/agent-demos"],
+		"audiences": ["developers", "agents", "qa", "open-source-maintainers"]
+	}
+}

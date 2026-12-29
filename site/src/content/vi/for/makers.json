@@ -1,0 +1,512 @@
+{
+	"agents": {
+		"title": "Dành cho người code cùng agent",
+		"description": "Ứng dụng chụp và quay màn hình Mac cho người code với AI. Vẽ mũi tên để agent thấy đúng chỗ, rồi bảo nó quay demo thứ nó vừa làm.",
+		"lede": "Agent dời nhầm nút. Bạn gõ “cái kia cơ”, thế là nó dời luôn cả cái kia, và giờ bạn ngồi tả từng cái nút như luật sư soạn hợp đồng. Cho nó xem màn hình đi. Nhấn phím tắt, kéo một khung, vẽ mũi tên đến cái nút, nhấn `⌘C`, rồi dán ảnh vào khung chat bằng `⌘V`. Và khi nó báo đã xong, bảo nó quay video thứ nó vừa làm.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Một lịch tuần có hai mũi tên vẽ lên. Mũi tên đỏ ngắn chỉ vào sự kiện Design review, còn mũi tên xanh dương dài uốn cong lên, vòng qua Farmers market để đến Launch day.",
+			"caption": "Dùng hai màu, và “dời cái đỏ, để yên cái xanh” là đủ thành một tin nhắn."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Cho agent xem gì, nhờ agent làm gì",
+				"body": [
+					{
+						"list": [
+							"**Agent sửa nhầm chỗ.** Nhấn `A` rồi [kéo mũi tên](features/arrow) đến đúng cái bạn đang nói. [Cả quy trình](use/show-your-agent) chỉ có bốn bước.",
+							"**Có hai chỗ sai, mà một chỗ chưa gấp.** Nhấn `R` để vẽ [một khung](features/markup) quanh chỗ gấp, rồi nhấn `T` và gõ “cái này trước” ngay bên cạnh.",
+							"**Có khách hàng lọt vào ảnh.** Nhấn `B` để [che cái tên](features/pixelate) trước khi sao chép, vì thứ bạn dán vào cũng được gửi đến mô hình. Còn mật khẩu thì đừng để lọt vào khung.",
+							"**Agent báo đã xong.** Đòi xem video. Nó bấm qua chỗ vừa đổi trong ứng dụng web của bạn rồi [đưa video vào pull request](use/pull-request-demo).",
+							"**Cả nhóm đã bình luận trên video đó.** Agent [đọc được bình luận, sửa trang rồi trả lời](use/agent-answers-comments). Nhớ bảo nó cho bạn xem câu trả lời trước.",
+							"**Bạn tự quay một video, mà nó dài quá.** Nói cho agent biết [cần cắt chỗ nào](use/agent-edits-your-video), rồi nhìn từng chỗ cắt hiện ra trong trình chỉnh sửa đang mở."
+						]
+					}
+				]
+			},
+			{
+				"id": "words",
+				"title": "Gõ gì bên dưới ảnh",
+				"body": [
+					"Mũi tên chỉ ra chỗ nào, còn muốn làm gì thì bạn vẫn phải nói. “Đổi cái này sang xanh dương” là đủ, vì agent thấy được đó là cái nào. Gõ “sửa cái này đi” thì nó phải đoán xem bạn khó chịu điều gì.",
+					"Chừa lại một phần trang xung quanh chỗ đó. Có một tiêu đề hay một cái nhãn, agent mới biết phải tìm gì trong code.",
+					"Nếu là chuyện một cái menu cứ bấm ra ngoài là đóng, mở menu trước rồi hẵng nhấn phím tắt. Màn hình đóng băng [khi menu vẫn đang mở](guides/how-to-screenshot-an-open-menu-on-mac).",
+					"Thông báo lỗi nào sao chép được thì dán thẳng dạng chữ, dán đủ cả. Ảnh để dành cho những gì không sao chép được."
+				]
+			},
+			{
+				"id": "film",
+				"title": "Khi agent cầm máy quay",
+				"body": [
+					"Grip là [một MCP server](glossary/mcp-server), nên agent dùng Grip như mọi công cụ khác của nó. Với [Claude Code](agents/claude-code), bạn thêm Grip bằng một dòng:",
+					{
+						"code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp"
+					},
+					"[Codex](agents/codex) cũng có một dòng tương tự. [Grok Build](agents/cursor) (trước đây là Cursor) và [Devin Desktop](agents/windsurf) (trước đây là Windsurf) thì cần vài dòng JSON. Nếu agent của bạn chỉ có shell, [lệnh `grip`](features/automation) có đủ những công cụ đó.",
+					"Rồi nhờ nó: “Dùng Grip quay cái form mời vừa làm xong, rồi đưa link vào pull request.” Agent [viết các bước](features/agent-demos), còn Grip quay trong một cửa sổ bạn không nhìn thấy, nên bạn cứ làm việc tiếp. Bạn nhận được MP4 và GIF, thêm cả link nếu Grip đã đăng nhập.",
+					"Nếu làm một demo mất hơn 45 giây, agent nhận được câu trả lời `running` và phải hỏi lại. Nó báo xong mà không thấy video đâu thì bảo nó hỏi lại.",
+					"Bảo nó lưu luôn các bước vào repository. Lần tới đổi giao diện, [bạn chạy tệp đó](use/refresh-a-demo) là được, không cần đến agent."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Nên biết trước khi dùng Grip",
+				"body": [
+					"Grip không cho agent xem màn hình của bạn. Grip quay trang web giúp agent, còn lại thì bạn tự dán. Với ứng dụng Mac, Terminal hay điện thoại, bạn phải tự bấm quay.",
+					"Nhưng khi bạn đã kết nối, agent mở được những bản quay có sẵn trong Grip. Lời nói và khung hình nó đọc ở đó [được gửi đến mô hình của nó](features/agent-editing).",
+					"Demo nào cũng bắt đầu ở trạng thái chưa đăng nhập. Nếu ứng dụng của bạn cần đăng nhập, hãy đưa agent một tài khoản thử nghiệm.",
+					"Diff thì bạn vẫn phải đọc. Video chỉ cho bạn biết đã đáng đọc hay chưa.",
+					"Và link không dùng mãi được. Sau 90 ngày, link ngừng hoạt động, và trong giai đoạn truy cập sớm của Grip, mỗi tháng bạn có 25 lượt tải lên. Thay đổi nhỏ thì GIF là đủ."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Dùng được với những agent nào?",
+				"answer": "Với ảnh chụp màn hình, agent nào nhận ảnh dán vào cũng được. Trong Terminal, phím dán có thể là `Ctrl+V`, như ở [Claude Code](agents/claude-code). Để quay và cắt, agent phải hỗ trợ MCP hoặc chạy được lệnh shell. [Trang này](agents) có cách thiết lập cho từng agent."
+			},
+			{
+				"question": "Grip có hỏi tôi trước khi quay không?",
+				"answer": "Grip thì không. Ứng dụng chạy agent của bạn có thể hỏi trước khi gọi Grip. Cú bấm nào cũng là bấm thật, nên xem kỹ địa chỉ trang rồi hẵng đồng ý."
+			},
+			{
+				"question": "Có cần tài khoản không?",
+				"answer": "Chỉ khi tạo link mới cần. Grip miễn phí, dùng cho công việc cũng vậy, và cần máy Mac dùng chip Apple, macOS 15 trở lên. Còn agent của bạn giá bao nhiêu là tùy hãng làm ra nó."
+			}
+		],
+		"related": [
+			"use/show-your-agent",
+			"features/agent-demos",
+			"agents"
+		]
+	},
+	"developers": {
+		"title": "Dành cho lập trình viên",
+		"description": "Phần mềm quay và chụp màn hình Mac cho lập trình viên. Quay demo code, quay bug hoặc pull request, rồi dán thẳng vào chỗ cần.",
+		"lede": "Phần mô tả pull request đã sang đoạn thứ ba, mà bạn vẫn đang giải thích đó là cái menu thả xuống nào. Quay thành video thì chỉ dài bốn giây. Với Grip, bạn nhấn phím tắt, kéo một khung, mở menu ra, rồi dán video vào chỗ của ba đoạn văn kia. Phần còn lại của trang này nói về việc tệp nào đặt ở đâu.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "capture",
+			"alt": "Một ứng dụng web đóng băng dưới lớp phủ của Grip. Một khung đỏ đánh dấu ô nhập trong biểu mẫu, một mũi tên kèm ghi chú chỉ vào nút Create project, và một cột công cụ vẽ nằm cạnh vùng chọn.",
+			"caption": "Màn hình đang đóng băng, và chưa có gì được sao chép. Vẽ trước đã."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Quay gì, rồi đặt vào đâu",
+				"body": [
+					"Tất cả chỉ cần [một phím tắt](features/one-shortcut), và đó có thể chính là `⇧⌘5` bạn đã quen. Kéo một khung, rồi nhấn `⌘C` để lấy ảnh hoặc `↩︎` để quay video. Nhấn lại phím tắt đó là dừng quay.",
+					{
+						"list": [
+							"**Bug trong code của người khác.** Tải lại trang rồi [làm nó hỏng ngay trong lúc quay](use/bug-report). Bấm **Sao chép** trên tấm thẻ nhỏ hiện ra sau khi quay, rồi dán MP4 vào issue.",
+							"**Một pull request to đùng.** Bật micrô, mở diff, rồi [vào thẳng tệp quan trọng](use/pull-request-walkthrough). `⌥⇧⌘D` đưa cho bạn cây bút để khoanh dòng đó lại.",
+							"**README.** Cửa sổ nhỏ, chữ to, chạy lệnh, bấm **GIF**. [Tệp](features/gif-export) luôn dưới 10 MB, và [trọn cách làm nằm ở đây](use/readme-gif), kèm luôn dòng Markdown cho nó.",
+							"**Một cái nút ghi sai chữ.** Cái này thì chụp màn hình. Nhấn `A` để kéo [mũi tên](features/arrow) đến cái nút, nhấn `T` để gõ chữ đúng ngay bên cạnh."
+						]
+					}
+				]
+			},
+			{
+				"id": "keys",
+				"title": "Người xem thấy gì khi bạn code",
+				"body": [
+					"Phím tắt bạn nhấn hiện lên [thành hình phím](features/keystrokes), khi bạn đã cấp cho Grip quyền System & App Protection Override (trước macOS 27 là Trợ năng, trước 27.3 là Điều khiển thiết bị và truy cập dữ liệu). Mở một tệp bằng `⌘P`, và chẳng ai phải hỏi bạn vừa làm thế nào. Chữ bạn gõ thì không có hình phím, và một chữ cái đứng một mình cũng tính là gõ chữ. Nên nếu bạn demo Vim, người xem sẽ thấy rất nhiều `Esc`, ngoài ra gần như chẳng có gì.",
+					"Build chậm thì trong trình chỉnh sửa, nhấn `C` ở chỗ bắt đầu và `C` ở chỗ kết thúc. Bấm chuột phải vào clip đó rồi đặt [Tốc độ](features/speed) thành 8×. Hai phút nhìn thanh tiến trình trôi qua trong mười lăm giây.",
+					"Trước khi gửi bất cứ thứ gì, xem có cửa sổ Terminal nào đang lộ token không. Trong ảnh chụp, `B` [che mosaic token đó](features/pixelate). Trong video, bạn [đặt mặt nạ lên nó](features/video-blur) trong trình chỉnh sửa. Rồi đằng nào cũng cứ đổi token."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Cái demo rồi sẽ phải quay lần nữa",
+				"body": [
+					"Nếu ứng dụng của bạn là trang web, các cú bấm có thể nằm luôn trong repository. Viết địa chỉ và các bước vào một tệp JSON, đưa [lệnh `grip`](features/automation) vào `PATH`, và lệnh sẽ quay trang đó trong một cửa sổ bạn không bao giờ thấy.",
+					{
+						"code": "grip record_demo < demos/invite.json"
+					},
+					"Bạn nhận được MP4 và GIF. Nếu có người đã đổi tên cái nút, lần chạy dừng lại và cho bạn biết đó là bước nào. [Bài hướng dẫn này](guides/how-to-record-a-web-demo-from-the-terminal) có cách thiết lập. Hoặc để [agent của bạn](features/agent-demos) viết các bước, đằng nào cái nút cũng do nó viết, rồi [đưa video vào pull request](use/pull-request-demo)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Những gì bạn vẫn phải viết ra",
+				"body": [
+					"Grip quay màn hình, cú bấm và phím bạn nhấn. Console và tab Network không có trong đó, trừ khi bạn mở sẵn chúng bên trong khung. Stack trace cũng dán dạng chữ nữa, vì chẳng ai sao chép được số dòng từ một video.",
+					"Xem dung lượng trước khi đính kèm video vào pull request. **Sao chép** chỉ hứa giữ dưới 20 MB, mà với repository dùng gói miễn phí của GitHub, [giới hạn là 10](guides/github-pull-request-video-size). Khi xuất từ trình chỉnh sửa, bạn [đặt mức 10](features/file-size) được.",
+					"Còn link chia sẻ là cho đợt review tuần này. Sau 90 ngày, nó ngừng hoạt động. Commit message thì không, nên lý do vì sao hãy viết vào đó."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Mở Grip từ Raycast hay từ script được không?",
+				"answer": "Được. `open \"grip://record?mode=window\"` mở lớp phủ để chọn chỗ quay, rồi bạn tự bấm quay. Không script nào lén cho Grip quay màn hình sau lưng bạn được. [Cách thiết lập với Raycast ở đây](guides/how-to-start-a-screen-recording-from-raycast)."
+			},
+			{
+				"question": "Code của tôi có bị tải lên không?",
+				"answer": "Chỉ khi bạn tạo link, hoặc một agent bạn đã kết nối tạo link. Quay, chỉnh sửa và xuất đều diễn ra trên máy Mac của bạn, còn **Sao chép** thì đặt một tệp vào bảng nhớ tạm."
+			},
+			{
+				"question": "Tôi tự build được không?",
+				"answer": "Được. Code nằm [trên GitHub](https://github.com/bestboystudio/grip) theo giấy phép AGPL-3.0, và bạn cần Node 24, Rust cùng bộ công cụ dòng lệnh của Xcode. Ứng dụng build sẵn cũng miễn phí, dùng cho công việc cũng vậy. Cách nào cũng cần máy Mac dùng chip Apple, macOS 15 trở lên."
+			}
+		],
+		"related": [
+			"use/pull-request-walkthrough",
+			"features/automation",
+			"guides/github-pull-request-video-size"
+		]
+	},
+	"founders": {
+		"title": "Dành cho solo founder",
+		"description": "Phần mềm quay màn hình Mac miễn phí cho indie hacker và startup. Tự làm video demo, clip lặp cho landing page và video hỗ trợ, không cần designer.",
+		"lede": "Từ hôm thứ Hai, bạn kiêm luôn cả phòng video. Chẳng ai hỏi bạn có muốn không. Trên landing page có một ô xám chừa sẵn cho demo, và cả tuần nay bạn cứ đi vòng qua nó. Quay sản phẩm một lần thôi, như lúc bạn cho bạn bè xem, và để zoom chạy theo cú bấm của bạn. Grip miễn phí, nên ít ra cũng không có hóa đơn nào phải lưu.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Một trang có danh sách các bản deploy. Con trỏ chuột lướt tới nút Deploy, khung hình tiến lại gần đúng lúc bấm, và một bản build mới ở đầu danh sách chuyển từ Building sang Ready.",
+			"caption": "Năm giây có người dùng một sản phẩm. Zoom tự động đang bật, nên không ai phải đặt cái zoom đó bằng tay."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Nên làm gì trước",
+				"body": [
+					"Bắt đầu từ cái ô xám, vì ngày nào cũng có người thấy nó. Làm đúng một việc trong ứng dụng rồi kết thúc ở màn hình lúc đầu, để [clip lặp lại được](use/landing-page-loop). Nếu trông hơi trống trải, vào tab Nền và đặt [một chiếc MacBook](features/device-frames) bao quanh.",
+					"Rồi đến video ra mắt. Bật [zoom tự động](features/auto-zoom) trong Cài đặt, vì mục này tắt cho đến khi bạn bật. Đi qua đúng cái việc mà sản phẩm của bạn sinh ra để làm, vừa bấm vừa nói. [Các bước ở đây](use/launch-video), từ cú bấm đầu tiên đến tệp hoàn chỉnh.",
+					"Cái tiếp theo thì chẳng phải marketing. Có người viết thư hỏi nút xuất nằm ở đâu, mà câu này bạn đã trả lời rồi. Quay lúc bạn tự làm, bấm **Sao chép** trên tấm thẻ nhỏ hiện ra sau khi quay, rồi [dán video vào thư trả lời](use/answer-a-ticket). Việc này không cần mở trình chỉnh sửa.",
+					"Tuần nào không ra mắt gì, [một ảnh chụp màn hình thứ bạn vừa làm](use/post-your-progress) cũng đủ thành một bài đăng."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Để trông như cùng một công ty",
+				"body": [
+					"Mấy video này sẽ ra đời cách nhau hàng tháng trời, và đến cái thứ ba thì bạn quên mất đó là màu xanh nào. Vậy nên khi cái đầu tiên trông đã ưng, vào tab Preset rồi bấm **Lưu kiểu hiện tại**. Trong menu ⋯ cạnh preset mới, chọn **Dùng cho bản quay mới**. Video tiếp theo mở đầu với đúng [hình nền, góc bo và bóng đổ](features/backgrounds) đó.",
+					"Feed nào cần video vuông hay dọc, [xuất chính bản quay đó theo tỷ lệ ấy](use/one-take-every-feed). Khung hình [theo con trỏ chuột](features/every-format), còn hai bên của bản quay ngang sẽ nằm ngoài khung. Nếu người xem phải thấy trọn cửa sổ, bấm **Cắt khung**, chọn tỷ lệ rồi chọn **Vừa khung**. Trong video dọc, cửa sổ sẽ nhỏ lại, nên nếu bên trong có chữ nhỏ, hãy đăng bản ngang."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Khi bạn cần ứng dụng khác, hoặc cần người",
+				"body": [
+					"Grip không có cảnh tiêu đề, không kèm sẵn nhạc, và không ghép được hai bản quay. Nếu muốn mở đầu bằng logo trên nền đen, bạn thêm vào sau bằng iMovie.",
+					"Grip cũng không bảo được bạn nên nói gì. Nếu ai xem sản phẩm của bạn cũng hỏi cùng một câu, hãy mở đầu video bằng câu trả lời.",
+					"Và đừng dựng trang web dựa vào [link chia sẻ](features/share-links). Trong giai đoạn truy cập sớm của Grip, link miễn phí, nhưng mỗi tháng bạn có 25 lượt tải lên và link nào cũng ngừng hoạt động sau 90 ngày. Tệp MP4 thì bạn tự host. Link hợp với nhà đầu tư muốn được [dẫn qua các con số tháng này](use/walk-investors-through-numbers)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Công ty dùng cũng miễn phí à?",
+				"answer": "Đúng vậy, dùng cho mục đích thương mại vẫn miễn phí. Không thuê bao, không watermark, và chỉ khi tạo link mới cần tài khoản. Grip cần máy Mac dùng chip Apple, macOS 15 trở lên. [Bài hướng dẫn này](guides/free-screen-recorders-mac) so sánh các phần mềm quay màn hình miễn phí cho Mac."
+			},
+			{
+				"question": "Sản phẩm của tôi là ứng dụng iPhone. Có dùng được không?",
+				"answer": "Dùng được, qua dây cáp. Bạn quay chính màn hình của điện thoại, sau đó [đặt khung iPhone bao quanh](use/show-your-iphone-app). Điện thoại không cho máy Mac biết bạn chạm vào đâu, nên zoom thì bạn tự thêm bằng tay."
+			},
+			{
+				"question": "Tôi chưa chỉnh sửa video bao giờ. Bắt đầu từ đâu?",
+				"answer": "Từ hai đầu. Kéo đầu clip đến chỗ bắt đầu có gì đó xảy ra, rồi làm y như vậy ở đầu kia. Nếu có câu nào ở giữa nói hỏng, [xóa nó trong bản chép lời](features/edit-by-transcript). Grip không chép lời tiếng Việt, nên nếu bạn nói tiếng Việt thì cắt câu đó trên timeline. Bước nào `⌘Z` cũng hoàn tác được."
+			}
+		],
+		"related": [
+			"use/launch-video",
+			"use/landing-page-loop",
+			"guides/free-screen-recorders-mac"
+		]
+	},
+	"designers": {
+		"title": "Dành cho designer",
+		"description": "Phần mềm quay màn hình Mac cho designer. Quay lúc đi qua prototype, nhận góp ý thiết kế ngay trên video, và đo đúng khoảng cách bị làm sai.",
+		"lede": "“Làm cho nó nổi bật hơn được không?” Đó là bình luận duy nhất dưới cái màn hình bạn chỉnh từng pixel một suốt cả buổi chiều. Bạn không cản được người ta viết câu đó. Nhưng bạn gửi được cho họ một video quay prototype, nơi mỗi bình luận gắn với một giây và chỉ thẳng được vào một điểm. Ít ra khi đó bạn biết “nó” là cái gì.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Một vùng chọn được kéo quanh một cửa sổ. Kính lúp tròn phóng to góc cửa sổ, và các đường màu xanh dương cho biết từ cửa sổ đến các cạnh của vùng chọn là bao nhiêu pixel.",
+			"caption": "Các đường màu xanh dương đếm khoảng trống quanh cửa sổ ngay lúc bạn kéo. Giữ `⇧` là hai bên bằng nhau."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Từ prototype đến bản build",
+				"body": [
+					"Muốn xin ý kiến, bật micrô rồi quay lúc bạn đi qua prototype. Đến chỗ bạn còn phân vân, nhấn `⌥⇧⌘D`, [khoanh nó lại](features/draw-while-recording) và hỏi luôn. Sau đó bấm **Link** trên tấm thẻ nhỏ hiện ra sau khi quay, rồi gửi [link](features/share-links) cho mọi người. [Trang này](use/design-review) có vài câu hỏi hiệu quả hơn “thấy sao?”.",
+					"Khi bản build về tay bạn mà có một cái card nằm cao quá, hãy đo. Nhấn phím tắt, kéo một khung, rồi kéo cạnh khung băng qua khoảng trống. [Một đường màu xanh dương](features/exact-area) đếm pixel giúp bạn. Trên màn hình Retina, [chia đôi con số](use/prove-a-layout-gap) rồi mới so với tệp thiết kế. Nhấn `T` để gõ con số ngay cạnh khoảng trống, nhấn `⌘C`, rồi dán vào ticket.",
+					"Nếu màn hình đó còn chưa có và mọi người đang họp online, nhấn `2` trong chế độ trình bày rồi [phác nó lên bảng trắng](use/sketch-on-a-blank-board)."
+				]
+			},
+			{
+				"id": "motion",
+				"title": "Khi chuyện nằm ở cách nó chuyển động",
+				"body": [
+					"Bạn muốn một menu chậm dần lại khi sắp dừng. Thứ bạn nhận được trông sai sai, mà chưa kịp nói sai ở đâu thì nó đã chạy xong. Quay lúc menu mở ra, cắt ngắn clip còn đúng nửa giây đó, rồi [phát ở 0.25×](use/catch-a-glitch). Giờ cả hai cùng thấy nó chậm dần hay dừng khựng lại.",
+					"Làm y như vậy với prototype của bạn, rồi đặt hai video vào cùng một ticket."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Cho slide và portfolio",
+				"body": [
+					"Một hình chữ nhật dọc trên slide thì là gì cũng được. Quay xong, chọn iPhone trong mục [Khung thiết bị](features/device-frames), và [nó thành chiếc điện thoại](use/show-your-iphone-app). Có cả iPad và MacBook, và phía sau thì bạn đặt được [ảnh nền của riêng bạn](features/backgrounds).",
+					"Nếu prototype chạy trên điện thoại thật, [nối điện thoại bằng dây cáp](features/record-iphone) rồi quay thẳng màn hình của nó. Chữ dễ đọc trong cửa sổ trình duyệt có khi bé tí trên điện thoại, và làm thế này thì khách hàng cũng thấy điều đó."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Việc gì vẫn thuộc về công cụ thiết kế",
+				"body": [
+					"Muốn biết người ta có tìm ra cái menu không, đưa họ prototype rồi ngồi xem. Video chỉ cho thấy là bạn tìm ra.",
+					"Grip đếm những gì trên màn hình và chưa từng thấy tệp thiết kế của bạn. Grip sẽ nói là 12, còn chuyện đáng lẽ phải là 16 thì bạn phải biết.",
+					"Các khung thiết bị đều nhìn thẳng từ phía trước, mỗi loại một mẫu. Muốn có chiếc laptop nghiêng nghiêng lơ lửng thì phải dùng công cụ 3D. Còn cây bút bạn dùng lúc quay thì màu đỏ. Trong trình chỉnh sửa, bạn ẩn được toàn bộ nét vẽ, nhưng không bỏ riêng một vòng khoanh được."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Màu có chuẩn không?",
+				"answer": "Với ảnh chụp bạn sao chép bằng `⌘C` thì có. Ảnh giữ nguyên màu Display P3 mà máy Mac của bạn hiện ra. Video là sRGB, ảnh chụp bạn làm đẹp trong trình chỉnh sửa cũng vậy, nên màu nhấn nào nằm ngoài dải đó sẽ bớt rực đi một chút. Mỗi khung hình GIF có tối đa 256 màu, nên đừng nhìn GIF mà đánh giá một dải gradient."
+			},
+			{
+				"question": "Khách hàng có cần tài khoản để bình luận không?",
+				"answer": "Không cần. Họ mở link trong trình duyệt rồi viết. Với bản quay mới, tấm thẻ hiện ra sau khi quay tạo một link mà ai có cũng mở được. Nếu chỉ khách hàng đó được xem, bấm **Chỉnh sửa** rồi tạo [link riêng tư](use/send-a-private-link) trong mục **Chia sẻ**."
+			},
+			{
+				"question": "Grip có dùng được với công cụ thiết kế của tôi không?",
+				"answer": "Dùng được, vì Grip quay màn hình và không quan tâm trên đó là ứng dụng nào. Cũng vì vậy mà Grip không đọc được các layer hay đặt bình luận vào tệp của bạn. Grip miễn phí, dùng cho công việc cũng vậy, và cần máy Mac dùng chip Apple, macOS 15 trở lên."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"use/prove-a-layout-gap",
+			"features/device-frames"
+		]
+	},
+	"product-managers": {
+		"title": "Dành cho product manager",
+		"description": "Phần mềm quay màn hình Mac cho product manager. Quay lúc đi qua tính năng, vẽ chỗ cần đổi, rồi làm video cập nhật sản phẩm khi nó ra mắt.",
+		"lede": "Đến giờ, tính năng này mới được công chiếu đúng một lần. Chiếu trong đầu bạn, và khán giả rất thích. Những người khác thì nhận được một cái ticket. Mở luồng thao tác đang chạy hôm nay, quay lúc bạn đi qua nó, rồi vẽ những chỗ phải khác đi. Video đó dành cho người làm ra tính năng. Khi nó ra mắt, bạn quay bản thật cho người trả tiền.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Một bản quay đang mở trong trình chỉnh sửa của Grip. Bản chép lời bên trái có ba từ đệm bị gạch ngang, khung xem trước bên phải có kính lúp trên một cái nút, còn timeline chạy ngang bên dưới.",
+			"caption": "Một video dẫn qua tính năng, trong trình chỉnh sửa. Những từ bị gạch ngang cũng biến mất khỏi video."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Cho người làm ra nó",
+				"body": [
+					"Đặt video [ở đầu bản spec](use/show-the-flow-you-want), phía trên mấy gạch đầu dòng. Trong lúc quay, `⌥⇧⌘D` đưa cho bạn [một cây bút đỏ](features/draw-while-recording). Gạch chéo bước phải bỏ và nói cái gì sẽ thay vào đó.",
+					"Rồi đi qua lần nữa, lần này trong vai vị khách để trống một ô. Ticket hay quên mất người này.",
+					"Nếu màn hình mới vẫn còn là wireframe thì chưa có gì để quay. Nhấn phím tắt, kéo chọn nó, rồi [viết lên ảnh](features/markup) bằng `T`."
+				]
+			},
+			{
+				"id": "customers",
+				"title": "Cho người trả tiền",
+				"body": [
+					"Ghi chú phát hành viết: “Bộ lọc nhanh hơn”. Quay cảnh ai đó đang lọc, cắt ngắn còn [đúng khoảnh khắc nó chạy](use/changelog-clip), rồi đặt cạnh dòng đó. Đây cũng là câu trả lời hay cho vị khách đã xin tính năng này từ hồi mùa xuân.",
+					"Có khi tin mới chỉ là một con số trong một cái bảng to. Trong trình chỉnh sửa, nhấn `Z` rồi đặt Loại thành [Kính lúp](features/glass-loupe). Con số đó to lên, còn cái bảng xung quanh vẫn ở nguyên chỗ cũ, nên ai cũng thấy đó là hàng nào."
+				]
+			},
+			{
+				"id": "cut",
+				"title": "Khi bạn lỡ nói dài",
+				"body": [
+					"Định nói ba phút mà thành chín phút, vì bạn cứ trả lời những câu chẳng ai hỏi. Bấm **Chỉnh sửa** trên tấm thẻ nhỏ hiện ra sau khi quay, mở [tab Bản chép lời](features/edit-by-transcript) rồi bấm **Chép lời**. Giờ bạn [cắt bằng cách đọc](use/cut-the-rambling): chọn một câu, nhấn `Delete`, và đoạn video đó biến mất. Tiếc là Grip không chép được tiếng Việt, nên nếu bạn nói tiếng Việt thì tự cắt trên timeline.",
+					"**Cắt bỏ từ đệm** tìm ra những tiếng “um”, và **Cắt bỏ** xóa chúng đi. Lần chép lời đầu tiên phải tải xuống một mô hình nhận dạng giọng nói khoảng 670 MB, nên đừng đợi đến năm phút trước buổi review mới thử lần đầu."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Những gì video không làm thay bạn được",
+				"body": [
+					"Cứ giữ mấy gạch đầu dòng. Chẳng ai tua đi tua lại một video mà tìm ra “tối đa 50 hàng”, nên con số và chữ trên nút phải nằm trong bản spec.",
+					"Khi sales và kỹ thuật muốn hai điều trái ngược, một video không giải quyết được. Rủ họ vào một cuộc họp online rồi [vẽ lên màn hình đang chia sẻ](use/draw-on-a-call) trong lúc họ nói.",
+					"Và bạn sẽ không biết ai đã xem. [Link](features/share-links) đếm lượt xem, không kèm tên. Nếu cần biết một người đã xem chưa, hỏi thẳng họ."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Cả nhóm có phải dùng Mac không?",
+				"answer": "Chỉ những người quay thôi, và phải là máy Mac dùng chip Apple, macOS 15 trở lên. Grip miễn phí cho tất cả những người đó, dùng cho công việc cũng vậy. Còn lại thì mở link trong trình duyệt. Họ bình luận được ngay ở đó, không cần tài khoản."
+			},
+			{
+				"question": "Link gửi rồi thì có đổi video bên trong được không?",
+				"answer": "Không đổi được, nếu bạn tự quay video đó. Bản cắt mới sẽ có link mới. Nếu [agent của bạn quay demo](features/agent-demos), nó [xử lý được các bình luận](use/agent-answers-comments) rồi đưa phiên bản tiếp theo vào đúng link cũ."
+			},
+			{
+				"question": "Tính năng chưa công bố. Gửi link có đủ an toàn không?",
+				"answer": "Với bản quay mới, tấm thẻ hiện ra sau khi quay tạo một link mà ai có cũng mở được. Trong trình chỉnh sửa, ở mục **Chia sẻ**, bạn tạo được [link riêng tư](use/send-a-private-link) cho nhóm của bạn và những người bạn gửi link. Nhưng thế vẫn là tải lên bestboy.dev. Nếu vậy là quá mức cho phép, xuất MP4 rồi cất vào nơi các bạn để bản spec."
+			}
+		],
+		"related": [
+			"use/show-the-flow-you-want",
+			"use/changelog-clip",
+			"features/edit-by-transcript"
+		]
+	},
+	"qa": {
+		"title": "Dành cho tester và QA",
+		"description": "Công cụ quay bug cho tester và QA trên Mac. Quay màn hình kèm cú bấm và phím đã nhấn, hoặc vẽ lên ảnh chụp bug, rồi dán vào ticket.",
+		"lede": "Ticket đã quay về cột của bạn, kèm dòng “máy tôi vẫn chạy”. Bạn thử lại cho chắc. Đặt bộ lọc, lùi về, đặt lần nữa, và danh sách trống trơn. Hết sáu giây. Dùng Grip quay đúng sáu giây đó, không thiếu cú bấm nào, rồi dán xuống dưới bình luận. Ngay dưới một video nó đang hỏng thì khó mà viết “máy tôi vẫn chạy”.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Có người kéo góc để chọn một vùng quanh cửa sổ. Khi họ giữ phím Shift, một hình phím Shift hiện ở mép dưới của hình, và biến mất khi họ thả tay.",
+			"caption": "Có `⇧` ở mép dưới vì lúc đó có người đang giữ phím này. Trong ticket của bạn, đó chính là bước người ta bỏ sót."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Bug nào cần gì",
+				"body": [
+					{
+						"table": {
+							"head": [
+								"Bug",
+								"Đưa gì vào ticket"
+							],
+							"rows": [
+								[
+									"Phải qua bốn bước mới gặp",
+									"[Video bắt đầu từ trang vừa tải lại](use/bug-report)"
+								],
+								[
+									"Phải giữ một phím mới bị",
+									"[Phím đó trên màn hình](use/show-the-keys-that-break-it), ngay cạnh cú bấm"
+								],
+								[
+									"Lóe lên rồi mất",
+									"[Đúng nửa giây đó, ở 0.25×](use/catch-a-glitch)"
+								],
+								[
+									"Lệch bốn pixel",
+									"[Ảnh chụp màn hình có ghi con số](use/prove-a-layout-gap)"
+								],
+								[
+									"Chỉ bị trên điện thoại",
+									"[Chính màn hình iPhone](use/iphone-bug), qua dây cáp"
+								],
+								[
+									"Nằm trong tài khoản của khách",
+									"Cái nào ở trên cũng được, [nhớ che tên](use/hide-customer-data)"
+								]
+							]
+						}
+					},
+					"Với bốn pixel kia, [một đường màu xanh dương](features/exact-area) đếm giúp bạn ngay lúc kéo vùng chọn. Nếu mất mấy phút mới đi đến chỗ có bug, cứ giữ đoạn đường đó và [cho chạy ở 8×](features/speed).",
+					"[Cú bấm](features/click-effects) hiện trong video ngay từ bản quay đầu tiên. [Phím](features/keystrokes) thì chỉ hiện khi bạn đã cấp cho Grip quyền System & App Protection Override (trước macOS 27 là Trợ năng, trước 27.3 là Điều khiển thiết bị và truy cập dữ liệu), nên làm việc đó ngay ngày đầu tiên. Lúc quay mà quyền này đang tắt thì bản quay không có phím nào để lấy lại."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Khi bản sửa về tới",
+				"body": [
+					"Tìm bản quay đầu tiên trong mục **Gần đây** trên thanh menu, nơi giữ một trăm ảnh chụp và bản quay gần nhất. Xem một lượt để làm đúng những bước đó, đúng thứ tự đó, rồi quay thêm một bản. Giờ ticket có cả trước lẫn sau.",
+					"Nếu là trang web, bạn không phải lần nào cũng tự bấm. [Lệnh `grip`](features/automation) quay một trang theo danh sách các bước, và dừng lại báo lỗi khi không thấy cái nút. Nhưng đó không phải bộ kiểm thử. Lệnh chỉ biết là nó bấm được. Tổng tiền có đúng không thì bạn vẫn phải nhìn."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Những gì Grip không bắt được",
+				"body": [
+					"Grip chỉ có những gì xảy ra sau khi bạn bấm quay. Với bug mỗi ngày bị một lần, bấm quay, làm một vòng như mọi khi, rồi [cắt bỏ phần còn lại](features/keyboard-timeline). Để mắt đến ổ đĩa nhé. Sắp hết chỗ thì Grip báo trước, và còn trống dưới 1 GB thì Grip không bắt đầu quay.",
+					"Grip không ghi lại số build, trình duyệt hay log của console, và không tạo ticket giúp bạn. Bạn dán video, còn mấy thứ đó thì tự gõ.",
+					"Và Grip cần máy Mac dùng chip Apple, macOS 15 trở lên. Grip quay chính máy Mac đó, hoặc [iPhone hay iPad nối bằng dây cáp](features/record-iphone). Bug trên Windows hay Android thì cần phần mềm quay khác."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Jira có nhận tệp này không?",
+				"answer": "Có. **Sao chép** cho bạn một MP4 dưới 20 MB, còn Jira nhận tối đa 1 GB, trừ khi admin của bạn đã đổi mức đó. [Trang này](guides/jira-video-size) có chi tiết."
+			},
+			{
+				"question": "Mật khẩu thử nghiệm của tôi có lọt vào video không?",
+				"answer": "Không lọt vào dưới dạng hình phím, và Grip không lưu những gì bạn gõ vào ô mật khẩu. Chữ bạn gõ ở chỗ khác thì được giữ trong dự án trên máy Mac của bạn. Vì vậy hãy đính kèm MP4, đừng gửi dự án."
+			},
+			{
+				"question": "Đưa Grip vào test plan được không?",
+				"answer": "Được. Link `grip://record?mode=window` mở lớp phủ để chọn chỗ quay, nên tester không cần biết phải chọn chế độ nào. Họ vẫn tự bấm quay, và máy Mac của họ phải có Grip. Grip miễn phí cho tất cả mọi người, dùng cho công việc cũng vậy."
+			}
+		],
+		"related": [
+			"use/bug-report",
+			"use/catch-a-glitch",
+			"guides/jira-video-size"
+		]
+	},
+	"open-source-maintainers": {
+		"title": "Dành cho maintainer mã nguồn mở",
+		"description": "Quay demo cho dự án GitHub trên Mac rồi đặt vào README dưới dạng GIF. Phần mềm quay màn hình cho maintainer, và chính nó cũng là mã nguồn mở.",
+		"lede": "Công cụ của bạn in ra trọn cây dependency, có màu, package nào nặng thì tô đỏ. README của bạn ghi “CLI để kiểm tra dependency”. Muốn biết nó đẹp thế nào, người ta phải cài trước đã. Hoặc cứ cho họ xem nó chạy. Quay mười giây Terminal của bạn rồi đặt GIF phía trên lệnh cài đặt. Phần mềm quay cũng là mã nguồn mở luôn.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Demo trong README của chính Grip. Con trỏ chuột đi tới nút Deploy rồi bấm, khung hình đi theo, và một bản build ở đầu danh sách chuyển từ Building sang Ready trước khi khung hình lùi ra.",
+			"caption": "Đây là bản quay ở đầu README của chính chúng tôi. Nó dài năm giây và kết thúc đúng chỗ bắt đầu, nên lặp lại được."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Chỗ nào có hình thì đỡ phải gõ",
+				"body": [
+					"Trước tiên là README. Thu nhỏ Terminal, phóng to chữ, chạy công cụ của bạn một lần, rồi bấm **GIF** trên tấm thẻ nhỏ hiện ra sau khi quay. [Tệp luôn dưới 10 MB](features/gif-export), đúng mức [GitHub nhận](guides/github-readme-video-size) cho một ảnh bạn đính kèm. [Trang về README](use/readme-gif) có đủ từng bước, đến tận dòng Markdown.",
+					"Rồi đến câu hỏi cứ quay lại thành một issue mới. Người ta không tìm thấy cài đặt đó, còn bạn biết chính xác nó nằm ở đâu. Nhấn phím tắt, kéo một khung, rồi nhấn `A` và kéo mũi tên đến đó. [Chữ và khung](features/markup) cũng mỗi thứ một phím. `⌘C` sao chép ảnh, và bạn dán vào bình luận. Lần sau, cứ gửi link của bình luận đó.",
+					"Trong ghi chú phát hành, chọn thay đổi mà mọi người đã xin rồi [cho xem đúng cái đó](use/changelog-clip). Mấy dòng nâng phiên bản dependency thì để dạng chữ cũng được.",
+					"Bạn cũng xin hình từ người khác được. Thêm một dòng vào mẫu pull request: “Nếu có gì thay đổi trên màn hình, hãy thêm một bản quay.” Họ quay bằng ứng dụng nào cũng được."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Để demo nằm ngay cạnh code",
+				"body": [
+					"Nếu dự án của bạn là ứng dụng web, demo có thể là một tệp trong repository. Tệp đó ghi trang và các cú bấm, còn [lệnh `grip`](features/automation) quay nó.",
+					{
+						"code": "grip record_demo < demos/quickstart.json"
+					},
+					"Khi bạn dời thanh công cụ, chạy lại lệnh đó rồi commit GIF mới. [Trong tệp cần những gì thì xem ở đây](use/refresh-a-demo). Agent của bạn cũng [viết rồi quay được](features/agent-demos). Còn công cụ dòng lệnh hay ứng dụng Mac thì bạn vẫn phải quay bằng tay."
+				]
+			},
+			{
+				"id": "license",
+				"title": "Mã nguồn mở, phía chúng tôi",
+				"body": [
+					"Grip nằm [trên GitHub](https://github.com/bestboystudio/grip) theo giấy phép AGPL-3.0, nên bạn đọc, build và fork được. Giấy phép không bao gồm tên Grip, tên Bestboy và logo của cả hai, nên bản fork phải có tên riêng.",
+					"Chúng tôi không nhận pull request từ bên ngoài. Nếu vì vậy mà Grip không hợp với bạn thì biết ngay bây giờ vẫn hơn, và [bài hướng dẫn này](guides/open-source-screen-recorders-mac) có các phần mềm quay màn hình mã nguồn mở khác cho Mac. Issue thì vẫn mở, và chúng tôi thật sự muốn nghe về một cái zoom nhắm sai chỗ."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ai không dùng được",
+				"body": [
+					"Những người đóng góp dùng Linux và Windows. Grip cần máy Mac dùng chip Apple, macOS 15 trở lên. Lệnh đi kèm cũng vậy, nghĩa là một runner Linux không quay demo sau mỗi lần push giúp bạn được.",
+					"Và cứ giữ phần chữ bên dưới GIF. Công cụ tìm kiếm không thấy những gì nằm trong hình, và GitHub cho người dùng [tắt ảnh động](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Grip có âm thầm gửi gì về không?",
+				"answer": "Grip có gửi những con số đếm, như “một bản quay đã kết thúc”, nhưng không bao giờ gửi nội dung bạn quay. Muốn tắt thì vào Cài đặt, hoặc đặt `DO_NOT_TRACK=1`. Code của phần này nằm trong `electron/usage.ts`, và [trang này](features/private-by-design) liệt kê mọi thứ khác có lên mạng."
+			},
+			{
+				"question": "GIF có watermark không?",
+				"answer": "Không. Làm GIF cũng không cần tài khoản, và dự án của bạn có kiếm ra tiền thì Grip vẫn miễn phí."
+			},
+			{
+				"question": "Có nên dùng video thay cho GIF không?",
+				"answer": "Nên, nếu bạn nói trong đó, hoặc nó dài hơn một phút. GIF không có tiếng và phình to rất nhanh. [Bài hướng dẫn này](guides/github-readme-video-size) có giới hạn cho cả hai."
+			}
+		],
+		"related": [
+			"use/readme-gif",
+			"guides/open-source-screen-recorders-mac",
+			"guides/github-readme-video-size"
+		]
+	}
+}

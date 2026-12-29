@@ -1,0 +1,677 @@
+{
+	"bug-report": {
+		"title": "Buat laporan bug yang mustahil disalahpahami",
+		"description": "Rekam layar untuk laporan bug di Mac. Rekam sepuluh detik saat bug-nya muncul, lengkap dengan langkah memicunya, lalu tempel videonya di tiket.",
+		"lede": "“Tidak bisa direproduksi” itu cara sopan untuk bilang laporanmu cuma tiga kalimat. Jadi jangan tulis kalimat keempat. Muat ulang halamannya, tekan shortcut-mu, dan picu lagi bug-nya sementara Grip merekam. Klik dan shortcut-mu terlihat di video. Tempel di tiketnya, dan mereka bisa melihat sendiri kejadiannya.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Picu bug-nya sambil direkam",
+				"body": [
+					{
+						"steps": [
+							"Kembali ke titik saat semuanya masih jalan, lalu muat ulang.",
+							"Tekan shortcut-mu dan buat kotak di sekeliling halamannya. Ikutkan kolom alamatnya, supaya mereka tahu kamu sedang di mana.",
+							"Tekan `↩︎`. Setelah hitungan 3-2-1, ulangi langkahmu dengan kecepatan biasa.",
+							"Begitu bug-nya muncul, tunggu dua detik. Lalu tekan shortcut-mu untuk berhenti.",
+							"Klik **Salin** di [kartu yang muncul](features/result-card), lalu tempel videonya di tiket."
+						]
+					}
+				]
+			},
+			{
+				"id": "begin",
+				"title": "Dari mana mulai merekam",
+				"body": [
+					"Kalau videonya langsung dibuka dengan pesan error, developer tetap harus bertanya bagaimana kamu bisa sampai di sana. Itu sebabnya halamannya dimuat ulang dulu. Mereka melihat halaman yang bersih, lalu setiap langkah sampai semuanya kacau.",
+					"Kalau kamu punya sepuluh detik lagi, picu bug-nya dua kali di rekaman yang sama. Kalau cuma sekali, bisa jadi kebetulan."
+				]
+			},
+			{
+				"id": "seen",
+				"title": "Yang bisa mereka lihat",
+				"body": [
+					"[Setiap klik](features/click-effects) membuat halamannya membesar sesaat. Kalau kamu mengeklik Bayar dua kali, mereka bisa menghitungnya.",
+					"Shortcut muncul sebagai [gambar tombol](features/keystrokes), asalkan izin System & App Protection Override (Aksesibilitas sebelum macOS 27, Kontrol Perangkat dan Akses Data sebelum 27.3) untuk Grip sudah aktif. Teks yang kamu ketik di kolom isian tidak muncul, jadi kalau bug-nya butuh kata tertentu, tulis kata itu di tiket."
+				]
+			},
+			{
+				"id": "words",
+				"title": "Yang tetap harus kamu tulis",
+				"body": [
+					{
+						"list": [
+							"**Judul yang menyebut gejalanya.** “Checkout menagih dua kali setelah diklik dua kali” sampai ke orang yang tepat. “Checkout rusak” tidak sampai ke siapa-siapa.",
+							"**Apa yang kamu harapkan.** Videonya hanya memuat separuh yang lain.",
+							"**Browser, versinya, dan jenis akunnya.** Grip tidak mencatat satu pun dari itu.",
+							"**Error-nya dalam bentuk teks.** Orang berikutnya yang mengalaminya akan mencari teks itu, dan pencarian tidak bisa membaca videomu."
+						]
+					}
+				]
+			},
+			{
+				"id": "size",
+				"title": "Kalau tiketnya menolak file-mu",
+				"body": [
+					"**Salin** memberimu MP4 di bawah 20 MB. Jira menerima [hingga 1 GB per file](guides/jira-video-size), kecuali admin-mu mengubahnya. Paket gratis Linear berhenti [di 10 MB](guides/linear-video-size), begitu juga [repository GitHub di paket gratis](guides/github-pull-request-video-size). Untuk dua yang terakhir, klik **GIF**, yang tetap di bawah 10, atau ekspor MP4 dengan [batas ukuran](features/file-size)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Yang tidak ikut terekam",
+				"body": [
+					"Grip merekam sejak kamu menyuruhnya. Tiga puluh detik sebelum itu tidak ada, jadi untuk bug yang muncul dua kali sehari, kamu harus sedang merekam saat bug itu datang.",
+					"Error di konsol dan request jaringan juga tidak ada di sana, kecuali kamu membuka developer tools dan membiarkannya masuk ke dalam kotak.",
+					"Dan salah ketik di sebuah tombol tidak butuh video. Ambil screenshot dengan `⇧⌘4`, lalu tulis satu kalimat."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Butuh empat menit sampai bug-nya muncul. Kirim semuanya?",
+				"answer": "Tidak perlu. Klik **Edit** di kartu, lalu hapus bagian tengahnya atau percepat [jadi 8×](features/speed). Mereka tetap bisa melihat bahwa tidak ada yang aneh sepanjang jalan."
+			},
+			{
+				"question": "Perlu sambil bicara?",
+				"answer": "Hanya kalau ada yang bisa terlewat oleh mereka, seperti total di pojok yang tidak berubah. Mikrofonnya mati sampai kamu memilih satu di toolbar."
+			},
+			{
+				"question": "Ada nama pelanggan di halamannya. Masih boleh dikirim?",
+				"answer": "Boleh, tapi tutupi dulu. Ini [caranya](use/hide-customer-data), di screenshot dan di video."
+			}
+		],
+		"related": ["guides/jira-video-size", "features/click-effects", "use/show-the-keys-that-break-it"],
+		"audiences": ["qa", "developers", "support", "open-source-maintainers"],
+		"close": "Coba di tiket yang mereka tutup"
+	},
+	"show-the-keys-that-break-it": {
+		"title": "Tunjukkan tombol yang memicu bug-nya",
+		"description": "Rekam bug keyboard di Mac dengan tombol yang terlihat. Shortcut dan tombol yang kamu tahan sambil mengeklik muncul sebagai gambar tombol di rekaman.",
+		"lede": "Bug-nya hanya muncul kalau kamu menahan `⇧` sambil mengeklik. Kalimat itu sudah kamu ketik di empat tiket, dan setiap kali ada saja yang mengeklik tanpa `⇧` lalu menulis “di tempatku jalan”. Rekam sekali dengan Grip. Tombolnya tampil di layar selama kamu mengeklik, dan kali ini tidak mungkin terlewat.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Sebuah kotak ditarik dari sudutnya di sekeliling jendela. Selama tombol Shift ditahan, gambar tombol dengan simbol Shift tampil di bagian bawah video, dan hilang saat tombolnya dilepas.",
+			"caption": "Lihat bagian bawahnya. Gambar tombol `⇧` tampil selama tombolnya ditahan saat menyeret."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Munculkan tombolnya di video",
+				"body": [
+					{
+						"steps": [
+							"Untuk pertama kali, buka Pengaturan Grip, masuk ke bagian Izin, lalu izinkan System & App Protection Override (Aksesibilitas sebelum macOS 27, Kontrol Perangkat dan Akses Data sebelum 27.3). Tanpa itu, tombolnya tidak muncul di video.",
+							"Tekan shortcut-mu, buat kotak di sekeliling aplikasinya, lalu tekan `↩︎`.",
+							"Lakukan dulu tanpa tombol itu, supaya mereka melihat semuanya jalan.",
+							"Lakukan lagi sambil menahan tombolnya, dan biarkan bug-nya muncul.",
+							"Tekan shortcut-mu untuk berhenti, klik **Salin** di kartu yang muncul, lalu tempel videonya di tiket."
+						]
+					}
+				]
+			},
+			{
+				"id": "pair",
+				"title": "Kenapa perlu dua-duanya",
+				"body": [
+					"Klik yang pertama berfungsi. Lima detik kemudian, klik yang sama tidak berfungsi, dan satu-satunya yang baru di layar adalah `⇧`. Siapa pun yang mendapat tiketnya tahu apa yang harus ditahan dan di mana harus mengeklik, dan bisa mulai mencari sebabnya.",
+					"Kliknya sendiri [juga terlihat](features/click-effects), jadi mereka tahu kamu mengeklik di tempat yang sama dua kali."
+				]
+			},
+			{
+				"id": "shows",
+				"title": "Yang muncul, dan yang tidak",
+				"body": [
+					{
+						"table": {
+							"head": ["Yang kamu lakukan", "Yang muncul di video"],
+							"rows": [
+								["Menahan `⌥` sambil menyeret", "`⌥`, sampai sesaat setelah kamu melepasnya"],
+								["Menekan `⌘Z` tiga kali", "`⌘Z` dan ×3 kecil"],
+								["Menekan `Esc`, `F5`, atau tombol panah", "Tombol itu"],
+								["Menekan `↩︎` tepat setelah mengetik", "Tidak ada, karena dianggap bagian dari mengetik"],
+								["Menekan `V` untuk memilih alat", "Tidak ada, karena satu huruf juga terlihat seperti mengetik"],
+								["Mengetik kata sandi", "Tidak ada, dan Grip juga tidak menyimpannya"]
+							]
+						}
+					},
+					"Jadi untuk bug yang butuh `↩︎` di formulir, ketik dulu, tunggu dua detik, baru tekan. Untuk satu huruf, aktifkan mikrofon dan sebutkan hurufnya."
+				]
+			},
+			{
+				"id": "layout",
+				"title": "Kalau penyebabnya keyboard",
+				"body": [
+					"Shortcut-mu jalan di kantor Berlin tapi tidak di tempat lain, atau sebaliknya. [Gambar tombolnya](features/keystrokes) mengikuti layout keyboard-mu sendiri. Di keyboard Jerman ada Ö di tempat titik koma pada keyboard Amerika, dan videonya menampilkan Ö. Developer membacanya dan langsung tahu harus mencari di mana."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Keterbatasan gambar tombol",
+				"body": [
+					"Letaknya di tengah, dekat tepi bawah, dan tidak bisa dipindahkan. Kalau bug-nya ada di sekitar situ, buat kotaknya sedikit lebih ke bawah dari yang kamu perlukan, supaya gambar tombolnya jatuh di tempat lain.",
+					"Gambar tombol tidak menunjukkan jarak waktu. Kalau bug-nya muncul saat dua tombol ditekan berselang 40 milidetik, tulis angkanya.",
+					"Perekam bawaan Mac-mu bisa menampilkan klik, tapi [daftar pilihan dari Apple](https://support.apple.com/102618) tidak punya apa-apa untuk tombol. Dan kalau `⌘S` tidak berfungsi sama sekali, kalimat itu sudah jadi laporan lengkapnya. Lewati saja videonya."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Aku sudah merekam, tapi tombolnya tidak muncul. Kenapa?",
+				"answer": "Karena izin System & App Protection Override untuk Grip belum aktif. Aktifkan, lalu rekam lagi. Di rekaman lama tidak ada tombol yang bisa dimunculkan kembali."
+			},
+			{
+				"question": "Apa developer bisa melihat semua yang kuketik?",
+				"answer": "Di video tidak bisa. Tapi proyek di Mac-mu memang menyimpan daftar yang kamu ketik, kecuali kata sandi. Jadi kirim MP4-nya, bukan proyeknya."
+			},
+			{
+				"question": "Gambar tombolnya terlalu cepat hilang. Bisa lebih lama?",
+				"answer": "Bisa, tahan tombolnya lebih lama. Kalau kamu mengeklik sambil menahan `⇧`, tahan juga tombol mouse-nya. Gambar tombolnya tetap tampil sampai kamu lepas, lalu 1,2 detik lagi setelah itu."
+			}
+		],
+		"related": ["features/keystrokes", "use/bug-report", "guides/mac-keyboard-symbols"],
+		"audiences": ["qa", "developers"],
+		"close": "Rekam sebelum tiket nomor lima"
+	},
+	"hide-customer-data": {
+		"title": "Bagikan bug-nya tanpa nama pelanggan",
+		"description": "Sensor data pelanggan di screenshot dan tutupi data pribadi di rekaman layar Mac. Tutupi namanya dulu, baru bagikan gambar atau videonya.",
+		"lede": "Di akun tesmu tentu semuanya baik-baik saja. Invoice yang jumlahnya salah itu milik pelanggan sungguhan, dengan alamat sungguhan di bawah totalnya. Kamu tetap bisa menunjukkannya ke tim. Di screenshot, tekan `B` dan seret di atas namanya sebelum menyalin. Di video, tutupi namanya di editor sebelum mengirim.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "capture",
+			"alt": "Aplikasi web di layar beku Grip. Kotak merah dan panah menandai kolom formulir dan sebuah tombol, dan dua nama di daftar proyek sudah disensor.",
+			"caption": "Dua nama di daftar sudah disensor. Maksud kotak dan panahnya tetap jelas."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Di screenshot",
+				"body": [
+					{
+						"steps": [
+							"Tekan shortcut-mu, lalu buat kotak sekecil mungkin yang masih menunjukkan bug-nya.",
+							"Tekan `B`, lalu seret di atas namanya.",
+							"Baca yang tersisa, dari pojok ke pojok.",
+							"Tekan `⌘C`, lalu tempel di tiket."
+						]
+					},
+					"Kalau namanya bisa dibiarkan di luar kotak, pilih cara itu. Tidak ada lagi yang perlu [disensor](features/pixelate).",
+					{
+						"link": "guides/how-to-hide-part-of-a-screenshot-on-mac",
+						"text": "Cuma ada Mac, tanpa Grip? Pakai Pratinjau"
+					}
+				]
+			},
+			{
+				"id": "video",
+				"title": "Di rekaman",
+				"body": [
+					{
+						"steps": [
+							"Hentikan rekamannya, lalu klik **Edit** di kartu yang muncul. Kalau **Salin** yang kamu klik, namanya masih ada di video.",
+							"Pergi ke detik saat namanya pertama kali muncul, tekan `B`, lalu seret di atasnya di pratinjau.",
+							"Di timeline, tarik ujung-ujung mask sampai mencakup setiap detik nama itu terlihat. Panjang awalnya 3 detik.",
+							"Putar sekali, dan perhatikan titik itu saja.",
+							"Tekan `⌘E`, ekspor, lalu kirim file itu."
+						]
+					},
+					"[Mask-nya](features/video-blur) tetap di tempat saat videonya di-zoom. Tapi mask tidak mengikuti halaman yang di-scroll, jadi usahakan tidak scroll di rekaman itu. Hanya satu mask yang tampil pada satu waktu, jadi kalau ada dua nama, buat satu kotak yang menutupi keduanya."
+				]
+			},
+			{
+				"id": "places",
+				"title": "Di mana lagi namanya muncul",
+				"body": [
+					{
+						"list": [
+							"**Tab browser dan kolom alamat.** Banyak panel admin menaruh email pelanggan di keduanya.",
+							"**Suaramu.** Kalau kamu menyebut namanya, nama itu ada di suara, dan di subtitle juga kalau kamu membuatnya. [Hapus katanya](features/edit-by-transcript) di transkrip, dan nama itu hilang dari keduanya. (Ucapan bahasa Indonesia tidak ditranskripsi, jadi potong bagian itu di timeline.)"
+						]
+					}
+				]
+			},
+			{
+				"id": "stays",
+				"title": "Yang tetap ada di Mac-mu",
+				"body": [
+					"Gambar yang kamu tempel hanya punya satu lapisan. Di tempat nama itu tinggal kotak-kotak sensor, dan tidak ada yang bisa dikelupas.",
+					"Tapi gambar tanpa sensornya tetap ada di Mac-mu, di folder bernama Unmarked. Grip membutuhkannya supaya sensornya masih bisa kamu geser nanti, dan menghapusnya setelah ada sekitar seratus screenshot dan rekaman yang lebih baru. Kalau kamu mengeklik **Edit** di kartu, proyek yang terbuka juga memuat gambar itu. Proyek dari sebuah rekaman memuat seluruh rekamannya, termasuk namanya, sampai kamu membuangnya. **Bagikan** juga bisa mengirim seluruh proyek itu, jadi pastikan yang kamu kirim videonya."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kalau menutupi saja tidak cukup",
+				"body": [
+					"Grip tidak mencari nama. Yang tertutup hanya yang kamu seret, dan nama yang luput dari matamu ikut terkirim bersama tiketnya.",
+					"Kotak-kotak sensor adalah rata-rata dari apa yang ada di bawahnya, dan angka yang pendek kadang bisa ditebak dari situ. Biarkan nomor kartu dan kata sandi di luar kotak.",
+					"Di halaman web, kamu tidak perlu menutupi apa pun. Buka inspector di browser, klik dua kali namanya, lalu ketik “Jane Example”. Nama itu bertahan sampai halamannya dimuat ulang."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Link-nya sudah kukirim, dan ada nama di dalamnya. Sekarang bagaimana?",
+				"answer": "Buka rekamannya di editor, klik **Bagikan**, lalu **Hapus link**. Siapa pun yang menonton sebelum itu sudah melihat namanya, jadi beri tahu orang yang perlu tahu."
+			},
+			{
+				"question": "Apa screenshot-nya diunggah?",
+				"answer": "Tidak. `⌘C` menaruhnya di papan klip. Ke mana setelah itu, terserah kamu."
+			},
+			{
+				"question": "Apa ini cukup untuk aturan privasi kami?",
+				"answer": "Tanyakan ke orang yang menulis aturannya, dan sebutkan folder Unmarked tadi. Kalau data itu sama sekali tidak boleh ada di laptop, jangan ambil screenshot atau rekamannya."
+			}
+		],
+		"related": ["features/pixelate", "features/video-blur", "guides/how-to-hide-part-of-a-screenshot-on-mac"],
+		"audiences": ["support", "qa", "privacy-first-teams", "sales"],
+		"close": "Lain kali, tutupi sebelum menempel"
+	},
+	"iphone-bug": {
+		"title": "Tunjukkan bug di HP, bukan foto HP-nya",
+		"description": "Rekam bug iPhone untuk developer dari Mac-mu. Sambungkan HP-nya, rekam crash langsung dari layarnya, lalu tempel videonya di laporan bug iOS.",
+		"lede": "Ada yang merekam HP-nya dengan HP lain, dan pantulan cahayanya tepat di atas bug-nya. Kamu bisa minta dia mencoba lagi dengan lampu dimatikan. Atau sambungkan HP itu ke Mac-mu dan pilih di Grip. Kamu mendapat isi layarnya, piksel demi piksel, lengkap dengan suaranya.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Rekam langsung layar HP-nya",
+				"body": [
+					{
+						"steps": [
+							"Sambungkan iPhone dengan kabel, lalu masukkan kode sandinya.",
+							"Di HP, berhenti satu layar sebelum bug-nya.",
+							"Di Mac, tekan shortcut-mu, klik tombol sumber, lalu pilih HP-nya di bagian Perangkat. Hitungan 3-2-1 langsung mulai.",
+							"Picu bug-nya.",
+							"Tekan shortcut-mu di Mac untuk berhenti, klik **Salin** di [kartu yang muncul](features/result-card), lalu tempel videonya di tiket."
+						]
+					},
+					"QuickTime Player juga bisa merekam iPhone yang tersambung, dan aplikasinya sudah ada di Mac-mu. [Ini caranya](guides/how-to-record-an-iphone-screen-on-mac). Yang ditambahkan Grip adalah file di bawah 20 MB di papan klip, dan editor kalau bug-nya kecil atau cepat."
+				]
+			},
+			{
+				"id": "taps",
+				"title": "Sebutkan di mana kamu mengetuk",
+				"body": [
+					"HP-nya mengirim gambar dan suara. Jarimu tidak ikut terkirim. Di video, layarnya berubah sendiri, dan developer tidak tahu apakah kamu mengetuk, mengusap, atau cuma menunggu.",
+					"Jadi pilih mikrofonmu di toolbar sebelum memilih HP-nya, dan sebutkan setiap langkah. “Aku ketuk Simpan. Tidak terjadi apa-apa. Aku ketuk lagi.” Suaramu direkam [bersama HP-nya](features/record-iphone)."
+				]
+			},
+			{
+				"id": "before",
+				"title": "Sebelum hitung mundur",
+				"body": [
+					{
+						"list": [
+							"**Aktifkan Fokus.** Grip menjaga notifikasi Mac-mu tetap di luar video, tapi notifikasi di HP adalah bagian dari gambarnya.",
+							"**Putar HP-nya dulu.** Kalau bug-nya butuh HP dalam posisi mendatar, putar sebelum kamu memilihnya. Kalau diputar di tengah jalan, sisa videonya tampil rebah.",
+							"**Lihat HP-nya.** Selama merekam, gambarnya tidak tampil di Mac."
+						]
+					}
+				]
+			},
+			{
+				"id": "crash",
+				"title": "Kalau aplikasinya crash",
+				"body": [
+					"Teruskan merekam. Aplikasinya hilang dan kamu kembali ke Layar Utama, dan itulah buktimu. Buka lagi aplikasinya dan tunjukkan apa yang tersisa. Apa drafnya masih ada? Itu yang akan mereka tanyakan berikutnya.",
+					"Kalau kabelnya lepas, rekamannya berakhir di situ, dan Grip menyimpannya sampai titik itu."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kalau kabel tidak membantu",
+				"body": [
+					"Kalau HP-nya ada di kota lain, kamu tidak bisa menyambungkannya. Minta pemiliknya memakai perekam layar bawaan iPhone dan mengirimkan file-nya. Kalau perlu dipotong, seret saja file itu ke Grip.",
+					"Grip mengenali iPhone dan iPad, tapi tidak HP Android. Videonya juga tidak menjelaskan kenapa aplikasinya crash. Kalau kamu punya log crash-nya, lampirkan."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kenapa macOS meminta akses kamera?",
+				"answer": "Karena bagi Mac-mu, iPhone yang tersambung terlihat seperti kamera. Izinkan saja, meskipun kameramu sendiri tetap mati."
+			},
+			{
+				"question": "Bug-nya kecil sekali. Bisa di-zoom?",
+				"answer": "Bisa, tapi manual. Klik **Edit** di kartu, tekan `Z`, lalu klik titiknya di pratinjau. Di sini Grip tidak bisa memberi zoom otomatis, karena Grip tidak melihat ketukanmu."
+			},
+			{
+				"question": "Bisa kirim satu gambar saja?",
+				"answer": "Bisa, ambil screenshot-nya di HP. Dari HP, Grip hanya merekam video."
+			}
+		],
+		"related": ["features/record-iphone", "guides/how-to-record-an-iphone-screen-on-mac", "use/bug-report"],
+		"audiences": ["qa", "developers", "support"],
+		"close": "Cari kabelnya dulu"
+	},
+	"catch-a-glitch": {
+		"title": "Tangkap glitch yang hanya setengah detik",
+		"description": "Rekam tampilan yang berkedip di Mac, perlambat rekaman layarnya sampai bug-nya terlihat, lalu berhenti di satu frame yang menunjukkannya.",
+		"lede": "“Itu.” “Mana?” “Sudah hilang.” Ini sudah yang ketiga kalinya, dan developer-nya sabar sekali. Rekam kedipannya, ambil bagian saat itu terjadi, lalu putar di 0.25×. Setengah detik sekarang jadi dua detik, dan kalian berdua bisa melihat hal yang sama.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "trim-lens",
+			"alt": "Ujung sebuah klip diseret di timeline Grip. Kaca pembesar terbuka di atasnya dengan frame di kedua sisi potongan, dan kursor naik ke dalam kaca itu untuk memangkas frame demi frame.",
+			"caption": "Sambil menyeret, naiklah ke kaca pembesarnya, dan ujung klip bergeser frame demi frame."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Dari kedipan ke gerak lambat",
+				"body": [
+					{
+						"steps": [
+							"Tekan shortcut-mu, buat kotak di sekeliling bagian yang berkedip, lalu tekan `↩︎`.",
+							"Picu kedipannya beberapa kali. Kamu butuh satu yang bagus.",
+							"Tekan shortcut-mu untuk berhenti, lalu klik **Edit** di kartu yang muncul.",
+							"Tekan `C` tepat sebelum kedipannya, dan `C` lagi tepat setelahnya.",
+							"Klik kanan klip di antaranya, buka Kecepatan, lalu pilih 0.25×.",
+							"Tekan `⌘E`, lalu ekspor MP4-nya."
+						]
+					}
+				]
+			},
+			{
+				"id": "frame",
+				"title": "Berhenti di frame yang rusak",
+				"body": [
+					"Tekan `⌘+` beberapa kali, supaya timeline-nya lebih panjang. Lalu seret di sepanjang penggaris di bagian atasnya sampai frame yang rusak terlihat di pratinjau. Tombol panah tidak cocok untuk ini. Sekali tekan, lompatnya setengah detik, dan sepanjang itulah glitch-mu.",
+					"Kalau videonya mau berakhir di frame itu, seret ujung klipnya mundur ke sana, dan [pakai kaca pembesarnya](features/keyboard-timeline) untuk sentuhan terakhir. Lalu hapus klip-klip setelahnya.",
+					"Mau gambarnya juga? Pakai `⇧⌘4` bawaan Mac di pratinjau. Grip tidak memasukkan jendelanya sendiri ke dalam screenshot."
+				]
+			},
+			{
+				"id": "numbers",
+				"title": "Seberapa singkat yang terlalu singkat",
+				"body": [
+					"Grip merekam hingga 60 gambar per detik, jadi dari setengah detik kamu mendapat sekitar 30 gambar. Dari kedipan sepanjang satu frame, kamu mendapat satu. Di 0.25×, gambar itu tampil selama seperlima belas detik. Itu masih terlihat, tapi kamu tetap akan mau berhenti di situ.",
+					"[Gerak lambatnya](features/speed) terlihat sedikit patah-patah, karena Grip tidak mengarang gambar di antaranya. Untuk urusan ini, justru bagus. Apa pun yang kamu lihat di situ memang pernah ada di layarmu."
+				]
+			},
+			{
+				"id": "send",
+				"title": "Yang perlu dikirim",
+				"body": [
+					"Kirim MP4-nya. GIF dari kartu punya 15 gambar per detik, dan kedipan yang sangat singkat bisa jatuh di antara dua gambar.",
+					"Developer juga bisa menelusurinya sendiri. Di QuickTime Player, `→` maju satu frame dan `←` mundur satu frame. [Daftar tombolnya ada di situs Apple](https://support.apple.com/guide/quicktime-player/keyboard-shortcuts-and-gestures-qtpa4808515d/mac)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Yang tidak terlihat di rekaman",
+				"body": [
+					"Grip tidak bisa memutar balik waktu. Kalau glitch-nya datang sejam sekali, mulai saja merekam, lanjutkan pekerjaanmu, dan buang sisanya nanti. Perhatikan juga ruang disk-mu.",
+					"Di layar 120 Hz, sesuatu yang hanya bertahan satu frame bisa lolos di 60.",
+					"Dan kalau kedipannya terlihat di layarmu tapi tidak pernah ada di video, periksa monitor dan kabelnya. Yang direkam Grip adalah gambar dari Mac-mu, sebelum sampai ke monitor."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Bisa lebih lambat dari 0.25×?",
+				"answer": "Tidak bisa, itu kecepatan paling lambat untuk sebuah klip. Selebihnya, berhenti di frame-nya."
+			},
+			{
+				"question": "Suaranya jadi bagaimana?",
+				"answer": "Jadi empat kali lebih panjang, dengan nada yang tetap sama. Kalau kamu tidak mau suaranya, pilih klipnya dan tekan `M`."
+			},
+			{
+				"question": "Glitch-nya ada di iPhone-ku. Bisa juga?",
+				"answer": "Bisa. [Rekam HP-nya lewat kabel](use/iphone-bug), lalu potong dan perlambat dengan cara yang sama."
+			}
+		],
+		"related": ["features/speed", "features/keyboard-timeline", "guides/how-to-speed-up-a-video-on-mac"],
+		"audiences": ["qa", "designers", "developers"],
+		"close": "Kali ini, rekam glitch-nya"
+	},
+	"prove-a-layout-gap": {
+		"title": "Buktikan jaraknya 12 piksel, bukan 16",
+		"description": "Cek spacing UI di Mac. Ukur padding di layar dalam piksel, tulis angkanya di screenshot, dan akhiri perdebatan di thread QA desain.",
+		"lede": "Desainnya bilang 16. Halamannya bilang lain, dan empat komentar kemudian yang diperdebatkan sudah soal mata siapa yang lebih tajam. Di Grip, tarik sisi kotak melewati jarak itu, dan garis biru menghitung pikselnya untukmu. Ketik angkanya di screenshot, lalu tempel di bawah komentar terakhir.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Sebuah kotak ditarik di sekeliling jendela. Kaca pembesar menampilkan sudut jendelanya dari dekat, dengan dua garis biru yang menghitung ruang di samping dan di bawahnya: 44 dan 26 piksel.",
+			"caption": "Setiap garis biru membentang dari sisi yang kamu seret sampai benda pertama yang ditemuinya."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Ukur jaraknya",
+				"body": [
+					{
+						"steps": [
+							"Tekan `⌘0` di browser, supaya halamannya tampil 100%.",
+							"Tekan shortcut Grip, lalu buat kotak di sekeliling kartu yang ada di bawah jarak itu.",
+							"Pegang sisi atas kotaknya, lalu tarik ke atas melewati jaraknya, sampai hampir menyentuh header.",
+							"Baca angka birunya sebelum kamu lepas. Garisnya hilang begitu tombol mouse dilepas.",
+							"Tekan `T`, klik di samping jaraknya, ketik “12, seharusnya 16”, lalu tekan `↩︎`.",
+							"Tekan `⌘C`, lalu tempel."
+						]
+					},
+					"Angka birunya tidak ikut ke gambar yang kamu salin, jadi jangan lewatkan langkah mengetiknya. Kalau kamu cuma butuh angkanya, ada [panduan mengukur](guides/how-to-measure-pixels-on-a-mac-screen) yang berhenti di situ."
+				]
+			},
+			{
+				"id": "retina",
+				"title": "Kenapa angkanya 24",
+				"body": [
+					"Grip menghitung piksel sungguhan, dan [layar Retina](features/exact-area) punya dua untuk setiap piksel di CSS-mu. Jarak 12 terbaca 24, dan 16 yang kamu mau akan terbaca 32. Bagi dua dulu sebelum diketik. Kalau monitormu bukan Retina, angkanya sudah benar."
+				]
+			},
+			{
+				"id": "edges",
+				"title": "Supaya tepinya pas",
+				"body": [
+					{
+						"list": [
+							"**Tahan `Z` sambil menyeret.** Kaca pembesar membuat semuanya enam kali lebih besar, jadi kamu tahu sedang di piksel yang mana.",
+							"**Angkanya tiba-tiba turun jadi 1 atau 2?** Kotaknya sudah masuk ke header. Mundur sedikit.",
+							"**Wajar kalau kurang satu.** Kalau kamu berhenti satu piksel sebelum header, jarak 24 terbaca 23. Tidak akan ada yang mengiranya 32.",
+							"**Jangan mengukur sampai ke teks.** Grip menghitung sampai ujung atas hurufnya. File desainmu menghitung sampai kotak di sekelilingnya, dan di dalam kotak itu ada ruang kosong. Pakai kartu, tombol, atau ikon."
+						]
+					}
+				]
+			},
+			{
+				"id": "picture",
+				"title": "Gambar yang bisa mereka cek",
+				"body": [
+					"Sebelum mengetik, lebarkan sisi-sisi lainnya sampai orang tahu itu halaman yang mana. Lalu [sebuah panah](features/arrow) dengan `A` menunjukkan jarak yang kamu maksud.",
+					"Lakukan hal yang sama dengan desainnya, dibuka di 100%, dan tempel dua-duanya. Dengan dua gambar dan dua angka, tidak banyak lagi yang bisa diperdebatkan.",
+					"Kalau yang akan memperbaikinya agen, [tempel ke sana](use/show-your-agent) dengan tulisan yang sama di gambarnya."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kalau inspector lebih cocok",
+				"body": [
+					"Kalau itu halaman web dan kamu bisa membuka inspector di browser, mulai dari sana. Di situ ada margin-nya, dan aturan CSS yang menentukannya.",
+					"Grip cocok untuk yang tidak bisa dibuka dengan inspector, seperti aplikasi native, desain yang dikirim orang sebagai PNG, atau build yang hanya jalan di komputer tes di depanmu.",
+					"Grip tidak membandingkan halaman dengan desainnya, dan tidak tahu kamu suka kelipatan 8. Dia menghitung satu jarak setiap kali, dan yang berdebat tetap kamu."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Apa kotaknya otomatis menempel ke kartu?",
+				"answer": "Tidak, kamu yang menaruhnya di tempat yang kamu mau. Tahan `⇧` sambil menyeret sebuah sudut, dan dua jarak di samping sudut itu jadi sama besar."
+			},
+			{
+				"question": "Apa aku harus mengambil screenshot?",
+				"answer": "Tidak harus. Baca angkanya, lalu tekan `Esc`."
+			},
+			{
+				"question": "Apa bayangan dihitung sebagai tepi?",
+				"answer": "Yang lembut tidak. Garisnya menembus bayangan itu dan berhenti di kartu. Border dihitung, bahkan yang abu-abu tipis."
+			}
+		],
+		"related": ["features/exact-area", "guides/how-to-measure-pixels-on-a-mac-screen", "use/show-your-agent"],
+		"audiences": ["designers", "qa", "agents"],
+		"close": "Ayo, ukur jarak itu"
+	},
+	"pull-request-walkthrough": {
+		"title": "Pandu reviewer menelusuri pull request-mu",
+		"description": "Jelaskan perubahan kode lewat video. Rekam penjelasan kodenya di Mac, lingkari baris yang penting, dan bagikan link-nya untuk code review async.",
+		"lede": "File 28. Itu yang penting, dari 41 file, dan reviewer-mu sebentar lagi mulai dari file 1. Sampai di sana, dia sudah capek. Rekam dua menit saat kamu membuka diff-nya. Langsung ke 28, jelaskan kenapa kamu mengubahnya, lingkari barisnya, dan taruh link-nya di bagian paling atas deskripsi.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Dua menit di dalam diff",
+				"body": [
+					{
+						"steps": [
+							"Buka diff di file yang penting, lalu perbesar halamannya sampai terbaca dari meja sebelah.",
+							"Tekan shortcut-mu, pilih mikrofonmu di toolbar, lalu buat kotak di sekeliling diff.",
+							"Tekan `↩︎`, lalu jelaskan kenapa perubahan ini ada, sebelum menunjukkan kode apa pun.",
+							"Di baris yang penting, tekan `⌥⇧⌘D`, lalu lingkari.",
+							"Tekan `Esc` supaya mouse-mu kembali, lalu lanjut scroll.",
+							"Tekan shortcut-mu untuk berhenti, klik **Link** di kartu yang muncul, lalu tempel link-nya di deskripsi."
+						]
+					}
+				]
+			},
+			{
+				"id": "say",
+				"title": "Yang perlu kamu ceritakan",
+				"body": [
+					"Reviewer-mu bisa membaca sendiri bahwa kamu mengganti nama sebuah fungsi. Ceritakan yang tidak ada di diff:",
+					{
+						"list": [
+							"File mana yang cukup dibaca sekilas. “1 sampai 27 cuma ganti nama.”",
+							"Apa yang kamu coba lebih dulu, dan kenapa itu tidak jadi masuk.",
+							"Baris yang paling tidak kamu yakini. Sebutkan saja, dan ke situlah dia akan melihat."
+						]
+					}
+				]
+			},
+			{
+				"id": "pen",
+				"title": "Selama pena aktif",
+				"body": [
+					"[Coretannya](features/draw-while-recording) bertahan 3 detik setelah goresan terakhirmu, lalu memudar, jadi file 29 mulai dengan bersih. Coretan itu menempel di layar, bukan di kode. Kalau kamu scroll terlalu cepat, lingkaranmu berakhir di fungsi yang salah.",
+					"Wajahmu tidak perlu ada di sini. Tapi kalau kalian belum pernah bertemu, aktifkan saja kameranya. [Lingkaran kameranya](features/camera-bubble) tidak ikut ke video. Wajahmu awalnya ada di pojok kanan bawah, dan kalau di sana menutupi kode, kamu bisa memindahkannya di editor."
+				]
+			},
+			{
+				"id": "link",
+				"title": "Berapa lama link-nya bertahan",
+				"body": [
+					"[Link Grip](features/share-links) bertahan 90 hari, dan kamu dapat 25 unggahan per bulan selama Grip masih dalam akses awal. Dua tahun lagi ada yang menjalankan `git blame` di baris itu dan menemukan link mati. Jadi tulis juga alasannya di deskripsi. Dua kalimat cukup.",
+					"Kalau kamu lebih suka videonya ada di GitHub langsung, lampirkan MP4-nya. Ukuran video boleh sampai [10 MB di repository dengan paket gratis dan 100 MB dengan paket berbayar](guides/github-pull-request-video-size). **Salin** hanya menjamin di bawah 20, jadi untuk paket gratis, ekspor dengan batas 10."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kalau komentar saja cukup",
+				"body": [
+					"Tiga file dengan judul yang bagus tidak butuh video.",
+					"Review-nya sendiri juga tempatnya di GitHub, di samping barisnya. Orang bisa mengomentari video tepat di detik yang dimaksud, tapi tidak ada yang bisa menyetujui pull request dari sana.",
+					{
+						"link": "use/pull-request-demo",
+						"text": "Mau menunjukkan hasilnya, bukan kodenya? Biarkan agenmu yang merekam"
+					}
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Repository-nya privat. Siapa yang bisa membuka link-nya?",
+				"answer": "Siapa saja yang punya link-nya. Di editor, lewat **Bagikan**, kamu bisa [menjadikannya privat](use/send-a-private-link): hanya untuk timmu, dan orang yang kamu kirimi link persis itu. Setelah itu link-nya berubah, jadi atur dulu sebelum menempel. Kalau kodenya tidak boleh keluar dari Mac-mu, jangan buat link sama sekali."
+			},
+			{
+				"question": "Apa tab-ku yang lain ikut terlihat?",
+				"answer": "Yang terlihat hanya isi kotaknya. Buat kotak di sekeliling diff, dan biarkan bar tab di luar."
+			},
+			{
+				"question": "Aku bilang “um” di setiap kalimat. Harus mulai dari awal?",
+				"answer": "Tidak harus. Klik **Edit** di kartu, buka tab Transkrip, dan [hapus kata pengisinya](features/filler-words). Lalu bagikan dari sana. (Ucapan bahasa Indonesia tidak ditranskripsi, jadi potong sendiri di timeline.)"
+			}
+		],
+		"related": ["features/draw-while-recording", "use/pull-request-demo", "guides/github-pull-request-video-size"],
+		"audiences": ["developers", "remote-teams", "open-source-maintainers"],
+		"close": "Mulai dari file 28"
+	},
+	"hand-over-across-time-zones": {
+		"title": "Serah terima pekerjaan sebelum kamu offline",
+		"description": "Rekam video handover untuk rekan kerja di zona waktu lain. Dari Mac-mu, tunjukkan sampai mana pekerjaannya, sebutkan langkah berikutnya, tempel link-nya.",
+		"lede": "Rekan kerjamu mulai saat kamu tidur, dan yang dia punya cuma catatanmu: “hampir jalan, lihat branch”. Selama delapan jam ke depan tidak ada yang bisa bertanya apa maksudnya “hampir”. Luangkan tiga menit sebelum menutup laptop. Rekam apa yang jalan dan apa yang tidak, bilang apa yang akan kamu lakukan berikutnya, dan tinggalkan link-nya.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Tiga menit terakhir hari kerjamu",
+				"body": [
+					{
+						"steps": [
+							"Push branch-mu. Video tentang kode yang cuma ada di laptopmu tidak membantu siapa-siapa.",
+							"Biarkan jendela-jendelamu apa adanya. Tekan shortcut-mu, pilih Layar [sebagai sumbernya](features/record-any-source), lalu aktifkan mikrofonmu.",
+							"Tekan `↩︎`, lalu jalankan hasil kerjamu. Tunjukkan bagian yang jalan, lalu bagian yang tidak.",
+							"Tutup dengan hal pertama yang akan kamu kerjakan kalau masih punya satu jam lagi.",
+							"Tekan shortcut-mu untuk berhenti, lalu klik **Link** di kartu yang muncul.",
+							"Tempel di tempat yang pertama kali dia lihat."
+						]
+					}
+				]
+			},
+			{
+				"id": "lid",
+				"title": "Tunggu unggahannya selesai",
+				"body": [
+					"Link-nya sudah ada di papan klip sebelum videonya selesai diunggah. Kalau masih siang, enak. Kalau sudah jam enam sore, itu jebakan. Kalau Mac-mu tidur di tengah unggahan, unggahannya baru berlanjut saat laptopnya kamu buka lagi. Waktu itu, rekan kerjamu sudah setengah hari bekerja tanpa video itu. Jadi tunggu sampai selesai."
+				]
+			},
+			{
+				"id": "type",
+				"title": "Yang ditulis di bawah link",
+				"body": [
+					"Nama branch tidak bisa disalin dari video. Ketik namanya, beserta tiketnya dan perintah yang kamu jalankan.",
+					"Lalu di video, ceritakan yang tidak akan sempat kamu tulis, seperti perbaikan yang kamu coba jam empat dan malah memperparah. Jadi dia tidak perlu mencobanya jam sembilan."
+				]
+			},
+			{
+				"id": "follow",
+				"title": "Supaya mudah diikuti",
+				"body": [
+					{
+						"list": [
+							"**Aktifkan subtitle kalau bicaramu cepat.** Klik **Edit**, buka tab Subtitle, lalu klik **Buat transkrip**. [Subtitle-nya](features/captions) memakai bahasa yang kamu ucapkan (bahasa Indonesia tidak didukung). Pertama kali, Grip mengunduh sekitar 670 MB, jadi lakukan yang satu itu saat makan siang.",
+							"**Percepat build-nya.** Tiga menit progress bar jadi sekitar 23 detik [di 8×](features/speed).",
+							"**Cek link-nya besok pagi.** Dia bisa meninggalkan komentar tepat di detik saat dia mulai bingung."
+						]
+					},
+					"Kalau kamu mengeditnya, bagikan lewat **Bagikan** di bagian atas editor. Link dari kartu dibuat sebelum perubahanmu."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Malam tanpa video",
+				"body": [
+					"Selama Grip masih dalam akses awal, kamu dapat 25 unggahan per bulan. Handover setiap hari kerja memakai sekitar 21 di antaranya. Di hari biasa, klik **Salin** dan tempel MP4-nya di thread Slack. Ukurannya di bawah 20 MB, dan rekan kerjamu tetap bisa memutarnya berkali-kali.",
+					"[Link](features/share-links) juga berhenti berfungsi setelah 90 hari. Kalau ada yang penting lebih lama dari itu, tempatnya di tiket.",
+					"Dan kalau pekerjaannya sudah selesai, “sudah di-merge, tidak ada yang tersisa” itu handover yang sempurna. Pulang sana."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Apa rekan kerjaku butuh Grip atau akun?",
+				"answer": "Tidak. Link-nya terbuka di browser, dan dia bisa berkomentar di sana tanpa akun. Kamu sendiri cukup masuk sekali, saat membuat link pertamamu."
+			},
+			{
+				"question": "Tadi ada kata sandi di terminalku. Masih bisa dikirim?",
+				"answer": "Bisa. Klik **Edit** dan [tutupi](use/hide-customer-data) dulu sebelum dibagikan. Kalau kata sandinya masih berlaku, ganti juga."
+			},
+			{
+				"question": "Kalau capek, bicaraku melantur. Ada saran?",
+				"answer": "Ada. Tulis tiga baris di [catatan pembicara](features/speaker-notes) sebelum mulai. Kamu melihatnya selama merekam, dan catatan itu tidak ada di video."
+			}
+		],
+		"related": ["features/share-links", "use/skip-the-status-meeting", "guides/slack-video-size"],
+		"audiences": ["remote-teams", "developers", "support"],
+		"close": "Rekam dulu malam ini, baru offline"
+	}
+}

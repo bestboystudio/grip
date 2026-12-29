@@ -1,0 +1,463 @@
+{
+	"agents": {
+		"title": "Untuk yang coding dengan agen AI",
+		"description": "Aplikasi screenshot dan perekam layar Mac untuk coding dengan AI. Tunjukkan layarmu ke agen dengan tanda panah, lalu suruh dia merekam demo hasilnya.",
+		"lede": "Agenmu memindahkan tombol yang salah. Kamu mengetik “yang satunya lagi”, tombol itu ikut dipindahkan juga, dan sekarang penjelasanmu soal tombol sudah mirip pasal undang-undang. Tunjukkan saja layarnya. Tekan shortcut-mu, seret kotak, tarik panah ke tombolnya, tekan `⌘C`, lalu tempel gambarnya di chat dengan `⌘V`. Dan waktu dia bilang sudah selesai, suruh dia merekam hasilnya.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Kalender mingguan dengan dua panah yang dicoretkan di atasnya. Panah merah yang pendek menunjuk ke acara Design review, dan panah biru yang panjang melengkung ke atas melewati Farmers market sampai ke Launch day.",
+			"caption": "Pakai dua warna, dan “pindahkan yang merah, biarkan yang biru” sudah jadi pesan yang lengkap."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Apa yang ditunjukkan, dan apa yang diminta",
+				"body": [
+					{
+						"list": [
+							"**Yang diubah malah yang lain.** Tekan `A`, lalu [tarik panah](features/arrow) ke yang kamu maksud. [Cara lengkapnya](use/show-your-agent) ada empat langkah.",
+							"**Ada dua yang salah, dan salah satunya bisa menunggu.** Beri [kotak](features/markup) di sekeliling yang mendesak dengan `R`, lalu ketik “ini dulu” di sebelahnya dengan `T`.",
+							"**Ada nama pelanggan di gambarnya.** [Tutupi namanya](features/pixelate) dengan `B` sebelum kamu menyalin, karena yang kamu tempel juga sampai ke modelnya. Kalau ada kata sandi, jangan sampai masuk ke kotak sama sekali.",
+							"**Dia bilang sudah selesai.** Minta videonya. Dia menunjukkan perubahannya di aplikasi webmu, klik demi klik, lalu [menaruh klipnya di pull request](use/pull-request-demo).",
+							"**Timmu mengomentari klip itu.** Agenmu bisa [membaca komentarnya, memperbaiki halamannya, lalu membalas](use/agent-answers-comments). Suruh dia menunjukkan balasannya kepadamu dulu.",
+							"**Kamu merekam sendiri, dan hasilnya kepanjangan.** Bilang ke agenmu [apa yang harus dipotong](use/agent-edits-your-video), dan lihat potongannya muncul di editor yang terbuka."
+						]
+					}
+				]
+			},
+			{
+				"id": "words",
+				"title": "Yang perlu diketik di bawah gambarnya",
+				"body": [
+					"Panah menunjukkan tempatnya, dan kamu tetap harus bilang maunya apa. “Yang ini jadikan biru” sudah cukup, karena agenmu melihat mana yang kamu maksud. Kalau kamu menulis “perbaiki ini”, dia harus menebak apa yang mengganggumu.",
+					"Sisakan sedikit halaman di sekeliling titiknya. Judul atau label memberi agenmu sesuatu untuk dicari di kodemu.",
+					"Kalau yang bermasalah itu menu yang tertutup begitu kamu mengeklik di tempat lain, buka dulu menunya, baru tekan shortcut-mu. Layarnya membeku [dengan menu yang masih terbuka](guides/how-to-screenshot-an-open-menu-on-mac).",
+					"Pesan error yang bisa disalin, tempel sebagai teks, dari awal sampai akhir. Pakai gambar untuk yang tidak bisa disalin."
+				]
+			},
+			{
+				"id": "film",
+				"title": "Kalau agenmu yang pegang kamera",
+				"body": [
+					"Grip itu [server MCP](glossary/mcp-server), jadi agenmu bisa memakainya seperti tool lain yang dia punya. Di [Claude Code](agents/claude-code), kamu menambahkannya dengan satu baris:",
+					{
+						"code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp"
+					},
+					"[Codex](agents/codex) punya baris yang mirip. [Grok Build](agents/cursor) (sebelumnya Cursor) dan [Devin Desktop](agents/windsurf) (sebelumnya Windsurf) butuh beberapa baris JSON. Kalau agenmu hanya punya shell, [perintah `grip`](features/automation) punya tool yang sama.",
+					"Lalu minta: “Rekam formulir undangan yang baru dengan Grip, lalu taruh link-nya di pull request.” Agenmu [menulis langkah-langkahnya](features/agent-demos), dan Grip merekamnya di jendela yang tidak kamu lihat, jadi kamu bisa terus bekerja. Kamu dapat MP4 dan GIF, juga link kalau Grip sudah masuk ke akunmu.",
+					"Kalau sebuah demo makan waktu lebih dari 45 detik, agenmu mendapat jawaban `running` dan harus bertanya lagi. Kalau dia melapor tanpa video, suruh dia bertanya lagi.",
+					"Suruh dia menyimpan langkah-langkahnya di repository-mu juga. Setelah desainnya berubah lagi, [kamu tinggal menjalankan file itu](use/refresh-a-demo) dan tidak butuh agennya."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Yang perlu kamu tahu sebelum memakai Grip",
+				"body": [
+					"Grip tidak memperlihatkan layarmu ke agen. Grip merekam halaman web untuknya, dan sisanya kamu yang menempel. Untuk aplikasi Mac, terminal, atau HP, kamu sendiri yang menekan tombol rekam.",
+					"Tapi begitu tersambung, agenmu bisa membuka rekaman yang sudah kamu punya di Grip. Kata dan frame yang dia baca di sana [dikirim ke modelnya](features/agent-editing).",
+					"Setiap demo dimulai dalam keadaan belum login. Kalau aplikasimu butuh login, beri agenmu akun tes.",
+					"Diff-nya tetap harus kamu baca. Dari klipnya kamu tahu apakah diff itu sudah layak dibaca.",
+					"Link juga ada habisnya. Setelah 90 hari, link berhenti berfungsi, dan kamu dapat 25 unggahan per bulan selama Grip masih dalam akses awal. Untuk perubahan kecil, GIF sudah cukup."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Bisa dipakai dengan agen apa saja?",
+				"answer": "Untuk screenshot, semua agen yang menerima gambar yang ditempel. Di terminal, tombolnya bisa jadi `Ctrl+V`, seperti di [Claude Code](agents/claude-code). Untuk merekam dan memotong, semua agen yang mendukung MCP atau bisa menjalankan perintah shell. [Halaman ini](agents) memuat cara memasangnya di setiap agen."
+			},
+			{
+				"question": "Apakah Grip bertanya dulu sebelum merekam?",
+				"answer": "Grip tidak bertanya. Aplikasi tempat agenmu berjalan mungkin bertanya sebelum memanggil Grip. Klik-kliknya sungguhan, jadi lihat dulu alamatnya sebelum kamu bilang ya."
+			},
+			{
+				"question": "Apakah butuh akun?",
+				"answer": "Hanya untuk link. Grip gratis, termasuk untuk kerja, dan butuh Mac dengan Apple silicon dan macOS 15 atau lebih baru. Biaya agenmu tergantung pembuatnya."
+			}
+		],
+		"related": ["use/show-your-agent", "features/agent-demos", "agents"]
+	},
+	"developers": {
+		"title": "Untuk developer",
+		"description": "Aplikasi perekam layar dan screenshot untuk developer dan programmer di Mac. Rekam demo coding, bug, atau pull request, lalu tempel hasilnya.",
+		"lede": "Deskripsi pull request-mu sudah tiga paragraf, dan kamu masih menjelaskan dropdown yang mana. Kalau jadi video, panjangnya empat detik. Dengan Grip, kamu menekan shortcut, menyeret kotak, membuka dropdown-nya, lalu menempel klipnya di tempat paragraf-paragraf tadi. Sisa halaman ini soal file mana yang ditaruh di mana.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "capture",
+			"alt": "Aplikasi web yang dibekukan di bawah overlay Grip. Kotak merah menandai sebuah kolom formulir, panah dengan catatan menunjuk ke tombol Create project, dan alat-alat untuk mencoret berjajar di samping areanya.",
+			"caption": "Di sini layarnya beku, dan belum ada yang disalin. Coret dulu, baru salin."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Apa yang direkam, dan ditaruh di mana",
+				"body": [
+					"Untuk semua ini ada [satu shortcut](features/one-shortcut), dan itu bisa `⇧⌘5` yang sudah kamu hafal. Seret kotak, lalu tekan `⌘C` untuk gambar atau `↩︎` untuk video. Shortcut yang sama menghentikan rekamannya.",
+					{
+						"list": [
+							"**Bug di kode orang lain.** Muat ulang halamannya, lalu [picu bug-nya sambil direkam](use/bug-report). Klik **Salin** di kartu yang muncul, lalu tempel MP4-nya di issue.",
+							"**Pull request yang besar.** Aktifkan mikrofon, buka diff-nya, lalu [langsung ke file yang penting](use/pull-request-walkthrough). `⌥⇧⌘D` memberimu pena untuk melingkari barisnya.",
+							"**README.** Jendela kecil, font besar, jalankan perintahnya, klik **GIF**. [File-nya](features/gif-export) tetap di bawah 10 MB, dan [ini cara lengkapnya](use/readme-gif), termasuk baris Markdown-nya.",
+							"**Tombol yang tulisannya salah.** Yang ini cukup screenshot. `A` menarik [panah](features/arrow) ke tombolnya, dan `T` menulis kata yang benar di sebelahnya."
+						]
+					}
+				]
+			},
+			{
+				"id": "keys",
+				"title": "Yang dilihat orang selagi kamu coding",
+				"body": [
+					"Shortcut-mu muncul [sebagai gambar tombol](features/keystrokes), setelah kamu mengizinkan System & App Protection Override (Aksesibilitas sebelum macOS 27, Kontrol Perangkat dan Akses Data sebelum 27.3) untuk Grip. Buka file dengan `⌘P`, dan tidak ada yang perlu bertanya bagaimana caranya. Teks yang kamu ketik tidak muncul, dan satu huruf pun dihitung sebagai mengetik. Jadi kalau kamu mendemokan Vim, orang akan sering melihat `Esc` dan hampir tidak ada yang lain.",
+					"Untuk build yang lambat, tekan `C` di editor tepat saat build-nya mulai, dan `C` lagi saat selesai. Klik kanan klip itu, lalu atur [Kecepatan](features/speed) ke 8×. Dua menit progress bar lewat dalam lima belas detik.",
+					"Sebelum mengirim apa pun, cek apakah ada terminal dengan token di dalamnya. Di screenshot, `B` [menyensornya](features/pixelate). Di video, kamu [memasang mask di atasnya](features/video-blur) lewat editor. Setelah itu, token-nya tetap harus diganti."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Demo yang nanti harus direkam lagi",
+				"body": [
+					"Kalau aplikasimu halaman web, klik-kliknya bisa disimpan di repository-mu. Tulis alamat dan langkahnya di file JSON, taruh [perintah `grip`](features/automation) di `PATH`, dan Grip merekam halamannya di jendela yang tidak pernah kamu lihat.",
+					{
+						"code": "grip record_demo < demos/invite.json"
+					},
+					"Kamu dapat MP4 dan GIF. Kalau ada yang mengganti nama tombolnya, prosesnya berhenti dan memberi tahu di langkah mana. [Panduan ini](guides/how-to-record-a-web-demo-from-the-terminal) memuat cara menyiapkannya. Atau biarkan [agenmu](features/agent-demos) yang menulis langkahnya, toh dia juga yang membuat tombolnya, lalu [taruh videonya di pull request](use/pull-request-demo)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Yang tetap harus kamu tulis",
+				"body": [
+					"Grip merekam layarmu, klikmu, dan tombol yang kamu tekan. Konsol dan tab network tidak ikut, kecuali kamu membukanya di dalam kotak. Tempel juga stack trace-nya sebagai teks, karena tidak ada yang bisa menyalin nomor baris dari video.",
+					"Cek ukurannya sebelum melampirkan video ke pull request. **Salin** hanya menjamin hasilnya di bawah 20 MB, dan di repository dengan paket gratis GitHub, [batasnya 10](guides/github-pull-request-video-size). Kalau kamu mengekspor dari editor, kamu bisa [memilih 10](features/file-size).",
+					"Dan link itu untuk review minggu ini. Setelah 90 hari, link-nya berhenti berfungsi. Pesan commit-mu tidak, jadi tulis alasannya di sana."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Bisa dimulai dari Raycast atau skrip?",
+				"answer": "Bisa. `open \"grip://record?mode=window\"` membuka overlay, dan kamu sendiri yang memulai rekamannya. Skrip tidak bisa menyuruh Grip merekam layarmu diam-diam. [Ini cara memasangnya di Raycast](guides/how-to-start-a-screen-recording-from-raycast)."
+			},
+			{
+				"question": "Apakah kodeku ikut diunggah?",
+				"answer": "Hanya kalau kamu membuat link, atau agen yang kamu sambungkan membuatnya. Merekam, mengedit, dan mengekspor semuanya terjadi di Mac-mu, dan **Salin** menaruh file di papan klip."
+			},
+			{
+				"question": "Bisakah aku mem-build-nya sendiri?",
+				"answer": "Bisa. Kodenya ada [di GitHub](https://github.com/bestboystudio/grip) dengan lisensi AGPL-3.0, dan kamu butuh Node 24, Rust, dan command line tools dari Xcode. Aplikasi yang sudah jadi juga gratis, termasuk untuk kerja. Dua-duanya butuh Mac dengan Apple silicon dan macOS 15 atau lebih baru."
+			}
+		],
+		"related": ["use/pull-request-walkthrough", "features/automation", "guides/github-pull-request-video-size"]
+	},
+	"founders": {
+		"title": "Untuk solo founder",
+		"description": "Aplikasi perekam layar Mac gratis untuk indie hacker dan startup. Buat sendiri video demo, loop untuk landing page, dan klip bantuan, tanpa desainer.",
+		"lede": "Sejak Senin, kamu merangkap divisi video. Tidak ada yang bertanya kamu mau atau tidak. Di landing page ada kotak abu-abu yang menunggu demo, dan sudah seminggu kamu pura-pura tidak melihatnya. Rekam produkmu sekali, seperti waktu kamu menunjukkannya ke teman, dan biarkan zoom-nya mengikuti klikmu. Grip gratis, jadi setidaknya tidak ada invoice yang harus diurus.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Halaman dengan daftar deployment. Kursor meluncur ke tombol Deploy, gambarnya mendekat saat tombol itu diklik, dan build baru di paling atas daftar berubah dari Building ke Ready.",
+			"caption": "Lima detik seseorang memakai sebuah produk. Zoom otomatis sedang aktif, jadi tidak ada yang memasang zoom itu dengan tangan."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Yang perlu dibuat duluan",
+				"body": [
+					"Mulai dari kotak abu-abu itu, karena orang melihatnya setiap hari. Lakukan satu hal di aplikasimu, lalu akhiri di layar tempat kamu mulai, supaya [klipnya bisa terus berulang](use/landing-page-loop). Kalau terlihat polos, pasang [MacBook](features/device-frames) di sekelilingnya lewat tab Latar belakang.",
+					"Lalu video peluncurannya. Aktifkan [zoom otomatis](features/auto-zoom) di Pengaturan, karena fitur itu mati sampai kamu mengaktifkannya. Lakukan satu hal yang jadi inti produkmu, dan bicara sambil mengeklik. [Ini langkah-langkahnya](use/launch-video), dari klik pertama sampai jadi file.",
+					"Yang berikutnya sama sekali bukan marketing. Ada yang menulis dan bertanya tombol ekspornya di mana, dan pertanyaan itu sudah pernah kamu jawab. Rekam dirimu melakukannya, klik **Salin** di kartu yang muncul, lalu [tempel videonya di balasanmu](use/answer-a-ticket). Untuk yang ini kamu tidak perlu membuka editor.",
+					"Di minggu tanpa peluncuran, [satu screenshot dari yang baru kamu buat](use/post-your-progress) sudah jadi satu postingan."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Supaya terlihat seperti satu perusahaan",
+				"body": [
+					"Jarak antara video-video ini bisa berbulan-bulan, dan di video ketiga kamu sudah lupa birunya yang mana. Jadi begitu yang pertama terlihat pas, buka tab Preset dan klik **Simpan tampilan ini**. Di menu ⋯ di sebelah preset yang baru, pilih **Pakai untuk Rekaman Baru**. Video berikutnya langsung memakai [wallpaper, sudut, dan bayangan](features/backgrounds) yang sama.",
+					"Untuk feed yang minta video persegi atau vertikal, [ekspor rekaman yang sama dalam format itu](use/one-take-every-feed). Gambarnya [mengikuti kursormu](features/every-format), dan sisi kiri dan kanan rekaman yang lebar tidak ikut masuk. Kalau orang harus melihat seluruh jendelanya, klik **Crop**, pilih formatnya, lalu pilih **Paskan**. Di video vertikal, jendelanya jadi kecil, jadi kalau di dalamnya ada tulisan kecil, posting yang lebar saja."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kapan kamu butuh aplikasi lain, atau orang lain",
+				"body": [
+					"Grip tidak punya layar judul, tidak menyediakan musik, dan tidak bisa menggabungkan dua rekaman. Kalau kamu mau logomu muncul dulu di layar hitam, tambahkan belakangan di iMovie.",
+					"Grip juga tidak bisa memberi tahu kamu harus bilang apa. Kalau semua orang yang pernah melihat produkmu menanyakan hal yang sama, buka videonya dengan jawabannya.",
+					"Dan jangan mengandalkan [link dari Grip](features/share-links) untuk situsmu. Link-nya gratis selama Grip masih dalam akses awal, tapi kamu dapat 25 unggahan per bulan, dan setiap link berhenti berfungsi setelah 90 hari. Taruh MP4-nya di hosting-mu sendiri. Link lebih cocok untuk [menjelaskan angka bulan ini ke investor](use/walk-investors-through-numbers)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Apakah gratis juga untuk perusahaan?",
+				"answer": "Ya, gratis untuk pemakaian komersial. Tanpa langganan, tanpa watermark, dan kamu hanya butuh akun untuk membuat link. Grip butuh Mac dengan Apple silicon dan macOS 15 atau lebih baru. [Panduan ini](guides/free-screen-recorders-mac) membandingkan aplikasi perekam layar gratis untuk Mac."
+			},
+			{
+				"question": "Produkku aplikasi iPhone. Bisa juga?",
+				"answer": "Bisa, lewat kabel. Kamu merekam layar HP-nya langsung, lalu [memasang iPhone di sekelilingnya](use/show-your-iphone-app). HP-nya tidak memberi tahu Mac-mu di mana kamu mengetuk, jadi zoom-nya kamu tambahkan sendiri."
+			},
+			{
+				"question": "Aku belum pernah mengedit video. Mulai dari mana?",
+				"answer": "Dari kedua ujungnya. Seret awal klip ke tempat sesuatu mulai terjadi, lalu lakukan hal yang sama di ujung satunya. Kalau ada kalimat di tengah yang salah ucap, [hapus di transkrip](features/edit-by-transcript) (sayangnya belum bisa untuk ucapan bahasa Indonesia). Semuanya bisa diurungkan dengan `⌘Z`."
+			}
+		],
+		"related": ["use/launch-video", "use/landing-page-loop", "guides/free-screen-recorders-mac"]
+	},
+	"designers": {
+		"title": "Untuk desainer",
+		"description": "Aplikasi perekam layar Mac untuk desainer. Rekam prototipemu, terima feedback desain langsung di videonya, dan ukur jarak yang hasilnya meleset.",
+		"lede": "“Itunya bisa dibikin lebih wow?” Cuma itu komentar di bawah layar yang sudah kamu rapikan piksel demi piksel sepanjang sore. Kamu tidak bisa melarang orang menulis begitu. Tapi kamu bisa mengirim video prototipenya, dan di sana setiap komentar menempel di satu detik dan bisa menunjuk satu titik. Setidaknya kamu jadi tahu “itu” yang mana.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Sebuah area ditarik di sekeliling jendela. Kaca pembesar bulat memperbesar sudut jendelanya, dan garis-garis biru menunjukkan berapa piksel jarak antara jendela dan tepi area.",
+			"caption": "Garis birunya menghitung ruang di sekeliling jendela selagi kamu menyeret. Kalau `⇧` ditahan, kedua sisinya jadi sama besar."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Dari prototipe sampai hasil build",
+				"body": [
+					"Kalau kamu butuh pendapat, rekam dirimu mencoba prototipenya dengan mikrofon aktif. Di bagian yang masih kamu ragukan, tekan `⌥⇧⌘D`, [lingkari](features/draw-while-recording), lalu ucapkan pertanyaanmu. Setelah itu klik **Link** di kartu yang muncul, dan bagikan [link-nya](features/share-links). [Halaman ini](use/design-review) punya beberapa pertanyaan yang lebih ampuh daripada “ada masukan?”.",
+					"Kalau build-nya sudah jadi dan ada kartu yang letaknya terlalu ke atas, ukur saja. Tekan shortcut-mu, seret kotak, lalu tarik sisinya melewati jarak itu. [Garis biru](features/exact-area) menghitung pikselnya. Di layar Retina, [bagi dua angkanya](use/prove-a-layout-gap) sebelum kamu bandingkan dengan file desainmu. Ketik angkanya di samping jarak itu dengan `T`, tekan `⌘C`, lalu tempel di tiketnya.",
+					"Kalau layarnya belum ada dan kalian semua sedang meeting, tekan `2` di mode presentasi, lalu [gambar di papan tulis kosong](use/sketch-on-a-blank-board)."
+				]
+			},
+			{
+				"id": "motion",
+				"title": "Kalau yang jadi soal gerakannya",
+				"body": [
+					"Kamu minta menu yang melambat menjelang berhenti. Yang kamu terima terasa salah, dan gerakannya sudah selesai sebelum kamu sempat bilang kenapa. Rekam saat menunya terbuka, pangkas klipnya sampai tinggal setengah detik itu, lalu [putar di 0.25×](use/catch-a-glitch). Sekarang kalian berdua bisa melihat apakah menunya melambat atau berhenti mendadak.",
+					"Lakukan hal yang sama dengan prototipemu, lalu taruh kedua klipnya di satu tiket."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Untuk slide dan portofolio",
+				"body": [
+					"Kotak vertikal di sebuah slide bisa jadi apa saja. Pilih iPhone di [Bingkai perangkat](features/device-frames) setelah merekam, dan [kotak itu jadi HP](use/show-your-iphone-app). iPad dan MacBook juga ada, dan kamu bisa menaruh [gambar latar belakangmu sendiri](features/backgrounds) di belakangnya.",
+					"Kalau prototipenya berjalan di HP sungguhan, [sambungkan dengan kabel](features/record-iphone) dan rekam layarnya dari sana. Teks yang enak dibaca di jendela browser bisa jadi mungil di HP, dan dengan begini klienmu juga melihatnya."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Yang tetap dikerjakan di aplikasi desainmu",
+				"body": [
+					"Untuk tahu apakah orang bisa menemukan menunya, beri mereka prototipenya dan perhatikan. Video hanya menunjukkan bahwa kamu bisa.",
+					"Grip menghitung yang ada di layar dan belum pernah melihat file-mu. Grip akan bilang 12, dan kamu yang harus tahu seharusnya 16.",
+					"Bingkainya menghadap lurus ke depan, masing-masing satu model. Untuk laptop yang melayang miring, kamu butuh aplikasi 3D. Dan pena saat merekam warnanya merah. Di editor kamu bisa menyembunyikan semua coretannya, tapi tidak bisa menghapus satu lingkaran saja."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Apakah warnanya akurat?",
+				"answer": "Di screenshot yang kamu salin dengan `⌘C`, akurat. Warna Display P3 yang ditampilkan Mac-mu tetap terjaga. Video memakai sRGB, begitu juga screenshot yang kamu percantik di editor, jadi warna aksen di luar sRGB terlihat sedikit lebih redup. Satu frame GIF paling banyak punya 256 warna, jadi jangan menilai gradien dari sana."
+			},
+			{
+				"question": "Apakah klien butuh akun untuk berkomentar?",
+				"answer": "Tidak. Mereka membuka link-nya di browser, lalu menulis. Untuk rekaman baru, kartunya membuat link yang bisa dibuka siapa saja yang punya link itu. Kalau hanya klien yang boleh melihatnya, klik **Edit**, lalu buat [link privat](use/send-a-private-link) di bawah **Bagikan**."
+			},
+			{
+				"question": "Bisa dipakai dengan aplikasi desainku?",
+				"answer": "Bisa, karena Grip merekam layar dan tidak peduli aplikasi apa yang tampil di sana. Karena itu juga, Grip tidak bisa membaca layer-mu atau menaruh komentar di file-mu. Grip gratis, termasuk untuk kerja, dan butuh Mac dengan Apple silicon dan macOS 15 atau lebih baru."
+			}
+		],
+		"related": ["use/design-review", "use/prove-a-layout-gap", "features/device-frames"]
+	},
+	"product-managers": {
+		"title": "Untuk product manager",
+		"description": "Aplikasi perekam layar Mac untuk product manager. Rekam alur sebuah fitur, coret bagian yang harus berubah, dan buat video update produk setelah dirilis.",
+		"lede": "Sejauh ini fitur itu baru tayang sekali, di kepalamu, dan sambutannya meriah. Yang lain cuma kebagian tiket. Buka alurnya seperti adanya hari ini, rekam dirimu menjalankannya, lalu coret bagian yang harus berbeda. Itu untuk orang-orang yang membuatnya. Begitu fiturnya dirilis, kamu rekam yang sungguhan untuk orang-orang yang membayarnya.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Sebuah rekaman terbuka di editor Grip. Di transkrip di sebelah kiri ada tiga kata pengisi yang dicoret, pratinjau di sebelah kanan menampilkan kaca pembesar di atas sebuah tombol, dan timeline membentang di bagian bawah.",
+			"caption": "Rekaman sebuah alur di editor. Kata yang dicoret juga hilang dari videonya."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Untuk orang yang membuatnya",
+				"body": [
+					"Taruh klipnya [di bagian paling atas spesifikasi](use/show-the-flow-you-want), di atas poin-poinnya. Selama merekam, `⌥⇧⌘D` memberimu [pena merah](features/draw-while-recording). Silang langkah yang harus hilang, dan sebutkan apa gantinya.",
+					"Lalu jalankan sekali lagi sebagai pelanggan yang membiarkan satu kolom kosong. Bagian itu sering terlupa di tiket.",
+					"Kalau layar barunya masih berupa wireframe, belum ada yang bisa direkam. Tekan shortcut-mu, seret di atasnya, lalu [tulis di gambarnya](features/markup) dengan `T`."
+				]
+			},
+			{
+				"id": "customers",
+				"title": "Untuk orang yang membayarnya",
+				"body": [
+					"“Filter lebih cepat”, kata catatan rilisnya. Rekam seseorang memakai filternya, pangkas sampai tinggal [saat hasilnya muncul](use/changelog-clip), lalu taruh di sebelah baris itu. Klip itu juga balasan yang bagus untuk pelanggan yang memintanya berbulan-bulan lalu.",
+					"Kadang yang baru cuma satu angka di tabel besar. Di editor, tekan `Z` dan ubah Jenis ke [Kaca pembesar](features/glass-loupe). Angka itu membesar, dan tabel di sekelilingnya tetap di tempat, jadi orang tahu itu baris yang mana."
+				]
+			},
+			{
+				"id": "cut",
+				"title": "Kalau kamu bicara kepanjangan",
+				"body": [
+					"Rencananya tiga menit, jadinya sembilan, karena kamu terus menjawab pertanyaan yang tidak ditanyakan siapa pun. Klik **Edit** di kartu yang muncul, buka [tab Transkrip](features/edit-by-transcript), lalu klik **Buat transkrip** (sayangnya belum bisa untuk ucapan bahasa Indonesia). Sekarang kamu bisa [memotongnya sambil membaca](use/cut-the-rambling): pilih satu kalimat, tekan `Delete`, dan bagian video itu hilang.",
+					"**Hapus kata pengisi** menemukan semua “um”, dan **Hapus** membuangnya. Transkrip pertama mengunduh model transkripsi sekitar 670 MB, jadi jangan mencobanya pertama kali lima menit sebelum review."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Yang tidak bisa dikerjakan sebuah video",
+				"body": [
+					"Poin-poinnya tetap perlu. Tidak ada yang menemukan “maks. 50 baris” dengan menggeser-geser video, jadi tempat untuk angka dan tulisan di tombol adalah spesifikasinya.",
+					"Kalau tim sales dan tim engineering maunya berlawanan, klip tidak akan menyelesaikannya. Ajak mereka meeting, dan [coret di layar yang dibagikan](use/draw-on-a-call) selagi mereka bicara.",
+					"Dan kamu tidak akan tahu siapa yang menonton. [Link-nya](features/share-links) menghitung tayangan tanpa nama. Kalau kamu perlu tahu apakah satu orang sudah melihatnya, tanya orangnya."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Apakah seluruh tim butuh Mac?",
+				"answer": "Hanya yang merekam, dan harus Mac dengan Apple silicon dan macOS 15 atau lebih baru. Grip gratis untuk mereka semua, termasuk untuk kerja. Yang lain membuka link di browser. Di sana mereka bisa berkomentar tanpa akun."
+			},
+			{
+				"question": "Bisakah video di balik link yang sudah kukirim diganti?",
+				"answer": "Tidak bisa, kalau kamu sendiri yang merekamnya. Versi baru mendapat link baru. Kalau [agenmu yang merekam demonya](features/agent-demos), dia bisa [membereskan komentarnya](use/agent-answers-comments) dan menaruh versi berikutnya di link yang lama."
+			},
+			{
+				"question": "Fiturnya belum diumumkan. Apakah link cukup aman?",
+				"answer": "Untuk rekaman baru, kartunya membuat link yang bisa dibuka siapa saja yang punya link itu. Di editor, di bawah **Bagikan**, kamu bisa membuat [link privat](use/send-a-private-link) untuk timmu dan orang yang kamu kirimi. Videonya tetap diunggah ke bestboy.dev. Kalau kamu tidak mau sejauh itu, ekspor MP4-nya dan taruh di tempat kamu menyimpan spesifikasi."
+			}
+		],
+		"related": ["use/show-the-flow-you-want", "use/changelog-clip", "features/edit-by-transcript"]
+	},
+	"qa": {
+		"title": "Untuk tester dan QA",
+		"description": "Alat perekam bug untuk tester QA di Mac. Rekam layar lengkap dengan klik dan tombol yang ditekan, atau tandai screenshot laporan bug, lalu tempel di tiket.",
+		"lede": "Tiketnya kembali ke kolommu, dengan tulisan “di tempatku jalan”. Kamu coba lagi, untuk memastikan. Atur filternya, kembali, atur lagi, dan daftarnya kosong. Itu makan waktu enam detik. Rekam enam detik itu dengan Grip, lengkap dengan setiap kliknya, lalu tempel di bawah komentar tadi. Susah menulis “di tempatku jalan” di bawah video yang menunjukkan semuanya tidak jalan.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Seseorang menyeret area di sekeliling jendela dari sudutnya. Saat tombol Shift ditahan, gambar tombol Shift muncul di bagian bawah video, lalu hilang saat tombolnya dilepas.",
+			"caption": "`⇧` di bagian bawah muncul karena ada yang menahan tombolnya. Di tiketmu, itulah langkah yang terlewat oleh orang."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Bug yang mana butuh apa",
+				"body": [
+					{
+						"table": {
+							"head": ["Bug-nya", "Yang ditaruh di tiket"],
+							"rows": [
+								["Baru muncul setelah empat langkah", "[Video yang mulai dari halaman bersih](use/bug-report)"],
+								["Muncul saat satu tombol ditahan", "[Tombolnya di layar](use/show-the-keys-that-break-it), di samping kliknya"],
+								["Berkedip, lalu hilang", "[Setengah detik itu, di 0.25×](use/catch-a-glitch)"],
+								["Meleset empat piksel", "[Screenshot dengan angkanya](use/prove-a-layout-gap)"],
+								["Hanya terjadi di HP", "[Rekaman layar iPhone-nya](use/iphone-bug), lewat kabel"],
+								["Ada di akun pelanggan", "Yang mana saja di atas, [dengan nama yang ditutupi](use/hide-customer-data)"]
+							]
+						}
+					},
+					"Untuk yang empat piksel, [garis biru](features/exact-area) menghitungnya selagi kamu menyeret area. Kalau butuh beberapa menit sampai bug-nya muncul, biarkan bagian sebelumnya dan [putar di 8×](features/speed).",
+					"[Klik](features/click-effects) terlihat di video sejak rekaman pertama. [Tombol](features/keystrokes) baru terlihat setelah kamu mengizinkan System & App Protection Override (Aksesibilitas sebelum macOS 27, Kontrol Perangkat dan Akses Data sebelum 27.3) untuk Grip, jadi lakukan itu di hari pertama. Kalau izinnya tidak aktif saat merekam, tidak ada tombol yang bisa dimunculkan kembali."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Setelah bug-nya diperbaiki",
+				"body": [
+					"Cari rekaman pertamamu di **Terbaru** di bar menu, yang menyimpan seratus screenshot dan rekaman terakhirmu. Tonton sekali, supaya kamu mengulang langkah yang sama dengan urutan yang sama, lalu rekam lagi. Sekarang tiketnya punya versi sebelum dan sesudah.",
+					"Kalau itu halaman web, kamu tidak harus mengekliknya sendiri setiap kali. [Perintah `grip`](features/automation) merekam halaman dari daftar langkah, dan berhenti dengan error kalau ada tombol yang hilang. Tapi ini bukan rangkaian tes. Yang Grip tahu cuma tombolnya bisa diklik. Apakah totalnya benar, tetap kamu yang harus melihat."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Yang tidak tertangkap Grip",
+				"body": [
+					"Grip hanya punya yang terjadi setelah kamu menekan tombol rekam. Untuk bug yang datang sekali sehari, mulai saja merekam, kerjakan putaranmu seperti biasa, lalu [buang sisanya](features/keyboard-timeline). Perhatikan ruang disk-mu. Grip memperingatkanmu saat ruangnya menipis, dan tidak mau mulai kalau ruang kosongnya di bawah 1 GB.",
+					"Grip tidak mencatat nomor build, browser, atau log konsol, dan tidak membuatkan tiketnya. Kamu menempel videonya, lalu mengetik yang lain itu sendiri.",
+					"Grip juga butuh Mac dengan Apple silicon dan macOS 15 atau lebih baru. Yang direkam adalah Mac itu, atau [iPhone atau iPad yang tersambung lewat kabel](features/record-iphone). Untuk bug di Windows atau Android, kamu butuh perekam lain."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Apakah Jira menerima file-nya?",
+				"answer": "**Salin** memberimu MP4 di bawah 20 MB, dan Jira menerima hingga 1 GB, kecuali admin-mu mengubahnya. [Halaman ini](guides/jira-video-size) memuat detailnya."
+			},
+			{
+				"question": "Apakah kata sandi tesku ikut masuk ke video?",
+				"answer": "Tidak sebagai gambar tombol, dan Grip tidak menyimpan yang kamu ketik di kolom kata sandi. Teks lain yang kamu ketik tersimpan di dalam proyek di Mac-mu. Jadi lampirkan MP4-nya, dan jangan kirim proyeknya."
+			},
+			{
+				"question": "Bisa dimasukkan ke rencana tes kami?",
+				"answer": "Bisa. Link `grip://record?mode=window` membuka overlay, jadi tester tidak perlu tahu harus memilih mode apa. Mereka tetap memulai rekamannya sendiri, dan harus punya Grip di Mac mereka. Grip gratis untuk mereka semua, termasuk untuk kerja."
+			}
+		],
+		"related": ["use/bug-report", "use/catch-a-glitch", "guides/jira-video-size"]
+	},
+	"open-source-maintainers": {
+		"title": "Untuk maintainer open source",
+		"description": "Rekam demo proyekmu di GitHub dengan Mac, lalu taruh di README sebagai GIF. Aplikasi perekam layar untuk maintainer, yang juga open source.",
+		"lede": "Tool-mu mencetak seluruh pohon dependensi, berwarna, dengan paket yang berat ditandai merah. README-mu bilang “CLI untuk memeriksa dependensi”. Untuk tahu bahwa hasilnya cantik, orang harus menginstalnya dulu. Atau mereka bisa menontonnya berjalan. Rekam sepuluh detik di terminalmu, lalu taruh GIF-nya di atas perintah instalasi. Perekamnya juga open source.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Demo dari README Grip sendiri. Kursor bergerak ke tombol Deploy dan menekannya, gambarnya ikut mendekat, dan build di paling atas daftar berubah dari Building ke Ready sebelum gambarnya menjauh lagi.",
+			"caption": "Ini rekaman dari bagian atas README kami sendiri. Panjangnya lima detik dan berakhir di tempat awalnya, jadi bisa terus berulang."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Kapan gambar menghemat ketikanmu",
+				"body": [
+					"README dulu. Buat terminalnya kecil dan font-nya besar, jalankan tool-mu sekali, lalu klik **GIF** di kartu yang muncul. [Ukurannya tetap di bawah 10 MB](features/gif-export), dan segitu [yang diterima GitHub](guides/github-readme-video-size) untuk gambar yang kamu lampirkan. [Halaman soal README](use/readme-gif) memuat semua langkahnya, sampai ke baris Markdown-nya.",
+					"Lalu pertanyaan yang terus kembali sebagai issue baru. Mereka tidak menemukan pengaturannya, dan kamu tahu persis letaknya. Tekan shortcut-mu, seret kotak, lalu tarik panah ke sana dengan `A`. [Teks dan kotak](features/markup) juga masing-masing satu tombol. `⌘C` menyalinnya, dan kamu menempelnya di komentar. Lain kali, beri link ke komentar itu.",
+					"Di catatan rilis, pilih perubahan yang memang diminta orang, lalu [tunjukkan yang itu](use/changelog-clip). Pembaruan dependensi biar tetap jadi teks.",
+					"Kamu juga bisa minta gambar. Tambahkan satu baris di template pull request-mu: “Kalau ini mengubah sesuatu di layar, sertakan rekamannya.” Mereka bebas membuatnya dengan aplikasi apa pun."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Simpan demonya di sebelah kodenya",
+				"body": [
+					"Kalau proyekmu aplikasi web, demonya bisa berupa file di repository. Isinya alamat halaman dan daftar klik, dan [perintah `grip`](features/automation) merekamnya.",
+					{
+						"code": "grip record_demo < demos/quickstart.json"
+					},
+					"Kalau kamu memindahkan toolbar-nya, jalankan lagi perintah itu dan commit GIF yang baru. [Ini isi file-nya](use/refresh-a-demo). Agenmu juga bisa [menulis dan merekamnya](features/agent-demos). Tool command line atau aplikasi Mac tetap harus kamu rekam sendiri."
+				]
+			},
+			{
+				"id": "license",
+				"title": "Open source dari sisi kami",
+				"body": [
+					"Grip ada [di GitHub](https://github.com/bestboystudio/grip) dengan lisensi AGPL-3.0, jadi kamu bisa membacanya, mem-build-nya, dan mem-fork-nya. Lisensinya tidak mencakup nama Grip dan Bestboy atau logonya, jadi sebuah fork harus punya nama sendiri.",
+					"Kami tidak menerima pull request dari luar. Kalau karena itu Grip tidak cocok untukmu, lebih baik kamu tahu sekarang, dan [panduan ini](guides/open-source-screen-recorders-mac) memuat perekam layar open source lainnya untuk Mac. Issue tetap terbuka, dan kami memang ingin tahu kalau ada zoom yang mendarat di tempat yang salah."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Siapa yang tidak bisa memakainya",
+				"body": [
+					"Kontributormu di Linux dan Windows. Grip butuh Mac dengan Apple silicon dan macOS 15 atau lebih baru. Perintahnya juga, jadi runner Linux tidak bisa merekam demomu di setiap push.",
+					"Dan jangan hapus teks di bawah GIF-nya. Pencarian tidak menemukan apa yang ada di dalam gambar, dan GitHub membolehkan orang [mematikan gambar animasi](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Apakah Grip mengirim data ke pembuatnya?",
+				"answer": "Grip mengirim hitungan, misalnya “sebuah rekaman selesai”, dan tidak pernah mengirim apa yang kamu rekam. Matikan di Pengaturan, atau atur `DO_NOT_TRACK=1`. Kodenya ada di `electron/usage.ts`, dan [halaman ini](features/private-by-design) memuat semua hal lain yang lewat internet."
+			},
+			{
+				"question": "Apakah ada watermark di GIF-nya?",
+				"answer": "Tidak ada. Kamu juga tidak butuh akun untuk membuatnya, dan tetap gratis walaupun proyekmu menghasilkan uang."
+			},
+			{
+				"question": "Sebaiknya pakai video, bukan GIF?",
+				"answer": "Kalau kamu bicara di dalamnya, atau panjangnya lebih dari semenit, ya, pakai video. GIF tidak punya suara dan cepat jadi besar. [Panduan ini](guides/github-readme-video-size) memuat batas untuk keduanya."
+			}
+		],
+		"related": ["use/readme-gif", "guides/open-source-screen-recorders-mac", "guides/github-readme-video-size"]
+	}
+}

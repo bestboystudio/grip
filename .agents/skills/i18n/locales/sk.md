@@ -107,7 +107,7 @@ A macOS thing takes Apple's word; one of Grip's own things takes the word people
 | music track | hudba v pozadí | Its section is „Hudba“, its button „Pridať hudbu do pozadia…“. |
 | captions, subtitles | titulky | One word for both; Apple's „popisy“ is not what people say. |
 | transcript | prepis | |
-| filler words | výplnkové slová | At first mention: „výplnkové slová ako ‚ehm‘ a ‚proste‘“. |
+| filler words | výplnkové slová | At first mention: „výplnkové slová ako ‚ehm‘ a ‚hmm‘“. |
 | wallpaper | tapeta | The word people say; Apple's „pozadie“ is the background here. |
 | background, backdrop | pozadie | One word for both. |
 | padding, margin | okraj | Plural „okraje“ when all four sides are meant. |
@@ -215,6 +215,168 @@ A macOS thing takes Apple's word; one of Grip's own things takes the word people
 | person cutout | výrez osoby | |
 | undo, redo | odvolať, obnoviť | The words of every Mac app, so Grip's own buttons take them too. |
 | hidden camera | kamera skrytá | Never „skrytá kamera“, which is a prank show. The layout alone is „Skrytá“. |
+| Apple silicon | čip Apple | „Mac s čipom Apple“, „na Macoch s čipom Apple“; „čip Apple“ alone in a list of what Grip needs. |
+| macOS 15 or later | macOS 15 alebo novší | „na macOS 15 alebo novšom“. |
+| release (of an app) | verzia | „verzia za verziou“, „prvá verzia“; never „vydanie“. |
+| usage stats | štatistiky používania | |
+| speech model | rečový model | |
+| renderer | renderer | „náhľad aj export kreslí ten istý renderer“; the process is „vykresľovanie“. |
+| frame for frame | snímka po snímke | |
+| raw recording | surová nahrávka | The unedited tracks; a raw GIF or file is „pôvodný“. |
+| docs | dokumentácia | |
+| use case | použitie | The section of the site is „Použitie“. |
+| benchmark | benchmark | „v benchmarku“. |
+| wallpaper collection | kolekcia | |
+| maker (of an app) | výrobca | |
+| star (on GitHub) | hviezdička | „Dať hviezdičku na GitHube“. |
+| picker | prekrytie | The same screen as the overlay: „prekrytie na výber“ at first mention. Where the sentence lets you, say „Grip“: „Grip sa otvorí v poslednom režime“. |
+| inspector | panel s nastaveniami | The side panel of the editor. |
+| ripple, wave (a click effect) | vlna | As the app calls it. |
+| desktop (a Space of macOS) | plocha | „na inej ploche“. |
+| crosshair | zameriavací kríž | |
+| point at, hover | prejsť kurzorom na | „Prejdi kurzorom na tlačidlo“. |
+| setup, onboarding | úvodné nastavenie | |
+| fixes (in release notes) | opravy | |
+| markup | kreslenie | „S kreslením“ in a cell. Apple's own Markup is „Anotácie“. |
+| interactive demo | interaktívne demo | Neuter: „dema“, „v deme“, plural „demá“. |
+| hotspot (of an interactive demo) | hotspot | „hotspotu“, „na hotspotoch“. |
+| webcam | webkamera | In another product; Grip's is „kamera“. |
+| open source, closed source (in a table) | otvorený, uzavretý | The row is the source code. In prose „open source“ stays. |
+| not stated | neuvedené | |
+| EU member state | členský štát EÚ | "Not an EU member state" is „Nie je členský štát EÚ“. The Slovak short form is „EÚ“, and the EEA is „EHP“. |
+| account required, none (in a table) | povinný, netreba | |
+| a month, a year (in a price) | mesačne, ročne | „$18 mesačne“, never „/mes.“. |
+| redact | začierniť | The noun is „začiernenie“. |
+| freeform (of a snip) | voľný tvar | |
+| plugin | plugin | |
+| hosting | hosting | „s hostingom ScreenPal“. |
+| beta | beta | „v bete“. |
+| proprietary | proprietárny | |
+| a Delaware corporation | spoločnosť zo štátu Delaware | "State of Delaware" as a governing law is „Štát Delaware“. |
+| doing business as, trading as | podniká pod názvom | |
+| knowledge base | znalostná báza | |
+| live chat | živý chat | |
+| Google Drive | Disk Google | The name Google uses in Slovak. |
+| bar (of the cost chart) | pruh | |
+| slider | posuvník | |
+| switch (in settings) | prepínač | |
+| limiter | limiter | „limitera“. |
+| de-esser | de-esser | „de-essera“, „de-esserom“. |
+| compressor (of sound) | kompresor | |
+| echo | ozvena | |
+| dead air | hluché miesto | |
+| dotted line (under a filler word) | bodkovaná čiara | |
+| keycaps (in the video) | klávesy vo videu | „skratky sa ukážu ako klávesy“. |
+| blocks (of a pixelated spot) | kocky | „rozkockovaný“ only where a joke asks for it; the act is „rozpixelovať“. |
+| uploads (counted, in the monthly limit) | odoslania | „25 odoslaní mesačne“. |
+| address bar | riadok s adresou | |
+| tab bar (of a browser) | lišta s kartami | |
+| developer tools, inspector (of a browser) | vývojárske nástroje, inšpektor prehliadača | „inspector“ of Grip's editor is „panel s nastaveniami“. |
+| slow motion | spomalený záber | |
+| flicker, glitch | prebliknutie | Never „probliknutie“, which is Czech. |
+| crash log | záznam o páde | |
+| handover | odovzdanie práce | |
+| notification, notification banner | hlásenie | As in macOS: „hlásenia macOS“. Never „notifikácia“. |
+| driver | ovládač | |
+| passcode (of an iPhone) | kód | |
+| keycap (drawn in the video) | kláves | „nakreslený kláves“ where the real key could be meant. |
+| gap (between two things) | medzera | |
+| ruler | pravítko | |
+| stylus | stylus | „stylusu“, „so stylusom“; „pero“ is the tool. |
+| handle | úchytka | „panel potiahni za úchytku“. |
+| API key | API kľúč | „API kľúča“. |
+| repository | repozitár | |
+| exit code | návratový kód | |
+| temporary folder | dočasný priečinok | |
+| test account | testovací účet | |
+| test plan | testovací plán | |
+| chapter (on a link) | kapitola | |
+| screenshot editor | editor snímok | |
+| mockup | mockup | „mockupu MacBooku“; Grip's own is „rámik zariadenia“. |
+| slide (of a deck) | slajd | The deck is „prezentácia“. |
+| loop (a video that repeats) | slučka | „demo v slučke“; it plays „dokola“. The setting for a GIF is „Opakovanie“. |
+| lesson (recorded) | lekcia | The one in class is „hodina“. |
+| student | žiak | |
+| status meeting | statusová porada | „standup“ stays. |
+| tap (on a phone) | ťuknúť | The noun is „ťuknutie“; with a mouse it is „kliknúť“. |
+| home button (of an iPhone) | tlačidlo Domov | |
+| shape (of a video, such as 9:16) | tvar | The setting is „pomer strán“. |
+| speech bubble (in Apple's Markup) | komiksová bublina | „bublina“ alone is a callout. |
+| delay (of a timer) | oneskorenie | |
+| checkbox, to clear it | zaškrtnutie, zrušiť zaškrtnutie | |
+| quicklink (in Raycast) | quicklink | „quicklinku“, plural „quicklinky“. Its command „Create Quicklink“ stays in English. |
+| caret (the sign `⌃` or `^`) | strieška | |
+| black bars (around a video) | čierne pruhy | |
+| cheat sheet | ťahák | |
+| admin panel | administrácia | „v administrácii“. |
+| Wi-Fi | Wi-Fi | Feminine, no endings: „s vypnutou Wi-Fi“, „na školskej Wi-Fi“. |
+| swell (a click effect) | vydutie | As the app calls it. The verb is „vyduť sa“: „obraz sa vyduje“. |
+| neural network | neurónová sieť | |
+| click-through demo | demo na preklikanie | The verb is „preklikať si“. |
+| break timer | odpočítavanie prestávky | |
+| live zoom | zoom naživo | The feature of ZoomIt keeps its name, Live Zoom. |
+| cursor halo | zvýraznenie kurzora | „zvýraznený kurzor“. |
+| modified key | kláves s modifikátorom | |
+| graphics chip | grafický čip | |
+| shader | shader | „shaderu“, „v shaderi“. |
+| rim (of the loupe) | okraj | The outermost line of it is „hrana“. |
+| dim (the page around the loupe) | stmavenie | The verb is „stmaviť“. |
+| dithering | dithering | „ditheringu“; what it adds is „šum“. |
+| palette (of a GIF) | paleta | |
+| tail, tip (of an arrow) | chvost, špička | |
+| view (the part of a take that a narrow format shows) | záber | „záber ide za kurzorom“, „nechá v zábere celú obrazovku“. |
+| format menu (above the preview) | menu s formátmi | |
+| thumbnail | miniatúra | |
+| YouTube Studio | Štúdio YouTube | As YouTube's Slovak help calls it. |
+| app preview (in the App Store) | náhľad aplikácie | As iMovie calls it. |
+| to commit, to push (in Git) | commitnúť, pushnúť | „právo na push“. |
+| closed source (in prose) | s uzavretým kódom | „Loom má uzavretý kód“. |
+| end user license agreement | licenčná zmluva s koncovým používateľom | |
+| live streaming, to stream live | živé vysielanie, vysielať naživo | |
+| pricing page | cenník | „podľa cenníka CleanShotu“. |
+| time map | mapa času | „cez jednu spoločnú mapu času“. |
+| source time, output time | čas zdroja, čas videa | |
+| raw sources | surové zdroje | The tracks a recording writes; each one is a „stopa“. |
+| input event stream, events | záznam udalostí, udalosti | „záznam udalostí z myši a klávesnice“. |
+| pure function, pure render | čistá funkcia, čisté vykresľovanie | |
+| audio graph | graf zvuku | |
+| compositor | kompozítor | „kompozítor WebGPU“. |
+| media engine (of the Mac) | mediálny engine | „mediálny engine tvojho Macu“. |
+| trim lens | lupa na skracovanie | |
+| build from source | zostaviť zo zdrojového kódu | |
+| admin console | administrátorská konzola | The „administrácia“ is an admin panel. |
+| single sign-on | jednotné prihlásenie (SSO) | „SSO“ alone in a cell. |
+| keyframe (in an editor) | keyframe | „keyframy“, the word people who edit say. |
+| wireframe | wireframe | „wireframu“. |
+| B-roll | B-roll | |
+| redrawn cursor | dokreslený kurzor | |
+| text recognition | rozpoznávanie textu | |
+| for work, personal use, commercial use | na prácu, osobné použitie, komerčné použitie | „Grip je zadarmo aj na prácu.“ |
+| home page (of a product) | domovská stránka | |
+| help page | stránka pomoci | |
+| capture card | záznamová karta | |
+| remux | prebaliť | „prebaliť do MP4“. |
+| power cut | výpadok prúdu | |
+| washed out, faded (colors) | vyblednutý | |
+| label (the color tag of a video) | štítok | |
+| fragments (of an MP4) | fragmenty | |
+| piece (of an export made in advance) | kúsok | |
+| fingerprint, hash | odtlačok, hash | „hash SHA-256“. |
+| snip (of Snipping Tool) | výstrižok | |
+| number badge | číselná značka | „číslo kroku“ is a step number. |
+| command line tool | nástroj pre príkazový riadok | |
+| color picker (off the screen) | kvapkadlo na farby | |
+| teal, aqua, cyan (colors) | modrozelená, akvamarínová, azúrová | „turquoise“ is „tyrkysová“. |
+| lilac, mauve, hot pink (colors) | bledofialová, sivofialová, sýtoružová | |
+| ring (of light, in a wallpaper) | prstenec | A ring of color banding is „kruh“. |
+| time-stretch | time-stretch | „bez time-stretchu“; the pitch is „výška“, and a voice that goes up is „šmolko“. |
+| LUT | LUT | Neuter and the same in every case, as in the app: „Toto LUT je 1D“. |
+| MCP server | server MCP | „servera MCP“, „cez server MCP“. |
+| High Efficiency (the camera format of an iPhone) | Vysokoefektívny | As Apple's Slovak support page 116944 writes it. |
+| glass (of the loupe) | sklenená | „sklenená lupa“, never „sklená“. |
+| make a link | vytvoriť odkaz | As the button „Vytvoriť odkaz“. What an app does in general may be „robí odkazy“. |
+| Product Hunt, App Store | Product Hunt, App Store | No endings: „z Product Hunt“, „z App Store“. |
+| Screen Recording and the other permissions, after "permission" | povolenie Nahrávanie obrazovky | The name stands bare after „povolenie“, with no quotes. |
 
 ## Patterns
 

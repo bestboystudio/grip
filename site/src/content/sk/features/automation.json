@@ -1,0 +1,244 @@
+{
+	"agent-demos": {
+		"title": "Agent nahrá zmenu, ktorú práve spravil",
+		"description": "AI agent ti nahrá demo tvojej webovej apky. Grip je server MCP a jeho record_demo prekliká stránku a spraví z toho MP4 a GIF.",
+		"lede": "V pull requeste stojí, že vylepšuje filter. Ak chceš zistiť, čo to znamená, necháš rozrobenú prácu, prepneš sa na vetvu a spustíš apku. Alebo ti to ukáže agent, ktorý to napísal. Vypýtaj si demo a on cez `record_demo` z Gripu otvorí stránku, prekliká nový filter a vráti ti MP4 a GIF.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Ako si ho vypýtať",
+				"body": [
+					{
+						"steps": [
+							"Pridaj Grip svojmu agentovi. Spravíš to raz a riadok na skopírovanie je v Nastaveniach, v sekcii Agenti.",
+							"Spusti svoju apku, napríklad na localhoste.",
+							"Napíš: „Nahraj nový filter cez Grip a video daj do pull requestu.“",
+							"Pozri si ho skôr než ostatní."
+						]
+					},
+					"Pre Claude Code je to tento riadok:",
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					{
+						"list": [
+							"**Jedno demo, jedna vec.** Demo má najviac 30 krokov a na jednu zmenu bohato stačí pol minúty.",
+							"**Pribudla po review oprava?** Daj agentovi odkaz na prvé demo. Nové video pôjde na ten istý odkaz, takže do pull requestu netreba písať nový komentár.",
+							"**Kroky môžu mať názvy.** Na odkaze sa z nich stanú kapitoly, napríklad „Filter podľa dátumu“.",
+							"**Zoomy sa riadia tvojimi Nastaveniami.** Demo sa približuje, keď je v nich zapnutý [automatický zoom](features/auto-zoom), a ten je vypnutý, kým ho nezapneš. Začína na „Jemne“ a tam sa stránka v predvolenej veľkosti, 1440 × 900, prehrá v celej šírke. „Vyvážene“ priblíži na 1.3× a „Zblízka“ na 1.65×. Aj keď je automatický zoom vypnutý, môžeš agentovi povedať, nech zoom pridá a video exportuje znova."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Komu sa to hodí",
+				"body": [
+					{
+						"list": [
+							"[**Programovanie s agentmi**](for/agents). Agent hlási, že je hotovo. Dvanásť sekúnd sa pozeráš, ako filter robí, čo má, potom si prečítaš diff, a to všetko v tom istom chate.",
+							"[**Vývojári**](for/developers). Máš rozrobený úplne iný súbor. Stránka, ktorú Grip nahráva, sa ti na obrazovke vôbec neukáže a demo má vlastný kurzor, takže tvoj ostane tam, kde je.",
+							"[**Správcovia open source projektov**](for/open-source-maintainers). Niekto úplne neznámy pošle nový výber dátumu. Úplne hore je klip a chybu v týždennom zobrazení vidíš skôr, než si stiahneš jediný riadok.",
+							"[**Testeri a QA**](for/qa). Demo je zoznam: klikni sem, napíš toto, počkaj na „Uložené“. Po oprave prejde agent ten istý zoznam a ty porovnáš dve videá s rovnakými krokmi."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Ako to funguje vnútri",
+				"body": [
+					"Grip otvorí stránku v okne, ktoré sa nikdy neukáže, a obraz berie rovno z neho. Tvoja plocha, správy ani ostatné karty prehliadača sa do videa nedostanú, lebo obrazovka sa vôbec nenahráva. Preto na to netreba ani povolenie Nahrávanie obrazovky a systémového audia.",
+					"Kliknutia a klávesy sú skutočný vstup. Kurzor sa hýbe ako ruka: k vzdialenému tlačidlu ide dlhšie než k blízkemu a cesta sa trochu ohne. Text pribúda rýchlosťou asi dvanásť písmen za sekundu, nie celkom pravidelne.",
+					"Pred kliknutím Grip doroluje k tlačidlu a počká, kým ho nič nezakrýva a kým sa neprestane hýbať. Ak to trvá viac ako 10 sekúnd, demo sa zastaví. Agent dostane krok, dôvod a obrázok stránky a z tej nahrávky si Grip nenechá nič. Keď všetko vyjde, dostane agent z každého kroku jednu snímku, aby sa mohol pozrieť, čo nahral.",
+					"Každé demo začína odhlásené, lebo okno zakaždým zabudne cookies. Ak sa do tvojej apky treba prihlásiť, patrí prihlásenie medzi kroky, tak si naň sprav testovací účet.",
+					"Grip takto nahráva len webové stránky. Apku na Macu, plochu alebo telefón musíš nahrať ty. Nie je tam ani zvuk, ale demo je normálny projekt Gripu, takže ho otvoríš a [nahovoríš k nemu komentár](features/voiceover)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ktorí agenti to vedia?",
+				"answer": "Claude Code, Codex, Grok Build (predtým Cursor) a každá ďalšia apka, ktorá vie [MCP](glossary/mcp-server). Ak má tvoj agent len shell, spustí [príkaz grip](features/automation)."
+			},
+			{
+				"question": "Pôjde to video na internet?",
+				"answer": "Len keď si vypýtaš odkaz, a na to musí byť Grip prihlásený. Inak dostaneš dva súbory na Mac, do priečinka, kam išiel tvoj posledný export, alebo na plochu, ak ešte žiadny nebol."
+			},
+			{
+				"question": "Čo sa stane, keď sa stránka spýta „Naozaj?“",
+				"answer": "Ak je to okienko samotného prehliadača, odpoveď je nie a vo videu sa okienko vôbec neukáže. Dialóg, ktorý je súčasťou stránky, funguje ako každé iné tlačidlo."
+			},
+			{
+				"question": "Čo na to potrebujem?",
+				"answer": "Mac s čipom Apple a macOS 15 alebo novší. Grip je zadarmo a open source."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "features/agent-editing"],
+		"audiences": ["agents", "developers", "open-source-maintainers", "qa"]
+	},
+	"agent-editing": {
+		"title": "Nech video zostrihá tvoj agent",
+		"description": "Strih nahrávky obrazovky na Macu s Claude alebo iným AI agentom. Cez MCP vystrihne „ehm“, priblíži, pridá titulky a každé kolo sa dá odvolať.",
+		"lede": "Priznaj sa, že tú nahrávku už strihať nebudeš. Leží tu od utorka, jedenásťkrát v nej zaznie „ehm“ a dlho sa v nej čaká, kým sa načíta stránka. Tak to povedz agentovi: vystrihni všetky „ehm“, priblíž tlačidlo exportu, pridaj titulky. Úpravy naskakujú v otvorenom editore rovno pred tebou a `⌘Z` odvolá celé kolo naraz.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Agent v termináli dostane za úlohu vystrihnúť z projektu v Gripe výplnkové slová, priblížiť jedno kliknutie a zapnúť titulky. V editore vedľa naskočia na časovej osi strihy aj zoom a potom sa prehrá hotové video.",
+			"caption": "Vľavo je zadanie. Časová os vpravo robí, čo v ňom stojí."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Ako mu to prenechať",
+				"body": [
+					{
+						"steps": [
+							"Pridaj Grip svojmu agentovi. Spravíš to raz a riadok na skopírovanie je v Nastaveniach, v sekcii Agenti.",
+							"Otvor nahrávku v editore Gripu a nechaj ju otvorenú.",
+							"Napíš, čo chceš: „Vystrihni všetky ‚ehm‘, skráť pauzy, priblíž tlačidlo exportu a pridaj titulky.“",
+							"Prehraj si to. Ak sa ti to nepáči, stlač `⌘Z` alebo napíš, čo zmeniť.",
+							"Vypýtaj si MP4 alebo odkaz."
+						]
+					},
+					{
+						"list": [
+							"**Ak máš scenár, daj mu ho.** Titulky potom budú presne podľa neho, aj s menami a čiarkami.",
+							"**Ukazuj slovami.** Stačí „priblíž, keď hovorím o cenách“. Agent dostane každé slovo aj s časom a každé kliknutie aj s miestom.",
+							"**Prvé titulky trvajú dlhšie.** Grip raz stiahne rečový model, asi 670 MB, a odvtedy ich robí na tvojom Macu."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Komu sa to hodí",
+				"body": [
+					{
+						"list": [
+							"[**Programovanie s agentmi**](for/agents). Napíšeš jeden riadok o „ehm“ a o tlačidle exportu a vrátiš sa ku kódu. Keď sa nabudúce pozrieš, klip je zostrihaný.",
+							"[**Solo founderi**](for/founders). Klip do changelogu sa strihá, kým odpisuješ na e-maily. Jeden strih sa ti vôbec nepáči, tak si tú časť vypýtaš späť a je tam, lebo nahrávka sa nikdy nezmenila.",
+							"[**Produktoví manažéri**](for/product-managers). Pri odkaze je deväť komentárov a tri z nich sú o tom istom preklepe v titulku. Agent si prečíta všetky, opraví titulok, zdieľa nový strih a na každý komentár odpovie.",
+							"[**Tvorcovia videí**](for/creators). Čítaš podľa scenára, a aj tak je v titulkoch meno tvojho hosťa raz tak a raz inak. Vlož scenár a v každom titulku bude rovnako."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Ako to funguje vnútri",
+				"body": [
+					"Agent povie, čo chce, a Grip príde na to, ako to spraviť. „Vystrihni ‚ehm‘“ spustí ten istý kód ako tlačidlo na karte Prepis. Ak by strih vyšiel doprostred slova, posunie sa na jeho okraj.",
+					"Takto sme to rozdelili preto, aby toho malý model mohol menej pokaziť. Nemusí rátať slová, aby našiel „ehm“. Keď strihá alebo približuje podľa seba, sekundy si však stále vyberá sám. [Máme o tom článok](blog/small-models-make-the-same-video).",
+					"Po každom kole Grip odpovie, čo je ešte zle: zoom je prikrátky a nedá sa pri ňom nič prečítať alebo sa kamera pri strihu ešte hýbe. Oprava stojí hneď vedľa a agent ju môže rovno poslať späť. Môže si vypýtať aj ktorúkoľvek snímku hotového videa a pozrieť sa na vlastnú prácu.",
+					"Úpravy z jedného kola prídu naraz. Ak jedna z nich nedáva zmysel, neurobí sa žiadna a agent sa dozvie, ktorá to bola.",
+					"Editor naozaj nechaj otvorený. Keď je projekt zatvorený, agent zapisuje do jeho súboru a `⌘Z` potom nemá čo odvolať.",
+					"Agent vie strihať, meniť rýchlosť, približovať a robiť titulky. Tapeta, hudba, masky a rozloženie kamery ostávajú na tebe. A nahrávku nemá ako vymazať."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Dostane moju nahrávku firma, ktorá tú AI robí?",
+				"answer": "Grip dá agentovi prepis, tvoje kliknutia a snímky, ktoré si vypýta, a apka, v ktorej agent beží, ich pošle svojmu modelu. Ak tú obrazovku nesmie vidieť nikto zvonka, zostrihaj nahrávku ručne."
+			},
+			{
+				"question": "S ktorými agentmi to funguje?",
+				"answer": "S Claude Code, [Claude Desktop](agents/claude-desktop), Codexom, Grok Build (predtým Cursor) a s ďalšími apkami, ktoré vedia [MCP](glossary/mcp-server)."
+			},
+			{
+				"question": "Vie agent nahrať obrazovku za mňa?",
+				"answer": "Nie, nahrávanie spúšťaš ty. Sám nahrá jedine [webovú stránku](features/agent-demos)."
+			},
+			{
+				"question": "Potrebujem na Grip účet?",
+				"answer": "Na strihanie ani na export nie. Prihlásiš sa, až keď chceš odkaz alebo keď má agent odpovedať na komentáre pri ňom."
+			},
+			{
+				"question": "Na čom Grip beží?",
+				"answer": "Na Macu s čipom Apple a macOS 15 alebo novším. Je zadarmo, a koľko stojí tvoj agent, to je na jeho výrobcovi."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "agents/claude-desktop", "blog/small-models-make-the-same-video"],
+		"audiences": ["agents", "founders", "product-managers", "creators"]
+	},
+	"automation": {
+		"title": "Spúšťaj Grip zo skriptu, z Raycastu alebo zo shellu",
+		"description": "Nahrávanie obrazovky na Macu z príkazového riadka. Príkaz grip nahrá webovú stránku podľa súboru JSON a URL grip:// otvorí nahrávanie z Raycastu.",
+		"lede": "Tá istá stránka, tých istých deväť kliknutí, pri každej novej verzii. Pri štvrtej už klikáš o niečo rýchlejšie a pri šiestej jeden krok preskočíš. Napíš si tie kliknutia raz. Príkaz `grip` ich nahrá podľa súboru v tvojom repozitári a odkaz `grip://` otvorí nahrávanie z Raycastu, z apky Skratky alebo z testovacieho plánu.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Čo napísať",
+				"body": [
+					"Príkaz je súčasťou apky. Tento riadok vypíše, čo všetko vie:",
+					{ "code": "/Applications/Grip.app/Contents/Resources/grip" },
+					{
+						"steps": [
+							"Daj naň symlink do `PATH`, aby stačilo napísať `grip`.",
+							"Stránku a kliknutia ulož ako `demo.json`.",
+							"Spusti `grip record_demo < demo.json`.",
+							"Z toho, čo príkaz vypíše, si vezmi cesty k MP4 a GIF-u."
+						]
+					},
+					"Malý `demo.json` vyzerá takto:",
+					{ "code": "{\n  \"url\": \"http://localhost:5173\",\n  \"steps\": [\n    { \"type\": \"Ship it\", \"into\": \"#task\", \"say\": \"Add a task\" },\n    { \"click\": \"text=Add task\" },\n    { \"wait\": \"text=\\\"Ship it\\\"\" }\n  ]\n}" },
+					"Odkazy fungujú všade, odkiaľ sa dá otvoriť URL. V shelli je to `open`:",
+					{ "code": "open \"grip://record?mode=area\"\nopen \"grip://stop\"\nopen \"grip://open?path=/Users/me/Movies/Demo.grip\"" },
+					{
+						"list": [
+							"**`grip://record` otvorí prekrytie na výber.** Nahrávanie aj tak spúšťaš ty cez `↩︎`. Režim môže byť `area`, `window`, `display` alebo `device` a bez neho sa otvorí ten posledný.",
+							"**`grip://stop` nahrávanie zastaví,** rovnako ako tvoja skratka."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Komu sa to hodí",
+				"body": [
+					{
+						"list": [
+							"[**Vývojári**](for/developers). Skript, ktorý chystá novú verziu, ju aj nahrá. Niekto premenoval tlačidlo, takže ho krok 3 nenájde a skript sa zastaví s chybou. Lepšie tam než v poznámkach k verzii.",
+							"[**Programovanie s agentmi**](for/agents). Tvoj agent má shell, ale nemá MCP. Spustí `grip get_project`, prečíta si JSON a začne strihať.",
+							"[**Testeri a QA**](for/qa). Krok 1 testovacieho plánu dlho vysvetľoval, ktorý režim vybrať. Teraz je to odkaz, v ktorom je `mode=window`. Ľudia naň kliknú a nahrávajú.",
+							"[**Správcovia open source projektov**](for/open-source-maintainers). Demo v tvojom README je súbor JSON vedľa kódu. Zmení sa panel s nástrojmi, spustíš príkaz znova a máš nový GIF, ktorý tam dáš."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Ako to funguje vnútri",
+				"body": [
+					"`grip` je krátky shellový skript vnútri apky. Tvoje volanie odovzdá Gripu tou istou cestou, akou k nemu príde volanie od agenta, takže obaja máte tie isté nástroje. Používa len to, čo má každý Mac, a Node netreba.",
+					"Ak Grip nebeží, príkaz ho spustí na lište a čaká naň najviac 20 sekúnd. Žiadne okno sa neotvorí.",
+					"Vypíše odpoveď a po nej dáta ako JSON. Obrázky idú do dočasného priečinka a dostaneš k nim cesty. Návratový kód je 0, keď volanie vyšlo, 1, keď zlyhalo, a 2, keď máš v JSON-e preklep.",
+					"Na jednej veci sa v skripte popáliš. Volanie nikdy netrvá dlhšie ako 45 sekúnd, lebo apky s agentmi prestanú čakať asi po minúte. Dlhšie demo odpovie s `id` a stavom `running` a návratový kód je aj vtedy 0. Volaj `grip export_status` s tým `id`, kým stav nebude `done`.",
+					"Z odpovede si čítaj aj cestu. Export nikdy neprepíše súbor, takže druhý `Demo.mp4` dostane číslo.",
+					"Žiadny príkaz nespustí nahrávanie obrazovky, keď pri nej nikto nie je. `record_demo` nahráva webové stránky a `grip://record` čaká na teba."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Môže odkaz na nejakom webe spustiť nahrávanie?",
+				"answer": "Nemôže. `grip://record` otvorí nanajvýš prekrytie na výber. Kým nestlačíš `↩︎`, nič sa nenahráva."
+			},
+			{
+				"question": "Ako to nastavím v Raycaste?",
+				"answer": "Uložíš si tam odkaz `grip://` a priradíš mu skratku. Celý postup je v [tomto návode](guides/how-to-start-a-screen-recording-from-raycast)."
+			},
+			{
+				"question": "Beží to aj na linuxovom build serveri?",
+				"answer": "Nie. Potrebuješ Mac s čipom Apple, macOS 15 alebo novší a nainštalovaný Grip."
+			},
+			{
+				"question": "Vie príkaz aj strihať a exportovať?",
+				"answer": "Vie. Všetko, čo zvládne agent, je aj príkaz, napríklad `grip export_project`. Čo sa pri strihu dá, ukazuje [strih s agentom](features/agent-editing)."
+			}
+		],
+		"related": ["guides/how-to-start-a-screen-recording-from-raycast", "guides/how-to-record-a-web-demo-from-the-terminal", "features/agent-demos"],
+		"audiences": ["developers", "agents", "qa", "open-source-maintainers"]
+	}
+}

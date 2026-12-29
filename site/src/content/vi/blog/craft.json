@@ -1,0 +1,343 @@
+{
+	"how-we-drew-an-arrow": {
+		"title": "Chúng tôi vẽ một mũi tên, rồi vẽ lại từ đầu",
+		"description": "Mũi tên trên ảnh chụp màn hình, qua năm phiên bản: cách nó uốn cong, vì sao bản nét mảnh bị chìm, và các con số làm nên mũi tên Grip vẽ bây giờ, kèm code.",
+		"lede": "Bạn gửi ảnh chụp cả một tờ lịch, trên đó có một mũi tên, và người ta trả lời: “Ý bạn là cái nào?” Mũi tên có đó chứ. Nhưng nó mảnh, mà lịch thì toàn ô là ô. Mũi tên ấy chúng tôi tung ra hồi tháng 11, và nó là cái thứ ba. Cái đang nằm trong Grip hôm nay là cái thứ năm.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Một lịch tuần có hai mũi tên vẽ bên trên: mũi tên đỏ ngắn và thẳng chỉ vào sự kiện Design review, mũi tên xanh dương dài và cong chỉ vào Launch day. Cả hai đều có đầu đặc và thân to dần về phía đầu.",
+			"caption": "Mũi tên thứ tư. Sang cái thứ năm, mũi tên dài như cái màu xanh có đầu to hơn."
+		},
+		"sections": [
+			{
+				"id": "first",
+				"title": "Một đường thẳng gắn hình tam giác",
+				"body": [
+					"Mũi tên đầu tiên có từ bản 0.3, ngày 6 tháng 10. Nó là một đường thẳng dày 4 point, gắn một hình tam giác đặc ở đầu. (Point là đơn vị macOS dùng để đo màn hình. Trên màn hình Retina, một point bằng hai pixel.) Chúng tôi vẽ đường thẳng trước, vẽ tam giác sau, và cái nào cũng đổ một bóng mềm. Thành ra cái đầu đổ bóng lên chính thân của nó.",
+					"Mũi tên đó sống được một ngày. Sáng hôm sau, bản mới chỉ còn là một hình liền, đuôi mảnh rồi to dần lên đến đầu. Một hình thì chỉ đổ một bóng. Nhưng nó chỉ biết đi thẳng, và cứ thế suốt bảy tuần."
+				]
+			},
+			{
+				"id": "bend",
+				"title": "Dạy mũi tên uốn cong",
+				"body": [
+					"Mũi tên thẳng mà chỉ vào cái nút trong góc thì đè luôn lên phần chữ bên cạnh. Ngày 28 tháng 11, chúng tôi làm ra mũi tên biết đi vòng.",
+					"Lần thử đầu tiên có một tay nắm, nằm ở giữa. Bạn kéo nó, và mũi tên thành một cung tròn. Như vậy thì chỉ cong được một chỗ. Chưa đầy nửa tiếng sau, tay nắm nhường chỗ cho các điểm: bạn đặt bao nhiêu điểm, mũi tên đi qua bấy nhiêu, và giữa hai điểm liền nhau có một dấu chấm để kéo ra thêm điểm nữa.",
+					"Đường đi qua các điểm đó là một chuỗi đường cong Bézier bậc ba, loại có tay nắm mà bạn từng thấy trong các ứng dụng vẽ. Ở mỗi điểm, tay nắm chạy cùng hướng với đoạn thẳng nối điểm liền trước với điểm liền sau. Nhờ vậy, hai đường cong gặp nhau ở đó cùng đi về một hướng. Tay nắm dài bằng đoạn thẳng ấy nhân 1,25 rồi chia 6. Bỏ số 1,25 đi, bạn có một đường cong trong sách giáo khoa tên là Catmull-Rom. Đường của chúng tôi đầy đặn hơn một chút.",
+					"Thân đã cong thì phải để ý đến cái đầu. Không thể nhắm nó theo đường từ đuôi đến mũi nhọn, vì thân đi tới từ một hướng khác. Vậy nên hãy vẽ một vòng tròn quanh mũi nhọn, bán kính bằng chiều dài của đầu. Cái đầu bắt đầu ở chỗ thân cắt vòng tròn đó, và từ đấy chỉ thẳng tới mũi nhọn.",
+					"Lúc mới làm, mũi tên đang được chọn lúc nào cũng hiện đủ các dấu chấm đó, trông rất rối. Giờ những dấu chấm để thêm điểm chỉ hiện khi con trỏ chuột nằm trên mũi tên."
+				]
+			},
+			{
+				"id": "thin",
+				"title": "Mũi tên nét mảnh",
+				"body": [
+					"Cũng tối hôm đó, chúng tôi đổi luôn kiểu dáng. Chúng tôi thử một cái đầu lớn lên theo mũi tên, bằng một phần mười chiều dài. Mười bốn phút sau nó bị bỏ, thay bằng một nét đều với chữ V để hở ở đầu, giống như bạn vẽ bằng bút. Thêm hai phút nữa, chúng tôi cho chữ V to lên, vì ở đầu một mũi tên dài trên ảnh chụp cả màn hình, nó trông yếu ớt.",
+					{
+						"media": "arrow-before",
+						"alt": "Vẫn lịch tuần và hai mũi tên đó, nhưng vẽ bằng nét mảnh đều, đầu là chữ V để hở. Giữa các sự kiện nhiều màu, chúng khó thấy hơn.",
+						"caption": "Mũi tên thứ ba, trên cùng tờ lịch đó."
+					},
+					"Ghi chú phát hành của bản 0.48 viết “Mũi tên gọn hơn.” Gọn thì gọn thật. Ngày 13 tháng 12, chúng tôi mở lại phần code vẽ mũi tên và ghi ra lý do phải sửa: một nét dày đều với chữ V để hở trông yếu ớt trên ảnh chụp cả màn hình. Vẫn là lời chê của 15 ngày trước, và chữ V to hơn đã không chữa được."
+				]
+			},
+			{
+				"id": "back",
+				"title": "Phía sau của cái đầu",
+				"body": [
+					"Vậy là chúng tôi quay về với một hình liền tô đặc. Đuôi tròn, rộng 2,4 point, rồi thân to dần lên 8 point ở chỗ gặp đầu. Đầu dài 24 point, bề ngang cũng gần bằng thế, các góc bo tròn. Đó chính là mũi tên của ngày thứ hai, chỉ là nặng ký gần gấp đôi.",
+					"Rồi đến cạnh sau của cái đầu, phần chẳng ai nghĩ tới bao giờ. Cắt thẳng ngang thì trông cùn. Chúng tôi vuốt hai góc lùi về phía đuôi một phần năm chiều dài của đầu, và thế là quá tay. Cuối cùng chúng tôi chốt ở một phần tám.",
+					"Mũi tên đó ra mắt ngay tối hôm ấy, trong bản 0.59. Khoảng ba tiếng sau, chúng tôi thay nó."
+				]
+			},
+			{
+				"id": "length",
+				"title": "Mũi tên ngắn và mũi tên dài",
+				"body": [
+					"Trong bản 0.59, mũi tên nào cũng có cái đầu như nhau, và trên mũi tên dài thì trông rất kỳ. Cứ tưởng chỉ việc phóng to cả hình lên. Nhưng khi thân to nhanh ngang với đầu, mũi tên trông béo ú. Mà đầu càng to thì hai góc càng phải vuốt xa hơn về phía sau.",
+					"Vì thế mỗi phần lớn lên theo nhịp riêng. Cứ mỗi lần mũi tên dài gấp đôi, từ 80 point lên đến 640, đầu dài thêm 6 point và thân rộng thêm 1 point.",
+					{
+						"table": {
+							"head": ["Mũi tên dài", "Thân ở sát đầu", "Đầu dài", "Góc vuốt về sau"],
+							"rows": [
+								["80 point", "8", "24", "một phần tám đầu"],
+								["160 point", "9", "30", "0,15 đầu"],
+								["320 point", "10", "36", "0,175 đầu"],
+								["640 point trở lên", "11", "42", "một phần năm đầu"]
+							]
+						}
+					},
+					"Hàng cuối có đúng con số một phần năm từng là quá tay với cái đầu nhỏ. Mũi tên ngắn hơn 80 point thì thu nhỏ cả hình.",
+					"Còn cái đầu lớn lên theo mũi tên chính là ý tưởng chúng tôi đã vứt đi hồi tháng 11, sau 14 phút."
+				]
+			},
+			{
+				"id": "shape",
+				"title": "Công thức để bạn mang về",
+				"body": [
+					"Đây là các con số, với `len` là chiều dài của cả đường. Tất cả tính bằng point.",
+					{
+						"code": "const g = Math.min(3, Math.log2(Math.max(1, len / 80))) // doublings past 80\nconst base = 8 * Math.min(1, len / 80)                  // under 80, all of it shrinks\n\nconst head = 3 * base * (1 + g / 4)    // length of the head\nconst half = 0.48 * head               // half its width\nconst sweep = head * (0.125 + g / 40)  // how far the corners are pulled back\nconst shaft = base * (1 + g / 8)       // width of the line at the head\n\n// width of the line on the way: t is 0 at the tail and 1 at the head\nconst width = (t) => shaft * (0.3 + 0.7 * t)"
+					},
+					"Để vẽ, hãy đi dọc theo đường cong và đánh dấu một nửa `width(t)` ở mỗi bên. Nối hai mép vào đầu, bo tròn các góc của đầu bằng 0,06 chiều dài của nó, rồi tô đặc tất cả thành một path.",
+					"Bản đang chạy thật là một hàm tên `arrowShape` trong [mã nguồn của Grip](https://github.com/bestboystudio/grip). Code đó dùng giấy phép AGPL, nên hãy đọc giấy phép trước khi dán nó vào một dự án mã nguồn đóng."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Những gì nó vẫn chưa làm được",
+				"body": [
+					"Bạn không chỉnh được độ dày, và không có mũi tên nét đứt hay mũi tên hai đầu. Dài đến 640 point thì cái đầu cũng thôi lớn. Trên màn hình to, bạn vẽ được mũi tên dài gấp đôi chừng đó, và nó vẫn đội cái đầu 42 point ấy."
+				]
+			}
+		],
+		"related": ["features/arrow", "use/show-your-agent", "blog/how-we-made-glass-from-pixels"]
+	},
+	"how-we-made-glass-from-pixels": {
+		"title": "Chúng tôi làm kính từ pixel như thế nào",
+		"description": "Kính lúp của Grip được vẽ ra sao: thứ gì uốn cong ở vành kính, vì sao lớp kính mờ bị gỡ sau 12 ngày, và mấy dòng shader lo phần uốn cong đó.",
+		"lede": "Cắt một hình tròn trên màn hình, hiện nó to gấp đôi, thế là được việc. Nhưng trông nó cũng y như một miếng dán. Chúng tôi muốn một khối thủy tinh nằm trên trang. Chuyện đó kéo dài từ tuần đầu tháng 10 đến ngày đầu tháng 12, và trong 12 ngày ở giữa, nó là kính mờ.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "loupe",
+			"alt": "Một dashboard doanh thu với một chiếc kính lúp tròn bên trên. Kính lúp đi theo con trỏ chuột dọc biểu đồ và phóng to con số của từng ngày. Những đường chạm tới vành kính thì cong đi, có viền màu mảnh, và một bóng đổ mềm nằm bên dưới kính.",
+			"caption": "Để ý các đường của biểu đồ ở chỗ chúng chạm vành kính."
+		},
+		"sections": [
+			{
+				"id": "sticker",
+				"title": "Một cái đĩa viền trắng",
+				"body": [
+					"Chúng tôi gọi nó là kính lúp. Chiếc đầu tiên, ngày 5 tháng 10, là một hình tròn phóng to với vài thứ vẽ đè lên: một vòng trắng, một lớp ánh trắng từ phía trên bên trái, một bóng đổ. Hình bên trong gần như phẳng lì.",
+					"Ngày 16 tháng 10, chúng tôi bỏ vòng trắng và bóng đổ, rồi nhắm tới một giọt nước trên màn hình. Giữa giọt nước thì phẳng, và nó làm mọi thứ to lên. Càng ra mép nó càng dốc xuống, và ở đó hình phải cong đi.",
+					"Việc uốn cong do một shader lo. Đó là một chương trình nhỏ mà chip đồ họa chạy một lần cho mỗi pixel. Với kính lúp, nó trả lời một câu hỏi: tôi cách tâm chừng này, vậy tôi phải hiện điểm nào của bản quay? Ở phần giữa phẳng của kính lúp 2×, đó là điểm chỉ cách tâm bằng một nửa. Riêng cái vành thì chúng tôi phải thử bốn lần."
+				]
+			},
+			{
+				"id": "rim",
+				"title": "Bốn cái vành",
+				"body": [
+					{
+						"list": [
+							"**Ép.** Trong 22% bán kính ngoài cùng, hình co dần về kích cỡ bình thường để khớp với trang ở mép. Ngần ấy trang dồn vào một dải mỏng thì quá nhiều, và nó vỡ thành từng vệt.",
+							"**Dừng.** Hai ngày sau, hình chậm dần khi đi qua vành và đứng yên ở mép. Lần này, nét chữ nào ra được đến đó cũng bị kéo nhòe ra tận ngoài.",
+							"**Gập.** Ngày 3 tháng 11, hình dừng trước mép một chút rồi quay ngược vào. Phần ngoài của vành thành tấm gương soi những gì nằm ngay bên trong.",
+							"**Móc.** Ngày 15 tháng 11, chúng tôi cho đoạn cuối chạy ngược vào nhanh gấp 4,5 lần. Giờ đường nào ra đến mép cũng kết thúc bằng một cái móc nhỏ, y như trong lớp thủy tinh dày."
+						]
+					},
+					"Cái thứ tư ở lại. Đây là phần uốn cong cho kính lúp từ 1.5× trở lên:",
+					{
+						"code": "// rho: how far this pixel is from the center, 1 at the edge of the lens\n// returns how far from the center to look in the recording\nfn look(rho: f32, mag: f32) -> f32 {\n  if (rho <= 0.85) { return rho / mag; } // the flat middle\n  let s = (rho - 0.85) / 0.15;           // 0 to 1 across the rim\n  let c = max(s - 0.72, 0.0);            // the hook, in its last part\n  return (0.85 + 0.15 * (s - 0.5 * s * s / 0.6 - 6.76 * c * c)) / mag;\n}"
+					},
+					"Dưới 1.5×, nó chuyển dần thành kính phẳng, nên ở 1× kính lúp hiện đúng những gì nằm bên dưới."
+				]
+			},
+			{
+				"id": "light",
+				"title": "Màu và ánh sáng",
+				"body": [
+					"Thủy tinh bẻ ánh sáng xanh nhiều hơn ánh sáng đỏ, vì thế thấu kính dày có viền màu ở mép. Ban đầu, chúng tôi tạo viền màu bằng cách lấy màu đỏ và màu xanh ở chỗ xa tâm hơn một chút và gần tâm hơn một chút. Đến khi hình gập lại ở vành, cách đó xé màu thành cầu vồng. Giờ đỏ và xanh lệch nhau theo tỷ lệ với độ cong của hình ở đúng điểm đó. Phần giữa phẳng không cong chút nào, nên chữ ở đó không có viền màu.",
+					"Làm cho bóng thì rất dễ quá tay. Mấy mảng sáng hình lưỡi liềm to bản dọc theo vành làm kính lúp trông như đồ nhựa. Đường viền cũng không ổn: viền tối thành vòng xám trên trang sáng, viền sáng thành vòng trắng trên trang tối. Thứ còn lại là một vệt sáng mảnh chạy dọc phía trên. Trước đây ánh sáng chiếu từ phía trên bên trái, nên bóng của kính lúp ngả một góc lạc quẻ so với bóng dưới cửa sổ và dưới camera của bạn. Giờ ánh sáng chiếu thẳng từ trên xuống."
+				]
+			},
+			{
+				"id": "frost",
+				"title": "Mười hai ngày kính mờ",
+				"body": [
+					"Ngày 3 tháng 11, chúng tôi biến vành kính thành kính mờ. Thứ bạn thấy ở mép ngoài phần lớn là một mảng mờ rộng, nên nó ngả theo tông của trang. Ghi chép tối hôm đó tả nó thế này: “đục như sữa trên giao diện sáng, ám khói trên giao diện tối.”",
+					"Ngày 15 tháng 11, chúng tôi gỡ lớp mờ đi. Ghi chép tối hôm ấy nói nó dở ở chỗ nào, bằng đúng những chữ cũ: “đục như sữa trên giao diện sáng, ám khói trên giao diện tối.”",
+					"Giờ kính trong ra đến tận mép, và mép là một đường cắt gọn."
+				]
+			},
+			{
+				"id": "around",
+				"title": "Trang ở xung quanh",
+				"body": [
+					"Kính lúp phải nổi lên khỏi trang, và có một dạo chúng tôi làm vậy bằng cách làm tối mọi thứ khác. Chúng tôi thử làm tối đều, rồi thử cho tối nhất ở sát kính lúp và nhạt dần ra ngoài. Kiểu nhạt dần có [vấn đề của riêng nó](blog/why-gradients-break-into-rings). Tối ngày 2 tháng 11, chúng tôi quay lại kiểu tối đều, và giảm từ 15% xuống 10% rồi 8% trong khoảng 12 phút.",
+					"Cuối cùng chúng tôi bỏ hẳn. Giờ kính lúp có một bóng đổ rộng và mềm, vậy là đủ. Phần còn lại của trang giữ nguyên độ sáng lúc bạn quay."
+				]
+			},
+			{
+				"id": "arrive",
+				"title": "Kính lúp hiện ra thế nào",
+				"body": [
+					"Ngày 17 tháng 11, chúng tôi cho kính lúp nở ra từ đúng điểm nó sắp soi. Kiểu đó tồn tại hai ngày. Một thứ phồng lên từ dấu chấm thì trông như bị lỗi.",
+					"Nên giờ bạn thấy nó được nhấc lên. Lúc đầu nó nằm phẳng trên trang ở 1×, chỉ to hơn ba phần tư kích cỡ thật một chút. Rồi nó nhô lên 2× trong khoảng một phần ba giây, còn bóng đổ đậm dần và rộng ra khi nó rời khỏi trang. Lúc hạ xuống thì nhanh hơn 30%."
+				]
+			},
+			{
+				"id": "blur",
+				"title": "Dòng chữ gợi ý bạn đang cố đọc",
+				"body": [
+					"Grip thêm [nhòe chuyển động](glossary/motion-blur) cho những thứ di chuyển, và trước đây nó làm nhòe luôn cả thứ nằm trong kính lúp. Con trỏ chuột đi chậm rãi, kính lúp đi theo, còn dòng chữ gợi ý mà kính lúp đang soi cho bạn đọc thì nhòe ra 7 pixel.",
+					"Từ ngày 1 tháng 12, những gì bạn thấy qua kính vẫn nét khi kính lúp di chuyển. Mép kính và ánh sáng thì vẫn nhòe. Chữ còn được giúp thêm một tay, vì ở 2× bản quay không có đủ pixel cho chữ. Chuyện đó nằm ở [một bài khác](blog/how-zoomed-text-stays-sharp)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Những gì nó không làm",
+				"body": [
+					"Kính lúp hình tròn, và chỉ có hình tròn. (Bật Đàn hồi thì nó co giãn khi di chuyển.) Nó cũng che mất những gì nằm cạnh thứ bạn đang chỉ. Nếu người xem cần thấy cả xung quanh, hãy dùng zoom bình thường."
+				]
+			}
+		],
+		"related": ["features/glass-loupe", "blog/how-zoomed-text-stays-sharp", "guides/how-to-zoom-in-on-a-screen-recording-on-mac"]
+	},
+	"how-zoomed-text-stays-sharp": {
+		"title": "Mạng nơ-ron tí hon giữ chữ nét khi phóng to",
+		"description": "Phóng to bản quay màn hình là chữ nhòe đi. Chúng tôi dạy một mạng nơ-ron 121 KB vẽ lại chữ, bằng những trang ứng dụng bịa ra. Có thứ nó chưa sửa được.",
+		"lede": "Phóng bản quay to gấp đôi, và chữ nát như cháo. Bản quay chỉ có đúng số pixel mà màn hình của bạn có. Ở 2×, mỗi pixel phải lấp chỗ của bốn pixel, và phải có thứ gì đó quyết định điền gì vào đấy. Trong Grip, đó là một mạng nơ-ron. Nó nặng 121 KB, và nó học từ những trang chẳng có nghĩa gì cả.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "soup",
+				"title": "Nồi cháo từ đâu ra",
+				"body": [
+					"Cách thường dùng để lấp chỗ trống là lấy trung bình của các pixel xung quanh. Cách đó gọi là bilinear, và chip đồ họa nào cũng có sẵn. Với ảnh chụp bằng máy ảnh, bạn khó mà nhận ra. Nhưng chữ là những cạnh sắc, đen nằm sát trắng, mà trung bình của đen và trắng là xám. Vậy nên nét chữ nào cũng mọc thêm một viền xám mềm.",
+					"Không cần zoom cũng bị. Quay một vùng rộng 1.526 pixel rồi xuất ở 1440p, là mỗi pixel bạn đã quay phải trải ra 1,7 pixel của video.",
+					"Grip cũng từng làm như vậy, cho đến bản 0.45 hồi cuối tháng 11."
+				]
+			},
+			{
+				"id": "pages",
+				"title": "Những trang để học",
+				"body": [
+					"Mạng nơ-ron học chuyện này qua từng cặp: một hình nhỏ, và chính hình đó với đủ mọi pixel. Với màn hình ứng dụng, bạn tự làm ra được những cặp ấy, vì trình duyệt vẽ được cùng một trang ở mật độ pixel nào cũng được.",
+					"Thế nên chúng tôi có một script chuyên bịa ra trang. Trang có thanh bên, thanh công cụ, bảng, form, menu, khung chat và code. Từ ngữ được bốc ngẫu nhiên từ tệp từ điển có sẵn trên mọi máy Mac, còn code là code của chính Grip. Gần một nửa số trang có nền tối. Bạn cứ hình dung một tờ đơn do quyển từ điển tự điền.",
+					"Mỗi trang được vẽ ở cỡ thường, ở 2× và ở 4×. Bản có nhiều pixel hơn là đáp án. Mạng nơ-ron nhận chính bản đó sau khi đã bị lấy trung bình cho nhỏ lại, và phải tự tìm đường về.",
+					"Một nửa số lần, hình nhỏ còn phải đi qua bước nén [HEVC](glossary/hevc) mà Grip dùng lúc quay. Bản quay thật cũng đã qua bước đó, nên mạng nơ-ron cần biết nó làm gì với chữ.",
+					"Trên các trang đó còn có ảnh, gradient và nhiễu. Nhờ vậy nó học được là phải để yên những thứ ấy."
+				]
+			},
+			{
+				"id": "network",
+				"title": "Trong 121 KB có gì",
+				"body": [
+					"Trong tệp có hai mạng, một mạng phóng hình to gấp đôi và một mạng phóng to gấp bốn. Mỗi mạng có bốn lớp, và mỗi lớp nhìn vào từng ô vuông 3 nhân 3. Mạng đầu gồm khoảng 5.400 con số, mạng sau khoảng 7.100.",
+					"Chúng chỉ nhìn độ sáng. Đằng nào bản quay cũng chỉ lưu màu ở một nửa độ phân giải, nên phần màu vẫn dùng cách lấy trung bình.",
+					"Và mạng nơ-ron không vẽ chữ từ con số không. Nó bắt đầu từ hình nhòe đã lấy trung bình, rồi thêm vào phần còn thiếu."
+				]
+			},
+			{
+				"id": "score",
+				"title": "Nét hơn được bao nhiêu",
+				"body": [
+					"Chúng tôi giữ riêng 24 trang không cho nó học, để có những trang nó chưa từng thấy mà kiểm tra. Điểm tính bằng decibel. Điểm cho biết một hình gần với đáp án đến đâu, và thêm 10 decibel nghĩa là sai số bình phương chỉ còn một phần mười.",
+					{
+						"table": {
+							"head": ["Trên những trang nó chưa từng thấy", "Hơn cách lấy trung bình"],
+							"rows": [
+								["Bicubic, một kiểu lấy trung bình khôn hơn", "1,5 decibel"],
+								["Mạng nơ-ron", "khoảng 10 decibel"]
+							]
+						}
+					},
+					"Chúng tôi còn có một bài kiểm thử vẽ chữ cỡ 11 đến 20 pixel, hiện ở 2×, và báo lỗi nếu mạng nơ-ron hơn cách lấy trung bình chưa đến 4 decibel."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Lúc nào nó chạy",
+				"body": [
+					"Nó chạy trên chip đồ họa, cả ở khung xem trước lẫn khi xuất, và chỉ trên phần màn hình bạn nhìn thấy. Khi hình đứng yên, nó làm một lần rồi giữ lại kết quả.",
+					"Nó còn phải bắt đầu mà không ai hay biết. Nếu chữ đang nhòe bỗng nét lên chỉ trong một khung hình, bạn sẽ thấy hình giật một cái ngay giữa lúc zoom. Vì vậy, khi khung hình tiến lại gần, hình nét hiện dần lên trên hình nhòe.",
+					"Không phải bật gì cả. Nó chạy cả trong [zoom](features/auto-zoom) lẫn dưới [kính lúp](blog/how-we-made-glass-from-pixels)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Những gì vẫn nhòe",
+				"body": [
+					"Màu thì vẫn nhòe. Chữ đỏ trên nền xám sáng ngang nó không có cạnh nào để mạng nơ-ron nhìn thấy, nên vẫn nhòe như trước.",
+					"Và nếu bản quay quá lớn, Grip lùi từ mạng 4× về mạng 2×, vì sẽ có quá nhiều pixel phải vẽ lại. Chúng tôi kiểm thử chuyện đó bằng một màn hình 8K, phóng to đến 3×."
+				]
+			}
+		],
+		"related": ["features/auto-zoom", "glossary/punch-in", "blog/how-we-made-glass-from-pixels"]
+	},
+	"why-gradients-break-into-rings": {
+		"title": "Vì sao bóng đổ mềm vỡ thành từng vòng",
+		"description": "Bóng đổ mịn trong khung xem trước, xuất ra lại thành từng vòng. Vì sao bộ mã hóa làm hỏng cách chữa thường dùng, và một mép mềm rộng được đến đâu.",
+		"lede": "Hồi tháng 10, quầng tối mềm quanh kính lúp của chúng tôi, một chiếc thấu kính tròn, vỡ thành từng vòng như tấm bia bắn. Chúng tôi tìm ra lý do, sửa xong, và hình lại mịn. Hai tuần sau, các vòng vẫn còn nguyên đó, trong mọi video xuất ra. Thứ chúng tôi sửa được chỉ là khung xem trước.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Các vòng từ đâu ra",
+				"body": [
+					"Video chỉ có một số mức sáng nhất định. Ở [H.264](glossary/h264), định dạng của phần lớn video, số đó là 220. Một mép mềm lấy vài mức trong số ấy rồi trải ra trên rất nhiều pixel. Quãng thì dài mà mức thì ít, nên mỗi mức thành một sọc phẳng. Quanh một chiếc kính lúp tròn, các sọc là những vòng. Người ta gọi chuyện này là [color banding](glossary/color-banding).",
+					"Banding của chúng tôi đến từ một lớp làm tối. Khi kính lúp hiện lên, phần còn lại của hình tối đi một chút, tối nhất là ngay sát kính lúp. Đó là một con dốc rất thoải trên một quãng dài, nên mỗi vòng rộng từ 10 đến 30 pixel."
+				]
+			},
+			{
+				"id": "noise",
+				"title": "Cách sửa chỉ sửa được khung xem trước",
+				"body": [
+					"Cách chữa thường dùng gọi là dithering. Bạn thêm nhiễu, mịn đến mức mắt không thấy, và ranh giới giữa hai mức bị rải ra chứ không còn thành một đường. Grip vốn đã làm thế, nhưng chừa phần hình đã quay. Ngày 18 tháng 10, chín tiếng sau khi thêm lớp tối nhạt dần, chúng tôi bật nhiễu cho cả phần nằm dưới lớp đó. Khung xem trước mịn trở lại.",
+					"Bộ mã hóa làm video nhỏ đi bằng cách vứt bỏ những gì bạn sẽ không thấy thiếu. Nhiễu mịn đến mức mắt không thấy thì đúng là loại đó. Thế là nó bỏ nhiễu đi, và các sọc quay lại.",
+					"Về sau chúng tôi có đo. Nhiễu mạnh hai mức, hạt to 2 pixel, không sống nổi qua H.264 ở mức chất lượng chúng tôi dùng cho trang web này. Ở mức chất lượng cao hơn, tệp nặng gấp mấy lần mà bên trong vẫn còn sọc.",
+					"Ngày 2 tháng 11, chúng tôi chịu thua con dốc đó. Lớp tối trở thành 8% đều trên cả hình. Thứ gì phẳng thì không có bậc."
+				]
+			},
+			{
+				"id": "dark",
+				"title": "Vì sao màn hình tối bị nặng hơn",
+				"body": [
+					"Ngày 15 tháng 11, lớp tối bị gỡ đi, và [kính lúp](blog/how-we-made-glass-from-pixels) có một bóng đổ rộng và mềm. Trên trang sáng thì ổn. Trên trang tối, xuất ra lại thấy vòng, rộng đến hàng chục pixel.",
+					"Bóng đổ lấy bớt một phần ánh sáng, mà trang tối thì chẳng có bao nhiêu ánh sáng để lấy. Ở chỗ tối, bạn cũng thấy từng bậc rõ hơn.",
+					{
+						"table": {
+							"head": ["Bóng đổ của chúng tôi", "Trên trang trắng", "Trên trang tối"],
+							"rows": [
+								["Số mức nó có để dùng", "137", "9"],
+								["Mỗi bậc làm ánh sáng thay đổi", "khoảng 1%", "khoảng 8%"]
+							]
+						}
+					},
+					"Có 137 mức thì trải rất rộng cũng được. Trên trang sáng, cứ 30 pixel mới có một bậc mà vẫn không ai để ý. Có 9 mức thì đành chịu."
+				]
+			},
+			{
+				"id": "width",
+				"title": "Một mép mềm rộng được đến đâu",
+				"body": [
+					"Vì thế, giờ bóng đổ nhìn xem nó đang nằm trên cái gì. Ở mỗi pixel, nó đọc xem trang ở đó sáng đến đâu, rồi tính xem sẽ làm chỗ đó tối đi mấy mức. Mỗi mức như vậy cho nó nhòe ra 2 pixel (trong video 1080p), không hơn. Trên trang sáng, bạn có bóng đổ rộng. Trên trang tối, bóng nằm sát kính lúp.",
+					"Cách này ra mắt trong bản 0.41, ngày 16 tháng 11, và bạn mượn quy tắc này cho video nào cũng được. Đếm số mức từ chỗ tối nhất của mép mềm đến trang xung quanh. Nếu mỗi mức thành một sọc rộng hơn vài pixel, hãy thu mép hẹp lại.",
+					"Bóng đổ dưới bản quay và dưới camera của bạn thì chẳng nhìn gì cả, vì chúng đủ hẹp rồi. Trên hình nền tối, tệ nhất cũng chỉ là 9 pixel một bậc."
+				]
+			},
+			{
+				"id": "gif",
+				"title": "GIF có những vòng của riêng nó",
+				"body": [
+					"GIF còn khó hơn nữa, vì nó phải xoay xở với [256 màu](glossary/gif-palette). Nhưng thứ làm hỏng bóng đổ của chúng tôi trong GIF lại không phải chuyện đó. Khi tìm màu gần nhất trong bảng màu, Grip dồn màu vào từng ngăn bốn mức trước đã. Các mức 12, 13, 14 và 15 của một bóng đổ tối đều ra chung một màu, kể cả khi bảng màu có đủ cả bốn.",
+					"Chúng tôi sửa chuyện đó cùng ngày với bóng đổ. Giờ Grip tra đúng từng màu."
+				]
+			},
+			{
+				"id": "check",
+				"title": "Một script đi tìm bậc thang",
+				"body": [
+					"Khung xem trước đã lừa được chúng tôi một lần, nên hôm đó chúng tôi viết thêm một script nhỏ để đọc tệp đã xuất. Nó tìm từ ba sọc phẳng liền nhau trở lên, sọc này cách sọc kia một hai mức, sọc nào cũng dày ít nhất 24 pixel, trong phần tối của khung hình. Nếu tìm thấy, nó in ra các sọc rộng bao nhiêu rồi báo lỗi."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Những chỗ vẫn có thể bị sọc",
+				"body": [
+					"Nếu trang bạn quay có sẵn gradient của nó, Grip để nguyên như vậy, và bộ mã hóa vẫn có thể cắt nó thành sọc. Hình nền trong GIF cũng có thể bị sọc. Và khi một video bị nén lần thứ hai, như ở nhiều trang web bạn tải lên, nó có thể mọc ra những vòng mà tệp của bạn không hề có."
+				]
+			}
+		],
+		"related": ["glossary/color-banding", "wallpapers/midnight", "features/backgrounds"]
+	}
+}

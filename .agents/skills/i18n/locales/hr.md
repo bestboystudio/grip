@@ -219,6 +219,17 @@ A macOS thing takes Apple's word; one of Grip's own things takes the word people
 | system (a choice) | kao u sustavu | For the cursor and the language; the font is „Font sustava”. |
 | waiting (a state) | čeka na red | For an export in the queue; the button that waits for an answer to macOS is „Čekanje…”. |
 | editing (the group of commands) | uređivanje | The Edit menu of the Mac is „Uredi”. |
+| cheat sheet | šalabahter | „šalabahter s prečacima”, plural „šalabahteri”. |
+| collection (of wallpapers) | zbirka | As in the app; the seven are Proljeće, Zalazak sunca, Blistavo, Energija, Sedef, Ponoć and Neon. |
+| release (of an app) | verzija | „verzija po verzija”; "release notes" are „opis verzije”. |
+| formerly (a product's old name) | ranije | „Grok Build (ranije Cursor)”. |
+| Apple silicon | Apple silicon | „Mac s čipom Apple silicon”, so that the name takes no ending. |
+| macOS 15 or later | macOS 15 ili noviji | |
+| What the next years cost (a heading) | Koliko stoje iduće godine | Over the bars with prices, on 28 pages. |
+| picker (what the shortcut opens) | nadsloj | The same thing as the overlay. |
+| fixes (in release notes) | ispravci | „**Ispravci:** Grip se …”, with a capital after the colon. |
+| setup (the first run) | postavljanje | „pri prvom postavljanju”. |
+| panel, inspector | panel | The inspector of the editor is „panel s postavkama”. |
 
 ## Patterns
 

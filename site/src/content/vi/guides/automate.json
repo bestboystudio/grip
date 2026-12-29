@@ -1,0 +1,165 @@
+{
+	"how-to-start-a-screen-recording-from-raycast": {
+		"title": "Cách bắt đầu quay màn hình từ Raycast",
+		"description": "Bắt đầu quay màn hình Mac từ Raycast, ứng dụng Phím tắt hoặc một script. Lưu URL grip:// thành quicklink, thích thì gán thêm cho nó một phím tắt.",
+		"lede": "Tạo một quicklink trong Raycast với link là `grip://record?mode=area`. Chạy nó, và lớp phủ của Grip mở ra để bạn chọn chỗ quay. Kéo chọn vùng, nhấn `↩︎` là bắt đầu quay. Quicklink thứ hai, với `grip://stop`, dùng để dừng. Đó chỉ là những URL bình thường, nên ứng dụng Phím tắt hay một script cũng mở được y như vậy.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Máy Mac có sẵn phím cho việc này",
+				"body": [
+					"Nếu bạn chỉ cần một cách bắt đầu thật nhanh, có khi chẳng cần đến Raycast.",
+					{
+						"steps": [
+							"Nhấn `⇧⌘5`.",
+							"Bấm nút cho toàn bộ màn hình, một cửa sổ hoặc một phần màn hình.",
+							"Bấm **Ghi**. Nếu đã chọn quay một cửa sổ thì bấm vào cửa sổ đó.",
+							"Nhấn `⌃⌘Esc` để dừng."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Trang của Apple về quay màn hình" }
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Tạo các quicklink",
+				"body": [
+					"Để làm việc này, máy Mac của bạn cần có Grip. Grip miễn phí, chạy trên macOS 15 trở lên, máy Mac dùng chip Apple.",
+					{
+						"steps": [
+							"Trong Raycast, chạy **Create Quicklink**.",
+							"Đặt tên là “Quay một vùng”, nhập `grip://record?mode=area` làm link rồi lưu.",
+							"Tạo thêm một cái tên là “Dừng quay”, với `grip://stop`.",
+							"Nếu bạn sẽ dùng thường xuyên, gán cho mỗi cái [một alias hoặc một phím tắt](https://manual.raycast.com/command-aliases-and-hotkeys)."
+						]
+					},
+					{ "link": "https://manual.raycast.com/quicklinks", "text": "Trang của Raycast về quicklink" },
+					"Còn vài [link `grip://`](features/automation) nữa để bạn lưu:",
+					{
+						"table": {
+							"head": ["Link", "Tác dụng"],
+							"rows": [
+								["`grip://record?mode=area`", "Mở lớp phủ để bạn kéo chọn một vùng"],
+								["`grip://record?mode=window`", "Mở lớp phủ để chọn một cửa sổ"],
+								["`grip://record?mode=display`", "Mở lớp phủ để chọn cả một màn hình"],
+								["`grip://record?mode=device`", "Mở lớp phủ cho iPhone hoặc iPad cắm cáp"],
+								["`grip://record`", "Mở lớp phủ ở chế độ bạn dùng lần trước"],
+								["`grip://stop`", "Dừng quay"]
+							]
+						}
+					},
+					"Trong script, dùng `open`. Nhớ giữ dấu ngoặc kép, vì shell hiểu dấu chấm hỏi theo kiểu của riêng nó.",
+					{ "code": "open \"grip://record?mode=window\"\nopen \"grip://stop\"" },
+					"Lệnh đầu tiên chỉ đưa bạn đến lớp phủ. Bạn nhấn `↩︎` thì Grip mới quay, nên không link nào trên một trang web lạ quay lén bạn được. Nếu Grip chưa chạy, link sẽ mở Grip."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Nên dùng cách nào",
+				"body": [
+					"Grip có phím tắt riêng. Phím đó mở lớp phủ, và cũng chính nó dừng quay. Nếu bạn chỉ cần có vậy thì bỏ qua quicklink.",
+					"Hãy tạo quicklink khi bạn muốn một phím cho cửa sổ và một phím khác cho vùng. Chúng cũng rất hợp để đặt trong test plan hay wiki của nhóm. “Bấm vào đây để quay cửa sổ” dễ làm theo hơn cả một đoạn văn về các chế độ.",
+					"Còn nếu bạn đang muốn khỏi phải cài thêm ứng dụng, cứ dùng `⇧⌘5`."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Tạm dừng từ Raycast được không?",
+				"answer": "Không, vì không có link nào cho việc đó. Nhấn `⌥⇧⌘P` trong lúc quay, rồi nhấn lần nữa để quay tiếp. [Tất cả phím đều nằm trên một trang](guides/grip-keyboard-shortcuts)."
+			},
+			{
+				"question": "Lỡ chạy link quay hai lần thì sao?",
+				"answer": "Grip vẫn quay tiếp. Grip báo rằng đang quay rồi, và hiện lại thanh điều khiển cho bạn."
+			},
+			{
+				"question": "Script có quay được khi không ai ngồi trước máy Mac không?",
+				"answer": "Màn hình của bạn thì không, vì phải có người nhấn `↩︎`. Trang web thì khác. Grip mở được một trang rồi [tự quay trang đó](guides/how-to-record-a-web-demo-from-the-terminal)."
+			}
+		],
+		"related": ["features/automation", "guides/grip-keyboard-shortcuts", "guides/how-to-record-a-web-demo-from-the-terminal"],
+		"audiences": ["developers"]
+	},
+	"how-to-record-a-web-demo-from-the-terminal": {
+		"title": "Cách quay demo trang web từ Terminal",
+		"description": "Quay demo trình duyệt bằng dòng lệnh trên Mac. Viết các cú bấm vào tệp JSON, chạy một lệnh, và nhận về MP4 cùng GIF quay ứng dụng trên localhost.",
+		"lede": "Viết URL và các cú bấm vào một tệp JSON rồi chạy `grip record_demo < demo.json`. Grip mở trang ở chỗ bạn không nhìn thấy, đưa con trỏ chuột qua từng bước bạn viết, rồi lưu một MP4 và một GIF. Bạn không phải chạm vào chuột. Tháng sau trang có thay đổi thì chạy lại đúng tệp đó.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Không có Grip",
+				"body": [
+					"Với một demo chỉ cần một lần, dùng công cụ quay có sẵn của Mac rồi tự bấm:",
+					{
+						"steps": [
+							"Nhấn `⇧⌘5` rồi bấm **Ghi phần được chọn**.",
+							"Kéo khung quanh trang web.",
+							"Bấm **Ghi**, rồi bấm qua từng bước của demo.",
+							"Nhấn `⌃⌘Esc` để dừng."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Trang của Apple về quay màn hình" },
+					"Nếu trang đó đã có test Playwright thì bạn gần tới đích rồi. Playwright [quay được video cho từng test](https://playwright.dev/docs/videos) bằng tùy chọn `video` trong tệp cấu hình. Tùy chọn này tắt cho đến khi bạn đặt."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Với lệnh grip",
+				"body": [
+					{
+						"steps": [
+							"Chạy ứng dụng của bạn lên, trên localhost chẳng hạn.",
+							"Lưu các bước thành `demo.json`.",
+							"Chạy hai dòng nằm dưới tệp đó. Lệnh này [có sẵn trong Grip](features/automation), và dòng đầu đặt cho nó một cái tên ngắn.",
+							"Xem video MP4. Lệnh in ra nơi lưu video. Đó là màn hình nền, hoặc thư mục bạn đã xuất vào lần gần nhất."
+						]
+					},
+					{
+						"code": "{\n  \"url\": \"http://localhost:3000/invoices\",\n  \"title\": \"Filter by customer\",\n  \"steps\": [\n    { \"click\": \"text=Filter\", \"say\": \"Open the filter\" },\n    { \"type\": \"Fernwood\", \"into\": \"#customer\" },\n    { \"press\": \"Enter\" },\n    { \"wait\": \"text=\\\"2 invoices\\\"\", \"say\": \"Only theirs are left\" }\n  ]\n}"
+					},
+					{ "code": "alias grip=/Applications/Grip.app/Contents/Resources/grip\ngrip record_demo < demo.json" },
+					{
+						"table": {
+							"head": ["Bước", "Bạn ghi gì"],
+							"rows": [
+								["`click`, `hover`, `scroll`", "Một CSS selector, hoặc chữ có trên trang, như `text=Filter`"],
+								["`type`", "Chữ cần gõ, còn ô nhập thì ghi ở `into`"],
+								["`press`", "Một phím, như `Enter` hoặc `Meta+K`"],
+								["`wait`", "Thứ phải hiện ra, hoặc số mili giây cần chờ"]
+							]
+						}
+					},
+					"Mỗi tệp nhận tối đa 30 bước. Nếu sau 10 giây mà vẫn không thấy một nút nào đó, lệnh dừng lại. Bạn được báo đó là bước nào và vì sao, và không có video dở dang nào phải xóa.",
+					"Demo dài thì vẫn chạy tiếp sau khi lệnh đã trả lời. Đến giây thứ 45, lệnh trả về một `id`, trạng thái `running` và exit code 0. Hỏi lại bằng `grip export_status` kèm `id` đó, cho đến khi nó báo `done` hoặc `failed`. Trong script, hãy viết đầy đủ đường dẫn, vì alias chỉ có tác dụng trong shell của chính bạn.",
+					"Bạn cần máy Mac dùng chip Apple, macOS 15 trở lên."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Khi nào đáng viết tệp",
+				"body": [
+					"Nếu chỉ quay một lần rồi thôi thì cứ làm bằng tay. Viết các bước ra còn lâu hơn bấm chúng một lượt.",
+					"Hãy viết tệp khi video nằm ở chỗ lúc nào cũng có người xem, như README hoặc tài liệu của bạn. Để tệp trong repository, ngay cạnh code. Bạn cũng không nhất thiết phải tự viết. [Agent của bạn viết được](agents), và nó biết sẵn các selector."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Quay trang phải đăng nhập được không?",
+				"answer": "Được, nhưng lần chạy nào cũng bắt đầu khi chưa đăng nhập. Hãy đưa việc đăng nhập vào những bước đầu tiên, và dùng một tài khoản thử nghiệm, vì mật khẩu nằm ngay trong tệp, ai cũng đọc được."
+			},
+			{
+				"question": "Quay trang ở cỡ điện thoại được không?",
+				"answer": "Được. Thêm `\"width\": 390` và `\"height\": 844` bên cạnh URL. Không ghi thì trang có cỡ 1440 × 900."
+			},
+			{
+				"question": "Quay xong còn chỉnh sửa video được không?",
+				"answer": "Được. Mỗi lần chạy còn lưu một dự án Grip bình thường. Mở nó ra để cắt bớt, thêm zoom hoặc [nói đè lên](features/voiceover), vì demo không có tiếng."
+			}
+		],
+		"related": ["features/automation", "agents/gemini-cli", "agents"],
+		"audiences": ["developers", "open-source-maintainers", "agents"]
+	}
+}

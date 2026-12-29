@@ -1,0 +1,293 @@
+{
+	"how-a-take-survives-a-power-cut": {
+		"title": "Bản quay sống sót qua mất điện như thế nào",
+		"description": "Vì sao tệp video không mở được sau khi máy sập, Grip ghi một mục lục nhỏ mỗi giây để tránh chuyện đó ra sao, và điều chúng tôi chưa kiểm thử được.",
+		"lede": "Mất điện, và chiếc máy Mac tắt theo. Bạn đã quay được một tiếng. Có điện trở lại, trên ổ đĩa có một tệp, mà tệp to đùng, vậy thì một tiếng đó chắc phải nằm trong ấy. Bạn bấm đúp, và trình phát không mở được. Hình ảnh không hỏng gì cả. Thứ bị thiếu là bản danh sách ghi xem cái gì nằm ở đâu.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "list",
+				"title": "Danh sách nằm ở cuối",
+				"body": [
+					"Một tệp MP4 có hai phần. Một phần là dữ liệu, một dải dài hình ảnh hoặc âm thanh đã nén. Phần kia là danh sách những gì có trong dữ liệu: khung hình 1 bắt đầu ở byte này và dài chừng này, khung hình 2 bắt đầu ở đằng kia. Chuẩn MP4 gọi danh sách đó là hộp `moov`. Không có nó, trình phát không biết khung hình này hết ở đâu và khung hình sau bắt đầu từ đâu.",
+					"Phải có khung hình cuối cùng thì mới biết được trọn danh sách. Nên cách thường làm là ghi danh sách lúc bạn bấm “Dừng”. Nếu máy Mac tắt ngang trước đó, danh sách không bao giờ được ghi, và bạn còn lại một tiếng video lành lặn mà chẳng gì đọc được."
+				]
+			},
+			{
+				"id": "fragments",
+				"title": "Mỗi giây một danh sách ngắn",
+				"body": [
+					"Chuẩn MP4 có một lối đi vòng cho chuyện này, gọi là fragment. Bạn ghi một mẩu video cùng một danh sách ngắn cho mẩu đó, rồi đến mẩu sau và danh sách của nó. Nếu tất cả dừng lại giữa chừng, mẩu nào đã có danh sách thì vẫn phát được.",
+					"Các tệp của chúng tôi do `AVAssetWriter` của Apple ghi, và nó làm được như vậy nếu bạn yêu cầu. Chúng tôi yêu cầu mỗi giây một danh sách:",
+					{
+						"code": "/// Seconds between movie fragments: the most a crash can lose.\nconst FRAGMENT_SECS: f64 = 1.0;\n\nw.setMovieFragmentInterval(CMTime::with_seconds(FRAGMENT_SECS, 600));"
+					},
+					"Màn hình, camera, micrô và âm thanh của chính máy Mac, mỗi thứ một tệp, và tệp nào cũng được ghi kiểu này. Cứ mỗi lần lại tạo một tệp nhỏ mới cũng là một cách. Nhưng quay ba tiếng sẽ ra hàng chục nghìn tệp, sao chép hay sao lưu đều chậm.",
+					"Chuột và phím của bạn thì dễ hơn. Chúng nằm trong một tệp văn bản, mỗi việc bạn làm là một dòng, và tệp được cập nhật bốn lần mỗi giây. Nếu dòng cuối bị đứt nửa chừng, Grip bỏ qua dòng đó."
+				]
+			},
+			{
+				"id": "still",
+				"title": "Khi không có gì nhúc nhích",
+				"body": [
+					"macOS chỉ gửi hình mới khi có gì đó trên màn hình thay đổi. Bạn nói mười phút trên một slide thì chẳng có gì mới để ghi. Nếu máy sập, video sẽ dừng ở thứ cuối cùng nhúc nhích, sớm hơn giọng bạn mười phút.",
+					"Vì vậy, khi màn hình đứng yên, cứ nửa giây Grip lại ghi hình cuối cùng thêm một lần. Tệp vẫn dài ra, và dài đúng bằng lúc bạn quay."
+				]
+			},
+			{
+				"id": "launch",
+				"title": "Khi bạn mở lại Grip",
+				"body": [
+					"Bản quay kết thúc bình thường thì có một tệp tên là `project.json`. Lúc khởi động, Grip tìm những bản quay có video hoặc âm thanh mà không có tệp đó. Đó là những bản bị cắt ngang.",
+					"Grip đọc từng tệp từ đầu cho đến khi gặp chỗ đứt, rồi cắt tệp về khung hình nguyên vẹn cuối cùng. Nếu danh sách cuối chỉ tới một chỗ nằm ngoài tệp, trình đọc của chính Apple từ chối tất cả, và một giây bị đứt kéo theo cả tiếng đồng hồ.",
+					"Sau đó Grip chép các khung hình sang một tệp MP4 bình thường với một danh sách đầy đủ. Không có gì bị nén thêm lần nữa, nên hình ảnh đúng y như lúc bạn quay. Tệp bị đứt chỉ được thay sau khi bản chép đã xong. Nếu máy Mac lại tắt ngang trong lúc sửa, lần khởi động sau Grip làm lại từ đầu.",
+					"Xong đâu đấy, bản quay mở ra trong trình chỉnh sửa, kèm một dòng chữ: “Bản quay này được khôi phục sau khi Grip thoát đột ngột.”"
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Chúng tôi kiểm thử thế nào",
+				"body": [
+					"Một bài kiểm thử bắt đầu quay trong một tiến trình thứ hai, cho nó chạy khoảng ba giây rưỡi, rồi giết nó bằng `kill -9`. Tiến trình đó không kịp dọn dẹp gì cả. Phần còn lại phải phát được, và phải còn ít nhất hai giây.",
+					"Một bài khác cố ý tạo ra những tệp bị đứt. Nó lấy một bản quay bị cắt ngang rồi cắt thêm: ở mép của từng hộp trong tệp, lấn vào chín byte, ở chính giữa hộp, và ở giữa một khung hình. Sau mỗi nhát cắt, nó chạy phần sửa rồi đếm. Khung hình nguyên vẹn nào cũng phải còn, và không được thừa cái nào.",
+					"Các chỉnh sửa của bạn có bài kiểm thử riêng. Một script lưu một dự án lặp đi lặp lại, và chúng tôi giết nó vào một lúc ngẫu nhiên, một trăm lần. Tệp trên ổ đĩa phải là bản cũ hoặc bản mới, không bao giờ là nửa nọ nửa kia. Được như vậy là vì Grip ghi bản mới ra một tệp riêng, bắt ổ đĩa xác nhận bằng `F_FULLFSYNC`, rồi mới tráo hai tệp."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Những gì Grip không hứa được",
+				"body": [
+					"Chúng tôi chưa bao giờ rút phích cắm trong một bài kiểm thử. Khi chỉ có Grip sập, macOS vẫn chạy, và nó ghi nốt những gì Grip đã giao. Khi mất điện thì không ai làm việc đó. Chúng tôi trông vào `AVAssetWriter` để đưa video xuống ổ đĩa, và chưa đo xem nó có thể chậm bao nhiêu. Vậy nên “khoảng một giây” là điều chúng tôi biết về trường hợp sập. Sau khi mất điện, phần sửa đó vẫn chạy, trên những gì đã kịp xuống ổ đĩa, và bạn có thể mất nhiều hơn.",
+					"Lúc mới bắt đầu quay cũng là một điểm yếu. Khi danh sách đầu tiên còn chưa được ghi thì chẳng có gì để sửa.",
+					"Và phải đến lúc bạn dừng, Grip mới ghi lại pixel trên màn hình của bạn mịn đến đâu, nên bản quay bị cắt ngang không có thông tin đó. Phần sửa coi như bạn đã quay màn hình chính. Nếu bạn quay một màn hình loại khác, zoom tự động có thể đoán sai cỡ chữ, và có khi bạn sẽ muốn tự đặt các zoom đó.",
+					"Tất cả những thứ này nằm trên một ổ đĩa. Nếu chính ổ đĩa hỏng thì chúng tôi không giúp được."
+				]
+			}
+		],
+		"related": [
+			"features/safe-takes",
+			"use/record-a-lesson",
+			"blog/one-time-map"
+		]
+	},
+	"one-time-map": {
+		"title": "Một bản đồ thời gian, và phụ đề không còn bị lệch",
+		"description": "Phụ đề bị lệch sau khi cắt video, vì mỗi phần của trình chỉnh sửa tự tính một kiểu. Trong Grip, tất cả cùng hỏi một tệp nhỏ. Tệp đó hoạt động thế này.",
+		"lede": "Bạn cắt bỏ mười giây ở giữa, và video hay hơn hẳn. Rồi phụ đề sau chỗ cắt hiện ra muộn mười giây, dưới nhầm câu. Zoom bạn đặt vào nút Lưu giờ soi một góc trang trống trơn. Chúng vẫn ngồi đúng chỗ chúng ngồi trước khi bạn cắt.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Trình chỉnh sửa của Grip với một demo ngắn đang mở. Trong bản chép lời, hai tiếng “um” và một tiếng “ah” bị gạch ngang. Timeline có bốn clip với dấu cây kéo màu cam ở cả ba chỗ cắt, hai zoom nằm trên các clip, còn phím và từ nằm ở các hàng bên dưới.",
+			"caption": "Ba chỗ cắt, bốn clip. Zoom, phím và từ đều dồn lên để lấp khoảng trống."
+		},
+		"sections": [
+			{
+				"id": "clocks",
+				"title": "Hai chiếc đồng hồ",
+				"body": [
+					"Một video đã chỉnh sửa có hai chiếc đồng hồ. Bạn nói “bấm Lưu” khi bản quay chạy được một phút rưỡi, và điều đó mãi mãi đúng. Nhưng nếu bạn cắt mười giây ở phía trước, người xem nghe thấy câu đó ở 1:20. Cho đoạn đầu chạy nhanh gấp đôi, họ còn nghe thấy sớm hơn nữa.",
+					"Nên mọi thứ đều phải đi từ đồng hồ của bản quay sang đồng hồ của video: phụ đề, zoom, phím trên màn hình, giọng của bạn. Trong những trình chỉnh sửa như của chúng tôi, mỗi thứ thường tự tính một kiểu rồi tự sinh ra một lỗi riêng. Tệp phụ đề quên mất các chỗ cắt. Tiếng micrô trôi khỏi hình khi có quá nhiều chỗ cắt. Zoom lệch chỗ khi một clip dài ra."
+				]
+			},
+			{
+				"id": "recording",
+				"title": "Tất cả giữ giờ của bản quay",
+				"body": [
+					"Trong Grip, không thứ gì bạn thêm vào biết nó sẽ hiện lúc nào trong video. Một zoom được lưu là “từ 1:29 đến 1:33 của bản quay”. Từng từ trong bản chép lời, từng vùng làm mờ, từng cú bấm và từng phím bạn nhấn cũng vậy. Ngay cả đầu phát cũng được lưu theo kiểu đó. (Tiếc là Grip không chép lời tiếng Việt, nên tiếng Việt cũng không có phụ đề.)",
+					"Khi bạn cắt, không thứ nào trong số đó thay đổi. Thứ thay đổi là một danh sách clip, tức là những đoạn bạn giữ lại. Mỗi clip có điểm đầu và điểm cuối trong bản quay, cùng với một tốc độ. Trong hình ở đầu bài có bốn clip, và những từ bị gạch ngang vẫn nằm trong bản chép lời vì chúng vẫn nằm trong bản quay."
+				]
+			},
+			{
+				"id": "map",
+				"title": "Tấm bản đồ",
+				"body": [
+					"Ở giữa hai chiếc đồng hồ là một tệp nhỏ tên là `timemap.ts`. Để biết mỗi clip nằm ở đâu trong video, nó cộng các clip phía trước lại:",
+					{
+						"code": "for (const c of clips) {\n  outStarts.push(t)\n  t += (c.end - c.start) / c.speed\n}"
+					},
+					"Bạn hỏi nó được hai câu. Để vẽ video ở 0:45, Grip hỏi lúc đó đang phát thời điểm nào của bản quay. Để đặt một dòng phụ đề, Grip hỏi ngược lại: từ này phát lúc nào? Câu trả lời cho câu này có thể là “không bao giờ”, vì bạn đã cắt nó đi. Nếu bạn đã nhân đôi một clip thì có nhiều hơn một chỗ, và bản sao nào cũng hiện đủ phụ đề, hiệu ứng bấm chuột, phím và những gì bạn đã vẽ.",
+					"Khung xem trước và phần xuất đều hỏi tệp này. Phụ đề, tệp `.srt`, âm thanh, timeline và cả AI agent chỉnh sửa video giúp bạn cũng vậy. Ở đầu tệp có một dòng chú thích dành cho ai nảy ra ý hay lúc nửa đêm: “Đừng bao giờ viết lại phép ánh xạ này ở chỗ khác.”"
+				]
+			},
+			{
+				"id": "edges",
+				"title": "Ngay cạnh chỗ cắt",
+				"body": [
+					"Với các cú bấm, “không bao giờ” hóa ra là sai. Khi bạn bấm chuột, Grip có thể hiện một hiệu ứng nhỏ dài khoảng nửa giây. Giả sử bạn cắt bỏ đoạn đang đi tìm cái nút, và chỗ cắt kết thúc sau cú bấm đúng một cái chớp mắt. Thời điểm của cú bấm không còn, nên hiệu ứng cũng mất theo, và trong video có một trang tự dưng mở ra.",
+					"Từ tháng 11, hiệu ứng còn lại bao nhiêu thì phát tiếp bấy nhiêu trong đoạn hình ngay sau chỗ cắt. Phím bạn đã nhấn cũng vậy.",
+					"Từ ngữ thì cần quy tắc khác. Nếu chỗ cắt đi qua giữa một từ, phụ đề của từ đó chỉ hiện khi bạn còn nghe được hơn một nửa. Và khi bạn cắt một tiếng “um” ra khỏi câu, dòng phụ đề vẫn liền một mạch.",
+					"Tấm bản đồ còn phải nhanh nữa. Trong lúc bạn kéo mép một clip, mọi thứ trên timeline nhận chỗ mới ở từng khung hình. Nên bản đồ không dò từng clip một. Nó nhìn vào giữa danh sách, xem câu trả lời nằm ở nửa nào, rồi lại làm như thế cho đến khi tìm ra. Ngày xưa tra tên trong danh bạ điện thoại cũng y như vậy."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Chúng tôi kiểm thử thế nào",
+				"body": [
+					"Một bài kiểm thử chạy 200 vòng cắt, xóa và đổi tốc độ ngẫu nhiên. Sau mỗi vòng, nó chọn ba thời điểm trong từng dòng phụ đề rồi hỏi bản đồ xem lúc đó đang phát gì. Đó phải là đúng từ có trong phụ đề.",
+					"Với âm thanh, chúng tôi lấy một bản quay có một trăm tiếng bíp ngắn rồi băm thành 300 clip. Tiếng bíp nào cũng phải vang lên cách chỗ bản đồ đã chỉ không quá hai mili giây.",
+					"Còn có một dự án bịa ra dài hai tiếng, với 500 clip, 300 zoom và khoảng 20.000 từ. Nếu tính lại chỗ cho tất cả mà mất từ 40 mili giây trở lên, bài kiểm thử báo lỗi."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Chỗ nào vẫn còn sai",
+				"body": [
+					"Nhạc nền không dùng bản đồ. Bài nhạc thuộc về video, nên nó cứ phát tiếp khi bạn cắt phần hình bên dưới. Nếu bạn đã canh một nhịp nhạc cho khớp với một cú bấm, nhát cắt ở phía trước sẽ dời cú bấm đi, còn nhịp nhạc ở lại chỗ cũ."
+				]
+			}
+		],
+		"related": [
+			"features/keyboard-timeline",
+			"features/captions",
+			"glossary/ripple-delete",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"why-the-export-is-done-early": {
+		"title": "Vì sao Grip xuất video từ khi bạn chưa bấm Xuất",
+		"description": "Grip mã hóa video thành từng mẩu hai giây trong lúc bạn chỉnh sửa, và dùng lại mẩu còn khớp. Làm sao Grip biết mẩu nào còn khớp, và khi nào phải làm lại.",
+		"lede": "Một phút video 4K ở 60 khung hình mỗi giây là 3.600 tấm hình. Trong các bài thử của chúng tôi, bộ mã hóa video của máy Mac làm được khoảng 80 tấm như vậy mỗi giây. Tức là 45 giây ngồi nhìn thanh tiến độ, cho mỗi phút của cái video bạn tưởng đã xong. Nên khi máy Mac đang cắm sạc, Grip bắt đầu ngay trong lúc bạn còn chỉnh sửa.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "work",
+				"title": "Bạn đang chờ cái gì",
+				"body": [
+					"Để xuất video, Grip vẽ từng khung hình một, với hình nền, zoom, con trỏ chuột và phụ đề. Rồi mỗi khung hình đi vào bộ mã hóa, phần trong chip của máy Mac chuyên biến hình ảnh thành H.264 hoặc HEVC.",
+					"Chúng tôi đã thử chạy nhiều bộ mã hóa song song. Một hay bốn thì tổng cộng vẫn quanh mức 80 khung hình mỗi giây ở 4K, vì chúng dùng chung một phần cứng. Rút ngắn công việc thì chúng tôi không rút được mấy. Nhưng bắt đầu sớm hơn thì được."
+				]
+			},
+			{
+				"id": "pieces",
+				"title": "Từng mẩu hai giây",
+				"body": [
+					"Đổi một dòng phụ đề trong video dài mười phút, và gần như tất cả vẫn y như trước. Bạn sẽ muốn giữ bản xuất cũ và chỉ thay phần đã đổi. Nhưng phần lớn khung hình trong video được lưu theo kiểu “giống khung hình bên cạnh, trừ chỗ này”, và có những khung hình dựa vào cả khung trước lẫn khung sau. Loại đó gọi là [B-frame (khung hình B)](glossary/b-frame). Nhấc một đoạn ở giữa ra, và nó có thể mất những khung hình nó dựa vào.",
+					"Vì vậy Grip làm video theo từng mẩu hai giây. Mẩu nào cũng bắt đầu bằng một khung hình được lưu trọn vẹn, và không gì bên trong dựa vào khung hình ở ngoài. Các mẩu đã xong được đưa vào tệp cuối cùng, mẩu này nối mẩu kia, chép nguyên từng byte."
+				]
+			},
+			{
+				"id": "name",
+				"title": "Làm sao biết một mẩu còn dùng được",
+				"body": [
+					"Theo dõi từng chỉnh sửa của bạn cũng là một cách: bạn dời một zoom, vậy ba mẩu này đã cũ. Nhưng chỉ cần quên một trường hợp là sẽ có người xuất ra video với dòng phụ đề của tuần trước.",
+					"Thay vào đó, mỗi mẩu được đặt tên theo những gì bạn thấy trong đó. Với từng khung hình của mẩu, Grip ghi ra mọi thứ sẽ được vẽ: thời điểm nào của bản quay, đang zoom vào đâu, những từ nào đang hiện. Grip thêm vào đó cài đặt của bộ mã hóa và các tệp mà nó đọc, rồi biến tất cả thành một dấu vân tay ngắn, tức là một mã hash SHA-256.",
+					{
+						"code": "for (let i = from; i < to; i++) {\n  const { t, ...scene } = sceneAt(p, i / fps)\n  parts.push(JSON.stringify([scene, motionAt(p, i / fps) ?? 0], steady))\n}"
+					},
+					"`sceneAt` cho biết một khung hình trông thế nào. Còn `t` mà nó trả về là lúc khung hình đó phát trong video, và chúng tôi cố ý bỏ nó ra. Bạn cắt hai giây đầu thì mọi mẩu phía sau phát sớm hơn hai giây, nhưng vẫn là những hình đó. Tên của mẩu không đổi, nên Grip dùng lại.",
+					"Bạn đổi lề quanh cửa sổ thì khung hình nào trông cũng khác đi. Khi đó tên nào cũng mới, và tất cả phải làm lại."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Lúc nào nó chạy",
+				"body": [
+					"Grip bắt tay vào làm ba giây sau khi thay đổi cuối cùng của bạn được lưu, trong một cửa sổ bạn không bao giờ thấy. Grip dùng cài đặt của lần xuất gần nhất. Nếu lần đó là GIF, hoặc có giới hạn dung lượng, Grip làm phiên bản mà link chia sẻ sẽ dùng.",
+					"Khi bạn quay, xuất hoặc phát khung xem trước, nó tự tránh đường. Nó cũng dừng khi máy Mac chạy bằng pin hoặc nóng lên. Những mẩu đã xong vẫn nằm trên ổ đĩa.",
+					"Khi bạn bấm “Xuất”, Grip tra tên của từng mẩu, lấy những mẩu đã có và mã hóa phần còn lại. Âm thanh thì không chia mẩu như vậy. Bạn đổi bất cứ chỗ nào là cả phần âm thanh được làm lại. Việc đó nhanh hơn lúc phát khoảng 90 lần, nên một video mười phút cần chừng bảy giây."
+				]
+			},
+			{
+				"id": "warm",
+				"title": "Những mẩu trông xấu hơn",
+				"body": [
+					"Khi chúng tôi ghép các mẩu lại, những mẩu làm sau một lần chỉnh sửa trông xấu hơn phần còn lại. Bộ mã hóa quyết định dành bao nhiêu chi tiết cho một khung hình, một phần dựa vào những gì nó đã thấy từ đầu đến giờ. Bộ mã hóa của chúng tôi được bật lên ngay giữa video và chưa thấy gì cả. Nó dành quá ít, và chuyện đó kéo dài 14 giây.",
+					"Giờ nó có đoạn lấy đà. Trước khi làm một mẩu ở giữa, bộ mã hóa nhận tám giây ngay phía trước, và chúng tôi vứt phần đó đi. Chúng tôi so kết quả với một video làm liền một mạch, bằng VMAF, thang điểm từ 0 đến 100 cho biết một video trông giống bản gốc đến đâu. Hai video chênh nhau không quá 0,05 điểm."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Khi nào vẫn phải làm lại từ đầu",
+				"body": [
+					"Các mẩu nằm trên một lưới cố định, cứ hai giây một mẩu kể từ đầu video. Nếu bạn cắt 1,3 giây, mọi thứ sau chỗ cắt rơi vào giữa các vạch, và những mẩu đó phải làm lại hết. Bắt đầu một lưới mới ở mỗi clip thì chữa được chuyện này. Chúng tôi chưa làm.",
+					"GIF bắt đầu từ con số không khi bạn bấm “Xuất”, và video có [giới hạn dung lượng](features/file-size) cũng vậy.",
+					"Các mẩu còn chiếm chỗ nữa. Grip giữ tối đa 20 GB, vứt đi những mẩu bỏ không lâu nhất, và ngừng thêm khi ổ đĩa chỉ còn trống 20 GB. Phiên bản Grip mới thì bắt đầu từ chỗ chưa có mẩu nào, vì nó có thể vẽ một khung hình theo cách khác."
+				]
+			}
+		],
+		"related": [
+			"glossary/b-frame",
+			"features/every-format",
+			"features/file-size",
+			"blog/one-time-map"
+		]
+	},
+	"why-screen-recordings-look-washed-out": {
+		"title": "Vì sao bản quay màn hình bị nhạt màu",
+		"description": "Theo chân một màu xám từ màn hình vào tệp rồi lên trang web, để tìm ra cái nhãn làm nó nhạt đi. Kèm cách sửa chúng tôi tung ra hồi tháng 11 rồi rút lại.",
+		"lede": "Đặt ứng dụng của bạn cạnh bản quay của chính nó. Màu xám của thanh bên trong video nhạt hơn. Đen vẫn đen, trắng vẫn trắng, còn mọi thứ ở giữa trông như bị giặt quá nhiều lần. Mà có ai đụng vào màu đâu.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "label",
+				"title": "Một con số và một cái nhãn",
+				"body": [
+					"Một pixel xám được lưu thành một con số. Lấy 128 làm ví dụ, nằm khoảng giữa màu đen là 0 và màu trắng là 255.",
+					"Chỉ con số thôi thì chưa biết pixel phải sáng bao nhiêu. Điều đó tùy vào một đường cong, mà đường cong thì không chỉ có một. Các ứng dụng trên màn hình của bạn phần lớn dùng đường cong tên là sRGB. Video có đường cong riêng, theo một chuẩn tên là BT.709. Nên tệp video mang theo một cái nhãn, cho biết các con số của nó được làm ra cho đường cong nào.",
+					"Các đường cong gặp nhau ở màu đen và màu trắng, còn ở giữa thì không. Dán nhầm nhãn lên một video, và trình phát làm mọi màu xám sáng hơn hoặc tối hơn ban đầu một chút. Khi tất cả cùng sáng lên, video trông bị nhạt màu."
+				]
+			},
+			{
+				"id": "capture",
+				"title": "Cái nhãn sai ngay từ đầu",
+				"body": [
+					"Trên Mac, hình ảnh màn hình của bạn đến từ ScreenCaptureKit của Apple. Nó đưa cho chúng tôi đúng con số mà sai nhãn. Số 128 của bạn đến nơi vẫn là 128, nhưng lại ghi là BT.709. Cứ thế mà lưu thì QuickTime tin cái nhãn và hiện ra 139.",
+					"Nên trước khi lưu, Grip đổi nhãn của từng khung hình thành sRGB. Các con số giữ nguyên.",
+					"Những bản quay có từ trước lần sửa đó vẫn mang nhãn cũ, và chúng tôi không động vào tệp của bạn để đổi lại. Khi một bản như vậy được phát trong Grip, mỗi pixel đi qua đoạn này trên chip đồ họa:",
+					{
+						"code": "let linear = select(pow((s + 0.055) / 1.055, vec3f(2.4)), s / 12.92, s <= vec3f(0.04045));\nreturn pow(linear, vec3f(1.0 / 1.961));"
+					},
+					"Dòng đầu gỡ đường cong sRGB ra. Dòng thứ hai làm ngược lại đường cong mà macOS dùng để hiện BT.709, tức là con số được lũy thừa 1,961. Vào là 139, ra là 128."
+				]
+			},
+			{
+				"id": "export",
+				"title": "Cách sửa chúng tôi phải rút lại",
+				"body": [
+					"Nếu cái nhãn trung thực đã giúp được bản quay thì nó cũng phải giúp được video xuất ra. Ngày 2 tháng 11, trong bản 0.28.1, chúng tôi ghi cả chúng là sRGB. Ghi chú phát hành viết “Màu giữ đúng như gốc, không còn bị nhạt trong QuickTime.” Trong QuickTime thì đúng là vậy.",
+					"Rồi trên một số trang web, những phần tối trong video biến thành đen. Trang web nhận video của bạn thường tự làm một bản sao, và nó muốn bản sao đó theo BT.709. Nó đọc nhãn của chúng tôi, thấy sRGB, và chuyển đổi. Một màu xám tối 17 đi ra thành 7, gần như chẳng còn gì.",
+					"Video mang cái nhãn này ở hai chỗ, một ở tệp và một ở bên trong luồng video. Chúng tôi mới chỉ đổi cái ở tệp. Đổi luôn cả cái kia cũng không ăn thua, vì có những trang web đọc đúng cái đó rồi vẫn chuyển đổi y như vậy.",
+					"Nên từ bản 0.44, ngày 19 tháng 11, video xuất ra ghi BT.709 ở cả hai chỗ, còn các con số vẫn là những con số từ màn hình của bạn. Nói cho chặt chẽ thì nhãn đó sai. Nhưng đó cũng là cái nhãn mà các trang web để yên.",
+					"Cách này có cái giá của nó. QuickTime lại làm màu xám sáng lên, nên 136 trông như 146, giống như với các video khác trên mạng. Chúng tôi thà chịu vậy còn hơn để vùng tối thành đen. Trình phát chỉ hiện video nhạt hơn, còn tệp của bạn vẫn không sao. Khi một trang web chuyển đổi, chi tiết ở vùng tối mất hẳn trong bản sao của nó."
+				]
+			},
+			{
+				"id": "missing",
+				"title": "Khi cái nhãn rơi mất",
+				"body": [
+					"Một clip còn có thể nhạt đi vì lý do khác. Các clip trong README được chúng tôi thu nhỏ trước khi đưa lên, và bước đó làm rơi mất cái nhãn. Trình duyệt không thấy nhãn trên video thì đoán là BT.709, nên các cửa sổ tối của chúng tôi hóa xám, trong khi bản gốc vẫn ổn. Script làm ra các clip đó dán nhãn trở lại.",
+					"Nếu bản quay của bạn chỉ nhạt đi sau khi qua một công cụ khác, hãy kiểm tra chỗ này trước. Cái nhãn rất dễ mất, mà chẳng có gì báo cho bạn."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Chúng tôi kiểm thử thế nào",
+				"body": [
+					"Một bài kiểm thử tạo một màu xám 128 với nhãn sai, đúng kiểu macOS đưa cho chúng tôi, rồi quay nó. Tệp phải ghi 128, và phải ghi sRGB.",
+					"Một bài khác xuất ba màu: một màu xám từ bản quay cũ, một màu xám từ bản quay mới, và một màu đỏ thuần. Màu nào cũng phải quay về cách điểm xuất phát không quá ba bậc, với nhãn ghi BT.709."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Những gì vẫn còn lệch",
+				"body": [
+					"Trong QuickTime, video xuất ra trông nhạt hơn một chút so với lúc ở trong Grip. Chúng tôi không biết cái nhãn nào vừa đúng ở đó vừa an toàn trên mọi trang web.",
+					"Grip cũng quay bằng sRGB, mà nhiều màn hình Mac hiện được những màu rực hơn mức sRGB chứa nổi. Dải màu rộng hơn đó gọi là [Display P3](glossary/display-p3). Nếu ứng dụng của bạn có một màu nhấn thật rực, nó sẽ bớt rực đi trong bản quay. Ảnh chụp màn hình thì giữ được màu đó."
+				]
+			}
+		],
+		"related": [
+			"glossary/display-p3",
+			"guides/youtube-export-settings",
+			"features/every-format"
+		]
+	}
+}
