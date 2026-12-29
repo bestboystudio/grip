@@ -1,0 +1,165 @@
+{
+	"how-to-start-a-screen-recording-from-raycast": {
+		"title": "Kaip pradėti ekrano įrašymą iš „Raycast“",
+		"description": "Pradėk ekrano įrašymą „Mac“ kompiuteryje iš „Raycast“, „Shortcuts“ ar skripto. Išsaugok grip:// adresą kaip sparčiąją nuorodą ir priskirk jai klavišus.",
+		"lede": "Programoje „Raycast“ sukurk sparčiąją nuorodą (quicklink), kurios adresas - `grip://record?mode=area`. Paleisk ją, ir atsivers „Grip“ pasirinkimo ekranas. Apvesk sritį, paspausk `↩︎`, ir įrašas jau sukasi. Antra sparčioji nuoroda su `grip://stop` baigia įrašymą. Tai paprasti URL adresai, tad juos lygiai taip pat atidarys „Shortcuts“ ar skriptas.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "„Mac“ tam turi savo klavišus",
+				"body": [
+					"Jei reikia tik greito būdo pradėti, „Raycast“ gal visai neprireiks.",
+					{
+						"steps": [
+							"Paspausk `⇧⌘5`.",
+							"Spustelėk viso ekrano, lango arba ekrano dalies mygtuką.",
+							"Spustelėk **Record**. Jei pasirinkai langą, vietoj to spustelėk tą langą.",
+							"Kad baigtum, paspausk `⌃⌘Esc`."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "„Apple“ puslapis apie ekrano įrašymą" }
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Susikurk sparčiąsias nuorodas",
+				"body": [
+					"Tam „Mac“ kompiuteryje reikia „Grip“. Ji nemokama ir veikia su „Apple“ lustu ir „macOS 15“ ar naujesne sistema.",
+					{
+						"steps": [
+							"Programoje „Raycast“ paleisk **Create Quicklink**.",
+							"Pavadink ją „Įrašyti sritį“, kaip adresą įvesk `grip://record?mode=area` ir išsaugok.",
+							"Sukurk dar vieną, pavadintą „Baigti įrašymą“, su `grip://stop`.",
+							"Jei jas naudosi dažnai, kiekvienai priskirk [pseudonimą (alias) ar klavišus](https://manual.raycast.com/command-aliases-and-hotkeys)."
+						]
+					},
+					{ "link": "https://manual.raycast.com/quicklinks", "text": "„Raycast“ puslapis apie sparčiąsias nuorodas" },
+					"Gali išsaugoti ir daugiau [`grip://` nuorodų](features/automation):",
+					{
+						"table": {
+							"head": ["Nuoroda", "Ką daro"],
+							"rows": [
+								["`grip://record?mode=area`", "Atveria pasirinkimo ekraną, kur apvedi sritį"],
+								["`grip://record?mode=window`", "Atveria jį vienam langui pasirinkti"],
+								["`grip://record?mode=display`", "Atveria jį visam ekranui pasirinkti"],
+								["`grip://record?mode=device`", "Atveria jį laidu prijungtam „iPhone“ ar „iPad“"],
+								["`grip://record`", "Atveria jį taip, kaip naudojai paskutinį kartą"],
+								["`grip://stop`", "Baigia įrašymą"]
+							]
+						}
+					},
+					"Skripte naudok `open`. Kabutes palik, nes apvalkalas klaustuką supranta savaip.",
+					{ "code": "open \"grip://record?mode=window\"\nopen \"grip://stop\"" },
+					"Pirmoji eilutė atveda tik iki pasirinkimo ekrano. Įrašymas prasideda, kai paspaudi `↩︎`, tad nuoroda kokioje nors svetainėje negali pradėti tavęs filmuoti. Jei „Grip“ neveikia, nuoroda ją paleidžia."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Ką rinktis",
+				"body": [
+					"„Grip“ turi savo klavišų kombinaciją. Ji atveria pasirinkimo ekraną, o tie patys klavišai baigia įrašymą. Jei daugiau nieko ir nedarai, sparčiųjų nuorodų nereikia.",
+					"Jas susikurk, kai langui nori vieno klavišo, o sričiai - kito. Jos praverčia ir testavimo plane ar komandos viki puslapyje. „Spustelėk čia ir įrašyk langą“ suprasti lengviau nei pastraipą apie režimus.",
+					"O jei nenori nieko diegti, lik prie `⇧⌘5`."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ar galima pristabdyti iš „Raycast“?",
+				"answer": "Tam nuorodos nėra. Įrašant paspausk `⌥⇧⌘P`, o kad tęstum, dar kartą. [Visi klavišai surašyti viename puslapyje](guides/grip-keyboard-shortcuts)."
+			},
+			{
+				"question": "Kas bus, jei įrašymo nuorodą paleisiu du kartus?",
+				"answer": "Įrašymas tęsiasi. „Grip“ pasako, kad jau įrašinėja, ir vėl parodo įrašymo mygtukus."
+			},
+			{
+				"question": "Ar skriptas gali įrašyti, kai prie „Mac“ nieko nėra?",
+				"answer": "Ekrano - ne, nes kas nors turi paspausti `↩︎`. Su tinklalapiu kitaip: „Grip“ jį atidaro ir [nufilmuoja pati](guides/how-to-record-a-web-demo-from-the-terminal)."
+			}
+		],
+		"related": ["features/automation", "guides/grip-keyboard-shortcuts", "guides/how-to-record-a-web-demo-from-the-terminal"],
+		"audiences": ["developers"]
+	},
+	"how-to-record-a-web-demo-from-the-terminal": {
+		"title": "Kaip įrašyti svetainės demonstraciją iš terminalo",
+		"description": "Įrašyk naršyklės demonstraciją iš komandų eilutės „Mac“ kompiuteryje: spustelėjimus surašyk JSON faile, paleisk komandą ir gauk localhost MP4 bei GIF.",
+		"lede": "Surašyk URL ir spustelėjimus JSON faile ir paleisk `grip record_demo < demo.json`. „Grip“ atveria puslapį tau nematant, veda kursorių per tavo žingsnius ir išsaugo MP4 bei GIF. Pelės liesti nereikia. Kai kitą mėnesį puslapis pasikeis, paleisk tą patį failą dar kartą.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Be „Grip“",
+				"body": [
+					"Vienkartinei demonstracijai užtenka „Mac“ įrašymo įrankio, o spustelėsi ranka:",
+					{
+						"steps": [
+							"Paspausk `⇧⌘5` ir spustelėk **Record Selected Portion**.",
+							"Vilk rėmelį, kol jis apims puslapį.",
+							"Spustelėk **Record** ir pereik visus demonstracijos žingsnius.",
+							"Kad baigtum, paspausk `⌃⌘Esc`."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "„Apple“ puslapis apie ekrano įrašymą" },
+					"Jei tam puslapiui turi „Playwright“ testus, tikslas jau čia pat. „Playwright“ moka [įrašyti kiekvieno testo vaizdą](https://playwright.dev/docs/videos), kai konfigūracijoje nustatai `video` parinktį. Kol nenustatei, ji išjungta."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Su grip komanda",
+				"body": [
+					{
+						"steps": [
+							"Paleisk savo programą, pavyzdžiui, adresu localhost.",
+							"Išsaugok žingsnius kaip `demo.json`.",
+							"Paleisk dvi eilutes, esančias po juo. Komanda [įdiegiama kartu su „Grip“](features/automation), o pirma eilutė suteikia jai trumpą vardą.",
+							"Peržiūrėk MP4. Komanda parašo, kur jis yra: aplanke „Desktop“ arba ten, kur eksportavai paskutinį kartą."
+						]
+					},
+					{
+						"code": "{\n  \"url\": \"http://localhost:3000/invoices\",\n  \"title\": \"Filter by customer\",\n  \"steps\": [\n    { \"click\": \"text=Filter\", \"say\": \"Open the filter\" },\n    { \"type\": \"Fernwood\", \"into\": \"#customer\" },\n    { \"press\": \"Enter\" },\n    { \"wait\": \"text=\\\"2 invoices\\\"\", \"say\": \"Only theirs are left\" }\n  ]\n}"
+					},
+					{ "code": "alias grip=/Applications/Grip.app/Contents/Resources/grip\ngrip record_demo < demo.json" },
+					{
+						"table": {
+							"head": ["Žingsnis", "Ką nurodai"],
+							"rows": [
+								["`click`, `hover`, `scroll`", "CSS selektorių arba puslapio tekstą, pvz., `text=Filter`"],
+								["`type`", "Žodžius, o lauką - `into`"],
+								["`press`", "Klavišą, pvz., `Enter` ar `Meta+K`"],
+								["`wait`", "Tai, kas turi pasirodyti, arba milisekundes"]
+							]
+						}
+					},
+					"Viename faile telpa iki 30 žingsnių. Jei mygtuko po 10 sekundžių vis dar nėra, paleidimas sustoja. Sužinai, kuris tai buvo žingsnis ir kodėl, o nebaigto vaizdo įrašo trinti nereikia.",
+					"Ilga demonstracija tęsiasi ir komandai atsakius. Taip nutinka po 45 sekundžių: gauni `id`, būseną `running` ir išėjimo kodą 0. Klausk dar kartą komanda `grip export_status` su tuo `id`, kol parašys `done` arba `failed`. Skripte rašyk visą kelią, nes pseudonimas (alias) veikia tik tavo apvalkale.",
+					"Reikia „Mac“ kompiuterio su „Apple“ lustu ir „macOS 15“ ar naujesnės sistemos."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Kada failas atsiperka",
+				"body": [
+					"Jei šito daugiau niekada nefilmuosi, daryk ranka. Surašyti žingsnius užtrunka ilgiau nei kartą juos spustelėti.",
+					"Failą rašyk tada, kai vaizdo įrašas stovi ten, kur žmonės vis žiūri, pavyzdžiui, README ar dokumentacijoje. Įdėk jį į repozitoriją šalia kodo. Rašyti failo ranka irgi nebūtina. [Tai moka tavo agentas](agents), ir selektorius jis žino."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ar galima nufilmuoti puslapį, kur reikia prisijungti?",
+				"answer": "Galima, bet kiekvienas paleidimas prasideda neprisijungus. Prisijungimą įrašyk kaip pirmus žingsnius ir naudok testinę paskyrą, nes slaptažodį faile gali perskaityti bet kas."
+			},
+			{
+				"question": "Ar galima filmuoti puslapį telefono dydžiu?",
+				"answer": "Galima. Šalia URL pridėk `\"width\": 390` ir `\"height\": 844`. Be jų puslapis yra 1440 × 900."
+			},
+			{
+				"question": "Ar vaizdo įrašą dar galima keisti?",
+				"answer": "Galima. Kiekvienas paleidimas išsaugo ir įprastą „Grip“ projektą. Atidaryk jį ir iškirpk, kas nereikalinga, pridėk priartinimą ar [įgarsink](features/voiceover), nes demonstracija be garso."
+			}
+		],
+		"related": ["features/automation", "agents/gemini-cli", "agents"],
+		"audiences": ["developers", "open-source-maintainers", "agents"]
+	}
+}

@@ -34,6 +34,7 @@ For what goes on now, write “qed tirrekordja”, not “qiegħed” or “qieg
   Write “il-link”, “l-aġent”, but “ir-recording”, “it-timeline”, “iż-żona”, “ix-shortcut”, “iċ-chat”.
 - A word that starts with s and a consonant takes an i after the article: “l-iskrin”, “l-iscreenshot”, “l-isfond”.
 - “f’” and “b’” go before a vowel or one consonant, and “fi” and “bi” before two: “f’dan il-vidjow”, “fi Grip”, “bi Grip”.
+  Loan words and names count by sound: “fi browser”, “fi frame”, “fi Chrome”, “fi QuickTime”, but “b’zoom”, “b’shortcut”, “f’MP4”.
 - No space goes before `:`, `;`, `!` or `?`.
 - A plain hyphen with a space on each side goes where a dash would.
 - A number in running prose is written as in English, with a decimal point and a comma between thousands: “1.5 darbiet”, “20,000 kelma”.
@@ -115,7 +116,7 @@ Grip's own menu bar is Maltese from end to end.
 | music track | mużika fl-isfond | Its section is “Mużika”, its button “Żid mużika fl-isfond…”. |
 | captions, subtitles | sottotitli | One word for both. |
 | transcript | traskrizzjoni | |
-| filler words | kliem żejjed | At first mention: “kliem żejjed, bħal ‘eee’ jew ‘jiġifieri’”. |
+| filler words | kliem żejjed | Grip finds them in 14 languages and not in Maltese, and each page that names the feature says so once. The examples are “um” and “uh”; never show a Maltese word as one Grip finds. |
 | wallpaper | wallpaper | “il-wallpaper”. “sfond” is the background, of which the wallpaper is one kind. |
 | background, backdrop | sfond | One word for both: “l-isfond”. |
 | padding, margin | marġni | Plural “marġini”. |
@@ -196,7 +197,7 @@ Grip's own menu bar is Maltese from end to end.
 | script (of a demo) | skript | “l-iskript”, as in a theatre. What a computer runs is “script”: “l-iscript”. |
 | shell | shell | “ix-shell”; “terminal” is the window it runs in. |
 | command | kmand | “il-kmand”, plural “kmandi”. The command menu is “menu tal-kmandi”, the command line “linja tal-kmandi”. |
-| tool call | tool call | “it-tool call”; in prose “meta l-aġent juża għodda”. Grip's tools are “l-għodod ta’ Grip”. |
+| tool call | tool call | Feminine: “it-tool call waħda”; in prose “meta l-aġent juża għodda”. Grip's tools are “l-għodod ta’ Grip”. |
 | symlink | symlink | “is-symlink”. |
 | signed and notarized | iffirmat u ċċekkjat minn Apple | |
 | subscription | abbonament | “l-abbonament”. |
@@ -231,6 +232,69 @@ Grip's own menu bar is Maltese from end to end.
 | select all | agħżel kollox | |
 | smart quotes, smart dashes | virgoletti intelliġenti, singijiet intelliġenti | (check) |
 | animation styles | Lixxa, Medja, Mgħaġġla, Iffukata | Feminine, with “animazzjoni”: “animazzjoni lixxa”. |
+| attach, attachment | ehmeż, attachment | “ehmeż il-fajl”, “tehmeż”, “mehmuż”; the noun is “attachment”, plural “attachments”. |
+| repository | repository | “ir-repository”, plural “repositories”. |
+| compress | ikkompressa | “kompress” for a file that already is. |
+| paid plan | pjan bil-ħlas | Beside “pjan b’xejn”. |
+| pixel | pixel | “il-pixel”, plural “pixels” for 3 to 10, “pixel” after 11 and up: “1920 × 1080 pixel”. |
+| picker | saff tal-għażla | “is-saff tal-għażla”: what the shortcut opens to pick an area, window, or display. |
+| bug | bug | “il-bug”, plural “bugs”. |
+| demo | demo | Feminine, as in the app: “id-demo lesta”. |
+| right-click | ikklikkja bil-lemin | |
+| formerly | li qabel kien | “Grok Build (li qabel kien Cursor)”. |
+| or later (macOS) | jew aktar ġdid | “macOS 15 jew aktar ġdid”. |
+| code | kodiċi | “il-kodiċi”. |
+| support (help with a product) | appoġġ | “l-appoġġ”, as in the compare table of the site. |
+| slider | slider | “l-islider”; the verb for moving it is “iġbed”. |
+| upgrade (paid, to a new version) | upgrade | Masculine: “l-upgrade”. “aġġornament” is a free update. |
+| phone | telefown | “it-telefown”, plural “telefowns”. |
+| call (on a phone or with video) | sejħa | Feminine: “is-sejħa”, plural “sejħiet”; “sejħa bil-vidjow”. |
+| crash | crash, jikkraxxja | “il-crash”; the app’s own line is “waqaf ħesrem”. |
+| scroll | scroll, iskrollja | “l-iscroll”, as in the app. |
+| keycap | buttuna | As on a keyboard: “buttuni bħal fuq tastiera”. |
+| ink that fades | linji li jgħibu waħedhom | The verb is “għab”: “il-linji jgħibu”. |
+| handle (to drag, on a clip) | manku | Plural “manki”: “il-manki sofor”. (check) |
+| quicklink | quicklink | Raycast’s name; “il-quicklink”, plural “quicklinks”. |
+| file size | daqs tal-fajl | “limitu tad-daqs” is the size limit, as in the app. |
+| feature | funzjoni | Feminine: “il-funzjoni”, plural “funzjonijiet”. |
+| guide (a page) | gwida | “il-gwida”, plural “gwidi”. |
+| comparison | paragun | Plural “paraguni”; the link verb is “qabbel”. |
+| use case | użu | The menu label “Use cases” is “Użi”. |
+| fact, source (of a fact) | fatt, sors | “kull fatt bis-sors”. |
+| dune, gradient | duna, gradjent | For wallpaper alt texts: “duni tar-ramel”, “gradjenti”. |
+| reload | erġa’ għabbi | “erġa’ għabbi l-paġna”. |
+| cable | kejbil | “b’kejbil”. |
+| glitch, flicker | glitch, teptip | “il-glitch”; a flicker is “teptip”. |
+| handover | handover | “l-handover”. |
+| time zone | żona tal-ħin |  |
+| slow motion | slow motion | “is-slow motion”. |
+| cursor halo | halo madwar il-cursor | What a presenting tool draws around the pointer. |
+| break timer | timer għall-waqfa | |
+| closed source | closed source | As “open source”, it stays English: “Loom huwa closed source”. |
+| live streaming, stream live | live streaming | “tagħmel live streaming”. |
+| mouse | mouse | “il-mouse”. |
+| thumbnail (the small picture in a corner) | thumbnail | “it-thumbnail”; a tile in a grid is “miniatura”. |
+| switch (on or off, on a settings page) | swiċċ | “is-swiċċ”. (check) |
+| launch (of a product) | launch | Masculine: “il-launch”, “vidjow tal-launch”. |
+| flow (the steps through an app) | flow | “il-flow”. |
+| compressor (of a voice) | compressor | “il-compressor”. |
+| fold (in a wallpaper) | tinja | Plural “tinji”. |
+| plum (color) | lewn l-għanbaqar | |
+| pitch (of a sound) | ton | “it-ton”. |
+| peak (of a sound) | quċċata | Plural “quċċati”. |
+| palette (of a GIF) | paletta | “il-paletta”. |
+| grain, grainy | ħbub, bil-ħbub | “ħbub (noise)” at first mention. |
+| crop (the noun) | ikkroppjar | “l-ikkroppjar”. |
+| time-stretch, de-esser | time-stretch, de-esser | As in English. |
+| click | klikk | Feminine: “klikk waħda”, “klikk doppja”, “il-klikk tibda”. |
+| password | password | Feminine: “hija password”. |
+| a company (Apple, Google, Cloudflare, TechSmith) | its name | Feminine, as “il-kumpanija”: “Apple tgħid”. A product stays masculine. |
+| send it | ibagħtu | The vowel moves before a vowel ending: “ibagħtu”, “tibagħtu”, not “ibgħatu”. |
+| post (on a social site) | ippowstja | “tippowstjah”, “jippowstja”. |
+| launch checklist | checklist tal-launch | |
+| quiz | kwiżż | Plural “kwiżżijiet”. |
+| box | kaxxa | Plural “kaxxi”. |
+| also, even | anke | Never “anki”. |
 
 "Video" is “vidjow”, plural “vidjows”.
 

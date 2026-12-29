@@ -1,0 +1,343 @@
+{
+	"how-we-drew-an-arrow": {
+		"title": "Kako smo narisali puščico, nato pa še enkrat",
+		"description": "Puščica na posnetku zaslona v petih različicah: kako se ukrivi, zakaj se je tanka izgubila in iz katerih števil nastane ta, ki jo Grip riše zdaj. S kodo.",
+		"lede": "Pošlješ posnetek zaslona s celim koledarjem in eno puščico na njem, odgovor pa je: »Katerega pa misliš?« Puščica je bila tam. Bila je tanka, koledar pa je sam kvadratek pri kvadratku. Tako puščico smo izdali novembra. Bila je naša tretja. Danes je v Gripu peta.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Tedenski koledar z dvema narisanima puščicama: kratka ravna rdeča kaže na dogodek Design review, dolga ukrivljena modra pa na Launch day. Obe imata polno konico in črto, ki se proti njej debeli.",
+			"caption": "Četrta puščica. Peta da dolgim, kot je modra, večjo konico."
+		},
+		"sections": [
+			{
+				"id": "first",
+				"title": "Črta s trikotnikom na koncu",
+				"body": [
+					"Prva puščica je prišla z različico 0.3, 6. oktobra. Bila je črta, široka 4 točke, s polnim trikotnikom na koncu. (Točka je enota, v kateri macOS meri zaslon. Na zaslonu Retina sta to dva piksla.) Narisali smo črto, potem še trikotnik, in vsak od njiju je metal mehko senco. Tako je konica metala senco na lastno črto.",
+					"Ta je zdržala en dan. Naslednje jutro je bila puščica ena sama oblika s tankim repom, ki se je širil vse do konice. Ena oblika meče eno senco. Znala pa je samo naravnost, in tako je ostalo sedem tednov."
+				]
+			},
+			{
+				"id": "bend",
+				"title": "Naučili smo jo zavijati",
+				"body": [
+					"Ravna puščica do gumba v kotu gre naravnost čez besedilo ob njem. 28. novembra smo naredili puščice, ki ovire obidejo.",
+					"Prvi poskus je imel eno ročico na sredini. Potegneš jo in puščica postane kos kroga. Tako dobiš en ovinek. Ni minilo pol ure, pa je imela namesto ročice točke: puščica gre skozi toliko točk, kolikor ji jih daš, med vsakima dvema pa je pika, ki jo povlečeš, da dodaš novo.",
+					"Črta skozi te točke je veriga kubičnih Bézierovih krivulj, takih z ročicami, kot jih poznaš iz programov za risanje. V vsaki točki kaže ročica v isto smer kot daljica od prejšnje točke do naslednje. Tako se krivulji, ki se tam srečata, strinjata, kam gresta. Ročica je dolga kot ta daljica, krat 1,25, deljeno s 6. Če 1,25 izpustiš, dobiš krivuljo iz učbenika, ki se ji reče Catmull-Rom. Naša je malo polnejša.",
+					"Na krivulji je treba s konico malo paziti. Ne moreš je usmeriti od repa proti vrhu, ker črta pride od drugod. Zato okoli vrha nariši krog s polmerom, enakim dolžini konice. Konica se začne tam, kjer črta prečka ta krog, in od tam kaže proti vrhu.",
+					"Sprva je izbrana puščica ves čas kazala vse te pike in bila je kar zasuta z njimi. Zdaj se tiste, s katerimi dodaš točko, pokažejo le, ko je kazalnik na puščici."
+				]
+			},
+			{
+				"id": "thin",
+				"title": "Tanka",
+				"body": [
+					"Še isti večer smo spremenili tudi videz. Preizkusili smo konico, ki je rasla s puščico in merila desetino njene dolžine. Štirinajst minut pozneje je ni bilo več in imeli smo enakomerno črto z odprtim V na koncu, kakršno narediš s pisalom. Dve minuti za tem smo V povečali, ker je bil na vrhu dolge puščice na posnetku celega zaslona videti šibek.",
+					{
+						"media": "arrow-before",
+						"alt": "Isti tedenski koledar z istima puščicama, narisanima kot enakomerni tanki črti z odprtim V namesto konice. Med pisanimi dogodki ju je težje najti.",
+						"caption": "Tretja puščica na istem koledarju."
+					},
+					"V opisu novosti za 0.48 je pisalo »Čistejše puščice.« Čiste so res bile. 13. decembra smo znova odprli kodo za risanje in zapisali, zakaj: črta ene širine z odprtim V je bila na posnetku celega zaslona videti šibka. Ista pripomba kot 15 dni prej, in večji V je ni odpravil."
+				]
+			},
+			{
+				"id": "back",
+				"title": "Zadnji del konice",
+				"body": [
+					"Zato smo se vrnili k eni sami zapolnjeni obliki. Rep je zaobljen in širok 2,4 točke, črta pa se razširi na 8 točk, kjer se sreča s konico. Konica je dolga 24 točk, skoraj toliko je tudi široka, vogali pa so zaobljeni. To je puščica drugega dne, le skoraj dvakrat debelejša.",
+					"Potem je bil tu še zadnji rob konice, del, o katerem nikoli ne razmišljaš. Odrezan naravnost je bil videti top. Oba vogala smo povlekli nazaj proti repu za petino dolžine konice, in to je bilo preveč. Obstali smo pri osmini.",
+					"Tisti večer je šla ven kot 0.59. Približno tri ure pozneje smo jo zamenjali."
+				]
+			},
+			{
+				"id": "length",
+				"title": "Kratke in dolge puščice",
+				"body": [
+					"V 0.59 so imele vse puščice enako konico in na dolgi puščici je bilo to videti čudno. Človek bi rekel, da je treba vse skupaj preprosto povečati. A ko je črta rasla enako hitro kot konica, je bila videti debela. In večja konica hoče imeti vogale potegnjene še bolj nazaj.",
+					"Zato vsak del raste s svojo hitrostjo. Vsakič, ko se dolžina puščice podvoji, od 80 točk do 640, se konica podaljša za 6 točk, črta pa razširi za 1 točko.",
+					{
+						"table": {
+							"head": ["Dolžina puščice", "Črta pri konici", "Dolžina konice", "Vogali nazaj"],
+							"rows": [
+								["80 točk", "8", "24", "osmina konice"],
+								["160 točk", "9", "30", "0,15 konice"],
+								["320 točk", "10", "36", "0,175 konice"],
+								["640 točk in več", "11", "42", "petina konice"]
+							]
+						}
+					},
+					"V zadnji vrstici je ista petina, ki je bila na majhni konici preveč. Puščica, krajša od 80 točk, se pomanjša kot celota.",
+					"In konica, ki raste s puščico, je zamisel, ki smo jo novembra po 14 minutah zavrgli."
+				]
+			},
+			{
+				"id": "shape",
+				"title": "Oblika za s sabo",
+				"body": [
+					"To so številke; `len` je dolžina celotne črte. Vse je v točkah.",
+					{
+						"code": "const g = Math.min(3, Math.log2(Math.max(1, len / 80))) // doublings past 80\nconst base = 8 * Math.min(1, len / 80)                  // under 80, all of it shrinks\n\nconst head = 3 * base * (1 + g / 4)    // length of the head\nconst half = 0.48 * head               // half its width\nconst sweep = head * (0.125 + g / 40)  // how far the corners are pulled back\nconst shaft = base * (1 + g / 8)       // width of the line at the head\n\n// width of the line on the way: t is 0 at the tail and 1 at the head\nconst width = (t) => shaft * (0.3 + 0.7 * t)"
+					},
+					"Puščico narišeš tako, da greš po krivulji in na vsaki strani odmeriš polovico `width(t)`. Oba robova poveži s konico, vogale konice zaobli za 0,06 njene dolžine in vse skupaj zapolni kot eno pot.",
+					"V resnici to dela funkcija `arrowShape` v [Gripovi izvorni kodi](https://github.com/bestboystudio/grip). Ta koda je pod licenco AGPL, zato preberi licenco, preden jo prilepiš v kaj zaprtega."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Česa še ne zna",
+				"body": [
+					"Debeline ne moreš nastaviti in ni ne črtkanih puščic ne puščic z dvema konicama. Rast se tudi ustavi pri 640 točkah. Na velikem zaslonu narišeš tudi dvakrat daljšo, a dobi enako konico, dolgo 42 točk."
+				]
+			}
+		],
+		"related": ["features/arrow", "use/show-your-agent", "blog/how-we-made-glass-from-pixels"]
+	},
+	"how-we-made-glass-from-pixels": {
+		"title": "Kako smo iz pikslov naredili steklo",
+		"description": "Kako Grip riše stekleno lupo: kaj se lomi ob robu, zakaj je mlečno steklo po 12 dneh odpadlo in katere vrstice senčilnika skrbijo za lom.",
+		"lede": "Izreži krog iz zaslona, pokaži ga dvakrat večjega in delo je opravljeno. Videti je pa kot nalepka. Mi smo hoteli kepo stekla, ki leži na strani. Trajalo je od prvega tedna oktobra do prvega decembra, vmes pa je bila 12 dni mlečna.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "loupe",
+			"alt": "Nadzorna plošča s prihodki in na njej okrogla steklena lupa. Lupa po grafu sledi kazalcu in poveča številko vsakega dne. Črte, ki sežejo do njenega roba, se ukrivijo in dobijo tanke barvne obrobe, pod lupo pa pade mehka senca.",
+			"caption": "Opazuj črte grafa tam, kjer sežejo do roba."
+		},
+		"sections": [
+			{
+				"id": "sticker",
+				"title": "Krog z belim obročem",
+				"body": [
+					"Rečemo ji lupa. Prva, 5. oktobra, je bila povečan krog, na katerega smo naslikali dodatke: bel obroč, bel odsev z leve zgoraj in senco pod njim. Slika v njej je bila skoraj ploska.",
+					"16. oktobra smo obroč in senco odstranili in hoteli dobiti nekaj takega kot kapljo vode na zaslonu. Sredina kapljice je ravna in stvari poveča. Proti robu se spusti in tam se mora slika lomiti.",
+					"Za lom skrbi senčilnik, majhen program, ki ga grafični čip požene enkrat za vsak piksel. Pri lupi odgovarja na eno vprašanje: tako daleč sem od središča, katero mesto videoposnetka naj pokažem? V ravni sredini lupe s povečavo 2× je to mesto, ki je od središča pol manj oddaljeno. Za rob smo potrebovali štiri poskuse."
+				]
+			},
+			{
+				"id": "rim",
+				"title": "Štirje robovi",
+				"body": [
+					{
+						"list": [
+							"**Stisnjen.** Na zunanjih 22\u00a0% polmera se je slika skrčila nazaj na običajno velikost, da se je na robu ujela s stranjo. To je veliko strani v tankem pasu in slika je razpadla na proge.",
+							"**Ustavljen.** Dva dni pozneje se je slika čez robni pas upočasnila in na samem robu obstala. Zdaj se je vsaka poteza črke, ki je prišla tako daleč, razmazala vse do konca.",
+							"**Prepognjen.** 3. novembra se je slika ustavila malo pred robom in obrnila nazaj. Zunanji del robnega pasu je postal zrcalo tega, kar je tik znotraj njega.",
+							"**S kavljem.** 15. novembra smo dosegli, da zadnji delček teče nazaj 4,5-krat hitreje. Zdaj se črta, ki seže do roba, konča z majhnim kavljem, kot v debelem steklu."
+						]
+					},
+					"Četrti je obstal. Tak je lom pri lupi s povečavo 1.5× ali več:",
+					{
+						"code": "// rho: how far this pixel is from the center, 1 at the edge of the lens\n// returns how far from the center to look in the recording\nfn look(rho: f32, mag: f32) -> f32 {\n  if (rho <= 0.85) { return rho / mag; } // the flat middle\n  let s = (rho - 0.85) / 0.15;           // 0 to 1 across the rim\n  let c = max(s - 0.72, 0.0);            // the hook, in its last part\n  return (0.85 + 0.15 * (s - 0.5 * s * s / 0.6 - 6.76 * c * c)) / mag;\n}"
+					},
+					"Pod 1.5× preide v ravno steklo, tako da lupa pri 1× pokaže natanko to, kar je pod njo."
+				]
+			},
+			{
+				"id": "light",
+				"title": "Barva in svetloba",
+				"body": [
+					"Steklo lomi modro svetlobo bolj kot rdečo, zato ima debela leča na robu barvne obrobe. Svoje smo sprva dobili tako, da smo rdečo in modro brali z mest, ki so malo bolj zunaj in malo bolj znotraj. Ko se je slika na robu začela prepogibati, so se barve raztrgale v mavrice. Zdaj se rdeča in modra razlikujeta za delež tega, koliko steklo na tistem mestu premakne sliko. V ravni sredini se nič ne lomi, zato besedilo tam nima obrob.",
+					"Z leskom je lahko pretiravati. Zaradi širokih svetlih polmesecev ob robu je bila lupa videti plastična. Tudi obris ni pomagal: temen je na svetli strani siv obroč, svetel pa na temni strani bel obroč. Ostala je tanka črta svetlobe po vrhu. Prej je svetloba prihajala z leve zgoraj in lupa je metala senco pod čudnim kotom glede na sence pod oknom in kamero. Zdaj prihaja naravnost od zgoraj."
+				]
+			},
+			{
+				"id": "frost",
+				"title": "Dvanajst dni mlečnega stekla",
+				"body": [
+					"3. novembra smo rob spremenili v mlečno steklo. Na zunanjem robu je bila predvsem široka zameglitev, ki je prevzela ton strani. V zapiskih tistega večera piše, kako je bilo to videti: »mlečno nad svetlim vmesnikom, zadimljeno nad temnim«.",
+					"15. novembra smo mlečnost odstranili. Zapiski tistega večera povejo, kaj je bilo z njo narobe, z istimi besedami: »mlečno nad svetlim vmesnikom, zadimljeno nad temnim«.",
+					"Zdaj je steklo prozorno vse do roba in se konča s čistim rezom."
+				]
+			},
+			{
+				"id": "around",
+				"title": "Stran okoli nje",
+				"body": [
+					"Lupa mora izstopati s strani in nekaj časa smo to dosegli tako, da smo potemnili vse ostalo. Preizkusili smo enakomerno zatemnitev in takšno, ki je najtemnejša ob lupi in navzven bledi. Tista, ki bledi, je imela [čisto svojo težavo](blog/why-gradients-break-into-rings). 2. novembra zvečer smo se vrnili k enakomerni in v kakšnih 12 minutah šli s 15\u00a0% na 10\u00a0% in nato na 8\u00a0%.",
+					"Na koncu smo zatemnitev opustili. Lupa ima zdaj široko mehko senco in to je dovolj. Ostala stran je tako svetla kot na videoposnetku."
+				]
+			},
+			{
+				"id": "arrive",
+				"title": "Kako se pojavi",
+				"body": [
+					"17. novembra je lupa zrasla iz mesta, ki ga je potem pokazala. To smo obdržali dva dni. Nekaj, kar nabrekne iz pike, je videti kot napaka.",
+					"Zato je zdaj videti, kot da jo nekdo dvigne s strani. Najprej ploska leži na strani pri 1×, z nekaj več kot tremi četrtinami svoje velikosti. Nato se v približno tretjini sekunde dvigne na 2×, senca pa postaja temnejša in širša, ko se odmika od strani. Pot nazaj dol je 30\u00a0% hitrejša."
+				]
+			},
+			{
+				"id": "blur",
+				"title": "Namig, ki ga želiš prebrati",
+				"body": [
+					"Grip stvarem, ki se premikajo, doda [zameglitev gibanja](glossary/motion-blur) in prej je zameglil tudi to, kar je bilo v lupi. Lupa je sledila počasnemu kazalcu, namig, ki naj bi ga pokazala, pa je bil razmazan čez 7 pikslov.",
+					"Od 1. decembra ostane to, kar vidiš skozi steklo, ostro tudi med premikanjem lupe. Rob in svetloba se še vedno zameglita. Tudi črke dobijo nekaj dodatne pomoči, ker videoposnetek pri 2× zanje nima dovolj pikslov. O tem govori [drug zapis](blog/how-zoomed-text-stays-sharp)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Česa ne zna",
+				"body": [
+					"Lupa je okrogla in druge oblike ni. (Z možnostjo »Tekoča« se med premikanjem raztegne.) Prekrije tudi vse, kar je ob stvari, ki jo kažeš. Če morajo ljudje videti tudi, kaj je zraven, uporabi navadno povečavo."
+				]
+			}
+		],
+		"related": ["features/glass-loupe", "blog/how-zoomed-text-stays-sharp", "guides/how-to-zoom-in-on-a-screen-recording-on-mac"]
+	},
+	"how-zoomed-text-stays-sharp": {
+		"title": "Drobna mreža, ki povečano besedilo ohrani ostro",
+		"description": "Povečaj videoposnetek zaslona in besedilo se zmehča. 121 KB mrežo smo na izmišljenih aplikacijah naučili, da ga nariše znova. Česa še ne popravi?",
+		"lede": "Povečaj videoposnetek na dvakratno velikost in črke se razkuhajo v kašo. Videoposnetek ima le toliko pikslov, kot jih je imel tvoj zaslon. Pri 2× mora vsak od njih zapolniti prostor štirih in nekaj mora odločiti, kaj gre vanj. V Gripu je to nevronska mreža. Velika je 121 KB in učila se je na straneh, ki nimajo nobenega smisla.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "soup",
+				"title": "Od kod kaša",
+				"body": [
+					"Vrzel se običajno zapolni s povprečjem okoliških pikslov. Temu se reče bilinearno povečevanje in vsak grafični čip ga ima vgrajenega. Na fotografiji ga skoraj ne opaziš. Črka pa je oster rob, črno ob belem, povprečje črne in bele pa je siva. Zato vsaka poteza dobi mehko sivo obrobo.",
+					"Za to sploh ne potrebuješ povečave. Posnemi območje, široko 1.526 pikslov, in ga izvozi v 1440p, pa se vsak posneti piksel razlije čez 1,7 piksla videa.",
+					"Tudi Grip je to delal tako, vse do različice 0.45 konec novembra."
+				]
+			},
+			{
+				"id": "pages",
+				"title": "Strani za učenje",
+				"body": [
+					"Mreža se tega uči iz parov: majhne slike in iste slike z vsemi piksli. Pri zaslonih aplikacij take pare lahko narediš, saj brskalnik isto stran nariše pri kateri koli gostoti.",
+					"Zato imamo skripto, ki si izmišlja strani. Na njih so stranske vrstice, orodne vrstice, tabele, obrazci, meniji, klepeti in koda. Besede so naključno izbrane iz slovarske datoteke, ki pride z vsakim Macom, koda pa je Gripova. Nekaj manj kot polovica strani je temnih. Predstavljaj si obrazec, ki ga je izpolnil slovar.",
+					"Vsako stran narišemo v običajni velikosti, pri 2× in pri 4×. Gostejša risba je pravilen odgovor. Mreža dobi isto risbo, pomanjšano s povprečenjem, in mora najti pot nazaj.",
+					"V polovici primerov gre majhna slika prej še skozi stiskanje [HEVC](glossary/hevc), kakršnega uporablja snemalnik. Tudi pravi videoposnetek je šel skozi to, zato naj mreža ve, kaj to naredi s črkami.",
+					"Na teh straneh so tudi slike, prelivi in šum. Tako se nauči, da jih pusti pri miru."
+				]
+			},
+			{
+				"id": "network",
+				"title": "Kaj je v teh 121 KB",
+				"body": [
+					"V datoteki sta dve mreži, ena sliko dvakrat poveča, druga pa štirikrat. Vsaka ima štiri plasti in vsaka plast gleda kvadrate 3 × 3. Prva ima približno 5.400 števil, druga približno 7.100.",
+					"Gledata samo svetlost. Videoposnetek barvo tako ali tako shranjuje v polovični ločljivosti, zato barva obdrži navadno povprečje.",
+					"In mreža črke ne nariše iz nič. Začne z mehko, povprečeno sliko in doda, kar manjka."
+				]
+			},
+			{
+				"id": "score",
+				"title": "Koliko pomaga",
+				"body": [
+					"Iz učenja izpustimo 24 strani, da imamo za preizkus nekaj, česar mreža še ni videla. Rezultat je v decibelih. Pove, kako blizu pravi sliki je neka slika, in 10 več pomeni desetkrat manjšo kvadratno napako.",
+					{
+						"table": {
+							"head": ["Na straneh, ki jih mreža še ni videla", "Boljše od navadnega povprečja za"],
+							"rows": [
+								["Bikubično povečevanje, pametnejše povprečje", "1,5 decibela"],
+								["Mreža", "približno 10 decibelov"]
+							]
+						}
+					},
+					"Imamo tudi preizkus, ki nariše besedilo velikosti od 11 do 20 pikslov, ga pokaže pri 2× in pade, če mreža navadno povprečje premaga za manj kot 4 decibele."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Kdaj teče",
+				"body": [
+					"Teče na grafičnem čipu, v predogledu in pri izvozu, in samo na delu zaslona, ki ga vidiš. Ko slika miruje, delo opravi enkrat in rezultat obdrži.",
+					"Tudi vklopiti se mora neopazno. Če bi črke v eni sličici iz mehkih postale ostre, bi se sredi povečave videl skok. Zato se ostra slika postopoma pokaže čez mehko, medtem ko se pogled približuje.",
+					"Ničesar ni treba vklopiti. Deluje tako v [povečavah](features/auto-zoom) kot pod [stekleno lupo](blog/how-we-made-glass-from-pixels)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kaj ostane mehko",
+				"body": [
+					"Barva. Rdeče črke na enako svetli sivi podlagi nimajo roba, ki bi ga mreža videla, zato ostanejo mehke kot prej.",
+					"In če je videoposnetek ogromen, Grip namesto mreže 4× uporabi mrežo 2×, ker bi bilo pikslov za vnovično risanje preveč. To preizkušamo z zaslonom 8K, približanim na 3×."
+				]
+			}
+		],
+		"related": ["features/auto-zoom", "glossary/punch-in", "blog/how-we-made-glass-from-pixels"]
+	},
+	"why-gradients-break-into-rings": {
+		"title": "Zakaj se mehka senca spremeni v kolobarje",
+		"description": "Senca je v predogledu gladka, iz izvoza pa pride v kolobarjih. Zakaj kodirnik izniči običajni popravek in kako širok je lahko mehek rob.",
+		"lede": "Oktobra se je mehki temni sij okoli naše lupe, okrogle steklene leče, razlomil v kolobarje kot na tarči. Ugotovili smo, zakaj, to popravili in slika je bila gladka. Dva tedna pozneje so bili kolobarji še vedno tam, v vsakem videu, ki je prišel iz izvoza. Popravili smo samo predogled.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Od kod kolobarji",
+				"body": [
+					"Video ima stalno število stopenj svetlosti. V [H.264](glossary/h264), zapisu, v katerem je večina videov, jih je 220. Mehek rob vzame nekaj teh stopenj in jih razpotegne čez veliko pikslov. Če je stopenj za to razdaljo premalo, vsaka postane ploski pas. Okoli okrogle lupe so ti pasovi kolobarji. To se imenuje [barvni pasovi oziroma color banding](glossary/color-banding).",
+					"Naši so nastali zaradi zatemnitve. Dokler je bila lupa dvignjena, je bila preostala slika malce temnejša, najbolj tik ob lupi. To je bil blag naklon čez dolgo razdaljo, zato so bili kolobarji široki od 10 do 30 pikslov."
+				]
+			},
+			{
+				"id": "noise",
+				"title": "Popravek, ki je popravil predogled",
+				"body": [
+					"Običajnemu zdravilu se reče dithering. Dodaš tako droben šum, da ga ne vidiš, in meja med dvema stopnjama se razprši, namesto da bi naredila črto. Grip je to že delal, a posnetega videa se ni dotikal. 18. oktobra, devet ur po tem, ko smo dodali bledečo zatemnitev, smo šum vklopili tudi pod njo. Predogled je bil gladek.",
+					"Kodirnik video pomanjša tako, da zavrže tisto, česar nihče ne bo pogrešal. Šum, predroben, da bi ga bilo videti, je ravno to. Zato ga odstrani in pasovi so spet tu.",
+					"Pozneje smo to izmerili. Šum z močjo dveh stopenj, v zrnih po 2 piksla, ne preživi H.264 pri kakovosti, ki jo uporabljamo za to spletno stran. Pri višji kakovosti je datoteka nekajkrat večja, pasovi pa so v njej še vedno.",
+					"2. novembra smo naklon opustili. Zatemnitev je postala enakomernih 8\u00a0% čez vso sliko. Na ravni površini ni stopnic."
+				]
+			},
+			{
+				"id": "dark",
+				"title": "Zakaj so temni zasloni hujši",
+				"body": [
+					"15. novembra je zatemnitev šla, [lupa](blog/how-we-made-glass-from-pixels) pa je dobila široko mehko senco. Na svetli strani je to v redu. Na temni se je po izvozu spet pokazala v kolobarjih, širokih več deset pikslov.",
+					"Senca vzame delež svetlobe, temna stran pa je nima prav dosti na voljo. V temi je tudi vsaka stopnica bolj vidna.",
+					{
+						"table": {
+							"head": ["Naša senca", "Na beli strani", "Na temni strani"],
+							"rows": [
+								["Stopnje, ki so na voljo", "137", "9"],
+								["Koliko svetlobo spremeni ena stopnica", "približno 1\u00a0%", "približno 8\u00a0%"]
+							]
+						}
+					},
+					"S 137 stopnjami gre rob lahko zelo na široko. Na svetli strani ostane neopažena celo stopnica na vsakih 30 pikslov. Z 9 stopnjami to ne gre."
+				]
+			},
+			{
+				"id": "width",
+				"title": "Kako širok je lahko mehek rob",
+				"body": [
+					"Zato senca zdaj gleda, na kaj pada. Za vsak piksel prebere, kako svetla je tam stran, in izračuna, za koliko stopenj ga bo potemnila. Za vsako od teh stopenj se sme razliti čez 2 piksla (v videu 1080p) in nič več. Na svetli strani dobiš široko senco. Na temni ostane tik ob lupi.",
+					"To je izšlo 16. novembra v različici 0.41. Pravilo si lahko sposodiš za vsak video. Preštej stopnje med najtemnejšim delom mehkega roba in stranjo okoli njega. Če vsaka stopnja dobi pas, širši od nekaj pikslov, rob zoži.",
+					"Senci pod videoposnetkom in kamero ne gledata ničesar, ker sta dovolj ozki. Na temni tapeti imata v najslabšem primeru stopnico na vsakih 9 pikslov."
+				]
+			},
+			{
+				"id": "gif",
+				"title": "GIF je imel svoje kolobarje",
+				"body": [
+					"GIF je še trši oreh, saj mora shajati z [256 barvami](glossary/gif-palette). A senc nam tam ni pokvarilo to. Ko je Grip v paleti iskal najbližjo barvo, je barve najprej razvrstil v predale po štiri stopnje. Stopnje 12, 13, 14 in 15 temne sence so vse izšle kot ena barva, tudi ko je paleta imela vse štiri.",
+					"To smo popravili isti dan kot senco. Zdaj poišče natančno barvo."
+				]
+			},
+			{
+				"id": "check",
+				"title": "Skripta, ki išče stopnice",
+				"body": [
+					"Predogled nas je enkrat že prevaral, zato smo isti dan napisali še majhno skripto, ki prebere izvoženo datoteko. V temnem delu sličice išče tri ali več ploskih pasov zapored, vsakega stopnjo ali dve od prejšnjega in vsakega debelega vsaj 24 pikslov. Če jih najde, izpiše, kako široki so, in javi napako."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kje se pasovi še lahko pokažejo",
+				"body": [
+					"Če ima stran, ki jo snemaš, svoj preliv, ga Grip pusti pri miru in kodirnik ga lahko vseeno razreže na pasove. Pasovi se lahko pokažejo tudi na tapeti v GIF-u. In video, ki ga nekdo stisne še drugič, kot se zgodi na marsikateri strani, kamor ga naložiš, lahko dobi kolobarje, ki jih v tvoji datoteki ni bilo."
+				]
+			}
+		],
+		"related": ["glossary/color-banding", "wallpapers/midnight", "features/backgrounds"]
+	}
+}

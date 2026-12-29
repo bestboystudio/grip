@@ -417,6 +417,8 @@ A macOS thing takes Apple's word; one of Grip's own things takes the word people
 
 ## macOS names
 
+A permission name stands bare, with no quotation marks, as in English: “mengizinkan Rekaman Layar & Audio Sistem”.
+
 | English | Indonesian |
 | --- | --- |
 | System Settings | Pengaturan Sistem |

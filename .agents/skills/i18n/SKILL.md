@@ -10,9 +10,6 @@ Tests keep each translation complete and fresh.
 Your part is what no test sees: the reader must not be able to tell the text was translated.
 Read the English until you know what it says, look away from it, and write what a native friend would say about the thing.
 
-A language in `APP_ONLY` of `src/shared/locales.ts` has its app strings, and no site pages, README or guide yet, so `status`, `check` and the tests ask only for its app strings.
-To translate the rest, take its code out of `APP_ONLY` first, which makes `status` list what is missing, and add the pages, the README and the guide in that same change.
-
 ## Before you translate
 
 1. Read the `copy` skill: the friend it describes speaks your language too.

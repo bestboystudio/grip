@@ -1,0 +1,165 @@
+{
+	"how-to-start-a-screen-recording-from-raycast": {
+		"title": "Kā sākt ekrāna ierakstīšanu no Raycast",
+		"description": "Sāc ekrāna ierakstīšanu Mac datorā no Raycast, lietotnes Shortcuts vai skripta. Saglabā grip:// URL kā ātro saiti un, ja gribi, piešķir tai taustiņu.",
+		"lede": "Izveido Raycast ātro saiti (quicklink), kuras adrese ir `grip://record?mode=area`. Palaid to, un atveras Grip atlasītājs. Velc pāri apgabalam, nospied `↩︎`, un ieraksts sākas. Otra ātrā saite ar `grip://stop` pabeidz ierakstu. Tie ir parasti URL, tāpēc Shortcuts vai skripts tos atver tikpat labi.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Mac datorā tam ir savs taustiņš",
+				"body": [
+					"Ja vajag tikai ātru veidu, kā sākt, Raycast varbūt nemaz nevajag.",
+					{
+						"steps": [
+							"Nospied `⇧⌘5`.",
+							"Noklikšķini uz pogas visam ekrānam, logam vai ekrāna daļai.",
+							"Noklikšķini uz **Record**. Ja izvēlējies logu, noklikšķini uz paša loga.",
+							"Lai pabeigtu, nospied `⌃⌘Esc`."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Apple lapa par ekrāna ierakstīšanu" }
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Iestati ātrās saites",
+				"body": [
+					"Šim vajag Grip tavā Mac datorā. Tā ir bez maksas un darbojas macOS 15 un jaunākās versijās, Mac datoros ar Apple silicon.",
+					{
+						"steps": [
+							"Lietotnē Raycast palaid **Create Quicklink**.",
+							"Nosauc to „Ierakstīt apgabalu”, saitē ieraksti `grip://record?mode=area` un saglabā.",
+							"Izveido vēl vienu ar nosaukumu „Pabeigt ierakstu” un saiti `grip://stop`.",
+							"Ja lietosi tās bieži, piešķir katrai [aizstājvārdu vai taustiņu kombināciju](https://manual.raycast.com/command-aliases-and-hotkeys)."
+						]
+					},
+					{ "link": "https://manual.raycast.com/quicklinks", "text": "Raycast lapa par ātrajām saitēm" },
+					"Var saglabāt vēl dažas [`grip://` saites](features/automation):",
+					{
+						"table": {
+							"head": ["Saite", "Ko tā dara"],
+							"rows": [
+								["`grip://record?mode=area`", "Atver atlasītāju, un tu velc pāri apgabalam"],
+								["`grip://record?mode=window`", "Atver to viena loga izvēlei"],
+								["`grip://record?mode=display`", "Atver to visa ekrāna izvēlei"],
+								["`grip://record?mode=device`", "Atver to iPhone vai iPad ar vadu"],
+								["`grip://record`", "Atver to tā, kā lietoji pēdējoreiz"],
+								["`grip://stop`", "Pabeidz ierakstu"]
+							]
+						}
+					},
+					"Skriptā lieto `open`. Pēdiņas atstāj, jo čaulai par jautājuma zīmi ir savas domas.",
+					{ "code": "open \"grip://record?mode=window\"\nopen \"grip://stop\"" },
+					"Pirmā komanda aizved tikai līdz atlasītājam. Ieraksts sākas, kad nospied `↩︎`, tāpēc saite kādā vietnē nevar sākt tevi filmēt. Ja Grip nedarbojas, saite to atver."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Ko izvēlēties",
+				"body": [
+					"Lietotnei Grip ir sava taustiņu kombinācija. Tā atver atlasītāju, un ar tiem pašiem taustiņiem ierakstu pabeidz. Ja neko citu nevajag, ātrās saites var izlaist.",
+					"Taisi tās, ja gribi vienu taustiņu logam un citu apgabalam. Tās noder arī testu plānā vai komandas viki. „Noklikšķini šeit, lai ierakstītu logu” ir vieglāk saprotams nekā rindkopa par režīmiem.",
+					"Un, ja gribi iztikt bez instalēšanas, paliec pie `⇧⌘5`."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Vai no Raycast var pauzēt?",
+				"answer": "Tādas saites nav. Ierakstīšanas laikā nospied `⌥⇧⌘P` un vēlreiz, lai turpinātu. [Visi taustiņi ir vienā lapā](guides/grip-keyboard-shortcuts)."
+			},
+			{
+				"question": "Kas notiek, ja ieraksta saiti palaižu divreiz?",
+				"answer": "Ieraksts turpinās. Grip pasaka, ka ieraksts jau notiek, un vēlreiz parāda ierakstīšanas pogas."
+			},
+			{
+				"question": "Vai skripts var ierakstīt, kad pie Mac datora neviena nav?",
+				"answer": "Tavu ekrānu ne, jo kādam jānospiež `↩︎`. Ar tīmekļa lapu ir citādi. Grip var to atvērt un [nofilmēt pati](guides/how-to-record-a-web-demo-from-the-terminal)."
+			}
+		],
+		"related": ["features/automation", "guides/grip-keyboard-shortcuts", "guides/how-to-record-a-web-demo-from-the-terminal"],
+		"audiences": ["developers"]
+	},
+	"how-to-record-a-web-demo-from-the-terminal": {
+		"title": "Kā ierakstīt tīmekļa demo no termināļa",
+		"description": "Ieraksti pārlūka demo no komandrindas Mac datorā. Apraksti klikšķus JSON failā, palaid vienu komandu un dabū localhost MP4 un GIF.",
+		"lede": "Uzraksti JSON failā URL un klikšķus un palaid `grip record_demo < demo.json`. Grip atver lapu tā, ka tu to neredzi, vada kursoru cauri taviem soļiem un saglabā MP4 un GIF. Pelei nav jāpieskaras. Kad nākammēnes lapa mainās, palaid to pašu failu vēlreiz.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Bez lietotnes Grip",
+				"body": [
+					"Demo, ko vajag vienreiz, uzņem ar Mac iebūvēto ierakstītāju un klikšķini ar savu roku:",
+					{
+						"steps": [
+							"Nospied `⇧⌘5` un noklikšķini uz **Record Selected Portion**.",
+							"Aizvelc atlases malas ap lapu.",
+							"Noklikšķini uz **Record** un izklikšķini savu demo.",
+							"Lai pabeigtu, nospied `⌃⌘Esc`."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Apple lapa par ekrāna ierakstīšanu" },
+					"Ja šai lapai ir Playwright testi, tu jau esi tuvu. Playwright ar opciju `video` konfigurācijā var [ierakstīt katra testa video](https://playwright.dev/docs/videos). Kamēr to neiestata, tā ir izslēgta."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Ar komandu grip",
+				"body": [
+					{
+						"steps": [
+							"Palaid savu lietotni, piemēram, uz localhost.",
+							"Saglabā soļus failā `demo.json`.",
+							"Palaid abas rindas, kas ir zem tā. Komanda [nāk līdzi lietotnei Grip](features/automation), un pirmā rinda tai piešķir īsu vārdu.",
+							"Noskaties MP4. Komanda izvada, kur tas atrodas. Tā ir mape Desktop vai mape, kurā pēdējoreiz eksportēji."
+						]
+					},
+					{
+						"code": "{\n  \"url\": \"http://localhost:3000/invoices\",\n  \"title\": \"Filter by customer\",\n  \"steps\": [\n    { \"click\": \"text=Filter\", \"say\": \"Open the filter\" },\n    { \"type\": \"Fernwood\", \"into\": \"#customer\" },\n    { \"press\": \"Enter\" },\n    { \"wait\": \"text=\\\"2 invoices\\\"\", \"say\": \"Only theirs are left\" }\n  ]\n}"
+					},
+					{ "code": "alias grip=/Applications/Grip.app/Contents/Resources/grip\ngrip record_demo < demo.json" },
+					{
+						"table": {
+							"head": ["Solis", "Ko tam dod"],
+							"rows": [
+								["`click`, `hover`, `scroll`", "CSS selektoru vai tekstu lapā, piemēram, `text=Filter`"],
+								["`type`", "Tekstu, bet lauku norādi `into`"],
+								["`press`", "Taustiņu, piemēram, `Enter` vai `Meta+K`"],
+								["`wait`", "To, kam jāparādās, vai milisekunžu skaitu"]
+							]
+						}
+					},
+					"Vienā failā var būt līdz 30 soļiem. Ja pogas pēc 10 sekundēm nav, izpilde apstājas. Tu uzzini, kurš solis tas bija un kāpēc, un nav jādzēš pusgatavs video.",
+					"Garš demo turpinās arī pēc tam, kad komanda jau ir atbildējusi. Tā notiek pēc 45 sekundēm, ar `id`, statusu `running` un izejas kodu 0. Jautā vēlreiz ar `grip export_status` un šo `id`, līdz atbilde ir `done` vai `failed`. Skriptā raksti pilnu ceļu, jo aizstājvārds darbojas tikai tavā čaulā.",
+					"Vajag Mac datoru ar Apple silicon un macOS 15 vai jaunāku versiju."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Kad failu ir vērts rakstīt",
+				"body": [
+					"Dari to ar roku, ja to nekad vairs nefilmēsi. Soļus aprakstīt ir ilgāk nekā vienreiz izklikšķināt.",
+					"Raksti failu, ja video ir tur, kur cilvēki skatās atkal un atkal, piemēram, README vai dokumentācijā. Ieliec to repozitorijā blakus kodam. Ar savu roku to arī nevajag rakstīt. [To var tavs aģents](agents), un selektorus tas zina."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Vai tā var nofilmēt lapu, kurā jāpierakstās?",
+				"answer": "Jā, bet katra palaišana sākas bez pierakstīšanās. Pierakstīšanos liec pirmajos soļos un lieto testa kontu, jo parole ir failā, kur to var izlasīt jebkurš."
+			},
+			{
+				"question": "Vai lapu var nofilmēt telefona izmērā?",
+				"answer": "Jā. Blakus URL pievieno `\"width\": 390` un `\"height\": 844`. Bez tiem lapa ir 1440 × 900."
+			},
+			{
+				"question": "Vai video vēl var mainīt?",
+				"answer": "Jā. Katra palaišana saglabā arī parastu Grip projektu. Atver to, lai kaut ko izgrieztu, pievienotu tuvinājumu vai [ierunātu balsi](features/voiceover), jo demo nav skaņas."
+			}
+		],
+		"related": ["features/automation", "agents/gemini-cli", "agents"],
+		"audiences": ["developers", "open-source-maintainers", "agents"]
+	}
+}

@@ -1,0 +1,512 @@
+{
+	"agents": {
+		"title": "Tiem, kas programmē ar aģentiem",
+		"description": "Ekrānuzņēmumi un ekrāna ierakstīšana Mac datorā, kad programmē ar MI aģentu. Parādi tam ekrānu ar bultiņu un liec nofilmēt, ko tas uzbūvējis.",
+		"lede": "Aģents pārbīdīja ne to pogu. Tu uzrakstīji „nē, to otru”, tāpēc tas pārbīdīja arī to, un nu tu apraksti pogas kā jurists līgumā. Parādi tam ekrānu. Nospied savu taustiņu kombināciju, iezīmē apgabalu, pievelc bultiņu pie pogas, nospied `⌘C` un ielīmē attēlu čatā ar `⌘V`. Un, kad tas saka, ka gatavs, liec nofilmēt, ko uzbūvējis.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Nedēļas kalendārs ar divām uzzīmētām bultiņām. Īsā sarkanā rāda uz notikumu Design review, bet garā zilā izliecas augšup garām Farmers market līdz Launch day.",
+			"caption": "Paņem divas krāsas, un „pārbīdi sarkano, zilo atstāj” jau ir vesels ziņojums."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Ko aģentam parādīt un ko prasīt",
+				"body": [
+					{
+						"list": [
+							"**Tas izmainīja ne to.** Nospied `A` un [pievelc bultiņu](features/arrow) pie īstās vietas. [Viss process](use/show-your-agent) ir četri soļi.",
+							"**Divas lietas ir greizas, un viena var pagaidīt.** Ar `R` apvelc [taisnstūri](features/markup) ap steidzamo un ar `T` uzraksti blakus „vispirms šo”.",
+							"**Attēlā redzams klients.** Pirms kopē, ar `B` [aizsedz vārdu](features/pixelate), jo tas, ko ielīmē, nonāk arī pie modeļa. Paroli apgabalā nemaz neiekļauj.",
+							"**Tas saka, ka gatavs.** Paprasi video. Aģents izklikšķina izmaiņu tavā tīmekļa lietotnē un [pievieno klipu pull requestam](use/pull-request-demo).",
+							"**Komanda klipu nokomentēja.** Aģents var [izlasīt komentārus, salabot lapu un atbildēt](use/agent-answers-comments). Lai atbildes vispirms parāda tev.",
+							"**Ierakstīji kaut ko, un sanāca par garu.** Pasaki aģentam, [ko griezt ārā](use/agent-edits-your-video), un skaties, kā griezumi parādās atvērtajā redaktorā."
+						]
+					}
+				]
+			},
+			{
+				"id": "words",
+				"title": "Ko uzrakstīt zem attēla",
+				"body": [
+					"Bultiņa pasaka, kur, bet, kas jādara, vēl jāpasaka tev. Pietiek ar „šo padari zilu”, jo aģents redz, par kuru runa. Ja raksti „salabo šo”, tam jāmin, kas tevi neapmierina.",
+					"Atstāj ap vietu mazliet lapas. Pēc virsraksta vai uzraksta aģents var atrast īsto vietu tavā kodā.",
+					"Ja runa ir par izvēlni, kas aizveras, tiklīdz noklikšķini citur, vispirms to atver un tikai tad nospied taustiņu kombināciju. Ekrāns sastingst [ar atvērtu izvēlni](guides/how-to-screenshot-an-open-menu-on-mac).",
+					"Kļūdas ziņojumu, ko var nokopēt, ielīmē kā tekstu, visu. Attēlu atstāj tam, ko nokopēt nevar."
+				]
+			},
+			{
+				"id": "film",
+				"title": "Kad kamera ir aģenta rokās",
+				"body": [
+					"Grip ir [MCP serveris](glossary/mcp-server), tāpēc aģents to lieto tāpat kā citus savus rīkus. Rīkā [Claude Code](agents/claude-code) to pievieno ar vienu rindu:",
+					{
+						"code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp"
+					},
+					"Rīkam [Codex](agents/codex) ir līdzīga rinda. Rīkos [Grok Build](agents/cursor) (agrāk Cursor) un [Devin Desktop](agents/windsurf) (agrāk Windsurf) jāieraksta dažas JSON rindas. Ja aģentam ir tikai čaula, [komandā `grip`](features/automation) ir tie paši rīki.",
+					"Tad palūdz: „Nofilmē jauno ielūguma formu ar Grip un ieliec saiti pull requestā”. Aģents [uzraksta soļus](features/agent-demos), un Grip tos nofilmē logā, ko tu neredzi, tāpēc vari strādāt tālāk. Dabūsi MP4 un GIF, bet, ja lietotnē Grip ir konts, arī saiti.",
+					"Ja demo filmēšana ilgst vairāk par 45 sekundēm, aģents saņem atbildi `running`, un tam jāprasa vēlreiz. Ja tas atskaitās bez video, liec pavaicāt vēlreiz.",
+					"Liec arī saglabāt soļus tavā repozitorijā. Pēc nākamās dizaina maiņas [palaid šo failu](use/refresh-a-demo), un aģentu nevajag."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kas jāzina, pirms lieto Grip",
+				"body": [
+					"Grip aģentam tavu ekrānu nerāda. Tā nofilmē tam tīmekļa lapas, bet pārējo ielīmē tu. Ja jāfilmē Mac lietotne, terminālis vai tālrunis, ierakstīšanu sāc tu.",
+					"Toties, tiklīdz pieslēdz aģentu, tas tiek pie ierakstiem, kas tev lietotnē Grip jau ir. Vārdi un kadri, ko tas tur apskata, [nonāk pie tā modeļa](features/agent-editing).",
+					"Katrs demo sākas bez pierakstīšanās. Ja tavā lietotnē jāpierakstās, iedod aģentam testa kontu.",
+					"Izmaiņas kodā tāpat jāizlasa. Klips pasaka, vai ir jēga to darīt jau tagad.",
+					"Un saites beidzas. Tās pārstāj darboties pēc 90 dienām, un, kamēr Grip ir agrīnajā piekļuvē, mēnesī tev ir 25 augšupielādes. Sīkai izmaiņai pietiks ar GIF."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ar kādiem aģentiem Grip strādā?",
+				"answer": "Ekrānuzņēmumiem - ar jebkuru, kas pieņem ielīmētu attēlu. Terminālī var būt vajadzīgs `Ctrl+V`, kā rīkā [Claude Code](agents/claude-code). Filmēšanai un griešanai - ar jebkuru, kas prot MCP vai palaiž čaulas komandu. [Šajā lapā](agents) ir katra iestatīšana."
+			},
+			{
+				"question": "Vai Grip pirms filmēšanas man pajautā?",
+				"answer": "Grip pati nepajautā. Pirms Grip izsaukšanas var pajautāt lietotne, kurā darbojas tavs aģents. Klikšķi ir īsti, tāpēc, pirms saki „jā”, paskaties uz adresi."
+			},
+			{
+				"question": "Vai vajag kontu?",
+				"answer": "Kontu vajag tikai saitēm. Grip ir bez maksas, arī darbam, un tai vajag Mac datoru ar Apple silicon un macOS 15 vai jaunāku. Cik maksā aģents, nosaka tā izstrādātājs."
+			}
+		],
+		"related": [
+			"use/show-your-agent",
+			"features/agent-demos",
+			"agents"
+		]
+	},
+	"developers": {
+		"title": "Programmētājiem",
+		"description": "Ekrāna ierakstīšana un ekrānuzņēmumi programmētājiem un izstrādātājiem Mac datorā. Ieraksti koda demo, kļūdu vai pull requestu un ielīmē, kur vajag.",
+		"lede": "Pull requesta aprakstā jau ir trīs rindkopas, un tu joprojām skaidro, par kuru nolaižamo sarakstu runa. Video par to būtu četras sekundes garš. Ar lietotni Grip tu nospied taustiņu kombināciju, iezīmē apgabalu, atver sarakstu un ielīmē klipu rindkopu vietā. Pārējā lapa ir par to, kurš fails kur liekams.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "capture",
+			"alt": "Sastingusi tīmekļa lietotne zem Grip uzņemšanas pārklājuma. Sarkans taisnstūris iezīmē formas lauku, bultiņa ar piezīmi rāda uz pogu Create project, un blakus apgabalam stāv zīmēšanas rīku kolonna.",
+			"caption": "Ekrāns šeit ir sastindzis, un nekas vēl nav nokopēts. Vispirms zīmē."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Ko ierakstīt un kur to likt",
+				"body": [
+					"Tam visam ir [viena taustiņu kombinācija](features/one-shortcut), un tā var būt tev jau pazīstamā `⇧⌘5`. Iezīmē apgabalu un nospied `⌘C`, ja vajag attēlu, vai `↩︎`, ja video. Ar to pašu kombināciju ierakstu pabeidz.",
+					{
+						"list": [
+							"**Kļūda svešā kodā.** Pārlādē lapu un [salauz to kameras priekšā](use/bug-report). Kartītē, kas parādās pēc ieraksta, noklikšķini **Kopēt** un ielīmē MP4 failu pieteikumā.",
+							"**Liels pull request.** Ieslēdz mikrofonu, atver izmaiņas kodā un [ķeries uzreiz pie svarīgā faila](use/pull-request-walkthrough). `⌥⇧⌘D` iedod pildspalvu, ar ko apvilkt rindu.",
+							"**README fails.** Mazs logs, lieli burti, palaid komandu, noklikšķini **GIF**. [Fails](features/gif-export) ir mazāks par 10 MB, un [viss process](use/readme-gif) kopā ar Markdown rindu ir šeit.",
+							"**Poga ar nepareizu vārdu.** Tas ir darbs ekrānuzņēmumam. Ar `A` pievelc [bultiņu](features/arrow) pie pogas un ar `T` uzraksti blakus pareizo vārdu."
+						]
+					}
+				]
+			},
+			{
+				"id": "keys",
+				"title": "Ko redz citi, kamēr programmē",
+				"body": [
+					"Tavas taustiņu kombinācijas video parādās [kā taustiņu attēli](features/keystrokes), tiklīdz lietotnei Grip atļauj System & App Protection Override (pirms macOS 27 - Accessibility, pirms 27.3 - Device Control and Data Access). Atver failu ar `⌘P`, un nevienam nav jājautā, kā tu to izdarīji. Rakstot tekstu, taustiņu attēli neparādās, un viens burts arī skaitās rakstīšana. Tāpēc, ja rādi Vim, skatītāji redzēs daudz `Esc` un maz ko citu.",
+					"Ja būvējums ir lēns, redaktorā nospied `C` vietā, kur tas sākas, un `C` vietā, kur beidzas. Ar peles labo pogu noklikšķini uz šī klipa un iestati „[Ātrums](features/speed)” uz 8×. Divas minūtes progresa joslas paiet piecpadsmit sekundēs.",
+					"Pirms kaut ko sūti, pārbaudi, vai kadrā nav termināļa ar tokenu. Ekrānuzņēmumā to ar `B` [nopikselē](features/pixelate). Video redaktorā tam [uzliec masku](features/video-blur). Un tokenu tik un tā nomaini."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Demo, ko nāktos filmēt no jauna",
+				"body": [
+					"Ja tava lietotne ir tīmekļa lapa, klikšķi var glabāties repozitorijā. Ieraksti adresi un soļus JSON failā, pievieno [komandu `grip`](features/automation) savam `PATH`, un tā nofilmēs lapu logā, ko tu neredzēsi.",
+					{
+						"code": "grip record_demo < demos/invite.json"
+					},
+					"Dabūsi MP4 un GIF. Ja kāds pārsaucis pogu, izpilde apstājas un pasaka, kurā solī. Iestatīšana aprakstīta [šajā pamācībā](guides/how-to-record-a-web-demo-from-the-terminal). Vai arī lai soļus uzraksta [tavs aģents](features/agent-demos), jo pogu tas pats uztaisīja, un [ieliek video pull requestā](use/pull-request-demo)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kas tev tāpat jāpieraksta",
+				"body": [
+					"Grip ieraksta ekrānu, klikšķus un taustiņus. Konsole un cilne Network ierakstā nenonāk, ja vien nav atvērtas apgabala iekšpusē. Arī stack trace ielīmē kā tekstu, jo no video rindas numuru nokopēt nevar.",
+					"Pirms pievieno video pull requestam, apskati tā izmēru. **Kopēt** sola vien to, ka fails būs mazāks par 20 MB, bet GitHub bezmaksas plāna repozitorijā [limits ir 10](guides/github-pull-request-video-size). Eksportējot no redaktora, vari [iestatīt 10](features/file-size).",
+					"Saite, ar ko padalies, domāta šīs nedēļas apskatei. Tā pārstāj darboties pēc 90 dienām. Komita ziņojums paliek, tāpēc „kāpēc” raksti tajā."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Vai Grip var palaist no Raycast vai skripta?",
+				"answer": "Jā, var. `open \"grip://record?mode=window\"` atver atlasītāju, un ierakstu sāc tu. Neviens skripts nevar likt Grip ierakstīt ekrānu tev aiz muguras. [Šeit aprakstīta Raycast iestatīšana](guides/how-to-start-a-screen-recording-from-raycast)."
+			},
+			{
+				"question": "Vai mans kods kaut kur aiziet?",
+				"answer": "Aiziet tikai tad, ja saiti izveido tu vai aģents, ko pieslēdzi. Ierakstīšana, montēšana un eksportēšana notiek tavā Mac datorā, un **Kopēt** ieliek failu starpliktuvē."
+			},
+			{
+				"question": "Vai Grip var uzbūvēt no pirmkoda?",
+				"answer": "Jā, var. Kods ir [vietnē GitHub](https://github.com/bestboystudio/grip) ar AGPL-3.0 licenci, un vajag Node 24, Rust un Xcode komandrindas rīkus. Arī gatavā lietotne ir bez maksas, arī darbam. Abos gadījumos vajag Mac datoru ar Apple silicon un macOS 15 vai jaunāku."
+			}
+		],
+		"related": [
+			"use/pull-request-walkthrough",
+			"features/automation",
+			"guides/github-pull-request-video-size"
+		]
+	},
+	"founders": {
+		"title": "Solo dibinātājiem",
+		"description": "Bezmaksas ekrāna ierakstīšanas programma Mac datoram indie izstrādātājiem un jaunuzņēmumiem. Demo, mērķlapas cilpu un atbalsta klipu uztaisi bez dizainera.",
+		"lede": "Kopš pirmdienas tu esi arī video nodaļa. Neviens nepajautāja, vai gribi. Mērķlapā, kur jābūt demo, ir pelēks laukums, un tu jau nedēļu staigā ap to. Ieraksti savu produktu vienreiz, kā rādītu draugam, un lai tuvinājumi seko klikšķiem. Grip ir bez maksas, tāpēc vismaz nav neviena rēķina, ko iegrāmatot.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Lapa ar izvietošanu sarakstu. Kursors plūstoši aizslīd līdz pogai Deploy, skats pietuvina klikšķi, un jaunais būvējums saraksta augšā pāriet no Building uz Ready.",
+			"caption": "Piecas sekundes, kurās kāds lieto produktu. Automātiskais tuvinājums bija ieslēgts, tāpēc šo tuvinājumu neviens nelika ar roku."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Ko uztaisīt vispirms",
+				"body": [
+					"Sāc ar pelēko laukumu, jo to cilvēki redz katru dienu. Izdari lietotnē vienu lietu un beidz tajā pašā ekrānā, kur sāki, lai [klips griežas cilpā](use/landing-page-loop). Ja izskatās pliks, cilnē Fons ieliec to [MacBook rāmī](features/device-frames).",
+					"Pēc tam palaišanas video. Iestatījumos ieslēdz [automātisko tuvinājumu](features/auto-zoom), jo sākumā tas ir izslēgts. Izej cauri tai vienai lietai, kam tavs produkts domāts, un runā, kamēr klikšķini. [Šeit ir soļi](use/launch-video) no pirmā klikšķa līdz failam.",
+					"Nākamais nav nekāds mārketings. Kāds raksta un jautā, kur ir eksportēšana, un uz to jau ir nācies atbildēt. Ieraksti, kā to izdari, kartītē noklikšķini **Kopēt** un [ielīmē video atbildē](use/answer-a-ticket). Redaktors tam nav jāver vaļā.",
+					"Nedēļā, kad nekas neiznāk klajā, [viens ekrānuzņēmums ar uzbūvēto](use/post-your-progress) jau ir publikācija."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Lai viss izskatās kā no viena uzņēmuma",
+				"body": [
+					"Šos video taisīsi ar mēnešu atstarpi, un pie trešā vairs neatcerēsies, kurš zilais tas bija. Tāpēc, kad pirmais izskatās labi, atver cilni Sagataves un noklikšķini **Saglabāt šo izskatu**. Izvēlnē ⋯ pie jaunās sagataves izvēlies **Lietot jauniem ierakstiem**. Nākamais video sāksies ar to pašu [fona tapeti, stūriem un ēnu](features/backgrounds).",
+					"Ja plūsmai vajag kvadrātveida vai stāvu video, [eksportē to pašu ierakstu šādā formātā](use/one-take-every-feed). Attēls [seko kursoram](features/every-format), un plata ieraksta malas paliek ārpus kadra. Ja jāredz viss logs, noklikšķini **Apgriezt**, izvēlies formātu un **Ietilpināt**. Stāvā video logs tad sanāk mazs, tāpēc, ja tajā ir sīks teksts, publicē plato."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kad vajag citu lietotni vai cilvēku",
+				"body": [
+					"Lietotnē Grip nav titulkadru, līdzi nenāk mūzika, un tā neprot savienot divus ierakstus. Ja sākumā gribi savu logotipu uz melna ekrāna, pievieno to vēlāk lietotnē iMovie.",
+					"Grip arī nepateiks, ko teikt. Ja visi, kam produktu rādi, jautā vienu un to pašu, sāc video ar atbildi.",
+					"Un nebalsti savu vietni uz [saitēm, ar ko dalies](features/share-links). Tās ir bez maksas, kamēr Grip ir agrīnajā piekļuvē, bet mēnesī ir 25 augšupielādes, un katra saite pārstāj darboties pēc 90 dienām. MP4 failu mitini savā serverī. Saites noder investoram, kurš grib, lai [izved viņu cauri šī mēneša skaitļiem](use/walk-investors-through-numbers)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Vai uzņēmumam Grip arī ir bez maksas?",
+				"answer": "Jā, tā ir bez maksas arī komerciālai lietošanai. Abonementa un ūdenszīmes nav, un kontu vajag tikai saites izveidei. Vajag Mac datoru ar Apple silicon un macOS 15 vai jaunāku. [Šī pamācība](guides/free-screen-recorders-mac) salīdzina bezmaksas ierakstīšanas programmas Mac datoram."
+			},
+			{
+				"question": "Mans produkts ir iPhone lietotne. Vai tas der?",
+				"answer": "Jā, der, pa kabeli. Ieraksti paša tālruņa ekrānu un pēc tam [ieliec to iPhone rāmī](use/show-your-iphone-app). Tālrunis Mac datoram nepasaka, kur pieskaries, tāpēc tuvinājumus pievieno ar roku."
+			},
+			{
+				"question": "Video montēt vēl nav nācies. Ar ko sākt?",
+				"answer": "Ar abiem galiem. Pavelc klipa sākumu līdz vietai, kur kaut kas notiek, un tāpat otru galu. Ja kāds teikums vidū neizdevās, [izdzēs to transkriptā](features/edit-by-transcript). `⌘Z` atsauc jebko."
+			}
+		],
+		"related": [
+			"use/launch-video",
+			"use/landing-page-loop",
+			"guides/free-screen-recorders-mac"
+		]
+	},
+	"designers": {
+		"title": "Dizaineriem",
+		"description": "Ekrāna ierakstīšanas programma dizaineriem Mac datorā. Ieraksti prototipa apskatu, saņem atsauksmes tieši video un izmēri atstarpi, kas sanākusi ne tāda.",
+		"lede": "„Vai var, lai tas vairāk lec acīs?” Tas ir vienīgais komentārs zem ekrāna, ko visu pēcpusdienu bīdīji pa vienam pikselim. Cilvēkiem to rakstīt neaizliegsi. Toties vari aizsūtīt viņiem prototipa video, kur komentārs pieder vienai sekundei un var norādīt uz konkrētu vietu. Tad vismaz zināsi, kas ir „tas”.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Ap logu velk uzņemšanas apgabalu. Apaļa lupa palielina loga stūri, un zilas līnijas rāda, cik pikseļu ir starp logu un apgabala malām.",
+			"caption": "Kamēr velc, zilās līnijas saskaita atstarpi ap logu. Turot `⇧`, abas puses sanāk vienādas."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "No prototipa līdz būvējumam",
+				"body": [
+					"Ja vajag viedokli, ieraksti ar ieslēgtu mikrofonu, kā izej cauri prototipam. Vietā, par kuru šaubies, nospied `⌥⇧⌘D`, [apvelc to](features/draw-while-recording) un uzdod jautājumu. Tad kartītē noklikšķini **Saite** un izsūti [saiti](features/share-links). [Šajā lapā](use/design-review) ir daži jautājumi, kas palīdz vairāk nekā „ko domājat?”.",
+					"Kad būvējums atgriežas un kāda kartīte ir par augstu, izmēri to. Nospied taustiņu kombināciju, iezīmē apgabalu un pārvelc tā malu pāri atstarpei. [Zila līnija](features/exact-area) saskaita pikseļus. Retina ekrānā [skaitli dali ar divi](use/prove-a-layout-gap), pirms salīdzini to ar dizaina failu. Ar `T` uzraksti to blakus atstarpei, nospied `⌘C` un ielīmē pieteikumā.",
+					"Ja ekrāna vēl nav un visi esat sazvanā, prezentācijas režīmā nospied `2` un [uzmet to uz tukšas tāfeles](use/sketch-on-a-blank-board)."
+				]
+			},
+			{
+				"id": "motion",
+				"title": "Kad runa ir par kustību",
+				"body": [
+					"Prasīji izvēlni, kas atveroties beigās palēninās. Dabūji kaut ko šķību, un tas beidzas, pirms paspēj pateikt, kāpēc. Ieraksti, kā tā atveras, saīsini klipu līdz tai pussekundei un [atskaņo to ar 0.25×](use/catch-a-glitch). Tagad abi redzēsiet, vai tā palēninās vai strauji apstājas.",
+					"Tāpat ieraksti prototipu un abus klipus ieliec vienā pieteikumā."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Prezentācijai un portfolio",
+				"body": [
+					"Stāvs taisnstūris slaidā var būt jebkas. Pēc ieraksta sadaļā „[Ierīces rāmis](features/device-frames)” izvēlies iPhone, un [tas ir tālrunis](use/show-your-iphone-app). Ir arī iPad un MacBook, un aiz tiem vari likt [savu fona attēlu](features/backgrounds).",
+					"Ja prototips darbojas īstā tālrunī, [pieslēdz to ar kabeli](features/record-iphone) un ieraksti ekrānu no turienes. Teksts, ko pārlūka logā viegli salasīt, tālrunī var būt sīks, un tā klients to ieraudzīs."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kas paliek dizaina rīkā",
+				"body": [
+					"Lai uzzinātu, vai cilvēki atrod izvēlni, iedod viņiem prototipu un skaties. Video parāda tikai to, ka to atrodi tu.",
+					"Grip skaita to, kas ir ekrānā, un tavu failu nekad nav redzējusi. Tā pateiks 12, bet tev jāzina, ka vajadzēja 16.",
+					"Ierīču rāmji skatās tieši pretī, un katrai ierīcei ir viens modelis. Slīpi gaisā pakārtam portatīvajam datoram vajag 3D rīku. Un pildspalva, ar ko zīmē ierakstā, ir sarkana. Redaktorā var paslēpt visu zīmējumu, bet vienu apli izņemt nevar."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Vai krāsas ir pareizas?",
+				"answer": "Ar `⌘C` nokopētā ekrānuzņēmumā - jā. Tajā paliek tās Display P3 krāsas, ko rāda tavs Mac. Video ir sRGB, un arī redaktorā izgreznots ekrānuzņēmums, tāpēc akcenta krāsa ārpus sRGB zaudē mazliet spilgtuma. GIF kadrā ir ne vairāk kā 256 krāsas, tāpēc gradientu pēc tā nevērtē."
+			},
+			{
+				"question": "Vai klientam vajag kontu, lai komentētu?",
+				"answer": "Nē, nevajag. Klients atver saiti pārlūkā un raksta. Jaunam ierakstam kartīte izveido saiti, kas atveras ikvienam, kam tā ir. Ja video jāredz tikai klientam, noklikšķini **Rediģēt** un sadaļā **Dalīties** izveido [privātu saiti](use/send-a-private-link)."
+			},
+			{
+				"question": "Vai Grip strādā ar manu dizaina rīku?",
+				"answer": "Jā, strādā, jo Grip ieraksta ekrānu un tai vienalga, kura lietotne tajā ir. Tieši tāpēc tā neprot lasīt tavus slāņus vai ielikt komentāru failā. Tā ir bez maksas, arī darbam, un tai vajag Mac datoru ar Apple silicon un macOS 15 vai jaunāku."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"use/prove-a-layout-gap",
+			"features/device-frames"
+		]
+	},
+	"product-managers": {
+		"title": "Produktu vadītājiem",
+		"description": "Ekrāna ierakstīšanas programma produktu vadītājiem Mac datorā. Ieraksti funkcijas apskatu, uzzīmē, kas jāmaina, un, kad tā iznāk, nofilmē jaunumu.",
+		"lede": "Līdz šim funkcijai bijis viens seanss. Tas notika tavā galvā un izdevās lieliski. Pārējie dabūja pieteikumu. Atver procesu tādu, kāds tas ir šodien, ieraksti, kā izej tam cauri, un uzzīmē, kam jābūt citādi. Tas ir tiem, kas to būvē. Kad funkcija iznāk, ieraksti īsto tiem, kas par to maksā.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Grip redaktorā atvērts ieraksts. Transkriptā kreisajā pusē nosvītroti trīs liekvārdi, priekšskatījumā labajā pusē virs pogas ir lupa, un apakšā stiepjas laika skala.",
+			"caption": "Apskats redaktorā. Nosvītrotie vārdi pazuduši arī no video."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Tiem, kas to būvē",
+				"body": [
+					"Ieliec klipu [specifikācijas sākumā](use/show-the-flow-you-want), virs punktu saraksta. Ierakstīšanas laikā `⌥⇧⌘D` iedod [sarkanu pildspalvu](features/draw-while-recording). Pārsvītro soli, kas pazūd, un pasaki, kas nāk tā vietā.",
+					"Tad izej tam cauri vēlreiz kā klients, kurš atstāj lauku tukšu. Pieteikumi šādu klientu mēdz aizmirst.",
+					"Ja jaunais ekrāns vēl ir tikai karkasa skice, filmēt nav ko. Nospied taustiņu kombināciju, iezīmē to un ar `T` [uzraksti uz attēla](features/markup)."
+				]
+			},
+			{
+				"id": "customers",
+				"title": "Tiem, kas par to maksā",
+				"body": [
+					"„Ātrāki filtri”, saka versijas apraksts. Ieraksti, kā kāds filtrē, saīsini līdz [brīdim, kad tas strādā](use/changelog-clip), un pieliec to blakus šai rindai. Tā ir arī laba atbilde klientam, kurš to prasīja pavasarī.",
+					"Dažreiz jaunums ir viens skaitlis lielā tabulā. Redaktorā nospied `Z` un laukā „Veids” izvēlies „[Lupa](features/glass-loupe)”. Skaitlis kļūst lielāks, bet tabula apkārt paliek vietā, tāpēc var redzēt, kura rinda tā ir."
+				]
+			},
+			{
+				"id": "cut",
+				"title": "Kad sanāca runāt par ilgu",
+				"body": [
+					"Vajadzēja sanākt trim minūtēm, bet sanāca deviņas, jo visu laiku atbildēji uz jautājumiem, ko neviens neuzdeva. Kartītē noklikšķini **Rediģēt**, atver [cilni Transkripts](features/edit-by-transcript) un noklikšķini **Transkribēt**. Tagad vari [montēt, lasot](use/cut-the-rambling): iezīmē teikumu, nospied `Delete`, un šī video daļa ir prom.",
+					"Poga **Izgriezt liekvārdus** tos sameklē, un **Izgriezt** tos izņem. Grip liekvārdus atrod 14 valodās, bet ne latviešu valodā, tāpēc latviešu runā tie jāizgriež transkriptā ar roku. Pirmais transkripts lejupielādē apmēram 670 MB lielu runas modeli, tāpēc neizmēģini to pirmo reizi piecas minūtes pirms apspriedes."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ko video tavā vietā neizdarīs",
+				"body": [
+					"Punktu sarakstu atstāj. „Ne vairāk kā 50 rindas” neviens neatradīs, tinot video, tāpēc skaitļiem un pogu tekstiem vieta ir specifikācijā.",
+					"Ja pārdevēji un izstrādātāji grib pretējas lietas, klips strīdu neizšķirs. Sasauc viņus sazvanā un [zīmē uz rādāmā ekrāna](use/draw-on-a-call), kamēr viņi runā.",
+					"Un neuzzināsi, kurš skatījies. [Saite](features/share-links) skaita skatījumus, bet vārdus nerāda. Ja jāzina, vai konkrēts cilvēks ir redzējis, pajautā viņam."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Vai visai komandai vajag Mac datoru?",
+				"answer": "Mac vajag tikai tiem, kas ieraksta, un tam jābūt ar Apple silicon un macOS 15 vai jaunāku. Grip viņiem visiem ir bez maksas, arī darbam. Pārējie atver saiti pārlūkā. Tur var komentēt bez konta."
+			},
+			{
+				"question": "Vai jau aizsūtītā saitē var nomainīt video?",
+				"answer": "Ja ierakstīji tu, tad nē: jauns montējums dabū jaunu saiti. Ja [demo nofilmēja aģents](features/agent-demos), tas var [iziet cauri komentāriem](use/agent-answers-comments) un nākamo versiju ielikt tajā pašā saitē."
+			},
+			{
+				"question": "Funkcija vēl nav izziņota. Vai saite ir pietiekami droša?",
+				"answer": "Jaunam ierakstam kartīte izveido saiti, kas atveras ikvienam, kam tā ir. Redaktorā, sadaļā **Dalīties**, vari izveidot [privātu](use/send-a-private-link) savai komandai un tiem, kam to aizsūti. Tā tāpat ir augšupielāde vietnē bestboy.dev. Ja tas ir par daudz, eksportē MP4 failu un ieliec to turpat, kur specifikācijas."
+			}
+		],
+		"related": [
+			"use/show-the-flow-you-want",
+			"use/changelog-clip",
+			"features/edit-by-transcript"
+		]
+	},
+	"qa": {
+		"title": "Testētājiem un QA",
+		"description": "Rīks kļūdu ierakstīšanai QA testētājiem Mac datorā. Ieraksti ekrānu ar klikšķiem un taustiņiem vai iezīmē kļūdu ekrānuzņēmumā un ielīmē pieteikumā.",
+		"lede": "Pieteikums atkal ir tavā kolonnā ar piezīmi „man strādā”. Tu pārbaudi vēlreiz, drošības pēc. Uzliec filtru, ej atpakaļ, uzliec vēlreiz, un saraksts ir tukšs. Tas aizņēma sešas sekundes. Ieraksti šīs sešas sekundes ar lietotni Grip, ar visiem klikšķiem, un ielīmē zem komentāra. Zem video, kurā kaut kas nestrādā, uzrakstīt „man strādā” ir grūti.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Kāds aiz stūra velk apgabalu ap logu. Kad tur nospiestu taustiņu Shift, attēla apakšā parādās taustiņa Shift attēls, un, kad taustiņu atlaiž, tas pazūd.",
+			"caption": "`⇧` apakšā ir tāpēc, ka kāds to turēja. Pieteikumā tas ir solis, ko cilvēki palaiž garām."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Kurai kļūdai ko vajag",
+				"body": [
+					{
+						"table": {
+							"head": [
+								"Kļūda",
+								"Ko likt pieteikumā"
+							],
+							"rows": [
+								[
+									"Līdz tai ir četri soļi",
+									"[Video, kas sākas no tīras lapas](use/bug-report)"
+								],
+								[
+									"Jātur nospiests taustiņš",
+									"[Taustiņš ekrānā](use/show-the-keys-that-break-it) blakus klikšķim"
+								],
+								[
+									"Pazib un nav",
+									"[Tā pati pussekunde ar 0.25×](use/catch-a-glitch)"
+								],
+								[
+									"Nobīde par četriem pikseļiem",
+									"[Ekrānuzņēmums ar skaitli](use/prove-a-layout-gap)"
+								],
+								[
+									"Notiek tikai tālrunī",
+									"[Paša iPhone ekrāns](use/iphone-bug), pa kabeli"
+								],
+								[
+									"Kļūda ir klienta kontā",
+									"Jebkas no šiem, [ar aizsegtu vārdu](use/hide-customer-data)"
+								]
+							]
+						}
+					},
+					"Četrus pikseļus saskaita [zila līnija](features/exact-area), kamēr velc apgabalu. Ja līdz kļūdai jāiet vairākas minūtes, ceļu līdz tai atstāj un [atskaņo ar 8×](features/speed).",
+					"[Klikšķi](features/click-effects) video redzami no pirmā ieraksta. [Taustiņi](features/keystrokes) parādās tikai tad, kad lietotnei Grip ir atļauts System & App Protection Override (pirms macOS 27 - Accessibility, pirms 27.3 - Device Control and Data Access), tāpēc izdari to jau pirmajā dienā. Ja ieraksta laikā atļaujas nebija, taustiņus vēlāk atgūt nevar."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Kad labojums ir klāt",
+				"body": [
+					"Pirmo ierakstu atrodi izvēļņu joslā sadaļā **Nesenie**, kur glabājas pēdējie simts attēli un ieraksti. Noskaties to vienreiz, lai darītu tos pašus soļus tādā pašā secībā, un ieraksti vēlreiz. Tagad pieteikumā ir „pirms” un „pēc”.",
+					"Ja tā ir tīmekļa lapa, katru reizi ar roku nav jāklikšķina. [Komanda `grip`](features/automation) nofilmē lapu pēc soļu saraksta un apstājas ar kļūdu, ja kādas pogas nav. Taču testu komplekts tā nav. Tā zina tikai to, ka varēja noklikšķināt. Vai kopsumma ir pareiza, jāpaskatās tev."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ko Grip nenoķers",
+				"body": [
+					"Lietotnē Grip ir tikai tas, kas noticis pēc tam, kad sāki ierakstīt. Kļūdai, kas parādās reizi dienā, sāc ierakstu, izej ierasto ceļu un [izgriez pārējo](features/keyboard-timeline). Pieskati disku. Grip brīdina, kad vieta beidzas, un nesāk ierakstīt, ja brīva ir mazāk par 1 GB.",
+					"Grip nepieraksta būvējuma numuru, pārlūku vai konsoles žurnālu un pieteikumu neizveido. Video ielīmē tu, un to visu arī uzraksti tu.",
+					"Un Grip vajag Mac datoru ar Apple silicon un macOS 15 vai jaunāku. Tā ieraksta šo Mac vai [iPhone vai iPad, kas pieslēgts ar kabeli](features/record-iphone). Kļūdai Windows datorā vai Android ierīcē vajag citu ierakstīšanas programmu."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Vai Jira pieņems failu?",
+				"answer": "**Kopēt** iedod MP4 failu, kas mazāks par 20 MB, bet Jira pieņem līdz 1 GB, ja vien administrators to nav mainījis. Sīkāk [šajā lapā](guides/jira-video-size)."
+			},
+			{
+				"question": "Vai mana testa parole nonāk video?",
+				"answer": "Taustiņu attēlos tā neparādās, un paroles laukā rakstīto Grip nesaglabā. Pārējais, ko raksti, paliek projektā tavā Mac datorā. Tāpēc pievieno MP4 failu un projektu nesūti."
+			},
+			{
+				"question": "Vai Grip var ielikt testu plānā?",
+				"answer": "Jā, var. Saite `grip://record?mode=window` atver atlasītāju, tāpēc testētājam nav jāzina, kuru režīmu izvēlēties. Ierakstu tik un tā sāk testētājs, un Mac datorā jābūt lietotnei Grip. Visiem tā ir bez maksas, arī darbam."
+			}
+		],
+		"related": [
+			"use/bug-report",
+			"use/catch-a-glitch",
+			"guides/jira-video-size"
+		]
+	},
+	"open-source-maintainers": {
+		"title": "Atvērtā koda projektu uzturētājiem",
+		"description": "Ieraksti sava GitHub projekta demo Mac datorā un ieliec to README kā GIF. Ekrāna ierakstīšanas programma uzturētājiem, kas pati ir atvērtā koda.",
+		"lede": "Tavs rīks izdrukā visu atkarību koku krāsās, un smagās pakotnes ir sarkanas. README failā rakstīts „CLI rīks atkarību pārbaudei”. Lai uzzinātu, cik tas ir jauks, tas vispirms jāuzinstalē. Vai arī var paskatīties, kā tas darbojas. Ieraksti desmit sekundes no sava termināļa un ieliec GIF virs instalēšanas komandas. Ierakstīšanas programma arī ir atvērtā koda.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Demo no pašas Grip README faila. Kursors aiziet līdz pogai Deploy un to nospiež, skats seko, un būvējums saraksta augšā no Building pārtop par Ready, pirms skats atkal attālinās.",
+			"caption": "Šis ieraksts ir mūsu pašu README faila sākumā. Tas ir piecas sekundes garš un beidzas tur, kur sākas, tāpēc griežas cilpā."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Kur attēls aiztaupa rakstīšanu",
+				"body": [
+					"Vispirms README. Uztaisi termināļa logu mazu un burtus lielus, vienreiz palaid savu rīku un kartītē noklikšķini **GIF**. [Fails ir mazāks par 10 MB](features/gif-export), un [tieši tik daudz GitHub pieņem](guides/github-readme-video-size) pievienotam attēlam. [Lapā par README](use/readme-gif) ir visi soļi līdz pat Markdown rindai.",
+					"Tad jautājums, kas visu laiku atgriežas kā jauns pieteikums. Cilvēks nevar atrast iestatījumu, bet tu precīzi zini, kur tas ir. Nospied taustiņu kombināciju, iezīmē apgabalu un ar `A` pievelc bultiņu pie iestatījuma. Arī [tekstam un taisnstūriem](features/markup) katram ir savs taustiņš. `⌘C` nokopē attēlu, un tu to ielīmē komentārā. Nākamreiz iedod saiti uz šo komentāru.",
+					"Versijas aprakstā izvēlies izmaiņu, ko cilvēki bija lūguši, un [parādi to](use/changelog-clip). Atkarību atjauninājumi var palikt tekstā.",
+					"Attēlus vari arī prasīt. Ieliec pull requesta veidnē rindu: „Ja šī izmaiņa kaut ko maina ekrānā, pievieno ierakstu”. Nav svarīgi, ar kuru lietotni to uztaisa."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Glabā demo blakus kodam",
+				"body": [
+					"Ja projekts ir tīmekļa lietotne, demo var būt fails repozitorijā. Tajā ir lapa un klikšķi, un [komanda `grip`](features/automation) to nofilmē.",
+					{
+						"code": "grip record_demo < demos/quickstart.json"
+					},
+					"Kad pārbīdi rīkjoslu, palaid to vēlreiz un iekomitē jauno GIF. [Šeit aprakstīts, kas jāieraksta failā](use/refresh-a-demo). Tavs aģents var arī [to uzrakstīt un nofilmēt](features/agent-demos). Komandrindas rīks vai Mac lietotne gan jāieraksta ar roku."
+				]
+			},
+			{
+				"id": "license",
+				"title": "Atvērtais kods no mūsu puses",
+				"body": [
+					"Grip ir [vietnē GitHub](https://github.com/bestboystudio/grip) ar AGPL-3.0 licenci, tāpēc to var lasīt, būvēt un forkot. Licence neattiecas uz nosaukumiem Grip un Bestboy un to logotipiem, tāpēc forkam vajag savu nosaukumu.",
+					"No ārpuses mēs pull requestus nepieņemam. Ja tāpēc Grip tev neder, labāk to zināt jau tagad, un citas atvērtā koda ierakstīšanas programmas Mac datoram ir [šajā pamācībā](guides/open-source-screen-recorders-mac). Pieteikumus gan var iesniegt, un mēs tiešām gribam dzirdēt par tuvinājumu, kas trāpa ne tur."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kam Grip neder",
+				"body": [
+					"Tiem, kas projektā piedalās no Linux un Windows datoriem. Lietotnei Grip vajag Mac datoru ar Apple silicon un macOS 15 vai jaunāku versiju. To pašu prasa komanda, tāpēc Linux CI mašīna nevar filmēt demo pēc katra push.",
+					"Un zem GIF atstāj tekstu. Meklēšana neatrod to, kas ir attēlā, un GitHub ļauj [izslēgt animētos attēlus](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Vai Grip kaut ko sūta uz serveri?",
+				"answer": "Tā sūta skaitītājus, piemēram, „ieraksts pabeigts”, un nekad to, ko ieraksti. To var izslēgt iestatījumos vai iestatīt `DO_NOT_TRACK=1`. Kods ir failā `electron/usage.ts`, un [šajā lapā](features/private-by-design) uzskaitīts viss pārējais, kas aiziet internetā."
+			},
+			{
+				"question": "Vai GIF failā ir ūdenszīme?",
+				"answer": "Nē, ūdenszīmes nav. Arī kontu GIF izveidei nevajag, un tas ir bez maksas pat tad, ja projekts pelna naudu."
+			},
+			{
+				"question": "Vai labāk video, nevis GIF?",
+				"answer": "Ja tajā runā vai tas ir garāks par minūti, tad labāk video. GIF failam nav skaņas, un tas ātri kļūst liels. Abu ierobežojumi ir [šajā pamācībā](guides/github-readme-video-size)."
+			}
+		],
+		"related": [
+			"use/readme-gif",
+			"guides/open-source-screen-recorders-mac",
+			"guides/github-readme-video-size"
+		]
+	}
+}

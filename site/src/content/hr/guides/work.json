@@ -1,0 +1,681 @@
+{
+	"github-readme-video-size": {
+		"title": "Koliki smije biti video u README-u na GitHubu?",
+		"description": "Video u README-u na GitHubu smije imati 10 MB na besplatnom planu, a 100 MB na plaćenom. GIF smije imati 10 MB. Kako dodati MP4 koji stane.",
+		"lede": "10 MB ako je vlasnik repozitorija na besplatnom planu GitHuba. Na plaćenom planu video smije imati 100 MB. GIF na oba staje na 10 MB. To vrijedi za datoteku koju preneseš u tekst. GIF koji commitaš Gitom smije biti veći, ali ga onda mora preuzeti svatko tko otvori tvoj README.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Popis deploya. Prikaz zumira dok veliki crni kursor klizi do gumba Deploy i klikne ga, pa prijeđe na status builda, koji postaje Ready.",
+			"caption": "Isti demo otvara i naš README, kao datoteka od otprilike 2 MB."
+		},
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Što GitHub prima",
+				"body": [
+					{
+						"table": {
+							"head": ["Što prenosiš", "Ograničenje"],
+							"rows": [
+								["Video, vlasnik na besplatnom planu", "10 MB"],
+								["Video, vlasnik na plaćenom planu", "100 MB"],
+								["Slika ili GIF", "10 MB"]
+							],
+							"source": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files",
+							"checked": "2026-12-26"
+						}
+					},
+					"Video smije biti MP4, MOV ili WebM. GitHub preporučuje [H.264](glossary/h264), jer hoće li se išta drugo reproducirati ovisi o pregledniku.",
+					"Datoteka u samom repozitoriju ima druga ograničenja:",
+					{
+						"list": [
+							{
+								"text": "**Dodana na github.com:** do 25 MiB.",
+								"source": "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github",
+								"checked": "2026-12-26"
+							},
+							{
+								"text": "**Pushana Gitom:** GitHub blokira sve iznad 100 MiB.",
+								"source": "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github",
+								"checked": "2026-12-26"
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "gif",
+				"title": "GIF ili video",
+				"body": [
+					"GIF se računa kao slika. Commitaš ga, prikaže ga jedan redak Markdowna i kreće se bez klika, osim ako je čitatelj [isključio automatsku reprodukciju](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings). Za nekoliko sekundi bez zvuka uzeli bismo GIF, a [ovdje piše kako ga napraviti](use/readme-gif).",
+					"Video uzmi kad te ljudi trebaju čuti ili kad demo traje dulje od otprilike 15 sekundi. GitHub od 2021. [prima prijenose u README-ima](https://github.blog/changelog/2021-05-13-video-uploads-now-generally-available/).",
+					"Naš README radi nešto drugo. Njegovih šest pokretnih slika su AVIF datoteke od po 2 do 3 MB, napravljene pomoću `ffmpeg` i commitane uz tekst. AVIF nije među formatima koje navodi GitHubova dokumentacija, pa ga isprobaj na branchu prije nego što napraviš isto."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Napravi MP4 manji od 10 MB",
+				"body": [
+					{
+						"steps": [
+							"Snimi demo, pritisni prečac za Grip da zaustaviš snimanje i na prozorčiću sa snimkom klikni **Uredi**.",
+							"Pritisni `⇧⌘E`. Neka „Format” ostane MP4, a „Kodek” H.264, i postavi „Ograničenje veličine” na 10 MB.",
+							"Odaberi **Spremi kao** i stavi datoteku na radnu površinu.",
+							"Otvori README na github.com, klikni olovku i povuci datoteku onamo gdje se treba prikazati.",
+							"Adresu koju GitHub doda ostavi samu u njezinu retku. Pogledaj pregled pa commitaj."
+						]
+					},
+					"Prozorčić ima i gumb **Kopiraj**, a on je za chatove. Video koji on kopira manji je od 20 MB, pa dulja snimka može ispasti prevelika za besplatni plan."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "U aplikaciji QuickTime Player",
+				"body": [
+					"Otvori snimku, odaberi Datoteka > Eksportiraj kao pa 720p. Dobiješ .mov u H.264, a takve GitHub prima. Veličinu ne možeš upisati, pa datoteku provjeri u Finderu. Ako je i dalje veća od 10 MB, skrati je i ponovno izvezi.",
+					{
+						"link": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac",
+						"text": "Appleova stranica o izvozu iz aplikacije QuickTime Player"
+					}
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Koliko dug smije biti video?",
+				"answer": "GitHub navodi veličinu, ali ne i koliko video smije biti dug. Uz ograničenje od 10 MB Grip drži video u 1080p otprilike 1 minutu i 20 sekundi. Nakon toga slika se smanjuje, a iznad 5 i pol minuta [video uopće ne stane](features/file-size)."
+			},
+			{
+				"question": "Mogu li ga ljudi gledati bez računa na GitHubu?",
+				"answer": "U javnom repozitoriju mogu. Prenesene datoteke tamo se otvaraju bez prijave. U privatnom ih vide samo ljudi koji imaju pristup repozitoriju."
+			},
+			{
+				"question": "Mogu li commitati MP4 i uputiti na njega?",
+				"answer": "Možeš ga commitati, ali GitHubova dokumentacija ne kaže da se tako reproducira u README-u. Kaže da ga možeš prenijeti, pa učini to."
+			}
+		],
+		"related": ["use/readme-gif", "features/gif-export", "guides/video-size-limits"],
+		"audiences": ["open-source-maintainers", "developers"]
+	},
+	"github-pull-request-video-size": {
+		"title": "Koliki smije biti video u pull requestu na GitHubu?",
+		"description": "Video u pull requestu na GitHubu smije imati 10 MB, ili 100 MB ako vlasnik repozitorija plaća. U GitHub issue snimku ekrana prilažeš na isti način.",
+		"lede": "Ako repozitorij pripada nekome na besplatnom planu GitHuba, video smije imati 10 MB. Ako vlasnik plaća, smije imati 100 MB, ali ne za svakoga tko tamo komentira. GIF ni u jednom slučaju ne smije prijeći 10 MB. Za issue vrijedi isto, pa ovo trebaš zapamtiti samo jednom.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Što GitHub prima",
+				"body": [
+					{
+						"table": {
+							"head": ["Što prilažeš", "Ograničenje"],
+							"rows": [
+								["Video, vlasnik na besplatnom planu", "10 MB"],
+								["Video, vlasnik na plaćenom planu", "100 MB"],
+								["Slika ili GIF", "10 MB"],
+								["Druga datoteka, npr. ZIP", "25 MB"]
+							],
+							"source": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files",
+							"checked": "2026-12-26"
+						}
+					},
+					"Da u plaćenom repozitoriju prijeđeš 10 MB, moraš biti član organizacije ili vanjski suradnik, ili GitHub plaćati iz vlastitog džepa. Ako s vlastitog besplatnog računa šalješ popravak nekoj tvrtki, računaj na 10 MB.",
+					"MP4, MOV i WebM prolaze, a GitHub preporučuje [H.264](glossary/h264). I da, video od 20 MB mogao bi se zapakirati u ZIP i tako priložiti. Reviewer bi ga morao preuzeti i raspakirati, a to neće."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Priloži MP4 koji stane",
+				"body": [
+					{
+						"steps": [
+							"Nakon snimanja na prozorčiću sa snimkom klikni **Uredi**.",
+							"Pritisni `⇧⌘E` i postavi „Ograničenje veličine” na 10 MB.",
+							"Odaberi **Spremi kao** i spremi datoteku na radnu površinu.",
+							"Povuci datoteku u opis i pričekaj da se njezina adresa pojavi u tekstu."
+						]
+					},
+					"Od tada `⌘E` ponavlja taj izvoz, zajedno s ograničenjem.",
+					"Ako promjena traje samo nekoliko sekundi, preskoči uređivač. Na prozorčiću klikni **GIF**, pričekaj kvačicu i povuci pregled u opis. GIF je već manji od 10 MB."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Snimka s tvog Maca",
+				"body": [
+					"Ono što `⇧⌘5` spremi je .mov i, ako je dovoljno malen, možeš ga povući kakav jest. Na macOS 26 ili novijem neki Macovi [daju izbor formata](https://support.apple.com/102618). Uzmi SDR, to je H.264. HDR se snima u [HEVC-u](glossary/hevc), a preglednik tvog reviewera možda ga neće reproducirati."
+				]
+			},
+			{
+				"id": "terminal",
+				"title": "Iz terminala ili preko agenta",
+				"body": [
+					{ "code": "gh pr comment 214 --attach demo.mp4" },
+					"Za to ti treba pravo pushanja u repozitorij. Ako želiš video usred teksta, stavi ovo tamo kao zaseban odlomak i priloži istu datoteku:",
+					{ "code": "![](demo.mp4)" },
+					"[GitHub to pretvori u video player](https://docs.github.com/en/github-cli/github-cli/attaching-files-with-github-cli). Usred rečenice postaje samo link.",
+					"Agent koji ima Grip može [snimiti promjenu](features/agent-demos) i pokrenuti tu naredbu umjesto tebe. Ograničenje veličine ne može postaviti, pa zatraži snimku jednog tijeka kraću od 30 sekundi i neka provjeri koliko je datoteka velika.",
+					"Ili mu reci da link za dijeljenje stavi na vrh opisa. Nakon reviewa snimi popravak, a novi video dođe iza istog linka. Taj link traje 90 dana. Ako će netko iduće godine htjeti vidjeti tu promjenu, priloži datoteku."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Tko može vidjeti video u privatnom repozitoriju?",
+				"answer": "Ljudi koji imaju pristup repozitoriju i nitko drugi. U javnom datoteku može otvoriti bilo tko bez prijave."
+			},
+			{
+				"question": "Nestaje li datoteka ako je obrišem iz teksta?",
+				"answer": "Nemoj računati na to. GitHub prenese datoteku čim je priložiš, prije nego što išta objaviš, a njegova stranica ne kaže kako je ukloniti. Zato video jednom pogledaj prije nego što ga ubaciš."
+			},
+			{
+				"question": "Mogu li videu dodati alt tekst?",
+				"answer": "GitHubovim alatom za naredbeni redak ne možeš, jer on to nudi samo za slike. Iznad videa napiši rečenicu koja kaže što se u njemu događa."
+			}
+		],
+		"related": ["use/pull-request-demo", "use/pull-request-walkthrough", "features/file-size"],
+		"audiences": ["developers", "agents"]
+	},
+	"linear-video-size": {
+		"title": "Koliki smije biti video u tiketu u Linearu?",
+		"description": "Na planu Free Linear prima datoteke do 10 MB, a plaćeni planovi nemaju ograničenje. Kako priložiti video tiketu, a da snimka ekrana ostane mala.",
+		"lede": "Linearov cjenik za prijenos datoteka na planu Free navodi 10 MB, a na plaćenima da nema ograničenja. Ako tvrtka plaća, ubaci što god imaš snimljeno. Ako ne plaća, drži video ispod 10 MB, a to je otprilike 80 sekundi zaslona u 1080p. Za bug je to sasvim dovoljno ako snimanje pokreneš neposredno prije nego što se dogodi.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Što Linear prima",
+				"body": [
+					{
+						"table": {
+							"head": ["Plan", "Prijenos datoteke"],
+							"rows": [
+								["Free", "10 MB"],
+								["Basic, Business i Enterprise", "Bez ograničenja"]
+							],
+							"source": "https://linear.app/pricing",
+							"checked": "2026-12-26"
+						}
+					},
+					"To je sve što cjenik kaže. Ne piše vrijedi li 10 MB za jednu datoteku ili za sve zajedno.",
+					"Ako tikete otvaraš e-mailom, [e-mail smije imati 25 MB](https://linear.app/docs/creating-issues). Veći ne stigne.",
+					"Linearova dokumentacija ne navodi nijedan video format. Mi bismo poslali MP4 u [H.264](glossary/h264), a upravo to Grip radi ako ne promijeniš postavku."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Napravi klip manji od 10 MB",
+				"body": [
+					{
+						"steps": [
+							"Snimi bug, pritisni prečac za Grip da zaustaviš snimanje i na prozorčiću sa snimkom klikni **Uredi**.",
+							"Izreži dio prije nego što išta pođe po zlu. `C` razdvaja na klizniku reprodukcije, a `X` uklanja odabrani klip.",
+							"Pritisni `⇧⌘E`, postavi „Ograničenje veličine” na 10 MB i odaberi **Spremi kao**.",
+							"U tiketu upiši `/` i odaberi **Insert media…**."
+						]
+					},
+					{ "link": "https://linear.app/docs/editor", "text": "Linearova stranica o njegovu uređivaču" },
+					"Ako prije buga treba četiri minute klikanja, [pusti taj dio na 8×](features/speed). Tada traje 30 sekundi i datoteka i dalje stane.",
+					"Na planu Free pazi s gumbom **Kopiraj** na prozorčiću. Može napraviti datoteku do 20 MB. **GIF** ostaje ispod 10 i njega možeš zalijepiti."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "U aplikaciji QuickTime Player",
+				"body": [
+					"Možeš smanjiti i snimku napravljenu s `⇧⌘5`. Otvori je u aplikaciji QuickTime Player, odaberi Datoteka > Eksportiraj kao pa 720p i pogledaj veličinu u Finderu. Postoji i 480p, ali [to je najviše 640 puta 480 piksela](https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac) i u tome nećeš pročitati poruku o grešci."
+				]
+			},
+			{
+				"id": "who",
+				"title": "Tko može otvoriti datoteku",
+				"body": [
+					"Prenesene datoteke idu u Linearovu privatnu pohranu, a za otvaranje se [treba prijaviti](https://linear.app/developers/file-storage-authentication.md). Unutar tima to nitko ne primijeti. Ali ako kopiraš adresu datoteke i pošalješ je dobavljaču, on je ne može pogledati.",
+					"Pošalji mu sam video ili [link za dijeljenje](features/share-links). Njega može otvarati bez računa 90 dana."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Mogu li u tiket umjesto toga staviti link?",
+				"answer": "Možeš, i tada onih 10 MB nije važno. Na prozorčiću klikni **Link** i zalijepi ga. Ljudi tamo mogu komentirati na točnu sekundu, ali ti komentari ostaju na stranici videa i ne pojavljuju se u Linearu."
+			},
+			{
+				"question": "Reproducira li se video s YouTubea u tiketu?",
+				"answer": "Da. Uz [Linearovu integraciju s YouTubeom](https://linear.app/integrations/youtube) zalijepljeni link pretvori se u video koji pogledaš odmah tamo."
+			},
+			{
+				"question": "Koliko dug smije biti video?",
+				"answer": "Linearova dokumentacija ne navodi duljinu, pa se na planu Free sve svodi na 10 MB. Grip u to može smjestiti otprilike 5 i pol minuta, uz manju sliku."
+			}
+		],
+		"related": ["use/show-the-flow-you-want", "guides/jira-video-size", "features/file-size"],
+		"audiences": ["product-managers", "developers"]
+	},
+	"jira-video-size": {
+		"title": "Koliki smije biti video u tiketu u Jiri?",
+		"description": "Jira po zadanome prima privitke do 1 GB po datoteci. Snimku ekrana priloži kao MP4, MOV ili WebM i pazi na 2 GB besplatnog sitea.",
+		"lede": "Video pokvarenog padajućeg izbornika u Jiri smije imati i 1 GB, osim ako je administrator to promijenio. Tvoj neće ni blizu. Zapeti možeš na besplatnom planu, na kojem svi privici zajedno imaju 2 GB. S klipovima od 20 MB popuni ga stoti, a dotad se nitko više ne sjeća tko je prenio prvi.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Što Jira prima",
+				"body": [
+					{
+						"table": {
+							"head": ["Što", "Ograničenje"],
+							"rows": [
+								["Jedna datoteka", "1 GB ili koliko je postavio administrator"],
+								["Sve datoteke, plan Free", "2 GB po aplikaciji"],
+								["Sve datoteke, plan Standard", "250 GB po aplikaciji"],
+								["Sve datoteke, plan Premium", "Bez ograničenja"],
+								["Datoteke na jednom tiketu", "2.000"]
+							],
+							"source": "https://support.atlassian.com/jira-software-cloud/docs/add-an-attachment-to-an-issue/",
+							"checked": "2026-12-26"
+						}
+					},
+					"Administrator može [prvi broj podići na 2 GB](https://support.atlassian.com/jira-cloud-administration/docs/configure-file-attachments/), a dalje ne. „Po aplikaciji” znači da Jira i Jira Service Management imaju svaki svoja 2 GB.",
+					"MP4, MOV i WebM su na Jirinu popisu video formata. GIF je na popisu kao slika."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Priloži snimku",
+				"body": [
+					{
+						"steps": [
+							"Snimi bug Gripom i pritisni prečac da zaustaviš snimanje.",
+							"Na prozorčiću sa snimkom klikni **Kopiraj** i pričekaj kvačicu.",
+							"Povuci pregled s prozorčića na tiket."
+						]
+					},
+					"To je MP4 manji od 20 MB, i to bez otvaranja uređivača. Na besplatnom siteu uređivač se ipak isplati otvoriti. Klikni **Uredi**, pritisni `⇧⌘E` i postavi „Ograničenje veličine” na 5 MB. Tada 400 klipova stane gdje je stalo 100, a 39 sekundi zaslona i dalje ispadne u 1080p.",
+					"Možeš povući i .mov koji `⇧⌘5` ostavi na radnoj površini. Jira ga prima takvog kakav jest."
+				]
+			},
+			{
+				"id": "names",
+				"title": "Kad se Jiri ne sviđa naziv",
+				"body": [
+					"U nazivu datoteke ne smije biti ništa od ovoga: `%`, `:`, `$`, `?`, `*`, kosa crta, obrnuta kosa crta ili navodnik.",
+					"Nova snimka u Gripu dobiva naziv po datumu i vremenu, s točkama u vremenu, i to je u redu. Ali izvoz uzima naziv svog projekta. Nazovi projekt „Checkout 50% off?” i Grip će u nazivu datoteke ostaviti i `%` i `?`. Zamjenjuje samo kose crte i dvotočke. Zato datoteku preimenuj u Finderu prije nego što je priložiš."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Vrijedi li isto za Jiru na našem serveru?",
+				"answer": "Ovi brojevi vrijede za Jira Cloud. Ako tvrtka sama vrti Jiru, pitaj osobu koja se za nju brine."
+			},
+			{
+				"question": "Mogu li nekome poslati video bez tiketa?",
+				"answer": "Možeš kopirati link na privitak i tko ga otvori vidi pregled. Atlassianova stranica ne kaže radi li to i za ljude izvan tvog sitea. Za dobavljača uzmi [Gripov link](features/share-links), koji se otvara bez računa."
+			},
+			{
+				"question": "Da priložim GIF ili MP4?",
+				"answer": "Za treptaj od dvije sekunde GIF. Ako u snimci govoriš, mora biti MP4, jer GIF nema zvuk."
+			}
+		],
+		"related": ["use/bug-report", "guides/linear-video-size"],
+		"audiences": ["qa", "product-managers"]
+	},
+	"slack-video-size": {
+		"title": "Koje je ograničenje veličine videa u Slacku?",
+		"description": "Slack prima datoteke do 1 GB, a klip snimljen u Slacku smije trajati 5 minuta. Kako poslati snimku ekrana u Slack i koliko dugo ona tamo ostaje.",
+		"lede": "Možeš prenijeti 1 GB po datoteci, i kao član i kao gost. Nemoj, molim te. Netko će to otvarati u vlaku. MP4 manji od 20 MB pokazuje iste dvije minute zaslona. A u besplatnom radnom prostoru misli i na datum, jer datoteke nakon 90 dana nestaju s vidika.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Što Slack prima",
+				"body": [
+					{
+						"table": {
+							"head": ["Što", "Ograničenje"],
+							"rows": [
+								["Jedna datoteka", "1 GB"],
+								["Datoteke u jednoj poruci", "10"],
+								[
+									"[Klip snimljen u Slacku](https://slack.com/help/articles/4406235165587-Record-audio-and-video-clips-in-Slack)",
+									"5 minuta"
+								],
+								[
+									"[Vidljive datoteke u besplatnom radnom prostoru](https://slack.com/help/articles/115002422943-Usage-limits-for-free-workspaces)",
+									"Zadnjih 90 dana"
+								],
+								[
+									"[Datoteke koje Slack čuva u besplatnom radnom prostoru](https://slack.com/help/articles/115002422943-Usage-limits-for-free-workspaces)",
+									"1 godinu, zatim se brišu"
+								]
+							],
+							"source": "https://slack.com/help/articles/201330736-Add-files-to-Slack",
+							"checked": "2026-12-26"
+						}
+					}
+				]
+			},
+			{
+				"id": "builtin",
+				"title": "Slack zna snimati zaslon",
+				"body": [
+					"Za brzo „pogledaj ovo” ne treba ti druga aplikacija.",
+					{
+						"steps": [
+							"U kanalu klikni znak plus u polju za poruku, zatim **Record video clip**.",
+							"Odaberi prozor koji ćeš podijeliti i klikni **Record**.",
+							"Klikni **Stop Recording**, odaberi minijaturu i klikni **Done**.",
+							"Pošalji."
+						]
+					},
+					{
+						"link": "https://slack.com/help/articles/4406235165587-Record-audio-and-video-clips-in-Slack",
+						"text": "Slackova stranica o klipovima"
+					},
+					"U klipu može biti i tvoja kamera, a Slack za klipove ima titlove."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "U Gripu",
+				"body": [
+					{
+						"steps": [
+							"Pritisni prečac za Grip, povuci pravokutnik oko dijela koji trebaju vidjeti i pritisni `↩︎`.",
+							"Ponovno pritisni prečac da zaustaviš snimanje.",
+							"Na prozorčiću sa snimkom klikni **Kopiraj**. Kad se pojavi kvačica, prijeđi u Slack i zalijepi."
+						]
+					},
+					"Grip se isplati kad želiš izrezati početak ili zumirati na jednu stvar. Za to prije slanja na prozorčiću klikni **Uredi**. Klikovi se u videu vide u oba slučaja.",
+					"**Kopiraj** napravi MP4 manji od 20 MB. Snimka do otprilike 2 minute i 40 sekundi ostaje u 1080p, dulja dobiva manju sliku, a nakon jedanaest minuta više ne stane. Može i GIF, ali [ljudi u Slacku mogu zaustaviti animacije](https://slack.com/help/articles/228023907-Manage-animated-images-and-emoji), i tada tvoj stoji."
+				]
+			},
+			{
+				"id": "free",
+				"title": "Koliko dugo ostaje",
+				"body": [
+					"Ako je radni prostor besplatan, a video objašnjava kako se rade mjesečne fakture, nemoj ga ostaviti u kanalu. Objavi ga u siječnju i do svibnja ga više nitko ne vidi.",
+					"Ni Gripov link ga neće spasiti, jer i on traje 90 dana. Drži MP4 ondje gdje držiš dokumentaciju i objavi link na tu stranicu."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Koliko dug smije biti video u Slacku?",
+				"answer": "Klip snimljen u Slacku smije trajati 5 minuta. Za prenesenu datoteku Slack navodi samo veličinu."
+			},
+			{
+				"question": "Zašto ne mogu prenijeti datoteku u kanal koji dijelimo s drugom tvrtkom?",
+				"answer": "Slack kaže da prijenos može biti ograničen u razgovorima Slack Connecta. Pitaj vlasnika ili administratora radnog prostora."
+			},
+			{
+				"question": "Mogu li dobiti komentare na točno određeni trenutak?",
+				"answer": "Slack odgovore stavlja u thread ispod cijele poruke. Uz **Link** na Gripovu prozorčiću dobiješ [stranicu s komentarima](features/share-links) na sekundi na koju se odnose."
+			}
+		],
+		"related": ["features/result-card", "use/skip-the-status-meeting", "guides/discord-video-size"],
+		"audiences": ["remote-teams", "support"]
+	},
+	"discord-video-size": {
+		"title": "Koji video stane u Discordovih 20 MB?",
+		"description": "Besplatni račun na Discordu prima video do 20 MB. Kako na Macu komprimirati video ispod 20 MB i poslati snimku ekrana na Discord.",
+		"lede": "Otprilike 2 minute i 40 sekundi snimke zaslona u 1080p, ako datoteku napravi Grip. Ako se slika smije smanjiti, stane i do 11 minuta. Besplatni račun ima 20 MB po datoteci, a do kolovoza 2026. bilo je 10. Discord gleda veličinu prije nego što išta komprimira, pa datoteka već mora biti mala.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Što Discord prima",
+				"body": [
+					{
+						"table": {
+							"head": ["Tko", "Po datoteci"],
+							"rows": [
+								["Besplatni račun", "20 MB"],
+								["Nitro Basic", "50 MB"],
+								["Nitro", "1 GB"],
+								[
+									"[Svi na serveru koji ima Level 2](https://support.discord.com/hc/en-us/articles/360028038352-Server-Boosting-FAQ)",
+									"50 MB"
+								],
+								[
+									"[Svi na serveru koji ima Level 3](https://support.discord.com/hc/en-us/articles/360028038352-Server-Boosting-FAQ)",
+									"100 MB"
+								]
+							],
+							"source": "https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ",
+							"checked": "2026-12-26"
+						}
+					},
+					"Discord s nekim korisnicima isprobava i veća ograničenja, pa tvoje može biti više nego što piše u tablici.",
+					"MOV i MP4 nalaze se na Discordovu popisu uobičajenih formata. MP4 može biti u [H.264](glossary/h264), [HEVC-u](glossary/hevc) ili AV1."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Pošalji snimku iz Gripa",
+				"body": [
+					{
+						"steps": [
+							"Pritisni prečac za Grip, povuci pravokutnik oko onoga što želiš pokazati i pritisni `↩︎`.",
+							"Kad završiš, ponovno pritisni prečac.",
+							"Na prozorčiću sa snimkom klikni **Kopiraj** i pričekaj kvačicu.",
+							"Zalijepi video u poruku."
+						]
+					},
+					"**Kopiraj** napravi MP4 u H.264 i drži ga ispod 20 MB. Ako je snimka duga, prvo sa 60 sličica u sekundi prijeđe na 30, a zatim se smanjuje slika. Nakon jedanaest minuta odustaje i kaže ti da snimku skratiš.",
+					"Na serveru s boostom imaš više mjesta nego što dopuštaju Gripova ograničenja veličine, koja završavaju na 20 MB. Klikni **Uredi**, pritisni `⇧⌘E`, postavi „Ograničenje veličine” na „Nema” i pogledaj koliko je velika datoteka koju dobiješ."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Snimka koju već imaš",
+				"body": [
+					"Otvori je u aplikaciji QuickTime Player, odaberi Datoteka > Eksportiraj kao pa 720p. Dobiješ .mov u H.264. QuickTime ne pita koliko datoteka smije biti velika, pa provjeri u Finderu i skrati snimku ako je i dalje veća od 20 MB.",
+					{
+						"link": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac",
+						"text": "Appleova stranica o izvozu iz aplikacije QuickTime Player"
+					},
+					"Taj .mov možeš otvoriti i u Gripu i izvesti ga s ograničenjem od 20 MB."
+				]
+			},
+			{
+				"id": "refused",
+				"title": "Zašto Discord kaže da je prevelik",
+				"body": [
+					"Mobilna aplikacija prije je video najprije stisnula, a veličinu gledala poslije. Sada provjerava odmah, kao što je desktop aplikacija oduvijek radila. Zato video od 30 MB na besplatnom računu ne prolazi, iako ga je Discord mogao smanjiti."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Zašto video izgleda lošije kad ga pošaljem s mobitela?",
+				"answer": "Mobilna ga aplikacija komprimira, i to na 480p ako to ne promijeniš. [Best Quality u njezinim postavkama](https://support.discord.com/hc/en-us/articles/9665451164951-Video-Upload-Quality-Settings-on-Mobile-FAQ) ide do 720p, ili do 1080p ako imaš Nitro. Ako ljudi u videu trebaju čitati tekst, pošalji ga s Maca."
+			},
+			{
+				"question": "Mogu li poslati WebM?",
+				"answer": "Discord ga ne navodi među uobičajenim formatima i ne kaže reproducira li se. Izvezi MP4."
+			},
+			{
+				"question": "Što ako ga ne mogu smanjiti ispod 20 MB?",
+				"answer": "Na prozorčiću klikni **Link** i zalijepi ga. Video se otvara u pregledniku, [onih 20 MB ne vrijedi](features/share-links), a link radi 90 dana."
+			}
+		],
+		"related": ["features/result-card", "guides/slack-video-size", "guides/how-to-make-a-screen-recording-smaller-on-mac"],
+		"audiences": ["creators", "open-source-maintainers"]
+	},
+	"notion-video-size": {
+		"title": "Koliki smije biti video u Notionu?",
+		"description": "Na planu Free Notion prima datoteke do 5 MB, a na plaćenom do 5 GB. Ubaci snimku ekrana u Notion i popravi video koji se ne reproducira.",
+		"lede": "Dva su broja i ništa između: ispod 5 MB po datoteci na planu Free i do 5 GB na plaćenom. Pet megabajta zvuči sićušno, ali većina snimke zaslona miruje. U 1080p stane otprilike 40 sekundi, a to je jedan korak uputa.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Što Notion prima",
+				"body": [
+					{
+						"table": {
+							"head": ["Plan", "Jedna datoteka", "Sve datoteke zajedno"],
+							"rows": [
+								["Free", "5 MB", "512 MB"],
+								[
+									"Plus",
+									"5 GB",
+									"[256 GB i još 5 GB za svakog dodanog člana](https://www.notion.com/help/file-storage-limits-in-notion)"
+								],
+								[
+									"Business",
+									"5 GB",
+									"[512 GB i još 10 GB za svakog dodanog člana](https://www.notion.com/help/file-storage-limits-in-notion)"
+								]
+							],
+							"source": "https://www.notion.com/help/images-files-and-media",
+							"checked": "2026-12-26"
+						}
+					},
+					"Svi u besplatnom radnom prostoru dijele tih 512 MB. To je stotinjak klipova od 5 MB."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Napravi klip manji od 5 MB",
+				"body": [
+					{
+						"steps": [
+							"Snimi jedan korak, pritisni prečac za Grip da zaustaviš snimanje i na prozorčiću sa snimkom klikni **Uredi**.",
+							"Izreži početak i kraj tako da ostane samo korak.",
+							"Pritisni `⇧⌘E`, postavi „Ograničenje veličine” na 5 MB i odaberi **Spremi kao**.",
+							"U Notionu upiši `/video` i pritisni `↩︎`. Odaberi **Upload** pa datoteku."
+						]
+					},
+					"Nakon 39 sekundi slika se smanjuje, a nakon 2 minute i 45 sekundi više ne stane. [Grip ti to kaže prije izvoza](features/file-size). Ako prelaziš, napravi dva klipa. U dokumentu mogu stajati svaki ispod rečenice kojoj pripada."
+				]
+			},
+			{
+				"id": "playing",
+				"title": "Kad se video neće reproducirati",
+				"body": [
+					"Notion reproducira ono što mogu tvoj preglednik i sustav. Notionova stranica pomoći upozorava i da su neke MP4 datoteke komprimirane na način koji ne podržava. [H.264](glossary/h264) je siguran izbor, a Grip ga koristi ako ne promijeniš „Kodek”.",
+					"Za .mov Notion ima dva odgovora. [Stranica pomoći](https://www.notion.com/help/images-files-and-media) za video navodi MP4 i ništa drugo. [Stranica za programere](https://developers.notion.com/guides/data-apis/working-with-files-and-media) navodi MOV, WebM i više od desetak drugih formata, ali za datoteke koje prenosi program. Mi bismo se držali stranice pomoći, jer govori o aplikaciji koju gledaš.",
+					"Mac to čini težim nego što bi trebalo. `⇧⌘5` sprema .mov, a [QuickTime Player ne izvozi MP4](https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac). Taj .mov otvori u Gripu i odande izvezi MP4."
+				]
+			},
+			{
+				"id": "link",
+				"title": "Kad uzeti link",
+				"body": [
+					"Prikaz korak po korak od pet minuta ne stane na planu Free. Stavi ga na YouTube ili Vimeo i zalijepi adresu pa ga Notion može ugraditi.",
+					"Možeš zalijepiti i [Gripov link](features/share-links), a ljudi na njemu mogu komentirati. Traje 90 dana, pa ga koristi za review, a ne za priručnik."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Mogu li koristiti GIF?",
+				"answer": "Možeš, Notion prima GIF-ove kao slike. I oni na planu Free moraju biti manji od 5 MB. U Gripu postavi „Format” na GIF, a „Ograničenje veličine” na 5 MB."
+			},
+			{
+				"question": "Datoteka mi je mala. Zašto je ne mogu prenijeti?",
+				"answer": "Možda je radni prostor pun. Na 512 MB [Notion pauzira nove prijenose](https://www.notion.com/help/file-storage-limits-in-notion) pri sljedećoj dnevnoj provjeri. Obriši neke datoteke i prijenosi se uključe nakon provjere koja slijedi."
+			},
+			{
+				"question": "Koliko dug smije biti video?",
+				"answer": "Notionova stranica pomoći ne navodi duljinu. Na planu Free Grip u 5 MB smjesti do 2 minute i 45 sekundi."
+			}
+		],
+		"related": ["use/help-center-video", "features/file-size", "glossary/h264"],
+		"audiences": ["docs-writers", "product-managers"]
+	},
+	"email-video-size": {
+		"title": "Koliki video možeš poslati e-mailom?",
+		"description": "Gmail prima privitak videa do 25 MB, a iCloud e-mail 20 MB. Kako s Maca poslati snimku ekrana e-mailom i kad je bolje poslati link.",
+		"lede": "U Gmailu možeš priložiti 25 MB, a iCloud poruka smije imati 20 MB. Mi bismo ipak ciljali na 10. Datoteke na putu e-mailom narastu, a ne znaš koliko prima sandučić na drugoj strani. Deset megabajta je otprilike 80 sekundi zaslona u 1080p. Ako ti treba više, pošalji link.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Što tko prima",
+				"body": [
+					{
+						"table": {
+							"head": ["Odakle šalješ", "Ograničenje"],
+							"rows": [
+								["Gmail, osobni račun", "25 MB"],
+								["[iCloud e-mail](https://support.apple.com/102198)", "20 MB za poruku ili 5 GB uz Mail Drop"],
+								[
+									"[Outlook.com](https://support.microsoft.com/outlook/sending-limits-in-outlook-com)",
+									"25 MB po datoteci ili 2 GB iz OneDrivea"
+								],
+								[
+									"[Aplikacija Outlook](https://support.microsoft.com/outlook/reduce-attachment-size-to-send-large-files-with-outlook), s računom Outlook.com ili Gmail",
+									"20 MB za e-mail"
+								]
+							],
+							"source": "https://support.google.com/mail/answer/6584?hl=en",
+							"checked": "2026-12-26"
+						}
+					},
+					"Microsoft ima dva broja. Jedna stranica za Outlook.com navodi 25 MB po datoteci. Druga kaže 20 MB za cijeli e-mail, ako koristiš aplikaciju Outlook s računom kao što je Outlook.com ili Gmail. Mi bismo se držali 20. To je niži broj i u njega ulazi sve iz e-maila."
+				]
+			},
+			{
+				"id": "grows",
+				"title": "Zašto datoteka od 19 MB može biti prevelika",
+				"body": [
+					"E-mail prije puta datoteku pretvori u tekst i ona time naraste. Google kaže [za otprilike 37 posto](https://knowledge.workspace.google.com/admin/gmail/gmail-receiving-limits-in-google-workspace). Video od 19 MB tada ima 26 MB.",
+					"Kod poslovnih računa Google onih 25 MB računa [prije toga](https://knowledge.workspace.google.com/admin/gmail/gmail-sending-limits-in-google-workspace), pa tamo prolazi. Za osobne ne kaže, a ni Apple ne kaže za iCloud. S 10 MB o tome ne moraš misliti."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Napravi datoteku od 10 MB",
+				"body": [
+					{
+						"steps": [
+							"Snimi odgovor, pritisni prečac za Grip da zaustaviš snimanje i na prozorčiću sa snimkom klikni **Uredi**.",
+							"Pritisni `⇧⌘E` i postavi „Ograničenje veličine” na 10 MB.",
+							"Odaberi **Kopiraj** i zalijepi video u odgovor u Mailu.",
+							"Iznad njega napiši jedan redak koji kaže što će vidjeti."
+						]
+					},
+					"Ako šalješ iz Gmaila, dovoljan je **Kopiraj** na prozorčiću. To je MP4 manji od 20 MB i ne moraš ništa otvarati."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Veće datoteke uz Mail Drop",
+				"body": [
+					"Video priloži u Mailu kao i uvijek. Ako je poruka prevelika, Mail pita želiš li upotrijebiti Mail Drop. Potvrdi i datoteka ide preko iClouda, do 5 GB. Ne troši tvoju pohranu na iCloudu. Druga strana ima 30 dana da je preuzme.",
+					{ "link": "https://support.apple.com/108329", "text": "Appleova stranica o Mail Dropu" },
+					"Gmail radi nešto slično. Iznad ograničenja izvadi datoteku i umjesto nje stavi link na Google Drive."
+				]
+			},
+			{
+				"id": "link",
+				"title": "Kad je link bolji",
+				"body": [
+					"Tvrtka kojoj pišeš može imati niže ograničenje, a izvana ga ne vidiš. Link je redak teksta, pa mu ne smeta nijedno ograničenje privitaka. Na prozorčiću klikni **Link** i zalijepi ga. Video gledaju u pregledniku, bez računa, a ti vidiš koliko je puta otvoren. [Traje 90 dana](features/share-links)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Hoće li se video reproducirati unutar e-maila?",
+				"answer": "To ne možemo obećati, jer nijedna stranica pomoći koju smo pročitali to ne kaže. Računaj s tim da će otvoriti datoteku i u tekstu im reci zašto bi to trebali."
+			},
+			{
+				"question": "Pomaže li zapakirati video u ZIP?",
+				"answer": "Jedva. MP4 je već komprimiran, pa je ZIP otprilike jednako velik. Skrati video ili postavi niže ograničenje veličine."
+			},
+			{
+				"question": "Koje je ograničenje za poslovni račun na Gmailu?",
+				"answer": "Postavlja ga administrator, i za slanje i za primanje. Pitaj ga ili ostani na 10 MB."
+			}
+		],
+		"related": ["use/answer-a-ticket", "use/follow-up-after-a-call", "features/share-links"],
+		"audiences": ["support", "sales"]
+	}
+}

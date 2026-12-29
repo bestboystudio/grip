@@ -476,7 +476,7 @@ Grip tránh chúng từ commit đầu tiên, không đợi đến lúc phải v�
 # Riêng tư từ khâu thiết kế
 <!-- en private-by-design f0898048bdf3 -->
 
-Quay, chỉnh sửa, chép lời và xóa nền đều chạy ngay trên máy Mac của bạn.
+Quay, chỉnh sửa, chép lời (không có cho tiếng Việt) và xóa nền đều chạy ngay trên máy Mac của bạn.
 Quay và chỉnh sửa không cần tài khoản; chỉ khi chia sẻ link mới phải đăng nhập bestboy.dev, một lần là đủ.
 Link chia sẻ miễn phí trong giai đoạn truy cập sớm của Grip: mỗi tháng bạn có 25 lượt tải lên, mỗi lượt tối đa 2 GB, và link dùng được 90 ngày.
 Grip gửi số liệu sử dụng, như một bản quay vừa xong hay một lần xuất, và không bao giờ gửi nội dung bạn quay.

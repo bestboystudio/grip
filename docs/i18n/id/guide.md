@@ -84,8 +84,8 @@ Gambar bekunya menyusul sekitar 100 ms kemudian: selama itulah macOS butuh waktu
 - **Atur ukurannya dengan tepat.** Tarik pegangannya, ketik ukurannya, kunci ke 16:9, 4:3, 1:1, atau 9:16, atau ubah jendela ke salah satu ukuran preset.
   Ukuran area dihitung dalam piksel.
   Preset jendela dihitung dalam poin: 1280 × 720 jadi 2560 × 1440 piksel di layar Retina.
-  Untuk mengubah ukuran jendela, Grip butuh izin “System & App Protection Override” (“Aksesibilitas” sebelum macOS 27).
-  Di macOS 27.0 sampai 27.2, nama izinnya “Kontrol Perangkat dan Akses Data”.
+  Untuk mengubah ukuran jendela, Grip butuh izin System & App Protection Override (Aksesibilitas sebelum macOS 27).
+  Di macOS 27.0 sampai 27.2, nama izinnya Kontrol Perangkat dan Akses Data.
   Selagi kamu mengatur ukurannya, garis-garis membagi area itu jadi sepertiga-sepertiga.
   Garis biru mengukur jarak dalam piksel, dari sisi yang kamu tarik ke apa yang ada di layar, dan **Shift** di sudut membuat jarak di kedua sisinya sama.
   Tahan **Z** untuk memunculkan kaca pembesar di atas piksel yang kamu bidik.
@@ -211,7 +211,7 @@ Lepaskan PNG apa pun di atas Grip untuk mendandaninya dengan cara yang sama.
 - **Tombol yang ditekan tampil sebagai gambar tombol.** Shortcut muncul sebagai gambar tombol macOS sesuai layout keyboard-mu sendiri.
   Huruf yang kamu ketik tidak pernah tampil, begitu juga shortcut satu huruf.
   Tahan **⇧**, **⌥**, atau **⌘** sambil mengeklik, dan itu juga tampil di video.
-  Izinkan “System & App Protection Override” supaya Grip tahu tombol apa yang kamu tekan: tanpa izin itu tidak ada gambar tombol, dan ketikanmu tidak menghasilkan zoom.
+  Izinkan System & App Protection Override supaya Grip tahu tombol apa yang kamu tekan: tanpa izin itu tidak ada gambar tombol, dan ketikanmu tidak menghasilkan zoom.
   Kolom kata sandi tetap privat.
 
 <p align="center">
@@ -346,7 +346,7 @@ Lepaskan PNG apa pun di atas Grip untuk mendandaninya dengan cara yang sama.
 ## Privat sejak awal
 <!-- en private-by-design 068e677670e3 -->
 
-Merekam, mengedit, transkripsi, dan menghapus latar belakang, semuanya dikerjakan di Mac-mu.
+Merekam, mengedit, mentranskripsi, dan menghapus latar belakang, semuanya dikerjakan di Mac-mu.
 Merekam dan mengedit tidak butuh akun; untuk membagikan link, kamu masuk ke bestboy.dev sekali saja.
 Klik kanan ikon Grip di bar menu untuk masuk atau keluar.
 Tidak ada pengaturan yang mematikan fitur berbagi: video atau proyek hanya diunggah kalau kamu atau sebuah agen membagikannya.
@@ -481,7 +481,7 @@ Di ukuran standar, 1440 × 900, dan tanpa preset, tingkat awalnya, “Halus”, 
 Kalau agennya diberi link demo sebelumnya, video yang baru jadi versi berikutnya dari demo itu, jadi pull request atau chat yang memuat link-nya langsung menampilkan perbaikannya, tanpa kiriman baru.
 File-nya masuk ke folder ekspor terakhirmu, atau ke Desktop kalau kamu belum pernah mengekspor.
 Batas ukuran tidak berlaku untuk file itu, atau untuk ekspor apa pun yang dibuat agen, jadi GIF dari demo yang panjang bisa lebih dari 10 MB.
-Izin “Rekaman Layar & Audio Sistem” tidak dibutuhkan, dan kalau ada langkah yang gagal, agennya diberi tahu langkah mana dan kenapa, dan tidak ada yang disimpan.
+Izin Rekaman Layar & Audio Sistem tidak dibutuhkan, dan kalau ada langkah yang gagal, agennya diberi tahu langkah mana dan kenapa, dan tidak ada yang disimpan.
 
 Semua tool juga bisa dijalankan dari shell, untuk skrip dan agen tanpa MCP:
 

@@ -132,7 +132,7 @@ Zmrazený obraz dorazí asi o 100 ms neskôr: toľko macOS trvá, kým odovzdá 
 </p>
 
 Zdieľaj obrazovku, stlač svoju skratku a na paneli s nástrojmi klikni na **Prezentovať**.
-Obrazovka, na ktorej máš kurzor, sa zmrazí a pero je pripravené, takže tým, čo sa pozerajú, kreslíš hneď.
+Obrazovka, na ktorej máš kurzor, sa zmrazí a pero je pripravené, takže ľuďom, čo sa pozerajú, kreslíš hneď.
 
 - **Tri pozadia.** Kresli na zmrazenú obrazovku (**1**), na prázdnu tabuľu (**2**) alebo na obrazovku naživo (**3**).
   Každé má vlastnú kresbu, kroky v nej odvolávaš zvlášť a jedno pozadie sa plynulo zmení na druhé.
@@ -261,7 +261,7 @@ To isté spravíš s akýmkoľvek PNG, keď ho potiahneš na Grip.
 - **Rýchlosť bez šmolkov.** Každý klip môže ísť od 0.25× do 8× a výška hlasu ostane.
 - **Povedz vetu znova hlasovým komentárom.** Stlač `V` a hovor k videu od prehrávacej hlavy: mikrofón z nahrávky sa pod tebou stíši, no jej systémový zvuk hrá ďalej.
   Nový hlas dostane rovnaké vylepšenie a v titulkoch bude to, čo hovoríš.
-- **Zvuk a kurzor pre každý klip zvlášť.** Mikrofón aj systémový zvuk nastavíš od úplného ticha po 200 %, a v jednom klipe môžeš skryť kurzor alebo vypnúť jeho vyhladenie.
+- **Zvuk a kurzor pre každý klip zvlášť.** Mikrofón aj systémový zvuk nastavíš od úplného ticha po 200 %, a v jednom klipe môžeš skryť kurzor alebo vypnúť jeho vyhladenie.
   Pod tým všetkým hrá hudba v pozadí, dokola a bez medzery.
 - **Rozloženia kamery.** Obraz v obraze, celá obrazovka, rozdelená obrazovka alebo kamera skrytá, a každá zmena je animovaná.
   Rozdelená obrazovka ukáže celú nahrávku v každom formáte.
@@ -300,7 +300,7 @@ To isté spravíš s akýmkoľvek PNG, keď ho potiahneš na Grip.
 - **Každý formát:** 16:9, 9:16, 4:5, 1:1 alebo vlastný.
   „Automatický“ prispôsobí tvar videa nahrávke a široký formát, napríklad 16:9, ju tiež ukáže celú.
   Vyber v menu s formátmi 1:1, 4:5 alebo 9:16 a široká nahrávka vyplní celú výšku: jej boky ostanú mimo obrazu a záber ide za kurzorom.
-  Z nahrávky 16:10 vidno asi 62 % šírky v 1:1, 50 % v 4:5 a 35 % v 9:16.
+  Z nahrávky 16:10 vidno asi 62 % šírky v 1:1, 50 % v 4:5 a 35 % v 9:16.
   Ak chceš určiť, ktorú časť vidno, otvor **Orezať**, vyber tam tvar a potom **Vyplniť**: časť, ktorú vyznačíš, vyplní celý tvar a nehýbe sa.
   Keď tam vyberieš **Vmestiť**, celá nahrávka sa zmestí dovnútra tvaru, na pozadie, a zoomy fungujú ako v širokom videu.
   V menu s formátmi potom stojí „Vmestiť do 9:16“, a keď v ňom vyberieš formát, nahrávka znova vyplní celú výšku.

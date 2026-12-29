@@ -1,0 +1,165 @@
+{
+	"how-to-start-a-screen-recording-from-raycast": {
+		"title": "Kuidas alustada ekraani lindistamist Raycastist",
+		"description": "Alusta Macis ekraani lindistamist Raycastist, Shortcutsi rakendusest või skriptist. Salvesta grip:// URL quicklinkina ja lisa soovi korral kiirklahv.",
+		"lede": "Tee Raycastis quicklink, mille lingiks on `grip://record?mode=area`. Käivita see ja avaneb Gripi valikuvaade. Lohista üle ala, vajuta `↩︎` ja lindistamine käib. Teine quicklink lingiga `grip://stop` lõpetab lindistuse. Need on tavalised URL-id, nii et neid saab sama hästi avada ka Shortcutsi rakendus või skript.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Macil on selleks klahv olemas",
+				"body": [
+					"Kui tahad ainult kiiresti alustada, ei pruugi sul Raycasti üldse vaja olla.",
+					{
+						"steps": [
+							"Vajuta `⇧⌘5`.",
+							"Klõpsa nuppu terve ekraani, akna või ekraani osa jaoks.",
+							"Klõpsa **Record**. Kui valisid akna, klõpsa hoopis sellel aknal.",
+							"Lõpetamiseks vajuta `⌃⌘Esc`."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Apple’i leht ekraani lindistamise kohta" }
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Seadista quicklinkid",
+				"body": [
+					"Selleks peab sul Macis olema Grip. See on tasuta ja töötab Apple siliconiga Macis, kus on macOS 15 või uuem.",
+					{
+						"steps": [
+							"Käivita Raycastis **Create Quicklink**.",
+							"Pane nimeks „Lindista ala“, sisesta lingiks `grip://record?mode=area` ja salvesta.",
+							"Tee veel üks nimega „Lõpeta lindistamine“ ja lingiga `grip://stop`.",
+							"Kui kasutad neid palju, anna kummalegi [alias või kiirklahv](https://manual.raycast.com/command-aliases-and-hotkeys)."
+						]
+					},
+					{ "link": "https://manual.raycast.com/quicklinks", "text": "Raycasti leht quicklinkide kohta" },
+					"Salvestada saab veel mõne [`grip://` lingi](features/automation):",
+					{
+						"table": {
+							"head": ["Link", "Mida see teeb"],
+							"rows": [
+								["`grip://record?mode=area`", "Avab valikuvaate ja sina lohistad üle ala"],
+								["`grip://record?mode=window`", "Avab selle ühe akna valimiseks"],
+								["`grip://record?mode=display`", "Avab selle terve ekraani valimiseks"],
+								["`grip://record?mode=device`", "Avab selle kaabliga ühendatud iPhone’i või iPadi jaoks"],
+								["`grip://record`", "Avab selle nii, nagu seda viimati kasutasid"],
+								["`grip://stop`", "Lõpetab lindistamise"]
+							]
+						}
+					},
+					"Skriptis kasuta käsku `open`. Jäta jutumärgid alles, sest kestal on küsimärgi kohta oma arvamus.",
+					{ "code": "open \"grip://record?mode=window\"\nopen \"grip://stop\"" },
+					"Esimene viib sind ainult valikuvaateni. Lindistamine algab siis, kui vajutad `↩︎`, nii et mõne veebilehe link ei saa sind filmima hakata. Kui Grip ei tööta, avab link selle."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Mida millal kasutada",
+				"body": [
+					"Gripil on oma kiirklahv. See avab valikuvaate ja samad klahvid lõpetavad lindistuse. Kui sul rohkem vaja pole, jäta quicklinkid vahele.",
+					"Tee need siis, kui tahad akna jaoks üht klahvi ja ala jaoks teist. Need sobivad hästi ka testiplaani või tiimi vikisse. „Klõpsa siin, et akent lindistada“ on lihtsam järgida kui lõiku režiimidest.",
+					"Ja kui tahad midagi paigaldamata läbi saada, jää `⇧⌘5` juurde."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kas ma saan Raycastist pausile panna?",
+				"answer": "Selle jaoks linki pole. Vajuta lindistamise ajal `⌥⇧⌘P` ja jätkamiseks uuesti. [Kõik klahvid on ühel lehel](guides/grip-keyboard-shortcuts)."
+			},
+			{
+				"question": "Mis juhtub, kui käivitan lindistamise lingi kaks korda?",
+				"answer": "Lindistus jätkub. Grip ütleb, et lindistamine juba käib, ja näitab uuesti lindistusnuppe."
+			},
+			{
+				"question": "Kas skript saab lindistada, kui Maci juures pole kedagi?",
+				"answer": "Sinu ekraani mitte, sest keegi peab vajutama `↩︎`. Veebilehega on teisiti. Grip saab selle avada ja [ise filmida](guides/how-to-record-a-web-demo-from-the-terminal)."
+			}
+		],
+		"related": ["features/automation", "guides/grip-keyboard-shortcuts", "guides/how-to-record-a-web-demo-from-the-terminal"],
+		"audiences": ["developers"]
+	},
+	"how-to-record-a-web-demo-from-the-terminal": {
+		"title": "Kuidas lindistada veebidemo terminalist",
+		"description": "Lindista Macis brauseridemo käsurealt. Kirjuta klõpsud JSON-faili, käivita üks käsk ja saad localhostist MP4 ja GIF-i.",
+		"lede": "Kirjuta URL ja klõpsud JSON-faili ning käivita `grip record_demo < demo.json`. Grip avab lehe nii, et sa seda ei näe, liigutab kursorit sammhaaval ning salvestab MP4 ja GIF-i. Hiirt sa puutuma ei pea. Kui leht järgmisel kuul muutub, käivita sama fail uuesti.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Ilma Gripita",
+				"body": [
+					"Kui demo on vaja ühe korra, kasuta Maci enda salvestit ja klõpsa ise:",
+					{
+						"steps": [
+							"Vajuta `⇧⌘5` ja klõpsa nupul **Record Selected Portion**.",
+							"Lohista raam lehe ümber.",
+							"Klõpsa **Record** ja klõpsi oma demo läbi.",
+							"Lõpetamiseks vajuta `⌃⌘Esc`."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Apple’i leht ekraani lindistamise kohta" },
+					"Kui sul on sellele lehele Playwrighti testid, oled juba lähedal. Playwright oskab [igast testist video lindistada](https://playwright.dev/docs/videos), kui määrad selle konfiguratsioonis valiku `video`. Kuni sa seda ei määra, on see väljas."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Käsuga grip",
+				"body": [
+					{
+						"steps": [
+							"Käivita oma rakendus, näiteks localhostis.",
+							"Salvesta sammud failina `demo.json`.",
+							"Käivita selle all olevad kaks rida. Käsk [tuleb Gripiga kaasa](features/automation) ja esimene rida annab talle lühikese nime.",
+							"Vaata MP4 üle. Käsk prindib, kus see asub. See on töölaual või kaustas, kuhu viimati eksportisid."
+						]
+					},
+					{
+						"code": "{\n  \"url\": \"http://localhost:3000/invoices\",\n  \"title\": \"Filter by customer\",\n  \"steps\": [\n    { \"click\": \"text=Filter\", \"say\": \"Open the filter\" },\n    { \"type\": \"Fernwood\", \"into\": \"#customer\" },\n    { \"press\": \"Enter\" },\n    { \"wait\": \"text=\\\"2 invoices\\\"\", \"say\": \"Only theirs are left\" }\n  ]\n}"
+					},
+					{ "code": "alias grip=/Applications/Grip.app/Contents/Resources/grip\ngrip record_demo < demo.json" },
+					{
+						"table": {
+							"head": ["Samm", "Mida sellele anda"],
+							"rows": [
+								["`click`, `hover`, `scroll`", "CSS-selektor või tekst lehel, näiteks `text=Filter`"],
+								["`type`", "Sisestatavad sõnad ja väli võtmes `into`"],
+								["`press`", "Klahv, näiteks `Enter` või `Meta+K`"],
+								["`wait`", "Miski, mis peab ilmuma, või millisekundite arv"]
+							]
+						}
+					},
+					"Ühte faili mahub kuni 30 sammu. Kui nuppu pole 10 sekundi pärast ikka veel olemas, jääb käitus seisma. Sulle öeldakse, milline samm see oli ja miks, ning pooleli jäänud videot kustutada pole vaja.",
+					"Pikk demo jätkub ka pärast seda, kui käsk on vastanud. Käsk vastab 45 sekundi pärast `id`-ga, olekuga `running` ja väljumiskoodiga 0. Küsi uuesti käsuga `grip export_status` ja `id`-ga, kuni vastus on `done` või `failed`. Skriptis kirjuta välja täielik tee, sest alias töötab ainult sinu enda kestas.",
+					"Vaja on Apple siliconiga Maci ja macOS 15 või uuemat."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Millal tasub fail ära",
+				"body": [
+					"Tee käsitsi, kui sa seda enam kunagi ei filmi. Sammude kirjutamine võtab kauem aega kui nende ühekordne läbiklõpsimine.",
+					"Kirjuta fail siis, kui video on kohas, mida inimesed ikka ja jälle vaatavad, näiteks README-s või dokumentatsioonis. Pane see reposse koodi kõrvale. Ise sa seda ka kirjutama ei pea. [Su agent oskab seda](agents) ja tunneb selektoreid."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kas see saab filmida sisselogimise taga olevat lehte?",
+				"answer": "Saab, aga iga käituse alguses oled välja logitud. Tee sisselogimine esimesteks sammudeks ja kasuta testkontot, sest parool on failis kõigile lugeda."
+			},
+			{
+				"question": "Kas lehte saab filmida telefoni suuruses?",
+				"answer": "Saab. Lisa URL-i kõrvale `\"width\": 390` ja `\"height\": 844`. Ilma nendeta on leht 1440 × 900."
+			},
+			{
+				"question": "Kas videot saab veel muuta?",
+				"answer": "Saab. Iga käitus salvestab ka tavalise Gripi projekti. Ava see, et midagi välja lõigata, suum lisada või [peale rääkida](features/voiceover), sest demol pole heli."
+			}
+		],
+		"related": ["features/automation", "agents/gemini-cli", "agents"],
+		"audiences": ["developers", "open-source-maintainers", "agents"]
+	}
+}

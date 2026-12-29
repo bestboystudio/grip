@@ -1,0 +1,512 @@
+{
+	"agents": {
+		"title": "Za vse, ki programirajo z agenti",
+		"description": "Posnetki in snemanje zaslona na Macu za programiranje z AI. Agentu s puščico pokaži, kaj misliš, in naj posname demo tega, kar je zgradil.",
+		"lede": "Tvoj agent je premaknil napačen gumb. Napišeš »tistega drugega«, pa premakne še tistega, in zdaj gumbe opisuješ kot odvetnik. Pokaži mu zaslon. Pritisni svojo bližnjico, označi območje, povleci puščico do gumba, pritisni `⌘C` in sliko z `⌘V` prilepi v klepet. Ko pa reče, da je končal, naj posname, kar je zgradil.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Tedenski koledar, na katerem sta narisani dve puščici. Kratka rdeča kaže na dogodek Design review, dolga modra pa se v loku vzpne mimo Farmers market do Launch day.",
+			"caption": "Vzemi dve barvi, pa je »rdečo premakni, modro pusti« že celo sporočilo."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Kaj mu pokazati in za kaj ga prositi",
+				"body": [
+					{
+						"list": [
+							"**Spremenil je napačno stvar.** Pritisni `A` in [povleci puščico](features/arrow) do tiste, ki jo imaš v mislih. [Cel postopek](use/show-your-agent) ima štiri korake.",
+							"**Narobe sta dve stvari in ena lahko počaka.** Pritisni `R` in nujno stvar obdaj s [pravokotnikom](features/markup), nato s tipko `T` zraven napiši »najprej to«.",
+							"**Na sliki je stranka.** Preden kopiraš, s tipko `B` [zakrij ime](features/pixelate), ker gre vse, kar prilepiš, tudi k modelu. Gesla pa naj v območju sploh ne bo.",
+							"**Pravi, da je končal.** Prosi ga za video. Spremembo preklika v tvoji spletni aplikaciji in [klip doda v pull request](use/pull-request-demo).",
+							"**Ekipa je klip komentirala.** Agent zna [prebrati komentarje, popraviti stran in odgovoriti](use/agent-answers-comments). Naj ti odgovore najprej pokaže.",
+							"**Tvoj lastni videoposnetek je predolg.** Agentu povej, [kaj naj izreže](use/agent-edits-your-video), in glej, kako se rezi pojavljajo v odprtem urejevalniku."
+						]
+					}
+				]
+			},
+			{
+				"id": "words",
+				"title": "Kaj napisati pod sliko",
+				"body": [
+					"Puščica pove, kje, kaj pa moraš povedati še ti. »Tega pobarvaj modro« je dovolj, ker agent vidi, katerega misliš. Pri »popravi to« mora ugibati, kaj te moti.",
+					"Okrog tistega mesta pusti še nekaj strani. Po naslovu ali napisu agent lažje najde pravo mesto v tvoji kodi.",
+					"Če gre za meni, ki se zapre, ko klikneš drugam, ga najprej odpri in šele nato pritisni bližnjico. Zaslon zamrzne [z odprtim menijem](guides/how-to-screenshot-an-open-menu-on-mac).",
+					"Sporočilo o napaki, ki ga lahko kopiraš, prilepi kot besedilo, in to v celoti. Sliko prihrani za tisto, česar ne moreš kopirati."
+				]
+			},
+			{
+				"id": "film",
+				"title": "Ko kamero drži agent",
+				"body": [
+					"Grip je [strežnik MCP](glossary/mcp-server), zato ga agent uporablja tako kot druga svoja orodja. Za [Claude Code](agents/claude-code) ga dodaš z eno vrstico:",
+					{
+						"code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp"
+					},
+					"[Codex](agents/codex) ima podobno vrstico. Za [Grok Build](agents/cursor) (prej Cursor) in [Devin Desktop](agents/windsurf) (prej Windsurf) vpišeš nekaj vrstic JSON-a. Če ima tvoj agent samo lupino, so ista orodja v [ukazu `grip`](features/automation).",
+					"Potem mu naroči: »Z Gripom posnemi nov obrazec za vabila in povezavo daj v pull request.« Agent [napiše korake](features/agent-demos), Grip pa jih posname v oknu, ki ga ne vidiš, zato lahko delaš naprej. Dobiš MP4 in GIF, in če je v Gripu opravljena prijava, še povezavo.",
+					"Če demo traja več kot 45 sekund, agent dobi odgovor `running` in mora vprašati še enkrat. Če se oglasi brez videa, mu reči, naj vpraša znova.",
+					"Naj korake shrani še v tvoj repozitorij. Po naslednji prenovi videza [zaženeš to datoteko](use/refresh-a-demo), agenta pa ne potrebuješ."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kaj vedeti, preden uporabiš Grip",
+				"body": [
+					"Grip agentu ne kaže tvojega zaslona. Zanj snema spletne strani, ostalo pa prilepiš ti. Aplikacijo za Mac, terminal ali telefon posnameš ti, s pritiskom na »Snemaj«.",
+					"Ko agenta povežeš z Gripom, pa pride do videoposnetkov, ki jih v Gripu že imaš. Besede in sličice, ki jih tam prebere, [gredo k njegovemu modelu](features/agent-editing).",
+					"Vsak demo se začne brez prijave. Če ima tvoja aplikacija prijavo, daj agentu testni račun.",
+					"Diff moraš še vedno prebrati. Klip pa ti pove, ali se to že splača.",
+					"Povezave tudi potečejo. Po 90 dneh ne delajo več, dokler je Grip v zgodnjem dostopu, pa imaš 25 nalaganj na mesec. Za majhno spremembo je dovolj GIF."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "S katerimi agenti deluje Grip?",
+				"answer": "Za posnetek zaslona deluje z vsakim, ki sprejme prilepljeno sliko. V terminalu je za lepljenje morda tipka `Ctrl+V`, tako kot pri [Claude Code](agents/claude-code). Za snemanje in rezanje pa deluje z vsakim, ki zna MCP ali zažene ukaz v lupini. Nastavitev za vsakega je na [tej strani](agents)."
+			},
+			{
+				"question": "Me Grip vpraša, preden začne snemati?",
+				"answer": "Grip te ne vpraša. Program, v katerem teče agent, pa morda vpraša, preden pokliče Grip. Kliki so pravi, zato poglej naslov, preden privoliš."
+			},
+			{
+				"question": "Ali potrebujem račun?",
+				"answer": "Račun potrebuješ samo za povezave. Grip je brezplačen, tudi za delo, potrebuje pa Mac s čipom Apple silicon in macOS 15 ali novejši. Koliko stane tvoj agent, določa njegov izdelovalec."
+			}
+		],
+		"related": [
+			"use/show-your-agent",
+			"features/agent-demos",
+			"agents"
+		]
+	},
+	"developers": {
+		"title": "Za razvijalce",
+		"description": "Program za snemanje zaslona in posnetke zaslona na Macu za razvijalce in programerje. Posnemi demo kode, napako ali pull request in ga prilepi.",
+		"lede": "V opisu pull requesta si pri tretjem odstavku in še vedno razlagaš, kateri spustni meni misliš. Video tega bi trajal štiri sekunde. Z Gripom pritisneš bližnjico, označiš območje, odpreš meni in klip prilepiš tja, kjer so bili odstavki. V nadaljevanju pa o tem, katera datoteka gre kam.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "capture",
+			"alt": "Spletna aplikacija, zamrznjena pod Gripovim prekrivnim slojem za zajem. Rdeč pravokotnik označuje polje v obrazcu, puščica z opombo kaže na gumb Create project, ob območju pa je stolpec z orodji za risanje.",
+			"caption": "Zaslon je tu zamrznjen in nič še ni kopirano. Najprej rišeš."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Kaj posneti in kam s tem",
+				"body": [
+					"Za vse to je [ena sama bližnjica](features/one-shortcut), lahko tudi `⇧⌘5`, ki jo že poznaš. Označi območje, nato pritisni `⌘C` za sliko ali `↩︎` za video. Ista bližnjica ustavi snemanje.",
+					{
+						"list": [
+							"**Napaka v tuji kodi.** Osveži stran in [jo sproži pred kamero](use/bug-report). Na majhni kartici, ki se pokaže po snemanju, klikni **Kopiraj** in MP4 prilepi v zahtevek.",
+							"**Velik pull request.** Vklopi mikrofon, odpri diff in [pojdi naravnost k datoteki, ki šteje](use/pull-request-walkthrough). Z `⌥⇧⌘D` dobiš pisalo, s katerim obkrožiš vrstico.",
+							"**README.** Majhno okno, velika pisava, zaženi ukaz, klikni **GIF**. [Datoteka](features/gif-export) ostane manjša od 10 MB, [celoten postopek](use/readme-gif) z Markdownom zanjo pa je tukaj.",
+							"**Gumb z napačno besedo.** Tu zadošča posnetek zaslona. Z `A` do gumba povlečeš [puščico](features/arrow), s `T` pa zraven napišeš pravo besedo."
+						]
+					}
+				]
+			},
+			{
+				"id": "keys",
+				"title": "Kaj drugi vidijo, ko programiraš",
+				"body": [
+					"Tvoje bližnjice se pokažejo [kot tipke na zaslonu](features/keystrokes), ko Gripu dovoliš System & App Protection Override (pred macOS 27 Dostopnost, pred 27.3 Upravljanje naprave in dostop do podatkov). Datoteko odpri z `⌘P` in nikomur ni treba vprašati, kako ti je to uspelo. Tipkanje se ne prikaže kot tipke in ena sama črka velja za tipkanje. Če torej kažeš Vim, bodo gledalci pogosto videli `Esc` in ne dosti drugega.",
+					"Pri počasnem buildu v urejevalniku pritisni `C`, kjer se začne, in še enkrat `C`, kjer se konča. Ta klip klikni z desno tipko in nastavi [Hitrost](features/speed) na 8×. Dve minuti vrstice napredka mineta v petnajstih sekundah.",
+					"Preden karkoli pošlješ, preveri, ali ni kje viden terminal z žetonom. Na posnetku zaslona ga `B` [pikselizira](features/pixelate). V videu ga v urejevalniku [zakriješ z masko](features/video-blur). Potem žeton vseeno zamenjaj."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Demo, ki bi ga bilo treba posneti znova",
+				"body": [
+					"Če je tvoja aplikacija spletna stran, so lahko kliki shranjeni v tvojem repozitoriju. Naslov in korake zapiši v datoteko JSON, [ukaz `grip`](features/automation) dodaj v `PATH`, pa stran posname v oknu, ki ga nikoli ne vidiš.",
+					{
+						"code": "grip record_demo < demos/invite.json"
+					},
+					"Dobiš MP4 in GIF. Če je kdo preimenoval gumb, se zagon ustavi in pove, na katerem koraku. Nastavitev je opisana v [tem vodniku](guides/how-to-record-a-web-demo-from-the-terminal). Lahko pa korake napiše [tvoj agent](features/agent-demos), saj je gumb napisal on, in [video doda v pull request](use/pull-request-demo)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kaj moraš še vedno zapisati",
+				"body": [
+					"Grip snema zaslon, klike in pritisnjene tipke. Konzole in zavihka za omrežje na posnetku ni, če ju nimaš odprtih v izbranem območju. Stack trace prilepi še kot besedilo, ker iz videa nihče ne more kopirati številke vrstice.",
+					"Preden video priložiš pull requestu, poglej velikost. **Kopiraj** zagotavlja le, da ostane pod 20 MB, v repozitoriju na brezplačnem paketu GitHuba pa [je omejitev 10](guides/github-pull-request-video-size). Pri izvozu iz urejevalnika lahko [nastaviš 10](features/file-size).",
+					"Povezava za deljenje pa je za pregled ta teden. Po 90 dneh ne dela več. Sporočilo commita ostane, zato razlog zapiši vanj."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Lahko snemanje zaženem iz Raycasta ali s skripto?",
+				"answer": "Lahko. `open \"grip://record?mode=window\"` odpre izbirnik, snemanje pa začneš ti. Skripta Gripa ne more pripraviti do tega, da bi ti na skrivaj snemal zaslon. [Tukaj je nastavitev za Raycast](guides/how-to-start-a-screen-recording-from-raycast)."
+			},
+			{
+				"question": "Se moja koda kam naloži?",
+				"answer": "Naloži se samo, če povezavo ustvariš ti ali agent, povezan z Gripom. Snemanje, urejanje in izvoz potekajo na tvojem Macu, **Kopiraj** pa datoteko da v odložišče."
+			},
+			{
+				"question": "Lahko Grip zgradim iz izvorne kode?",
+				"answer": "Lahko. Koda je [na GitHubu](https://github.com/bestboystudio/grip) pod licenco AGPL-3.0, potrebuješ pa Node 24, Rust in orodja ukazne vrstice za Xcode. Tudi končana aplikacija je brezplačna, tudi za delo. V obeh primerih potrebuješ Mac s čipom Apple silicon in macOS 15 ali novejši."
+			}
+		],
+		"related": [
+			"use/pull-request-walkthrough",
+			"features/automation",
+			"guides/github-pull-request-video-size"
+		]
+	},
+	"founders": {
+		"title": "Za samostojne ustanovitelje",
+		"description": "Brezplačno snemanje zaslona na Macu za indie ustvarjalce in startupe. Demo video, zanko za pristajalno stran in klip za podporo narediš brez oblikovalca.",
+		"lede": "Od ponedeljka si tudi oddelek za video. Nihče ni vprašal, ali si to želiš. Na pristajalni strani je siv pravokotnik, kamor pride demo, in že teden dni hodiš okrog njega. Izdelek posnemi enkrat, tako kot ga pokažeš prijatelju, povečave pa naj sledijo tvojim klikom. Grip je brezplačen, zato vsaj ni računa za knjiženje.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Stran s seznamom objav. Kazalec zdrsne do gumba Deploy, slika se ob kliku približa in nov build na vrhu seznama preide iz Building v Ready.",
+			"caption": "Pet sekund tega, kako nekdo uporablja izdelek. Samodejna povečava je bila vklopljena, zato povečave ni nihče nastavil ročno."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Kaj narediti najprej",
+				"body": [
+					"Začni pri sivem pravokotniku, saj ga ljudje vidijo vsak dan. V aplikaciji naredi eno stvar in končaj na istem zaslonu kot na začetku, da se [klip lahko ponavlja v zanki](use/landing-page-loop). Če je videti golo, v zavihku Ozadje okrog njega postavi [MacBook](features/device-frames).",
+					"Potem video ob izidu. V Nastavitvah vklopi [samodejno povečavo](features/auto-zoom), ker je privzeto izklopljena. Pojdi skozi tisto eno stvar, za katero je izdelek narejen, in med klikanjem govori. [Tukaj so koraki](use/launch-video) od prvega klika do datoteke.",
+					"Naslednji video sploh ni marketing. Nekdo piše, kje je izvoz, in to vprašanje že poznaš. Posnemi, kako to narediš, na majhni kartici, ki se pokaže po snemanju, klikni **Kopiraj** in [video prilepi v odgovor](use/answer-a-ticket). Urejevalnika za to ne odpreš.",
+					"V tednu brez novega izida je za objavo dovolj [en posnetek zaslona tega, na čemer delaš](use/post-your-progress)."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Da je videti kot eno podjetje",
+				"body": [
+					"Med enim videom in drugim bodo minili meseci in pri tretjem se ne spomniš več, katera modra je bila. Zato, ko je prvi videti prav, odpri zavihek Prednastavitve in klikni **Shrani trenutni videz**. V meniju ⋯ ob novi prednastavitvi izberi **Uporabi za nove videoposnetke**. Naslednji video se začne z isto [tapeto, vogali in senco](features/backgrounds).",
+					"Za feed, ki hoče kvadraten ali pokončen video, [izvozi isti posnetek v tej obliki](use/one-take-every-feed). Slika [sledi kazalcu](features/every-format), stranice širokega posnetka pa ostanejo zunaj nje. Če morajo ljudje videti celo okno, klikni **Obreži**, izberi obliko in nato **Prilagodi**. V pokončnem videu je potem okno majhno, zato ob drobnem tisku v njem raje objavi širokega."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kdaj potrebuješ drug program ali človeka",
+				"body": [
+					"Grip nima naslovnih kadrov, ne pride z glasbo in ne zna spojiti dveh videoposnetkov. Če želiš na začetku logotip na črnem zaslonu, ga pozneje dodaj v aplikaciji iMovie.",
+					"Grip ti tudi ne pove, kaj reči. Če vsi, ki jim pokažeš izdelek, vprašajo isto, video začni z odgovorom.",
+					"In spletnega mesta ne gradi na [povezavah za deljenje](features/share-links). Med zgodnjim dostopom so brezplačne, a imaš 25 nalaganj na mesec in vsaka povezava po 90 dneh neha delati. MP4 gosti na svojem strežniku. Povezave so dobre za vlagatelja, ki želi, da ga [popelješ skozi številke tega meseca](use/walk-investors-through-numbers)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Je Grip brezplačen tudi za podjetja?",
+				"answer": "Je, brezplačen je tudi za komercialno rabo. Ni naročnine in ne vodnega žiga, račun pa potrebuješ le za povezavo. Potrebuje Mac s čipom Apple silicon in macOS 15 ali novejši. [Ta vodnik](guides/free-screen-recorders-mac) primerja brezplačne programe za snemanje zaslona na Macu."
+			},
+			{
+				"question": "Moj izdelek je aplikacija za iPhone. Ali to deluje?",
+				"answer": "Deluje, po kablu. Posnameš zaslon telefona in [okrog njega nato postaviš iPhone](use/show-your-iphone-app). Telefon Macu ne pove, kje tapneš, zato povečave dodaš ročno."
+			},
+			{
+				"question": "Urejanje videa mi je čisto novo. Kje začnem?",
+				"answer": "Na obeh koncih. Začetek klipa povleci tja, kjer se kaj zgodi, nato enako naredi na drugem koncu. Če se kak stavek na sredini ni posrečil, [ga izbriši v prepisu](features/edit-by-transcript). `⌘Z` razveljavi vsako od teh sprememb."
+			}
+		],
+		"related": [
+			"use/launch-video",
+			"use/landing-page-loop",
+			"guides/free-screen-recorders-mac"
+		]
+	},
+	"designers": {
+		"title": "Za oblikovalce",
+		"description": "Snemanje zaslona na Macu za oblikovalce. Posnemi sprehod po prototipu, zberi odzive na oblikovanje kar v videu in izmeri napačen razmik.",
+		"lede": "»Lahko to malo bolj izstopa?« To je edini komentar pod zaslonom, ki ga ves popoldan popravljaš piksel za pikslom. Ljudem ne moreš preprečiti, da to napišejo. Lahko pa jim pošlješ video prototipa, v katerem je komentar vezan na točno sekundo in lahko kaže na mesto. Potem vsaj veš, kaj je mišljeno s »tem«.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Okrog okna se razteza območje za zajem. Okrogla lupa poveča vogal okna, modre črte pa kažejo, koliko pikslov je med oknom in robovi območja.",
+			"caption": "Modre črte med vlečenjem štejejo prostor okrog okna. Če držiš `⇧`, sta obe strani enaki."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Od prototipa do builda",
+				"body": [
+					"Ko želiš mnenje, z vklopljenim mikrofonom posnemi, kako greš skozi prototip. Pri delu, ki te še muči, pritisni `⌥⇧⌘D`, [obkroži ga](features/draw-while-recording) in vprašaj. Nato na majhni kartici, ki se pokaže po snemanju, klikni **Povezava** in [povezavo](features/share-links) pošlji naprej. Na [tej strani](use/design-review) je nekaj vprašanj, ki delujejo bolje kot »mnenja?«.",
+					"Ko se build vrne in kakšna kartica sedi previsoko, to izmeri. Pritisni bližnjico, označi območje in njegovo stranico povleci čez razmik. [Modra črta](features/exact-area) prešteje piksle. Na zaslonu Retina [številko prepolovi](use/prove-a-layout-gap), preden jo primerjaš z oblikovalsko datoteko. S `T` jo napiši ob razmik, pritisni `⌘C` in to prilepi v zahtevek.",
+					"Če zaslona še ni in ste vsi na klicu, v načinu za predstavitev pritisni `2` in ga [skiciraj na prazni tabli](use/sketch-on-a-blank-board)."
+				]
+			},
+			{
+				"id": "motion",
+				"title": "Ko gre za gibanje",
+				"body": [
+					"Naročiš meni, ki se ob koncu upočasni. Kar dobiš, je videti narobe, in mine, preden lahko poveš, zakaj. Posnemi, kako se odpre, klip skrajšaj na tiste pol sekunde in ga [predvajaj pri 0.25×](use/catch-a-glitch). Zdaj oba vidita, ali se upočasni ali pa se ustavi na mah.",
+					"Enako naredi s prototipom in oba klipa daj v en zahtevek."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Za diapozitive in portfolio",
+				"body": [
+					"Pokončen pravokotnik na diapozitivu je lahko karkoli. Po snemanju pod [Okvir naprave](features/device-frames) izberi iPhone in [postane telefon](use/show-your-iphone-app). Na voljo sta tudi iPad in MacBook, zadaj pa lahko daš [svojo sliko za ozadje](features/backgrounds).",
+					"Če prototip teče na pravem telefonu, ga [priključi s kablom](features/record-iphone) in zaslon posnemi od tam. Besedilo, ki se v oknu brskalnika lepo bere, je na telefonu lahko drobno, in tako to vidi tudi naročnik."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kaj ostane v tvojem orodju za oblikovanje",
+				"body": [
+					"Če želiš vedeti, ali ljudje najdejo meni, jim daj prototip in opazuj. Video pokaže le, da ga najdeš ti.",
+					"Grip šteje, kar je na zaslonu, tvoje datoteke pa ni nikoli videl. Pove ti 12, ti pa moraš vedeti, da bi moralo biti 16.",
+					"Okvirji so obrnjeni naravnost proti tebi, po en model vsakega. Za prenosnik, ki lebdi pod kotom, potrebuješ orodje za 3D. Pisalo, s katerim rišeš med snemanjem, je rdeče. V urejevalniku lahko skriješ vso risbo, enega samega kroga pa ne moreš odstraniti."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "So barve prave?",
+				"answer": "Na posnetku zaslona, ki ga kopiraš z `⌘C`, so. Ohrani barve Display P3, ki jih kaže tvoj Mac. Video je v sRGB, prav tako posnetek zaslona, ki ga olepšaš v urejevalniku, zato poudarna barva zunaj tega prostora izgubi nekaj moči. Sličica GIF-a ima največ 256 barv, zato po njej ne sodi barvnega preliva."
+			},
+			{
+				"question": "Ali naročnik za komentar potrebuje račun?",
+				"answer": "Ne potrebuje. Povezavo odpre v brskalniku in piše. Za nov videoposnetek kartica naredi povezavo, ki se odpre vsakomur, ki jo ima. Če naj jo vidi samo naročnik, klikni **Uredi** in pod **Deli** naredi [zasebno povezavo](use/send-a-private-link)."
+			},
+			{
+				"question": "Deluje z mojim orodjem za oblikovanje?",
+				"answer": "Deluje, ker snema zaslon in mu je vseeno, kateri program je na njem. Zato tudi ne zna brati tvojih plasti ali v datoteko dodati komentarja. Grip je brezplačen, tudi za delo, potrebuje pa Mac s čipom Apple silicon in macOS 15 ali novejši."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"use/prove-a-layout-gap",
+			"features/device-frames"
+		]
+	},
+	"product-managers": {
+		"title": "Za produktne vodje",
+		"description": "Snemanje zaslona na Macu za produktne vodje. Posnemi sprehod skozi funkcijo, nariši spremembe in ob izidu naredi video o novostih.",
+		"lede": "Doslej je imela funkcija eno samo projekcijo. V tvoji glavi, in bila je odlična. Vsi drugi so dobili zahtevek. Odpri potek, kakršen je danes, posnemi, kako greš skozenj, in nariši, kaj naj bo drugače. To je za tiste, ki funkcijo gradijo. Ko funkcija izide, pa posnameš pravi video za tiste, ki zanjo plačujejo.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Videoposnetek, odprt v Gripovem urejevalniku. V prepisu na levi so tri prečrtana mašila, predogled na desni kaže stekleno lupo nad gumbom, spodaj pa teče časovnica.",
+			"caption": "Sprehod v urejevalniku. Prečrtanih besed ni več niti v videu."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Za tiste, ki funkcijo gradijo",
+				"body": [
+					"Klip postavi [na vrh specifikacije](use/show-the-flow-you-want), nad alineje. Med snemanjem z `⌥⇧⌘D` dobiš [rdeče pisalo](features/draw-while-recording). Prečrtaj korak, ki odpade, in povej, kaj pride namesto njega.",
+					"Potem pojdi skozi še enkrat kot stranka, ki pusti polje prazno. Zahtevki nanjo radi pozabijo.",
+					"Če je nov zaslon še samo žični model, ni kaj snemati. Pritisni bližnjico, povleci čezenj in s `T` [piši po sliki](features/markup)."
+				]
+			},
+			{
+				"id": "customers",
+				"title": "Za tiste, ki zanjo plačujejo",
+				"body": [
+					"»Hitrejši filtri,« piše v opisu novosti. Posnemi nekoga, ki filtrira, skrajšaj na [trenutek, ko deluje](use/changelog-clip), in to daj ob tisto vrstico. To je tudi dober odgovor stranki, ki je za to prosila spomladi.",
+					"Včasih je novost ena številka v veliki tabeli. V urejevalniku pritisni `Z` in pri »Vrsta« izberi [Lupa](features/glass-loupe). Številka se poveča, tabela okrog nje pa ostane, kjer je, zato ljudje vidijo, v kateri vrstici so."
+				]
+			},
+			{
+				"id": "cut",
+				"title": "Če govoriš predolgo",
+				"body": [
+					"Video naj bi trajal tri minute, traja pa devet, ker odgovarjaš na vprašanja, ki jih nihče ni postavil. Na majhni kartici, ki se pokaže po snemanju, klikni **Uredi**, odpri [zavihek Prepis](features/edit-by-transcript) in klikni **Ustvari prepis**. Zdaj lahko [režeš kar z branjem](use/cut-the-rambling): izberi stavek, pritisni `Delete` in tistega dela videa ni več.",
+					"**Odstrani mašila** poišče vse »um«, **Izreži** pa jih vzame ven. Grip mašila najde v 14 jezikih, v slovenščini pa ne, zato jih v prepisu izreži ročno. Prvi prepis prenese govorni model, velik približno 670 MB, zato ga ne preizkušaj prvič pet minut pred pregledom."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Česa video ne naredi namesto tebe",
+				"body": [
+					"Alinej ne briši. Nihče ne najde »največ 50 vrstic« tako, da drsa po videu, zato številke in besedila gumbov sodijo v specifikacijo.",
+					"Ko prodaja in razvoj hočeta nasprotno, klip tega ne reši. Skliči ju na klic in med pogovorom [riši po deljenem zaslonu](use/draw-on-a-call).",
+					"In ne izveš, kdo je gledal. [Povezava](features/share-links) šteje oglede brez imen. Če moraš vedeti, ali je določena oseba videla video, jo vprašaj."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ali potrebuje Mac cela ekipa?",
+				"answer": "Mac potrebujejo le tisti, ki snemajo, in sicer s čipom Apple silicon in macOS 15 ali novejšim. Grip je za vse brezplačen, tudi za delo. Vsi drugi odprejo povezavo v brskalniku. Tam lahko komentirajo brez računa."
+			},
+			{
+				"question": "Lahko pod že poslano povezavo zamenjam video?",
+				"answer": "Če video posnameš ti, ne. Nova različica dobi novo povezavo. Če pa je [demo posnel agent](features/agent-demos), lahko [obdela komentarje](use/agent-answers-comments) in naslednjo različico postavi pod staro povezavo."
+			},
+			{
+				"question": "Funkcija še ni najavljena. Je povezava dovolj varna?",
+				"answer": "Za nov videoposnetek kartica naredi povezavo, ki se odpre vsakomur, ki jo ima. V urejevalniku lahko pod **Deli** narediš [zasebno](use/send-a-private-link) za ekipo in tiste, ki jim jo pošlješ. Še vedno gre za nalaganje na bestboy.dev. Če je to preveč, izvozi MP4 in ga shrani tja, kjer imaš specifikacije."
+			}
+		],
+		"related": [
+			"use/show-the-flow-you-want",
+			"use/changelog-clip",
+			"features/edit-by-transcript"
+		]
+	},
+	"qa": {
+		"title": "Za testerje in QA",
+		"description": "Snemanje napak na Macu za testerje. Posnemi zaslon s kliki in tipkami ali označi posnetek zaslona za prijavo in ga prilepi v zahtevek.",
+		"lede": "Zahtevek je spet v tvojem stolpcu, s pripisom »pri meni dela«. Poskusiš še enkrat, za vsak primer. Nastaviš filter, greš nazaj, ga nastaviš znova in seznam je prazen. Trajalo je šest sekund. Tistih šest sekund posnemi z Gripom, z vsemi kliki, in jih prilepi pod komentar. Težko je napisati »pri meni dela« pod video, v katerem ne dela.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Nekdo za vogal razteguje območje okrog okna. Ko drži tipko Shift, se na dnu slike pokaže tipka Shift, ko jo spusti, pa izgine.",
+			"caption": "`⇧` na dnu je tam, ker ga je nekdo držal. V zahtevku je to korak, ki ga ljudje spregledajo."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Kaj potrebuje katera napaka",
+				"body": [
+					{
+						"table": {
+							"head": [
+								"Napaka",
+								"Kaj dati v zahtevek"
+							],
+							"rows": [
+								[
+									"Do nje so štirje koraki",
+									"[Video, ki se začne na čisti strani](use/bug-report)"
+								],
+								[
+									"Treba je držati tipko",
+									"[Tipka na zaslonu](use/show-the-keys-that-break-it) ob kliku"
+								],
+								[
+									"Blisne in izgine",
+									"[Ista polsekunda pri 0.25×](use/catch-a-glitch)"
+								],
+								[
+									"Zgreši za štiri piksle",
+									"[Posnetek zaslona s številko](use/prove-a-layout-gap)"
+								],
+								[
+									"Le na telefonu",
+									"[Zaslon iPhona](use/iphone-bug) po kablu"
+								],
+								[
+									"V računu stranke",
+									"Karkoli od tega, [z zakritim imenom](use/hide-customer-data)"
+								]
+							]
+						}
+					},
+					"Štiri piksle [modra črta](features/exact-area) prešteje, medtem ko vlečeš območje. Če traja nekaj minut, da prideš do napake, pot obdrži in jo [predvajaj pri 8×](features/speed).",
+					"[Kliki](features/click-effects) se v videu vidijo že od prvega snemanja. [Tipke](features/keystrokes) se pokažejo šele, ko Gripu dovoliš System & App Protection Override (pred macOS 27 Dostopnost, pred 27.3 Upravljanje naprave in dostop do podatkov), zato to naredi že prvi dan. Če je bilo dovoljenje med snemanjem izklopljeno, tipk na posnetku ni in jih ne moreš dobiti nazaj."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Ko pride popravek",
+				"body": [
+					"Prvi videoposnetek najdeš v menijski vrstici pod **Nedavno**, kjer je zadnjih sto posnetkov. Enkrat si ga oglej, da ponoviš iste korake v istem vrstnem redu, potem pa posnemi znova. Zdaj ima zahtevek stanje prej in potem.",
+					"Če gre za spletno stran, ti ni treba vsakič klikati. [Ukaz `grip`](features/automation) stran posname po seznamu korakov in se ustavi z napako, če kakšnega gumba ni. Ni pa to nabor testov. Ve le, da je klik uspel. Ali je skupni znesek pravi, moraš še vedno pogledati ti."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Česa Grip ne ujame",
+				"body": [
+					"Grip ima le tisto, kar se zgodi po pritisku na »Snemaj«. Za napako, ki se pojavi enkrat na dan, začni snemati, naredi svoj običajni krog in [ostalo izreži](features/keyboard-timeline). Pazi na disk. Grip te opozori, ko zmanjkuje prostora, in ne začne snemati, če je prostega manj kot 1 GB.",
+					"Grip ne zapiše številke builda, brskalnika ali dnevnika konzole in ne odpre zahtevka. Video prilepiš ti in te podatke vpišeš ti.",
+					"Grip potrebuje Mac s čipom Apple silicon in macOS 15 ali novejši. Snema ta Mac ali pa [iPhone oziroma iPad po kablu](features/record-iphone). Za napako v Windowsih ali Androidu potrebuješ drug program za snemanje."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Bo Jira sprejela datoteko?",
+				"answer": "Bo. **Kopiraj** ti da MP4, manjši od 20 MB, Jira pa sprejme do 1 GB, če skrbnik tega ni spremenil. Podrobnosti so na [tej strani](guides/jira-video-size)."
+			},
+			{
+				"question": "Ali testno geslo konča v videu?",
+				"answer": "Kot tipke na zaslonu ne, in tega, kar vtipkaš v polje za geslo, Grip ne shrani. Drugo vtipkano besedilo ostane v projektu na tvojem Macu. Zato priloži MP4, projekta pa ne pošiljaj."
+			},
+			{
+				"question": "Lahko Grip vključim v naš testni načrt?",
+				"answer": "Lahko. Povezava `grip://record?mode=window` odpre izbirnik, zato testerju ni treba vedeti, kateri način izbrati. Snemanje še vedno zažene tester, ki na svojem Macu potrebuje Grip. Za vse je brezplačen, tudi za delo."
+			}
+		],
+		"related": [
+			"use/bug-report",
+			"use/catch-a-glitch",
+			"guides/jira-video-size"
+		]
+	},
+	"open-source-maintainers": {
+		"title": "Za vzdrževalce odprte kode",
+		"description": "Na Macu posnemi demo projekta na GitHubu in ga kot GIF daj v README. Snemalnik zaslona za vzdrževalce, ki je tudi sam odprte kode.",
+		"lede": "Tvoje orodje izpiše celotno drevo odvisnosti v barvah, težke pakete v rdeči. V README pa piše »CLI za pregled odvisnosti«. Da bi kdo ugotovil, da je lepo, ga mora najprej namestiti. Lahko pa ga pogleda v akciji. Posnemi deset sekund terminala in GIF postavi nad ukaz za namestitev. Tudi snemalnik je odprte kode.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Demo iz Gripovega lastnega README. Kazalec se premakne do gumba Deploy in ga pritisne, slika mu sledi in build na vrhu seznama preide iz Building v Ready, preden se slika spet oddalji.",
+			"caption": "To je posnetek z vrha našega README. Dolg je pet sekund in se konča tam, kjer se začne, zato se lepo ponavlja v zanki."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Kje ti slika prihrani tipkanje",
+				"body": [
+					"Najprej README. Terminal pomanjšaj, pisavo povečaj, orodje enkrat zaženi in na majhni kartici, ki se pokaže po snemanju, klikni **GIF**. [Ostane manjši od 10 MB](features/gif-export), kar [GitHub sprejme](guides/github-readme-video-size) za priloženo sliko. [Stran o README](use/readme-gif) ima vse korake, vse do vrstice Markdowna.",
+					"Potem je tu vprašanje, ki se vedno znova vrača kot nov zahtevek. Nastavitve ne najdejo, ti pa točno veš, kje je. Pritisni bližnjico, označi območje in z `A` do nastavitve povleci puščico. Tudi [besedilo in pravokotniki](features/markup) imajo vsak svojo tipko. `⌘C` posnetek kopira, ti pa ga prilepiš v komentar. Naslednjič daj povezavo do tega komentarja.",
+					"V opisu novosti izberi spremembo, ki so si jo ljudje želeli, in [pokaži prav njo](use/changelog-clip). Posodobitve odvisnosti lahko ostanejo besedilo.",
+					"Slike lahko tudi zahtevaš. V predlogo za pull request dodaj vrstico: »Če to kaj spremeni na zaslonu, dodaj videoposnetek.« Vseeno je, s katerim programom ga naredijo."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Demo naj bo ob kodi",
+				"body": [
+					"Če je tvoj projekt spletna aplikacija, je demo lahko datoteka v repozitoriju. V njej so stran in kliki, [ukaz `grip`](features/automation) pa jo posname.",
+					{
+						"code": "grip record_demo < demos/quickstart.json"
+					},
+					"Ko premakneš orodno vrstico, to zaženi znova in commitaj nov GIF. [Tukaj je, kaj gre v datoteko](use/refresh-a-demo). Tvoj agent jo lahko tudi [napiše in posname](features/agent-demos). Orodje za ukazno vrstico ali aplikacijo za Mac pa še vedno posnameš ročno."
+				]
+			},
+			{
+				"id": "license",
+				"title": "Naš del odprte kode",
+				"body": [
+					"Grip je [na GitHubu](https://github.com/bestboystudio/grip) pod licenco AGPL-3.0, zato ga lahko bereš, zgradiš in forkaš. Licenca ne zajema imen Grip in Bestboy ne njunih logotipov, zato potrebuje fork svoje ime.",
+					"Pull requestov od zunaj ne sprejemamo. Če zaradi tega Grip zate odpade, je bolje to vedeti zdaj, drugi snemalniki za Mac z odprto kodo pa so v [tem vodniku](guides/open-source-screen-recorders-mac). Zahtevki so odprti in res hočemo slišati za povečavo, ki pristane na napačnem mestu."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kdo ga ne more uporabljati",
+				"body": [
+					"Sodelavci na Linuxu in v Windowsih. Grip potrebuje Mac s čipom Apple silicon in macOS 15 ali novejši. Enako velja za ukaz, zato Linux runner ne more posneti dema ob vsakem pushu.",
+					"Pod GIF-om pa pusti besedilo. Iskanje ne najde tega, kar je na sliki, GitHub pa ljudem dovoli [izklopiti animirane slike](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ali Grip kaj pošilja domov?",
+				"answer": "Pošilja štetja, na primer »snemanje se je končalo«, nikoli pa tega, kar posnameš. To izklopi v Nastavitvah ali nastavi `DO_NOT_TRACK=1`. Koda za to je v `electron/usage.ts`, vse drugo, kar gre na splet, pa našteva [ta stran](features/private-by-design)."
+			},
+			{
+				"question": "Ali je na GIF-u vodni žig?",
+				"answer": "Ni. Za GIF tudi ne potrebuješ računa, brezplačen pa je tudi, če tvoj projekt služi denar."
+			},
+			{
+				"question": "Naj bo raje video kot GIF?",
+				"answer": "Če v njem govoriš ali je daljši od minute, naj bo. GIF nima zvoka in hitro zraste. Omejitve za oboje so v [tem vodniku](guides/github-readme-video-size)."
+			}
+		],
+		"related": [
+			"use/readme-gif",
+			"guides/open-source-screen-recorders-mac",
+			"guides/github-readme-video-size"
+		]
+	}
+}

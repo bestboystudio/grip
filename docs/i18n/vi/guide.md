@@ -331,7 +331,7 @@ Thả một tệp PNG bất kỳ vào Grip thì cũng làm được như vậy.
   Chọn dung lượng tối đa, 5, 10, 15 hoặc 20 MB, và Grip lo cho tệp nằm gọn dưới mức đó.
 - **GIF** có bảng màu riêng cho từng cảnh nên màu không nhấp nháy, thêm số lần lặp và cũng những giới hạn dung lượng đó.
 - **Ra tệp, bảng nhớ tạm hoặc link.** Các bản xuất xếp hàng chạy trong nền khi bạn vẫn đang chỉnh sửa, và xuất hàng loạt thì làm nhiều dự án trong một lượt.
-- **Phụ đề** dạng SRT hoặc VTT, khớp qua mọi chỗ cắt và mọi lần đổi tốc độ.
+- **Phụ đề** dạng SRT hoặc VTT, khớp qua mọi chỗ cắt và mọi lần đổi tốc độ (không có cho lời nói tiếng Việt).
 - **Link chia sẻ** có bình luận đúng từng giây, link riêng tư và số lượt xem.
   Link đầu tiên của một dự án là link công khai, kể cả khi bạn tạo từ tấm thẻ: ai có link cũng xem được.
   Muốn bắt đầu bằng một link riêng tư, chọn **Link riêng tư** trong **Chia sẻ** ở trình chỉnh sửa trước khi tạo link.
@@ -347,7 +347,7 @@ Thả một tệp PNG bất kỳ vào Grip thì cũng làm được như vậy.
 ## Riêng tư từ khâu thiết kế
 <!-- en private-by-design 068e677670e3 -->
 
-Quay, chỉnh sửa, chép lời và xóa nền đều chạy ngay trên máy Mac của bạn.
+Quay, chỉnh sửa, chép lời (không có cho tiếng Việt) và xóa nền đều chạy ngay trên máy Mac của bạn.
 Quay và chỉnh sửa không cần tài khoản; chỉ khi chia sẻ link mới phải đăng nhập bestboy.dev, một lần là đủ.
 Bấm chuột phải vào biểu tượng trên thanh menu để đăng nhập hoặc đăng xuất.
 Không có cài đặt nào tắt hẳn việc chia sẻ: một video hay dự án chỉ được tải lên khi bạn hoặc một agent chia sẻ nó.

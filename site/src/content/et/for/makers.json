@@ -1,0 +1,512 @@
+{
+	"agents": {
+		"title": "Neile, kes koodivad agentidega",
+		"description": "Ekraanipildid ja ekraanisalvesti Macile, kui koodid AI-ga. Näita agendile noolega, mida mõtled, ja lase tal tehtust demo lindistada.",
+		"lede": "Su agent nihutas valet nuppu. Kirjutasid „see teine“, nii et ta nihutas ka selle ära, ja nüüd kirjeldad nuppe nagu jurist. Näita talle ekraani. Vajuta kiirklahvi, lohista ala, tõmba nool nupu juurde, vajuta `⌘C` ja kleebi pilt klahviga `⌘V` vestlusesse. Ja kui ta ütleb, et valmis, lase tal tehtu ka videole võtta.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Nädalakalender, millele on joonistatud kaks noolt. Lühike punane osutab sündmusele Design review ja pikk sinine kaardub Farmers marketist mööda üles päevani Launch day.",
+			"caption": "Kasuta kaht värvi ja „nihuta punane, sinine jäta paika“ ongi terve sõnum."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Mida talle näidata ja mida paluda",
+				"body": [
+					{
+						"list": [
+							"**Ta muutis valet asja.** Vajuta `A` ja [tõmba nool](features/arrow) selleni, mida mõtlesid. [Kogu käik](use/show-your-agent) mahub nelja sammu.",
+							"**Kaks asja on valesti, aga üks kannatab oodata.** Vajuta `R`, tõmba kiirema asja ümber [ristkülik](features/markup), vajuta `T` ja kirjuta selle kõrvale „see enne“.",
+							"**Pildil on klient.** Enne kopeerimist [kata nimi](features/pixelate) klahviga `B`, sest see, mida kleebid, jõuab ka mudelini. Parooli ära võta üldse kasti sisse.",
+							"**Ta ütleb, et valmis.** Küsi videot. Ta klõpsab muudatuse su veebirakenduses läbi ja [paneb klipi pull requesti](use/pull-request-demo).",
+							"**Tiim kommenteeris klippi.** Agent oskab [kommentaarid läbi lugeda, lehe ära parandada ja vastata](use/agent-answers-comments). Lase tal vastused enne sulle näidata.",
+							"**Lindistasid ise midagi ja see tuli liiga pikk.** Ütle agendile, [mida välja lõigata](use/agent-edits-your-video), ja vaata, kuidas lõiked avatud redaktorisse ilmuvad."
+						]
+					}
+				]
+			},
+			{
+				"id": "words",
+				"title": "Mida pildi alla kirjutada",
+				"body": [
+					"Nool näitab, kus, aga mida teha, pead ikka ise ütlema. Piisab, kui kirjutad „tee see siniseks“, sest agent näeb, mida sa mõtled. „Paranda see ära“ puhul peab ta arvama, mis sind häirib.",
+					"Jäta koha ümber veidi lehte nähtavale. Pealkiri või silt annab agendile midagi, mida su koodist otsida.",
+					"Kui jutt on menüüst, mis mujale klõpsates sulgub, ava enne menüü ja vajuta alles siis kiirklahvi. Ekraan külmub [nii, et menüü jääb lahti](guides/how-to-screenshot-an-open-menu-on-mac).",
+					"Kui veateadet saab kopeerida, kleebi see tekstina ja tervikuna. Pilt jäta selle jaoks, mida kopeerida ei saa."
+				]
+			},
+			{
+				"id": "film",
+				"title": "Kui kaamera on agendi käes",
+				"body": [
+					"Grip on [MCP-server](glossary/mcp-server), nii et agent saab seda kasutada nagu oma teisi tööriistu. [Claude Code’ile](agents/claude-code) lisad selle ühe reaga:",
+					{
+						"code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp"
+					},
+					"[Codexil](agents/codex) on samasugune rida. [Grok Build](agents/cursor) (endise nimega Cursor) ja [Devin Desktop](agents/windsurf) (endise nimega Windsurf) tahavad paari rida JSON-i. Kui su agent saab kasutada ainult kesta, on samad tööriistad olemas [käsul `grip`](features/automation).",
+					"Siis palu: „Lindista Gripiga uus kutsevorm ja pane link pull requesti.“ Agent [kirjutab sammud üles](features/agent-demos) ja Grip lindistab need aknas, mida sa ei näe, nii et saad edasi töötada. Saad MP4 ja GIF-i ning, kui Grip on sisse logitud, ka lingi.",
+					"Kui demole kulub üle 45 sekundi, saab agent vastuseks `running` ja peab uuesti küsima. Kui ta tuleb tagasi ilma videota, ütle, et küsiks uuesti.",
+					"Lase tal sammud ka su repositooriumi salvestada. Pärast järgmist ümberkujundust [käivitad selle faili ise](use/refresh-a-demo) ja agenti pole vaja."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mida tasub enne Gripi kasutamist teada",
+				"body": [
+					"Grip ei näita agendile su ekraani. See lindistab talle veebilehti ja ülejäänu kleebid sina. Maci rakenduse, terminali või telefoni puhul vajutad nuppu „Lindista“ ise.",
+					"Kui agendi Gripiga ühendad, pääseb ta ligi ka lindistustele, mis sul Gripis juba on. Sealt loetud sõnad ja kaadrid [jõuavad tema mudelini](features/agent-editing).",
+					"Iga demo algab välja logituna. Kui su rakendus tahab sisselogimist, anna agendile testkonto.",
+					"Diffi pead ikka ise lugema. Klipp ütleb, kas seda tasub juba lugeda.",
+					"Ja lingid aeguvad. Need lakkavad töötamast 90 päeva pärast ja kuni Grip on varajase ligipääsu faasis, saad 25 üleslaadimist kuus. Väikese muudatuse jaoks sobib ka GIF."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Milliste agentidega see töötab?",
+				"answer": "Ekraanipildiga töötab iga agent, millele saab pildi kleepida. Terminalis võib klahv olla `Ctrl+V`, nagu [Claude Code’is](agents/claude-code). Lindistamiseks ja lõikamiseks sobib iga agent, mis toetab MCP-d või oskab kestakäsku käivitada. [Sellel lehel](agents) on igaühe seadistus."
+			},
+			{
+				"question": "Kas see küsib minult enne lindistamist luba?",
+				"answer": "Grip ei küsi. Aga rakendus, milles su agent töötab, võib enne Gripi kutsumist luba küsida. Klõpsud on päris, nii et vaata enne nõustumist aadressi."
+			},
+			{
+				"question": "Kas mul on kontot vaja?",
+				"answer": "Ainult linkide jaoks on vaja. Grip on tasuta, ka tööl, ja vajab Apple siliconiga Maci ning macOS 15 või uuemat. Agendi hinna määrab selle tegija."
+			}
+		],
+		"related": [
+			"use/show-your-agent",
+			"features/agent-demos",
+			"agents"
+		]
+	},
+	"developers": {
+		"title": "Arendajatele",
+		"description": "Ekraanisalvesti ja ekraanipildid arendajale ja programmeerijale Macis. Lindista koodidemo, viga või pull request ja kleebi see kohale.",
+		"lede": "Oled pull requesti kirjelduses kolmanda lõigu juures ja seletad ikka veel, millisest rippmenüüst on jutt. Video sellest kestaks neli sekundit. Gripiga vajutad kiirklahvi, lohistad ala, avad rippmenüü ja kleebid klipi lõikude asemele. Ülejäänud leht räägib sellest, milline fail kuhu läheb.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "capture",
+			"alt": "Veebirakendus on Gripi jäädvustuskihi all külmutatud. Punane ristkülik märgib vormivälja, märkmega nool osutab nupule Create project ja ala kõrval on tulp joonistustööriistu.",
+			"caption": "Ekraan on siin külmutatud ja midagi pole veel kopeeritud. Kõigepealt joonistad."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Mida lindistada ja kuhu see panna",
+				"body": [
+					"Selle kõige jaoks on [üks kiirklahv](features/one-shortcut) ja selleks võib olla juba tuttav `⇧⌘5`. Lohista ala ja vajuta siis pildi jaoks `⌘C` või video jaoks `↩︎`. Sama kiirklahv lõpetab lindistuse.",
+					{
+						"list": [
+							"**Viga kellegi teise koodis.** Laadi leht uuesti ja [aja see kaamera ees katki](use/bug-report). Klõpsa ekraanile ilmunud kaardil **Kopeeri** ja kleebi MP4 piletisse.",
+							"**Suur pull request.** Lülita mikrofon sisse, ava diff ja [mine otse olulise faili juurde](use/pull-request-walkthrough). `⌥⇧⌘D` annab pliiatsi, millega reale ring ümber tõmmata.",
+							"**README.** Väike aken, suur kiri, käivita käsk ja klõpsa **GIF**. [Fail](features/gif-export) jääb alla 10 MB ja [siin on kogu käik](use/readme-gif) koos Markdowni reaga.",
+							"**Vale sõnaga nupp.** Selleks piisab ekraanipildist. `A` tõmbab nupu juurde [noole](features/arrow) ja `T` kirjutab õige sõna kõrvale."
+						]
+					}
+				]
+			},
+			{
+				"id": "keys",
+				"title": "Mida teised näevad, kui sa koodid",
+				"body": [
+					"Su kiirklahvid ilmuvad videosse [klahvinuppudena](features/keystrokes), kui oled Gripile andnud loa System & App Protection Override (enne macOS 27 nimega Accessibility, enne versiooni 27.3 nimega Device Control and Data Access). Ava fail klahviga `⌘P` ja keegi ei pea küsima, kuidas sa seda tegid. Trükkimisel klahvinuppe ei teki ja ka üksik täht loeb trükkimiseks. Kui näitad Vimi, näeb vaataja tihti klahvi `Esc` ja suurt muud midagi.",
+					"Aeglase buildi puhul vajuta redaktoris `C` selle alguses ja `C` lõpus. Paremklõpsa sellel klipil ja pane [Kiirus](features/speed) peale 8×. Kahest minutist edenemisribast saab viisteist sekundit.",
+					"Enne kui midagi saadad, vaata, ega pildil pole terminali, kus on token. Ekraanipildil [pikseldab selle](features/pixelate) `B`. Videos [paned sellele redaktoris maski](features/video-blur). Ja token vaheta igal juhul ära."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Demo, mille peaks uuesti lindistama",
+				"body": [
+					"Kui su rakendus on veebileht, võivad klõpsud elada repositooriumis. Kirjuta aadress ja sammud JSON-faili, pane [käsk `grip`](features/automation) oma `PATH`-i ja see lindistab lehte aknas, mida sa ei näegi.",
+					{
+						"code": "grip record_demo < demos/invite.json"
+					},
+					"Saad MP4 ja GIF-i. Kui keegi on nupu ümber nimetanud, jääb käik seisma ja ütleb, millise sammu juures. [Selles juhendis](guides/how-to-record-a-web-demo-from-the-terminal) on seadistus kirjas. Või lase sammud kirjutada [oma agendil](features/agent-demos), sest tema ju selle nupu tegigi, ja [panna video pull requesti](use/pull-request-demo)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mille pead ikka kirja panema",
+				"body": [
+					"Grip lindistab ekraani, klõpsud ja klahvid. Konsool ja vaheleht Network sinna ei jõua, kui need pole ala sees avatud. Kleebi stack trace ka tekstina, sest videost ei saa keegi reanumbrit kopeerida.",
+					"Vaata enne pull requestile video lisamist selle suurust. **Kopeeri** lubab ainult, et fail jääb alla 20 MB, aga GitHubi tasuta paketis olevas repositooriumis on [piir 10](guides/github-pull-request-video-size). Redaktorist eksportides saad [määrata 10](features/file-size).",
+					"Ja jagatud link on selle nädala ülevaatuse jaoks. See lakkab töötamast 90 päeva pärast. Su commiti sõnum ei aegu, nii et põhjus kirjuta sinna."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kas saan seda käivitada Raycastist või skriptist?",
+				"answer": "Jah. `open \"grip://record?mode=window\"` avab valija ja lindistamise käivitad ise. Skript ei saa panna Gripi su selja taga ekraani lindistama. [Raycasti seadistus on siin](guides/how-to-start-a-screen-recording-from-raycast)."
+			},
+			{
+				"question": "Kas mu kood laaditakse üles?",
+				"answer": "Ainult siis, kui sina või sinu ühendatud agent teeb lingi. Lindistamine, töötlemine ja eksport toimuvad sinu Macis ja **Kopeeri** paneb faili lõikelauale."
+			},
+			{
+				"question": "Kas ma saan selle ise kompileerida?",
+				"answer": "Jah. Kood on [GitHubis](https://github.com/bestboystudio/grip) AGPL-3.0 litsentsi all ja vaja läheb Node 24, Rusti ja Xcode’i käsurea tööriistu. Valmis rakendus on samuti tasuta, ka tööl. Mõlemal juhul on vaja Apple siliconiga Maci ja macOS 15 või uuemat."
+			}
+		],
+		"related": [
+			"use/pull-request-walkthrough",
+			"features/automation",
+			"guides/github-pull-request-video-size"
+		]
+	},
+	"founders": {
+		"title": "Sooloettevõtjatele",
+		"description": "Tasuta ekraanisalvesti Macile sooloarendajale ja idufirmale. Tee demovideo, maandumislehe korduv klipp ja klienditoe video ise, ilma disainerita.",
+		"lede": "Esmaspäevast oled ka videoosakond. Keegi ei küsinud, kas sa seda tahad. Maandumislehel on demo koha peal hall kast ja sa oled selle ümber juba nädala tiirutanud. Lindista oma toode üks kord nii, nagu näitaksid seda sõbrale, ja lase suumidel klõpse jälgida. Grip on tasuta, nii et vähemalt arvet pole vaja arhiveerida.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Leht juurutuste loendiga. Kursor liugleb nupule Deploy, vaade suumib klõpsu ajaks sisse ja loendi ülaosas olev uus build läheb olekust Building olekusse Ready.",
+			"caption": "Viis sekundit sellest, kuidas keegi toodet kasutab. Automaatsuum oli sees, nii et seda suumi ei paigutanud keegi käsitsi."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Mida esimesena teha",
+				"body": [
+					"Alusta hallist kastist, sest seda nähakse iga päev. Tee oma rakenduses üks asi ja lõpeta samal vaatel, kust alustasid, et [klipp saaks lõputult korduda](use/landing-page-loop). Kui see tundub paljas, pane vahekaardil Taust selle ümber [MacBooki raam](features/device-frames).",
+					"Siis lanseerimisvideo. Lülita seadetes sisse [automaatsuum](features/auto-zoom), sest vaikimisi on see väljas. Tee läbi see üks asi, mille jaoks su toode on, ja räägi klõpsamise ajal. [Siin on sammud](use/launch-video) esimesest klõpsust failini.",
+					"Järgmine pole üldse turundus. Keegi kirjutab ja küsib, kus on eksport, ja sa oled sellele juba vastanud. Lindista ennast seda tegemas, klõpsa kaardil **Kopeeri** ja [kleebi video vastusesse](use/answer-a-ticket). Redaktorit selleks avama ei pea.",
+					"Nädalal, mil midagi välja ei tule, on [üks ekraanipilt tehtust](use/post-your-progress) juba postitus."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Et kõik näeks välja nagu ühelt firmalt",
+				"body": [
+					"Need videod valmivad mitmekuiste vahedega ja kolmanda juures ei mäleta sa enam, mis sinine see oli. Kui esimene näeb õige välja, ava vahekaart Eelsätted ja klõpsa **Salvesta praegune kujundus**. Vali uue eelsätte kõrval ⋯-menüüst **Kasuta uutel lindistustel**. Järgmine video algab sama [taustapildi, nurkade ja varjuga](features/backgrounds).",
+					"Kui voog tahab ruudukujulist või püstist videot, [ekspordi sama lindistus selles kujus](use/one-take-every-feed). Pilt [järgib su kursorit](features/every-format) ja laia lindistuse küljed jäävad kaadrist välja. Kui vaataja peab nägema kogu akent, klõpsa **Kadreeri**, vali kuju ja siis **Mahuta**. Püstises videos läheb aken väikeseks, nii et kui seal on peen kiri, postita lai versioon."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Millal on vaja teist rakendust või inimest",
+				"body": [
+					"Gripis pole vahetiitreid, muusikat kaasas ei ole ja kaht lindistust see üheks ei ühenda. Kui tahad, et kõigepealt oleks mustal ekraanil logo, lisa see hiljem iMovie’s.",
+					"Mida rääkida, seda ei oska see sulle ka öelda. Kui kõik, kellele oled toodet näidanud, küsivad sama asja, alusta videot vastusega.",
+					"Ja ära ehita oma saiti [jagamislinkidele](features/share-links). Need on tasuta, kuni Grip on varajase ligipääsu faasis, aga saad 25 üleslaadimist kuus ja iga link lakkab töötamast 90 päeva pärast. Majuta MP4 ise. Lingid sobivad investorile, kellele on vaja [selle kuu numbrid lahti seletada](use/walk-investors-through-numbers)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kas see on ka firmale tasuta?",
+				"answer": "Jah, see on tasuta ka äriliseks kasutamiseks. Tellimust ja vesimärki pole ning kontot on vaja ainult lingi tegemiseks. Vaja on Apple siliconiga Maci ja macOS 15 või uuemat. [Selles juhendis](guides/free-screen-recorders-mac) on Maci tasuta salvestid kõrvuti võrreldud."
+			},
+			{
+				"question": "Mu toode on iPhone’i rakendus. Kas see töötab?",
+				"answer": "Jah, kaabli abil. Lindistad telefoni enda ekraani ja [paned hiljem selle ümber iPhone’i raami](use/show-your-iphone-app). Telefon ei ütle Macile, kuhu sa puudutad, nii et suumid lisad käsitsi."
+			},
+			{
+				"question": "Pole kunagi videot töödelnud. Kust alustada?",
+				"answer": "Alusta otstest. Lohista klipi algus sinna, kus midagi toimuma hakkab, ja tee sama teises otsas. Kui keskel tuli mõni lause valesti välja, [kustuta see transkriptsioonis](features/edit-by-transcript). `⌘Z` võtab iga sammu tagasi."
+			}
+		],
+		"related": [
+			"use/launch-video",
+			"use/landing-page-loop",
+			"guides/free-screen-recorders-mac"
+		]
+	},
+	"designers": {
+		"title": "Disaineritele",
+		"description": "Maci ekraanisalvesti disaineritele. Lindista prototüübi ülevaade, saa tagasisidet otse videole ja mõõda ära vahe, mis tuli valesti.",
+		"lede": "„Kas saaks seda silmatorkavamaks teha?“ See on ainus kommentaar vaate all, mida oled terve pärastlõuna piksli haaval kohendanud. Sellist asja kirjutamast sa kedagi ei peata. Küll aga saad saata neile prototüübi video, kus kommentaar käib ühe sekundi kohta ja võib näidata täpset kohta. Siis tead vähemalt, mis on see „see“.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Akna ümber tõmmatakse jäädvustusala. Ümmargune luup suurendab akna nurka ja sinised jooned näitavad, mitu pikslit jääb akna ja ala servade vahele.",
+			"caption": "Lohistamise ajal loevad sinised jooned akna ümber olevat ruumi. Kui hoiad `⇧` all, tulevad mõlemad küljed võrdsed."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Prototüübist buildini",
+				"body": [
+					"Kui tahad arvamust kuulda, lindista, kuidas prototüüpi läbi käid, mikrofon sees. Kohas, milles sa kindel pole, vajuta `⌥⇧⌘D`, [tõmba sellele ring ümber](features/draw-while-recording) ja esita küsimus. Siis klõpsa kaardil **Link** ja saada [link](features/share-links) teistele. [Sellel lehel](use/design-review) on mõned küsimused, mis töötavad paremini kui „mis arvad?“.",
+					"Kui build tuleb tagasi ja mõni kaart vaates istub liiga kõrgel, mõõda see ära. Vajuta kiirklahvi, lohista ala ja tõmba selle serv üle vahe. [Sinine joon](features/exact-area) loeb pikslid üle. Retina ekraanil [jaga arv kahega](use/prove-a-layout-gap), enne kui võrdled seda disainifailiga. Kirjuta see klahviga `T` vahe kõrvale, vajuta `⌘C` ja kleebi pilt piletisse.",
+					"Kui seda vaadet veel pole ja olete kõik kõnes, vajuta esitlusrežiimis `2` ja [visanda see tühjale tahvlile](use/sketch-on-a-blank-board)."
+				]
+			},
+			{
+				"id": "motion",
+				"title": "Kui jutt on liikumisest",
+				"body": [
+					"Küsisid menüüd, mis kohale jõudes hoo maha võtab. Tulemus näeb vale välja ja on läbi enne, kui oskad öelda, miks. Lindista menüü avanemine, kärbi klipp sellele poolele sekundile ja [mängi seda kiirusega 0.25×](use/catch-a-glitch). Nüüd näete mõlemad, kas menüü aeglustub või jääb järsult seisma.",
+					"Tee sama oma prototüübiga ja pane mõlemad klipid ühte piletisse."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Slaididele ja portfooliosse",
+				"body": [
+					"Püstine ristkülik slaidil võib olla mis iganes. Vali pärast lindistamist jaotises [Seadme raam](features/device-frames) iPhone ja [ongi telefon](use/show-your-iphone-app). Olemas on ka iPad ja MacBook ning nende taha saad panna [oma taustapildi](features/backgrounds).",
+					"Kui prototüüp töötab päris telefonis, [ühenda see kaabliga](features/record-iphone) ja lindista ekraani otse sealt. Brauseriaknas hästi loetav tekst võib telefonis olla pisike ja nii näeb seda ka klient."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mis jääb disainitööriista",
+				"body": [
+					"Et teada saada, kas inimesed leiavad menüü üles, anna neile prototüüp ja vaata pealt. Video näitab ainult, et sina leiad.",
+					"Grip loeb seda, mis on ekraanil, ja su faili pole see kunagi näinud. See ütleb 12, aga et peaks olema 16, pead sina teadma.",
+					"Raamid on otse eestvaates ja igast seadmest on üks mudel. Viltu hõljuva sülearvuti jaoks on vaja 3D-tööriista. Ja pliiats, millega lindistamise ajal joonistad, on punane. Redaktoris saad kõik jooned peita, aga üht ringi eraldi välja võtta ei saa."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kas värvid on õiged?",
+				"answer": "Klahviga `⌘C` kopeeritud ekraanipildil on küll. See säilitab Display P3 värvid, mida su Mac näitab. Video on sRGB-s ja sRGB-s on ka redaktoris üles vuntsitud ekraanipilt, nii et värviruumist välja jääv rõhuvärv kaotab veidi säravust. GIF-i kaadris on kõige rohkem 256 värvi, nii et ära hinda selle järgi gradienti."
+			},
+			{
+				"question": "Kas kliendil on kommenteerimiseks kontot vaja?",
+				"answer": "Ei ole. Ta avab lingi brauseris ja kirjutab. Uue lindistuse puhul teeb kaart lingi, mille saab avada igaüks, kellel see on. Kui seda peab nägema ainult klient, klõpsa **Töötle** ja tee nupu **Jaga** alt [privaatne link](use/send-a-private-link)."
+			},
+			{
+				"question": "Kas see töötab minu disainitööriistaga?",
+				"answer": "Töötab küll, sest see lindistab ekraani ja pole tähtis, mis rakendus seal on. Samal põhjusel ei oska see su kihte lugeda ega faili kommentaari lisada. See on tasuta, ka tööl, ja vajab Apple siliconiga Maci ning macOS 15 või uuemat."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"use/prove-a-layout-gap",
+			"features/device-frames"
+		]
+	},
+	"product-managers": {
+		"title": "Tootejuhtidele",
+		"description": "Maci ekraanisalvesti tootejuhtidele. Lindista funktsiooni ülevaade, joonista muudatused peale ja kui see valmib, tee tooteuuendusest video.",
+		"lede": "Siiani on funktsioon linastunud ühe korra. See toimus sinu peas ja läks suurepäraselt. Kõik teised said pileti. Ava voog nii, nagu see praegu töötab, lindista, kuidas selle läbi käid, ja joonista peale, mis peaks olema teisiti. See on ehitajatele. Kui funktsioon valmib, lindistad päris versiooni neile, kes selle eest maksavad.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Gripi redaktoris avatud lindistus. Vasakul on transkriptsioonis kolm parasiitsõna läbi kriipsutatud, paremal näitab eelvaade nupu kohal luupi ja all jookseb ajajoon.",
+			"caption": "Ülevaade redaktoris. Läbikriipsutatud sõnu pole ka videos."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Ehitajatele",
+				"body": [
+					"Pane klipp [spetsifikatsiooni algusesse](use/show-the-flow-you-want), punktide ette. Lindistamise ajal annab `⌥⇧⌘D` sulle [punase pliiatsi](features/draw-while-recording). Tõmba eemaldatav samm läbi ja ütle, mis selle asemele tuleb.",
+					"Siis käi see uuesti läbi kliendina, kes jätab mõne välja tühjaks. Piletites kipub ta ununema.",
+					"Kui uus vaade on alles traatmudel, pole midagi lindistada. Vajuta kiirklahvi, lohista üle selle ja [kirjuta pildile](features/markup) klahviga `T`."
+				]
+			},
+			{
+				"id": "customers",
+				"title": "Neile, kes selle eest maksavad",
+				"body": [
+					"„Kiiremad filtrid“, ütleb väljalaskemärge. Lindista, kuidas keegi filtreerib, kärbi klipp [hetkeni, mil see töötab](use/changelog-clip), ja pane see rea kõrvale. See on ka hea vastus kliendile, kes seda kevadel küsis.",
+					"Mõnikord on uudis üksainus arv suures tabelis. Vajuta redaktoris `Z` ja pane Tüüp peale [Luup](features/glass-loupe). See arv läheb suuremaks, aga ümbritsev tabel jääb paika, nii et vaataja näeb, millise reaga on tegu."
+				]
+			},
+			{
+				"id": "cut",
+				"title": "Kui jutustasid liiga kaua",
+				"body": [
+					"Pidi tulema kolm minutit, aga tuli üheksa, sest vastasid aina küsimustele, mida keegi ei küsinud. Klõpsa kaardil **Töötle**, ava [vahekaart Transkriptsioon](features/edit-by-transcript) ja klõpsa **Transkribeeri**. Nüüd saad [videot lugedes lõigata](use/cut-the-rambling): vali lause, vajuta `Delete` ja see osa videost on läinud.",
+					"**Eemalda parasiitsõnad** leiab ingliskeelsed „um“-id ja **Lõika välja** võtab need ära. Grip leiab parasiitsõnu 14 keeles, eesti keelt nende hulgas pole, nii et eestikeelsed lõikad transkriptsioonis ise välja. Esimese transkriptsiooni ajal laaditakse alla umbes 670 MB suurune kõnemudel, nii et ära proovi seda esimest korda viis minutit enne ülevaatust."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mida video sinu eest ei tee",
+				"body": [
+					"Loetelu jäta alles. „Kuni 50 rida“ ei leia keegi videot kerides, nii et arvud ja nupu tekstid peavad olema spetsifikatsioonis.",
+					"Kui müük ja arendus tahavad vastupidiseid asju, klipp seda ei lahenda. Kutsu nad kõnele ja [joonista jagatud ekraanile](use/draw-on-a-call), kuni nad räägivad.",
+					"Ja sa ei saa teada, kes vaatas. [Link](features/share-links) loeb vaatamisi ilma nimedeta. Kui pead teadma, kas keegi konkreetne on seda näinud, küsi temalt."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kas kogu tiimil on Maci vaja?",
+				"answer": "Ainult neil on vaja, kes lindistavad, ja see peab olema Apple siliconiga ning macOS 15 või uuemaga. Grip on neile kõigile tasuta, ka tööl. Kõik teised avavad lingi brauseris. Seal saavad nad kommenteerida ilma kontota."
+			},
+			{
+				"question": "Kas saan juba saadetud lingi taga oleva video välja vahetada?",
+				"answer": "Ise lindistatud video puhul ei saa. Uus versioon saab uue lingi. Kui [demo lindistas su agent](features/agent-demos), saab ta [kommentaarid läbi töötada](use/agent-answers-comments) ja panna järgmise versiooni vana lingi taha."
+			},
+			{
+				"question": "Funktsioon pole veel välja kuulutatud. Kas link on piisavalt turvaline?",
+				"answer": "Uue lindistuse puhul teeb kaart lingi, mille saab avada igaüks, kellel see on. Redaktoris saad nupu **Jaga** alt teha [privaatse lingi](use/send-a-private-link), mis avaneb su tiimile ja neile, kellele selle saadad. Video laaditakse ikka üles aadressile bestboy.dev. Kui sedagi on liiast, ekspordi MP4 ja pane see sinna, kus su spetsifikatsioonid on."
+			}
+		],
+		"related": [
+			"use/show-the-flow-you-want",
+			"use/changelog-clip",
+			"features/edit-by-transcript"
+		]
+	},
+	"qa": {
+		"title": "Testijatele",
+		"description": "Vea lindistamise tööriist testijale Macis. Lindista ekraan koos klõpsude ja klahvidega või märgista veateate ekraanipilt ja kleebi see piletisse.",
+		"lede": "Pilet on jälle sinu veerus ja sellel seisab „minul töötab“. Proovid igaks juhuks uuesti. Määrad filtri, lähed tagasi, määrad uuesti ja loend on tühi. Selleks läks kuus sekundit. Lindista need kuus sekundit Gripiga koos iga klõpsuga ja kleebi kommentaari alla. „Minul töötab“ on raske kirjutada video alla, kus see ei tööta.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Keegi lohistab akna ümber ala, hoides kinni selle nurgast. Kui ta hoiab all klahvi Shift, ilmub pildi alaserva Shift-klahvinupp, mis kaob, kui ta klahvi lahti laseb.",
+			"caption": "Pildi all on `⇧` sellepärast, et keegi hoidis seda klahvi all. Piletis on just see samm, mis kipub kahe silma vahele jääma."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Milline viga mida vajab",
+				"body": [
+					{
+						"table": {
+							"head": [
+								"Viga",
+								"Mida piletisse panna"
+							],
+							"rows": [
+								[
+									"Selleni jõudmiseks on neli sammu",
+									"[Video, mis algab puhtalt lehelt](use/bug-report)"
+								],
+								[
+									"Klahvi peab all hoidma",
+									"[Klahv ekraanil](use/show-the-keys-that-break-it) klõpsu kõrval"
+								],
+								[
+									"Vilksatab ja ongi kadunud",
+									"[Sama pool sekundit kiirusega 0.25×](use/catch-a-glitch)"
+								],
+								[
+									"Neli pikslit nihkes",
+									"[Ekraanipilt, millel on see arv](use/prove-a-layout-gap)"
+								],
+								[
+									"Juhtub ainult telefonis",
+									"[iPhone’i enda ekraan](use/iphone-bug), kaabli kaudu"
+								],
+								[
+									"See on kliendi kontol",
+									"Ükskõik milline neist, [nimi kinni kaetud](use/hide-customer-data)"
+								]
+							]
+						}
+					},
+					"Neli pikslit loeb sulle [sinine joon](features/exact-area), kui ala lohistad. Kui vea juurde jõudmine võtab minuteid, jäta tee sinna alles ja [näita seda kiirusega 8×](features/speed).",
+					"[Klõpsud](features/click-effects) on videos näha juba esimesest lindistusest. [Klahvid](features/keystrokes) ilmuvad alles siis, kui oled Gripile andnud loa System & App Protection Override (enne macOS 27 nimega Accessibility, enne versiooni 27.3 nimega Device Control and Data Access), nii et tee see kohe esimesel päeval. Kui luba oli lindistamise ajal väljas, pole selles lindistuses klahve, mida tagasi tuua."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Kui parandus jõuab kohale",
+				"body": [
+					"Otsi oma esimene lindistus menüüribalt jaotisest **Viimatised**, kus on alles viimased sada ekraanipilti ja lindistust. Vaata see korra üle, et teha samad sammud samas järjekorras, ja lindista siis uuesti. Nüüd on piletis enne ja pärast.",
+					"Kui tegu on veebilehega, ei pea sa iga kord ise klõpsama. [Käsk `grip`](features/automation) lindistab lehte sammude loendi järgi ja katkestab veaga, kui mõnda nuppu pole. Testikomplekt see siiski pole. See teab, et sai klõpsata. Kas summa on õige, pead ikka ise vaatama."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mida Grip kinni ei püüa",
+				"body": [
+					"Gripis on ainult see, mis juhtus pärast lindistamise alustamist. Kui viga ilmub kord päevas, pane lindistus käima, tee tavaline ring ja [lõika ülejäänu ära](features/keyboard-timeline). Hoia kettal silm peal. Grip hoiatab, kui ruumi jääb väheks, ja alla 1 GB vaba ruumiga see ei alusta.",
+					"Grip ei pane kirja buildi numbrit, brauserit ega konsooli logi ning piletit see ei koosta. Video kleebid ja need andmed kirjutad ise.",
+					"Lisaks vajab Grip Apple siliconiga Maci ja macOS 15 või uuemat. See lindistab seda Maci või [kaabliga ühendatud iPhone’i või iPadi](features/record-iphone). Windowsi või Androidi vea jaoks on vaja teist salvestit."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kas Jira võtab faili vastu?",
+				"answer": "Võtab küll: **Kopeeri** annab MP4, mis on alla 20 MB, ja Jira võtab vastu kuni 1 GB, kui administraator pole seda muutnud. [Sellel lehel](guides/jira-video-size) on täpsemad andmed."
+			},
+			{
+				"question": "Kas mu testparool satub videosse?",
+				"answer": "Klahvinuppudena see sinna ei satu ja paroolivälja kirjutatut Grip ei salvesta. Muu trükitud tekst jääb sinu Macis projekti alles. Nii et lisa MP4 ja projekti ära saada."
+			},
+			{
+				"question": "Kas saan selle meie testiplaani panna?",
+				"answer": "Jah. Link `grip://record?mode=window` avab valija, nii et testija ei pea teadma, millist režiimi valida. Lindistamise alustab ta ikka ise ja Grip peab tal Macis olemas olema. See on kõigile tasuta, ka tööl."
+			}
+		],
+		"related": [
+			"use/bug-report",
+			"use/catch-a-glitch",
+			"guides/jira-video-size"
+		]
+	},
+	"open-source-maintainers": {
+		"title": "Avatud lähtekoodi hooldajatele",
+		"description": "Lindista Macis demo oma GitHubi projektist ja pane see GIF-ina README-sse. Hooldajate ekraanisalvesti, mis on ise avatud lähtekoodiga.",
+		"lede": "Su tööriist prindib kogu sõltuvuspuu värviliselt, rasked paketid punasega. README-s on kirjas „CLI sõltuvuste uurimiseks“. Et keegi saaks teada, kui mõnus see on, peab ta selle enne paigaldama. Või siis vaatab pealt, kuidas see töötab. Lindista kümme sekundit oma terminali ja pane GIF paigalduskäsu kohale. Salvesti on samuti avatud lähtekoodiga.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Demo Gripi enda README-st. Kursor liigub nupule Deploy ja vajutab seda, vaade liigub kaasa ja loendi ülaosas olev build läheb olekust Building olekusse Ready, enne kui vaade uuesti välja suumib.",
+			"caption": "See on meie enda README alguses olev lindistus. See kestab viis sekundit ja lõpeb seal, kus algab, nii et see kordub lõputult."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Kus pilt säästab kirjutamist",
+				"body": [
+					"Alusta README-st. Tee terminal väikeseks ja kiri suureks, käivita tööriist korra ja klõpsa kaardil **GIF**. [Fail jääb alla 10 MB](features/gif-export), mis ongi [GitHubi piir](guides/github-readme-video-size) lisatavale pildile. [README lehel](use/readme-gif) on iga samm kirjas kuni Markdowni reani.",
+					"Siis küsimus, mis tuleb aina uue piletina tagasi. Keegi ei leia seadet, aga sina tead täpselt, kus see on. Vajuta kiirklahvi, lohista ala ja tõmba klahviga `A` nool selleni. [Tekstil ja ristkülikul](features/markup) on samuti kummalgi oma klahv. `⌘C` kopeerib pildi ja sa kleebid selle kommentaari. Järgmine kord pane link sellele kommentaarile.",
+					"Vali väljalaskemärkmetest muudatus, mida oli küsitud, ja [näita just seda](use/changelog-clip). Sõltuvuste uuendused võivad jääda tekstiks.",
+					"Pilte võid ka teistelt küsida. Lisa pull requesti malli rida: „Kui see muudab midagi ekraanil, lisa lindistus.“ Pole tähtis, millise rakendusega see tehakse."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Hoia demo koodi kõrval",
+				"body": [
+					"Kui su projekt on veebirakendus, võib demo olla repositooriumis failina. Selles on kirjas leht ja klõpsud ning [käsk `grip`](features/automation) lindistab selle.",
+					{
+						"code": "grip record_demo < demos/quickstart.json"
+					},
+					"Kui tööriistariba kolib, käivita see uuesti ja commiti uus GIF. [Siin on, mis faili läheb](use/refresh-a-demo). Su agent oskab selle ka [kirja panna ja lindistada](features/agent-demos). Käsurea tööriista või Maci rakenduse lindistad ikka käsitsi."
+				]
+			},
+			{
+				"id": "license",
+				"title": "Meie pool avatud lähtekoodist",
+				"body": [
+					"Grip on [GitHubis](https://github.com/bestboystudio/grip) AGPL-3.0 litsentsi all, nii et saad koodi lugeda, kompileerida ja forkida. Litsents ei hõlma nimesid Grip ja Bestboy ega nende logosid, nii et fork vajab oma nime.",
+					"Väljastpoolt me pull requeste vastu ei võta. Kui see välistab sinu jaoks Gripi, on parem seda kohe teada ja [selles juhendis](guides/open-source-screen-recorders-mac) on teised Maci avatud lähtekoodiga salvestid. Pileteid saab avada ja me tahame väga kuulda suumist, mis maandub vales kohas."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kes seda kasutada ei saa",
+				"body": [
+					"Su kaastöölised Linuxis ja Windowsis. Grip vajab Apple siliconiga Maci ja macOS 15 või uuemat. Sama kehtib käsu kohta, mis tähendab, et Linuxi runner ei saa igal push’il su demot lindistada.",
+					"Ja jäta GIF-i alla ka tekst. Otsing ei leia seda, mis on pildil, ja GitHubis saab [liikuvad pildid välja lülitada](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kas Grip saadab andmeid koju?",
+				"answer": "Saadab loendureid, näiteks „lindistus lõppes“, aga mitte kunagi seda, mida lindistasid. Lülita see seadetes välja või määra `DO_NOT_TRACK=1`. Selle kood on failis `electron/usage.ts` ja [sellel lehel](features/private-by-design) on kirjas kõik muu, mis võrku läheb."
+			},
+			{
+				"question": "Kas GIF-il on vesimärk?",
+				"answer": "Ei ole. Selle tegemiseks pole ka kontot vaja ja see on tasuta ka siis, kui su projekt teenib raha."
+			},
+			{
+				"question": "Kas see peaks olema video, mitte GIF?",
+				"answer": "Kui sa seal räägid või see on üle minuti, siis jah. GIF-il pole heli ja see läheb kiiresti suureks. [Selles juhendis](guides/github-readme-video-size) on mõlema piirangud."
+			}
+		],
+		"related": [
+			"use/readme-gif",
+			"guides/open-source-screen-recorders-mac",
+			"guides/github-readme-video-size"
+		]
+	}
+}

@@ -1,0 +1,244 @@
+{
+	"color-banding": {
+		"title": "Spalvų juostuotumas (banding)",
+		"description": "Juostos ten, kur perėjimas turėtų būti sklandus. Kodėl jų atsiranda vaizdo įrašo tamsiuose gradientuose ir šešėliuose ir kaip jų atsikratyti.",
+		"lede": "Spalvų juostuotumas (banding) - tai kai sklandus perėjimas virsta juostomis. Matei jį tamsiame filme: kas nors nukreipia žibintuvėlį į sieną, ir aplink šviesą atsiranda žiedai.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Kodėl tavo gradiente yra juostų",
+				"body": [
+					"Daugumoje vaizdo įrašų tarp juodos ir baltos yra [220 šviesumo lygių](blog/why-gradients-break-into-rings). Tamsus fonas gali panaudoti dešimt iš jų. Ištempk tuos dešimt per 2\u00a0000 pikselių pločio ekraną, ir kiekvienas taps 200 pikselių juosta.",
+					"Šviesiuose fonuose laipteliai irgi yra, bet jų nematai. Tamsiame plote tas pats laiptelis - daug didesnis pokytis.",
+					"Juostos dažnai išlenda tik po eksportavimo. Redaktorius gali paslėpti laiptelius po labai smulkiu triukšmu. Eksportuojant reikia taupyti vietą, tad triukšmas išmetamas, ir juostos grįžta. Prieš skelbimą peržiūrėk galutinį failą, ne tik peržiūrą."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Kas padeda - programoje „Grip“ ir kitur",
+				"body": [
+					"Rinkis šviesesnį [foną](features/backgrounds) arba gradientą, kurio dvi spalvos labiau skiriasi. Tada lygių tenka daugiau, ir kiekviena juosta suplonėja.",
+					"Šešėliai elgiasi taip pat. Mūsiškis kažkada buvo platus ir blankus, ir jis suskilo į žiedus. Dabar jis siauras."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Juostos GIF faile",
+				"body": [
+					"Vaizdo įraše gali maišytis milijonai spalvų. GIF faile jų [daugiausia 256](glossary/gif-palette), tad perėjimas ten suyra daug greičiau."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ar didesnė bitų sparta tai ištaiso?",
+				"answer": "Nelabai. Kai bandėme, failas padidėjo kelis kartus, o juostos liko. Verčiau pakeisk gradientą."
+			}
+		],
+		"related": [
+			"blog/why-gradients-break-into-rings",
+			"features/backgrounds",
+			"glossary/gif-palette"
+		]
+	},
+	"display-p3": {
+		"title": "Display P3",
+		"description": "Platesnis nei sRGB spalvų rinkinys, sukurtas „Apple“. Kodėl raudona kito žmogaus ekrane atrodo blankesnė ir kas jai nutinka vaizdo įraše.",
+		"lede": "Display P3 - tai spalvų rinkinys, siekiantis toliau nei sRGB, įprastasis internete. Jei raudona tavo „Mac“ ekrane raudonesnė nei kolegos monitoriuje, priežastis gali būti ši. Tavo ekranas tą raudoną parodyti gali, o kolegos - ne.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Kada tai pastebi",
+				"body": [
+					"„Apple“ [jį sukūrė](https://developer.apple.com/documentation/coregraphics/cgcolorspace/displayp3), ir jis [maždaug 50 procentų didesnis už sRGB](https://webkit.org/blog/10042/wide-gamut-color-in-css-with-display-p3/). Visa papildoma erdvė - sodriose spalvose. Pilkas nustatymų puslapis abiejuose atrodo vienodai. Ryškiai žalias mygtukas - ne visada.",
+					"P3 paveikslėlis dar turi prierašą, kad jis yra P3. Kai kurios programos to prierašo neskaito. Jos rodo skaičius taip, lyg tai būtų sRGB, ir viskas atrodo kiek blankiau. Jei kur nors įklijuota ekrano nuotrauka praranda ryškumą, tikėtina, kad dėl to."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Ekrano nuotraukos ir vaizdo įrašai programoje „Grip“",
+				"body": [
+					"[Ekrano nuotrauka](features/one-shortcut) išlaiko Display P3, kaip ir „macOS“ padaryta. Nieko nustatinėti nereikia.",
+					"Vaizdo įrašas yra sRGB, tad labai sodri spalva pakeliui šiek tiek nublanksta. Jei kam nors reikia įvertinti tikslų atspalvį, kartu su vaizdo įrašu nusiųsk ekrano nuotrauką. O jei blankus atrodo visas vaizdo įrašas, ne tik sodrios spalvos, [tai jau kas kita](blog/why-screen-recordings-look-washed-out)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Display P3 ir LUT",
+				"body": [
+					"Display P3 pasako, kokias spalvas paveikslėlis gali turėti. [LUT](glossary/lut) keičia tas, kurias jis turi."
+				]
+			}
+		],
+		"related": [
+			"blog/why-screen-recordings-look-washed-out",
+			"features/one-shortcut",
+			"glossary/lut"
+		]
+	},
+	"lut": {
+		"title": "LUT",
+		"description": "Lentelė, kuri kiekvieną vaizdo spalvą pakeičia kita. Kas yra .cube failas ir kaip jį pritaikyti savo kamerai ekrano įraše.",
+		"lede": "LUT - tai lentelė, kuri kiekvienai vaizdo spalvai nurodo, kokią spalvą rodyti vietoj jos. Raidės reiškia „lookup table“ - atitikmenų lentelę. Ji veikia kaip šiltas filtras telefone: įeina balta, o išeina šiek tiek gelsva.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Kam ji ekrano įraše",
+				"body": [
+					"Ji skirta tavo veidui. Įrašinėji naktį prie šiltos lempos ir šalia švarios baltos programos atrodai oranžinis. Šaltesnis tonas priartina tave prie programos spalvų.",
+					"Paties ekrano neliesk. Tas spalvas kažkas pasirinko, ir žmonės turi jas matyti tokias, kokios yra.",
+					"Jei kas nors tau atsiuntė `.cube` failą, tai ir yra ta lentelė, išsaugota kaip tekstas. Daug jų skirta kameroms, kurios tyčia filmuoja pilkai ir blankiai. Įprastoje internetinėje kameroje jos gali būti gerokai per stiprios, tad pirma pažiūrėk į savo odą."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Kaip ją naudoti programoje „Grip“",
+				"body": [
+					{
+						"steps": [
+							"Atidaryk įrašą redaktoriuje ir eik į skirtuką „Kamera“.",
+							"Atverk „Spalva“ ir išbandyk „Šilta“, „Šalta“, „Sodri“, „Kino“ ar „Nespalvota“.",
+							"Jei turi savo failą, sąrašo gale spustelėk **Pasirinkti .cube LUT**."
+						]
+					},
+					"Keičiasi tik [tavo kamera](features/camera-layouts), daugiau niekas. Stiprumo slankiklio nėra. Jei tonas per stiprus, rinkis kitą arba grįžk prie „Natūrali“.",
+					"„Grip“ skaito 3D LUT. Jei ji sako, kad tavoji yra 1D, paprašyk to, kas ją atsiuntė, 3D versijos."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUT ir Display P3",
+				"body": [
+					"LUT keičia vaizdo spalvas. [Display P3](glossary/display-p3) pasako, kokias spalvas vaizdas apskritai gali turėti."
+				]
+			}
+		],
+		"related": [
+			"features/camera-layouts",
+			"glossary/display-p3",
+			"features/backgrounds"
+		]
+	},
+	"motion-blur": {
+		"title": "Judesio suliejimas (motion blur)",
+		"description": "Pėdsakas, kurį vaizde palieka greitas judesys. Kodėl be jo įrašytas kursorius tarsi šokinėja ir kur jį sustiprinti, susilpninti ar išjungti.",
+		"lede": "Kai kas nors juda, kol kamera fotografuoja, lieka išsiliejęs pėdsakas - tai ir yra judesio suliejimas. Pamojuok į internetinę kamerą ir sustabdyk vaizdą. Ranka - lyg dryžis, o leidžiant įrašą atrodo, kad tiesiog mojuoji.",
+		"updated": "2026-12-27",
+		"media": {
+			"media": "hero",
+			"alt": "Diegimų sąrašas. Kursorius skrieja prie mygtuko „Deploy“, o vaizdas priartėja, ir abu pakeliui išsilieję. Paspaudus mygtuką jie vėl ryškūs.",
+			"caption": "Stebėk tekstą, kol vaizdas artėja. Akimirką jis išsiliejęs, ir to beveik nepastebi."
+		},
+		"sections": [
+			{
+				"id": "why",
+				"title": "Kodėl ekrano įrašui jo reikia",
+				"body": [
+					"Tavo „Mac“ nupiešia kursorių ryškiai vienoje vietoje, o paskui ryškiai kitoje. Judink lėtai, ir vietos taip arti, kad viskas atrodo gerai. Greitai permesk jį per visą ekraną, ir gausi kelias atskiras rodykles su tarpais. Atrodo, kad kursorius šokinėja.",
+					"Nubrėžk suliejimą išilgai kelio, ir rodyklės vėl taps vienu judesiu."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Kur „Grip“ jį prideda",
+				"body": [
+					"Kursoriui, priartinimams ir stiklinei lupai, kol ji keliauja. Kas po stiklu, lieka ryšku. Kuo greitesnis judesys, tuo ilgesnis pėdsakas, o viskas, kas sustoja, yra ryšku. [Kursorių](features/smooth-cursor) „Grip“ nupiešia po įrašymo pagal sąrašą, kur buvo tavo pelė, tad kelią ji žino. [Todėl kursoriaus įraše ir nėra](blog/why-the-cursor-is-not-in-the-video).",
+					"Iš pradžių suliejimas įjungtas. Kad jį pakeistum, atverk skirtuką „Animacija“ ir tempk „Stiprumas“ po „Judesio suliejimas“. Nutempus iki galo žemyn, suliejimas išjungiamas."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Judesio suliejimas ir kadrų dažnis",
+				"body": [
+					"[Kadrų dažnis](glossary/frame-rate) - tai kiek kadrų yra sekundėje. Judesio suliejimas uždengia tarpus tarp jų, tad esant 30 jo reikia labiau nei esant 60."
+				]
+			}
+		],
+		"related": [
+			"features/smooth-cursor",
+			"glossary/frame-rate",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"gif-palette": {
+		"title": "GIF paletė",
+		"description": "Spalvų, kurias GIF gali naudoti, sąrašas - daugiausia 256. Kodėl tavo programos GIF išeina grūdėtas ir ką su tuo daryti.",
+		"lede": "GIF spalvas ima iš sąrašo, kuriame jų daugiausia 256, ir tas sąrašas yra jo paletė. Todėl GIF formatu išsaugota nuotrauka atrodo lyg iš laikraščio. Spalvos, kurių sąraše nėra, imituojamos taškais.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Ką tai daro tavo programai",
+				"body": [
+					"Dauguma programų langų išeina gerai. Juose balta, keli pilki atspalviai ir mėlynas mygtukas, tad 256 spalvų tam pakanka. Tada pasirodo nuotrauka, gradientas ar švelnus šešėlis. Dabar GIF turi maišyti turimų spalvų taškus.",
+					"Blogiau, kai vieno sąrašo turi pakakti visam GIF. Jei jis sudarytas pagal tavo prisijungimo puslapį, po jo einanti nuotraukų galerija gauna prisijungimo puslapio spalvas."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Kaip „Grip“ parenka spalvas",
+				"body": [
+					"[„Grip“ sudaro naują paletę](features/gif-export), kai pasikeičia scena, ir laikosi jos tol, kol ji tinka. Tad spalvos nemirga, kol rašai. Vientisi plotai, pavyzdžiui, baltas puslapis, pirmiausia gauna tikslią savo spalvą.",
+					"Spalvų rankomis nustatyti negalima. Jei tavo GIF vis tiek grūdėtas, vaizde per daug visko. Nuimk fono paveikslėlį arba palik nuotrauką už kadro. Jei nepadeda nė vienas būdas, siųsk MP4."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Taškai ar juostos",
+				"body": [
+					"Taškai reikalingi tam, kad paslėptų, jog spalvos trūksta. Be jų perėjimas virsta juostomis - tai [spalvų juostuotumas](glossary/color-banding)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kodėl GIF turi tik 256 spalvas?",
+				"answer": "GIF nesaugo kiekvieno pikselio spalvos. Jis saugo numerį, rodantį į sąrašą, o [formate](https://www.w3.org/Graphics/GIF/spec-gif89a.txt) ilgesniam nei 256 spalvų sąrašui vietos nėra."
+			}
+		],
+		"related": [
+			"features/gif-export",
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif"
+		]
+	},
+	"mask": {
+		"title": "Kaukė (mask)",
+		"description": "Vaizdo dalis, kuriai taikomas atskiras efektas, pavyzdžiui, suliejimas ant vardo. Kodėl priartinus suliejimas nuslysta ir kaip to išvengti.",
+		"lede": "Kaukė pažymi vieną vaizdo dalį, kad efektas kristų tik ten. Pavyzdys - sulietas automobilio numeris žiniose. Numeris yra po kauke, o gatvė aplink lieka tokia, kokia nufilmuota.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Kam jos reikia ir kaip ji nuslysta",
+				"body": [
+					"Šoninėje juostoje matyti kliento el. pašto adresas, o filmuoti iš naujo nesinori. Sulieji jį, ir viskas atrodo gerai. Tada vaizdas priartėja, adresas pasislenka aukštyn ir kairėn, o suliejimas lieka, kur buvo.",
+					"Taip nutinka, kai kaukė uždėta ant jau paruošto vaizdo. Ji turi būti ant įrašo, po priartinimu, kad abu judėtų kartu."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Kaukės programoje „Grip“",
+				"body": [
+					"Paspausk `B` ir užtempk ant tos vietos. Kaukė [prisegta prie įrašyto ekrano](features/video-blur), tad priartinimui padidinus vardą, padidėja ir suliejimas. Spustelėk ją laiko juostoje dešiniuoju mygtuku ir rasi kitus du tipus. „Pikseliavimas“ paverčia tą vietą kvadratėliais, o „Išryškinimas“ patamsina viską aplink.",
+					"Kaukė neseka slenkamo puslapio. [Šis gidas](guides/how-to-blur-part-of-a-video-on-mac) parodo, ką tada daryti. O vardas po kauke vis tiek lieka tavo projekte, tad žmonėms siųsk eksportuotą vaizdo įrašą."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Kaukė ar apkarpymas",
+				"body": [
+					"[Apkarpymas](guides/how-to-crop-a-screen-recording-on-mac) nupjauna viso vaizdo įrašo kraštus. Kaukė palieka tokio pat dydžio vaizdą ir uždengia vieną vietą tiek laiko, kiek nurodai."
+				]
+			}
+		],
+		"related": [
+			"features/video-blur",
+			"guides/how-to-blur-part-of-a-video-on-mac",
+			"use/hide-customer-data"
+		]
+	}
+}

@@ -1,0 +1,524 @@
+{
+	"claude-code": {
+		"title": "Lase Claude Code’il oma muudatus videole võtta",
+		"description": "Lisa ekraani lindistamise MCP-server Grip ühe reaga Claude Code’i. Siis palu Claude Code’il lindistada demovideo oma viimasest muudatusest.",
+		"lede": "„Menüü töötab nüüd,“ ütleb Claude Code. Võib-olla töötabki. Võid töö pooleli jätta ja selle ise läbi klõpsata või vastata „võta see mulle videole“. Kui Grip on lisatud, avab Claude Code lehe kohas, kus sa seda ei näe, klõpsab oma menüü läbi ja tuleb tagasi MP4-ga.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Juurutuste juhtpaneel: vaade suumib sisse, kui kursor liugleb nupule Deploy, klõps levib lainena üle ekraani ja build läheb olekust Building olekusse Ready.",
+			"caption": "Demo nupust Deploy. Ka sinu oma suumib sisse, kui automaatsuumiks on valitud „Tasakaalus“ või „Lähedal“."
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Lisa üks kord",
+				"body": [
+					{
+						"steps": [
+							"Lohista Grip kausta Applications, kui ta seal veel pole.",
+							"Käivita terminalis allolev rida. Selle iga osa on lahti seletatud [Claude Code’i MCP-lehel](https://code.claude.com/docs/en/mcp).",
+							"Käivita `claude mcp list` ja vaata, kas `grip` kõrval on `✔ Connected`.",
+							"Alusta uut seanssi. Kui tahad tööriistu näha, tipi `/mcp`."
+						]
+					},
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Jäta `--scope user` alles. Ilma selleta lisab Claude Code Gripi ainult sellesse projekti, kus sa oled. Kui see leht kaotsi läheb, on sama rida Gripi seadetes jaotises Agendid.",
+					"Grip ei pea avatud olema. Kui Claude Code seda vajab, ilmub menüüribale ikoon ja ükski aken ei avane."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Mida esimesena paluda",
+				"body": [
+					{
+						"list": [
+							"**„Lindista Gripiga konto menüü. Ava see ja mine siis jaotisse Billing.“** Claude Code kutsub `record_demo`. Saad MP4 ja GIF-i töölauale, kui sa pole varem teise kausta eksportinud. Claude Code saab igast sammust pildi, nii et ta näeb ise, kui menüü ei avanenudki.",
+							"**„Tee see uuesti 390 piksli laiuselt.“** Samad klõpsud telefoni laiusel lehel. Vaata, kuhu menüü satub.",
+							"**„Suumi sisse, kui klõpsad valikul Billing, ja ekspordi uuesti.“** Claude Code lisab suumi käsuga `edit_project` ja `export_project` kirjutab esimese faili kõrvale teise."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mida see lindistada ei saa",
+				"body": [
+					"`record_demo` lindistab veebilehti. Terminali või Maci rakenduse jaoks vajuta [oma kiirklahvi](features/one-shortcut) ja lindista ise.",
+					"Grip ei küsi sinult enne lehe lindistamist midagi. macOS ka ei küsi, sest su ekraani ei lindistata. Küsimus tuleb Claude Code’ilt, mis võib Gripi esimesel kutsumisel su nõusolekut tahta. Siis on õige aeg vaadata, millisel lehel ta ringi klõpsama hakkab."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kas saan teha nii, et see iga kord ei küsiks?",
+				"answer": "Saad küll. Claude Code’i [lubade reeglites](https://code.claude.com/docs/en/permissions) tähistab `mcp__grip__*` kõiki Gripi tööriistu. Nende hulgas on ka üleslaadivad, nii et kui tahad seal ise otsustada, jäta see välja."
+			},
+			{
+				"question": "Kas mu tiim saab selle koos repositooriumiga?",
+				"answer": "Saab küll. Kasuta `--scope project` ja kirje läheb projekti faili `.mcp.json`. Igaühel on ikka vaja Maci, kus Grip on kaustas Applications, ja Claude Code küsib igaühelt luba enne, kui serverit kasutab."
+			},
+			{
+				"question": "Kas saan Claude Code’ile ka ekraanipildi näidata?",
+				"answer": "Saad küll ja „see nupp, mitte too“ puhul on see videost kiirem. [Joonista nool ja kleebi pilt](use/show-your-agent). Terminalis käib see klahvidega `Ctrl+V`, iTerm2-s `⌘V`."
+			}
+		],
+		"related": ["use/show-your-agent", "use/pull-request-demo", "agents/codex"],
+		"audiences": ["agents", "developers"],
+		"close": "Kui ta järgmine kord ütleb „valmis“, palu näidata"
+	},
+	"claude-desktop": {
+		"title": "Töötle lindistust Claude Desktopiga vesteldes",
+		"description": "Lisa Grip Macis Claude Desktopi seadistusse ja töötle ekraanivideot MCP kaudu: palu pausid välja võtta, subtiitrid parandada ja MP4 teha.",
+		"lede": "Neliteist „um“-i. Lugesid need üle ja nüüd ei saa neid enam mitte kuulda. Võid neid ajajoonel ükshaaval taga ajada või öelda Claude Desktopile, et ta need välja võtaks. Grip leiab parasiitsõnu 14 keeles, eesti keelt nende hulgas pole, nii et see käib ingliskeelse jutu kohta ja eestikeelsed lõikad transkriptsioonis ise. Claude Desktopil on vaja ühte kirjet oma seadistusfailis. Siis saab ta su Gripi lindistusi töödelda ja sina kirjutad, mis sind nende juures häirib.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Terminalis palutakse agendil lõigata Gripi projektist välja parasiitsõnad, suumida klõpsule ja lülitada subtiitrid sisse, samal ajal kui kõrval avatud redaktor teeb iga muudatuse kaasa.",
+			"caption": "See siin trükiti terminalis. Claude Desktopis kirjutad selle vestlusesse ja redaktor teeb sama."
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Seadistusfail",
+				"body": [
+					{
+						"steps": [
+							"Pane Grip kausta Applications.",
+							"Ava Claude Desktopis **Settings > Developer** ja klõpsa **Edit Config**. See on [Anthropicu tee](https://claude.com/docs/connectors/building/mcp-apps/getting-started) failini `claude_desktop_config.json`.",
+							"Kleebi allolevad read ja salvesta. Kui failis on juba `mcpServers`, lisa ainult osa `grip` ja pane nende kahe vahele koma.",
+							"Vali menüüst **Developer** käsk **Reload MCP Configuration**.",
+							"Klõpsa vestluskasti all **+** ja siis **Connectors**. Loendis peaks olema Grip."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Kolm sõnumit proovimiseks",
+				"body": [
+					"Ava lindistus enne Gripi redaktoris ja jäta see lahti. Näed, kuidas lõiked ilmuvad, ja `⌘Z` võtab terve ringi neid tagasi.",
+					{
+						"list": [
+							"**„Mis mul Gripis on?“** Claude käivitab `list_projects` ja ütleb nimed, pikkused ja millal sa iga projekti viimati töötlesid. Midagi ei muutu, nii et see on ohutu esimene sõnum.",
+							"**„Võta projektist Pricing walkthrough välja ‚um‘-id ja pikad pausid. Kui pikk see nüüd on?“** Selleks on Claude’il vaja su sõnu, nii et Grip kirjutab sinu Macis transkriptsiooni. Esimesel korral laadib see alla ka kõnemudeli, umbes 670 MB. Siis tehakse lõiked käsuga `edit_project` ja saad teada uue pikkuse.",
+							"**„Siin on mu stsenaarium. Tee subtiitrid selle järgi, lülita need sisse ja anna mulle MP4.“** Kleebi stsenaarium selle alla. Grip joondab selle räägituga, nii et toote nimi saab kirja just nii, nagu sina seda kirjutad. MP4 ei kirjuta ühtegi olemasolevat faili üle."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mis jääb ikka sinu teha",
+				"body": [
+					"Claude su ekraani lindistada ei saa. Sina paned lindistuse käima ja tema tuleb mängu hiljem. Ainus, mida ta saab ise lindistada, on [veebileht](features/agent-demos), ja Grip ei jää selle eel sinult luba küsima.",
+					"Claude Desktop võib aga küsida. Kui küsib, vali **Allow once**, mitte **Always allow**, kuni oled ühe lõikamisringi üle vaadanud ja see sulle meeldis.",
+					"Ka taustapildi, muusika ja kaamera jaoks pole tööriista. Need sead redaktoris."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kas Claude vaatab mu videot?",
+				"answer": "Ei vaata, ta loeb seda. Grip annab talle sõnad, mida ütlesid, kohad, kuhu klõpsasid, ja üksiku kaadri, kui ta seda küsib. Kui lindistus peab sinu Macis püsima, lõika seda ise."
+			},
+			{
+				"question": "Projekt oli suletud, kui ta lõikeid tegi. Kas saan need tagasi?",
+				"answer": "`⌘Z`-ga mitte. Palu Claude’il puuduv lõige tagasi tuua. Lindistus on all endiselt terve ja `restore_cut` paneb selle osa tagasi."
+			},
+			{
+				"question": "Kas on mõni laiendus, mille saaks selle asemel paigaldada?",
+				"answer": "Ei ole. Anthropicu abikeskus soovitab kohalike serverite jaoks [töölauarakenduse laiendusi](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop), aga Grip sellisena ei tule. Käib seadistusfaili kaudu."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "features/agent-editing", "agents/claude-code"],
+		"audiences": ["agents", "founders", "creators"],
+		"close": "Alusta „um“-idest"
+	},
+	"codex": {
+		"title": "Lase Codexil panna video pull requesti",
+		"description": "Lisa Grip Codex CLI-le käsuga codex mcp add. See on ekraani lindistav MCP-server, nii et Codex saab teha UI-demo ja panna video pull requesti.",
+		"lede": "Koosolek kestis tunni ja Codex tegi vahepeal pileti valmis. Diff on 900 rida pikk ja see kõik käib su rakenduse ühe lehe kohta. Vaata siis kõigepealt lehte. Kui Codexil on Grip, saad paluda tal tehtu videole võtta ja panna lingi kirjelduse algusesse.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Seadista",
+				"body": [
+					{
+						"steps": [
+							"Pane Grip kausta Applications ja ava see. Vali selle menüüriba menüüst **Logi sisse, et linke jagada**, sest muidu ei saa Codex linki teha.",
+							"Käivita allolev rida. Selle kuju on pärit [Codexi MCP-dokumentatsioonist](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).",
+							"Käivita `codex mcp list`. Seal peaks olema Grip.",
+							"Käivita Codex uuesti ja tipi `/mcp`, et näha, kas see on aktiivne."
+						]
+					},
+					{ "code": "codex mcp add grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Codex hoiab oma servereid failis `~/.codex/config.toml`. Kui kirjutaksid kirje pigem ise, on see selline:",
+					{ "code": "[mcp_servers.grip]\ncommand = \"/Applications/Grip.app/Contents/Resources/grip-mcp\"\nargs = []" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Mida öelda ja millal",
+				"body": [
+					{
+						"list": [
+							"**Kui töö on valmis:** „Lindista Gripiga, mida see haru muudab, ja pane link kirjelduse algusesse pealkirja Demo alla.“ Codex kutsub `record_demo`, `share` sisse lülitatud, ja saab lingi tagasi. Selleks peab su rakendus töötama, nii et ütle talle aadress.",
+							"**Kui midagi jäi puudu:** „Lindista uuesti, alusta seekord tühjast loendist ja kasuta sama linki.“ Uuest videost saab selle lingi versioon 2. Kirjeldust pole kellelgi vaja puutuda.",
+							"**Kui inimesed on selle ära vaadanud:** „Mida nad selle lingi all ütlesid?“ `get_feedback` toob iga kommentaari koos sekundiga videos ja kohaga, millele see osutab. Codex saab ka vastata kontolt, kuhu Grip on sisse logitud, nii et loe ta vastused enne saatmist üle."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Enne kui link välja läheb",
+				"body": [
+					"Grip siin midagi ei küsi. Kui tahad linki, siis see lindistab, ekspordib ja laadib üles ühe hooga ning sina näed videot samal ajal kõigi teistega. Kui tahad seda enne tiimi näha, küsi ainult klippi, vaata MP4 üle ja ütle siis „jaga seda“.",
+					"[Codex küsib alati](https://learn.chatgpt.com/docs/agent-approvals-security) enne, kui kasutab hävitavaks märgitud tööriista. Gripi omadest pole ükski selline, sest ükski neist ei saa midagi kustutada. Ülejäänute puhul otsustab seade `default_tools_approval_mode`, mille määrad igale serverile eraldi.",
+					"Lisaks peab see olema veebileht. Kui pilet käis Maci rakenduse või käsurea tööriista kohta, [lindista see ise](use/pull-request-walkthrough).",
+					"Ja lingid pole lõputud. Kuni Grip on varajase ligipääsu faasis, saad 25 üleslaadimist kuus ja uus versioon läheb arvesse ühena."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kas saan faili manustada ja lingi ära jätta?",
+				"answer": "Saad küll. Iga demo salvestatakse ka sinu Maci MP4 ja GIF-ina ja see toimib ka välja logituna. GitHub võtab vastu kuni 10 MB GIF-i ja [video piir](guides/github-pull-request-video-size) sõltub paketist."
+			},
+			{
+				"question": "Kas saan Gripi lisada ainult ühele projektile?",
+				"answer": "Saad küll. Pane kirje selle projekti faili `.codex/config.toml`. Codex loeb seda faili ainult projektides, mille oled usaldusväärseks märkinud."
+			},
+			{
+				"question": "Kas ülevaatajal on kontot vaja?",
+				"answer": "Ei ole. Link mängib brauseris ja ta saab külalisena kommenteerida. Kui repositoorium on suletud, küsi Codexilt privaatset linki."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "guides/github-pull-request-video-size"],
+		"audiences": ["agents", "developers", "remote-teams"],
+		"close": "Vaata lehte, loe siis 900 rida"
+	},
+	"cursor": {
+		"title": "Lindista oma rakendusest demo Grok Buildist",
+		"metaTitle": "Demo lindistamine Grok Buildist (endine Cursor)",
+		"description": "Lisa MCP-ekraanisalvesti Grip Grok Buildile, endise nimega Cursor. Üks kirje failis mcp.json ja agent saab teha demo su rakendusest localhostis.",
+		"lede": "Su rakendus töötab localhostis otse vestluse kõrval ja seni oled seda näinud ainult sina. Lase agendil see videole võtta. Ta trükib registreerimisvormi, vajutab nuppu ja sul on video, mille kellelegi saata. See leht räägib Grok Buildist, [endise nimega Cursor](https://cursor.com/changelog).",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Üks kirje failis mcp.json",
+				"body": [
+					{
+						"steps": [
+							"Pane Grip kausta Applications.",
+							"Ava `~/.cursor/mcp.json` või loo fail, kui seda pole. Kaust jäi vana nimega, ka [Grok Buildi dokumentatsioonis](https://docs.grok.com/build/agents-window/mcp).",
+							"Kleebi allolev kirje ja salvesta. Olemasolevad serverid võivad jääda, `grip` nende kõrvale.",
+							"Taaskäivita Grok Build.",
+							"Ava külgribalt **Customize** ja vaata, et Grip oleks sisse lülitatud."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" },
+					"Dokumentatsioonis on ka käsk `grok mcp add`. See on Terminal UI jaoks ja kirjutab teise faili."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Mida esimesena lindistada",
+				"body": [
+					{
+						"list": [
+							"**„Lindista Gripiga registreerumine aadressil localhost:3000. Kasuta e-posti aadressi sam@example.com, vajuta Create account ja oota tervituslehte.“** Agent teeb sellest `record_demo` sammud. Tähed ilmuvad umbes inimese trükkimise kiirusega ning saad MP4 ja GIF-i.",
+							"**„Nüüd jäta @ välja ja lindista veateade.“** Toimivat varianti oled näinud sada korda. Vaadata tasub just seda klippi.",
+							"**„Salvesta need sammud faili demos/signup.json.“** Järgmisel kuul pole selleks agenti vaja. [Käsk `grip`](features/automation) lindistab lehe selle faili järgi uuesti."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Päris klõpsud päris lehel",
+				"body": [
+					"Grok Build küsib enne MCP-tööriista kasutamist, kui sa pole seda muutnud. Gripil oma küsimust pole ja lindistamise ajal su ekraanil midagi näha ei ole. Seega vaata enne nõustumist aadressi. Localhostis on klõps tavaliselt ohutu. Päris e-poes teeb „Place order“ päris tellimuse.",
+					"Sammul on 10 sekundit, et oma nupp leida. Kui ei leia, jääb demo seal seisma. Agent saab teada, milline samm see oli, saab lehe pildi ja võib uuesti proovida. Poolikut videot sulle ei jää.",
+					"Grok Buildi ennast ega midagi muud töölaual see lindistada ei saa. Need on endiselt [sinu teha](features/one-shortcut)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Lisasin Gripi enne, kui rakendus nime muutis. Kas pean otsast alustama?",
+				"answer": "Ei pea. Kui see on failis `~/.cursor/mcp.json`, on see ikka õige fail."
+			},
+			{
+				"question": "Mu rakendus nõuab sisselogimist. Mis siis?",
+				"answer": "Iga demo algab välja logituna, nii et sisselogimine peab olema sammude hulgas. Anna agendile testkonto, sest ta näeb parooli, mida trükib."
+			},
+			{
+				"question": "Miks mu klipp sisse ei suumi?",
+				"answer": "Automaatsuum on väljas, kuni selle Gripi seadetes sisse lülitad. Alguses on valitud „Kerge“ ja siis mängib vaikesuuruses leht tervikuna. Vali „Tasakaalus“ või „Lähedal“ ja klipp suumib sisse. Kui tahad suumi ühele klõpsule, palu agendil see lisada ja ta lisab."
+			}
+		],
+		"related": ["use/agent-answers-comments", "agents/vscode-copilot", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "Näita kellelegi, mis localhostis on"
+	},
+	"vscode-copilot": {
+		"title": "Lisa Grip Copilotile VS Code’is",
+		"description": "Lisa VS Code’i Maci MCP-ekraanisalvesti Grip: Copiloti faili või käsuga code --add-mcp, mõlemast näide. Siis saab Copilot demovideo lindistada.",
+		"lede": "Diffi põhjal ei kujuta keegi seadete lehte ette. Seepärast küsib esimene kommentaar su pull requesti all, kuidas leht nüüd välja näeb. Lase vastata Copilotil, sest just tema selle ümber ehitas. Kui Grip on lisatud, lindistab ta lehe, klõpsab samal ajal lülitit ja salvestab, ning sina viskad GIF-i lõime.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Alusta Copiloti failist",
+				"body": [
+					"VS Code loeb servereid mitmest kohast. Uue lisamiseks suunab [selle dokumentatsioon](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) sind Copiloti enda faili juurde.",
+					{
+						"steps": [
+							"Pane Grip kausta Applications.",
+							"Ava `~/.copilot/mcp-config.json` või loo see. Kui oled määranud `COPILOT_HOME`-i, läheb fail sinna kausta.",
+							"Kleebi allolev kirje ja salvesta.",
+							"Alusta uut vestlust ja palu: „Loetle mu Gripi projektid.“ Vaata, kas vastuses on `list_projects` kutse."
+						]
+					},
+					{ "code": "{\n    \"mcpServers\": {\n        \"grip\": {\n            \"type\": \"stdio\",\n            \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n            \"args\": [],\n            \"tools\": [\"*\"]\n        }\n    }\n}" },
+					"Teine koht on su VS Code’i profiil ja selle jaoks on oma käsk:",
+					{ "code": "code --add-mcp '{\"name\":\"grip\",\"type\":\"stdio\",\"command\":\"/Applications/Grip.app/Contents/Resources/grip-mcp\",\"args\":[]}'" },
+					"Trükkida on vähem, aga Copiloti faili see ei puutu. Kui käivitasid selle ja Copilot pole Gripist midagi kuulnud, võib põhjus olla selles."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Mida Copilotilt paluda",
+				"body": [
+					{
+						"list": [
+							"**„Lindista Gripiga seadete leht. Lülita sisse iganädalane e-kiri, vajuta Save ja oota, kuni ilmub Saved.“** See on üks `record_demo` kutse. Saad MP4 ja GIF-i.",
+							"**„Mängi sekund pärast Save’i vajutamist poole kiirusega ja ekspordi uuesti.“** Hea sellise teate jaoks, mis kaob enne, kui keegi seda lugeda jõuab. `edit_project` aeglustab selle osa ja jätab ülejäänu rahule.",
+							"**„Tee mulle sellest väike GIF, 480 pikslit, 10 kaadrit sekundis.“** `export_project` kirjutab uue faili ja esimene jääb paika."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kes küsib enne lindistamist",
+				"body": [
+					"VS Code küsib. See võib peatuda enne serveri ja enne tööriista käivitamist ning [**Allow Once**](https://code.visualstudio.com/docs/agents/run/approvals) lubab läbi ainult selle ühe kutse. Grip sinult midagi ei küsi. See avab lehe kohas, kus sa seda ei näe, ja hakkab klõpsama.",
+					"VS Code’i ega sellele kirjutatavat laiendust see lindistada ei saa. `record_demo` avab veebilehti ja mitte midagi muud. Redaktori jaoks [lindista läbikäik](use/pull-request-walkthrough) ja räägi, mida teed."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Copilot ütleb, et valmis, aga videot pole. Miks?",
+				"answer": "Otsi vestlusest tööriistakutset. Kui seda pole, kirjutas Copilot sulle vastuse ega küsinud Gripilt midagi. Käivita **MCP: List Servers**, vali Grip ja siis **Show Output**, et näha, mida server ütles."
+			},
+			{
+				"question": "Seal on kirjas „running“. Kas see on kinni jäänud?",
+				"answer": "Ei ole. Grip vastab hiljemalt 45 sekundi pärast ja pikem demo jätkub selle vastuse taga. Copilot võib käsuga `export_status` uuesti küsida, kuni failid on olemas. Kui ta unustab, ütle, et küsiks."
+			},
+			{
+				"question": "Kas see töötab Inteli Macis?",
+				"answer": "VS Code töötab, Grip mitte. Vaja on Apple siliconi ja macOS 15 või uuemat."
+			}
+		],
+		"related": ["agents/cursor", "use/pull-request-walkthrough", "features/automation"],
+		"audiences": ["agents", "developers"],
+		"close": "Vasta sellele kommentaarile GIF-iga"
+	},
+	"windsurf": {
+		"title": "Lisa Grip Devin Desktopile",
+		"metaTitle": "Lisa Grip Devin Desktopile (endine Windsurf)",
+		"description": "Devin Desktopi MCP-serveri seadistamine Macis neile, kes teavad seda Windsurfina: fail, mida see praegu loeb, ja Grip selles ekraanisalvestina.",
+		"lede": "Tegid nii, nagu õpetus ütles, aga rakendus käitub, nagu poleks sa midagi teinud. Vaata, millist nime õpetus kasutab. Windsurfi [nimi on nüüd Devin Desktop](https://devin.ai/desktop) ja vana leht võib viidata teisele failile. Siin on tänases dokumentatsioonis kirjas fail koos Gripiga, nii et saad paluda Devinil oma lehe lindistada.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Fail, mida see praegu loeb",
+				"body": [
+					{
+						"steps": [
+							"Pane Grip kausta Applications.",
+							"Ava `~/.config/devin/mcp_config.json` või loo see. [Devini dokumentatsioon](https://docs.devin.ai/desktop/devin-local/customizations) nimetab seda kasutaja failiks, nii et Grip on olemas igas projektis.",
+							"Kleebi allolevad read ja salvesta.",
+							"Ava Agents-aknas **Customize** ja klõpsa **MCPs**. Grip peaks olema jaotises **This computer**."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"Devin CLI kasutab sama vormingut. Kui see sul on, säästab [see rida](https://docs.devin.ai/cli/extensibility/mcp/configuration) sind faili muutmisest:",
+					{ "code": "devin mcp add -s user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Jäta `-s user` alles. Ilma selleta kehtib kirje ainult selles projektis, kus sa oled."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Su esimene demo",
+				"body": [
+					{
+						"list": [
+							"**„Lindista Gripiga localhost:5173. Vajuta New project, tipi nimi ja vajuta Enter.“** Devin kutsub `record_demo` ning saad MP4 ja GIF-i. Kui Grip ei töötanud, käivitub see enne, nii et anna talle paar sekundit. Näed ainult uut ikooni menüüribal.",
+							"**„Nüüd vii kursor diagrammil märtsi kohale ja hoia seda seal kolm sekundit.“** Demo oskab ka kursorit millegi kohale viia, kerida ja oodata. Nii jääb kohtspikker videosse piisavalt kauaks, et seda jõuaks lugeda.",
+							"**„Ava see Gripis.“** `open_project` toob redaktori koos su klipiga ette. Lindistamine sind ei sega, aga see küll, nii et ära palu seda keset kõnet."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mida Devin sinult küsib",
+				"body": [
+					"Devin küsib enne MCP-tööriista kutsumist. Võid lubada selle ühe tööriista või kogu Gripi, [selleks seansiks või alatiseks](https://docs.devin.ai/desktop/devin-local/permissions). Pärast su nõusolekut Grip lindistab. Uuesti see ei küsi.",
+					"See lindistab aadressiga lehte, nii et töölaud ja Maci rakendused jäävad välja. Ka heli klipil pole. Kui keegi peab selgitama, mis toimub, [loe redaktoris hääl peale](features/voiceover)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kas pilves töötav Devin saab seda kasutada?",
+				"answer": "Ei saa. Grip on rakendus sinu Macis, nii et ka agent peab töötama seal. Loendi nimi ongi **This computer**."
+			},
+			{
+				"question": "Kas panna Grip projekti seadistusse?",
+				"answer": "Parem mitte. `.devin/mcp_config.json` läheb koos koodiga repositooriumi ja see kirje viitab sinu Macis olevale rakendusele. Linuxiga tiimikaaslasel pole selle teekonna peal midagi."
+			},
+			{
+				"question": "Mul on ainult HTML-fail, serverit pole. Kas ta saab selle lindistada?",
+				"answer": "Saab küll. `record_demo` võtab vastu ka `file://` aadressi. Ütle Devinile, kus fail on."
+			}
+		],
+		"related": ["agents/zed", "agents/cursor", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "Lindista sellega midagi"
+	},
+	"gemini-cli": {
+		"title": "Lindista ja lõika videot Gemini CLI-st",
+		"description": "Lisa Grip käsuga gemini mcp add ja Gemini CLI saab veebilehe lindistada, videot töödelda ja selle eksportida. Koos näitega algusest lõpuni.",
+		"lede": "Terminalis teed kõike, kuni keegi tahab demot. Siis istud videoredaktoris ja otsid nuppu, mis algust kärbib. Palu seda teha Gemini CLI-l. Kui Grip on lisatud, lindistab see lehe, lõikab alguse ära ja paneb GIF-i su repositooriumi, sina aga oled endiselt käsureal.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Lisa Grip",
+				"body": [
+					"[Google’i README](https://github.com/google-gemini/gemini-cli) ütleb, et Gemini CLI on nüüd neile, kellel on Gemini Code Assist Standardi või Enterprise’i litsents. Tasuta ligipääs, Google AI Pro ja Google AI Ultra viidi 18. juunil 2026 üle Antigravity CLI-le. Kui see käib sinu kohta, hüppa lõpus esimese küsimuse juurde.",
+					{
+						"steps": [
+							"Pane Grip kausta Applications.",
+							"Käivita allolev rida. See on [dokumentatsiooni MCP-lehel](https://geminicli.com/docs/tools/mcp-server/) kirjeldatud `gemini mcp add`.",
+							"Käivita Gemini CLI ja tipi `/mcp`. `grip` kõrval peaks seisma `CONNECTED`."
+						]
+					},
+					{ "code": "gemini mcp add --scope user grip /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"`--scope user`-iga läheb see faili `~/.gemini/settings.json` ja töötab kõikjal. Kui jätad selle välja, läheb see selle projekti seadetesse, kus sa oled."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Üks demo algusest lõpuni",
+				"body": [
+					{
+						"steps": [
+							"**„Lindista Gripiga localhost:3000. Otsi sõna invoice ja ava esimene tulemus.“** `record_demo` klõpsab ja trükib end läbi ning annab vastuseks MP4 ja GIF-i asukohad.",
+							"**„Lõika esimene sekund ära ja mängi laadimise osa 4x kiirusega.“** `edit_project` teeb mõlemad korraga ja ütleb Gemini CLI-le uue pikkuse. Iga klõpsu aja saab Gemini CLI Gripilt, nii et sa ei pea ühtegi otsima.",
+							"**„Ekspordi see selles repos nimega docs/search.gif.“** `export_project` kirjutab selle sinna, kui kaust `docs` on olemas. Kui `search.gif` on juba seal, saab uus fail numbri. Vana see ei asenda kunagi."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mida see käivitada saab ja mida mitte",
+				"body": [
+					"Grip lindistab veebilehti küsimata, nii et Gemini CLI küsimus on ainus. **Always allow this server** vastab sellele kõigi Gripi tööriistade eest, ka üleslaadivate.",
+					"Su enda ekraaniga on teisiti. Ükski Gripi tööriist seda ei lindista. Kõige rohkem saab kest käivitada `open grip://record`, mis avab [valija](features/one-shortcut), ja siis see ootab, kuni vajutad `↩︎`. Nii saad lindistada terminali, milles parasjagu istud."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Läksin üle Antigravity CLI-le. Kas saan seal Gripi kasutada?",
+				"answer": "Me pole kontrollinud, kuidas seal serverit lisatakse, seega me ei anna käsku, mis võib olla vale. Kui see võtab vastu kohaliku MCP-serveri, anna talle `/Applications/Grip.app/Contents/Resources/grip-mcp`. Kui see saab käivitada kestakäske, saab see kasutada [käsku `grip`](features/automation)."
+			},
+			{
+				"question": "Kas saan talle enne ekraanipildi näidata?",
+				"answer": "Saad küll. Salvesta ekraanipilt failina ja lohista see terminali. Gemini CLI lisab su sõnumisse `@` ja faili teekonna."
+			},
+			{
+				"question": "Kas mul on selleks üldse agenti vaja?",
+				"answer": "Ei ole. Samad tööriistad töötavad su kestast ja klõpsud on JSON-failis. [See juhend](guides/how-to-record-a-web-demo-from-the-terminal) näitab, kuidas."
+			}
+		],
+		"related": ["guides/how-to-record-a-web-demo-from-the-terminal", "agents/codex", "features/agent-editing"],
+		"audiences": ["agents", "developers"],
+		"close": "Tee järgmine demo käsurealt"
+	},
+	"zed": {
+		"title": "Lisa Grip Zedi agendile",
+		"description": "Zedi context_servers näide Macile. Lisa MCP-serveriga ekraanisalvesti Grip ja palu Zedi agendil teha su lehest kasutajaliidese demo.",
+		"lede": "Õige nimi on `context_servers`. Teisest rakendusest kopeeritud jupis on `mcpServers`, aga Zed hoiab servereid oma nime all. Pane Grip sinna ja saad paluda Zedi agendil lindistada dialoogi, millega tegeled, nii et on näha, kuidas fookus väljalt väljale liigub.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Sinu seadete failis",
+				"body": [
+					{
+						"steps": [
+							"Pane Grip kausta Applications.",
+							"Ava `~/.config/zed/settings.json`. Jäta seal olev alles ja lisa allolev osa `context_servers`.",
+							"Salvesta ja ava **Settings > AI > MCP Servers**.",
+							"Otsi üles täpp nime `grip` kõrval. Roheline tähendab, et see töötab, ja [kohtspikris on „Server is active“](https://zed.dev/docs/ai/mcp)."
+						]
+					},
+					{ "code": "{\n  \"context_servers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"Otsisime Zedi dokumentatsioonist terminalikäsku, mis seda teeks, ja ei leidnud. Serveri saad lisada ka sellel Settings-lehel ja see jõuab samasse faili."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Mida agendilt paluda",
+				"body": [
+					{
+						"list": [
+							"**„Klõpsa Invite ja lindista Gripiga dialoog. Käi väljad Tab-klahviga läbi ja sulge siis Escape’iga.“** `record_demo` vajutab päris klahve, nii et näed, kuhu fookus läheb. Kui see eksib dialoogi taha, näed ka seda. Saad MP4 ja GIF-i.",
+							"**„Pane luup sinna, kus klõpsasid nupul Invite, ja ekspordi uuesti.“** Ümmargune luup teeb selle koha suuremaks ja [ülejäänud leht jääb näha](features/glass-loupe). Agent küsib käsuga `get_project`, kuhu ta klõps sattus, nii et sa ei pea näitama.",
+							"**„Jaga seda privaatse lingina.“** `share_project` laadib video üles ja annab vastuseks aadressi. Su tiim saab selle avada ja need, kellele saadad kogu lingi, samuti. Grip peab olema sisse logitud ja **Logi sisse, et linke jagada** on selle menüüriba menüüs."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mis juhtub, kui oled jah öelnud",
+				"body": [
+					"Zed küsib enne iga tööriista, kui sa pole seda keelanud. Grip teist korda ei küsi. See avab lehe aknas, mida sa ei näe, ja asub samme tegema, kuni 30 sammu ühes demos.",
+					"See aken ei tea sinust midagi. Sina oled oma rakendusse sisse logitud, demo aga mitte, nii et sisselogimist nõudva lehe puhul peab sisselogimine olema esimeste sammude hulgas.",
+					"Ja see on aken veebilehtede jaoks. Agent ei saa lindistada Zedi ega Maci rakendust, mida sa selles ehitad."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Täpp pole roheline. Mis nüüd?",
+				"answer": "Vaata, kas Grip on kaustas Applications ja kas teekonnas pole trükiviga. Siis ava Grip ise ja taaskäivita Zed. Kui Zed peab Gripi enne käivitama, on Gripil selleks umbes 20 sekundit. Kui Grip on juba avatud, pole sellel tähtsust."
+			},
+			{
+				"question": "Kas saan selle lisada ainult ühte projekti?",
+				"answer": "Saad küll, selle projekti faili `.zed/settings.json`. Zed käivitab sealt serveri ainult siis, kui oled [kausta usaldusväärseks märkinud](https://zed.dev/docs/worktree-trust)."
+			},
+			{
+				"question": "Kas saan lubada ainult lindistamise ja mitte midagi muud?",
+				"answer": "Zedi loareeglid käivad tööriista kaupa ja selle tööriista nimi on `mcp:grip:record_demo`. Pea meeles, et see laadib ka üles, kui agent palub linki."
+			}
+		],
+		"related": ["agents/windsurf", "agents/claude-code", "use/pull-request-demo"],
+		"audiences": ["agents", "developers"],
+		"close": "Vaata, kuhu Tab viib"
+	}
+}

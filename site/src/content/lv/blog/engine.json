@@ -1,0 +1,293 @@
+{
+	"how-a-take-survives-a-power-cut": {
+		"title": "Kā ieraksts pārdzīvo strāvas pārtraukumu",
+		"description": "Kāpēc video fails pēc avārijas neatveras, kā Grip to apiet, katru sekundi pierakstot īsu sarakstu, un ko mēs vēl neesam varējuši pārbaudīt.",
+		"lede": "Pazūd elektrība, un līdz ar to izslēdzas tavs Mac. Ieraksts gāja jau stundu. Kad strāva atgriežas, diskā ir fails, un tas ir liels, tātad stundai tur jābūt. Noklikšķini divreiz, bet atskaņotājs to neatver. Attēls ir kārtībā. Trūkst saraksta, kas pasaka, kur kas atrodas.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "list",
+				"title": "Saraksts beigās",
+				"body": [
+					"MP4 failam ir divas daļas. Viena ir dati, garš saspiestu attēlu vai skaņas virknējums. Otra ir saraksts ar to, kas datos ir: 1. kadrs sākas šajā baitā un ir tik garš, 2. kadrs sākas tur. Standarts šo sarakstu sauc par `moov` bloku. Bez tā atskaņotājs nezina, kur viens kadrs beidzas un sākas nākamais.",
+					"Visu sarakstu zina tikai tad, kad ir pēdējais kadrs. Tāpēc parasti to ieraksta, kad nospied „Apturēt”. Ja Mac nobeidzas pirms tam, sarakstu neviens neieraksta, un tev paliek stunda laba video, ko nekas nespēj nolasīt."
+				]
+			},
+			{
+				"id": "fragments",
+				"title": "Īss saraksts katru sekundi",
+				"body": [
+					"MP4 standartam tam ir risinājums, ko sauc par fragmentiem. Pieraksti gabaliņu video un tam īsu sarakstu, tad nākamo gabaliņu un tā sarakstu. Ja viss apstājas, katru gabaliņu, kas savu sarakstu dabūja, vēl var atskaņot.",
+					"Mūsu failus raksta Apple `AVAssetWriter`, un, ja palūdz, tas tā dara. Mēs prasām sarakstu katru sekundi:",
+					{
+						"code": "/// Seconds between movie fragments: the most a crash can lose.\nconst FRAGMENT_SECS: f64 = 1.0;\n\nw.setMovieFragmentInterval(CMTime::with_seconds(FRAGMENT_SECS, 600));"
+					},
+					"Ekrānam, kamerai, tavam mikrofonam un paša Mac skaņai ir katram savs fails, un visus raksta šādi. Varējām tā vietā katru reizi veidot jaunu mazu failu. Bet trīs stundu ieraksts būtu desmitiem tūkstošu failu, un tos ir lēni kopēt un dublēt rezerves kopijā.",
+					"Ar peli un taustiņiem ir vieglāk. Tie nonāk teksta failā, pa rindai katrai lietai, ko izdarīji, un failu atjaunina četras reizes sekundē. Ja pēdējā rinda pārrauta pusē, Grip to izlaiž."
+				]
+			},
+			{
+				"id": "still",
+				"title": "Kad nekas nekustas",
+				"body": [
+					"macOS sūta jaunu attēlu tikai tad, kad ekrānā kaut kas mainās. Runā desmit minūtes par vienu slaidu, un nav nekā jauna, ko ierakstīt. Pēc avārijas video beigtos pie pēdējās kustības, desmit minūtes agrāk nekā tava balss.",
+					"Tāpēc, kamēr ekrāns stāv uz vietas, Grip ik pēc pussekundes pēdējo attēlu ieraksta vēlreiz. Fails turpina augt un ir tik garš, cik vajag."
+				]
+			},
+			{
+				"id": "launch",
+				"title": "Kas notiek, kad Grip atver vēlreiz",
+				"body": [
+					"Ieraksts, kas beidzas parasti, dabū failu `project.json`. Startējot Grip meklē ierakstus, kuriem ir video vai skaņa, bet šāda faila nav. Tie ir pārtrauktie.",
+					"Tas lasa katru failu no sākuma, līdz atrod kaut ko pārrautu, un nogriež līdz pēdējam veselajam kadram. Ja pēdējais saraksts rāda aiz faila beigām, paša Apple lasītājs atsakās no visa, un viena pārrauta sekunde paņem līdzi visu stundu.",
+					"Tad Grip nokopē kadrus parastā MP4 failā ar vienu pilnu sarakstu. Neko nesaspiež vēlreiz, tāpēc attēls ir tieši tas, ko ierakstīji. Pārrauto failu aizstāj tikai tad, kad kopija izdevusies. Ja Mac nobeidzas arī labošanas laikā, nākamajā startēšanā Grip to dara no jauna.",
+					"Pēc tam ieraksts atveras redaktorā ar rindu „Grip negaidīti aizvērās, bet šo ierakstu atguva”."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Kā mēs to pārbaudām",
+				"body": [
+					"Viens tests sāk ierakstu atsevišķā procesā, dod tam apmēram trīsarpus sekundes un nogalina ar `kill -9`. Procesam nav iespējas neko sakārtot. Tam, kas palicis, jāatskaņojas, un tajā jābūt vismaz divām sekundēm.",
+					"Cits tests tīšām taisa pārrautus failus. Tas paņem pārtrauktu ierakstu un nogriež to vēlreiz: pie katra bloka malas failā, deviņus baitus tālāk, pusceļā un kadra vidū. Pēc katra griezuma tas palaiž labošanu un saskaita. Visiem veselajiem kadriem jābūt, un citiem ne.",
+					"Taviem labojumiem ir savs tests. Skripts ciklā saglabā projektu, un mēs to nogalinām nejaušā brīdī, simts reizes. Failam diskā jābūt vecajai vai jaunajai versijai, nekad maisījumam. Tas strādā, jo Grip jauno versiju ieraksta atsevišķā failā, ar `F_FULLFSYNC` liek diskam to apstiprināt un tikai tad abus samaina."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ko tas nevar apsolīt",
+				"body": [
+					"Testā kontaktdakšu neesam rāvuši ārā ne reizi. Kad nobeidzas tikai Grip, macOS turpina strādāt un pabeidz ierakstīt to, ko Grip tam iedevis. Kad pazūd strāva, to neviens nedara. Video nogādāšanu diskā atstājam `AVAssetWriter` ziņā un neesam izmērījuši, cik tālu tas var atpalikt. Tātad „apmēram sekunde” ir tas, ko zinām par avāriju. Pēc strāvas pārtraukuma tā pati labošana apstrādā to, kas līdz diskam nonāca, un var trūkt vairāk.",
+					"Arī pats sākums ir vāja vieta. Kamēr pirmais saraksts nav ierakstīts, labot nav ko.",
+					"Un to, cik sīki ir tava ekrāna pikseļi, Grip pieraksta, kad apturi ierakstu, tāpēc pārtrauktam ierakstam tā nav. Labošana pieņem, ka tas bija tavs galvenais ekrāns. Ja ierakstīji citāda veida ekrānu, automātiskais tuvinājums var nepareizi novērtēt teksta izmēru, un šos tuvinājumus varbūt būs labāk iestatīt ar roku.",
+					"Tas viss ir vienā diskā. Ja nobeidzas pats disks, palīdzēt nevaram."
+				]
+			}
+		],
+		"related": [
+			"features/safe-takes",
+			"use/record-a-lesson",
+			"blog/one-time-map"
+		]
+	},
+	"one-time-map": {
+		"title": "Viena laika karte, un subtitri neaizpeld",
+		"description": "Subtitri pēc griezuma aizpeld, ja katra redaktora daļa rēķina pati. Lietotnē Grip tās visas prasa vienam mazam failam, un te ir, kā tas strādā.",
+		"lede": "Tu no vidus izgriez desmit sekundes, un video ir labāks. Tad subtitri aiz griezuma parādās desmit sekundes par vēlu, zem nepareizā teikuma. Tuvinājums, ko uzliki uz pogas Save, tagad rāda tukšu lapas stūri. Tie joprojām sēž tur, kur sēdēja pirms griezuma.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Grip redaktors ar atvērtu īsu demo. Transkriptā pārsvītroti divi „um” un viens „ah”. Laika skalā ir četri klipi ar oranžu šķēru atzīmi pie katra no trim griezumiem, virs klipiem divi tuvinājumi, bet zem tiem rindās taustiņi un vārdi.",
+			"caption": "Trīs griezumi, četri klipi. Tuvinājumi, taustiņi un vārdi pabīdījās, lai aizpildītu spraugas."
+		},
+		"sections": [
+			{
+				"id": "clocks",
+				"title": "Divi pulksteņi",
+				"body": [
+					"Samontētam video ir divi pulksteņi. „Spied Save” tu pateici pusotru minūti pēc ieraksta sākuma, un tā būs vienmēr. Bet, ja pirms tam izgriez desmit sekundes, skatītājs to dzird 1:20. Atskaņo sākumu divkāršā ātrumā, un skatītājs to dzird vēl agrāk.",
+					"Tātad visam jātiek no ieraksta pulksteņa uz video pulksteni: subtitriem, tuvinājumiem, taustiņiem ekrānā, tavai balsij. Tādos redaktoros kā mūsējais katrs no tiem mēdz rēķināt pats un izaudzēt savu kļūdu. Subtitru fails aizmirst par griezumiem. Mikrofons aizslīd prom no attēla, kad to ir daudz. Tuvinājumi pārvietojas, kad klips kļūst garāks."
+				]
+			},
+			{
+				"id": "recording",
+				"title": "Viss glabā ieraksta laiku",
+				"body": [
+					"Lietotnē Grip neviena lieta, ko pievieno, nezina, kad tā parādās video. Tuvinājumu saglabā kā „no ieraksta 1:29 līdz 1:33”. Tāpat ir ar katru transkripta vārdu, katru izpludināto apgabalu, katru klikšķi un katru nospiesto taustiņu. Pat atskaņošanas galviņu saglabā tā.",
+					"Kad griez, neviens no tiem nemainās. Mainās klipu saraksts, gabali, ko paturēji. Katram ir sākums un beigas ierakstā un ātrums. Attēlā augšā to ir četri, un pārsvītrotie vārdi joprojām ir transkriptā, jo tie joprojām ir ierakstā."
+				]
+			},
+			{
+				"id": "map",
+				"title": "Karte",
+				"body": [
+					"Starp abiem pulksteņiem ir mazs fails `timemap.ts`. Lai zinātu, kur video nonāk katrs klips, tas saskaita iepriekšējos:",
+					{
+						"code": "for (const c of clips) {\n  outStarts.push(t)\n  t += (c.end - c.start) / c.speed\n}"
+					},
+					"Tam var uzdot divus jautājumus. Lai uzzīmētu video 0:45, Grip prasa, kurš ieraksta brīdis tur skan. Lai ieliktu subtitru, tas jautā otrādi: kad skan šis vārds? Uz to atbilde var būt „nekad”, jo vārds ir izgriezts. Ja klips ir dublēts, vietu ir vairākas, un katra kopija rāda savus subtitrus, klikšķa efektus, taustiņus un to, ko zīmēji.",
+					"Šim failam jautā gan priekšskatījums, gan eksports. Tāpat subtitri, `.srt` fails, skaņa, laika skala un MI aģents, kas montē video tavā vietā. Pašā augšā ir komentārs tam, kuram pusnaktī ienāk prātā gudra doma: „Nekad neraksti šo kartēšanu vēlreiz citur”."
+				]
+			},
+			{
+				"id": "edges",
+				"title": "Blakus griezumam",
+				"body": [
+					"Klikšķiem „nekad” izrādījās nepareizi. Kad noklikšķini, Grip var parādīt mazu efektu, kas ilgst apmēram pussekundi. Pieņemsim, ka izgriez daļu, kurā meklēji pogu, un griezums beidzās mirkli pēc klikšķa. Paša klikšķa brīdis bija prom, tātad prom bija arī tā efekts, un video lapa atvērās pati no sevis.",
+					"Kopš novembra tas, kas no efekta palicis, turpinās materiālā tūlīt aiz griezuma. Tāpat ir ar nospiestu taustiņu.",
+					"Vārdiem vajag citu likumu. Ja griezums iet vārdam pa vidu, tā subtitru rāda tikai tad, kad dzirdama vairāk nekā puse. Un, kad no teikuma izgriez „um”, rinda paliek vesela.",
+					"Tam arī jābūt ātram. Kamēr velc klipa malu, visam laika skalā katrā kadrā ir jauna vieta. Tāpēc karte neiet cauri klipiem pa vienam. Tā paskatās saraksta vidū, izlemj, kurā pusē ir atbilde, un atkārto, līdz tā atrasta. Tāpat telefona grāmatā meklē vārdu."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Kā mēs to pārbaudām",
+				"body": [
+					"Viens tests 200 kārtās nejauši griež, dzēš un maina ātrumu. Pēc katras kārtas tas katrā subtitrā izvēlas trīs brīžus un jautā kartei, kas tur skan. Tam jābūt subtitra vārdam.",
+					"Skaņai mēs ierakstu ar simts īsiem pīkstieniem sacērtam 300 klipos. Katram pīkstienam jāiznāk ne tālāk kā divas milisekundes no vietas, kur to ieliek karte.",
+					"Ir arī izdomāts divas stundas garš projekts ar 500 klipiem, 300 tuvinājumiem un apmēram 20\u00a0000 vārdu. Ja visu tā vietu pārrēķināšana aizņem 40 milisekundes vai vairāk, tests krīt."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kur tas vēl kļūdās",
+				"body": [
+					"Fona mūzika karti neizmanto. Dziesma pieder video, tāpēc tā skan tālāk, kamēr zem tās griez attēlu. Ja sitiens sakrīt ar klikšķi, griezums pirms tā pārbīda klikšķi, bet sitienu atstāj vecajā vietā."
+				]
+			}
+		],
+		"related": [
+			"features/keyboard-timeline",
+			"features/captions",
+			"glossary/ripple-delete",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"why-the-export-is-done-early": {
+		"title": "Kāpēc eksports sākas, pirms nospied „Eksportēt”",
+		"description": "Kamēr montē, Grip video kodē divu sekunžu gabalos un derīgos izmanto vēlreiz. Kā tas zina, kuri der, un kad jāsāk no gala.",
+		"lede": "Minūte 4K video ar 60 kadriem sekundē ir 3\u00a0600 attēlu. Mūsu testos Mac video kodētājs sekundē tiek galā ar apmēram 80 no tiem. Tās ir 45 sekundes skatīšanās progresa joslā par katru video minūti, ko jau uzskatīji par gatavu. Tāpēc, kad Mac pieslēgts lādētājam, Grip sāk, kamēr tu vēl montē.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "work",
+				"title": "Ko īsti gaidi",
+				"body": [
+					"Lai eksportētu video, Grip uzzīmē katru tā kadru ar fona tapeti, tuvinājumu, kursoru un subtitriem. Tad katrs kadrs nonāk kodētājā, Mac čipa daļā, kas attēlus pārvērš H.264 vai HEVC.",
+					"Mēģinājām darbināt vairākus kodētājus blakus. Viens vai četri, 4K kopā sanāca tie paši apmēram 80 kadri sekundē, jo tie dala vienu un to pašu aparatūru. Padarīt darbu daudz īsāku nevarējām. Varējām sākt agrāk."
+				]
+			},
+			{
+				"id": "pieces",
+				"title": "Divu sekunžu gabali",
+				"body": [
+					"Nomaini vienu subtitru desmit minūšu video, un gandrīz viss ir kā bija. Gribētos paturēt veco eksportu un nomainīt tikai mainīto daļu. Bet vairums video kadru glabājas kā „tāds kā blakus kadrs, izņemot šeit”, un daži balstās uz kadriem abos virzienos. Tos sauc par [B kadriem](glossary/b-frame) (B-frame). Izcel gabalu no vidus, un tam var pazust kadri, uz kuriem tas balstās.",
+					"Tāpēc Grip video veido divu sekunžu gabalos. Katrs gabals sākas ar kadru, kas saglabāts pilnībā, un nekas tajā nebalstās uz kadru ārpus tā. Gatavos gabalus vienu aiz otra ieliek gala failā, nokopējot baitu pa baitam."
+				]
+			},
+			{
+				"id": "name",
+				"title": "Kā tas zina, ka gabals vēl der",
+				"body": [
+					"Varējām sekot taviem labojumiem: tu pabīdīji tuvinājumu, tātad šie trīs gabali ir novecojuši. Bet aizmirsti vienu gadījumu, un kāds eksportē video ar pagājušās nedēļas subtitru.",
+					"Tā vietā gabals dabū nosaukumu pēc tā, kas tajā redzams. Katram tā kadram Grip pieraksta visu, ko uzzīmēs: kurš ieraksta brīdis, kur ir kamera, kādi vārdi ir ekrānā. Pieliek kodētāja iestatījumus un failus, no kuriem lasa, un to visu pārvērš īsā pirkstu nospiedumā, SHA-256 jaucējvērtībā (hash).",
+					{
+						"code": "for (let i = from; i < to; i++) {\n  const { t, ...scene } = sceneAt(p, i / fps)\n  parts.push(JSON.stringify([scene, motionAt(p, i / fps) ?? 0], steady))\n}"
+					},
+					"`sceneAt` pasaka, kā izskatās kadrs. `t`, ko tā atdod, ir brīdis, kad kadrs parādās video, un mēs to apzināti izņemam. Izgriez pirmās divas sekundes, un katrs nākamais gabals parādās divas sekundes agrāk, bet rāda tos pašus attēlus. Tā nosaukums nav mainījies, tāpēc Grip to izmanto vēlreiz.",
+					"Nomaini piemali ap logu, un katrs kadrs izskatās citādi. Tad visi nosaukumi ir jauni, un viss jātaisa no jauna."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Kad tas strādā",
+				"body": [
+					"Darbs sākas trīs sekundes pēc tam, kad saglabāta tava pēdējā izmaiņa, logā, ko tu neredzi. Tas izmanto pēdējā eksporta iestatījumus. Ja tas bija GIF vai ar lieluma limitu, tas uztaisa versiju, ko lietotu dalīšanās saite.",
+					"Kad tu ieraksti, eksportē vai atskaņo priekšskatījumu, tas paiet malā. Tas apstājas arī tad, kad Mac darbojas ar akumulatoru vai sakarst. Gatavie gabali paliek diskā.",
+					"Kad nospied „Eksportēt”, Grip sameklē katra gabala nosaukumu, paņem tos, kas ir, un pārējos nokodē. Skaņu tā nesadala. Nomaini jebko tajā, un visu skaņu taisa no jauna. Tas notiek apmēram 90 reizes ātrāk par atskaņošanu, tāpēc desmit minūšu video vajag apmēram septiņas sekundes."
+				]
+			},
+			{
+				"id": "warm",
+				"title": "Gabali, kas izskatījās sliktāk",
+				"body": [
+					"Saliekot gabalus kopā, tie, ko taisīja pēc labojuma, sanāca sliktāki par pārējiem. Cik daudz detaļu kadram atvēlēt, kodētājs daļēji izlemj pēc tā, ko līdz šim redzējis. Mūsējais bija ieslēgts video vidū un neko nebija redzējis. Tas atvēlēja par maz, un tā turpinājās 14 sekundes.",
+					"Tagad tam ir ieskrējiens. Pirms kodētājs taisa gabalu video vidū, tas saņem astoņas sekundes pirms tā, un šo daļu mēs izmetam. Rezultātu salīdzinām ar vienā piegājienā uztaisītu video, izmantojot VMAF, vērtējumu no 0 līdz 100 par to, cik līdzīgs video izskatās oriģinālam. Abi atšķiras ne vairāk kā par 0,05."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kad tas tomēr sāk no gala",
+				"body": [
+					"Gabali ir fiksētā režģī, pa vienam ik pēc divām sekundēm no video sākuma. Ja izgriez 1,3 sekundes, viss pēc griezuma nonāk starp līnijām, un visus tos gabalus taisa no jauna. Jauns režģis pie katra klipa to atrisinātu. Vēl neesam to izdarījuši.",
+					"Kad nospied „Eksportēt”, GIF sākas no nulles, un tāpat arī video ar [lieluma limitu](features/file-size).",
+					"Gabali arī aizņem vietu. Grip tos tur līdz 20 GB, izmet visilgāk nelietotos un vairs nepievieno jaunus, kad diskā atlikuši pēdējie 20 GB. Jauna Grip versija sāk bez neviena, jo var kadru uzzīmēt citādi."
+				]
+			}
+		],
+		"related": [
+			"glossary/b-frame",
+			"features/every-format",
+			"features/file-size",
+			"blog/one-time-map"
+		]
+	},
+	"why-screen-recordings-look-washed-out": {
+		"title": "Kāpēc ekrāna ieraksti izskatās izbalējuši",
+		"description": "Izsekojam vienai pelēkai krāsai no ekrāna līdz failam un vietnei un atrodam atzīmi, kas to padara gaišāku. Arī par novembra labojumu, ko atsaucām.",
+		"lede": "Noliec blakus savu lietotni un tās ierakstu. Pelēkais sānjoslā video ir gaišāks. Melnais joprojām ir melns, baltais balts, un viss pa vidu izskatās kā par daudz reižu mazgāts. Krāsu neviens nav aiztikis.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "label",
+				"title": "Skaitlis un atzīme",
+				"body": [
+					"Pelēku pikseli glabā kā skaitli. Ņemsim 128, apmēram pusceļā starp melno ar 0 un balto ar 255.",
+					"Skaitlis viens pats nepasaka, cik spožam pikselim jābūt. Tas atkarīgs no līknes, un to ir vairāk nekā viena. Lietotnes tavā ekrānā pārsvarā lieto līkni sRGB. Video ir sava, no standarta BT.709. Tāpēc video failā ir atzīme, kas pasaka, kurai līknei tā skaitļi domāti.",
+					"Līknes sakrīt pie melnā un baltā, bet pa vidu ne. Uzliec video nepareizu atzīmi, un atskaņotājs katru pelēko padara mazliet gaišāku vai tumšāku, nekā bija. Kad visi kļūst gaišāki, video izskatās izbalējis."
+				]
+			},
+			{
+				"id": "capture",
+				"title": "Nepareiza atzīme jau sākumā",
+				"body": [
+					"Mac datorā ekrāna attēls nāk no Apple ScreenCaptureKit. Tas mums iedod pareizos skaitļus ar nepareizu atzīmi. Tavs 128 atnāk kā 128 ar atzīmi BT.709. Saglabā to tā, un QuickTime notic atzīmei un rāda 139.",
+					"Tāpēc Grip katram kadram pirms saglabāšanas nomaina atzīmi uz sRGB. Skaitļi paliek, kādi bija.",
+					"Ierakstiem, kas tapuši pirms šī labojuma, joprojām ir vecā atzīme, un mēs neejam atpakaļ mainīt tavus failus. Kad kādu no tiem atskaņo lietotnē Grip, katrs pikselis grafikas čipā iziet cauri šim:",
+					{
+						"code": "let linear = select(pow((s + 0.055) / 1.055, vec3f(2.4)), s / 12.92, s <= vec3f(0.04045));\nreturn pow(linear, vec3f(1.0 / 1.961));"
+					},
+					"Pirmā rinda noņem sRGB līkni. Otrā atceļ to, ar ko macOS rāda BT.709, proti, skaitļa kāpināšanu 1,961 pakāpē. Iekšā nonāk 139, ārā iznāk 128."
+				]
+			},
+			{
+				"id": "export",
+				"title": "Labojums, ko atsaucām",
+				"body": [
+					"Ja godīgā atzīme derēja ierakstiem, tai jāder arī eksportiem. 2. novembrī versijā 0.28.1 arī tos atzīmējām kā sRGB. Versijas aprakstā bija: „Krāsas paliek precīzas, un programmā QuickTime tās vairs neizskatās izbalējušas”. Programmā QuickTime tā arī bija.",
+					"Tad dažās vietnēs video tumšās vietas kļuva melnas. Vietne, kas paņem tavu video, parasti taisa savu kopiju un grib to BT.709. Tā nolasīja mūsu atzīmi, ieraudzīja sRGB un pārveidoja. Tumši pelēkais 17 iznāca kā 7, kas ir gandrīz nekas.",
+					"Video šī atzīme ir divās vietās: failā un pašā video plūsmā. Mēs bijām mainījuši tikai failā esošo. Nomainīt arī otru nepalīdz, jo dažas vietnes lasa to un pārveido tāpat.",
+					"Tāpēc kopš versijas 0.44, no 19. novembra, mūsu eksportos abās vietās ir BT.709, bet skaitļi joprojām ir no tava ekrāna. Stingri ņemot, šī atzīme ir nepareiza. Taču tā ir tā, ko vietnes neaiztiek.",
+					"Tam ir sava cena. QuickTime atkal paceļ pelēkos, tā ka 136 izskatās kā 146, tāpat kā citam tīmekļa video. To izvēlējāmies melno ēnu vietā. Atskaņotājs video tikai parāda gaišāku, un tavs fails joprojām ir kārtībā. Kad vietne to pārveido, tās kopijā tumšās detaļas ir zudušas."
+				]
+			},
+			{
+				"id": "missing",
+				"title": "Kad atzīme nokrīt",
+				"body": [
+					"Klips var nobālēt arī cita iemesla dēļ. README failā esošos klipus pirms ielikšanas samazinām, un šis solis atzīmi pazaudē. Pārlūks, kas video atzīmi neatrod, pieņem BT.709, tāpēc mūsu tumšie logi kļūtu pelēki, lai gan oriģināli joprojām būtu kārtībā. Skripts, kas tos gatavo, atzīmi uzliek atpakaļ.",
+					"Ja tavi ieraksti izskatās bāli tikai pēc cita rīka, vispirms pārbaudi šo. Atzīmi ir viegli pazaudēt, un brīdinājuma nav."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Kā mēs to pārbaudām",
+				"body": [
+					"Viens tests uztaisa pelēko 128 ar nepareizu atzīmi, kādu to atdod macOS, un to ieraksta. Failā jābūt 128, un jābūt sRGB.",
+					"Cits eksportē trīs krāsas: pelēko no veca ieraksta, pelēko no jauna un tīri sarkanu. Katrai jāatgriežas ne tālāk kā trīs soļus no sākuma, ar atzīmi BT.709."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kas vēl nav kārtībā",
+				"body": [
+					"Eksportēts video programmā QuickTime izskatās mazliet gaišāks nekā lietotnē Grip. Mēs nezinām atzīmi, kas tur būtu pareiza un droša visās vietnēs.",
+					"Grip arī ieraksta sRGB, bet daudzi Mac ekrāni var rādīt spilgtākas krāsas, nekā sRGB spēj ietvert. To plašāko diapazonu sauc par [Display P3](glossary/display-p3). Ja tavai lietotnei ir ļoti koša akcenta krāsa, ierakstā tā zaudē daļu spēka. Ekrānuzņēmumos tā saglabājas."
+				]
+			}
+		],
+		"related": [
+			"glossary/display-p3",
+			"guides/youtube-export-settings",
+			"features/every-format"
+		]
+	}
+}

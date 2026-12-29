@@ -207,6 +207,73 @@ A macOS thing takes Apple's word; one of Grip's own things takes the word people
 | inset (around a recording) | obroba | »rob« is the padding. Opacity is »neprosojnost«, as in macOS. |
 | look (of a project) | videz | |
 | off (a state) | izklopljen | Agrees with its noun: »Izklopljena« for »povečava« and »zameglitev gibanja«. |
+| picker (the screen where you pick an area, a window or a display) | izbirnik | »v izbirniku«. |
+| inspector (the settings panel of the editor) | stranska plošča | |
+| keycap (a key drawn in the video) | tipka | »Mac keycaps« are »tipke, kakršne ima Mac«. |
+| Apple silicon | Apple silicon | »Mac s čipom Apple silicon«. |
+| source (of a recording) | vir | The toolbar button is the »gumb za vir«. |
+| maker (of an app) | izdelovalec | Who makes the other app; »razvijalec« is a developer. |
+| repository | repozitorij | »v repozitoriju«. |
+| commit (git) | commit | The verb is »commitati«: »commitaš«. |
+| push (git) | push | »pravica do pushanja«; the command stays »git push«. |
+| attach, attachment | priloži, priponka | |
+| paid plan | plačljivi paket | A plan the maker names stays: »paket Free«, »paket Business«. |
+| bug | napaka | |
+| demo | demo | Masculine: »dema«, »z demom«. |
+| standup | standup | »na standupu«. |
+| jump cut | jump cut | Masculine: jump cuta, jump cuti. »rezanje v slogu jump cut«. |
+| quicklink (Raycast) | quicklink | Masculine: quicklinka, quicklinke. |
+| selector (CSS) | selektor | »selektor CSS«. »izbirnik« is the picker. |
+| blog post | zapis | »drug zapis«; a post on a social network stays »objava«. |
+| shader | senčilnik | |
+| graphics chip | grafični čip | |
+| neural network | nevronska mreža | »mreža« after the first mention. |
+| gradient | preliv | As in the app. |
+| frosted (glass) | mlečno steklo | »mlečno« describes the look. |
+| dim (a darkened surround) | zatemnitev | |
+| time map | časovni zemljevid | One name for the thing in every file of the blog. |
+| benchmark | benchmark | The page of facts side by side: »v benchmarku«. |
+| glossary | slovarček | |
+| cheat sheet | plonk listek | Plural »plonk listki«. |
+| guide (a page) | vodnik | |
+| use case | primer uporabe | |
+| blocks (of Pixelate) | kocke | As in the app's feature pages: »spremeni mesto v kocke«. |
+| X (the network) | X | As a place it takes a hyphen: »na X-u«, »X-ov center za pomoč«. |
+| thumbnail (a small picture of a logo or a video) | sličica | Also the frame of a video. |
+| launch (of a product) | izid | »video ob izidu«, »stran ob izidu«. |
+| pixel | piksel | As in the app: »v pikslih«. |
+| point (a unit of the screen) | točka | »v točkah«. |
+| format menu | meni s formati | |
+| crash | sesutje | The verb is »sesuti se«. |
+| mockup | maketa | »3D-maketa naprave«. |
+| open source | odprtokoden | »odprta koda« for the code itself. |
+| interactive demo | interaktivni demo | »demo za klikanje« in running text. |
+| hotspot | interaktivna točka | |
+| break timer | odštevalnik odmora | |
+| slide (of a presentation) | diapozitiv | Not »prosojnica«. |
+| wireframe | žični model | |
+| token (a secret) | žeton | |
+| MCP server, MCP client | strežnik MCP, odjemalec MCP | |
+| help desk (software) | orodje za podporo | |
+| prompt (of a shell) | pozivnik | The text a person types to an agent is »poziv«. |
+| stack trace | stack trace | As in English. |
+| marker (of a cut, on the timeline) | oznaka | »oranžna oznaka na časovnici«. |
+| speech model | govorni model | As in the app. |
+| de-esser | de-esser | As in English. |
+| limiter | omejevalnik | »omejevalnik (limiter)« where the English word helps. |
+| login session | prijavna seja | |
+| soak test | vzdržljivostni test | |
+| LUFS | LUFS | As in English. |
+| time-stretch | časovno raztezanje | The glossary title gives the English in brackets. |
+| S sounds, sibilants | sičniki | »ostri sičniki«. |
+| LUT, lookup table | LUT, iskalna tabela | »datoteka .cube« for the file. |
+| palette (of a GIF) | paleta | |
+| roadmap | razvojni načrt | A team's plan of projects by quarter. |
+| tutorial | video vodič | »vodič« after the first mention. A page of this site is »vodnik«. |
+| want (you want) | želiš | Never »hočeš«, also in the lists under »Izberi …, če …«. »nočeš« stays for the negative. |
+| rambling | dolgovezenje | Not »nakladanje« or »blebetanje«, which call the talk nonsense. |
+| event tap (CoreGraphics) | prestrezanje dogodkov | »prestrezanje dogodkov s CoreGraphics«, not »prestreznik«. |
+| System & App Protection Override | System & App Protection Override | English until a Mac shows a Slovenian name, which arrives with macOS 27.3 at the earliest. »dovoljenje« in front carries the case. |
 
 ## Patterns
 

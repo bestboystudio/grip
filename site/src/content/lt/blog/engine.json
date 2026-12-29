@@ -1,0 +1,293 @@
+{
+	"how-a-take-survives-a-power-cut": {
+		"title": "Kaip įrašas išgyvena elektros dingimą",
+		"description": "Kodėl po programos lūžimo vaizdo failas neatsidaro, kaip „Grip“ kas sekundę užrašo trumpą sąrašą, kad to išvengtų, ir ko dar nepavyko patikrinti.",
+		"lede": "Dingsta elektra, o su ja ir tavo „Mac“. Įrašinėjai jau valandą. Kai viskas atsigauna, diske yra failas, ir didelis, tad ta valanda turi būti viduje. Spusteli du kartus, o grotuvas jo neatidaro. Vaizdas tvarkingas. Trūksta sąrašo, kuris sako, kur kas yra.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "list",
+				"title": "Sąrašas pabaigoje",
+				"body": [
+					"MP4 failas turi dvi dalis. Viena - duomenys, ilga suspausto vaizdo ar garso virtinė. Kita - sąrašas, kas tuose duomenyse: 1 kadras prasideda šiame baite ir yra tokio ilgio, 2 kadras prasideda štai ten. Standartas tą sąrašą vadina `moov` dėžute. Be jo grotuvas nežino, kur vienas kadras baigiasi ir kitas prasideda.",
+					"Visas sąrašas paaiškėja tik su paskutiniu kadru. Todėl įprastai jis užrašomas paspaudus „Stabdyti“. Jei „Mac“ užgęsta anksčiau, sąrašo niekas neužrašo, ir lieki su valanda gero vaizdo, kurio niekas neperskaito."
+				]
+			},
+			{
+				"id": "fragments",
+				"title": "Trumpas sąrašas kas sekundę",
+				"body": [
+					"MP4 standartas turi išeitį - fragmentus. Užrašai truputį vaizdo ir trumpą jo sąrašą, tada kitą gabaliuką ir jo sąrašą. Jei viskas sustoja, kiekvienas gabaliukas, gavęs savo sąrašą, vis tiek groja.",
+					"Mūsų failus rašo „Apple“ `AVAssetWriter`, ir paprašytas jis taip daro. Mes prašome sąrašo kas sekundę:",
+					{
+						"code": "/// Seconds between movie fragments: the most a crash can lose.\nconst FRAGMENT_SECS: f64 = 1.0;\n\nw.setMovieFragmentInterval(CMTime::with_seconds(FRAGMENT_SECS, 600));"
+					},
+					"Ekranas, kamera, mikrofonas ir paties „Mac“ garsas gauna po failą, ir visi rašomi šitaip. Galėjome kaskart kurti naują mažą failą. Bet tada trys įrašo valandos virstų dešimtimis tūkstančių failų, o juos lėta kopijuoti ir daryti atsargines kopijas.",
+					"Su pele ir klavišais paprasčiau. Jie keliauja į tekstinį failą, po eilutę kiekvienam tavo veiksmui, ir failas atnaujinamas keturis kartus per sekundę. Jei paskutinė eilutė perplėšta pusiau, „Grip“ ją praleidžia."
+				]
+			},
+			{
+				"id": "still",
+				"title": "Kai niekas nejuda",
+				"body": [
+					"„macOS“ atsiunčia naują vaizdą tik tada, kai ekrane kas nors pasikeičia. Dešimt minučių pasakok apie vieną skaidrę, ir nieko naujo rašyti nėra. Po lūžimo vaizdo įrašas baigtųsi ties paskutiniu pajudėjimu, dešimčia minučių anksčiau nei tavo balsas.",
+					"Todėl kol ekranas nejuda, „Grip“ paskutinį vaizdą užrašo dar kartą kas pusę sekundės. Failas toliau auga ir yra tokio ilgio, koks turi būti."
+				]
+			},
+			{
+				"id": "launch",
+				"title": "Kas nutinka vėl atidarius „Grip“",
+				"body": [
+					"Įprastai pasibaigęs įrašas gauna failą `project.json`. Paleista „Grip“ ieško įrašų, kurie turi vaizdo ar garso, bet tokio failo neturi. Tai tie, kuriuos kažkas nutraukė.",
+					"Kiekvieną failą ji skaito nuo pradžios, kol randa ką nors suplyšusio, ir patrumpina iki paskutinio sveiko kadro. Jei paskutinis sąrašas rodo už failo galo, „Apple“ skaitytuvas atmeta viską, ir viena suplyšusi sekundė pasiima visą valandą.",
+					"Tada „Grip“ perkopijuoja kadrus į įprastą MP4 failą su vienu pilnu sąrašu. Niekas nesuspaudžiama iš naujo, tad vaizdas lygiai toks, koks įrašytas. Suplyšęs failas pakeičiamas tik tada, kai kopija pavyksta. Jei „Mac“ užgęsta ir taisant, kitą kartą paleidus viskas daroma iš naujo.",
+					"Po to įrašas atsidaro redaktoriuje su eilute „Šis įrašas atkurtas po to, kai „Grip“ netikėtai užsidarė.“"
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Kaip tai testuojame",
+				"body": [
+					"Vienas testas paleidžia įrašymą antrame procese, duoda jam maždaug tris su puse sekundės ir nužudo komanda `kill -9`. Procesas nespėja susitvarkyti. Tai, kas liko, turi groti, ir bent dvi sekundės turi būti vietoje.",
+					"Kitas testas suplyšusius failus gamina tyčia. Jis paima nutrauktą įrašą ir kerpa jį dar kartą: ties kiekvienos failo dėžutės riba, devyniais baitais giliau, per pusę ir kadro viduryje. Po kiekvieno kirpimo paleidžia taisymą ir skaičiuoja. Turi būti visi sveiki kadrai ir jokie kiti.",
+					"Tavo pakeitimai turi savo testą. Skriptas be perstojo išsaugo projektą, o mes atsitiktiniu momentu jį nužudome - šimtą kartų. Diske turi būti sena arba nauja versija, bet niekada mišinys. Taip yra todėl, kad „Grip“ naują versiją išsaugo atskirame faile, priverčia diską ją patvirtinti komanda `F_FULLFSYNC` ir tik tada juos sukeičia."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ko negalime pažadėti",
+				"body": [
+					"Testuose dar niekada netraukėme laido iš lizdo. Kai užlūžta tik „Grip“, „macOS“ vis dar veikia ir baigia rašyti tai, ką „Grip“ jai perdavė. Dingus elektrai, to niekas nepadaro. Vaizdo nunešimą į diską paliekame `AVAssetWriter` ir nematavome, kiek jis gali atsilikti. Tad „maždaug sekundė“ - tiek žinome apie lūžimą. Po elektros dingimo tas pats taisymas dirba su tuo, kas pasiekė diską, ir trūkti gali daugiau.",
+					"Silpna vieta - ir pati pradžia. Kol neužrašytas pirmas sąrašas, taisyti nėra ko.",
+					"Be to, ekrano pikselių smulkumą „Grip“ pasižymi tik baigiant įrašą, tad nutrauktas įrašas to neturi. Taisant laikoma, kad tai pagrindinis ekranas. Jei įrašei kitokį ekraną, automatinis priartinimas gali klaidingai įvertinti teksto dydį, ir tuos priartinimus gali tekti nustatyti ranka.",
+					"Visa tai guli viename diske. Jei numirs pats diskas, padėti negalėsime."
+				]
+			}
+		],
+		"related": [
+			"features/safe-takes",
+			"use/record-a-lesson",
+			"blog/one-time-map"
+		]
+	},
+	"one-time-map": {
+		"title": "Vienas laiko žemėlapis, ir subtitrai nebėga",
+		"description": "Po pjūvio subtitrai išsiderina, kai kiekviena redaktoriaus dalis skaičiuoja sau. Programoje „Grip“ visos klausia vieno mažo failo. Štai kaip jis veikia.",
+		"lede": "Iš vidurio išimi dešimt sekundžių, ir vaizdo įrašas geresnis. Tada subtitrai po pjūvio pasirodo dešimčia sekundžių vėliau, po ne tuo sakiniu. Priartinimas, uždėtas ant mygtuko „Išsaugoti“, dabar rodo tuščią puslapio kampą. Jie visi tebesėdi ten, kur sėdėjo prieš kirpimą.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "„Grip“ redaktorius su trumpa demonstracija. Transkripcijoje perbraukti du „um“ ir vienas „ah“. Laiko juostoje keturi klipai su oranžiniu žirklių ženklu ties kiekvienu iš trijų pjūvių, virš klipų du priartinimai, o po jais eilutėse - klavišai ir žodžiai.",
+			"caption": "Trys pjūviai, keturi klipai. Priartinimai, klavišai ir žodžiai pasislinko, kad uždarytų tarpus."
+		},
+		"sections": [
+			{
+				"id": "clocks",
+				"title": "Du laikrodžiai",
+				"body": [
+					"Sumontuotas vaizdo įrašas turi du laikrodžius. „Spustelėk Išsaugoti“ pasakei, praėjus pusantros minutės nuo įrašo pradžios, ir tai visada bus tiesa. Bet jei prieš tai iškirpsi dešimt sekundžių, žiūrovas tai išgirs ties 1:20. Paleisk pradžią dvigubu greičiu, ir išgirs dar anksčiau.",
+					"Tad viskas turi pereiti iš įrašo laikrodžio į vaizdo įrašo laikrodį: subtitrai, priartinimai, klavišai ekrane, tavo balsas. Tokiuose redaktoriuose kaip mūsų kiekvienas iš jų mėgsta skaičiuoti sau ir užsiauginti savo klaidą. Subtitrų failas pamiršta pjūvius. Kai pjūvių daug, mikrofonas nuslysta nuo vaizdo. Priartinimai pasislenka, kai klipas pailgėja."
+				]
+			},
+			{
+				"id": "recording",
+				"title": "Viskas saugo įrašo laiką",
+				"body": [
+					"Programoje „Grip“ nė vienas tavo pridėtas dalykas nežino, kada pasirodys vaizdo įraše. Priartinimas saugomas kaip „nuo 1:29 iki 1:33 įrašo“. Tas pats su kiekvienu transkripcijos žodžiu, kiekviena sulieta sritimi, kiekvienu spustelėjimu ir kiekvienu paspaustu klavišu. Net atkūrimo galvutė saugoma taip.",
+					"Kai kerpi, nė vienas iš jų nesikeičia. Keičiasi klipų - likusių gabalų - sąrašas. Kiekvienas turi pradžią ir pabaigą įraše bei greitį. Paveikslėlyje viršuje jų keturi, o perbraukti žodžiai vis dar yra transkripcijoje, nes jie vis dar įraše."
+				]
+			},
+			{
+				"id": "map",
+				"title": "Žemėlapis",
+				"body": [
+					"Tarp dviejų laikrodžių sėdi mažas failas `timemap.ts`. Kad žinotų, kur vaizdo įraše atsiduria kiekvienas klipas, jis sudeda visus prieš jį:",
+					{
+						"code": "for (const c of clips) {\n  outStarts.push(t)\n  t += (c.end - c.start) / c.speed\n}"
+					},
+					"Jo galima paklausti dviejų dalykų. Kad nupieštų vaizdo įrašą ties 0:45, „Grip“ klausia, kuris įrašo momentas ten rodomas. Kad padėtų subtitrą, klausia atvirkščiai: kada skamba šis žodis? Į tai atsakymas gali būti „niekada“, nes jį iškirpai. Jei klipą dubliavai, vietų daugiau nei viena, ir kiekviena kopija rodo jo subtitrus, spustelėjimo efektus, klavišus ir tai, ką nupiešei.",
+					"To failo klausia ir peržiūra, ir eksportas. Taip pat subtitrai, `.srt` failas, garsas, laiko juosta ir DI agentas, kuris montuoja vaizdo įrašą už tave. Viršuje yra komentaras tam, kam vidurnaktį šaus gudri mintis: „Niekada neperrašyk šio susiejimo kitur“."
+				]
+			},
+			{
+				"id": "edges",
+				"title": "Prie pjūvio",
+				"body": [
+					"Spustelėjimams tas „niekada“ pasirodė neteisingas. Kai spustelėji, „Grip“ gali parodyti mažą, maždaug pusę sekundės trunkantį efektą. Tarkim, iškirpai tą dalį, kur ieškojai mygtuko, ir pjūvis baigėsi akimirką po spustelėjimo. Paties spustelėjimo akimirkos nebeliko, tad dingo ir jo efektas, o vaizdo įraše puslapis atsidarė pats.",
+					"Nuo lapkričio tai, kas liko iš efekto, toliau rodoma įraše iškart po pjūvio. Paspaustas klavišas - taip pat.",
+					"Žodžiams reikia kitos taisyklės. Jei pjūvis eina per žodžio vidurį, jo subtitras rodomas tik tada, kai girdėti daugiau nei pusė žodžio. O kai iš sakinio iškerpi „um“, eilutė lieka vientisa.",
+					"Be to, viskas turi būti greita. Kol tempi klipo kraštą, viskas laiko juostoje kas kadrą gauna naują vietą. Todėl žemėlapis neperžiūri klipų po vieną. Jis pažiūri į sąrašo vidurį, nusprendžia, kurioje pusėje atsakymas, ir kartoja tai, kol jį randa. Taip ieškotum pavardės telefonų knygoje."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Kaip tai testuojame",
+				"body": [
+					"Vienas testas padaro 200 ratų atsitiktinių pjūvių, trynimų ir greičio keitimų. Po kiekvieno rato jis kiekviename subtitre parenka tris akimirkas ir klausia žemėlapio, kas ten skamba. Turi būti to subtitro žodis.",
+					"Garsui tikrinti įrašą su šimtu trumpų pyptelėjimų sukapojame į 300 klipų. Kiekvienas pyptelėjimas turi atsirasti ne daugiau kaip dvi milisekundes nuo ten, kur jį deda žemėlapis.",
+					"Dar yra išgalvotas dviejų valandų projektas su 500 klipų, 300 priartinimų ir maždaug 20\u00a0000 žodžių. Jei perskaičiuoti visas jo vietas trunka 40 milisekundžių ar daugiau, testas nepraeina."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kur dar kliūva",
+				"body": [
+					"Foninė muzika žemėlapiu nesinaudoja. Daina priklauso vaizdo įrašui, tad groja toliau, kol po ja karpai vaizdą. Jei muzikos smūgį sulygiavai su spustelėjimu, pjūvis prieš tą vietą pastumia spustelėjimą, o smūgį palieka, kur buvo."
+				]
+			}
+		],
+		"related": [
+			"features/keyboard-timeline",
+			"features/captions",
+			"glossary/ripple-delete",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"why-the-export-is-done-early": {
+		"title": "Kodėl eksportas prasideda dar nepaspaudus mygtuko",
+		"description": "„Grip“ koduoja vaizdo įrašą dviejų sekundžių gabalais, kol montuoji, ir panaudoja tuos, kurie dar tinka. Kaip ji juos atpažįsta ir kada pradeda iš naujo.",
+		"lede": "Minutė 4K vaizdo, 60 kadrų per sekundę, - tai 3\u00a0600 paveikslėlių. Mūsų bandymuose „Mac“ vaizdo koduotuvas per sekundę įveikia maždaug 80 jų. Tai 45 sekundės spoksojimo į eigos juostą už kiekvieną minutę vaizdo įrašo, kurį laikei baigtu. Todėl, kai „Mac“ prijungtas prie elektros, „Grip“ pradeda, kol dar montuoji.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "work",
+				"title": "Ko lauki",
+				"body": [
+					"Eksportuodama vaizdo įrašą „Grip“ nupiešia kiekvieną jo kadrą su fono paveikslėliu, priartinimu, kursoriumi ir subtitrais. Tada kiekvienas kadras keliauja į koduotuvą - „Mac“ lusto dalį, kuri paveikslėlius paverčia H.264 arba HEVC.",
+					"Bandėme paleisti kelis koduotuvus greta. Kad ir ar jų buvo vienas, ar keturi, 4K iš viso išeidavo maždaug 80 kadrų per sekundę, nes jie dalijasi ta pačia aparatūra. Labai sutrumpinti darbo nepavyko. Galėjome tik pradėti anksčiau."
+				]
+			},
+			{
+				"id": "pieces",
+				"title": "Dviejų sekundžių gabalai",
+				"body": [
+					"Dešimties minučių vaizdo įraše pakeisk vieną subtitrą, ir beveik viskas bus kaip buvę. Norėtųsi palikti seną eksportą ir iškeisti tik pasikeitusią dalį. Bet dauguma vaizdo įrašo kadrų saugomi kaip užrašas „toks kaip gretimas, tik štai čia kitaip“, o kai kurie remiasi kadrais iš abiejų pusių. Jie vadinami [B kadrais (B-frame)](glossary/b-frame). Iškelk ruožą iš vidurio, ir jis gali netekti kadrų, kuriais remiasi.",
+					"Todėl „Grip“ vaizdo įrašą gamina dviejų sekundžių gabalais. Kiekvienas gabalas prasideda pilnai išsaugotu kadru, ir niekas jame nesiremia į kadrą už jo ribų. Baigti gabalai keliauja į galutinį failą vienas po kito, nukopijuoti baitas į baitą."
+				]
+			},
+			{
+				"id": "name",
+				"title": "Kaip ji žino, kad gabalas dar tinka",
+				"body": [
+					"Galėjome sekti tavo pakeitimus: pastūmei priartinimą, tad šie trys gabalai pasenę. Bet pamiršk vieną atvejį, ir kas nors eksportuos vaizdo įrašą su praėjusios savaitės subtitru.",
+					"Vietoj to gabalas pavadinamas pagal tai, kas jame matyti. Kiekvienam jo kadrui „Grip“ užsirašo viską, kas bus nupiešta: kuris įrašo momentas, kur kamera, kokie žodžiai ekrane. Prideda koduotuvo nustatymus ir failus, iš kurių skaito, ir visa tai paverčia trumpu pirštų atspaudu - SHA-256 maiša.",
+					{
+						"code": "for (let i = from; i < to; i++) {\n  const { t, ...scene } = sceneAt(p, i / fps)\n  parts.push(JSON.stringify([scene, motionAt(p, i / fps) ?? 0], steady))\n}"
+					},
+					"`sceneAt` pasako, kaip atrodo kadras. Jo grąžinamas `t` - tai, kada kadras rodomas vaizdo įraše, ir mes jį tyčia išmetame. Iškirpk pirmas dvi sekundes, ir kiekvienas vėlesnis gabalas pasirodys dviem sekundėmis anksčiau, bet rodys tuos pačius paveikslėlius. Jo vardas nepasikeitė, tad „Grip“ panaudoja jį vėl.",
+					"Pakeisk paraštę aplink langą, ir kiekvienas kadras atrodys kitaip. Tada visi vardai nauji, ir viskas gaminama iš naujo."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Kada tai vyksta",
+				"body": [
+					"Darbas prasideda praėjus trims sekundėms po paskutinio pakeitimo išsaugojimo, lange, kurio niekada nematai. Naudojami paskutinio eksporto nustatymai. Jei tai buvo GIF arba buvo nustatyta dydžio riba, daroma tokia versija, kokia eitų į nuorodą.",
+					"Įrašinėjant, eksportuojant ar paleidus peržiūrą, darbas pasitraukia į šalį. Jis sustoja ir tada, kai „Mac“ veikia iš baterijos ar įkaista. Padaryti gabalai lieka diske.",
+					"Paspaudus „Eksportuoti“, „Grip“ patikrina kiekvieno gabalo vardą, paima turimus, o likusius užkoduoja. Garsas taip neskaidomas. Pakeisk jį bent kiek, ir visas daromas iš naujo. Tai vyksta maždaug 90 kartų greičiau nei grojimas, tad dešimties minučių vaizdo įrašui reikia apie septynių sekundžių."
+				]
+			},
+			{
+				"id": "warm",
+				"title": "Gabalai, kurie atrodė prasčiau",
+				"body": [
+					"Sudėjus gabalus, tie, kurie buvo padaryti po pakeitimo, išeidavo prastesni už kitus. Kiek detalumo skirti kadrui, koduotuvas iš dalies sprendžia pagal tai, ką jau matė. Mūsiškis būdavo įjungiamas vaizdo įrašo viduryje ir nieko nebuvo matęs. Jis skirdavo per mažai, ir taip tęsdavosi 14 sekundžių.",
+					"Dabar jis gauna įsibėgėjimą. Prieš darydamas gabalą viduryje, koduotuvas gauna aštuonias prieš jį einančias sekundes, ir tą dalį išmetame. Rezultatą lyginame su vienu ypu padarytu vaizdo įrašu pagal VMAF - įvertį nuo 0 iki 100, rodantį, kiek vaizdo įrašas panašus į originalą. Jie skiriasi ne daugiau kaip 0,05."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kada vis tiek pradedama iš naujo",
+				"body": [
+					"Gabalai sėdi fiksuotame tinklelyje, po vieną kas dvi sekundes nuo vaizdo įrašo pradžios. Jei iškirpsi 1,3 sekundės, viskas po pjūvio atsidurs tarp linijų, ir visi tie gabalai bus daromi iš naujo. Tai pataisytų naujas tinklelis ties kiekvienu klipu. Kol kas to nepadarėme.",
+					"GIF, kaip ir vaizdo įrašas su [dydžio riba](features/file-size), paspaudus „Eksportuoti“ prasideda nuo nulio.",
+					"Gabalai užima ir vietos. „Grip“ laiko jų iki 20 GB, išmeta seniausiai naudotus ir nebededa naujų, kai diske lieka paskutiniai 20 GB. Nauja „Grip“ versija pradeda be nė vieno, nes kadrą ji gali piešti kitaip."
+				]
+			}
+		],
+		"related": [
+			"glossary/b-frame",
+			"features/every-format",
+			"features/file-size",
+			"blog/one-time-map"
+		]
+	},
+	"why-screen-recordings-look-washed-out": {
+		"title": "Kodėl ekrano įrašai atrodo išblukę",
+		"description": "Sekame vieną pilką atspalvį nuo ekrano iki failo ir svetainės ir randame etiketę, kuri jį pašviesina. Su pataisymu, kurį lapkritį išleidome ir atšaukėme.",
+		"lede": "Padėk programą šalia jos ekrano įrašo. Šoninės juostos pilka spalva vaizdo įraše šviesesnė. Juoda vis dar juoda, balta - balta, o viskas tarp jų atrodo, lyg būtų skalbta per daug kartų. Spalvos niekas nelietė.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "label",
+				"title": "Skaičius ir etiketė",
+				"body": [
+					"Pilkas pikselis saugomas kaip skaičius. Paimk 128 - maždaug pusiaukelę tarp juodos, kuri yra 0, ir baltos, kuri yra 255.",
+					"Vien skaičius nepasako, koks šviesus turi būti pikselis. Tai priklauso nuo kreivės, o jų ne viena. Programos ekrane dažniausiai naudoja sRGB. Vaizdo įrašai turi savą, iš standarto BT.709. Todėl vaizdo faile yra etiketė, sakanti, kuriai kreivei skirti jo skaičiai.",
+					"Kreivės sutampa ties juoda ir balta, o tarp jų - ne. Priklijuok vaizdo įrašui ne tą etiketę, ir grotuvas kiekvieną pilką padarys truputį šviesesnę ar tamsesnę, nei buvo. Kai visos pašviesėja, vaizdas atrodo išblukęs."
+				]
+			},
+			{
+				"id": "capture",
+				"title": "Ne ta etiketė pačioje pradžioje",
+				"body": [
+					"„Mac“ kompiuteryje ekrano vaizdą atneša „Apple“ ScreenCaptureKit. Jis duoda mums teisingus skaičius su ne ta etikete. Tavo 128 atkeliauja kaip 128, pažymėtas BT.709. Išsaugok taip, ir „QuickTime“ patikės etikete ir parodys 139.",
+					"Todėl „Grip“, prieš išsaugodama kadrą, kiekvieno etiketę pakeičia į sRGB. Skaičiai lieka kaip buvę.",
+					"Iki to pataisymo padaryti įrašai vis dar turi seną etiketę, ir mes negrįžtame keisti tavo failų. Kai toks įrašas rodomas programoje „Grip“, grafikos luste kiekvienas pikselis pereina štai ką:",
+					{
+						"code": "let linear = select(pow((s + 0.055) / 1.055, vec3f(2.4)), s / 12.92, s <= vec3f(0.04045));\nreturn pow(linear, vec3f(1.0 / 1.961));"
+					},
+					"Pirma eilutė nuima sRGB kreivę. Antra panaikina tą, kurią „macOS“ naudoja rodydama BT.709, - skaičių, pakeltą 1,961 laipsniu. Įeina 139, išeina 128."
+				]
+			},
+			{
+				"id": "export",
+				"title": "Pataisymas, kurį atšaukėme",
+				"body": [
+					"Jei teisinga etiketė tiko įrašams, turėtų tikti ir eksportui. Lapkričio 2 d., 0.28.1 versijoje, ir jį pažymėjome sRGB. Versijos aprašyme buvo parašyta: „Spalvos lieka tikslios ir programoje „QuickTime“ nebeatrodo išblukusios“. „QuickTime“ tai buvo tiesa.",
+					"Tada kai kuriose svetainėse tamsios vaizdo įrašų vietos virto juodomis. Svetainė, priimanti tavo vaizdo įrašą, paprastai pasidaro savo kopiją ir nori jos su BT.709. Ji perskaitė mūsų etiketę, pamatė sRGB ir konvertavo. Tamsiai pilka 17 virto 7, o tai beveik niekas.",
+					"Vaizdo įrašas turi šią etiketę dviejose vietose: faile ir pačiame vaizdo sraute. Mes buvome pakeitę tik faile esančią. Pakeitus ir antrąją, nepagelbsti, nes kai kurios svetainės skaito ją ir konvertuoja lygiai taip pat.",
+					"Todėl nuo 0.44 versijos, lapkričio 19 d., mūsų eksportas abiejose vietose sako BT.709, o skaičiai vis tie patys, kaip tavo ekrane. Griežtai kalbant, ši etiketė neteisinga. Bet kaip tik jos svetainės neliečia.",
+					"Tai turi kainą. „QuickTime“ vėl pašviesina pilkas, tad 136 atrodo kaip 146, kaip ir su kitu interneto vaizdo įrašu. Rinkomės tai, o ne juodus šešėlius. Grotuvas tik parodo vaizdo įrašą šviesesnį, o tavo failas lieka tvarkingas. Kai svetainė jį konvertuoja, jos kopijoje tamsios detalės dingsta."
+				]
+			},
+			{
+				"id": "missing",
+				"title": "Kai etiketė nukrinta",
+				"body": [
+					"Klipas gali išblukti ir dėl kitos priežasties. README klipus prieš įdėdami sumažiname, ir tas žingsnis etiketę numeta. Naršyklė, neradusi vaizdo įraše etiketės, spėja BT.709, tad mūsų tamsūs langai papilkėtų, nors originalai būtų geri. Juos gaminantis skriptas etiketę uždeda atgal.",
+					"Jei įrašai išblunka tik perėję per kitą įrankį, pirmiausia patikrink tai. Etiketę lengva pamesti, ir niekas neįspėja."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Kaip tai testuojame",
+				"body": [
+					"Vienas testas sukuria pilką 128 su ne ta etikete, kaip ją perduoda „macOS“, ir ją įrašo. Faile turi būti 128, ir turi būti sRGB.",
+					"Kitas eksportuoja tris spalvas: pilką iš seno įrašo, pilką iš naujo ir gryną raudoną. Kiekviena turi grįžti ne toliau kaip per tris žingsnius nuo pradinės, o etiketėje turi būti BT.709."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kas dar ne taip",
+				"body": [
+					"Eksportuotas vaizdo įrašas „QuickTime“ atrodo truputį šviesesnis nei programoje „Grip“. Nežinome etiketės, kuri ten būtų teisinga ir saugi kiekvienoje svetainėje.",
+					"Be to, „Grip“ įrašo sRGB, o daug „Mac“ ekranų gali parodyti sodresnių spalvų, nei telpa į sRGB. Tas platesnis diapazonas vadinamas [Display P3](glossary/display-p3). Jei programoje yra labai ryški akcentinė spalva, įraše ji netenka dalies jėgos. Ekrano nuotraukose ji lieka."
+				]
+			}
+		],
+		"related": [
+			"glossary/display-p3",
+			"guides/youtube-export-settings",
+			"features/every-format"
+		]
+	}
+}

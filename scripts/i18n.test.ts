@@ -1,12 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, globSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
-import { catalog, catalogs, copied, docHead, docPath, docProblems, docs, docStatus, extract, gapsOf, keysFile, keysOf, lproj, lprojOf, missing, problems, readDoc, sections, stamped, type Keys } from './i18n.ts'
+import { catalog, catalogs, docHead, docPath, docProblems, docs, docStatus, extract, gapsOf, keysFile, keysOf, lproj, lprojOf, missing, problems, readDoc, sections, stamped, type Keys } from './i18n.ts'
 import type { Catalog } from '../src/shared/i18n.ts'
-import { APP_ONLY, LOCALES } from '../src/shared/locales.ts'
+import { LOCALES } from '../src/shared/locales.ts'
 
 const dir = join(import.meta.dirname, '../src/shared/i18n')
 const keys = extract()
@@ -97,8 +97,8 @@ test('a copy of a document knows which of its sections are missing or stale', ()
 test('each README and guide links to every language that has one: run `node scripts/i18n.ts docs row`', () => {
   for (const { code, doc, text } of written) assert.ok(text.includes(docHead(code, doc)), docPath(code, doc))
   const row = [...docHead('en', 'README').matchAll(/href="(.+?)">(.+?)</g)]
-  assert.equal(row.length, LOCALES.length - APP_ONLY.length)
-  for (const { code, name } of LOCALES.filter((l) => !APP_ONLY.includes(l.code))) assert.ok(row.some(([, to, label]) => to === docPath(code, 'README') && label.endsWith(`&nbsp;${name.replaceAll(' ', '&nbsp;')}`)), code)
+  assert.equal(row.length, LOCALES.length)
+  for (const { code, name } of LOCALES) assert.ok(row.some(([, to, label]) => to === docPath(code, 'README') && label.endsWith(`&nbsp;${name.replaceAll(' ', '&nbsp;')}`)), code)
 })
 
 // Many crews write their copies at the same moment, so a run for one language leaves every other copy alone.
@@ -151,16 +151,10 @@ test('fresh: each section of a translated README or guide is made from the Engli
   assert.deepEqual(catalogs.flatMap((code) => docStatus(code).filter((g) => here(code, g.id)).map((g) => `${code} ${g.state} ${g.id}`)), [])
 })
 
-// Red until every language but those of APP_ONLY is translated, as the app's own is above for all of them.
+// Red until every language is translated, as the app's own is above for all of them.
 test('complete: the README and the guide in every language', () => {
-  const gaps = copied.flatMap((code) => docs.filter((doc) => readDoc(code, doc) === null).map((doc) => docPath(code, doc)))
+  const gaps = catalogs.flatMap((code) => docs.filter((doc) => readDoc(code, doc) === null).map((doc) => docPath(code, doc)))
   assert.equal(gaps.length, 0, `missing: ${gaps.join(', ')}`)
-})
-
-test('a language with site pages, a README, or a guide has left APP_ONLY in src/shared/locales.ts', () => {
-  const there = (code: string) => globSync([`site/src/content/${code}/*/*`, `docs/i18n/${code}/*`], { cwd: join(import.meta.dirname, '..') })
-  assert.ok(there('pl').length, 'the places where a language has them')
-  assert.deepEqual(APP_ONLY.filter((code) => there(code).length), [])
 })
 
 test('the packaged app declares each language, no other, and says its permission prompts in it', () => {

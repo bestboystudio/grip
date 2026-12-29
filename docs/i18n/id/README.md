@@ -316,7 +316,7 @@ claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/gr
 - Efek klik: layar yang membesar sesaat, gelombang cahaya, lingkaran lembut, atau cincin fokus
 - Suara klik
 - Kursor yang lebih besar, atau lingkaran seperti sentuhan jari
-- Shortcut tampil sebagai gambar tombol macOS sesuai layout keyboard-mu, begitu kamu mengizinkan “System & App Protection Override” (“Aksesibilitas” sebelum macOS 27, “Kontrol Perangkat dan Akses Data” sebelum 27.3), dan huruf yang kamu ketik tidak pernah tampil
+- Shortcut tampil sebagai gambar tombol macOS sesuai layout keyboard-mu, begitu kamu mengizinkan System & App Protection Override (Aksesibilitas sebelum macOS 27, Kontrol Perangkat dan Akses Data sebelum 27.3), dan huruf yang kamu ketik tidak pernah tampil
 - Tombol yang kamu tahan sambil mengeklik ikut tampil di video
 - Kolom kata sandi tetap privat
 
@@ -408,10 +408,10 @@ claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/gr
 Grip ditandatangani dan dinotarisasi Apple, dan memperbarui dirinya sendiri.
 Grip butuh macOS 15 atau lebih baru di Apple silicon.
 
-Saat pertama kali dibuka, Grip meminta izin “Rekaman Layar & Audio Sistem”, lalu menanyakan shortcut-mu.
-macOS baru menerapkan izin “Rekaman Layar & Audio Sistem” setelah Grip dimulai ulang, jadi klik **Mulai ulang Grip** begitu kamu mengizinkannya.
+Saat pertama kali dibuka, Grip meminta izin Rekaman Layar & Audio Sistem, lalu menanyakan shortcut-mu.
+macOS baru menerapkan izin Rekaman Layar & Audio Sistem setelah Grip dimulai ulang, jadi klik **Mulai ulang Grip** begitu kamu mengizinkannya.
 Untuk **⇧⌘5**, aktifkan **Rekam dengan ⇧⌘5** di Pengaturan: yang ini tidak butuh izin.
-Untuk memasukkan shortcut screenshot macOS lainnya ke kolom shortcut, misalnya **⇧⌘4**, izinkan dulu “System & App Protection Override” (“Aksesibilitas” sebelum macOS 27, “Kontrol Perangkat dan Akses Data” sebelum 27.3).
+Untuk memasukkan shortcut screenshot macOS lainnya ke kolom shortcut, misalnya **⇧⌘4**, izinkan dulu System & App Protection Override (Aksesibilitas sebelum macOS 27, Kontrol Perangkat dan Akses Data sebelum 27.3).
 Dengan izin itu, tombol yang kamu tekan juga tampil di video, dan ukuran jendela bisa diatur sesuai preset.
 
 # Cara pakai
@@ -476,7 +476,7 @@ Grip mencegahnya sejak commit pertama, bukan menambalnya belakangan.
 # Privat sejak awal
 <!-- en private-by-design f0898048bdf3 -->
 
-Merekam, mengedit, transkripsi, dan menghapus latar belakang, semuanya dikerjakan di Mac-mu.
+Merekam, mengedit, mentranskripsi, dan menghapus latar belakang, semuanya dikerjakan di Mac-mu.
 Merekam dan mengedit tidak butuh akun; untuk membagikan link, kamu masuk ke bestboy.dev sekali saja.
 Link berbagi gratis selama Grip masih dalam akses awal: 25 unggahan per bulan, masing-masing hingga 2 GB, dan setiap link berlaku 90 hari.
 Grip mengirim statistik penggunaan, misalnya rekaman yang selesai atau sebuah ekspor, dan tidak pernah isi rekamanmu.

@@ -31,6 +31,7 @@ In place of the conditional „chcel by si“ write „chceš“.
   The site handles this at render time, so write normal spaces.
 - A number in running prose takes a decimal comma and a space between thousands: „1,5-krát“, „20 000 slov“.
   A spec stays exactly as in English: `8 ms`, `10 MB`, `4K 60 fps`, `0.25×`.
+- A number and `%` take a no-break space: „50 %“.
 - Titles, buttons and menu items take sentence case: „Nová nahrávka“ for "New Recording".
 - An ending joins a name directly, „v Gripe“, „na Macu“, „z iPhonu“, and a hyphen joins it to an abbreviation, „do GIF-u“.
 - A placeholder such as `{name}` cannot take an ending, so put a noun in front that carries the case: „v projekte {name}“.
@@ -238,7 +239,7 @@ A macOS thing takes Apple's word; one of Grip's own things takes the word people
 | setup, onboarding | úvodné nastavenie | |
 | fixes (in release notes) | opravy | |
 | markup | kreslenie | „S kreslením“ in a cell. Apple's own Markup is „Anotácie“. |
-| interactive demo | interaktívne demo | Neuter: „dema“, „v deme“, plural „demá“. |
+| interactive demo | interaktívne demo | Neuter: „dema“, „v deme“, plural „demá“. After a number in the genitive: „5 interaktívnych demo ukážok“. |
 | hotspot (of an interactive demo) | hotspot | „hotspotu“, „na hotspotoch“. |
 | webcam | webkamera | In another product; Grip's is „kamera“. |
 | open source, closed source (in a table) | otvorený, uzavretý | The row is the source code. In prose „open source“ stays. |
@@ -266,7 +267,7 @@ A macOS thing takes Apple's word; one of Grip's own things takes the word people
 | echo | ozvena | |
 | dead air | hluché miesto | |
 | dotted line (under a filler word) | bodkovaná čiara | |
-| keycaps (in the video) | klávesy vo videu | „skratky sa ukážu ako klávesy“. |
+| keycap (drawn in the video) | kláves, plural „klávesy“ | „skratky sa ukážu ako klávesy“, and „nakreslený kláves“ where the real key could be meant. |
 | blocks (of a pixelated spot) | kocky | „rozkockovaný“ only where a joke asks for it; the act is „rozpixelovať“. |
 | uploads (counted, in the monthly limit) | odoslania | „25 odoslaní mesačne“. |
 | address bar | riadok s adresou | |
@@ -279,7 +280,6 @@ A macOS thing takes Apple's word; one of Grip's own things takes the word people
 | notification, notification banner | hlásenie | As in macOS: „hlásenia macOS“. Never „notifikácia“. |
 | driver | ovládač | |
 | passcode (of an iPhone) | kód | |
-| keycap (drawn in the video) | kláves | „nakreslený kláves“ where the real key could be meant. |
 | gap (between two things) | medzera | |
 | ruler | pravítko | |
 | stylus | stylus | „stylusu“, „so stylusom“; „pero“ is the tool. |

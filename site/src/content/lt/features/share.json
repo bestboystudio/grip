@@ -1,0 +1,349 @@
+{
+	"file-size": {
+		"title": "Nustatyk dydį, ir vaizdo įrašas jame tilps",
+		"description": "Eksportuok vaizdo įrašą iki 20 MB „Mac“ kompiuteryje arba iki 5, 10 ar 15. Pirma pasirink failo dydžio ribą. Be ribos - iki 4K ir 60 fps.",
+		"lede": "Įkėlimo laukelis priima 10 MB, o failas sveria 61. Tad eksportuoji dar kartą, mažesnį failą ir gauni 14. Tada 11. Programoje „Grip“ ribą pasirenki iš anksto, ir eksportuotas failas į ją telpa. Jei vaizdo įrašas tam per ilgas, meniu tai pasako iškart, ir nieko laukti nereikėjo.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kaip nustatyti ribą",
+				"body": [
+					{
+						"steps": [
+							"Redaktoriuje paspausk `⇧⌘E`.",
+							"Ties „Dydžio riba“ pasirink 5, 10, 15 arba 20 MB.",
+							"Jei ką nors tenka aukoti, pažiūrėk į atsiradusią eilutę. Ji pasako, kokio dydžio bus vaizdas, o jei krinta kadrų dažnis - ir naują dažnį.",
+							"Išsaugok į aplanką arba nukopijuok į iškarpinę."
+						]
+					},
+					"Kitą kartą `⌘E` pakartoja tą patį eksportavimą su ta pačia riba. Su H.264 telpa maždaug tiek:",
+					{
+						"table": {
+							"head": ["Riba", "Lieka 1080p iki", "Apskritai telpa iki"],
+							"rows": [
+								["5 MB", "39 sekundės", "2 min 45 s"],
+								["10 MB", "1 min 20 s", "5 su puse min."],
+								["15 MB", "2 minutės", "8 min 20 s"],
+								["20 MB", "2 min 40 s", "11 minučių"]
+							]
+						}
+					},
+					{
+						"list": [
+							"**Reikia truputį daugiau?** Pakeisk kodeką į HEVC. Tada 1080p išsilaiko maždaug 40 procentų ilgiau, bet senesni grotuvai failo neatidarys.",
+							"**Nori tik įklijuoti?** Mygtukas „Kopijuoti“ kortelėje, kuri pasirodo po įrašymo, sukuria MP4 iki 20 MB ir nieko neklausia."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kam praverčia",
+				"body": [
+					{
+						"list": [
+							"[**Klientų aptarnavimas**](for/support). Tiekėjo užklausų forma priima 10 MB. Prisegi 50 sekundžių klaidos įrašą, ir pirmas failas praeina.",
+							"[**Vaizdo įrašų kūrėjai**](for/creators). 4K, 60 fps failas - tavo kanalui. Mažasis keliauja draugui, kuris visada pamato korektūros klaidą. Paleidi abu eksportavimus ir karpai toliau.",
+							"[**Programuotojai**](for/developers). Su nemokamu „GitHub“ planu vaizdo įrašas pull requeste gali būti iki 10 MB. Nustatai tai kartą, ir nuo tada `⌘E` kuria failą, kurį „GitHub“ priima. Surašytos ir [kitos ribos](guides/github-pull-request-video-size).",
+							"[**Testuotojai**](for/qa). Ilgalaikis testas truko valandą, o valanda į 20 MB netelpa. Nustatyk [8× greitį](features/speed), ir lieka septynios su puse minutės, o tiek jau telpa."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kaip tai veikia iš vidaus",
+				"body": [
+					"„Grip“ aukoja kuo mažiau. Pirma vaizdo įrašui skiriama mažiau bitų. Tada 60 kadrų per sekundę virsta 30, ir tik po to mažinamas pats vaizdas - iki pat 360p.",
+					"Nuo tam tikros vietos bitų nebeatimama. Su dar mažiau bitų tekstas pavirstų koše vos pradėjus slinkti, o mažesnį, bet ryškų vaizdą skaityti lengviau.",
+					"Taikomasi 10 procentų žemiau tavo ribos, nes koduotuvas ne visada pataiko ten, kur rodai. Jei failas vis tiek per didelis, jis sukuriamas iš naujo skiriant mažiau bitų, daugiausia du kartus.",
+					"Tai gali užtrukti ilgiau nei įprastas eksportavimas. Kai „Mac“ kompiuteris prijungtas prie elektros, neįkaitęs ir jo diske yra vietos, „Grip“ [paruošia vaizdo įrašą per pertraukas, kol montuoji](blog/why-the-export-is-done-early), tad paprašius dalis jau gali būti padaryta. Su riba kiekviena sekundė priklauso nuo viso įrašo trukmės, tad tenka pradėti nuo nulio.",
+					"Savo skaičiaus neįvesi, o sąrašas baigiasi ties 20 MB. Be to, riba niekada nepadidina failo. Jei klipas išeina 3 MB, toks ir lieka."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "O jei vaizdo įrašas per ilgas, kad tilptų į ribą?",
+				"answer": "Meniu tai pasako. Gali jį patrumpinti, pagreitinti lėtą dalį arba nusiųsti [nuorodą](features/share-links), kuriai riba negalioja."
+			},
+			{
+				"question": "Ar reikia žinoti, kas yra kodekas?",
+				"answer": "Nereikia. H.264 jau pasirinktas, ir jis veikia visur. HEVC failai maždaug trečdaliu mažesni, jie skirti tiems, kurie žino, kad gavėjas juos atidarys."
+			},
+			{
+				"question": "Ar tikrai galiu eksportuoti 4K 60 fps?",
+				"answer": "Tikrai, jei riba nenustatyta. H.264 sustoja ties 4096 pikseliais vienoje kraštinėje, tad jei vaizdo įrašas platesnis, rinkis HEVC."
+			},
+			{
+				"question": "Kiek kainuoja „Grip“?",
+				"answer": "Nieko, kad ir koks būtų dydis, ir vandens ženklo nėra. Reikia „Apple“ lusto ir „macOS 15“ ar naujesnės."
+			}
+		],
+		"related": [
+			"guides/video-size-limits",
+			"guides/how-to-make-a-screen-recording-smaller-on-mac",
+			"glossary/bitrate"
+		],
+		"audiences": ["support", "creators", "developers", "qa"]
+	},
+	"gif-export": {
+		"title": "GIF, kuris išlaiko spalvas ir telpa į ribą",
+		"description": "Paversk ekrano įrašą GIF failu su „Mac“ programa, kuri klausia, kokio dydžio jis gali būti. Gausi kokybišką GIF iki 10 MB, kuris kartojasi ir nemirga.",
+		"lede": "GIF kadre telpa 256 spalvos. Tavo programoje jų šiek tiek daugiau. Tad GIF mirga, šešėliai virsta žiedais, o svetainė failo vis tiek nepriima, nes jis sveria 38 MB. „Grip“ parenka naujas spalvas, kai pasikeičia vaizdas, o tarp pakeitimų jų nejudina. Tu pasakai, kiek megabaitų jis gali sverti, o vaizdas pritaikomas, kad tilptų.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kaip padaryti GIF",
+				"body": [
+					{
+						"steps": [
+							"Baik įrašymą. Pasirodo kortelė.",
+							"Kortelėje spustelėk „GIF“. Gausi 720p ir 15 kadrų per sekundę, iki 10 MB.",
+							"Įklijuok. Jis jau iškarpinėje."
+						]
+					},
+					"Jei nori rinktis daugiau, spustelėk „Redaguoti“, paspausk `⇧⌘E` ir nustatyk formatą GIF.",
+					{
+						"list": [
+							"**Dydžio riba** gali būti 5, 10, 15 ar 20 MB arba jokia.",
+							"**Kartojimas** - be galo, vieną, du ar tris kartus.",
+							"**Kadrų dažnis** - nuo 10 iki 30. Formai ar meniu pakanka 10, ir vaizdas gali būti didesnis.",
+							"**Ilgiau nei minutė?** Meniu perspėja, kad GIF bus didelis ir lėtas. Patikėk ir siųsk MP4."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kam praverčia",
+				"body": [
+					{
+						"list": [
+							"[**Atvirojo kodo prižiūrėtojai**](for/open-source-maintainers). Kažkas atsiverčia tavo README ir skiria jam keturias sekundes. Demonstracija tuo metu jau sukasi ir neviršija [10 MB, kuriuos priima „GitHub“](guides/github-readme-video-size).",
+							"[**Programuotojai**](for/developers). Klaida - per anksti užsidarantis meniu. Pull requeste jis užsidaro vėl ir vėl, o peržiūrinčiam nė nereikėjo spausti paleidimo.",
+							"[**Dokumentacijos autoriai**](for/docs-writers). 3 žingsnis - „nutempk stulpelį už krašto“, ir iš sakinio niekas to nesupranta. Dabar šalia sukasi pats tempimas.",
+							"[**Dizaineriai**](for/designers). Antraštės spalva pereina iš persikinės į rožinę. GIF faile perėjimas lieka sklandus ten, kur paprastai suskaičiuotum penkias juostas."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kaip tai veikia iš vidaus",
+				"body": [
+					"Didžiausias darbas - parinkti spalvas. „Grip“ laikosi vienos paletės tol, kol ji tinka tam, kas ekrane. Kai pereini į kitą puslapį ar atsiranda paletėje nesanti spalva, sudaroma nauja. Kol rašai laukelyje, niekas nesikeičia, tad niekas ir nemirga.",
+					"Vientisi plotai, kaip baltas puslapis ar pilka šoninė juosta, pirmiausia gauna tikslią savo spalvą. Gradientai sumaišomi iš mažyčių taškelių, išdėstytų pastoviu raštu. Nejudančio taškelio nereikia saugoti iš naujo, ir „Grip“ saugo tik pasikeitusią vaizdo dalį. Trys sekundės, per kurias skaitai, nesveria beveik nieko.",
+					"Kad pataikytų į dydį, „Grip“ pirma sukuria visą labai mažą 240p GIF ir jį pasveria. Išmatuoti vien pradžios nepakanka, nes ekrano įrašuose viskas vyksta protrūkiais. Dešimt sekundžių nieko nevyksta, o tada slenki nuotraukų galeriją. Po bandymo vaizdas padaromas tokio dydžio, kokį tik leidžia riba.",
+					"Tamsūs šešėliai čia irgi virsdavo žiedais. Spalvas apvalinome per šiurkščiai, o dabar - nebe.",
+					"Garso nėra, nes formatas jo neturi. Savo dydžio neįvesi ir spalvų nederinsi. O jei vaizdą tektų sumažinti žemiau 120 pikselių, „Grip“ sustoja ir liepia sutrumpinti klipą."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "GIF ar MP4?",
+				"answer": "GIF - kelioms sekundėms, kurios turi suktis niekam nespaudžiant paleidimo. MP4 - viskam, kas ilgiau nei minutė arba kur girdėti tavo balsas."
+			},
+			{
+				"question": "Ar galiu padaryti GIF iš vaizdo įrašo, kurį jau turiu?",
+				"answer": "Gali. Atverk MP4 ar MOV failą programoje „Grip“ ir eksportuok jį kaip GIF."
+			},
+			{
+				"question": "Kodėl GIF išėjo mažesnis nei 720p?",
+				"answer": "Taip reikėjo, kad tilptų į ribą. „Grip“ sumažina vaizdą, o kadrų dažnio ir spalvų neliečia. Iškirpk kelias sekundes, ir vaizdas bus didesnis."
+			},
+			{
+				"question": "Ar tai nemokama ir ar veiks mano „Mac“ kompiuteryje?",
+				"answer": "Nemokama, ir darbui taip pat. Veiks, jei tavo „Mac“ kompiuteryje yra „Apple“ lustas ir „macOS 15“ ar naujesnė."
+			}
+		],
+		"related": [
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif",
+			"guides/mac-screen-recorders-that-make-gifs"
+		],
+		"audiences": ["open-source-maintainers", "developers", "docs-writers", "designers"],
+		"others": ["export"]
+	},
+	"share-links": {
+		"title": "Nuoroda, kurią komanda gali komentuoti",
+		"description": "Nusiųsk įrašą nuoroda iš „Mac“. Žmonės žiūri jį naršyklėje, rašo komentarus prie konkrečios vaizdo įrašo sekundės, ir paskyros jiems nereikia.",
+		"lede": "„Kažkur per vidurį, tas mėlynas daiktas.“ Toks atsiliepimas atėjo apie devynių minučių failą. Kitą kartą, baigus įrašyti, spustelėk „Nuoroda“. Vos tik vaizdo įrašas paruoštas, adresas jau iškarpinėje, ir gali jį įklijuoti, kol dar įkeliama. Kas jį atvers, galės palikti komentarą ties tikslia sekunde ir ant to mėlyno daikto.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kaip nusiųsti nuorodą",
+				"body": [
+					{
+						"steps": [
+							"Baik įrašymą ir kortelėje spustelėk „Nuoroda“.",
+							"Pirmą kartą prisijunk naršyklėje, to reikia tik kartą. Prisijungti gali per „Google“ arba el. paštu atsiųstu kodu, tad naujo slaptažodžio nėra.",
+							"Įklijuok nuorodą. Jei kas nors ją atvers per anksti, puslapis parodys, kiek jau įkelta.",
+							"Vėliau atsiversk puslapį ir perskaityk, ką parašė."
+						]
+					},
+					{
+						"list": [
+							"**Redaktoriuje** tai „Dalintis“, tada „Sukurti nuorodą“. Ten ir renkiesi: „Visi, kas turi nuorodą“ arba „Privati nuoroda“.",
+							"**Privati nuoroda** skirta tavo komandai ir žmonėms, kuriems nusiunti tikslų adresą. Pirmoji įrašo nuoroda yra kitos rūšies, nebent redaktoriuje pasirinksi „Privati nuoroda“. Vėliau nauja vaizdo įrašo nuoroda būna tiek pat privati, kiek naujausia, kurią projektas dar turi, net kuriant ją iš kortelės. Jei nė vienos nebėra arba naujausios nuorodos įkelti nepavyko, „Grip“ remiasi tuo, kas buvo paskiausia: tavo sukurta nuoroda, net jei ji vedė į patį projektą, arba pasirinkimu ties „Matomumas“. „Dalintis“ dar prieš sukuriant parodo, kokios rūšies nuorodą gausi. Jei nuorodą privačia padarysi vėliau, ji gaus naują adresą, o senasis nebeveiks.",
+							"**Dingo Wi-Fi?** Įkėlimas tęsis nuo ten, kur sustojo, net jei per tą laiką uždarysi „Grip“.",
+							"**Kad nusiųstum patį projektą**, lange „Dalintis“ rinkis skirtuką „Projektas“. Gavėjui reikia programos „Grip“. Jis gauna ir neapdorotą įrašą: tai, ką iškirpai, tai, kas yra [po kauke](features/video-blur), ir klavišus, kuriuos spaudei, išskyrus slaptažodžių laukelius."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kam praverčia",
+				"body": [
+					{
+						"list": [
+							"[**Dizaineriai**](for/designers). „Tarpai ne tie.“ Komentaras stovi ties 0:42, ant kairiojo kainų kortelės krašto, tad nereikia rašyti atgal ir klausti, kur.",
+							"[**Nuotolinės komandos**](for/remote-teams). Samdomo specialisto laikrodis lenkia tavąjį devyniomis valandomis, ir jo nėra nė viename jūsų įrankyje. Jis peržiūri įrašą per pusryčius ir palieka du komentarus, o kviesti jo niekam nereikėjo.",
+							"[**Produktų vadovai**](for/product-managers). Praeito mėnesio užklausoje tebėra nuoroda į klaidą. Paprašai agento [nufilmuoti pataisymą](features/agent-demos) internetinėje programoje ir padėti po ta pačia nuoroda. Dabar senoje užklausoje matyti naujas vaizdo įrašas.",
+							"[**Pardavimai**](for/sales). Apžvalgą išsiuntei ketvirtadienį, o penktadienį ji turi keturias peržiūras. Tavo komandos peržiūros neskaičiuojamos, tad kažkas anoje pusėje žiūri.",
+							"[**Komandos, kurioms nevalia nieko įkelti**](for/privacy-first-teams). Dauguma įrašų niekada nepalieka „Mac“. Šiam leidžiama, tad redaktoriuje sukuri privačią nuorodą. Iki to spustelėjimo niekur nieko nebuvo išsiųsta."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kaip tai veikia iš vidaus",
+				"body": [
+					"„Grip“ pirma sukuria MP4 ir gauna jam adresą iš bestboy.dev. Nukopijuoja adresą ir tik tada pradeda kelti. Dalintis vaizdo įrašu atrodo lėta būtent dėl to, kad reikia laukti įkėlimo, todėl čia pirma ateina nuoroda.",
+					"Įkeliamas vaizdo įrašas su pavadinimu ir failo vardu, trukme ir dydžiu bei vienu kadru peržiūrai. Agento nufilmuota demonstracija atsineša ir skyrius bei GIF. Transkripcija lieka „Mac“ kompiuteryje.",
+					"Kol „Grip“ yra ankstyvojoje prieigoje, nuorodos nemokamos. Per mėnesį gauni 25 įkėlimus, kiekvieną iki 2 GB, o nuoroda galioja 90 dienų. Pasidalintas projektas skaičiuojamas kaip įkėlimas. Peržiūroms ir komentarams ribos nėra.",
+					"Programoje „Grip“ nėra skaitiklio, kiek iš 25 liko. Jo nedėjome, kad niekas nesvarstytų, ar įrašu verta dalintis. Jei įkėlimai baigiasi, tavo nuorodos veikia toliau, o „Grip“ pasako datą, kada vėl bus galima kelti.",
+					"Nuoroda slaptažodžiu neapsaugota, o peržiūros - tik skaičius be vardų. Redaktorius parodo, kiek yra komentarų, bet juos skaitai puslapyje. Jei vaizdo įrašą pakeiti savo rankomis, „Nauja nuoroda“ duoda naują adresą. Tik agentas gali padėti naują vaizdo įrašą po senuoju adresu."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ar kitam žmogui reikia registruotis?",
+				"answer": "Nereikia - nei žiūrėti, nei komentuoti. Prisijungi tik tu."
+			},
+			{
+				"question": "Ar galiu atšaukti nuorodą?",
+				"answer": "Gali. Redaktoriuje atverk „Dalintis“ ir spustelėk „Ištrinti nuorodą“."
+			},
+			{
+				"question": "O jei jos reikia ilgiau nei 90 dienų?",
+				"answer": "Įrašas tebėra „Mac“ kompiuteryje, tad iš jo gali sukurti naują nuorodą. Jei kas nors turi gyvuoti metų metus, eksportuok failą ir įsikelk į savo svetainę."
+			},
+			{
+				"question": "Ar galiu pasidalinti nieko neįkėlus?",
+				"answer": "Gali. Mygtukas „Kopijuoti“ kortelėje įdeda į iškarpinę MP4 [iki 20 MB](features/file-size), o įklijuoji ten, kur nori."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"guides/screen-recorders-with-share-links",
+			"use/send-a-private-link"
+		],
+		"audiences": ["designers", "remote-teams", "product-managers", "sales", "privacy-first-teams"],
+		"others": ["links"]
+	},
+	"private-by-design": {
+		"title": "Kas lieka tavo „Mac“ kompiuteryje, o kas ne",
+		"description": "„Mac“ ekrano įrašymo programa, veikianti be interneto: įrašyti ir montuoti galima be paskyros. Kas ir kada keliauja į internetą ir kaip išjungti telemetriją.",
+		"lede": "Saugumo skyrius nori žinoti, kur keliauja įrašai, ir atsakymo laukia viena eilute. Štai: jie lieka tame „Mac“ kompiuteryje, kuriame sukurti, kol kas nors vienu jų nepasidalina. Ten pat „Grip“ įrašo, montuoja, rašo subtitrus ir pašalina foną. Dėl kelių kitų dalykų ji internetą naudoja, ir visi jie surašyti lentelėje žemiau.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Ką išjungti",
+				"body": [
+					{
+						"steps": [
+							"Programoje „Grip“ paspausk `⌘,`, ir atsidarys nustatymai.",
+							"Išjunk „Dalintis naudojimo statistika“.",
+							"Prisijungimą praleisk. Jo reikia tik nuorodoms."
+						]
+					},
+					{
+						"list": [
+							"**Kad nebūtų išsiųstas nė vienas skaičiavimas**, nustatyk `DO_NOT_TRACK=1` dar prieš pirmą „Grip“ paleidimą. Statistika įjungta, kol nepasakai „ne“.",
+							"**Eilutė apvalkalo profilyje** veikia tik tada, kai „Grip“ paleidi iš to apvalkalo. Jei ją atidarai iš „Dock“, nustatyk kintamąjį visai prisijungimo sesijai arba naudok jungiklį.",
+							"**Subtitrams reikia vieno atsisiuntimo.** Kalbos atpažinimo modelis sveria apie 670 MB ir atkeliauja, kai pirmą kartą paprašai transkripcijos. Po to subtitrai veikia ir lėktuve."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kam praverčia",
+				"body": [
+					{
+						"list": [
+							"[**Komandos, kurioms nevalia nieko įkelti**](for/privacy-first-teams). Išdalini 40 „Mac“ kompiuterių ir nenori kiekviename atidarinėti nustatymų. Ruošiant juos nustatyk `DO_NOT_TRACK=1` prisijungimo sesijai, ir nė vienas naudojimo statistikos nesiųs.",
+							"[**Programuotojai**](for/developers). Šiuo klausimu nereikia tikėti vien tinklalapiu. Kodas yra [platformoje „GitHub“](https://github.com/bestboystudio/grip), o statistiką siunčia failas `electron/usage.ts`. Pradėk nuo jo.",
+							"[**Klientų aptarnavimas**](for/support). Įraše matyti kliento adresas. [Uždengi jį](features/video-blur) ir sukarpai vaizdo įrašą savo nešiojamajame kompiuteryje, ir nėra kopijos debesyje, kurią tektų įtraukti į vietų su kliento duomenimis sąrašą.",
+							"[**Mokytojai**](for/teachers). Įrašai užduočių lapą ir įkeli failą į mokyklos diską. 28 mokiniai ir vienas mokytojas, o naujos paskyros nereikia nė vienam."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Kas ir kada keliauja į internetą",
+				"body": [
+					{
+						"table": {
+							"head": ["Kas", "Kada", "Kur"],
+							"rows": [
+								["Atnaujinimų tikrinimas su atsitiktiniu ID ir atsisiuntimai", "Paleidžiant, paskui maždaug kas keturias valandas", "`github.com`"],
+								["Kalbos atpažinimo modelis", "Vieną kartą, kai tu ar agentas pirmąkart paprašo transkripcijos", "`huggingface.co`"],
+								["Naudojimo statistika", "Naudojantis „Grip“, jei statistikos neišjungei", "`bestboy.dev`"],
+								["Tavo paskyra", "Kai prisijungi ar atsijungi ir kaskart atidarant įrašą redaktoriuje, kol esi paskyroje", "`bestboy.dev`"],
+								["Vaizdo įrašas ar projektas, kuriuo daliniesi, su pavadinimu ir vienu kadru", "Kai tu ar agentas sukuria nuorodą. Nutrūkęs įkėlimas tęsiamas, kai „Grip“ vėl atidaroma", "`bestboy.dev`"],
+								["Nuorodos pakeitimai, peržiūros ir komentarų skaičius", "Kai pakeiti, kas gali žiūrėti, ištrini nuorodą ar atveri „Dalintis“", "`bestboy.dev`"],
+								["Nuorodos komentarai", "Kai agentas juos skaito ar į juos atsako", "`bestboy.dev`"],
+								["Tau atsiųstas projektas", "Kai atveri gautą nuorodą programoje „Grip“", "Nuorodoje esantis adresas"],
+								["Puslapis, kurį filmuoja agentas", "Kol filmuoja", "Tas puslapis"]
+							]
+						}
+					},
+					"Naudojimo statistika - tai skaičiavimai. Vienas sako, kad įrašas baigtas, kiek jis truko ir ar buvo įjungta kamera. Kitas - kad eksportavai GIF. Dar skaičiuojama, kiek dienų naudojiesi „Grip“ ir kokius sąrankos žingsnius pasiekei. Kartu keliauja „Grip“ ir „macOS“ versija bei tavo paskyra, jei prisijungta, arba atsitiktinis ID, jei ne. Failų vardai, keliai ir tai, kas matyti vaizde, nekeliauja.",
+					"Kai statistiką išjungi, paskutinis pranešimas apie tai išsiunčiamas be ID, o ID ištrinamas.",
+					"Atnaujinimams jungiklio nėra, ir `DO_NOT_TRACK` jų nestabdo. Verčiau pasakome tai čia, kad nereikėtų to aptikti ugniasienės žurnale.",
+					"Strigčių ataskaitos lieka aplanke tavo „Mac“ kompiuteryje, ir „Grip“ jų niekada nesiunčia. Prijungtas agentas bendrauja su „Grip“ tavo „Mac“ kompiuteryje. Ką agento programa siunčia savo kūrėjui, yra tavo ir jos kūrėjo reikalas."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ar galiu naudotis „Grip“ visai be interneto?",
+				"answer": "Gali: įrašyti, montuoti ir eksportuoti. Jei nori subtitrų, atsisiųsk kalbos atpažinimo modelį, kol turi internetą. Nuorodoms ryšio, žinoma, reikia."
+			},
+			{
+				"question": "Kur tiksliai yra mano failai?",
+				"answer": "Įrašai yra aplanke `~/Movies/Grip`. „Grip“ savo aplanke, esančiame „Application Support“, dar saugo paskutinį šimtą ekrano nuotraukų ir originalus tų, kuriose ką nors pažymėjai."
+			},
+			{
+				"question": "O vaizdo įrašas, kuriuo pasidalinau?",
+				"answer": "Jis saugomas bestboy.dev, o nuoroda veikia 90 dienų arba kol ją ištrini. Jei dalinaisi projektu, kartu iškeliavo ir neapdorotas įrašas. Smulkmenas rasi [puslapyje apie nuorodas](features/share-links)."
+			},
+			{
+				"question": "Ar fonui pašalinti reikia serverio?",
+				"answer": "Nereikia. „macOS“ pati moka rasti žmogų vaizde, ir „Grip“ tuo naudojasi."
+			},
+			{
+				"question": "Kokiame kompiuteryje veikia „Grip“?",
+				"answer": "„Mac“ kompiuteriuose su „Apple“ lustu ir „macOS 15“ ar naujesne. „Grip“ nemokama ir atvirojo kodo."
+			}
+		],
+		"related": [
+			"use/record-what-cannot-leave",
+			"guides/screen-recorders-that-keep-video-on-your-mac",
+			"glossary/on-device"
+		],
+		"audiences": ["privacy-first-teams", "developers", "support", "teachers"],
+		"others": ["storage"]
+	}
+}

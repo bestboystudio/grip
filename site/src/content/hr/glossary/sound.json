@@ -1,0 +1,172 @@
+{
+	"lufs": {
+		"title": "LUFS",
+		"description": "LUFS je ljestvica za to koliko glasno cijela snimka zvuči čovjeku. Što znači -14 LUFS i koliko je glasan tvoj glas u videu iz Gripa.",
+		"lede": "LUFS je jedinica za to koliko glasno snimka zvuči čovjeku, obično izmjerena na cijeloj snimci. Jedan video šapće, pa ga pojačaš, a sljedeći se dere na tebe. Ta dva imaju različit LUFS.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Kako čitati broj",
+				"body": [
+					"LUFS brojevi su ispod nule, a onaj bliži nuli je glasniji. Tako je -14 glasnije od -20. Jedan korak je jedan decibel.",
+					"Usporedbe radi, europski emiteri na televiziji i radiju [ciljaju -23 LUFS](https://tech.ebu.ch/docs/r/r128.pdf). Glas na -14 je 9 decibela glasniji od toga."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Zašto je važan u snimci zaslona",
+				"body": [
+					"Prva polovica nastane u ponedjeljak, blizu mikrofona. Ostatak u četvrtak, dok se zavališ u stolcu. Spoji ih i ljudi na pola posežu za glasnoćom. Postavi obje polovice na isti LUFS i mogu je pustiti na miru.",
+					"Vršne vrijednosti to ne pokazuju. Kašalj može imati viši vrh od svega što kažeš, a video svejedno nije glasan."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Što Grip radi s njim",
+				"body": [
+					"Grip tvoj glas postavlja na -14 LUFS, kao i drugi videi na internetu. Mjeri samo dijelove u kojima pričaš, pa duga tišina ne pokvari broj. To je dio opcije [Poboljšaj glas](features/clean-voice), koja je uključena za sve što snimiš. Polja u koje bi se upisao LUFS nema. Ako želiš glasniji ili tiši glas, povuci „Glasnoća” u kartici Zvuk."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUFS i limiter",
+				"body": [
+					"LUFS opisuje cijelu snimku. [Limiter](glossary/limiter) radi na pojedinim trenucima, onima preglasnima da stanu. Treba ti kad pojačaš tihi glas, jer su i vrata koja su zalupila iza tebe postala glasnija."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Što znači -14 LUFS?",
+				"answer": "Cijela snimka stoji 14 koraka ispod nule, a nula je vrh onoga što zvučna datoteka može držati. U praksi to je glas koji se dobro čuje, s malo mjesta iznad za glasnije trenutke."
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"blog/why-we-left-the-compressor-out",
+			"glossary/limiter"
+		]
+	},
+	"limiter": {
+		"title": "Limiter",
+		"description": "Limiter je strop za zvuk. Stiša trenutke koji bi probili vrh, da ne krče. Što u snimci može spasiti, a što ne može.",
+		"lede": "Limiter je strop za zvuk: stiša sve što bi ga probilo, a ostalo ne dira. Pojačaš li tihi glas, onaj jedan smijeh u njemu može ispasti kao pucketanje. S limiterom je to samo glasan smijeh.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Odakle krčanje",
+				"body": [
+					"Zvučna datoteka ima najveću vrijednost i ništa iznad nje ne stane. Kad zvuk pokuša ići više, vrh mu se odsiječe ravno. To je izobličenje (clipping), a čuje se kao pucketanje ili zujanje.",
+					"U snimci zaslona to često ne radi samo jedan zvuk. Pričaš, aplikacija pusti zvučni signal, a ispod oboje svira glazba. Svaki je sam po sebi u redu. Zbrojeni prijeđu vrh."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Gdje ga Grip ima",
+				"body": [
+					"Svaki video koji izvezeš iz Gripa prolazi kroz limiter, a tako i pregled. Dolazi zadnji, kad su tvoj glas, zvuk aplikacija i glazba već jedan miks. Prije toga glas se postavi na -14 [LUFS](glossary/lufs). Limiter ne uključuješ i nema se što postavljati. [Poboljšanje glasa](features/clean-voice) ima korake koji dolaze prije njega.",
+					"Smijeh koji je bio preglasan za mikrofon ne može spasiti. Tada je krčanje u samoj snimci i nijedan ga limiter ne može ukloniti. Odmakni se malo i [ponovi tu rečenicu](features/voiceover)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Limiter ili kompresor",
+				"body": [
+					"Kompresor stišava sve iznad neke razine, pa radi kroz veći dio govora. Limiter se uključi tek kad nešto krene probiti vrh. Grip je neko vrijeme imao kompresor, a onda smo ga [izbacili](blog/why-we-left-the-compressor-out)."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/lufs",
+			"glossary/de-esser"
+		]
+	},
+	"de-esser": {
+		"title": "De-esser",
+		"description": "De-esser omekšava oštre S-ove u snimljenom glasu, a ostatak ne dira. Zašto S šišti i kako ga smanjiti prije snimanja.",
+		"lede": "De-esser stišava oštre S-ove u glasu, i to samo dok S traje. Ako ti je „svih sedam postavki” ikad zašištalo u slušalicama, znaš o kojem je zvuku riječ.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Zašto S šišti",
+				"body": [
+					"S je zrak koji se gura kroz zube. Zvuk je visok i oštar, a neki ga mikrofoni još izoštre. U demu svakih nekoliko sekundi kažeš „postavke”, „pritisni” i „spremi”, a ljudi koji gledaju imaju te ravno u ušima.",
+					"Moguće je stišati visoke tonove na cijelom videu. Tako nestane šištanje, ali i oštrina svakog T i K, pa zvučiš kao da pričaš kroz šal. De-esser čeka S.",
+					"Dio šištanja možeš ukloniti prije snimanja. Pomakni mikrofon malo u stranu od usta, da zrak prođe pokraj njega."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Što Grip radi",
+				"body": [
+					"De-esser je jedan od koraka opcije [Poboljšaj glas](features/clean-voice), a ona je uključena za sve što snimiš. Nema vlastiti klizač. Da ga čuješ, nađi rečenicu s puno S-ova, otvori karticu Zvuk i isključi pa uključi „Poboljšaj glas”. Istodobno se mijenja i pozadinska buka, pa slušaj baš S."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "De-esser ili uklanjanje buke",
+				"body": [
+					"Uklanjanje buke lovi zvukove koji nisu ti, kao što je ventilator. S je dio tvog glasa, pa mu treba vlastiti alat. Ako ti smeta ventilator, pročitaj [ovaj vodič](guides/how-to-remove-background-noise-on-mac)."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/limiter",
+			"guides/how-to-remove-background-noise-on-mac"
+		]
+	},
+	"time-stretch": {
+		"title": "Time-stretch",
+		"description": "Time-stretch pušta zvuk brže ili sporije bez promjene visine tona. Zašto ubrzan glas zvuči kao vjeverica i kako zadržati svoj.",
+		"lede": "Time-stretch skraćuje ili produljuje zvuk, a visinu tona ostavlja gdje je bila. Pusti podcast na 1.5× i voditelj priča brže, ali je i dalje ista osoba. Bez toga se čuje vjeverica.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Zašto ubrzan glas ide gore",
+				"body": [
+					"Visina tona je to koliko se puta u sekundi zvučni val ponovi. Pusti vrpcu dvostruko brže i valovi prolaze dvostruko češće, pa je glas oktavu viši. Na pola brzine oktavu je niži i svi zvuče kao da drijemaju.",
+					"Time-stretch mijenja koliko zvuk traje, a valove ostavlja kakvi jesu. Ako je loše napravljen, glas zvuči kao robot."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Kad ti treba",
+				"body": [
+					"Objašnjavaš obrazac, a onda se stranica učitava 20 sekundi. Želiš stranicu na 8×, a svoj dio na 1.25×, da video ne bude tako spor. Stranica koja se brzo učita nikome ne smeta. Ali primijeti se kad ti se glas usred videa promijeni."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Što Grip radi",
+				"body": [
+					"U Gripu svaki klip ima [vlastitu brzinu](features/speed), od 0.25× do 8×, a visina tona ostaje ista bez ikakve postavke. To vrijedi i za tvoj glas i za zvuk Maca.",
+					"Visinu tona zadržava, ali ljude ne može natjerati da brže slušaju. Na 8× nitko ne može pratiti ni riječ, pa pritisni `M` da tom klipu isključiš zvuk."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Time-stretch i broj sličica",
+				"body": [
+					"Time-stretch je samo za zvuk. Kad usporiš video, slika nema što rastegnuti: snimci sa 60 slika u sekundi na 0.25× ostane 15 za svaku sekundu. Taj se broj zove [broj sličica u sekundi](glossary/frame-rate)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Zašto mi ubrzani glas zvuči visoko?",
+				"answer": "Aplikacija je pustila zvuk brže, a nije ispravila visinu tona. Potraži postavku o visini tona. U iMovieju je to kućica [koja se zove „Očuvaj visinu”](https://support.apple.com/guide/imovie/change-clip-speed-mov6c442b2eb/mac)."
+			}
+		],
+		"related": [
+			"features/speed",
+			"guides/how-to-speed-up-a-video-on-mac",
+			"glossary/frame-rate"
+		]
+	}
+}

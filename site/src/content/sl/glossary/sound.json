@@ -1,0 +1,172 @@
+{
+	"lufs": {
+		"title": "LUFS",
+		"description": "LUFS je lestvica za to, kako glasen se človeku zdi ves posnetek. Kaj pomeni -14 LUFS in kako glasen je tvoj glas v videu iz Gripa.",
+		"lede": "LUFS je enota za to, kako glasen se človeku zdi posnetek, praviloma merjen kot celota. En video šepeta, zato ga naviješ, naslednji pa vpije vate. Ta dva imata različen LUFS.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Kako brati številko",
+				"body": [
+					"Številke LUFS so pod ničlo in glasnejša je tista, ki je bliže ničli. Torej je -14 glasneje kot -20. En korak je en decibel.",
+					"Za primerjavo: evropske postaje na televiziji in radiu [ciljajo na -23 LUFS](https://tech.ebu.ch/docs/r/r128.pdf). Glas pri -14 je 9 decibelov glasnejši od tega."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Zakaj je v posnetku zaslona pomemben",
+				"body": [
+					"Prvo polovico posnameš v ponedeljek, blizu mikrofona. Ostalo posnameš v četrtek in se pri tem zlekneš nazaj na stolu. Ko oboje sestaviš, ljudje sredi videa sežejo po gumbu za glasnost. Če obe polovici nastaviš na isti LUFS, ga lahko pustijo pri miru.",
+					"Vrhovi ti tega ne povedo. Kašelj ima lahko višji vrh kot vse, kar poveš, video pa zato še ni glasen."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Kaj Grip naredi z njim",
+				"body": [
+					"Grip tvoj glas nastavi na -14 LUFS, tako kot je pri drugih videih na spletu. Meri samo dele, kjer govoriš, zato dolga tišina ne pokvari številke. To je del funkcije »[Izboljšaj glas](features/clean-voice)«, ki je vklopljena pri vsem, kar posnameš. Polja za vpis LUFS ni. Če želiš svoj glas glasnejši ali tišji, v zavihku Zvok povleci drsnik »Glasnost«."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUFS in omejevalnik",
+				"body": [
+					"LUFS opiše ves posnetek. [Omejevalnik](glossary/limiter) pa dela na posameznih trenutkih, tistih, ki so za datoteko preglasni. Potrebuješ ga, ko tih glas okrepiš, saj so zdaj glasnejša tudi vrata, ki so zaloputnila za tabo."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kaj pomeni -14 LUFS?",
+				"answer": "Posnetek kot celota je 14 korakov pod ničlo, ničla pa je največ, kar zvočna datoteka lahko shrani. V praksi je to glas, ki se dobro sliši, z nekaj prostora nad njim za glasnejše trenutke."
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"blog/why-we-left-the-compressor-out",
+			"glossary/limiter"
+		]
+	},
+	"limiter": {
+		"title": "Omejevalnik (limiter)",
+		"description": "Omejevalnik je strop za zvok. Utiša trenutke, ki bi šli čez vrh, da ne zahreščijo. Kaj v posnetku lahko reši in česa ne.",
+		"lede": "Omejevalnik (limiter) je strop za zvok: utiša vse, kar bi šlo čezenj, ostalo pa pusti pri miru. Če okrepiš tih glas, lahko edini smeh v njem pride ven kot pok. Z omejevalnikom je le glasen smeh.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Od kod pride pok",
+				"body": [
+					"Zvočna datoteka ima najvišjo vrednost in kar je več, ne gre vanjo. Ko skuša zvok iti više, se mu vrh odreže in splošči. To je prekrmiljenje in slišiš ga kot pok ali brnenje.",
+					"V posnetku zaslona tega pogosto ne povzroči en sam zvok. Govoriš, aplikacija zacinglja, pod obojim pa igra glasba. Vsak zvok zase je v redu. Skupaj pa gredo čez."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Kje ga ima Grip",
+				"body": [
+					"Vsak video, ki ga izvoziš iz Gripa, gre skozi omejevalnik, enako predogled. Na vrsto pride zadnji, ko so tvoj glas, zvoki aplikacij in glasba že zmešani v eno. Pred tem se tvoj glas nastavi na -14 [LUFS](glossary/lufs). Omejevalnika ti ni treba vklopiti in nastaviti ni ničesar. Koraki pred njim so opisani na strani [Čist glas](features/clean-voice).",
+					"Omejevalnik ne more rešiti smeha, ki je bil za mikrofon preglasen. Takrat je pok že v samem posnetku in ga noben omejevalnik ne odstrani. Usedi se malo bolj nazaj in [tisto vrstico povej še enkrat](features/voiceover)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Omejevalnik ali kompresor",
+				"body": [
+					"Kompresor utiša vse nad neko ravnjo, zato dela skoraj ves čas govora. Omejevalnik poseže šele, ko bi nekaj šlo čez vrh. Grip je nekaj časa imel kompresor, nato pa [smo ga odstranili](blog/why-we-left-the-compressor-out)."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/lufs",
+			"glossary/de-esser"
+		]
+	},
+	"de-esser": {
+		"title": "De-esser",
+		"description": "De-esser omili ostre sičnike v posnetem glasu, preostalega glasu pa ne spreminja. Zakaj S sika in kako sikanje zmanjšaš že pred snemanjem.",
+		"lede": "De-esser, po slovensko blažilnik sičnikov, utiša ostre S-je v glasu, in to samo, dokler S traja. Če so ti »sistemske nastavitve« kdaj zasikale v slušalkah, poznaš zvok, ki mu je namenjen.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Zakaj S sika",
+				"body": [
+					"S je zrak, potisnjen mimo zob. Zvok je visok in oster, nekateri mikrofoni pa ga še zaostrijo. V demu vsakih nekaj sekund rečeš »nastavitve«, »pritisni« in »izberi«, ljudje, ki gledajo, pa te imajo naravnost v ušesih.",
+					"Lahko znižaš visoke tone v celem videu. To odpravi sikanje, z njim pa še rob vsakega T in K, zato zveniš, kot da govoriš skozi šal. De-esser počaka na S.",
+					"Nekaj sikanja lahko odpraviš, preden začneš snemati. Mikrofon premakni nekoliko vstran od ust, da gre zrak mimo njega."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Kaj naredi Grip",
+				"body": [
+					"De-esser je eden od korakov v funkciji »[Izboljšaj glas](features/clean-voice)«, ta pa je vklopljena pri vsem, kar posnameš. Nima svojega drsnika. Da ga slišiš, poišči stavek, v katerem je veliko S-jev, odpri zavihek Zvok in izklopi ter znova vklopi »Izboljšaj glas«. Hkrati se spremeni tudi šum v ozadju, zato poslušaj S-je."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "De-esser ali odstranjevanje šuma",
+				"body": [
+					"Odstranjevanje šuma lovi zvoke, ki niso ti, na primer ventilator. S je del tvojega glasu, zato potrebuje svoje orodje. Če te muči ventilator, preberi [ta vodnik](guides/how-to-remove-background-noise-on-mac)."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/limiter",
+			"guides/how-to-remove-background-noise-on-mac"
+		]
+	},
+	"time-stretch": {
+		"title": "Časovno raztezanje (time-stretch)",
+		"description": "Časovno raztezanje predvaja zvok hitreje ali počasneje, višine tona pa ne spremeni. Zakaj pospešen glas zveni kot veverica in kako obdržiš svojega.",
+		"lede": "Časovno raztezanje zvok skrajša ali podaljša, njegovo višino pa pusti, kjer je bila. Če podcast predvajaš pri 1.5×, voditelj govori hitreje, a je še vedno isti človek. Brez tega bi iz zvočnikov piskala veverica.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Zakaj gre pospešen glas navzgor",
+				"body": [
+					"Višina tona je to, kolikokrat na sekundo se zvočni val ponovi. Če trak predvajaš dvakrat hitreje, valovi prihajajo dvakrat pogosteje, zato je glas za oktavo višji. Pri polovični hitrosti je za oktavo nižji in vsi zvenijo napol zaspano.",
+					"Časovno raztezanje spremeni, kako dolgo zvok traja, valove pa pusti takšne, kot so. Če je narejeno slabo, glas zveni robotsko."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Kdaj ga potrebuješ",
+				"body": [
+					"Razlagaš obrazec, nato pa se stran nalaga 20 sekund. Nalaganje strani želiš predvajati pri 8×, svoj del pa pri 1.25×, da video ni tako počasen. Ljudi ne moti, če se stran nalaga hitro. Opazijo pa, če se tvoj glas sredi videa spremeni."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Kaj naredi Grip",
+				"body": [
+					"V Gripu ima vsak klip [svojo hitrost](features/speed), od 0.25× do 8×, in višina tona ostane, ne da bi bilo treba kaj nastaviti. To velja za tvoj glas in za zvok tvojega Maca.",
+					"Grip ohrani višino, ne more pa doseči, da bi ljudje hitreje poslušali. Pri 8× nihče ne more slediti niti besedi, zato pritisni `M` in temu klipu izklopi zvok."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Časovno raztezanje in hitrost sličic",
+				"body": [
+					"Časovno raztezanje velja samo za zvok. Ko video upočasniš, slika nima česa raztegniti: posnetku s 60 sličicami na sekundo jih pri 0.25× za vsako sekundo ostane 15. To število je [hitrost sličic](glossary/frame-rate)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Zakaj moj pospešen glas zveni visoko?",
+				"answer": "Aplikacija je zvok predvajala hitreje in višine ni popravila. Poišči nastavitev za višino tona. V aplikaciji iMovie je to potrditveno polje [z imenom Preserve Pitch](https://support.apple.com/guide/imovie/change-clip-speed-mov6c442b2eb/mac)."
+			}
+		],
+		"related": [
+			"features/speed",
+			"guides/how-to-speed-up-a-video-on-mac",
+			"glossary/frame-rate"
+		]
+	}
+}

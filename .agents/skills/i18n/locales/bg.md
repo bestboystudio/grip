@@ -68,7 +68,7 @@ macOS has no Bulgarian, so its own names stay in English; every other thing, Gri
 | text | текст | |
 | pixelate | пикселизирай | The tool is „Пикселизиране“. |
 | blur | замъгли | The noun is „замъгляване“. |
-| highlight | открои | The noun is „открояване“. „маркирай“ is select. |
+| highlight | открой | The noun is „открояване“. „маркирай“ is select. |
 | eraser | гумичка | |
 | pointer (the tool) | показалец | |
 | copy | копирай | |
@@ -231,7 +231,7 @@ macOS has no Bulgarian, so its own names stay in English; every other thing, Gri
 | film (an agent films a page) | заснеми | „агентът заснема демото“. |
 | upload (one of the 25) | качване | „25 качвания на месец“. |
 | repository | repo | „repo-то“, „в repo-то“. |
-| keycap | клавиш на екрана | „клавишите се изписват върху видеото“, as the app says it. |
+| keycap | клавиш на екрана | „клавишите се изписват върху видеото“, as the app says it, or „клавишите се виждат на екрана“; „клавиши като на Mac“ where the look matters. |
 | signed in to an account (Grip) | с вход в акаунта | „в Grip има вход в акаунт“, „без вход в акаунт“; the act is „влез“. |
 | usage stats | статистика за използването | |
 | app | приложение | As the app writes it. „програма“ stays in „програма за запис на екрана“ and where a second „приложение“ would repeat. |
@@ -239,7 +239,6 @@ macOS has no Bulgarian, so its own names stay in English; every other thing, Gri
 | toolbar of macOS (`⇧⌘5`) | лентата Screenshot | |
 | your shortcut | клавишната комбинация за Grip | „Натисни клавишната комбинация за Grip“; „комбинацията“ after that. |
 | drag over an area | плъзни върху областта | As the overlay says it. |
-| keycap | клавиш на екрана | „клавишите се виждат на екрана“, or „клавиши като на Mac“ where the look matters. |
 | mockup | мокъп | „мокъп файл“. |
 | post (on a feed) | публикация | „публикация за пускането“ is a launch post. |
 | picker (of Grip, where you choose what to capture) | екран за избор | „Екранът за избор се отваря веднага.“ Only for the English "picker"; "overlay" is „слой“. |
@@ -290,7 +289,7 @@ macOS has no Bulgarian, so its own names stay in English; every other thing, Gri
 | flicker | примигване | |
 | handover (of work) | предаване на работата | |
 | loop (a looping video) | видео, което се върти | „демо, което се върти“; „което се повтаря“ in a description. |
-| shape (of a video, above the preview) | съотношение | „смени съотношението“; „форма“ is the shape of the camera. |
+| shape (of a video, above the preview) | съотношение | „смени съотношението“; „форма“ is the shape of the camera. Also where the English says "format" and means the shape: „менюто със съотношенията“. „формат“ is a kind of file (MP4, GIF, SRT) and the export field „Формат“; the headline "One take, every format", which covers both, stays „всички формати“. |
 | tall, wide (a video) | вертикално, широко | As the app says it; a tall screenshot is „висока“. |
 | commit | commit | „commit-а“; the verb is „направи commit“. |
 | quicklink (of Raycast) | quicklink | „quicklink-ове“, „quicklink-овете“. |
@@ -307,6 +306,12 @@ macOS has no Bulgarian, so its own names stay in English; every other thing, Gri
 | cursor halo | ореол около курсора | Other makers' word; Grip has a „ефект при клик“. |
 | break timer | таймер за почивка | |
 | app preview (the App Store video) | app preview | „видеото app preview в App Store“; the iMovie menu items stay in English. |
+| player (of a video) | плейър | „плейърът“; in the editor and in any video app. |
+| time-stretch | разтягане на звука | „time-stretch“ in the glossary title and at first mention. |
+| entry (in a config file) | настройка | „Постави настройката отдолу“; „запис“ is a recording. |
+| sidebar | странична лента | „в страничната лента“; „страничен панел“ is the inspector. |
+| shape (in the label of a fact, where the cell is narrow) | формат | „Instagram Reels, формат“: „съотношение“ is cut there on a 390 px page. |
+| proprietary | със затворен код | As the `value` of a fact alone „Затворен“. „Собственически“ is a calque and too long for a cell. |
 
 ## Patterns
 

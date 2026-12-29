@@ -1,0 +1,293 @@
+{
+	"how-a-take-survives-a-power-cut": {
+		"title": "Kif recording jissalva minn qtugħ tad-dawl",
+		"description": "Għaliex fajl tal-vidjow ma jinfetaħx wara crash, kif Grip jikteb indiċi żgħir kull sekonda biex jevita dan, u x’għadna ma stajniex nittestjaw.",
+		"lede": "Jinqata’ d-dawl, u l-Mac tiegħek jintefa miegħu. Kont ilek siegħa tirrekordja. Meta jerġa’ jiġi d-dawl, hemm fajl fuq id-disk, u hu kbir, mela s-siegħa trid tkun ġewwa fih. Tagħfsu darbtejn, u l-player ma jiftħux. L-istampa tajba. Li jonqos hija l-lista li tgħid fejn hu kollox.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "list",
+				"title": "Il-lista fl-aħħar",
+				"body": [
+					"Fajl MP4 għandu żewġ partijiet. Waħda hija d-data, sensiela twila ta’ stampi jew ħsejjes ikkompressati. L-oħra hija lista ta’ x’hemm fid-data: il-frame 1 jibda f’dan il-byte u huwa twil daqshekk, il-frame 2 jibda hemmhekk. L-istandard isejjaħ dik il-lista l-kaxxa `moov`. Mingħajrha, player ma jistax jgħid fejn jieqaf frame u fejn jibda l-ieħor.",
+					"Tkun taf il-lista kollha biss meta jkollok l-aħħar frame. Mela s-soltu tinkiteb meta tagħfas “Waqqaf”. Jekk il-Mac jintefa qabel dak, qatt ma tinkiteb, u tispiċċa b’siegħa vidjow tajjeb li xejn ma jista’ jaqra."
+				]
+			},
+			{
+				"id": "fragments",
+				"title": "Lista qasira kull sekonda",
+				"body": [
+					"L-istandard MP4 għandu mod kif jevita dan, jgħidulu frammenti. Tikteb biċċa vidjow u lista qasira għal dik il-biċċa, imbagħad il-biċċa li jmiss u l-lista tagħha. Jekk kollox jieqaf, kull biċċa li kellha l-lista tagħha xorta tista’ tindaqq.",
+					"`AVAssetWriter` ta’ Apple jiktbilna l-fajls, u jagħmel dan jekk titlobhulu. Aħna nitolbu lista kull sekonda:",
+					{
+						"code": "/// Seconds between movie fragments: the most a crash can lose.\nconst FRAGMENT_SECS: f64 = 1.0;\n\nw.setMovieFragmentInterval(CMTime::with_seconds(FRAGMENT_SECS, 600));"
+					},
+					"L-iskrin, il-kamera, il-mikrofonu u l-ħoss tal-Mac stess kull wieħed jieħu fajl, u kollha jinkitbu hekk. Stajna minflok nagħmlu fajl żgħir ġdid kull darba. Imma tliet sigħat ta’ recording ikunu għexieren ta’ eluf ta’ fajls, u dawn huma bil-mod biex tikkupjahom u tagħmel backup tagħhom.",
+					"Il-maws u l-buttuni tiegħek huma aktar faċli. Imorru f’fajl tat-test, linja għal kull ħaġa li għamilt, u Grip jaġġorna l-fajl erba’ darbiet f’sekonda. Jekk l-aħħar linja tinqata’ f’nofsha, Grip jaqbiżha."
+				]
+			},
+			{
+				"id": "still",
+				"title": "Meta xejn ma jiċċaqlaq",
+				"body": [
+					"macOS jibgħat stampa ġdida biss meta xi ħaġa fuq l-iskrin tinbidel. Tkellem fuq slide waħda għal għaxar minuti, u m’hemm xejn ġdid x’tikteb. Wara crash il-vidjow kien jintemm fl-aħħar ħaġa li ċċaqalqet, għaxar minuti qabel il-vuċi tiegħek.",
+					"Għalhekk waqt li l-iskrin ikun wieqaf, Grip jerġa’ jikteb l-aħħar stampa kull nofs sekonda. Il-fajl jibqa’ jikber, u huwa twil daqs kemm għandu jkun."
+				]
+			},
+			{
+				"id": "launch",
+				"title": "X’jiġri meta terġa’ tiftaħ Grip",
+				"body": [
+					"Recording li jintemm bil-mod normali jieħu fajl jismu `project.json`. Meta jinfetaħ, Grip ifittex recordings li għandhom vidjow jew ħoss imma m’għandhomx fajl bħal dan. Dawk huma dawk li nqatgħu.",
+					"Jaqra kull fajl mill-bidu sakemm isib xi ħaġa mqattgħa, u jaqtgħu lura sal-aħħar frame sħiħ. Jekk l-aħħar lista tipponta lil hinn mit-tmiem tal-fajl, il-qarrej ta’ Apple stess jirrifjuta kollox, u sekonda waħda mqattgħa tieħu s-siegħa magħha.",
+					"Imbagħad Grip jikkopja l-frames f’MP4 normali b’lista waħda sħiħa. Grip ma jerġa’ jikkompressa xejn, mela l-istampa hija eżattament dik li rrekordjajt. Il-fajl imqatta’ jinbidel biss meta l-kopja tkun ħadmet. Jekk il-Mac jintefa waqt it-tiswija wkoll, il-ftuħ li jmiss jerġa’ jagħmilha.",
+					"Wara dan, ir-recording jinfetaħ fl-editur b’linja li tgħid “Grip ingħalaq ħesrem, imma ġab lura dan ir-recording”."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Kif nittestjawh",
+				"body": [
+					"Test wieħed jibda recording fi proċess ieħor, jagħtih madwar tliet sekondi u nofs, u joqtlu b’`kill -9`. Il-proċess ma jieħux ċans jirranġa xejn. Dak li jibqa’ jrid jindaqq, u mill-inqas żewġ sekondi minnu jridu jkunu hemm.",
+					"Test ieħor jagħmel fajls imqattgħin apposta. Jieħu recording li nqata’ u jerġa’ jaqtgħu: fit-tarf ta’ kull kaxxa fil-fajl, disa’ bytes aktar ’il ġewwa, f’nofs it-triq, u f’nofs frame. Wara kull qatgħa jħaddem it-tiswija u jgħodd. Kull frame sħiħ irid ikun hemm, u ebda ieħor.",
+					"L-editjar tiegħek għandu test għalih. Script jissejvja proġett f’loop, u noqtluh f’mument għal għarrieda, mitt darba. Il-fajl fuq id-disk irid ikun il-verżjoni l-qadima jew dik il-ġdida, qatt taħlita. Jaħdem għax Grip jikteb il-verżjoni l-ġdida f’fajl separat, iġiegħel lid-disk jikkonfermaha b’`F_FULLFSYNC`, u mbagħad biss ipartat it-tnejn."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "X’ma nistgħux inwiegħdu",
+				"body": [
+					"Qatt ma qlajna l-plakka f’test. Meta jmut Grip biss, macOS għadu jaħdem, u jlesti jikteb dak li Grip għaddielu. Meta jinqata’ d-dawl, ħadd ma jagħmel dan. Inħallu f’idejn `AVAssetWriter` li jwassal il-vidjow fuq id-disk, u ma kejjilniex kemm jista’ jibqa’ lura. Mela “madwar sekonda” hu li nafu għal crash. Wara qtugħ tad-dawl Grip iħaddem l-istess tiswija fuq dak li wasal fid-disk, u jista’ jkun li jkollok nieqes aktar.",
+					"Anke l-bidu nett huwa punt dgħajjef. Sakemm tinkiteb l-ewwel lista, m’hemm xejn x’tissewwa.",
+					"U Grip jinnota kemm huma fini l-pixels tal-iskrin tiegħek meta twaqqaf, mela recording li nqata’ m’għandux dan. It-tiswija tassumi l-iskrin ewlieni tiegħek. Jekk irrekordjajt tip ta’ skrin ieħor, iż-zoom awtomatiku jista’ jiżbalja d-daqs tat-test tiegħek, u forsi tkun trid tissettja dawk iż-zooms bl-idejn.",
+					"Dan kollu jinsab fuq disk wieħed. Jekk imut id-disk innifsu, ma nistgħux ngħinu."
+				]
+			}
+		],
+		"related": [
+			"features/safe-takes",
+			"use/record-a-lesson",
+			"blog/one-time-map"
+		]
+	},
+	"one-time-map": {
+		"title": "Mappa waħda tal-ħin, u sottotitli f’posthom",
+		"description": "Is-sottotitli jiżżerżqu barra mill-ħin wara qatgħa meta kull parti ta’ editur tagħmel il-kontijiet tagħha. Fi Grip kollha jistaqsu fajl żgħir wieħed.",
+		"lede": "Tneħħi għaxar sekondi min-nofs, u l-vidjow isir aħjar. Imbagħad is-sottotitli wara l-qatgħa jidhru għaxar sekondi tard, taħt is-sentenza l-ħażina. Iż-zoom li poġġejt fuq il-buttuna “Issejvja” issa juri kantuniera vojta tal-paġna. Għadhom fejn kienu qabel ma qtajt.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "L-editur ta’ Grip b’demo qasira miftuħa. Fit-traskrizzjoni hemm żewġ “um” u “ah” waħda b’linja minn fuqhom. Fuq it-timeline hemm erba’ klipps b’markatur oranġjo ta’ mqass f’kull waħda mit-tliet qatgħat, żewġ zooms fuq il-klipps, u l-buttuni u l-kliem f’ringieli taħthom.",
+			"caption": "Tliet qatgħat, erba’ klipps. Iż-zooms, il-buttuni u l-kliem kollha resqu biex jagħlqu l-vojt."
+		},
+		"sections": [
+			{
+				"id": "clocks",
+				"title": "Żewġ arloġġi",
+				"body": [
+					"Vidjow editjat għandu żewġ arloġġi. Għedt “agħfas Issejvja” minuta u nofs wara li bdejt tirrekordja, u dak se jibqa’ dejjem minnu. Imma jekk taqta’ għaxar sekondi qabel, min qed jara jisimgħu f’1:20. Ħaddem il-bidu b’veloċità doppja, u jisimgħu saħansitra aktar kmieni.",
+					"Mela kollox irid jgħaddi mill-arloġġ tar-recording għal dak tal-vidjow: is-sottotitli, iż-zooms, il-buttuni fuq l-iskrin, il-vuċi tiegħek. F’edituri bħal tagħna, kull wieħed minn dawn għandu d-drawwa li jagħmel il-kontijiet tiegħu u jrabbi l-bug tiegħu. Il-fajl tas-sottotitli jinsa l-qatgħat. Il-mikrofonu jiżżerżaq ’il bogħod mill-istampa meta jkun hemm ħafna qatgħat. Iż-zooms jiċċaqalqu meta klipp jitwal."
+				]
+			},
+			{
+				"id": "recording",
+				"title": "Kollox iżomm il-ħin tar-recording",
+				"body": [
+					"Fi Grip, xejn minn dak li żżid ma jaf meta jindaqq fil-vidjow. Zoom jinħażen bħala “minn 1:29 sa 1:33 tar-recording”. L-istess għal kull kelma tat-traskrizzjoni, kull żona mċajpra, kull klikk u kull buttuna li għafast. Anke l-playhead Grip jissejvjah hekk.",
+					"Meta taqta’, xejn minn dawn ma jinbidel. Li jinbidel hija lista ta’ klipps, il-biċċiet li żammejt. Kull wieħed għandu bidu u tmiem fir-recording, u veloċità. Fl-istampa ta’ fuq hemm erba’ minnhom, u l-kliem b’linja minn fuqu għadu fit-traskrizzjoni għax għadu fir-recording."
+				]
+			},
+			{
+				"id": "map",
+				"title": "Il-mappa",
+				"body": [
+					"Bejn iż-żewġ arloġġi hemm fajl żgħir jismu `timemap.ts`. Biex ikun jaf fejn jaqa’ kull klipp fil-vidjow, jgħodd it-tul ta’ dawk ta’ qablu:",
+					{
+						"code": "for (const c of clips) {\n  outStarts.push(t)\n  t += (c.end - c.start) / c.speed\n}"
+					},
+					"Tista’ tistaqsih żewġ affarijiet. Biex ipinġi l-vidjow f’0:45, Grip jistaqsi liema mument tar-recording jindaqq hemm. Biex ipoġġi sottotitlu, jistaqsi bil-maqlub: meta tindaqq din il-kelma? It-tweġiba għal din tista’ tkun “qatt”, għax qtajtha. Jekk irduppjajt klipp, il-kelma tkun f’aktar minn post wieħed, u kull kopja turi s-sottotitli tagħha, l-effetti tal-klikk tagħha, il-buttuni tagħha u dak li pinġejt.",
+					"Il-preview u l-esportazzjoni t-tnejn jistaqsu dan il-fajl. Hekk jagħmlu wkoll is-sottotitli, il-fajl `.srt`, il-ħoss, it-timeline, u aġent tal-AI li jeditjalek il-vidjow. Fil-bidu tal-fajl hemm kumment għal min ikollu idea brillanti f’nofsillejl: “Qatt terġa’ tikteb dan il-mapping x’imkien ieħor”."
+				]
+			},
+			{
+				"id": "edges",
+				"title": "Ħdejn qatgħa",
+				"body": [
+					"“Qatt” irriżulta li kien żball għall-klikks. Meta tikklikkja, Grip jista’ juri effett żgħir li jdum madwar nofs sekonda. Ejja ngħidu li qtajt il-parti fejn kont qed tfittex il-buttuna, u l-qatgħa spiċċat ħin qasir wara l-klikk. Il-mument tal-klikk innifsu kien sparixxa, mela l-effett tiegħu sparixxa wkoll, u fil-vidjow paġna nfetħet waħidha.",
+					"Minn Novembru ’l hawn, dak li jkun fadal mill-effett ikompli jindaqq fil-filmat eżatt wara l-qatgħa. Buttuna li għafast tagħmel l-istess.",
+					"Il-kliem irid regola differenti. Jekk qatgħa tgħaddi minn nofs kelma, is-sottotitlu tagħha jidher biss meta tista’ tisma’ aktar minn nofsha. U meta taqta’ “um” minn sentenza, il-linja tibqa’ biċċa waħda.",
+					"Il-mappa trid tkun mgħaġġla wkoll. Waqt li tiġbed it-tarf ta’ klipp, kull ħaġa fuq it-timeline tieħu post ġdid f’kull frame. Mela l-mappa ma tgħaddix mill-klipps wieħed wieħed. Tħares f’nofs il-lista, tiddeċiedi f’liema nofs tinsab it-tweġiba, u terġa’ tagħmel dan sakemm tasal hemm. Hekk issib isem fid-direttorju tat-telefown."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Kif nittestjawh",
+				"body": [
+					"Test wieħed jagħmel 200 rawnd ta’ qatgħat, tħassir u bidliet fil-veloċità għal għarrieda. Wara kull rawnd jagħżel tliet mumenti ġewwa kull sottotitlu u jistaqsi lill-mappa x’jindaqq hemm. Irid ikun il-kelma tas-sottotitlu.",
+					"Għall-ħoss, inqattgħu recording b’mitt beep qasir ġo fih f’300 klipp. Kull beep irid joħroġ fi żmien żewġ millisekondi minn fejn tpoġġih il-mappa.",
+					"Hemm ukoll proġett ivvintat twil sagħtejn, b’500 klipp, 300 zoom u madwar 20,000 kelma. Jekk il-kalkolu tal-postijiet kollha tiegħu mill-ġdid jieħu 40 millisekonda jew aktar, it-test ifalli."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Fejn għadu jmur ħażin",
+				"body": [
+					"Il-mużika fl-isfond ma tużax il-mappa. Kanzunetta hija tal-vidjow, mela tkompli tindaqq waqt li taqta’ l-istampa taħtha. Jekk allinjajt beat ma’ klikk, qatgħa qabel dak il-punt iċċaqlaq il-klikk u tħalli l-beat fejn kien."
+				]
+			}
+		],
+		"related": [
+			"features/keyboard-timeline",
+			"features/captions",
+			"glossary/ripple-delete",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"why-the-export-is-done-early": {
+		"title": "Għaliex l-esportazzjoni tibda qabel tagħfas “Esporta”",
+		"description": "Grip jagħmel il-vidjow f’biċċiet ta’ żewġ sekondi waqt li teditja, u jerġa’ juża dawk li għadhom jgħoddu. Kif jagħraf liema, u meta jibda mill-ġdid.",
+		"lede": "Minuta vidjow 4K b’60 frame f’sekonda hija 3,600 stampa. Fit-testijiet tagħna, l-encoder tal-vidjow ta’ Mac jagħmel madwar 80 minnhom f’sekonda. Dawk huma 45 sekonda tħares lejn progress bar, għal kull minuta ta’ vidjow li ħsibt li lest. Mela meta l-Mac tiegħek hu pplaggjat, Grip jibda waqt li int għadek teditja.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "work",
+				"title": "Xiex qed tistenna",
+				"body": [
+					"Biex jesporta vidjow, Grip ipinġi kull frame tiegħu, bil-wallpaper, iż-zoom, il-cursor u s-sottotitli. Imbagħad kull frame jmur għand l-encoder, il-parti taċ-chip tal-Mac li tibdel l-istampi f’H.264 jew HEVC.",
+					"Ippruvajna nħaddmu diversi encoders flimkien. Wieħed jew erbgħa, it-total baqa’ madwar 80 frame f’sekonda f’4K, għax jaqsmu l-istess hardware. Ma stajniex inqassru x-xogħol ħafna. Li stajna nagħmlu kien nibdew aktar kmieni."
+				]
+			},
+			{
+				"id": "pieces",
+				"title": "Biċċiet ta’ żewġ sekondi",
+				"body": [
+					"Ibdel sottotitlu wieħed f’vidjow ta’ għaxar minuti, u kważi kollu jibqa’ kif kien. Tixtieq iżżomm l-esportazzjoni l-qadima u tpartat il-parti li nbidlet. Imma ħafna frames f’vidjow jinħażnu bħala “bħall-frame ta’ ħdejja, ħlief hawn”, u xi wħud jistrieħu fuq frames fiż-żewġ direzzjonijiet. Dawk jgħidulhom [B-frames](glossary/b-frame). Neħħi biċċa min-nofs, u tista’ titlef il-frames li tistrieħ fuqhom.",
+					"Mela Grip jagħmel il-vidjow f’biċċiet ta’ żewġ sekondi. Kull biċċa tibda bi frame maħżun sħiħ, u xejn ġewwa fiha ma jistrieħ fuq frame barra minnha. Il-biċċiet lesti jmorru fil-fajl finali wieħed wara l-ieħor, ikkupjati byte b’byte."
+				]
+			},
+			{
+				"id": "name",
+				"title": "Kif jaf li biċċa għadha tajba",
+				"body": [
+					"Stajna nżommu kont tal-editjar tiegħek: ċaqlaqt zoom, mela dawn it-tliet biċċiet m’għadhomx tajbin. Imma insa każ wieħed, u xi ħadd jesporta vidjow bis-sottotitlu tal-ġimgħa l-oħra.",
+					"Minflok, biċċa tieħu isimha minn dak li tara fiha. Għal kull frame tagħha, Grip jikteb kull ħaġa li se titpinġa: liema mument tar-recording, fejn qiegħda l-kamera, liema kliem hemm fuq l-iskrin. Iżid is-settings tal-encoder u l-fajls li jaqra minnhom, u jibdel dan kollu f’marka tas-swaba’ qasira, hash SHA-256.",
+					{
+						"code": "for (let i = from; i < to; i++) {\n  const { t, ...scene } = sceneAt(p, i / fps)\n  parts.push(JSON.stringify([scene, motionAt(p, i / fps) ?? 0], steady))\n}"
+					},
+					"`sceneAt` jgħid kif jidher frame. It-`t` li jirritorna hu meta dak il-frame jindaqq fil-vidjow, u nneħħuh apposta. Aqta’ l-ewwel żewġ sekondi, u kull biċċa ta’ wara tindaqq żewġ sekondi qabel imma turi l-istess stampi. Isimha ma nbidilx, mela Grip jerġa’ jużaha.",
+					"Ibdel il-marġni madwar it-tieqa, u kull frame jidher differenti. Imbagħad kull isem ikun ġdid, u kollox jerġa’ jsir."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Meta jaħdem",
+				"body": [
+					"Ix-xogħol jibda tliet sekondi wara li Grip jissejvja l-aħħar bidla tiegħek, f’tieqa li qatt ma tara. Juża s-settings tal-aħħar esportazzjoni tiegħek. Jekk dak kien GIF, jew kellu limitu tad-daqs, jagħmel il-verżjoni li juża share link.",
+					"Jitwarrab meta tirrekordja, tesporta jew tħaddem il-preview. Jieqaf ukoll meta l-Mac tiegħek ikun fuq il-batterija jew jisħon. Il-biċċiet lesti jibqgħu fuq id-disk.",
+					"Meta tagħfas “Esporta”, Grip ifittex l-isem ta’ kull biċċa, jieħu dawk li għandu, u jagħmel il-bqija. Il-ħoss mhux maqsum hekk. Ibdel xi ħaġa minnu, u kollu jerġa’ jsir. Dak jimxi madwar 90 darba aktar malajr milli jindaqq, mela vidjow ta’ għaxar minuti jrid madwar seba’ sekondi."
+				]
+			},
+			{
+				"id": "warm",
+				"title": "Il-biċċiet li dehru agħar",
+				"body": [
+					"Meta għaqqadna l-biċċiet, dawk li saru wara editjar ħarġu agħar mill-bqija. Encoder jiddeċiedi kemm dettall jonfoq fuq frame parzjalment minn dak li ra s’issa. Tagħna kien inxtegħel f’nofs vidjow u ma kien ra xejn. Nefaq wisq ftit, u dan kompla għal 14-il sekonda.",
+					"Issa jingħata ħin biex jisħon. Qabel ma l-encoder jagħmel biċċa fin-nofs, jieħu t-tmien sekondi li jiġu qabel, u nwarrbu dik il-parti. Inqabblu r-riżultat ma’ vidjow magħmul f’daqqa, bl-użu ta’ VMAF, punteġġ minn 0 sa 100 ta’ kemm vidjow jidher qrib l-oriġinal tiegħu. Id-differenza bejn it-tnejn mhix aktar minn 0.05."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Meta jibda mill-ġdid xorta",
+				"body": [
+					"Il-biċċiet joqogħdu fuq grilja fissa, waħda kull żewġ sekondi mill-bidu tal-vidjow. Jekk taqta’ 1.3 sekondi, kollox wara l-qatgħa jaqa’ bejn il-linji, u dawk il-biċċiet kollha jerġgħu jsiru. Li nibdew grilja ġdida f’kull klipp kien isewwi dan. Għadna ma għamilniehx.",
+					"GIF jibda minn żero meta tagħfas “Esporta”, u hekk jagħmel vidjow b’[limitu tad-daqs](features/file-size).",
+					"Il-biċċiet jieħdu wkoll spazju. Grip iżomm sa 20 GB minnhom, jarmi dawk li ilu l-aktar ma juża, u jieqaf iżid aktar meta d-disk tiegħek jasal għall-aħħar 20 GB. Verżjoni ġdida ta’ Grip tibda b’xejn, għax tista’ tpinġi frame b’mod differenti."
+				]
+			}
+		],
+		"related": [
+			"glossary/b-frame",
+			"features/every-format",
+			"features/file-size",
+			"blog/one-time-map"
+		]
+	},
+	"why-screen-recordings-look-washed-out": {
+		"title": "Għaliex screen recordings jidhru mitfija",
+		"description": "Nimxu wara griż wieħed mill-iskrin sal-fajl sal-website, u nsibu t-tikketta li tiċċarah. U l-kura li ħriġna f’Novembru u mbagħad ġbidna lura.",
+		"lede": "Poġġi l-app tiegħek u recording tagħha ħdejn xulxin. Il-griż fis-sidebar huwa aktar ċar fil-vidjow. L-iswed għadu iswed, l-abjad għadu abjad, u dak kollu ta’ bejniethom jidher bħallikieku għadda mill-ħasil darba żejda. Ħadd ma mess il-kulur.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "label",
+				"title": "Numru u tikketta",
+				"body": [
+					"Pixel griż jinħażen bħala numru. Ħu 128, madwar nofs triq bejn iswed f’0 u abjad f’255.",
+					"In-numru waħdu ma jgħidx kemm il-pixel għandu jkun ċar. Dak jiddependi minn kurva, u hemm aktar minn waħda. L-apps fuq l-iskrin tiegħek l-aktar jużaw waħda jisimha sRGB. Il-vidjow għandu tiegħu, minn standard jismu BT.709. Mela fajl tal-vidjow iġorr tikketta li tgħid għal liema kurva saru n-numri tiegħu.",
+					"Il-kurvi jiltaqgħu fl-iswed u fl-abjad, u bejniethom le. Waħħal it-tikketta l-ħażina fuq vidjow, u l-player jagħmel kull griż ftit aktar ċar jew aktar skur milli kien. Meta kollha jiċċaraw, jidher mitfi."
+				]
+			},
+			{
+				"id": "capture",
+				"title": "It-tikketta l-ħażina mill-bidu",
+				"body": [
+					"Fuq Mac, l-istampa tal-iskrin tiegħek tiġi minn ScreenCaptureKit ta’ Apple. Jagħtina n-numri t-tajba bit-tikketta l-ħażina. Il-128 tiegħek jasal bħala 128, immarkat BT.709. Issejvjah hekk, u QuickTime jemmen it-tikketta u juri 139.",
+					"Mela Grip jibdel it-tikketta fuq kull frame għal sRGB qabel ma jissejvjah. In-numri jibqgħu kif huma.",
+					"Recordings minn qabel dik il-kura għad għandhom it-tikketta l-qadima, u aħna ma mmorrux lura nibdlu l-fajls tiegħek. Meta wieħed minnhom jindaqq fi Grip, kull pixel jgħaddi minn dan fuq iċ-chip tal-grafika:",
+					{
+						"code": "let linear = select(pow((s + 0.055) / 1.055, vec3f(2.4)), s / 12.92, s <= vec3f(0.04045));\nreturn pow(linear, vec3f(1.0 / 1.961));"
+					},
+					"L-ewwel linja tneħħi l-kurva sRGB. It-tieni tannulla l-kurva li macOS juża biex juri BT.709, li hija n-numru mgħolli għall-qawwa ta’ 1.961. Jidħol 139, u joħroġ 128."
+				]
+			},
+			{
+				"id": "export",
+				"title": "Il-kura li ġbidna lura",
+				"body": [
+					"Jekk it-tikketta onesta ħadmet għar-recordings, għandha taħdem għall-esportazzjonijiet ukoll. Fit-2 ta’ Novembru, fil-verżjoni 0.28.1, immarkajna dawk bħala sRGB ukoll. In-noti tal-verżjoni qalu “Il-kuluri jibqgħu eżatti, u ma jidhrux aktar mitfija fi QuickTime”. Fi QuickTime, dak kien tajjeb.",
+					"Imbagħad partijiet skuri tal-vidjows saru suwed f’xi websites. Sit li jieħu l-vidjow tiegħek normalment jagħmel kopja tiegħu, u jridha f’BT.709. Qara t-tikketta tagħna, ra sRGB, u kkonverta. Griż skur ta’ 17 ħareġ bħala 7, li huwa kważi xejn.",
+					"Vidjow għandu din it-tikketta f’żewġ postijiet, darba fil-fajl u darba ġewwa l-istream tal-vidjow. Aħna konna bdilna biss dik fil-fajl. Li tibdel l-oħra wkoll ma jgħinx, għax xi siti jaqraw dik u jikkonvertu l-istess.",
+					"Mela minn 0.44, fid-19 ta’ Novembru, l-esportazzjonijiet tagħna jgħidu BT.709 fiż-żewġ postijiet, u n-numri għadhom dawk mill-iskrin tiegħek. Biex inkunu preċiżi, dik it-tikketta hija żbaljata. Hija wkoll dik li l-websites iħallu f’paċi.",
+					"Dan għandu prezz. QuickTime jerġa’ jgħolli l-griżi, mela 136 jidher bħal 146, kif jagħmel b’vidjows oħra tal-web. Għażilna dak minflok dellijiet suwed. Player juri l-vidjow aktar ċar biss, u l-fajl tiegħek xorta tajjeb. Meta sit jikkonvertih, id-dettall skur jintilef mill-kopja tiegħu."
+				]
+			},
+			{
+				"id": "missing",
+				"title": "Meta t-tikketta taqa’",
+				"body": [
+					"Klipp jista’ jidher mitfi għal raġuni oħra wkoll. Aħna nċekknu dawk tar-README tagħna qabel ma npoġġuhom hemm, u dak il-pass iwaqqa’ t-tikketta. Browser li ma jsib l-ebda tikketta fuq vidjow jassumi li hu BT.709, mela t-twieqi skuri tagħna kienu jsiru griżi, bl-oriġinali xorta tajbin. L-iscript li jagħmilhom jerġa’ jpoġġi t-tikketta.",
+					"Jekk ir-recordings tiegħek jidhru mitfija biss wara li jkunu għaddew minn għodda oħra, iċċekkja dan l-ewwel. It-tikketta tintilef faċli, u ma tingħatax twissija."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Kif nittestjawh",
+				"body": [
+					"Test wieħed jagħmel griż ta’ 128 bit-tikketta l-ħażina, kif macOS jgħaddih, u jirrekordjah. Il-fajl irid jgħid 128, u jrid jgħid sRGB.",
+					"Ieħor jesporta tliet kuluri: griż minn recording qadim, griż minn wieħed ġdid, u aħmar pur. Kull wieħed irid jerġa’ jiġi mhux aktar minn tliet passi ’l bogħod minn fejn beda, b’BT.709 fit-tikketta."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "X’għadu mhux sew",
+				"body": [
+					"Esportazzjoni tidher ftit aktar ċara fi QuickTime milli dehret fi Grip. Ma nafux b’tikketta li tkun tajba hemm u sigura fuq kull website.",
+					"Grip jirrekordja wkoll f’sRGB, u ħafna skrins tal-Mac jistgħu juru kuluri aktar qawwija milli sRGB għandu spazju għalihom. Dik il-medda akbar jgħidulha [Display P3](glossary/display-p3). Jekk l-app tiegħek għandha kulur ta’ aċċent qawwi ħafna, jitlef ftit mill-qawwa tiegħu f’recording. L-iscreenshots iżommuh."
+				]
+			}
+		],
+		"related": [
+			"glossary/display-p3",
+			"guides/youtube-export-settings",
+			"features/every-format"
+		]
+	}
+}

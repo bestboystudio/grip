@@ -45,7 +45,7 @@ A macOS thing takes Apple's word; one of Grip's own things takes the word people
 | Grip | Grip | Masculine: bez Gripa, u Gripu; „otvori Grip”. „gripa” is the flu and „s Gripom” sounds like having it, so write „u Gripu” or make Grip the subject. The possessive is „Gripov”: „Gripov projekt”, „Gripov preset”. Unchanged in the macOS menu items. |
 | screenshot | slika zaslona | The button that takes one is „Uslikaj”. „slika” once the screen is clear from context. „snimka zaslona” is a screen recording here, though people use it for both. |
 | recording, take | snimka | One word for both; the act is „snimanje”. „snimak” is Serbian. |
-| screen recorder | program za snimanje zaslona | |
+| screen recorder | program za snimanje zaslona | In running text. A title or a list label says „program za snimanje ekrana”, as people type. |
 | record | snimi | „Snimaj” only for a lasting state. Old software says „snimi” for save, so save is always „spremi”. |
 | stop, finish a recording | zaustavi | „Zatvori” is both Quit and Close; a lone Stop button is „Stop”. |
 | pause, resume | pauziraj, nastavi | A lone Pause button is „Pauza”. |
@@ -79,7 +79,7 @@ A macOS thing takes Apple's word; one of Grip's own things takes the word people
 | speaker notes | bilješke govornika | |
 | camera bubble | kružić s kamerom | |
 | editor | uređivač | |
-| edit a video | montiraj | The button is „Uredi”. |
+| edit a video | montiraj | The button is „Uredi”. Only where a sentence compares the video with a document it is „uređuj”, as in the headline „Uređuj video kao dokument”. |
 | timeline | vremenska linija | Apple and most people say the same; „vremenska crta” is the bookish form. |
 | playhead | kliznik reprodukcije | As in Apple's iMovie; „kliznik” after the first mention. |
 | clip | klip | The word people say; Apple's „isječak” is an excerpt. |
@@ -230,6 +230,25 @@ A macOS thing takes Apple's word; one of Grip's own things takes the word people
 | fixes (in release notes) | ispravci | „**Ispravci:** Grip se …”, with a capital after the colon. |
 | setup (the first run) | postavljanje | „pri prvom postavljanju”. |
 | panel, inspector | panel | The inspector of the editor is „panel s postavkama”. |
+| quicklink (Raycast) | quicklink | „quicklinka”, plural „quicklinkovi”; its button Create Quicklink stays in English. |
+| jump cut | jump cut | „jump cutovi”, „jump cutove”. |
+| repository | repozitorij | „u repozitoriju”. |
+| keycaps | tipke na zaslonu | The keys that Grip shows in a video: „prečaci iskaču kao tipke na zaslonu”. |
+| walkthrough | prikaz korak po korak | In a sentence „prođi kroz … i snimi”; a title can say „obilazak”. |
+| commit (Git) | commit | „commita”, plural „commitovi”; the verb is „commitati”. |
+| standup | standup | „na standupu”, „prije standupa”. |
+| flag (of a command) | flag | „tablica flagova”. |
+| tag (HTML) | tag | „tag za tvoju stranicu”. |
+| push (Git) | push | „pravo pushanja”; the verb is „pushati”, „pushana Gitom”. |
+| thumbnail (on Product Hunt) | thumbnail | „thumbnail od 240 puta 240”. A thumbnail to pick in an app is „minijatura”. |
+| de-esser, limiter | de-esser, limiter | As in English, with endings: „de-essera”, „limitera”. |
+| compressor (audio) | kompresor | |
+| telemetry | telemetrija | |
+| leveler (audio) | automatika za glasnoću | „spora automatika za glasnoću”, as on the page about the voice. |
+| card over a window (source picker) | natpis | The box with the window’s name: „Na njemu se pojavi natpis s njegovim imenom.” |
+| time-stretch | time-stretch | As in English. The words around it say what it does: „pušta zvuk brže bez promjene visine tona”. |
+| pitch (of a sound) | visina tona | |
+| server | poslužitelj | An MCP server is „MCP server”, the term people say. |
 
 ## Patterns
 

@@ -1,0 +1,293 @@
+{
+	"how-a-take-survives-a-power-cut": {
+		"title": "Kuidas lindistus elektrikatkestuse üle elab",
+		"description": "Miks videofail pärast krahhi ei avane, kuidas Grip kirjutab selle vältimiseks iga sekund väikese nimekirja ja mida me pole saanud testida.",
+		"lede": "Elekter läheb ära ja su Mac koos sellega. Olid tund aega lindistanud. Kui vool on tagasi, on kettal fail ja see on suur, nii et tund peab seal sees olema. Teed sellel topeltklõpsu ja mängija ei ava seda. Pildiga on kõik korras. Puudu on nimekiri, mis ütleb, kus miski asub.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "list",
+				"title": "Nimekiri faili lõpus",
+				"body": [
+					"MP4-failil on kaks osa. Üks on andmed, pikk jada pakitud pilte või heli. Teine on nimekiri sellest, mis andmetes on: kaader 1 algab sellest baidist ja on nii pikk, kaader 2 algab seal. Standard nimetab seda nimekirja `moov`-kastiks. Ilma selleta ei tea mängija, kus üks kaader lõpeb ja järgmine algab.",
+					"Kogu nimekirja saad teada alles siis, kui viimane kaader on käes. Seepärast kirjutatakse see tavaliselt siis, kui vajutad „Stopp“. Kui Mac enne välja sureb, ei kirjutata seda kunagi ja sulle jääb tund aega head videot, mida miski ei oska lugeda."
+				]
+			},
+			{
+				"id": "fragments",
+				"title": "Lühike nimekiri iga sekundi tagant",
+				"body": [
+					"MP4-standardil on selle vastu nipp nimega fragmendid. Kirjutad jupi videot ja selle jupi lühikese nimekirja, siis järgmise jupi ja tema nimekirja. Kui kõik seiskub, saab ikka mängida iga juppi, millel nimekiri olemas on.",
+					"Meie failid kirjutab Apple’i `AVAssetWriter` ja see teeb seda, kui küsida. Küsime nimekirja iga sekundi tagant:",
+					{
+						"code": "/// Seconds between movie fragments: the most a crash can lose.\nconst FRAGMENT_SECS: f64 = 1.0;\n\nw.setMovieFragmentInterval(CMTime::with_seconds(FRAGMENT_SECS, 600));"
+					},
+					"Ekraan, kaamera, sinu mikrofon ja Maci enda heli saavad igaüks oma faili ning kõiki kirjutatakse nii. Oleksime võinud iga kord hoopis uue väikese faili teha. Aga kolm tundi lindistust tähendaks kümneid tuhandeid faile ja neid on aeglane kopeerida ja varundada.",
+					"Hiire ja klahvidega on lihtsam. Need lähevad tekstifaili, üks rida iga tehtud asja kohta, ja faili uuendatakse neli korda sekundis. Kui viimane rida on poolikuks rebitud, jätab Grip selle vahele."
+				]
+			},
+			{
+				"id": "still",
+				"title": "Kui miski ei liigu",
+				"body": [
+					"macOS saadab uue pildi ainult siis, kui ekraanil midagi muutub. Räägi kümme minutit ühe slaidi peal ja midagi uut kirjutada pole. Pärast krahhi lõpeks video viimase liigutuse juures, kümme minutit enne seda, kui su hääl lõpeb.",
+					"Seepärast kirjutab Grip paigal seisva ekraani korral viimast pilti iga poole sekundi tagant uuesti. Fail muudkui kasvab ja on nii pikk, nagu peab."
+				]
+			},
+			{
+				"id": "launch",
+				"title": "Mis juhtub, kui Gripi uuesti avad",
+				"body": [
+					"Tavalisel viisil lõppenud lindistus saab faili nimega `project.json`. Käivitumisel otsib Grip lindistusi, millel on videot või heli, aga sellist faili pole. Need ongi pooleli jäänud.",
+					"Grip loeb iga faili algusest kuni millegi rebituni ja lõikab selle viimase terve kaadrini tagasi. Kui viimane nimekiri osutab faili lõpust kaugemale, keeldub Apple’i enda lugeja kogu asjast ja üks rebitud sekund viib tunni endaga kaasa.",
+					"Siis kopeerib Grip kaadrid tavalisse ühe täisnimekirjaga MP4-faili. Midagi uuesti ei pakita, nii et pilt on täpselt see, mille lindistasid. Rebitud fail asendatakse alles siis, kui koopia on õnnestunud. Kui Mac sureb ka parandamise ajal, teeb järgmine käivitus selle uuesti.",
+					"Seejärel avaneb lindistus redaktoris reaga, mis ütleb: „Grip sulgus ootamatult, aga see lindistus on taastatud.“"
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Kuidas me seda testime",
+				"body": [
+					"Üks test käivitab lindistuse teises protsessis, annab sellele umbes kolm ja pool sekundit ja tapab selle käsuga `kill -9`. Protsess ei saa võimalust enda järelt koristada. Allesjäänu peab mängima ja sellest peab olemas olema vähemalt kaks sekundit.",
+					"Teine test teeb meelega rebitud faile. See võtab pooleli jäänud lindistuse ja lõikab selle veel kord katki: faili iga kasti servalt, üheksa baiti sügavamalt, poole pealt ja keset kaadrit. Pärast iga lõiget käivitab see paranduse ja loeb üle. Iga terve kaader peab olemas olema ja ühtegi teist mitte.",
+					"Sinu muudatustel on oma test. Skript salvestab projekti tsüklis ja me tapame selle juhuslikul hetkel, sada korda. Kettal olev fail peab olema vana või uus versioon, mitte kunagi segu. See toimib, sest Grip kirjutab uue versiooni eraldi faili, laseb kettal selle `F_FULLFSYNC`-iga kinnitada ja alles siis vahetab need kaks ära."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mida Grip lubada ei saa",
+				"body": [
+					"Me pole testis kunagi juhet seinast tõmmanud. Kui sureb ainult Grip, töötab macOS edasi ja kirjutab lõpuni selle, mille Grip üle andis. Kui elekter läheb, ei tee seda keegi. Video kettale jõudmise jätame `AVAssetWriter`-i hooleks ja me pole mõõtnud, kui palju see võib maha jääda. Nii et „umbes sekund“ on see, mida me krahhi kohta teame. Pärast elektrikatkestust käib sama parandus selle kallal, mis kettale jõudis, ja puudu võib olla rohkem.",
+					"Nõrk koht on ka päris algus. Enne kui esimene nimekiri on kirjutatud, pole midagi parandada.",
+					"Samuti märgib Grip lõpetades üles, kui tihedad on su ekraani pikslid, nii et pooleli jäänud lindistusel seda teadmist pole. Parandus eeldab, et tegu on su peaekraaniga. Kui lindistasid teistsugust ekraani, võib automaatsuum teksti suurust valesti hinnata ja võid tahta need suumid käsitsi seada.",
+					"Kõik see elab ühel kettal. Kui ketas ise sureb, ei saa me aidata."
+				]
+			}
+		],
+		"related": [
+			"features/safe-takes",
+			"use/record-a-lesson",
+			"blog/one-time-map"
+		]
+	},
+	"one-time-map": {
+		"title": "Üks ajakaart ja subtiitrid ei triivi",
+		"description": "Subtiitrid nihkuvad pärast lõiget paigast, kui redaktori iga osa arvutab omaette. Gripis küsivad kõik ühelt väikeselt faililt. Nii see töötab.",
+		"lede": "Võtad keskelt kümme sekundit välja ja video läheb paremaks. Siis ilmuvad lõike järel subtiitrid kümme sekundit hiljem, vale lause all. Nupule „Salvesta“ pandud suum näitab nüüd lehe tühja nurka. Need istuvad ikka seal, kus enne lõiget istusid.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Gripi redaktoris on avatud lühike demo. Transkriptsioonis on maha tõmmatud kaks „um“-i ja üks „ah“. Ajajoonel on neli klippi, igal kolmel lõikel oranž käärimärk, klippide kohal kaks suumi ning nende all ridades klahvid ja sõnad.",
+			"caption": "Kolm lõiget, neli klippi. Suumid, klahvid ja sõnad nihkusid kõik ettepoole, et lüngad sulgeda."
+		},
+		"sections": [
+			{
+				"id": "clocks",
+				"title": "Kaks kella",
+				"body": [
+					"Töödeldud videol on kaks kella. Ütlesid „klõpsa nupul Salvesta“ poolteist minutit pärast lindistuse algust ja see jääb alatiseks tõeks. Aga kui lõikad enne seda kümme sekundit välja, kuuleb vaataja seda ajal 1:20. Mängi algus topeltkiirusel ja ta kuuleb seda veelgi varem.",
+					"Nii peab kõik liikuma lindistuse kellalt video kellale: subtiitrid, suumid, klahvid ekraanil, sinu hääl. Meie moodi redaktorites kipub igaüks neist ise arvutama ja kasvatama endale oma vea. Subtiitrifail unustab lõiked. Kui lõikeid on palju, libiseb mikrofon pildist eemale. Suumid nihkuvad, kui klipp pikemaks läheb."
+				]
+			},
+			{
+				"id": "recording",
+				"title": "Kõik hoiab lindistuse aega",
+				"body": [
+					"Gripis ei tea ükski lisatud asi, millal see videos mängib. Suum on salvestatud kui „lindistuse ajast 1:29 kuni 1:33“. Sama käib transkriptsiooni iga sõna, iga hägustatud ala, iga klõpsu ja iga vajutatud klahvi kohta. Isegi esituskoht salvestatakse nii.",
+					"Kui lõikad, ei muutu neist ükski. Muutub klippide nimekiri ehk need jupid, mille alles jätsid. Igal jupil on algus ja lõpp lindistuses ning kiirus. Ülal oleval pildil on neid neli ja maha tõmmatud sõnad on transkriptsioonis alles, sest need on alles ka lindistuses."
+				]
+			},
+			{
+				"id": "map",
+				"title": "Ajakaart",
+				"body": [
+					"Kahe kella vahel istub väike fail nimega `timemap.ts`. Et teada, kuhu iga klipp videos maandub, liidab see kokku kõik eelmised:",
+					{
+						"code": "for (const c of clips) {\n  outStarts.push(t)\n  t += (c.end - c.start) / c.speed\n}"
+					},
+					"Sellelt saab küsida kahte asja. Et joonistada video hetkel 0:45, küsib Grip, milline lindistuse hetk seal mängib. Subtiitri paigutamiseks küsib see teistpidi: millal see sõna mängib? Sellele võib vastus olla „mitte kunagi“, sest lõikasid sõna välja. Kui oled klipi dubleerinud, on kohti rohkem kui üks ja iga koopia näitab oma subtiitreid, klõpsuefekte, klahve ja seda, mida joonistasid.",
+					"Sellelt faililt küsivad nii eelvaade kui ka eksport. Samamoodi subtiitrid, `.srt`-fail, heli, ajajoon ja AI-agent, kes sinu eest videot töötleb. Faili alguses on kommentaar neile, kellel tekib südaööl nutikas mõte: „Ära kunagi kirjuta seda teisendust mujal uuesti.“"
+				]
+			},
+			{
+				"id": "edges",
+				"title": "Lõike kõrval",
+				"body": [
+					"Klõpsude puhul osutus „mitte kunagi“ valeks. Kui klõpsad, oskab Grip näidata väikest efekti, mis kestab umbes pool sekundit. Oletame, et lõikasid välja koha, kus nuppu otsisid, ja lõige lõppes silmapilk pärast klõpsu. Klõpsu enda hetk oli kadunud, nii et kadus ka selle efekt, ja videos avanes leht iseenesest.",
+					"Novembrist alates mängib efekti allesjäänud osa edasi vahetult lõikele järgnevas materjalis. Vajutatud klahviga on sama.",
+					"Sõnad vajavad teist reeglit. Kui lõige läheb sõna keskelt, näidatakse selle subtiitrit ainult siis, kui kuulda on üle poole sõnast. Ja kui lõikad lausest välja „um“-i, jääb rida ühes tükis.",
+					"Samuti peab see olema kiire. Kui lohistad klipi serva, saab kõik ajajoonel olev igal kaadril uue koha. Seepärast ei käi ajakaart klippe ühekaupa läbi. See vaatab nimekirja keskele, otsustab, kummas pooles vastus on, ja teeb seda uuesti, kuni on kohal. Nii leiaksid sa nime telefoniraamatust."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Kuidas me seda testime",
+				"body": [
+					"Üks test teeb 200 ringi juhuslikke lõikeid, kustutamisi ja kiirusemuutusi. Pärast iga ringi valib see iga subtiitri seest kolm hetke ja küsib ajakaardilt, mis seal mängib. Vastus peab olema subtiitris olev sõna.",
+					"Heli jaoks tükeldame saja lühikese piiksuga lindistuse 300 klipiks. Iga piiks peab kahe millisekundi täpsusega välja tulema seal, kuhu ajakaart selle paneb.",
+					"On ka väljamõeldud kahetunnine projekt, milles on 500 klippi, 300 suumi ja umbes 20 000 sõna. Kui kõigi kohtade uuesti arvutamine võtab 40 millisekundit või rohkem, kukub test läbi."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kus veel läheb valesti",
+				"body": [
+					"Taustamuusika ei kasuta ajakaarti. Lugu kuulub video juurde, nii et see mängib edasi, kui selle alt pilti lõikad. Kui oled löögi klõpsuga kokku sättinud, nihutab sellest kohast varasem lõige klõpsu ja jätab löögi sinna, kus see oli."
+				]
+			}
+		],
+		"related": [
+			"features/keyboard-timeline",
+			"features/captions",
+			"glossary/ripple-delete",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"why-the-export-is-done-early": {
+		"title": "Miks eksport algab enne, kui vajutad „Ekspordi“",
+		"description": "Grip kodeerib töötlemise ajal su videot kahesekundiliste juppidena ja kasutab sobivaid uuesti. Kuidas see sobivad ära tunneb ja millal alustab otsast.",
+		"lede": "Minut 4K videot 60 kaadriga sekundis on 3600 pilti. Meie testides jõuab Maci videokodeerija neist läbi umbes 80 sekundis. See teeb 45 sekundit edenemisriba vahtimist iga minuti kohta videost, mille arvasid valmis olevat. Seepärast alustab Grip siis, kui Mac on vooluvõrgus, juba sel ajal, kui alles töötled.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "work",
+				"title": "Mida sa ootad",
+				"body": [
+					"Video eksportimiseks joonistab Grip selle iga kaadri koos taustapildi, suumi, kursori ja subtiitritega. Seejärel läheb iga kaader kodeerijasse ehk Maci kiibi ossa, mis teeb piltidest H.264 või HEVC.",
+					"Proovisime mitut kodeerijat kõrvuti tööle panna. Oli neid üks või neli, kokku tuli 4K-s ikka umbes 80 kaadrit sekundis, sest nad jagavad sama riistvara. Tööd me palju lühemaks teha ei saanud. Küll aga sai sellega varem alustada."
+				]
+			},
+			{
+				"id": "pieces",
+				"title": "Kahesekundilised jupid",
+				"body": [
+					"Muuda kümneminutises videos üht subtiitrit ja peaaegu kõik on sama mis enne. Tahaksid vana ekspordi alles jätta ja ainult muutunud koha välja vahetada. Aga enamik video kaadreid on salvestatud kujul „nagu kõrvalkaader, ainult siin teisiti“ ja mõni toetub kaadritele mõlemas suunas. Neid nimetatakse [B-kaadriteks (B-frame)](glossary/b-frame). Tõsta keskelt lõik välja ja see võib kaotada kaadrid, millele see toetub.",
+					"Seepärast teeb Grip video kahesekundiliste juppidena. Iga jupp algab tervelt salvestatud kaadriga ja miski selles ei toetu kaadrile väljaspool. Valmis jupid lähevad lõppfaili üksteise järel, bait-baidilt kopeerituna."
+				]
+			},
+			{
+				"id": "name",
+				"title": "Kuidas see teab, et jupp kõlbab veel",
+				"body": [
+					"Oleksime võinud sinu muudatustel silma peal hoida: nihutasid suumi, järelikult on need kolm juppi vananenud. Aga unusta üks juhtum ja keegi ekspordib video, milles on eelmise nädala subtiiter.",
+					"Selle asemel saab jupp nime selle järgi, mida sa temas näed. Iga tema kaadri kohta paneb Grip kirja kõik, mida joonistatakse: milline lindistuse hetk, kus on vaade, millised sõnad on ekraanil. Lisab kodeerija seaded ja failid, millest loetakse, ja teeb sellest kõigest lühikese sõrmejälje ehk SHA-256 räsi.",
+					{
+						"code": "for (let i = from; i < to; i++) {\n  const { t, ...scene } = sceneAt(p, i / fps)\n  parts.push(JSON.stringify([scene, motionAt(p, i / fps) ?? 0], steady))\n}"
+					},
+					"`sceneAt` ütleb, milline kaader välja näeb. Tagastatav `t` näitab, millal see kaader videos mängib, ja me jätame selle meelega välja. Lõika esimesed kaks sekundit ära ja iga hilisem jupp mängib kaks sekundit varem, aga näitab samu pilte. Selle nimi pole muutunud, nii et Grip kasutab seda uuesti.",
+					"Muuda akna ümber veerist ja iga kaader näeb teistsugune välja. Siis on kõik nimed uued ja kõik tehakse uuesti."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Millal see töötab",
+				"body": [
+					"Töö algab kolm sekundit pärast sinu viimase muudatuse salvestamist, aknas, mida sa kunagi ei näe. See kasutab sinu viimase ekspordi seadeid. Kui see oli GIF või suuruspiiranguga, teeb see versiooni, mida kasutatakse lingi jaoks.",
+					"Kui lindistad, ekspordid või mängid eelvaadet, läheb see eest ära. Samuti peatub see, kui Mac töötab akul või läheb kuumaks. Valmis jupid jäävad kettale.",
+					"Kui vajutad „Ekspordi“, otsib Grip iga jupi nime üles, võtab olemasolevad ja kodeerib ülejäänud. Heli nii juppideks ei jaotata. Muuda seal midagi ja kogu heli tehakse uuesti. See käib umbes 90 korda kiiremini, kui heli mängib, nii et kümneminutine video vajab umbes seitset sekundit."
+				]
+			},
+			{
+				"id": "warm",
+				"title": "Jupid, mis nägid halvemad välja",
+				"body": [
+					"Kui panime jupid kokku, tulid muudatuse järel tehtud jupid teistest kehvemad välja. Kodeerija otsustab osaliselt seni nähtu põhjal, kui palju detaili ühele kaadrile kulutada. Meie oma oli sisse lülitatud keset videot ega olnud midagi näinud. See kulutas liiga vähe ja nii kestis see 14 sekundit.",
+					"Nüüd saab see hoogu võtta. Enne kui kodeerija keskel oleva jupi teeb, saab see eelnevad kaheksa sekundit ja selle osa viskame ära. Võrdleme tulemust ühe hooga tehtud videoga VMAF-i abil, mis on punktisumma 0-st 100-ni ja näitab, kui lähedane video originaalile välja näeb. Need kaks erinevad teineteisest kuni 0,05 võrra."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Millal see alustab ikkagi otsast",
+				"body": [
+					"Jupid istuvad kindlal ruudustikul, üks iga kahe sekundi tagant video algusest. Kui lõikad 1,3 sekundit, maandub kõik lõike järel olev joonte vahele ja need jupid tehakse kõik uuesti. Uus ruudustik iga klipi juures parandaks selle. Me pole seda veel teinud.",
+					"GIF algab nullist, kui vajutad „Ekspordi“, ja sama käib [suuruspiiranguga](features/file-size) video kohta.",
+					"Jupid võtavad ka ruumi. Grip hoiab neid kuni 20 GB jagu, viskab kõige kauem kasutamata jupid välja ja lõpetab juurde lisamise, kui kettal on alles viimased 20 GB. Uus Gripi versioon alustab ilma ühegi jupita, sest see võib kaadri teisiti joonistada."
+				]
+			}
+		],
+		"related": [
+			"glossary/b-frame",
+			"features/every-format",
+			"features/file-size",
+			"blog/one-time-map"
+		]
+	},
+	"why-screen-recordings-look-washed-out": {
+		"title": "Miks ekraanivideod näivad luitunud",
+		"description": "Järgime üht halli ekraanilt faili ja sealt veebilehele ning leiame sildi, mis selle heledamaks teeb. Ka paranduse, mille andsime välja ja võtsime tagasi.",
+		"lede": "Pane oma rakendus ja selle lindistus kõrvuti. Külgriba hall on videos heledam. Must on ikka must, valge ikka valge ja kõik, mis jääb vahele, näeb välja nagu liiga palju kordi pesus käinud. Värvi pole keegi puutunud.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "label",
+				"title": "Arv ja silt",
+				"body": [
+					"Hall piksel salvestatakse arvuna. Võta 128, umbes poolel teel musta (0) ja valge (255) vahel.",
+					"Arv üksi ei ütle, kui hele piksel peab olema. See sõltub kõverast ja neid on rohkem kui üks. Ekraanil olevad rakendused kasutavad enamasti kõverat nimega sRGB. Videol on oma, standardist nimega BT.709. Seepärast on videofailil silt, mis ütleb, millise kõvera jaoks selle arvud tehtud on.",
+					"Kõverad kohtuvad musta ja valge juures, aga vahepeal mitte. Pane videole vale silt ja mängija teeb iga halli natuke heledamaks või tumedamaks, kui see oli. Kui kõik lähevad heledamaks, näib pilt luitunud."
+				]
+			},
+			{
+				"id": "capture",
+				"title": "Vale silt juba alguses",
+				"body": [
+					"Macis tuleb su ekraani pilt Apple’i ScreenCaptureKitist. See annab meile õiged arvud vale sildiga. Sinu 128 jõuab kohale 128-na, märgitud BT.709-ks. Salvesta see nii ja QuickTime usub silti ning näitab 139.",
+					"Seepärast vahetab Grip igal kaadril enne salvestamist sildi sRGB vastu. Arvud jäävad samaks.",
+					"Enne seda parandust tehtud lindistustel on vana silt alles ja me ei hakka su faile tagantjärele muutma. Kui mõnda neist Gripis mängida, läbib iga piksel graafikakiibil selle:",
+					{
+						"code": "let linear = select(pow((s + 0.055) / 1.055, vec3f(2.4)), s / 12.92, s <= vec3f(0.04045));\nreturn pow(linear, vec3f(1.0 / 1.961));"
+					},
+					"Esimene rida võtab sRGB kõvera maha. Teine teeb olematuks selle, mida macOS kasutab BT.709 näitamiseks, ehk arvu astendamise astmega 1,961. Sisse läheb 139 ja välja tuleb 128."
+				]
+			},
+			{
+				"id": "export",
+				"title": "Parandus, mille tagasi võtsime",
+				"body": [
+					"Kui aus silt töötas lindistustel, pidi see töötama ka ekspordil. 2. novembril, versioonis 0.28.1, märkisime ka need sRGB-ks. Väljalaskemärkmetes seisis: „Värvid püsivad täpsed ega paista QuickTime’is enam luitunud.“ QuickTime’is see nii oligi.",
+					"Siis läksid videote tumedad kohad mõnel veebilehel mustaks. Sait, mis su video vastu võtab, teeb tavaliselt sellest oma koopia ja tahab, et see oleks BT.709-s. Sait luges meie silti, nägi sRGB-d ja teisendas. Tumehall 17 tuli välja 7-na, mis on peaaegu mitte midagi.",
+					"Videol on see silt kahes kohas, kord failis ja kord videovoos. Olime muutnud ainult failis olevat. Ka teise muutmine ei aita, sest mõni sait loeb hoopis seda ja teisendab samamoodi.",
+					"Nii et alates versioonist 0.44, 19. novembrist, on meie eksportidel mõlemas kohas BT.709 ja arvud on endiselt need, mis su ekraanil olid. Rangelt võttes on see silt vale. Samas just selle jätavad veebilehed rahule.",
+					"Sellel on hind. QuickTime tõstab hallid jälle üles, nii et 136 näib nagu 146, nagu muu veebivideo puhul. Eelistasime seda mustadele varjudele. Mängija näitab videot ainult heledamana ja su fail on ikka korras. Kui aga sait selle teisendab, on tume detail saidi koopiast kadunud."
+				]
+			},
+			{
+				"id": "missing",
+				"title": "Kui silt küljest kukub",
+				"body": [
+					"Klipp võib kahvatuks minna ka teisel põhjusel. README-s olevad klipid teeme enne sinna panemist väiksemaks ja see samm kaotab sildi. Brauser, mis videol silti ei leia, oletab BT.709, nii et meie tumedad aknad muutuksid halliks, kuigi originaalid on korras. Neid tegev skript paneb sildi tagasi.",
+					"Kui su lindistused näivad kahvatud alles pärast teise tööriista läbimist, kontrolli kõigepealt seda. Silt kaob kergesti ja hoiatust sa ei saa."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Kuidas me seda testime",
+				"body": [
+					"Üks test teeb vale sildiga halli 128, nagu macOS selle üle annab, ja lindistab selle. Failis peab olema 128 ja silt peab ütlema sRGB.",
+					"Teine ekspordib kolm värvi: vana lindistuse halli, uue lindistuse halli ja puhta punase. Igaüks peab tagasi tulema lähtekohast kuni kolme astme kaugusel ja sildil peab olema BT.709."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mis on veel viltu",
+				"body": [
+					"Eksport näib QuickTime’is veidi heledam kui Gripis. Me ei tea silti, mis oleks seal õige ja igal veebilehel turvaline.",
+					"Samuti lindistab Grip sRGB-s, aga paljud Maci ekraanid oskavad näidata tugevamaid värve, kui sRGB-sse mahub. Seda suuremat vahemikku nimetatakse [Display P3-ks](glossary/display-p3). Kui su rakendusel on väga erk aktsentvärv, kaotab see lindistuses osa oma särast. Ekraanipildid hoiavad selle alles."
+				]
+			}
+		],
+		"related": [
+			"glossary/display-p3",
+			"guides/youtube-export-settings",
+			"features/every-format"
+		]
+	}
+}

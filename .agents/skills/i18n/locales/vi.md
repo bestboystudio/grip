@@ -102,7 +102,7 @@ A macOS thing takes Apple's word; one of Grip's own things takes the word people
 | zoom | zoom | The verb is “phóng to”. |
 | auto-zoom | zoom tự động | One spelling for "Auto zoom" and "auto-zoom". |
 | loupe, lens, glass | kính lúp | One word for all three. |
-| cursor | con trỏ chuột | “con trỏ” alone is the pointer tool. |
+| cursor | con trỏ chuột | “con trỏ” once “con trỏ chuột” is clear from context; a button or a tab named “con trỏ” is the pointer tool. |
 | smooth cursor | con trỏ mượt | |
 | click effect | hiệu ứng bấm chuột | "Click" is “bấm” and "press" a key is “nhấn”, as on macOS. |
 | motion blur | nhòe chuyển động | |

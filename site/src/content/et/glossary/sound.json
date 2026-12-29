@@ -1,0 +1,172 @@
+{
+	"lufs": {
+		"title": "LUFS",
+		"description": "LUFS on skaala, mis näitab, kui valjuna terve lindistus inimesele kõlab. Mida tähendab -14 LUFS ja kui vali on sinu hääl Gripi videos.",
+		"lede": "LUFS on ühik, mis näitab, kui valjuna lindistus inimesele kõlab. Tavaliselt mõõdetakse seda terve lindistuse peale. Üks video sosistab, nii et keerad heli valjemaks, ja järgmine karjub sulle näkku. Neil kahel on erinev LUFS.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Kuidas arvu lugeda",
+				"body": [
+					"LUFS-i arvud on alla nulli ja mida lähemal nullile, seda valjem. Seega -14 on valjem kui -20. Üks samm on üks detsibell.",
+					"Võrdluseks: Euroopa ringhäälingute [siht teles ja raadios on -23 LUFS](https://tech.ebu.ch/docs/r/r128.pdf). Hääl tasemel -14 on sellest 9 detsibelli valjem."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Miks see ekraanilindistuses tähtis on",
+				"body": [
+					"Esimese poole lindistasid esmaspäeval mikrofoni lähedal. Ülejäänu tegid neljapäeval, toolil tahapoole nõjatudes. Pane need kaks kokku ja keskel haaravad inimesed helinupu järele. Sea mõlemad pooled samale LUFS-ile ja nad võivad selle rahule jätta.",
+					"Tipud seda ei näita. Köhatus võib ulatuda kõrgemale kui ükski su sõna, aga video pole ikkagi vali."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Mida Grip sellega teeb",
+				"body": [
+					"Grip seab sinu hääle tasemele -14 LUFS, nagu teistel veebivideotel. Mõõdetakse ainult neid kohti, kus sa räägid, nii et pikk vaikus arvu sassi ei aja. See on osa funktsioonist [Täiusta häält](features/clean-voice), mis on sees kõigel, mida lindistad. LUFS-i jaoks sisestusvälja pole. Kui tahad häält valjemaks või vaiksemaks, lohista vahekaardil Heli liugurit „Helitugevus“."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUFS ja piiraja",
+				"body": [
+					"LUFS kirjeldab tervet lindistust. [Piiraja (limiter)](glossary/limiter) tegeleb üksikute hetkedega, mis on mahtumiseks liiga valjud. Seda läheb vaja pärast vaikse hääle valjemaks keeramist, sest su selja taga paugatanud uks läks samuti valjemaks."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Mida tähendab -14 LUFS?",
+				"answer": "See tähendab, et lindistus tervikuna on 14 sammu nullist allpool ja null on helifaili ülempiir. Praktikas on see hästi kuuldav hääl, mille kohal on valjemate hetkede jaoks veidi ruumi."
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"blog/why-we-left-the-compressor-out",
+			"glossary/limiter"
+		]
+	},
+	"limiter": {
+		"title": "Piiraja (limiter)",
+		"description": "Piiraja on heli lagi. See keerab vaiksemaks hetked, mis ületaksid piiri, et need ei ragiseks. Mida see lindistuses päästa saab ja mida mitte.",
+		"lede": "Piiraja on heli lagi: see keerab vaiksemaks kõik, mis selle ületaks, ja jätab ülejäänu rahule. Keera vaikne hääl valjemaks ja selles olev üksik naer võib hakata ragisema. Piirajaga on see lihtsalt vali naer.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Kust ragin tuleb",
+				"body": [
+					"Helifailil on suurim väärtus ja midagi sellest kõrgemat ei mahu. Kui heli tahab kõrgemale minna, lõigatakse selle tipp tasaseks. See on ülevõimendus (clipping) ja sa kuuled seda raginana või surinana.",
+					"Ekraanilindistuses ei tee seda sageli üksainus heli. Sina räägid, rakendus mängib helinat ja mõlema all on muusika. Igaüks neist on eraldi korras. Kokku liidetuna ületavad need piiri."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Kus Grip seda kasutab",
+				"body": [
+					"Iga Gripist eksporditud video läbib piiraja, eelvaade samuti. See tuleb kõige lõpus, kui sinu hääl, rakenduste heli ja muusika on juba üks segu. Enne seda seatakse sinu hääl -14 [LUFS](glossary/lufs) peale. Piirajat sa sisse ei lülita ja midagi seadistada pole. Sellele eelnevad sammud on lehel [Puhas hääl](features/clean-voice).",
+					"Mikrofoni jaoks liiga valju naeru see päästa ei saa. Siis on ragin lindistuses endas ja ükski piiraja seda välja ei võta. Nõjatu veidi tahapoole ja [ütle see lause uuesti](features/voiceover)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Piiraja või kompressor",
+				"body": [
+					"Kompressor keerab vaiksemaks kõik, mis ületab teatud taseme, nii et see töötab suurema osa jutu ajast. Piiraja sekkub ainult siis, kui miski hakkab kohe piiri ületama. Gripil oli mõnda aega kompressor ja [me võtsime selle välja](blog/why-we-left-the-compressor-out)."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/lufs",
+			"glossary/de-esser"
+		]
+	},
+	"de-esser": {
+		"title": "De-esser",
+		"description": "De-esser pehmendab lindistatud hääle teravaid s-häälikuid ja jätab ülejäänu rahule. Miks s sisiseb ja kuidas seda juba enne lindistamist vähendada.",
+		"lede": "De-esser keerab hääle teravad s-häälikud vaiksemaks ja ainult sel ajal, kui s kestab. Kui sõnad „kuus seadet“ on kunagi su kõrvaklappides sisisenud, tead, millise heli jaoks see tööriist on.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Miks s sisiseb",
+				"body": [
+					"S on õhk, mis surutakse hammaste vahelt läbi. Heli on kõrge ja terav ning mõni mikrofon teeb selle veel teravamaks. Demos ütled iga paari sekundi tagant „seaded“, „sisse“ ja „salvesta“ ning see kostab vaatajatele otse kõrva.",
+					"Võiksid terve video kõrged helid vaiksemaks keerata. See võtab sisina ära, aga koos sellega ka iga t ja k teravuse, nii et kõlad, nagu räägiksid läbi salli. De-esser ootab, kuni tuleb s.",
+					"Osa sisinast saad vältida juba enne lindistamist. Nihuta mikrofon veidi suu kõrvale, et õhk läheks sellest mööda."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Mida Grip teeb",
+				"body": [
+					"De-esser on üks sammudest funktsioonis [Täiusta häält](features/clean-voice) ja see on sees kõigel, mida lindistad. Oma liugurit sel pole. Et seda kuulda, leia lause, kus on palju s-häälikuid, ava vahekaart Heli ning lülita „Täiusta häält“ välja ja sisse. Samal ajal muutub ka taustamüra, nii et kuula just s-i."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "De-esser või müraeemaldus",
+				"body": [
+					"Müraeemaldus tegeleb helidega, mis ei tule sinult, näiteks ventilaatoriga. S on osa sinu häälest, nii et see vajab oma tööriista. Kui mureks on ventilaator, loe [seda juhendit](guides/how-to-remove-background-noise-on-mac)."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/limiter",
+			"guides/how-to-remove-background-noise-on-mac"
+		]
+	},
+	"time-stretch": {
+		"title": "Ajavenitus (time-stretch)",
+		"description": "Ajavenitus mängib heli kiiremini või aeglasemalt, muutmata selle kõrgust. Miks kiirendatud hääl läheb piiksuvaks ja kuidas enda häält samaks hoida.",
+		"lede": "Ajavenitus (time-stretch) teeb heli lühemaks või pikemaks ja jätab selle kõrguse samaks. Mängi taskuhäälingut 1.5× kiirusega ja saatejuht räägib kiiremini, aga on ikka sama inimene. Ilma selleta kuulaksid piiksuvat vöötoravat.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Miks kiirendatud hääl läheb kõrgemaks",
+				"body": [
+					"Helikõrgus näitab, mitu korda sekundis helilaine kordub. Mängi linti kaks korda kiiremini ja lained käivad mööda kaks korda tihedamalt, nii et hääl on oktaavi võrra kõrgem. Poole kiirusega on see oktaavi võrra madalam ja kõik kõlavad nagu poolunes.",
+					"Ajavenitus muudab heli kestust ja jätab lained selliseks, nagu need on. Halvasti tehtuna kõlab hääl nagu robotil."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Millal seda vaja on",
+				"body": [
+					"Selgitad vormi ja siis laadib leht 20 sekundit. Tahad lehte 8× ja enda juttu 1.25× kiirusega, et video poleks nii aeglane. Kiiresti laadiv leht kedagi ei häiri. Seda, kui su hääl poole peal muutub, aga märgatakse."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Mida Grip teeb",
+				"body": [
+					"Gripis on igal klipil [oma kiirus](features/speed), vahemikus 0.25× kuni 8×, ja helikõrgus püsib paigal ilma igasuguse seadeta. See kehtib nii sinu hääle kui ka Maci heli kohta.",
+					"Helikõrgus jääb samaks, aga inimesi kiiremini kuulama see ei pane. 8× juures ei saa keegi sõnagi aru, nii et vajuta `M`, et see klipp vaigistada."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Ajavenitus ja kaadrisagedus",
+				"body": [
+					"Ajavenitus on ainult heli jaoks. Kui videot aeglustad, pole pildil midagi venitada: 60 pildiga sekundis tehtud lindistusel jääb 0.25× juures iga sekundi kohta 15 pilti. See arv ongi [kaadrisagedus](glossary/frame-rate)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Miks mu kiirendatud hääl kõlab kõrgelt?",
+				"answer": "Rakendus mängis heli kiiremini ega parandanud kõrgust. Otsi seadet, mis puudutab helikõrgust. iMovie’s on see märkeruut [nimega Preserve Pitch](https://support.apple.com/guide/imovie/change-clip-speed-mov6c442b2eb/mac)."
+			}
+		],
+		"related": [
+			"features/speed",
+			"guides/how-to-speed-up-a-video-on-mac",
+			"glossary/frame-rate"
+		]
+	}
+}

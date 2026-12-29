@@ -192,7 +192,7 @@ Krúžok s kamerou máš hneď pod kamerou, takže sa pozeráš do objektívu, a
 <!-- en present-on-a-call dce05f78c6e3 -->
 
 Zdieľaj obrazovku, otvor Grip a klikni na **Prezentovať**.
-Kresli tým, čo sa pozerajú, na zmrazenú obrazovku, na prázdnu tabuľu alebo na obrazovku naživo.
+Kresli pre tých, čo sa pozerajú: na zmrazenú obrazovku, na prázdnu tabuľu alebo na obrazovku naživo.
 Prepínaš medzi nimi klávesmi **1**, **2** a **3** a každá si nechá vlastnú kresbu.
 Na obrazovke naživo ťahy samy zmiznú a s nástrojom Ukazovateľ pod nimi používaš apky ako vždy.
 Keď sa obrazovka zdieľa, panel s nástrojmi ti to povie, a Grip sám od seba prezentáciu nikdy nespustí.
@@ -347,7 +347,7 @@ claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/gr
 - Štvorcové a vysoké formáty vyplnené nahrávkou a celá nahrávka vo formáte „Automatický“, v 16:9 alebo cez **Vmestiť** v každom tvare
 - Rýchlosť 0.25× až 8×, výška hlasu ostane
 - Hlasový komentár od prehrávacej hlavy, pôvodná veta pod ním je stíšená
-- Mikrofón a systémový zvuk pre každý klip zvlášť, od úplného ticha po 200 %
+- Mikrofón a systémový zvuk pre každý klip zvlášť, od úplného ticha po 200 %
 - Hudba v pozadí, ktorá hrá dokola bez medzery
 - Masky, ktoré rozmažú, rozpixelujú alebo zvýraznia vždy jedno miesto a držia sa ho aj pri zoomoch
 - Automatické ukladanie a každá úprava sa dá odvolať

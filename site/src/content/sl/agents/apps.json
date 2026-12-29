@@ -1,0 +1,524 @@
+{
+	"claude-code": {
+		"title": "Claude Code naj posname, kar je spremenil",
+		"description": "Dodaj Grip, strežnik MCP za snemanje zaslona, v Claude Code z eno vrstico. Potem Claude Code prosi za demo video pravkar narejene spremembe.",
+		"lede": "»Meni zdaj dela,« pravi Claude Code. Morda res. Lahko pustiš delo in ga preklikaš ti, lahko pa odgovoriš »posnemi mi ga«. Z Gripom Claude Code odpre stran tam, kjer je ne vidiš, klika po svojem meniju in se vrne z MP4.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Nadzorna plošča objav: slika se približa, ko kazalec zdrsne do gumba Deploy, klik zavalovi čez zaslon in build preide iz Building v Ready.",
+			"caption": "Demo gumba Deploy. Tudi tvoj se približa, če je samodejna povečava na »Zmerna« ali »Močna«."
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Dodaj enkrat",
+				"body": [
+					{
+						"steps": [
+							"Če Gripa še ni v mapi Aplikacije, ga povleci tja.",
+							"V terminalu zaženi spodnjo vrstico. Vsak njen del je razložen na [strani o MCP za Claude Code](https://code.claude.com/docs/en/mcp).",
+							"Zaženi `claude mcp list` in poišči `✔ Connected` ob `grip`.",
+							"Začni novo sejo. Če želiš videti orodja, vtipkaj `/mcp`."
+						]
+					},
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Del `--scope user` naj ostane. Brez njega Claude Code doda Grip projektu, v katerem si, in nobenemu drugemu. Če stran izgubiš, je ista vrstica v Gripovih Nastavitvah, v razdelku Agenti.",
+					"Ni treba, da je Grip odprt. Ko ga Claude Code potrebuje, se v menijski vrstici pokaže ikona in nobeno okno se ne odpre."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Za kaj prositi najprej",
+				"body": [
+					{
+						"list": [
+							"**»Z Gripom posnemi meni računa. Odpri ga in pojdi na Billing.«** Claude Code pokliče `record_demo`. Dobiš MP4 in GIF na namizju, razen če je bil zadnji izvoz v drugo mapo. Claude Code dobi sliko vsakega koraka, zato sam vidi, kadar se meni sploh ne odpre.",
+							"**»Naredi še enkrat pri širini 390 pikslov.«** Isti kliki na strani, ozki kot telefon. Glej, kam gre meni.",
+							"**»Ob kliku na Billing približaj in izvozi še enkrat.«** Claude Code povečavo doda z `edit_project`, `export_project` pa zapiše drugo datoteko poleg prve."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Česa ne more posneti",
+				"body": [
+					"`record_demo` snema spletne strani. Za terminal ali aplikacijo za Mac pritisni [svojo bližnjico](features/one-shortcut) in posnemi ti.",
+					"Preden Grip posname stran, te ne vpraša ničesar. Tudi macOS ne, ker se ne snema tvoj zaslon. Vpraša te Claude Code, ki morda ob prvem klicu Gripa hoče privolitev. Takrat preveri, po kateri strani namerava klikati."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Lahko Claude Code neha vsakič spraševati?",
+				"answer": "Lahko. V [pravilih za dovoljenja](https://code.claude.com/docs/en/permissions) v orodju Claude Code `mcp__grip__*` pomeni vsa Gripova orodja. Med njimi so tudi tista, ki nalagajo, zato ga izpusti, če želiš pri tem imeti besedo."
+			},
+			{
+				"question": "Lahko ekipa dobi Grip skupaj z repozitorijem?",
+				"answer": "Lahko. Uporabi `--scope project` in vnos gre v `.mcp.json` v projektu. Vsak še vedno potrebuje Mac z Gripom v mapi Aplikacije, Claude Code pa vsakogar vpraša, preden uporabi strežnik."
+			},
+			{
+				"question": "Lahko agentu Claude Code pokažem tudi posnetek zaslona?",
+				"answer": "Lahko, in za »ta gumb, ne tistega« je to hitreje kot video. [Nariši puščico in prilepi](use/show-your-agent). V terminalu je to `Ctrl+V`, v iTerm2 pa `⌘V`."
+			}
+		],
+		"related": ["use/show-your-agent", "use/pull-request-demo", "agents/codex"],
+		"audiences": ["agents", "developers"],
+		"close": "Ko naslednjič reče »narejeno«, prosi, da pokaže"
+	},
+	"claude-desktop": {
+		"title": "Videoposnetek uredi s klepetom v Claude Desktopu",
+		"description": "Dodaj Grip v konfiguracijo Claude Desktopa in uredi posnetek zaslona prek MCP: prosi za izrez premorov, pravilne podnapise in MP4.",
+		"lede": "Štirinajst »um«. Prešteto, in zdaj ne slišiš nič drugega. Lahko jih loviš po časovnici enega po enega ali pa Claude Desktopu rečeš, naj jih odstrani. Potrebuje en vnos v svoji konfiguracijski datoteki. Potem lahko ureja tvoje videoposnetke iz Gripa, ti pa napišeš, kaj te pri njih moti.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Agent v terminalu dobi nalogo, naj iz Gripovega projekta izreže mašila, približa klik in vklopi podnapise, odprti urejevalnik ob njem pa sledi vsaki spremembi.",
+			"caption": "To je vtipkano v terminalu. V Claude Desktopu to napišeš v klepet in urejevalnik naredi isto."
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Konfiguracijska datoteka",
+				"body": [
+					{
+						"steps": [
+							"Grip postavi v mapo Aplikacije.",
+							"V Claude Desktopu odpri **Settings > Developer** in klikni **Edit Config**. To je [Anthropicova pot](https://claude.com/docs/connectors/building/mcp-apps/getting-started) do `claude_desktop_config.json`.",
+							"Prilepi spodnje vrstice in shrani. Če je v datoteki že `mcpServers`, dodaj le del `grip` in med oba postavi vejico.",
+							"V meniju **Developer** izberi **Reload MCP Configuration**.",
+							"Klikni **+** pod poljem za klepet in nato **Connectors**. Grip bi moral biti na seznamu."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Tri sporočila za preizkus",
+				"body": [
+					"Videoposnetek najprej odpri v Gripovem urejevalniku in ga pusti odprtega. Tako vidiš, kako se pojavljajo rezi, `⌘Z` pa vrne cel krog rezov.",
+					{
+						"list": [
+							"**»Kaj imam v Gripu?«** Claude zažene `list_projects` in pove imena, dolžine in kdaj je bil vsak projekt nazadnje urejan. Nič se ne spremeni, zato je to varno prvo sporočilo.",
+							"**»Iz projekta Pricing walkthrough odstrani vse ›um‹ in dolge premore. Kako dolg je zdaj?«** Claude za to potrebuje tvoje besede, zato Grip na tvojem Macu naredi prepis. Prvič prenese tudi govorni model, velik približno 670 MB. Nato gredo rezi noter z `edit_project` in izveš novo dolžino. Grip mašila najde v 14 jezikih, v slovenščini pa ne, zato slovenska v prepisu izreži ročno.",
+							"**»Tukaj je moj scenarij. Podnapise uskladi z njim, vklopi jih in mi daj MP4.«** Pod to prilepi scenarij. Grip ga poravna s tem, kar rečeš, zato je ime tvojega izdelka zapisano po tvoje. MP4 nikoli ne prepiše datoteke, ki jo imaš."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kaj ostane tvoje delo",
+				"body": [
+					"Claude ne more snemati tvojega zaslona. Ti pritisneš »Snemaj«, on pa pride na vrsto potem. Sam lahko posname le [spletno stran](features/agent-demos) in Grip te pred tem ne ustavi z vprašanjem.",
+					"Claude Desktop pa te lahko vpraša. Če vpraša, izberi raje **Allow once** kot **Always allow**, dokler si ne ogledaš enega kroga rezov in ti ne ustreza.",
+					"Za tapeto, glasbo in kamero tudi ni orodja. Nastaviš jih v urejevalniku."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ali Claude gleda moj video?",
+				"answer": "Ne, bere ga. Grip mu da besede, ki jih izgovoriš, mesta, kjer klikneš, in posamezno sličico, ko jo hoče. Če mora videoposnetek ostati na tvojem Macu, ga reži ti."
+			},
+			{
+				"question": "Projekt je bil med rezanjem zaprt. Lahko reze dobim nazaj?",
+				"answer": "Z `⌘Z` ne. Claude prosi, naj vrne rez, ki ga pogrešaš. Posnetek pod tem je še vedno cel in `restore_cut` tisti del vrne."
+			},
+			{
+				"question": "Je namesto tega na voljo razširitev za namestitev?",
+				"answer": "Ne. Anthropicov center za pomoč za lokalne strežnike priporoča [namizne razširitve](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop), Grip pa ni na voljo kot razširitev. Ostane konfiguracijska datoteka."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "features/agent-editing", "agents/claude-code"],
+		"audiences": ["agents", "founders", "creators"],
+		"close": "Začni pri »um«"
+	},
+	"codex": {
+		"title": "Codex naj video priloži pull requestu",
+		"description": "Dodaj Grip v Codex CLI s codex mcp add. Je strežnik MCP za snemanje zaslona, zato Codex posname demo vmesnika in video doda v pull request.",
+		"lede": "Sestanek je trajal eno uro, Codex pa je medtem končal zahtevek. Diff ima 900 vrstic in vse se nanašajo na eno stran tvoje aplikacije. Zato si najprej oglej stran. Ko ima Codex Grip, ga prosiš, naj posname, kar je zgradil, in povezavo doda na vrh opisa.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Nastavitev",
+				"body": [
+					{
+						"steps": [
+							"Grip postavi v Aplikacije in ga odpri. V njegovem meniju v menijski vrstici izberi **Prijavi se za deljenje povezav**, ker Codex brez tega ne more narediti povezave.",
+							"Zaženi spodnjo vrstico. Vzorec je iz [dokumentacije Codexa o MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).",
+							"Zaženi `codex mcp list`. Grip bi moral biti tam.",
+							"Znova zaženi Codex in vtipkaj `/mcp`, da vidiš, da je dejaven."
+						]
+					},
+					{ "code": "codex mcp add grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Codex ima strežnike v `~/.codex/config.toml`. Če vnos raje napišeš ročno, je tale:",
+					{ "code": "[mcp_servers.grip]\ncommand = \"/Applications/Grip.app/Contents/Resources/grip-mcp\"\nargs = []" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Kaj reči in kdaj",
+				"body": [
+					{
+						"list": [
+							"**Ko je narejeno:** »Z Gripom posnemi, kaj spremeni ta veja, in povezavo daj pod naslov Demo na vrhu opisa.« Codex pokliče `record_demo` z vklopljenim `share` in dobi povezavo. Aplikacija mora za to teči, zato mu povej naslov.",
+							"**Ko kaj manjka:** »Posnemi znova, tokrat začni s praznim seznamom in uporabi isto povezavo.« Novi video postane različica 2 te povezave. Nikomur se ni treba dotikati opisa.",
+							"**Ko si ljudje ogledajo video:** »Kaj so napisali pri tej povezavi?« `get_feedback` vrne vsak komentar s sekundo v videu in mestom, na katero kaže. Codex lahko tudi odgovori, iz računa, v katerega je prijavljen Grip, zato odgovore preberi, preden gredo ven."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Preden gre povezava ven",
+				"body": [
+					"Tu te Grip ne vpraša ničesar. Če želiš povezavo, posname, izvozi in naloži naenkrat, video pa vidiš hkrati z vsemi drugimi. Če ga želiš videti pred ekipo, prosi samo za klip, poglej MP4 in nato reci »deli«.",
+					"[Codex vedno vpraša](https://learn.chatgpt.com/docs/agent-approvals-security) pred orodjem, ki je označeno kot uničevalno. Gripova taka niso, saj nobeno ne more ničesar izbrisati. Za ostalo velja nastavitev, ki jo določiš za vsak strežnik, `default_tools_approval_mode`.",
+					"Biti mora tudi spletna stran. Če gre zahtevek za aplikacijo za Mac ali orodje za ukazno vrstico, [to posnemi ti](use/pull-request-walkthrough).",
+					"In povezave niso neskončne. Med zgodnjim dostopom imaš 25 nalaganj na mesec, nova različica pa šteje kot eno."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Lahko priložim datoteko in preskočim povezavo?",
+				"answer": "Lahko. Vsak demo se shrani tudi na tvoj Mac kot MP4 in GIF, kar deluje tudi brez prijave. GitHub sprejme GIF do 10 MB, [omejitev za video](guides/github-pull-request-video-size) pa je odvisna od paketa."
+			},
+			{
+				"question": "Lahko Grip dodam samo v en projekt?",
+				"answer": "Lahko. Vnos postavi v `.codex/config.toml` v tem projektu. Codex to datoteko bere le v projektih, ki so označeni kot zaupanja vredni."
+			},
+			{
+				"question": "Ali pregledovalec potrebuje račun?",
+				"answer": "Ne potrebuje. Povezava se predvaja v brskalniku, komentira pa lahko kot gost. Če je repozitorij zaprt, prosi Codexa za zasebno povezavo."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "guides/github-pull-request-video-size"],
+		"audiences": ["agents", "developers", "remote-teams"],
+		"close": "Najprej poglej stran, potem preberi 900 vrstic"
+	},
+	"cursor": {
+		"title": "Posnemi demo aplikacije iz Grok Builda",
+		"metaTitle": "Posnemi demo iz Grok Builda (prej Cursor)",
+		"description": "Dodaj Grip, snemalnik zaslona z MCP, v Grok Build (prej Cursor). En vnos v mcp.json in agent posname demo tvoje aplikacije na localhost.",
+		"lede": "Tvoja aplikacija teče na localhost, tik ob klepetu, in zaenkrat jo vidiš samo ti. Naj jo posname agent. Vtipka v obrazec za registracijo, pritisne gumb in imaš video, ki ga nekomu pošlješ. Ta stran govori o Grok Buildu, [prej imenovanem Cursor](https://cursor.com/changelog).",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "En vnos v mcp.json",
+				"body": [
+					{
+						"steps": [
+							"Grip postavi v mapo Aplikacije.",
+							"Odpri `~/.cursor/mcp.json` ali ustvari datoteko, če je ni. Mapa je ohranila staro ime, tudi v [dokumentaciji Grok Builda](https://docs.grok.com/build/agents-window/mcp).",
+							"Prilepi spodnji vnos in shrani. Strežniki, ki jih že imaš, lahko ostanejo, `grip` pa dodaj zraven.",
+							"Znova zaženi Grok Build.",
+							"V stranski vrstici odpri **Customize** in preveri, da je Grip vklopljen."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" },
+					"V dokumentaciji je tudi ukaz `grok mcp add`. Ta je za Terminal UI in piše v drugo datoteko."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Kaj posneti najprej",
+				"body": [
+					{
+						"list": [
+							"**»Z Gripom posnemi registracijo na localhost:3000. Uporabi sam@example.com, pritisni Create account in počakaj na pozdravno stran.«** Agent to pretvori v korake za `record_demo`. Črke se vpisujejo približno tako hitro, kot tipka človek, ti pa dobiš MP4 in GIF.",
+							"**»Zdaj izpusti @ in posnemi napako.«** Različico, ki deluje, vidiš že stotič. Ta klip pa se splača pogledati.",
+							"**»Te korake shrani kot demos/signup.json.«** Naslednji mesec agenta za to ne potrebuješ. [Ukaz `grip`](features/automation) stran iz te datoteke posname znova."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Pravi kliki na pravi strani",
+				"body": [
+					"Grok Build vpraša, preden uporabi orodje MCP, razen če to spremeniš. Grip lastnega vprašanja nima in med snemanjem se na tvojem zaslonu nič ne pokaže. Zato pred privolitvijo preveri naslov. Na localhost je klik navadno neškodljiv. V trgovini v živo pa »Place order« zares odda naročilo.",
+					"Korak ima 10 sekund, da najde svoj gumb. Če ga ne najde, se demo tam ustavi. Agent izve, na katerem koraku, dobi sliko strani in lahko poskusi znova. Tako ne ostaneš s pol videa.",
+					"Samega Grok Builda ali česa drugega na namizju ne more posneti. To je [še vedno tvoje delo](features/one-shortcut)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Grip je dodan še pred preimenovanjem aplikacije. Moram začeti znova?",
+				"answer": "Ni treba. Če je v `~/.cursor/mcp.json`, je to še vedno prava datoteka."
+			},
+			{
+				"question": "Moja aplikacija ima prijavo. Kaj zdaj?",
+				"answer": "Vsak demo se začne brez prijave, zato mora biti prijava med koraki. Agentu daj testni račun, saj vidi geslo, ki ga vtipka."
+			},
+			{
+				"question": "Zakaj se moj klip ne približa?",
+				"answer": "Samodejna povečava je izklopljena, dokler je ne vklopiš v Gripovih Nastavitvah. Začne na »Rahla« in tam se stran v privzeti velikosti predvaja cela. Izberi »Zmerna« ali »Močna« in klip se približa. Če želiš povečavo ob enem kliku, prosi agenta in jo doda."
+			}
+		],
+		"related": ["use/agent-answers-comments", "agents/vscode-copilot", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "Nekomu pokaži, kaj je na localhost"
+	},
+	"vscode-copilot": {
+		"title": "Dodaj Grip v Copilot v VS Code",
+		"description": "Dodaj Grip, snemalnik zaslona z MCP za Mac, v VS Code: z datoteko Copilota ali s code --add-mcp, s primerom za oboje. Nato Copilot posname demo.",
+		"lede": "Iz diffa si nihče ne predstavlja strani z nastavitvami. Zato prvi komentar na pull request vpraša, kako je videti zdaj. Naj odgovori Copilot, saj jo je predelal prav on. Z Gripom posname stran, medtem ko preklopi stikalo in shrani, ti pa GIF spustiš v nit.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Začni z datoteko Copilota",
+				"body": [
+					"VS Code bere strežnike z več kot enega mesta. Za vse novo te [njegova dokumentacija](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) pošlje v Copilotovo lastno datoteko.",
+					{
+						"steps": [
+							"Grip postavi v mapo Aplikacije.",
+							"Odpri `~/.copilot/mcp-config.json` ali jo ustvari. Če imaš nastavljen `COPILOT_HOME`, datoteka sodi v tisto mapo.",
+							"Prilepi spodnji vnos in shrani.",
+							"Začni nov klepet in prosi: »Naštej moje projekte v Gripu.« V odgovoru poišči klic `list_projects`."
+						]
+					},
+					{ "code": "{\n    \"mcpServers\": {\n        \"grip\": {\n            \"type\": \"stdio\",\n            \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n            \"args\": [],\n            \"tools\": [\"*\"]\n        }\n    }\n}" },
+					"Drugo mesto je tvoj profil v VS Code in zanj obstaja ukaz:",
+					{ "code": "code --add-mcp '{\"name\":\"grip\",\"type\":\"stdio\",\"command\":\"/Applications/Grip.app/Contents/Resources/grip-mcp\",\"args\":[]}'" },
+					"Tipkanja je manj, a datoteke Copilota ne spremeni. Če ukaz zaženeš, Copilot pa za Grip še nikoli ni slišal, je morda razlog v tem."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Za kaj prositi Copilota",
+				"body": [
+					{
+						"list": [
+							"**»Z Gripom posnemi stran z nastavitvami. Vklopi tedensko e-pošto, pritisni Save in počakaj na Saved.«** To je en klic `record_demo`. Dobiš MP4 in GIF.",
+							"**»Sekundo po Save predvajaj s polovično hitrostjo in izvozi znova.«** Prav za sporočilo, ki izgine, preden ga kdo prebere. `edit_project` ta del upočasni in drugo pusti pri miru.",
+							"**»Naredi mi majhen GIF, 480 pikslov, 10 sličic na sekundo.«** `export_project` zapiše novo datoteko, prva pa ostane, kjer je."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kdo vpraša pred snemanjem",
+				"body": [
+					"VS Code. Lahko se ustavi, preden se zažene strežnik in preden teče orodje, [**Allow Once**](https://code.visualstudio.com/docs/agents/run/approvals) pa spusti samo ta klic. Grip te ne vpraša ničesar. Stran odpre tam, kjer je ne vidiš, in začne klikati.",
+					"Ne more posneti VS Code in ne razširitve, ki jo zanj pišeš. `record_demo` odpre spletne strani in nič drugega. Za urejevalnik [posnemi sprehod](use/pull-request-walkthrough) in povej, kaj delaš."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Copilot pravi, da je končal, videa pa ni. Zakaj?",
+				"answer": "V klepetu poišči klic orodja. Če ga ni, ti je Copilot napisal odgovor in Gripa sploh ni vprašal. Zaženi **MCP: List Servers**, izberi Grip in nato **Show Output**, da vidiš, kaj je odgovoril strežnik."
+			},
+			{
+				"question": "Piše »running«. Je obtičal?",
+				"answer": "Ni. Grip odgovori najpozneje po 45 sekundah, daljši demo pa teče naprej za tem odgovorom. Copilot lahko vpraša znova z `export_status`, dokler datotek ni. Če pozabi, ga spomni."
+			},
+			{
+				"question": "Deluje na Macu z Intelom?",
+				"answer": "VS Code deluje, Grip pa ne. Potrebuješ čip Apple silicon in macOS 15 ali novejši."
+			}
+		],
+		"related": ["agents/cursor", "use/pull-request-walkthrough", "features/automation"],
+		"audiences": ["agents", "developers"],
+		"close": "Na tisti komentar odgovori z GIF-om"
+	},
+	"windsurf": {
+		"title": "Dodaj Grip v Devin Desktop",
+		"metaTitle": "Dodaj Grip v Devin Desktop (prej Windsurf)",
+		"description": "Nastavitev strežnika MCP v Devin Desktopu (prej Windsurf) na Macu: datoteka, ki jo bere danes, in Grip v njej kot snemalnik zaslona.",
+		"lede": "Narediš, kar piše v navodilih, aplikacija pa se vede, kot da se ni nič zgodilo. Preveri, katero ime uporabljajo navodila. Windsurf [se zdaj imenuje Devin Desktop](https://devin.ai/desktop), stara stran pa lahko kaže na drugo datoteko. Tukaj je tista iz današnje dokumentacije, z Gripom v njej, da Devina prosiš, naj posname tvojo stran.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Datoteka, ki jo bere danes",
+				"body": [
+					{
+						"steps": [
+							"Grip postavi v mapo Aplikacije.",
+							"Odpri `~/.config/devin/mcp_config.json` ali jo ustvari. [Devinova dokumentacija](https://docs.devin.ai/desktop/devin-local/customizations) jo navaja kot uporabniško datoteko, zato je Grip na voljo v vsakem projektu.",
+							"Prilepi spodnje vrstice in shrani.",
+							"V oknu Agents odpri **Customize** in klikni **MCPs**. Grip bi moral biti pod **This computer**."
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"Devin CLI uporablja isti format. Če ga imaš, ti [ta vrstica](https://docs.devin.ai/cli/extensibility/mcp/configuration) prihrani urejanje:",
+					{ "code": "devin mcp add -s user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"`-s user` naj ostane. Brez njega velja vnos le za projekt, v katerem si."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Tvoj prvi demo",
+				"body": [
+					{
+						"list": [
+							"**»Z Gripom posnemi localhost:5173. Pritisni New project, vtipkaj ime in pritisni Enter.«** Devin pokliče `record_demo`, ti pa dobiš MP4 in GIF. Če Grip ne teče, se najprej zažene, zato mu daj nekaj sekund. Vidiš samo novo ikono v menijski vrstici.",
+							"**»Zdaj se s kazalcem ustavi nad March v grafu in ostani tam tri sekunde.«** Demo zna tudi lebdeti s kazalcem, pomikati in čakati. Tako namig ostane na videu dovolj dolgo, da ga prebereš.",
+							"**»Tega odpri v Gripu.«** `open_project` urejevalnik s tvojim klipom postavi v ospredje. Snemanje ti ne gre na pot, to pa gre, zato tega ne prosi sredi klica."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kaj te Devin vpraša",
+				"body": [
+					"Devin vpraša, preden pokliče orodje MCP. Dovoliš lahko to orodje ali ves Grip, [za to sejo ali za vedno](https://docs.devin.ai/desktop/devin-local/permissions). Po tvojem da Grip snema. Ne vpraša več.",
+					"Snema stran z naslovom, zato namizje in aplikacije za Mac odpadejo. Klip tudi nima zvoka. Če naj kdo razloži, kaj se dogaja, v urejevalniku [posnemi glas čez video](features/voiceover)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Lahko Grip uporablja Devin v oblaku?",
+				"answer": "Ne more. Grip je aplikacija na tvojem Macu, zato mora agent teči tam. To je seznam z imenom **This computer**."
+			},
+			{
+				"question": "Naj Grip dodam v konfiguracijo projekta?",
+				"answer": "Raje ne. `.devin/mcp_config.json` gre v repozitorij skupaj s kodo, ta vnos pa kaže na aplikacijo na tvojem Macu. Sodelavec na Linuxu na tej poti nima ničesar."
+			},
+			{
+				"question": "Imam le datoteko HTML, brez strežnika. Jo lahko posname?",
+				"answer": "Lahko. `record_demo` sprejme tudi naslov `file://`. Devinu povej, kje je datoteka."
+			}
+		],
+		"related": ["agents/zed", "agents/cursor", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "Posnemi kaj z njim"
+	},
+	"gemini-cli": {
+		"title": "Snemaj in reži video iz Gemini CLI",
+		"description": "Dodaj Grip z gemini mcp add in Gemini CLI posname spletno stran, uredi video in ga izvozi. S primerom od začetka do konca.",
+		"lede": "V terminalu delaš vse, dokler kdo ne hoče dema. Potem sediš v urejevalniku videa in iščeš gumb, ki skrajša začetek. Naj to naredi Gemini CLI. Z Gripom posname stran, odreže začetek in GIF shrani v tvoj repozitorij, ti pa ostaneš pri pozivniku.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Dodaj Grip",
+				"body": [
+					"[Googlov README](https://github.com/google-gemini/gemini-cli) pravi, da je Gemini CLI zdaj za uporabnike z licenco Gemini Code Assist Standard ali Enterprise. Brezplačni dostop, Google AI Pro in Google AI Ultra so se 18. junija 2026 preselili v Antigravity CLI. Če velja to zate, skoči na prvo vprašanje na koncu.",
+					{
+						"steps": [
+							"Grip postavi v mapo Aplikacije.",
+							"Zaženi spodnjo vrstico. To je `gemini mcp add` s [strani o MCP v dokumentaciji](https://geminicli.com/docs/tools/mcp-server/).",
+							"Zaženi Gemini CLI in vtipkaj `/mcp`. Ob `grip` mora pisati `CONNECTED`."
+						]
+					},
+					{ "code": "gemini mcp add --scope user grip /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Z `--scope user` gre v `~/.gemini/settings.json` in deluje povsod. Brez tega gre v nastavitve projekta, v katerem si."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "En demo od začetka do konca",
+				"body": [
+					{
+						"steps": [
+							"**»Z Gripom posnemi localhost:3000. Poišči invoice in odpri prvi zadetek.«** `record_demo` klika in tipka skozi stran ter vrne poti do MP4 in GIF-a.",
+							"**»Odreži prvo sekundo, del z nalaganjem pa predvajaj pri 4x.«** `edit_project` naredi oboje hkrati in Gemini CLI pove novo dolžino. Čas vsakega klika dobi Gemini CLI od Gripa, zato ti ni treba iskati ničesar.",
+							"**»Izvozi ga kot docs/search.gif v tem repozitoriju.«** `export_project` ga zapiše tja, če mapa `docs` obstaja. Če `search.gif` že obstaja, dobi nova datoteka številko. Stare nikoli ne prepiše."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kaj lahko zažene in česa ne",
+				"body": [
+					"Grip spletne strani snema, ne da bi te vprašal, zato je vprašanje od Gemini CLI edino. Z **Always allow this server** nanj odgovoriš za vsa Gripova orodja, tudi za tista, ki nalagajo.",
+					"S tvojim zaslonom je drugače. Nobeno Gripovo orodje ga ne snema. Lupina lahko največ zažene `open grip://record`, ki odpre [izbirnik](features/one-shortcut), ta pa čaka, dokler ne pritisneš `↩︎`. Tako posnameš terminal, v katerem delaš."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Zdaj uporabljam Antigravity CLI. Lahko tam uporabljam Grip?",
+				"answer": "Nismo preverili, kako se tam doda strežnik, zato ne damo ukaza, ki bi bil morda napačen. Če sprejme lokalni strežnik MCP, mu daj `/Applications/Grip.app/Contents/Resources/grip-mcp`. Če lahko zaganja ukaze v lupini, lahko uporablja [ukaz `grip`](features/automation)."
+			},
+			{
+				"question": "Lahko Gemini CLI najprej pokažem posnetek zaslona?",
+				"answer": "Lahko. Posnetek shrani kot datoteko in jo povleci v terminal. Gemini CLI v tvoj poziv vpiše `@` in pot."
+			},
+			{
+				"question": "Ali za to sploh potrebujem agenta?",
+				"answer": "Ne potrebuješ. Ista orodja tečejo iz lupine, kliki pa so v datoteki JSON. [Ta vodnik](guides/how-to-record-a-web-demo-from-the-terminal) pokaže, kako."
+			}
+		],
+		"related": ["guides/how-to-record-a-web-demo-from-the-terminal", "agents/codex", "features/agent-editing"],
+		"audiences": ["agents", "developers"],
+		"close": "Naslednji demo naredi kar iz pozivnika"
+	},
+	"zed": {
+		"title": "Dodaj Grip agentu v Zedu",
+		"description": "Primer context_servers za Zed na Macu. Dodaj Grip, snemalnik zaslona s strežnikom MCP, in prosi Zedovega agenta za demo vmesnika tvoje strani.",
+		"lede": "Ključ je `context_servers`. Izsek, kopiran iz druge aplikacije, ima `mcpServers`, Zed pa strežnike hrani pod svojim imenom. Vanj dodaj Grip in Zedovega agenta prosiš, naj posname pogovorno okno, na katerem delaš, s fokusom, ki skače iz polja v polje.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "V datoteki z nastavitvami",
+				"body": [
+					{
+						"steps": [
+							"Grip postavi v mapo Aplikacije.",
+							"Odpri `~/.config/zed/settings.json`. Kar je v njej, pusti, in dodaj del `context_servers` od spodaj.",
+							"Shrani in odpri **Settings > AI > MCP Servers**.",
+							"Poišči piko ob `grip`. Zelena pomeni, da teče, [namig pa pravi »Server is active«](https://zed.dev/docs/ai/mcp)."
+						]
+					},
+					{ "code": "{\n  \"context_servers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"Iskali smo ukaz za terminal, ki bi to naredil, in ga v Zedovi dokumentaciji nismo našli. Strežnik lahko dodaš tudi na tisti strani Settings in konča v isti datoteki."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Za kaj prositi agenta",
+				"body": [
+					{
+						"list": [
+							"**»Klikni Invite in z Gripom posnemi pogovorno okno. S Tab pojdi skozi polja, nato ga zapri z Escape.«** `record_demo` pritiska prave tipke, zato vidiš, kam gre fokus. Če odtava za pogovorno okno, vidiš tudi to. Dobiš MP4 in GIF.",
+							"**»Tja, kjer je bil klik na Invite, postavi lupo in izvozi znova.«** Okrogla lupa poveča to mesto, [preostanek strani pa ostane viden](features/glass-loupe). Agent vpraša `get_project`, kje je bil njegov klik, zato ti ni treba kazati.",
+							"**»Deli kot zasebno povezavo.«** `share_project` video naloži in odgovori z naslovom. Odpre ga tvoja ekipa in ljudje, ki jim pošlješ celo povezavo. V Gripu mora biti opravljena prijava, ukaz **Prijavi se za deljenje povezav** pa je v njegovem meniju v menijski vrstici."
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kaj se zgodi po tvojem da",
+				"body": [
+					"Zed vpraša pred vsakim orodjem, razen če mu to prepoveš. Grip ne vpraša še enkrat. Stran odpre v oknu, ki ga nikoli ne vidiš, in začne s koraki, v enem demu do 30.",
+					"To okno o tebi ne ve ničesar. Prijava v aplikaciji velja zate, za demo pa ne, zato mora demo za stran, ki zahteva prijavo, začeti s prijavo.",
+					"In to je okno za spletne strani. Agent ne more posneti Zeda ali aplikacije za Mac, ki jo v njem gradiš."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Pika ni zelena. Kaj zdaj?",
+				"answer": "Preveri, ali je Grip v Aplikacijah in ali v poti ni tipkarske napake. Potem odpri Grip ročno in znova zaženi Zed. Kadar mora Zed najprej zagnati Grip, ima ta približno 20 sekund. Če je že odprt, to ni pomembno."
+			},
+			{
+				"question": "Ga lahko imam samo v enem projektu?",
+				"answer": "Lahko, v `.zed/settings.json` v tem projektu. Zed strežnik od tam zažene šele, ko [mapi zaupaš](https://zed.dev/docs/worktree-trust)."
+			},
+			{
+				"question": "Lahko dovolim samo snemanje in nič drugega?",
+				"answer": "Zedova pravila za dovoljenja veljajo za vsako orodje posebej in to se imenuje `mcp:grip:record_demo`. Upoštevaj, da tudi nalaga, ko ga agent prosi za povezavo."
+			}
+		],
+		"related": ["agents/windsurf", "agents/claude-code", "use/pull-request-demo"],
+		"audiences": ["agents", "developers"],
+		"close": "Preveri, kam gre Tab"
+	}
+}
