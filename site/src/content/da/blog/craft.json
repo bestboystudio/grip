@@ -1,0 +1,343 @@
+{
+	"how-we-drew-an-arrow": {
+		"title": "Sådan tegnede vi en pil, og så tegnede vi den om",
+		"description": "En pil på et skærmbillede i fem udgaver: hvordan den bøjer, hvorfor den tynde blev væk, og tallene bag den, Grip tegner nu. Koden er med.",
+		"lede": "Du sender et skærmbillede af en hel kalender med én pil på, og svaret er: ”Hvilken af dem mener du?” Pilen var der. Den var tynd, og en kalender er en masse kasser. Den pil sendte vi ud i november. Det var vores tredje. Den, der er i Grip i dag, er den femte.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "En ugekalender med to pile tegnet på: en kort, lige og rød ved begivenheden Design review og en lang, buet og blå ved Launch day. Begge har en fyldt spids og en streg, der bliver bredere hen mod den.",
+			"caption": "Den fjerde pil. Den femte giver lange pile som den blå en større spids."
+		},
+		"sections": [
+			{
+				"id": "first",
+				"title": "En streg med en trekant på",
+				"body": [
+					"Den første pil kom med version 0.3 den 6. oktober. Det var en streg på 4 punkter med en udfyldt trekant for enden. (Et punkt er den enhed, macOS måler en skærm i. På en Retina-skærm er det to pixels.) Vi malede stregen, så malede vi trekanten, og hver af dem kastede en blød skygge. Så spidsen kastede skygge på sin egen streg.",
+					"Den holdt i én dag. Næste morgens udgave var én samlet form med en tynd hale, der blev bredere op mod spidsen. Én form kaster én skygge. Til gengæld kunne den kun være lige, og sådan blev det ved med at være i syv uger."
+				]
+			},
+			{
+				"id": "bend",
+				"title": "Da den lærte at bøje",
+				"body": [
+					"En lige pil hen til knappen i hjørnet går tværs over teksten ved siden af. Den 28. november lavede vi pile, der går udenom.",
+					"I første forsøg var der ét håndtag, på midten. Du trak i det, og pilen blev til et stykke af en cirkel. Det giver dig én bue. Der gik ikke en halv time, før den fik punkter i stedet: Pilen går gennem så mange, du giver den, og mellem to punkter er der altid en prik, du kan trække i for at tilføje et til.",
+					"Stregen gennem punkterne er en kæde af kubiske Bézierkurver, dem med håndtag, som du kender fra tegneprogrammer. I hvert punkt peger håndtaget i samme retning som en linje fra punktet før til punktet efter. På den måde er de to kurver, der mødes dér, enige om, hvor de er på vej hen. Håndtaget er lige så langt som den linje, ganget med 1,25 og divideret med 6. Uden de 1,25 har du en kurve fra lærebogen, der hedder Catmull-Rom. Vores buer lidt mere.",
+					"Pilespidsen er lidt drilsk på en kurve. Du kan ikke rette den ind efter en linje fra halen til det yderste punkt, for stregen kommer ind fra en anden retning. Så læg en cirkel om det yderste punkt med pilespidsens længde som radius. Pilespidsen begynder dér, hvor stregen krydser cirklen, og derfra peger den mod det yderste punkt.",
+					"I begyndelsen viste en valgt pil alle prikkerne hele tiden, og de fyldte for meget. Nu ser du kun dem, der tilføjer et punkt, så længe musen er på pilen."
+				]
+			},
+			{
+				"id": "thin",
+				"title": "Den tynde",
+				"body": [
+					"Samme aften ændrede vi også udseendet. Vi prøvede en spids, der voksede med pilen, en tiendedel af dens længde. Fjorten minutter senere var den ude igen, og vi havde én jævn streg med et åbent V for enden, som du ville tegne den med en pen. To minutter efter det gjorde vi V’et større, for det så sølle ud for enden af en lang pil på et helt skærmbillede.",
+					{
+						"media": "arrow-before",
+						"alt": "Den samme ugekalender med de samme to pile, tegnet som jævne, tynde streger med et åbent V som spids. De er sværere at få øje på mellem de farvede begivenheder.",
+						"caption": "Den tredje pil på den samme kalender."
+					},
+					"I udgivelsesnoterne til 0.48 stod der ”Pænere pile”. Og pæne var de. Den 13. december åbnede vi tegnekoden igen og skrev ned hvorfor: En streg i én bredde med et åbent V så sølle ud på et helt skærmbillede. Det var den samme klage som 15 dage før, og det større V havde ikke hjulpet."
+				]
+			},
+			{
+				"id": "back",
+				"title": "Spidsens bagkant",
+				"body": [
+					"Så vi gik tilbage til én udfyldt form. Halen er rund og 2,4 punkter bred, og stregen vokser til 8 punkter dér, hvor den møder spidsen. Spidsen er 24 punkter lang og næsten lige så bred, og hjørnerne er runde. Det er pilen fra dag to, næsten dobbelt så kraftig.",
+					"Så var der spidsens bagkant, den del, man aldrig skænker en tanke. Skåret lige over så den klodset ud. Vi trak de to hjørner tilbage mod halen med en femtedel af spidsens længde, og det var for meget. Vi endte på en ottendedel.",
+					"Den kom ud som 0.59 samme aften. Cirka tre timer senere skiftede vi den ud."
+				]
+			},
+			{
+				"id": "length",
+				"title": "Korte pile og lange pile",
+				"body": [
+					"Alle pile i 0.59 havde den samme spids, og på en lang pil så det mærkeligt ud. Man skulle tro, at man kunne gøre det hele større. Men når stregen voksede lige så hurtigt som spidsen, så den tyk ud. Og en større spids vil have sine hjørner trukket længere tilbage.",
+					"Derfor vokser hver del i sit eget tempo. Hver gang pilen bliver dobbelt så lang, fra 80 punkter og op til 640, bliver spidsen 6 punkter længere og stregen 1 punkt bredere.",
+					{
+						"table": {
+							"head": ["Pilens længde", "Streg ved spidsen", "Spidsens længde", "Hjørner trukket tilbage"],
+							"rows": [
+								["80 punkter", "8", "24", "en ottendedel af spidsen"],
+								["160 punkter", "9", "30", "0,15 af spidsen"],
+								["320 punkter", "10", "36", "0,175 af spidsen"],
+								["640 punkter og op", "11", "42", "en femtedel af spidsen"]
+							]
+						}
+					},
+					"I sidste række står den samme femtedel, der var for meget på den lille spids. En pil på under 80 punkter bliver mindre over det hele.",
+					"Og en spids, der vokser med sin pil, er den idé, vi smed ud i november efter 14 minutter."
+				]
+			},
+			{
+				"id": "shape",
+				"title": "Formen, lige til at tage med",
+				"body": [
+					"Her er tallene, hvor `len` er længden af hele stregen. Alt er i punkter.",
+					{
+						"code": "const g = Math.min(3, Math.log2(Math.max(1, len / 80))) // doublings past 80\nconst base = 8 * Math.min(1, len / 80)                  // under 80, all of it shrinks\n\nconst head = 3 * base * (1 + g / 4)    // length of the head\nconst half = 0.48 * head               // half its width\nconst sweep = head * (0.125 + g / 40)  // how far the corners are pulled back\nconst shaft = base * (1 + g / 8)       // width of the line at the head\n\n// width of the line on the way: t is 0 at the tail and 1 at the head\nconst width = (t) => shaft * (0.3 + 0.7 * t)"
+					},
+					"Når du skal tegne den, går du langs kurven og sætter et mærke til hver side, halvdelen af `width(t)` ude. Forbind begge kanter med spidsen, rund spidsens hjørner med 0,06 af dens længde, og fyld det hele ud som én form.",
+					"Den rigtige er en funktion, der hedder `arrowShape`, og den ligger i [Grips kildekode](https://github.com/bestboystudio/grip). Koden er under AGPL, så læs licensen, før du sætter den ind i noget med lukket kildekode."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Det kan den stadig ikke",
+				"body": [
+					"Du kan ikke vælge tykkelsen, og der er ingen stiplede pile og ingen pile med to spidser. Den holder også op med at vokse ved 640 punkter. På en stor skærm kan du tegne en, der er dobbelt så lang, og den får den samme spids på 42 punkter."
+				]
+			}
+		],
+		"related": ["features/arrow", "use/show-your-agent", "blog/how-we-made-glass-from-pixels"]
+	},
+	"how-we-made-glass-from-pixels": {
+		"title": "Sådan lavede vi glas af pixels",
+		"description": "Sådan er Grips lup af glas tegnet: hvad der bøjer i randen, hvorfor frosten røg af efter 12 dage, og de linjer shaderkode, der står for bøjningen.",
+		"lede": "Klip en cirkel ud af skærmen, vis den dobbelt så stor, og så gør den, hvad den skal. Den ligner bare også et klistermærke. Vi ville have en klump glas, der ligger oven på siden. Det tog fra den første uge i oktober til den 1. december, og i 12 af dagene undervejs var glasset frostet.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "loupe",
+			"alt": "Et dashboard med omsætning med en rund lup af glas på. Luppen følger musemarkøren langs en graf og forstørrer tallet for hver dag. De linjer, der når ud til luppens rand, bøjer og får tynde, farvede kanter, og under luppen falder en blød skygge.",
+			"caption": "Hold øje med grafens linjer, når de kommer ud til randen."
+		},
+		"sections": [
+			{
+				"id": "sticker",
+				"title": "En skive med en hvid ring",
+				"body": [
+					"Vi kalder den luppen. Den første, fra den 5. oktober, var en forstørret cirkel med ting malet ovenpå: en hvid ring, et hvidt genskin øverst til venstre og en skygge. Billedet i den var næsten fladt.",
+					"Den 16. oktober tog vi ringen og skyggen af og gik efter en vanddråbe på en skærm. Midten af dråben er flad, og den gør tingene større. Ud mod kanten skråner den nedad, og dér er billedet nødt til at bøje.",
+					"Det sker i en shader, et lille program, som grafikchippen kører én gang for hver pixel. For luppen svarer det på ét spørgsmål: Jeg er så langt fra midten, så hvilket sted i optagelsen skal jeg vise? I den flade midte af en lup på 2× er det stedet halvt så langt ude. Randen kostede os fire forsøg."
+				]
+			},
+			{
+				"id": "rim",
+				"title": "Fire udgaver af randen",
+				"body": [
+					{
+						"list": [
+							"**Klemt.** Over de yderste 22\u00a0% af radius skrumpede billedet tilbage til normal størrelse, så det passede med siden ved kanten. Det er meget at klemme ind i et smalt bånd, og billedet blev revet op i strøg.",
+							"**Stoppet.** To dage senere bremsede billedet hen over randen og stod stille ved kanten. Nu blev hver streg i et bogstav, der nåede så langt, tværet helt ud.",
+							"**Foldet.** Den 3. november stoppede det lidt før kanten og vendte om. Den yderste del af randen blev et spejl af det, der er lige indenfor.",
+							"**Med krog.** Den 15. november lod vi det sidste stykke løbe tilbage 4,5 gange så hurtigt. Nu ender en linje, der når kanten, i en lille krog, som den gør i tykt glas."
+						]
+					},
+					"Den fjerde fik lov at blive. Her er bøjningen for en lup på 1.5× eller mere:",
+					{
+						"code": "// rho: how far this pixel is from the center, 1 at the edge of the lens\n// returns how far from the center to look in the recording\nfn look(rho: f32, mag: f32) -> f32 {\n  if (rho <= 0.85) { return rho / mag; } // the flat middle\n  let s = (rho - 0.85) / 0.15;           // 0 to 1 across the rim\n  let c = max(s - 0.72, 0.0);            // the hook, in its last part\n  return (0.85 + 0.15 * (s - 0.5 * s * s / 0.6 - 6.76 * c * c)) / mag;\n}"
+					},
+					"Under 1.5× går den gradvist over i fladt glas, så på 1× viser luppen præcis det, der er under den."
+				]
+			},
+			{
+				"id": "light",
+				"title": "Farve og lys",
+				"body": [
+					"Glas bøjer blåt lys mere end rødt, og derfor har en tyk linse farvede kanter. Først fik vi vores ved at hente rødt og blåt lidt længere ude og lidt længere inde. Da billedet begyndte at folde sig i randen, rev det farverne op i regnbuer. Nu afhænger afstanden mellem rødt og blåt af, hvor meget glasset bøjer billedet lige dér. I den flade midte er der intet, der bøjer, så teksten dér har ingen farvede kanter.",
+					"Genskin er let at overdrive. Brede, lyse halvmåner langs randen fik luppen til at ligne plastik. En streg omkring den duede heller ikke: En mørk er en grå ring på en lys side, og en lys er en hvid ring på en mørk side. Tilbage er en tynd linje af lys langs toppen. Lyset kom engang skråt oppefra, fra venstre, og så faldt luppens skygge skævt i forhold til skyggerne under dit vindue og dit kamera. Nu kommer det lige ovenfra."
+				]
+			},
+			{
+				"id": "frost",
+				"title": "Tolv dage med frost",
+				"body": [
+					"Den 3. november gav vi randen frost. Det meste af det, du så yderst, var en bred sløring, så den tog farve af siden. Vores noter fra den aften beskriver, hvordan det så ud: ”mælket over lys brugerflade, røgfarvet over mørk.”",
+					"Den 15. november tog vi frosten af igen. Noterne fra den aften beskriver med de samme ord, hvad der var galt med den: ”mælket over lys brugerflade, røgfarvet over mørk.”",
+					"Nu er glasset klart helt ud til kanten og slutter i et rent snit."
+				]
+			},
+			{
+				"id": "around",
+				"title": "Siden udenom",
+				"body": [
+					"Luppen skal skille sig ud fra siden, og i en periode klarede vi det ved at gøre alt andet mørkere. Vi prøvede det jævnt, og vi prøvede det mørkest tæt på luppen og lysere udad. Det sidste havde [sit helt eget problem](blog/why-gradients-break-into-rings). Den 2. november om aftenen var vi tilbage ved det jævne, og så gik vi fra 15\u00a0% til 10\u00a0% til 8\u00a0% på omkring 12 minutter.",
+					"Til sidst droppede vi det. Nu har luppen en bred, blød skygge, og det er nok. Resten af siden er lige så lys, som da du optog den."
+				]
+			},
+			{
+				"id": "arrive",
+				"title": "Sådan kommer den frem",
+				"body": [
+					"Den 17. november voksede luppen ud af det sted, den skulle til at vise. Det holdt i to dage. Noget, der svulmer op fra en prik, ligner en fejl.",
+					"Så nu ser du den blive løftet op. Først ligger den fladt oven på siden på 1×, i lidt over tre fjerdedele af sin størrelse. Så stiger den til 2× på omkring en tredjedel af et sekund, og skyggen bliver mørkere og bredere, når den slipper siden. Turen ned igen går 30\u00a0% hurtigere."
+				]
+			},
+			{
+				"id": "blur",
+				"title": "Det værktøjstip, du prøvede at læse",
+				"body": [
+					"Grip lægger [bevægelsessløring](glossary/motion-blur) på det, der flytter sig, og engang fik det, der var i luppen, den også. Luppen fulgte en langsom musemarkør, og det værktøjstip, den var der for at vise, blev tværet ud over 7 pixels.",
+					"Siden den 1. december er det, du ser gennem glasset, skarpt, også mens luppen bevæger sig. Kanten og lyset bliver stadig sløret. Bogstaverne får også lidt ekstra hjælp, for på 2× har optagelsen ikke pixels nok til dem. Den historie har [sit eget indlæg](blog/how-zoomed-text-stays-sharp)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Det gør den ikke",
+				"body": [
+					"Luppen er rund, og andre former findes ikke. (Med Flydende strækker den sig, når den bevæger sig.) Den dækker også det, der er lige ved siden af det, du viser. Skal folk kunne se naboerne, så brug et almindeligt zoom."
+				]
+			}
+		],
+		"related": ["features/glass-loupe", "blog/how-zoomed-text-stays-sharp", "guides/how-to-zoom-in-on-a-screen-recording-on-mac"]
+	},
+	"how-zoomed-text-stays-sharp": {
+		"title": "Et lillebitte netværk holder zoomet tekst skarp",
+		"description": "Zoom ind på en skærmoptagelse, og teksten bliver uskarp. Vi trænede et netværk på 121 KB med opdigtede appsider til at tegne den op igen. Alt kan det ikke.",
+		"lede": "Zoom ind på en optagelse til dobbelt størrelse, og bogstaverne bliver til grød. Optagelsen har kun de pixels, din skærm havde. På 2× skal hver af dem fylde pladsen for fire, og et eller andet skal bestemme, hvad der skal stå dér. I Grip er det et neuralt netværk. Det er på 121 KB, og det har lært af sider, der ikke giver nogen som helst mening.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "soup",
+				"title": "Hvor grøden kommer fra",
+				"body": [
+					"Normalt fylder man hullet ud med gennemsnittet af de pixels, der ligger omkring det. Det hedder bilineær skalering, og det er bygget ind i enhver grafikchip. På et foto ville du knap nok lægge mærke til det. Men et bogstav er en hård kant, sort lige op ad hvidt, og gennemsnittet af sort og hvidt er gråt. Så hver streg får en blød, grå kant.",
+					"Du behøver ikke engang zoome for at få det. Optag et område, der er 1.526 pixels bredt, og eksporter det i 1440p, så bliver hver pixel, du optog, smurt ud over 1,7 pixels i videoen.",
+					"Sådan gjorde Grip også indtil version 0.45 i slutningen af november."
+				]
+			},
+			{
+				"id": "pages",
+				"title": "Sider at lære af",
+				"body": [
+					"Et netværk lærer det her af par: et lille billede og det samme billede med alle sine pixels. Når det gælder appskærme, kan du selv lave dem, for en browser kan tegne den samme side med så mange pixels, det skal være.",
+					"Så vi har et script, der finder på sider. De har sidepaneler, værktøjslinjer, tabeller, formularer, menuer, chats og kode. Ordene er trukket tilfældigt fra den ordbogsfil, der følger med enhver Mac, og koden er Grips egen. Lidt under halvdelen af siderne er mørke. De ligner en formular, som en ordbog har udfyldt.",
+					"Hver side bliver tegnet i normal størrelse, i 2× og i 4×. Den tætte tegning er facit. Netværket får den samme tegning, regnet ned til et gennemsnit, og skal finde vejen tilbage.",
+					"Halvdelen af gangene kommer det lille billede også først en tur gennem optagerens egen [HEVC](glossary/hevc)-komprimering. Det har en rigtig optagelse også været, så netværket skal vide, hvad den gør ved bogstaver.",
+					"Der er også billeder, gradienter og støj på siderne. Sådan lærer netværket at lade dem være i fred."
+				]
+			},
+			{
+				"id": "network",
+				"title": "Hvad der er i de 121 KB",
+				"body": [
+					"Der er to netværk i filen: et, der gør billedet dobbelt så stort, og et, der gør det fire gange så stort. Hvert af dem har fire lag, og hvert lag kigger på felter på 3 gange 3 pixels. Det første netværk er på omkring 5.400 tal og det andet på omkring 7.100.",
+					"De kigger kun på lysstyrken. En optagelse gemmer alligevel kun farverne i halv opløsning, så farverne må nøjes med det almindelige gennemsnit.",
+					"Og netværket tegner ikke et bogstav ud af den blå luft. Det begynder med det uskarpe gennemsnit og lægger det til, der mangler."
+				]
+			},
+			{
+				"id": "score",
+				"title": "Hvor meget det hjælper",
+				"body": [
+					"Vi holder 24 sider ude af træningen, så der er noget at teste på, som netværket aldrig har set. Resultatet er i decibel. Det siger, hvor tæt et billede er på facit, og 10 mere betyder en tiendedel af den kvadrerede fejl.",
+					{
+						"table": {
+							"head": ["På sider, det aldrig har set", "Bedre end det almindelige gennemsnit med"],
+							"rows": [
+								["Bikubisk skalering, et klogere gennemsnit", "1,5 decibel"],
+								["Netværket", "omkring 10 decibel"]
+							]
+						}
+					},
+					"Vi har også en test, der tegner tekst på 11 til 20 pixels, viser den på 2× og fejler, hvis netværket slår det almindelige gennemsnit med mindre end 4 decibel."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Hvornår det arbejder",
+				"body": [
+					"Det kører på grafikchippen, både i forhåndsvisningen og i eksporten, og kun på den del af skærmen, du kan se. Så længe billedet står stille, gør det sit arbejde én gang og gemmer resultatet.",
+					"Det skal også gå i gang, uden at nogen opdager det. Blev bogstaverne skarpe fra det ene billede til det næste, ville du se et hop midt i et zoom. Så den skarpe udgave toner ind over den uskarpe, mens der bliver zoomet ind.",
+					"Der er ikke noget, du skal slå til. Det virker både i [zoom](features/auto-zoom) og under [luppen af glas](blog/how-we-made-glass-from-pixels)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Det, der stadig er uskarpt",
+				"body": [
+					"Det er farverne. Røde bogstaver på en grå baggrund, der er præcis lige så lys, har ingen kant, som netværket kan se, så de er lige så uskarpe som før.",
+					"Og er en optagelse kæmpestor, går Grip fra 4×-netværket ned til 2×-netværket, for ellers ville der være for mange pixels at tegne op. Det tester vi med en 8K-skærm, zoomet ind til 3×."
+				]
+			}
+		],
+		"related": ["features/auto-zoom", "glossary/punch-in", "blog/how-we-made-glass-from-pixels"]
+	},
+	"why-gradients-break-into-rings": {
+		"title": "Hvorfor en blød skygge bliver til ringe",
+		"description": "En skygge kan være blød i forhåndsvisningen og blive til ringe i eksporten. Hvorfor encoderen ødelægger den gængse kur, og hvor bred en blød kant kan være.",
+		"lede": "I oktober gik der ringe i det bløde, mørke skær omkring vores lup, en rund linse af glas. Det lignede en skydeskive. Vi fandt ud af hvorfor og rettede det, og billedet var blødt. To uger senere var ringene der stadig i hver eneste video, der kom ud af eksporten. Det, vi havde rettet, var forhåndsvisningen.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Hvor ringene kommer fra",
+				"body": [
+					"Video har et fast antal lysniveauer. I [H.264](glossary/h264), det format, de fleste videoer er i, er der 220. En blød kant tager nogle få af dem og spreder dem ud over en masse pixels. Er der for få niveauer til afstanden, bliver hvert af dem til en flad stribe. Omkring en rund lup er striberne ringe. Det hedder [color banding](glossary/color-banding).",
+					"Vores kom fra en dæmpning. Når luppen var fremme, blev resten af billedet lidt mørkere, og mest lige op ad luppen. Det var en svag skråning over et langt stykke, så ringene var 10 til 30 pixels brede."
+				]
+			},
+			{
+				"id": "noise",
+				"title": "Rettelsen, der rettede forhåndsvisningen",
+				"body": [
+					"Den gængse kur hedder dithering. Du lægger støj på, så fin at den ikke kan ses, og grænsen mellem to niveauer bliver spredt i stedet for at blive til en linje. Det gjorde Grip allerede, men ikke på den optagede video. Den 18. oktober, ni timer efter at vi havde lagt den tonede dæmpning ind, slog vi også støjen til under dæmpningen. Forhåndsvisningen var blød.",
+					"En encoder gør en video lille ved at smide det ud, du ikke kommer til at savne. Støj, der er for fin til at blive set, er lige præcis dét. Så den fjerner støjen, og striberne er tilbage.",
+					"Vi målte det senere. Støj, der er to niveauer kraftig, i korn på 2 pixels, overlever ikke H.264 i den kvalitet, vi bruger her på sitet. I en højere kvalitet er filen flere gange så stor, og der er stadig striber i den.",
+					"Den 2. november opgav vi skråningen. Dæmpningen blev til jævne 8\u00a0% over hele billedet. Noget, der er fladt, har ingen trin."
+				]
+			},
+			{
+				"id": "dark",
+				"title": "Hvorfor mørke skærme er værre",
+				"body": [
+					"Den 15. november røg dæmpningen ud, og [luppen](blog/how-we-made-glass-from-pixels) fik en bred, blød skygge. På en lys side går det fint. På en mørk kom den ud af eksporten som ringe igen, snesevis af pixels brede.",
+					"En skygge tager en andel af lyset, og en mørk side har ikke meget lys at tage af. Du ser også hvert trin tydeligere i mørke.",
+					{
+						"table": {
+							"head": ["Vores skygge", "På en hvid side", "På en mørk side"],
+							"rows": [
+								["Niveauer, den har at arbejde med", "137", "9"],
+								["Så meget ændrer ét trin lyset", "cirka 1\u00a0%", "cirka 8\u00a0%"]
+							]
+						}
+					},
+					"Med 137 niveauer kan den være meget bred. På en lys side kan der endda være et trin for hver 30 pixels, uden at nogen opdager det. Med 9 niveauer går det ikke."
+				]
+			},
+			{
+				"id": "width",
+				"title": "Hvor bred en blød kant kan være",
+				"body": [
+					"Så nu kigger skyggen på det, den falder på. For hver pixel aflæser den, hvor lys siden er dér, og regner ud, hvor mange niveauer mørkere den kommer til at gøre den. For hvert af de niveauer må den sløre over 2 pixels (i en video i 1080p) og ikke mere. På en lys side får du den brede skygge. På en mørk holder den sig tæt på luppen.",
+					"Det kom med 0.41 den 16. november, og det er en regel, du kan låne til enhver video. Tæl niveauerne mellem den mørkeste del af din bløde kant og siden omkring den. Får hvert niveau en stribe, der er mere end et par pixels bred, så gør kanten smallere.",
+					"Skyggerne under din optagelse og dit kamera kigger ikke på noget, for de er smalle nok. På et mørkt baggrundsbillede er trinnene i værste fald 9 pixels brede."
+				]
+			},
+			{
+				"id": "gif",
+				"title": "GIF’en havde sine egne ringe",
+				"body": [
+					"En GIF er endnu sværere, for den må klare sig med [256 farver](glossary/gif-palette). Men det var ikke det, der ødelagde vores skygger dér. Når Grip ledte efter den nærmeste farve i paletten, blev farverne først sorteret i spande med fire niveauer i hver. Niveau 12, 13, 14 og 15 i en mørk skygge blev alle til den samme farve, også når paletten havde alle fire.",
+					"Det rettede vi samme dag som skyggen. Nu slår Grip den præcise farve op."
+				]
+			},
+			{
+				"id": "check",
+				"title": "Et script, der leder efter trapper",
+				"body": [
+					"Forhåndsvisningen havde narret os én gang, så samme dag skrev vi også et lille script, der læser den eksporterede fil. Det leder i den mørke del af et billede efter tre eller flere flade striber i træk, hver et niveau eller to fra den forrige og hver mindst 24 pixels tyk. Finder det dem, skriver det, hvor brede de er, og fejler."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Det, der stadig kan få striber",
+				"body": [
+					"Har den side, du optager, sin egen gradient, lader Grip den være, som den er, og encoderen kan stadig skære den i striber. Et baggrundsbillede i en GIF kan også få striber. Og en video, der bliver komprimeret en gang til, som det sker mange af de steder, du uploader til, kan få ringe, der ikke var i din fil."
+				]
+			}
+		],
+		"related": ["glossary/color-banding", "wallpapers/midnight", "features/backgrounds"]
+	}
+}

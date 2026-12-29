@@ -4,7 +4,11 @@ The rules in this file apply to all code in the repository.
 Domain rules live in `.agents/skills/`, as plain Markdown in the Agent Skills format that belongs to no particular tool, one folder per skill.
 `.claude/skills` links to it.
 Each product domain has one: `capture`, `input-events`, `camera`, `audio`, `motion`, `auto-zoom`, `compositor`, `export`, `timeline`, `transcript`, `projects`, `sharing`, `app-shell`, `agents`.
-`banding` cuts across them: read it before drawing or changing a shadow, glow, dim, or gradient.
+Three more cut across them:
+
+- `banding`: read it before drawing or changing a shadow, glow, dim, or gradient.
+- `copy`: read it before writing or changing any words a person reads, from a button to a page.
+- `i18n`: read it before adding or changing a string, a page, or a section of the README or the guide, and before translating.
 
 Read the skill for the domain you are touching before changing code there.
 
@@ -16,8 +20,9 @@ Their gotchas are bugs and limits that shipped in real products; design each one
 
 Describe every behavior on its own terms in everything that lands in git: code, comments, skills, docs, commit messages, branch names, and PR titles and bodies.
 Competing products stay unnamed there, even when one inspired the work or shipped the bug a gotcha records.
-The one exception is the site's comparison pages: the benchmark at bestboy.dev/grip/benchmark, the page for each recorder under `/grip/vs/`, and the guides under `/grip/guides/` (`site/src/lib/benchmark.ts`, `versus.ts`, `guides.ts`, and `questions.ts`, their pages, and `scripts/benchmark/`).
-They name the recorders they compare, as plain text without their logos, and say nothing about them but a fact with its source or a recording of the shared take at default settings.
+The one exception is the site's pages that compare: the benchmark at bestboy.dev/grip/benchmark, the comparisons under `/grip/vs/` and `/grip/european-alternative-to/`, the round-ups and license guides under `/grip/guides/`, and the "How others do it" table on a feature page (their words in `site/src/content/`, every fact about a product in `site/src/content/en/facts/`, and `scripts/benchmark/`).
+They name the products they compare, as plain text without their logos, and say nothing about them but a fact with its source or a recording of the shared take at default settings.
+`site/rules.ts` checks these pages.
 
 Every domain obeys these invariants:
 
@@ -34,6 +39,11 @@ Every domain obeys these invariants:
   Waveforms, timelines, project loading, and exports over 2 GB are what break first at that scale.
 - **Hostile names.** Paths and project names with `#`, emoji, accents, and spaces round-trip through every feature.
   `#` in a project name is the classic regression.
+- **Every language.** A person reads Grip in their own language: the app, the site, the README, and the guide ship in the 33 languages of `src/shared/locales.ts`.
+  The languages in `APP_ONLY` of that file have the app alone for now: no site pages, no README, and no guide, and no test asks for them.
+  A language leaves `APP_ONLY` in the change that adds all three.
+  The legal pages, what agents read, and log lines stay English.
+  A change to English words carries its translations in the same pull request, and tests fail on a missing or a stale one.
 - **Defaults over knobs.** Ship one tuned default before adding a setting.
   A setting added before its default was tuned usually ends up removed.
 - **One family.** Every window looks, moves, and behaves like the other Bestboy apps.
@@ -57,6 +67,8 @@ Every domain obeys these invariants:
 ## Layout
 
 - `src/shared/`: pure data contracts. `project.ts` is the document schema, `timemap.ts` the one time map, `events.ts` the input event stream.
+  Every string a person reads in the app goes through `t` or `plural` of `i18n.ts`, with the English as the key.
+  `i18n/<code>.json` is a language's catalog, which the main process (`electron/shell/language.ts`) and each window (`src/lib/i18n.svelte.ts`) load.
 - `src/engine/`: pure render. `scene.ts` turns (project, t) into a Scene; `compose.ts` is the single path to pixels for preview and export.
   Domains live in `layout.ts`, `motion/`, `zoom/`, `overlays/`, `input/`, `gpu/`, `media/`, `audio/`, `export/`, `transcript/`.
 - `src/lib/`: renderer state. `doc.svelte.ts` owns edits, undo, and autosave; `player.svelte.ts` owns preview playback.
@@ -65,11 +77,14 @@ Every domain obeys these invariants:
   `agents.ts` is the MCP server agent apps reach through `build/grip-mcp` (`Contents/Resources/grip-mcp` in Grip.app), which pipes stdio to its Unix socket and starts Grip in the menu bar when nothing listens.
   `build/grip <tool> [json]` (`Contents/Resources/grip`) makes one tool call from a shell through it.
 - `native/`: Rust addon, one module per domain; `clock.rs` is the master clock.
+- `docs/i18n/<code>/`: each language's copy of `README.md` and `docs/guide.md`, section by section.
 - `site/`: the landing page at bestboy.dev/grip, its own npm package: SvelteKit prerendered behind a Cloudflare worker (`site/worker/index.ts`) on the `bestboy.dev/grip*` route.
-  Its look is the Bestboy family's, from the platform's `docs/design.md`, and its claims and numbers come from the README.
-  `site/seo.ts` runs after `vite build`: it writes `sitemap.xml` and `llms.txt` from each built page's own title, description, and canonical link, skipping `noindex` pages, and `benchmark.md` from `benchmark.ts`.
-  A new page needs no registry: `site/tests/site.test.ts` checks every built page's H1, title, description, canonical link, and JSON-LD.
-  The hero's headline is under test: `site/src/lib/headline.ts` holds its lines, the worker gives each visitor one with no cookie, and every Logdash event names it as `headline`.
+  Its look is the Bestboy family's, from the platform's `docs/design.md`.
+  `site/src/content/<code>/` holds its words as JSON, in the format that `site/src/lib/schema.ts` documents: pages by family, `facts/` with one file per product, `releases/` for the changelog, and `ui.json`.
+  A new page needs no registry: it exists in a language when its content does, a link to a missing translation goes to the English page, and `site/tests/` checks every built page.
+  A page names products and fact keys and the build fills in the values, so correct a fact in `en/facts/<product>.json`.
+  `site/seo.ts` runs after `vite build`: it writes a sitemap per language and `llms.txt` from the built pages, skipping `noindex` ones, and `benchmark.md` and the feeds of the blog and the changelog from the content.
+  The hero's headline is under test in English: `site/src/lib/headline.ts` holds its lines, the worker gives each visitor one with no cookie, and every Logdash event names it as `headline`, which on a translated page is the language code.
 
 Share links, accounts, and teams are hosted by the Bestboy platform at bestboy.dev (the private `bestboystudio/platform` repo, whose `docs/api.md` is the contract).
 Grip's side is `electron/upload.ts` and `electron/account.ts`; `STUDIO_SHARE_URL=http://localhost:8787` points a dev run at a local platform.
@@ -79,13 +94,18 @@ Grip's side is `electron/upload.ts` and `electron/account.ts`; `STUDIO_SHARE_URL
 - `npm run dev -- --open <bundle.grip>` runs the app.
   `STUDIO_CDP_PORT=<port>` exposes its windows to `agent-browser --cdp <port>`, and `STUDIO_HIDDEN=1` keeps them off screen.
   One instance runs per worktree: a second launch hands its arguments to the running one and exits, so agents share it and its CDP port.
+  `STUDIO_LANGUAGE=<code>` runs it in that language whatever its setting says, and `GRIP_PSEUDO=1` makes every string longer and accented, to show what a translation would overflow.
   `npm run dev -- --lab <Name>` opens `src/windows/dev/labs/<Name>.svelte`; the `Wallpapers` lab renders wallpapers for review.
 - `npm run build:native` builds the Rust addon.
+- `node scripts/i18n.ts extract` records the app's strings after you add or change one, `status [code]` lists what a catalog misses, and `prune <code>` drops the keys the code no longer uses.
+- `node site/i18n.ts check [code]` runs every rule of the site's content with no build, `status [code]` lists what is missing or stale, `stamp <code> <entry ...>` marks a translation as made from the English of now, and `repeats <code>` lists each English sentence with several translations.
+  `node scripts/i18n.ts docs status` and `docs stamp` do the same for the README and the guide, and `docs row <code>` writes the row of languages at the top of that language's copies.
 - `cd site && npm run dev` serves the landing page at `localhost:5173/grip`, and `npm test` there builds it and tests its pages and the worker.
-  `npm run build` there writes `build/grip`, its `sitemap.xml`, `llms.txt`, and `benchmark.md` included; the dev server serves none of the three.
+  `npm run build` there writes `build/grip`; the dev server serves none of the files that `seo.ts` adds.
   `npx electron scripts/readme/make.ts <demo>` renders a README demo into a project, `npx electron scripts/readme/export.ts` exports every demo through the running app (`STUDIO_CDP_PORT=9333`) as the README's 60 fps animated AVIFs and the page's frameless clips in its dark and light themes, and `sh site/media.sh` encodes those clips for the page.
+  `npx electron scripts/run.ts scripts/readme/capture.ts` renders the README's picture of the capture overlay from the real overlay, offscreen.
   The page's hero is the editor itself: `node scripts/readme/editor.ts` captures it from the running app, one take per wallpaper a visitor can pick.
-  `npx electron scripts/og.ts` renders its Open Graph image from the hero, and the site's tests ask for a re-render whenever what the image shows changes.
+  `npx electron scripts/og.ts` builds the site and renders the Open Graph image of each language whose hero changed, and the site's tests ask for it whenever what an image shows changes.
   `.github/workflows/site.yml` deploys it on merge, so a site-only change is a `chore(site)` or `docs(site)` and never ships an app release.
 - `npx electron scripts/run.ts scripts/upscale/make.ts <dir>` renders the UI-text upscaler's training pages, and `uv run scripts/upscale/train.py <dir> --scale 2`, then `--scale 4`, trains it into `src/engine/gpu/upscale.json` (ffmpeg with VideoToolbox, outside the sandbox).
 - `npx electron scripts/fixture/make.ts [out.grip]` generates a synthetic 24 s recording with events, camera, mic speech, and system audio, by default at `.context/fixtures/Demo #1 ✨ café.grip`.

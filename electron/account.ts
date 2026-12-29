@@ -14,6 +14,8 @@ import { join } from 'node:path'
 import { api, client } from './upload.ts'
 import { hidden, prompt } from './windows.ts'
 import { log } from './log.ts'
+import { plainError } from './shell/errors.ts'
+import { t } from '../src/shared/i18n.ts'
 
 /** The Bestboy platform: links, accounts, teams. STUDIO_SHARE_URL points a dev build at a local one. */
 export const SERVER = (process.env.STUDIO_SHARE_URL ?? 'https://bestboy.dev').replace(/\/+$/, '')
@@ -108,7 +110,7 @@ export async function completeSignIn(code: string, state: string) {
   if (!verifier) {
     log(`[share] a sign-in link no sign-in of this run opened${token ? ', while signed in: ignored' : ''}`)
     if (token) return // the same link opened twice
-    const again = await prompt({ type: 'info', message: 'Sign in again', detail: 'That sign-in started before Grip last opened, so Grip cannot finish it.', buttons: ['Sign In', 'Cancel'], defaultId: 0, cancelId: 1 }, 1)
+    const again = await prompt({ type: 'info', message: t('Sign in again'), detail: t('That sign-in started before Grip last opened, so Grip cannot finish it.'), buttons: [t('Sign In'), t('Cancel')], defaultId: 0, cancelId: 1 }, 1)
     if (again === 0) void signIn()
     return
   }
@@ -121,7 +123,7 @@ export async function completeSignIn(code: string, state: string) {
     log('[share] signed in')
   } catch (e) {
     log(`[share] sign-in failed: ${(e as Error).message}`)
-    void prompt({ type: 'error', message: 'Grip could not sign in', detail: `${(e as Error).message} Try signing in again.`, buttons: ['OK'] }, 0)
+    void prompt({ type: 'error', message: t('Grip could not sign in'), detail: t('{reason} Try signing in again.', { reason: plainError(e).message }), buttons: [t('OK')] }, 0)
   }
   for (const f of [...waiting]) f(a)
 }
@@ -134,10 +136,10 @@ export async function signOut() {
 
 /** The menu bar's account items. */
 export function accountMenuItems(): MenuItemConstructorOptions[] {
-  if (!known) return [{ label: 'Sign In to Share Links…', click: () => void signIn() }]
+  if (!known) return [{ label: t('Sign In to Share Links…'), click: () => void signIn() }]
   return [
-    { label: `Signed In as ${known.user.name}`, enabled: false },
-    { label: 'Sign Out', click: () => void signOut() },
+    { label: t('Signed In as {name}', { name: known.user.name }), enabled: false },
+    { label: t('Sign Out'), click: () => void signOut() },
   ]
 }
 

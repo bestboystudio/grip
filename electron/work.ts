@@ -13,6 +13,8 @@
 // The away restart and the agent tools read inFlight() too.
 // Pure: no electron imports, so node:test can run it.
 import { log } from './log.ts'
+import { plural, t } from '../src/shared/i18n.ts'
+import { sentences } from '../src/shared/messages.ts'
 
 export type Kind = 'starting' | 'recording' | 'saving' | 'voiceover' | 'export' | 'demo' | 'upload' | 'transcription' | 'analysis' | 'playback'
 
@@ -36,16 +38,16 @@ const QUIET: Kind[] = ['playback']
 
 /** Each kind as the quit prompt says it, most important first: the first one running is the headline,
  *  and every one running says what quitting does to it. */
-const SAYS: Record<Exclude<Kind, 'playback'>, { one: string; many?: (n: number) => string; then: string }> = {
-  recording: { one: 'You are still recording.', then: 'Grip saves your recording first, then quits.' },
-  starting: { one: 'Grip is starting a recording.', then: 'Nothing is recorded yet: quitting cancels it.' },
-  saving: { one: 'Grip is saving your recording.', then: 'Grip quits as soon as it is saved.' },
-  voiceover: { one: 'You are recording a voiceover.', then: 'Quitting keeps the take up to now.' },
-  export: { one: 'An export is in progress.', many: (n) => `${n} exports are in progress.`, then: 'Quitting stops the export. Your project is safe.' },
-  demo: { one: 'An agent is recording a demo.', then: 'Quitting stops the demo.' },
-  upload: { one: 'A share upload is in progress.', many: (n) => `${n} share uploads are in progress.`, then: 'The upload goes on the next time Grip opens.' },
-  transcription: { one: 'Grip is transcribing a recording.', then: 'Quitting stops the transcription. Start it again any time.' },
-  analysis: { one: 'Grip is preparing a recording.', many: (n) => `Grip is preparing ${n} recordings.`, then: 'It goes on the next time you open the project.' },
+const SAYS: Record<Exclude<Kind, 'playback'>, { now: (n: number) => string; then: () => string }> = {
+  recording: { now: () => t('You are still recording.'), then: () => t('Grip saves your recording first, then quits.') },
+  starting: { now: () => t('Grip is starting a recording.'), then: () => t('Nothing is recorded yet: quitting cancels it.') },
+  saving: { now: () => t('Grip is saving your recording.'), then: () => t('Grip quits as soon as it is saved.') },
+  voiceover: { now: () => t('You are recording a voiceover.'), then: () => t('Quitting keeps the take up to now.') },
+  export: { now: (n) => plural(n, 'An export is in progress.', '{n} exports are in progress.'), then: () => t('Quitting stops the export. Your project is safe.') },
+  demo: { now: () => t('An agent is recording a demo.'), then: () => t('Quitting stops the demo.') },
+  upload: { now: (n) => plural(n, 'A share upload is in progress.', '{n} share uploads are in progress.'), then: () => t('The upload goes on the next time Grip opens.') },
+  transcription: { now: () => t('Grip is transcribing a recording.'), then: () => t('Quitting stops the transcription. Start it again any time.') },
+  analysis: { now: (n) => plural(n, 'Grip is preparing a recording.', 'Grip is preparing {n} recordings.'), then: () => t('It goes on the next time you open the project.') },
 }
 const ORDER = Object.keys(SAYS) as Kind[]
 
@@ -112,18 +114,23 @@ export function quitPrompt(list: Work[], verb: 'Quit' | 'Restart' = 'Quit'): Pro
   const asks = list.filter((w) => !QUIET.includes(w.kind))
   if (!asks.length) return null
   const kinds = ORDER.filter((k) => asks.some((w) => w.kind === k)) as Array<keyof typeof SAYS>
-  const count = (k: Kind) => asks.filter((w) => w.kind === k).length
-  const headline = (k: keyof typeof SAYS) => (count(k) > 1 && SAYS[k].many ? SAYS[k].many!(count(k)) : SAYS[k].one)
+  const headline = (k: keyof typeof SAYS) => SAYS[k].now(asks.filter((w) => w.kind === k).length)
   const top = asks.find((w) => w.kind === kinds[0])!
   const message = top.says ?? headline(kinds[0])
-  const others = kinds.slice(1).map((k) => headline(k).replace(/\.$/, ''))
-  const detail = [...kinds.map((k) => SAYS[k].then), ...(others.length ? [`Also running: ${others.join('; ').replace(/^./, (c) => c.toLowerCase())}.`] : [])].join(' ')
-  if (kinds.every((k) => k === 'saving')) return { message, detail, buttons: [`${verb} After Saving`], defaultId: 0, cancelId: 0, quit: 0 }
+  const others = kinds.slice(1).map(headline)
+  const detail = sentences(...kinds.map((k) => SAYS[k].then()), ...(others.length ? [t('Also running: {work}', { work: sentences(...others) })] : []))
+  const restart = verb === 'Restart'
+  if (kinds.every((k) => k === 'saving')) return { message, detail, buttons: [restart ? t('Restart After Saving') : t('Quit After Saving')], defaultId: 0, cancelId: 0, quit: 0 }
   const recording = kinds[0] === 'recording'
+  const go =
+    recording ? (restart ? t('Save Recording and Restart') : t('Save Recording and Quit'))
+    : kinds[0] === 'export' ? (restart ? t('Stop and Restart') : t('Stop and Quit'))
+    : restart ? t('Restart')
+    : t('Quit')
   return {
     message,
     detail,
-    buttons: [recording ? 'Keep Recording' : 'Cancel', recording ? `Save Recording and ${verb}` : kinds[0] === 'export' ? `Stop and ${verb}` : verb],
+    buttons: [recording ? t('Keep Recording') : t('Cancel'), go],
     defaultId: 0,
     cancelId: 0,
     quit: 1,

@@ -1,7 +1,7 @@
 # Set up Grip and record a demo
 
 You are a coding agent.
-Grip is a macOS app that turns a web page you drive into a polished video: it zooms where each click lands, glides the cursor, and marks each step.
+Grip is a macOS app that turns a web page you drive into a polished video: it glides the cursor, shows each click, and marks each step.
 Follow these steps in order, then put the video in the pull request of the change you are working on.
 
 Run every command yourself.
@@ -42,13 +42,13 @@ Keep the user's other MCP servers as they are.
 | --- | --- |
 | Claude Code | `claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp` |
 | Codex | `codex mcp add grip -- /Applications/Grip.app/Contents/Resources/grip-mcp` |
-| OpenCode | `opencode mcp add grip --global -- /Applications/Grip.app/Contents/Resources/grip-mcp` |
 | Gemini CLI | `gemini mcp add --scope user grip /Applications/Grip.app/Contents/Resources/grip-mcp` |
-| VS Code | `code --add-mcp '{"name":"grip","type":"stdio","command":"/Applications/Grip.app/Contents/Resources/grip-mcp"}'` |
-| Amp | `amp mcp add grip -- /Applications/Grip.app/Contents/Resources/grip-mcp` |
-| Devin | `devin mcp add grip -- /Applications/Grip.app/Contents/Resources/grip-mcp` |
-| Cursor | Add `"grip": { "command": "/Applications/Grip.app/Contents/Resources/grip-mcp" }` under `mcpServers` in `~/.cursor/mcp.json` |
-| Zed | Add the same entry under `context_servers` in Zed's settings file |
+| VS Code (GitHub Copilot) | Add `"grip": { "type": "stdio", "command": "/Applications/Grip.app/Contents/Resources/grip-mcp", "args": [], "tools": ["*"] }` under `mcpServers` in `~/.copilot/mcp-config.json` |
+| VS Code, in its own user profile | `code --add-mcp '{"name":"grip","type":"stdio","command":"/Applications/Grip.app/Contents/Resources/grip-mcp","args":[]}'` |
+| Devin CLI | `devin mcp add -s user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp` |
+| Devin Desktop (formerly Windsurf) | Add `"grip": { "command": "/Applications/Grip.app/Contents/Resources/grip-mcp", "args": [], "env": {} }` under `mcpServers` in `~/.config/devin/mcp_config.json` |
+| Grok Build (formerly Cursor) | Add `"grip": { "command": "/Applications/Grip.app/Contents/Resources/grip-mcp" }` under `mcpServers` in `~/.cursor/mcp.json` |
+| Zed | Add `"grip": { "command": "/Applications/Grip.app/Contents/Resources/grip-mcp", "args": [], "env": {} }` under `context_servers` in `~/.config/zed/settings.json` |
 | Any other MCP client | Add a stdio server named `grip` whose command is `/Applications/Grip.app/Contents/Resources/grip-mcp` |
 
 Most agents load a new MCP server only in the next session.
@@ -89,6 +89,17 @@ With the CLI, put the same input in a file:
 ```sh
 /Applications/Grip.app/Contents/Resources/grip record_demo < demo.json
 ```
+
+Grip answers after 45 s at most.
+While the answer's `state` is `running`, the work goes on: call `export_status` with its `id` until the state is `done` or `failed`.
+
+By default the demo shows the whole page.
+Grip zooms on the steps only when the user turned on Auto zoom in its Settings, and only where the page's text shows smaller than the strength picked there asks for.
+At the default page size, 1440 × 900, and with no preset, the starting strength, Subtle, plays the demo wide, Balanced zooms to 1.3×, and Close to 1.65×.
+To zoom on a click yourself, call `edit_project` with an `add_zoom` edit on the demo's project, then `export_project` or `share_project`.
+
+The MP4 and the GIF go to the folder Grip last exported to, or to the Desktop when there is none yet, and the answer gives both paths.
+Grip puts no size limit on them, or on an `export_project` file, so check the size before you attach one where there is a limit.
 
 4. Look at the frame Grip returns for each step: an image with the MCP tool, a file path with the CLI.
    If a frame does not show the change, fix the steps and record again.
@@ -141,6 +152,9 @@ Pull request: <link> | none
 ## Rules
 
 - A share link uploads the video to bestboy.dev, where anyone with the link can watch it.
+  With `"private": true` beside `share`, only the user's team and people sent the exact link can watch.
+  `share_project` takes `private` too: without it, the link is as private as the project's newest video link that still exists, and public for a project never shared.
+  After a private link is deleted, the next one can be public, so pass `"private": true` whenever the video must stay private.
   Ask the user once before the first upload in a project, and never share a page that shows secrets or customer data.
-- If sharing asks for sign-in, tell the user to sign in from Grip's menu bar icon, and give the MP4's path until then.
+- If Grip answers that it is signed out, it recorded nothing: record again without `share`, give the MP4's path, and tell the user to right-click Grip's menu bar icon and sign in.
 - Record again whenever the change does: an old demo misleads the reviewer.

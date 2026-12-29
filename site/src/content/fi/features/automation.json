@@ -1,0 +1,244 @@
+{
+	"agent-demos": {
+		"title": "Agenttisi nauhoittaa muutoksen, jonka se teki",
+		"description": "Tekoälyagenttisi voi nauhoittaa demon verkkosovelluksestasi. Grip on MCP-palvelin, ja sen record_demo klikkaa sivun läpi ja tekee MP4:n ja GIF:n.",
+		"lede": "Pull request kertoo, että suodatin on nyt parempi. Jos haluat tietää, mitä se tarkoittaa, jätät työsi kesken, haet branchin ja käynnistät ohjelman. Tai annat muutoksen tehneen agentin näyttää. Pyydä demo, niin se avaa sivun Gripin `record_demo`-työkalulla, klikkaa uuden suodattimen läpi ja antaa sinulle MP4:n ja GIF:n.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Näin pyydät demon",
+				"body": [
+					{
+						"steps": [
+							"Lisää Grip agenttiisi kerran. Kopioitava rivi on asetuksissa Agentit-osiossa.",
+							"Pidä ohjelmasi käynnissä, esimerkiksi localhostissa.",
+							"Pyydä: ”Nauhoita uusi suodatin Gripillä ja laita video pull requestiin.”",
+							"Katso video ennen kuin kukaan muu."
+						]
+					},
+					"Claude Codelle rivi on tämä:",
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					{
+						"list": [
+							"**Näytä vain yksi asia.** Demossa voi olla enintään 30 vaihetta, ja puoli minuuttia riittää yhteen muutokseen hyvin.",
+							"**Korjasitko jotain katselmoinnin jälkeen?** Anna agentille ensimmäisen demon linkki. Uusi video tulee saman linkin taakse, joten pull request ei kaipaa uutta kommenttia.",
+							"**Vaiheille voi antaa nimet.** Niistä tulee linkin videoon kappaleita, kuten ”Suodata päivän mukaan”.",
+							"**Zoomaukset tulevat asetuksistasi.** Demo zoomaa, kun [automaattizoomaus](features/auto-zoom) on päällä asetuksissa, ja se on pois päältä, kunnes laitat sen päälle. Aluksi tasona on ”Kevyt”, ja sillä oletuskokoinen sivu, 1440 x 900, näkyy kokonaan. ”Sopiva” zoomaa 1.3× ja ”Vahva” 1.65×. Vaikka automaattizoomaus olisi pois päältä, voit pyytää agenttia lisäämään zoomauksen ja viemään videon uudelleen."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kenelle tästä on apua",
+				"body": [
+					{
+						"list": [
+							"[**Agenttien kanssa koodaavat**](for/agents). Agentti sanoo, että valmista on. Katsot kaksitoista sekuntia, kun suodatin tekee työnsä, luet diffin ja olet yhä samassa chatissa.",
+							"[**Kehittäjät**](for/developers). Olet syvällä toisessa tiedostossa. Nauhoitettava sivu ei näy näytölläsi missään vaiheessa, ja sillä on oma kursori, joten sinun kursorisi pysyy siinä, mihin sen jätit.",
+							"[**Avoimen lähdekoodin ylläpitäjät**](for/open-source-maintainers). Joku, jota et ole koskaan tavannut, lähettää uuden päivämäärävalitsimen. Ylimpänä on video, ja siitä näet, että viikkonäkymä menee pieleen, ennen kuin haet riviäkään koodia.",
+							"[**Testaajat**](for/qa). Demo on lista: klikkaa tätä, kirjoita tuo, odota tekstiä ”Tallennettu”. Korjauksen jälkeen agentti ajaa saman listan, ja sinulla on kaksi videota samoista vaiheista vertailtavana."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Näin se toimii",
+				"body": [
+					"Grip avaa sivun ikkunassa, joka ei näy missään, ja ottaa kuvan suoraan siitä. Työpöytäsi, viestisi ja muut välilehtesi eivät voi päätyä videolle, koska Grip ei nauhoita näyttöä. Siksi se ei myöskään tarvitse lupaa ”Näytön ja järjestelmän äänen tallennus”.",
+					"Klikkaukset ja näppäimet ovat aitoa syötettä. Kursori liikkuu niin kuin käsi sitä liikuttaisi: kaukaiseen nappiin menee kauemmin kuin lähellä olevaan, ja reitti kaartaa vähän. Kirjoitus etenee noin kaksitoista kirjainta sekunnissa, hieman epätasaisesti.",
+					"Ennen klikkausta Grip vierittää napin näkyviin ja odottaa, kunnes mikään ei peitä sitä ja se pysyy paikallaan. Jos siihen menee yli 10 sekuntia, demo pysähtyy. Agentti saa tietää vaiheen ja syyn ja saa kuvan sivusta, eikä Grip säilytä nauhoituksesta mitään. Kun kaikki onnistuu, agentti saa jokaisesta vaiheesta yhden ruudun, joten se voi katsoa, mitä se nauhoitti.",
+					"Jokainen demo alkaa ilman kirjautumista, koska ikkuna unohtaa evästeensä joka kerta. Jos ohjelmaasi pitää kirjautua, kirjautuminen on osa vaiheita, joten tee sitä varten testitili.",
+					"Grip nauhoittaa tällä tavalla vain verkkosivuja. Mac-ohjelman, työpöytäsi tai puhelimen nauhoitat yhä itse. Ääntäkään demossa ei ole, mutta se on tavallinen Grip-projekti, joten voit avata sen ja [puhua sen päälle](features/voiceover)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Mitkä agentit osaavat tämän?",
+				"answer": "Claude Code, Codex, Grok Build (aiemmin Cursor) ja kaikki muut ohjelmat, jotka tukevat [MCP:tä](glossary/mcp-server). Jos agentillasi on vain komentotulkki, se voi ajaa [grip-komennon](features/automation)."
+			},
+			{
+				"question": "Meneekö video nettiin?",
+				"answer": "Vain, kun pyydät linkin, ja sitä varten Gripissä pitää olla kirjautuneena. Ilman linkkiä saat Macillesi kaksi tiedostoa. Ne ovat kansiossa, johon viimeksi veit videon, tai työpöydällä, jos et ole vielä vienyt mitään."
+			},
+			{
+				"question": "Mitä tapahtuu, kun sivu kysyy ”Oletko varma?”",
+				"answer": "Jos kysymys tulee selaimen omassa ikkunassa, vastaus on ei, eikä ikkuna näy videolla. Sivun oma valintaikkuna toimii niin kuin mikä tahansa nappi."
+			},
+			{
+				"question": "Mitä tarvitsen?",
+				"answer": "Macin, jossa on Applen siru ja macOS 15 tai uudempi. Grip on ilmainen ja avoin."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "features/agent-editing"],
+		"audiences": ["agents", "developers", "open-source-maintainers", "qa"]
+	},
+	"agent-editing": {
+		"title": "Pyydä agenttiasi leikkaamaan video",
+		"description": "Muokkaa näytön nauhoitusta Macilla Claudella tai muulla tekoälyagentilla. Se leikkaa täytesanat, zoomaa ja tekstittää, ja voit perua joka kierroksen.",
+		"lede": "Et aikonut muokata sitä nauhoitusta. Se on odottanut tiistaista asti, ja siinä on yksitoista täytesanaa ja pitkä hetki, kun sivu latautuu. Sano siis agentillesi: leikkaa täytesanat, zoomaa vientinappiin, lisää tekstitys. Muokkaukset ilmestyvät avoimeen editoriin silmiesi edessä, ja `⌘Z` peruu koko kierroksen.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Päätteessä agenttia pyydetään leikkaamaan täytesanat pois Grip-projektista, zoomaamaan yhteen klikkaukseen ja ottamaan tekstitys käyttöön. Vieressä oleva editori näyttää, miten leikkaukset ja zoomaus ilmestyvät aikajanalle, ja sitten valmis video pyörii.",
+			"caption": "Vasemmalla on pyyntö. Oikealla aikajana tekee, mitä siinä sanotaan."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Näin annat työn agentille",
+				"body": [
+					{
+						"steps": [
+							"Lisää Grip agenttiisi kerran. Kopioitava rivi on asetuksissa Agentit-osiossa.",
+							"Avaa nauhoitus Gripin editorissa ja jätä se auki.",
+							"Sano, mitä haluat: ”Leikkaa täytesanat, lyhennä taukoja, zoomaa vientinappiin ja lisää tekstitys.”",
+							"Toista video. Jos et pidä tuloksesta, paina `⌘Z` tai sano, mitä pitää muuttaa.",
+							"Pyydä MP4 tai linkki."
+						]
+					},
+					{
+						"list": [
+							"**Anna käsikirjoituskin, jos sinulla on sellainen.** Silloin tekstitys vastaa sitä, nimiä ja pilkkuja myöten.",
+							"**Osoita sanoilla.** ”Zoomaa, kun sanon hinnoittelu” riittää. Agentti saa jokaisen sanan ja sen ajan ja jokaisen klikkauksen ja sen paikan.",
+							"**Ensimmäinen tekstitys kestää pidempään.** Grip lataa puhemallinsa kerran, noin 670 MB, ja sen jälkeen tekstitys syntyy omalla Macillasi."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kenelle tästä on apua",
+				"body": [
+					{
+						"list": [
+							"[**Agenttien kanssa koodaavat**](for/agents). Kirjoitat yhden rivin täytesanoista ja vientinapista ja palaat koodin pariin. Kun seuraavan kerran vilkaiset, video on leikattu.",
+							"[**Yksinyrittäjät**](for/founders). Agentti muokkaa muutoslokin videon sillä aikaa, kun vastaat sähköposteihin. Yhtä leikkausta et voi sietää, joten pyydät sen kohdan takaisin. Se löytyy, koska nauhoitus ei muuttunut missään vaiheessa.",
+							"[**Tuotepäälliköt**](for/product-managers). Linkissä on yhdeksän kommenttia, ja kolme niistä koskee samaa kirjoitusvirhettä tekstityksessä. Agenttisi lukee ne kaikki, korjaa tekstityksen, jakaa uuden version ja vastaa jokaiseen.",
+							"[**Videoiden tekijät**](for/creators). Luit käsikirjoituksesta, ja silti vieraasi nimi on tekstityksessä kahdella tavalla. Liitä käsikirjoitus, niin nimi on joka kohdassa samoin."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Näin se toimii",
+				"body": [
+					"Agentti sanoo, mitä haluaa, ja Grip selvittää, miten se tehdään. ”Leikkaa täytesanat” ajaa saman koodin kuin Litterointi-välilehden nappi. Se tunnistaa täytesanat 14 kielellä, mutta suomenkieliset leikkaat itse litteroinnista. Jos leikkaus päättyisi keskelle sanaa, se siirtyy sen sanan reunaan.",
+					"Jaoimme työn näin, jotta pienelläkin mallilla on vähemmän mokattavaa. Sen ei tarvitse laskea sanoja löytääkseen täytesanan. Kun se leikkaa tai zoomaa itse, sekunnit se valitsee yhä itse. [Siitä on juttu blogissa](blog/small-models-make-the-same-video).",
+					"Jokaisen kierroksen jälkeen Grip kertoo, mikä on vielä pielessä: zoomaus on liian lyhyt luettavaksi, tai kuva liikkuu yhä, kun leikkaus tulee. Korjaus on heti vieressä, ja agentti voi lähettää sen suoraan takaisin. Se voi myös pyytää minkä tahansa ruudun valmiista videosta ja katsoa oman työnsä jälkeä.",
+					"Yhden kierroksen muokkaukset tulevat kaikki kerralla. Jos yksi niistä on mahdoton, Grip ei tee niistä mitään, ja agentti saa tietää, mikä se oli.",
+					"Jätä editori tosiaan auki. Kun projekti on kiinni, agentti kirjoittaa sen tiedostoon, eikä `⌘Z`:llä ole myöhemmin mitään peruttavaa.",
+					"Agentti osaa leikata, muuttaa nopeutta, zoomata ja tekstittää. Taustakuva, musiikki, maskit ja kameran asettelu ovat yhä sinun. Eikä se voi poistaa nauhoitusta mitenkään."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Meneekö nauhoitukseni tekoäly-yhtiölle?",
+				"answer": "Grip antaa agentille litteroinnin, klikkauksesi ja ruudut, joita se pyytää, ja agenttiohjelma lähettää ne mallilleen. Jos kukaan ulkopuolinen ei saa nähdä sitä näyttöä, muokkaa video itse."
+			},
+			{
+				"question": "Mitkä agentit käyvät?",
+				"answer": "Claude Code, [Claude Desktop](agents/claude-desktop), Codex, Grok Build (aiemmin Cursor) ja muut ohjelmat, jotka tukevat [MCP:tä](glossary/mcp-server)."
+			},
+			{
+				"question": "Voiko agentti nauhoittaa näyttöni puolestani?",
+				"answer": "Ei voi, nauhoituksen käynnistät sinä. Ainoa, minkä se nauhoittaa yksin, on [verkkosivu](features/agent-demos)."
+			},
+			{
+				"question": "Tarvitsenko Grip-tilin?",
+				"answer": "Et tarvitse, kun muokkaat tai viet. Kirjaudut sisään, kun haluat linkin tai kun agentin pitää vastata linkin kommentteihin."
+			},
+			{
+				"question": "Millä Macilla se toimii?",
+				"answer": "Macilla, jossa on Applen siru ja macOS 15 tai uudempi. Grip on ilmainen, ja agenttisi hinnasta päättää sen tekijä."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "agents/claude-desktop", "blog/small-models-make-the-same-video"],
+		"audiences": ["agents", "founders", "product-managers", "creators"]
+	},
+	"automation": {
+		"title": "Käytä Gripiä skriptistä, Raycastista tai päätteestä",
+		"description": "Macin näytön nauhoitusohjelma, jolla on komentorivi. grip-komento nauhoittaa verkkosivun JSON-tiedostosta, ja grip://-linkki avaa Gripin Raycastista.",
+		"lede": "Sama sivu ja samat yhdeksän klikkausta, joka julkaisussa. Neljännessä klikkaat jo vähän nopeammin, ja kuudennessa hyppäät yhden vaiheen yli. Kirjoita klikkaukset kerran ylös. `grip`-komento nauhoittaa ne reposi tiedostosta, ja `grip://`-linkki avaa nauhoituksen Raycastista, Pikakomennoista tai testaussuunnitelmasta.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Kirjoita näin",
+				"body": [
+					"Komento tulee ohjelman mukana. Tämä listaa, mitä se osaa:",
+					{ "code": "/Applications/Grip.app/Contents/Resources/grip" },
+					{
+						"steps": [
+							"Tee siihen linkki `PATH`-hakemistoosi, niin voit kirjoittaa pelkän `grip`.",
+							"Tallenna sivu ja klikkaukset tiedostoon `demo.json`.",
+							"Aja `grip record_demo < demo.json`.",
+							"Poimi tulosteesta MP4:n ja GIF:n polut."
+						]
+					},
+					"Pieni `demo.json` näyttää tältä:",
+					{ "code": "{\n  \"url\": \"http://localhost:5173\",\n  \"steps\": [\n    { \"type\": \"Ship it\", \"into\": \"#task\", \"say\": \"Add a task\" },\n    { \"click\": \"text=Add task\" },\n    { \"wait\": \"text=\\\"Ship it\\\"\" }\n  ]\n}" },
+					"Linkit toimivat kaikkialla, missä voi avata URL-osoitteen. Komentotulkissa se on `open`:",
+					{ "code": "open \"grip://record?mode=area\"\nopen \"grip://stop\"\nopen \"grip://open?path=/Users/me/Movies/Demo.grip\"" },
+					{
+						"list": [
+							"**`grip://record` avaa näytön päälle kerroksen, jossa valitset nauhoitettavan.** Nauhoituksen aloitat yhä itse painamalla `↩︎`. Tila voi olla `area`, `window`, `display` tai `device`, ja ilman sitä saat sen, jota käytit viimeksi.",
+							"**`grip://stop` pysäyttää nauhoituksen,** aivan kuten pikanäppäimesi."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kenelle tästä on apua",
+				"body": [
+					{
+						"list": [
+							"[**Kehittäjät**](for/developers). Julkaisuskripti nauhoittaa uuden version. Joku on vaihtanut napin nimen, joten vaihe 3 ei löydä sitä, ja skripti pysähtyy virheeseen. Parempi siinä kuin julkaisutiedoissa.",
+							"[**Agenttien kanssa koodaavat**](for/agents). Agentillasi on komentotulkki mutta ei MCP:tä. Se ajaa `grip get_project`, lukee vastauksen JSON-muodossa ja alkaa leikata.",
+							"[**Testaajat**](for/qa). Testaussuunnitelman vaihe 1 selitti, mikä tila pitää valita. Nyt siinä on linkki, jossa lukee `mode=window`. Sitä klikataan ja aletaan nauhoittaa.",
+							"[**Avoimen lähdekoodin ylläpitäjät**](for/open-source-maintainers). READMEn demo on JSON-tiedosto koodin vieressä. Kun työkalupalkki muuttuu, ajat komennon uudelleen, ja sinulla on uusi GIF sen tilalle."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Näin se toimii",
+				"body": [
+					"`grip` on lyhyt shell-skripti ohjelman sisällä. Se vie kutsusi Gripille samaa tietä kuin agentin kutsut kulkevat, joten molemmilla on samat työkalut. Se käyttää vain sitä, mitä joka Macissa on, etkä tarvitse Nodea.",
+					"Jos Grip ei ole käynnissä, komento käynnistää sen valikkoriville ja antaa sille aikaa enintään 20 sekuntia. Yhtään ikkunaa ei avaudu.",
+					"Komento tulostaa vastauksen ja sen perään tiedot JSON-muodossa. Kuvat menevät väliaikaiseen kansioon, ja saat niiden polut. Paluukoodi on 0, kun kutsu onnistui, 1, kun se epäonnistui, ja 2, kun JSON-tiedostossasi on kirjoitusvirhe.",
+					"Yksi asia puree skriptissä vielä nilkkaan. Kutsu ei koskaan kestä yli 45 sekuntia, koska agenttiohjelmat lakkaavat odottamasta noin minuutin jälkeen. Pidempi demo vastaa tunnisteella `id` ja tilalla `running`, ja silloinkin paluukoodi on 0. Aja sitten `grip export_status` samalla `id`:llä, kunnes tila on `done`.",
+					"Lue polkukin vastauksesta. Vienti ei koskaan korvaa vanhaa tiedostoa, joten toinen `Demo.mp4` saa peräänsä numeron.",
+					"Mikään komento ei aloita näyttösi nauhoitusta, kun kukaan ei ole paikalla. `record_demo` nauhoittaa verkkosivuja, ja `grip://record` odottaa sinua."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Voiko jonkin sivuston linkki aloittaa nauhoituksen?",
+				"answer": "Ei voi. Enimmillään `grip://record` avaa kerroksen. Mitään ei nauhoiteta, ennen kuin painat `↩︎`."
+			},
+			{
+				"question": "Miten saan sen Raycastiin?",
+				"answer": "Tallennat `grip://`-linkin sinne ja annat sille pikanäppäimen. [Tässä oppaassa](guides/how-to-start-a-screen-recording-from-raycast) on vaiheet."
+			},
+			{
+				"question": "Toimiiko se buildipalvelimella, jossa on Linux?",
+				"answer": "Ei toimi. Tarvitset Macin, jossa on Applen siru, macOS 15 tai uudempi ja Grip asennettuna."
+			},
+			{
+				"question": "Osaako se myös leikata ja viedä?",
+				"answer": "Osaa. Kaikki, mitä agentti voi tehdä, on myös komento, kuten `grip export_project`. [Muokkaus agentilla](features/agent-editing) näyttää, mitä leikkauksilla voi tehdä."
+			}
+		],
+		"related": ["guides/how-to-start-a-screen-recording-from-raycast", "guides/how-to-record-a-web-demo-from-the-terminal", "features/agent-demos"],
+		"audiences": ["developers", "agents", "qa", "open-source-maintainers"]
+	}
+}

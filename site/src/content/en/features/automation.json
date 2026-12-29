@@ -1,0 +1,244 @@
+{
+	"agent-demos": {
+		"title": "Your agent films the change it made",
+		"description": "Your AI agent can record a screen demo of your web app. Grip is an MCP server, and its record_demo clicks through the page and makes an MP4 and a GIF.",
+		"lede": "The pull request says it improved the filter. To find out what that means, you stop what you’re doing, check out the branch and start the app. Or you let the agent that wrote it show you. Ask for a demo, and it uses Grip’s `record_demo` to open the page, click through the new filter and hand back an MP4 and a GIF.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "How to ask for one",
+				"body": [
+					{
+						"steps": [
+							"Add Grip to your agent once. The line to copy is in Settings, under Agents.",
+							"Have your app running, on localhost for example.",
+							"Ask: “Film the new filter with Grip and put the video in the pull request.”",
+							"Watch it before anyone else does."
+						]
+					},
+					"For Claude Code, the line is this one:",
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					{
+						"list": [
+							"**Keep it to one thing.** A demo takes up to 30 steps, and half a minute is plenty for one change.",
+							"**Fixed something after the review?** Give the agent the link of the first demo. The new video goes behind the same link, so the pull request needs no new comment.",
+							"**Steps can have names.** They turn into chapters on the link, such as “Filter by date”.",
+							"**Zooms come from your settings.** The demo zooms when [auto zoom](features/auto-zoom) is on in Settings, and it’s off until you turn it on. It starts on Subtle, and there a page at the default size, 1440 by 900, plays wide. Balanced zooms to 1.3×, and Close to 1.65×. With auto zoom off, you can still ask the agent to add a zoom and export the video again."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Who it helps",
+				"body": [
+					{
+						"list": [
+							"[**People who code with agents**](for/agents). The agent says it’s done. You watch twelve seconds of the filter doing its job, then you read the diff, and you’re still in the same chat.",
+							"[**Developers**](for/developers). You’re deep in another file. The page it films never shows on your screen, and it has a pointer of its own, so yours stays where you left it.",
+							"[**Open source maintainers**](for/open-source-maintainers). Someone you’ve never met sends a new date picker. There’s a clip at the top, and you can see it’s wrong in week view before you check out a single line.",
+							"[**Testers**](for/qa). The demo is a list: click this, type that, wait for “Saved”. After the fix the agent runs the same list, and you have two videos of the same steps to compare."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "How it works inside",
+				"body": [
+					"Grip opens the page in a window that never shows and takes the picture straight from it. Your desktop, your messages and your other tabs can’t get in, because the screen isn’t what’s being filmed. That’s also why it needs no Screen & System Audio Recording permission.",
+					"The clicks and keys are real input. The pointer moves like a hand would: a far button takes longer to reach than a near one, and the path bends a little. Typing runs at about twelve letters a second, slightly uneven.",
+					"Before a click, Grip scrolls the button into view and waits until nothing covers it and it holds still. If that takes more than 10 seconds, the demo stops. The agent gets the step, the reason and a picture of the page, and Grip keeps nothing of that take. When it all works, the agent gets one frame for each step, so it can look at what it filmed.",
+					"Every demo starts signed out, since the window forgets its cookies each time. If your app has a login, the login is part of the steps, so make a test account for it.",
+					"It only films web pages. A Mac app, your desktop or a phone is still yours to record. There’s no sound either, but the demo is a normal Grip project, so you can open it and [talk over it](features/voiceover)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Which agents can do this?",
+				"answer": "Claude Code, Codex, Grok Build (formerly Cursor) and any other app that speaks [MCP](glossary/mcp-server). If yours only has a shell, it can run [the grip command](features/automation)."
+			},
+			{
+				"question": "Does the video go online?",
+				"answer": "Only when you ask for a link, and for that Grip has to be signed in. Without one you get two files on your Mac, in the folder you last exported to, or on the Desktop if you haven’t yet."
+			},
+			{
+				"question": "What happens when the page asks “Are you sure?”",
+				"answer": "If it’s the browser’s own box, the answer is no, and the box never shows in the video. A dialog that’s part of your page works like any other button."
+			},
+			{
+				"question": "What do I need?",
+				"answer": "A Mac with Apple silicon and macOS 15 or later. Grip is free and open source."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "features/agent-editing"],
+		"audiences": ["agents", "developers", "open-source-maintainers", "qa"]
+	},
+	"agent-editing": {
+		"title": "Ask your agent to cut the video",
+		"description": "Edit a screen recording with Claude or another AI agent on your Mac. Through MCP it cuts the ums, zooms and adds captions, and you can undo each round.",
+		"lede": "You weren’t going to edit that recording. It’s been there since Tuesday, with eleven ums in it and a long wait while a page loads. So tell your agent: cut the ums, zoom in on the export button, add captions. The edits land in the open editor while you watch, and `⌘Z` takes the whole round back.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "An agent in a terminal is asked to cut the filler words from a Grip project, zoom in on a click and turn on captions. The editor beside it shows the cuts and the zoom land on the timeline, and then the finished video plays.",
+			"caption": "The request is on the left. The timeline on the right does what it says."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "How to hand it over",
+				"body": [
+					{
+						"steps": [
+							"Add Grip to your agent once. The line to copy is in Settings, under Agents.",
+							"Open the recording in Grip’s editor and leave it open.",
+							"Say what you want: “Cut the ums, shorten the pauses, zoom in on the export button and add captions.”",
+							"Play it. If you don’t like it, press `⌘Z`, or say what to change.",
+							"Ask for the MP4 or a link."
+						]
+					},
+					{
+						"list": [
+							"**Give it your script if you have one.** The captions then match it, names and commas too.",
+							"**Point with your words.** “Zoom in when I say pricing” is enough. The agent gets every word with its time, and every click with its place.",
+							"**The first captions take longer.** Grip downloads its speech model once, about 670 MB, and after that it writes them on your Mac."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Who it helps",
+				"body": [
+					{
+						"list": [
+							"[**People who code with agents**](for/agents). You type one line about the ums and the export button and go back to the code. Next time you look up, the clip is cut.",
+							"[**Solo founders**](for/founders). The changelog clip gets edited while you answer email. You hate one of the cuts, so you ask for it back, and it’s there, because the recording never changed.",
+							"[**Product managers**](for/product-managers). There are nine comments on the link, and three of them are about the same typo in a caption. Your agent reads them all, fixes the caption, shares the new cut, and answers each one.",
+							"[**People who make videos**](for/creators). You read from a script, and the captions still spelled your guest’s name two ways. Paste the script, and every caption spells it the same."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "How it works inside",
+				"body": [
+					"The agent says what it wants, and Grip works out how. “Cut the ums” runs the same code as the button in the Transcript tab. If a cut would end in the middle of a word, it moves to the edge of that word.",
+					"We split it like that so a small model has less to get wrong. It doesn’t have to count words to find an um. For a cut or a zoom of its own, it still picks the seconds. [There’s a post about it](blog/small-models-make-the-same-video).",
+					"After each round, Grip answers with what’s still wrong: a zoom that’s too short to read, or a camera that’s still moving when a cut comes. The fix is right next to it, and the agent can send it straight back. It can also ask for any frame of the finished video and look at its own work.",
+					"The edits of one round land together. If one of them makes no sense, none are made, and the agent hears which one it was.",
+					"Do leave the editor open. When the project is closed, the agent writes to its file, and `⌘Z` has nothing to take back later.",
+					"It can cut, change the speed, zoom and do captions. The wallpaper, the music, the masks and the camera layout are still yours. And it has no way to delete a recording."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Does my recording go to the AI company?",
+				"answer": "Grip gives the agent the transcript, your clicks and the frames it asks for, and the agent app sends those to its model. If nobody outside may see that screen, edit it yourself."
+			},
+			{
+				"question": "Which agents work?",
+				"answer": "Claude Code, [Claude Desktop](agents/claude-desktop), Codex, Grok Build (formerly Cursor) and other apps that speak [MCP](glossary/mcp-server)."
+			},
+			{
+				"question": "Can it record my screen for me?",
+				"answer": "No, you press record. The one thing it films alone is [a web page](features/agent-demos)."
+			},
+			{
+				"question": "Do I need a Grip account?",
+				"answer": "Not to edit or export. You sign in when you want a link, or when the agent should answer comments on one."
+			},
+			{
+				"question": "What does it run on?",
+				"answer": "A Mac with Apple silicon and macOS 15 or later. Grip is free, and what your agent costs is up to its maker."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "agents/claude-desktop", "blog/small-models-make-the-same-video"],
+		"audiences": ["agents", "founders", "product-managers", "creators"]
+	},
+	"automation": {
+		"title": "Run Grip from a script, Raycast or a shell",
+		"description": "A Mac screen recorder with a command line. The grip command films a web page from a JSON file, and a grip:// URL opens the recorder from Raycast.",
+		"lede": "Same page, same nine clicks, every release. By the fourth release you click a bit faster, and by the sixth you skip a step. Write the clicks down once. The `grip` command films them from a file in your repository, and a `grip://` link opens the recorder from Raycast, Shortcuts or a test plan.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "What to type",
+				"body": [
+					"The command comes with the app. This lists what it can do:",
+					{ "code": "/Applications/Grip.app/Contents/Resources/grip" },
+					{
+						"steps": [
+							"Put a link to it on your `PATH`, so you can type `grip`.",
+							"Save the page and the clicks as `demo.json`.",
+							"Run `grip record_demo < demo.json`.",
+							"Take the paths of the MP4 and the GIF from what it prints."
+						]
+					},
+					"A small `demo.json` looks like this:",
+					{ "code": "{\n  \"url\": \"http://localhost:5173\",\n  \"steps\": [\n    { \"type\": \"Ship it\", \"into\": \"#task\", \"say\": \"Add a task\" },\n    { \"click\": \"text=Add task\" },\n    { \"wait\": \"text=\\\"Ship it\\\"\" }\n  ]\n}" },
+					"The links go anywhere that opens a URL. In a shell, that’s `open`:",
+					{ "code": "open \"grip://record?mode=area\"\nopen \"grip://stop\"\nopen \"grip://open?path=/Users/me/Movies/Demo.grip\"" },
+					{
+						"list": [
+							"**`grip://record` opens the picker.** You still press `↩︎` to start. The mode can be `area`, `window`, `display` or `device`, and without one you get your last.",
+							"**`grip://stop` finishes the take,** the same as your shortcut does."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Who it helps",
+				"body": [
+					{
+						"list": [
+							"[**Developers**](for/developers). The release script films the new version. Somebody renamed the button, so step 3 can’t find it, and the script stops with an error. Better there than in the release notes.",
+							"[**People who code with agents**](for/agents). Your agent has a shell and no MCP. It runs `grip get_project`, reads the JSON and starts cutting.",
+							"[**Testers**](for/qa). Step 1 of the test plan explained which mode to pick. Now it’s a link with `mode=window` in it. People click it and record.",
+							"[**Open source maintainers**](for/open-source-maintainers). The demo in your README is a JSON file next to the code. The toolbar changes, you run the command again, and you have a new GIF to put there."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "How it works inside",
+				"body": [
+					"`grip` is a short shell script inside the app. It hands your call to Grip the same way an agent’s call gets there, so both have the same tools. It only uses what every Mac has, and you don’t need Node.",
+					"If Grip isn’t running, the command starts it in the menu bar and gives it up to 20 seconds. No window opens.",
+					"It prints the answer, and after it the data as JSON. Pictures go to a temporary folder, and you get their paths. The exit code is 0 when the call worked, 1 when it failed, and 2 when your JSON has a typo.",
+					"One thing will bite you in a script. A call never takes longer than 45 seconds, because agent apps stop waiting after about a minute. A longer demo answers with an `id` and the state `running`, and that’s exit code 0 too. Call `grip export_status` with that `id` until the state is `done`.",
+					"Read the path from the answer, too. An export never replaces a file, so the second `Demo.mp4` gets a number.",
+					"No command starts a recording of your screen with nobody there. `record_demo` films web pages, and `grip://record` waits for you."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Can a link on some website start a recording?",
+				"answer": "No. The most `grip://record` can do is open the picker. Nothing is recorded until you press `↩︎`."
+			},
+			{
+				"question": "How do I set it up in Raycast?",
+				"answer": "You save the `grip://` link there and give it a hotkey. [This guide](guides/how-to-start-a-screen-recording-from-raycast) has the steps."
+			},
+			{
+				"question": "Does it run on a Linux build server?",
+				"answer": "No. It needs a Mac with Apple silicon, macOS 15 or later, and Grip installed."
+			},
+			{
+				"question": "Can it cut and export too?",
+				"answer": "Yes. Everything an agent can do is a command, such as `grip export_project`. [Agent editing](features/agent-editing) shows what the cuts can do."
+			}
+		],
+		"related": ["guides/how-to-start-a-screen-recording-from-raycast", "guides/how-to-record-a-web-demo-from-the-terminal", "features/agent-demos"],
+		"audiences": ["developers", "agents", "qa", "open-source-maintainers"]
+	}
+}

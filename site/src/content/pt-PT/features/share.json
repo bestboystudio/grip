@@ -1,0 +1,349 @@
+{
+	"file-size": {
+		"title": "Escolhe um tamanho, e o vídeo fica abaixo dele",
+		"description": "Exporta um vídeo com menos de 20 MB no Mac, ou com menos de 5, 10 ou 15. Escolhes primeiro o limite de tamanho. Sem limite, vai até 4K a 60 fps.",
+		"lede": "A caixa de envio aceita 10 MB, e o teu ficheiro tem 61. Então exportas outra vez, mais pequeno, e sai com 14. Depois com 11. No Grip escolhes o limite antes de exportar, e o que sai fica abaixo dele. Se o vídeo for demasiado longo para isso, o menu avisa logo, e não ficaste à espera para nada.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Como definir o limite",
+				"body": [
+					{
+						"steps": [
+							"Carrega em `⇧⌘E` no editor.",
+							"Em “Limite de tamanho”, escolhe 5, 10, 15 ou 20 MB.",
+							"Olha para a linha que aparece quando é preciso ceder nalguma coisa. Diz-te o tamanho da imagem que vais ter, e a taxa de fotogramas, se ela baixar.",
+							"Guarda o vídeo numa pasta ou copia-o para o clipboard."
+						]
+					},
+					"Da próxima vez, `⌘E` repete a mesma exportação, com o limite incluído. Com H.264, cabe mais ou menos isto:",
+					{
+						"table": {
+							"head": ["Limite", "Fica em 1080p até", "Ainda cabe até"],
+							"rows": [
+								["5 MB", "39 segundos", "2 min 45 s"],
+								["10 MB", "1 min 20 s", "5 minutos e meio"],
+								["15 MB", "2 minutos", "8 min 20 s"],
+								["20 MB", "2 min 40 s", "11 minutos"]
+							]
+						}
+					},
+					{
+						"list": [
+							"**Precisas de um pouco mais?** Muda o codec para HEVC. O vídeo em 1080p passa a poder durar cerca de 40 por cento mais, mas os leitores antigos não abrem o ficheiro.",
+							"**Só queres colar o vídeo?** “Copiar”, no pequeno cartão que aparece no fim, faz um MP4 com menos de 20 MB sem te perguntar nada."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "A quem dá jeito",
+				"body": [
+					{
+						"list": [
+							"[**Equipas de apoio**](for/support). O formulário de tickets do teu fornecedor aceita 10 MB. Anexas 50 segundos do erro, e o ficheiro passa à primeira.",
+							"[**Quem faz vídeos**](for/creators). A versão 4K a 60 fps é para o teu canal. A pequena vai para um amigo que apanha sempre a gralha. Começas as duas exportações e continuas a cortar.",
+							"[**Programadores**](for/developers). No plano grátis do GitHub, um vídeo num pull request pode ter 10 MB. Defines isso uma vez e, a partir daí, `⌘E` faz um ficheiro que ele aceita. [Os outros limites](guides/github-pull-request-video-size) também estão escritos.",
+							"[**Testers**](for/qa). O teste de resistência durou uma hora, e uma hora não cabe em 20 MB. Põe-na a [8× de velocidade](features/speed), e fica em sete minutos e meio, que já cabem."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Como funciona por dentro",
+				"body": [
+					"O Grip cede o menos que pode. Primeiro, o vídeo recebe menos bits. Depois passa de 60 fotogramas por segundo para 30, e só a seguir é que a imagem encolhe, até aos 360p.",
+					"Há um ponto em que o Grip deixa de tirar bits. Abaixo disso, o texto fica em papa assim que fazes scroll, e uma imagem mais pequena, mas nítida, lê-se melhor.",
+					"Aponta para 10 por cento abaixo do teu limite, porque um codificador nem sempre acerta onde lhe dizes. Se o ficheiro ainda for demasiado grande, o Grip volta a fazê-lo com menos, duas vezes no máximo.",
+					"Isso pode demorar mais do que uma exportação normal. Quando o teu Mac está ligado à corrente, fresco e com espaço no disco, o Grip [prepara o vídeo nas pausas, enquanto editas](blog/why-the-export-is-done-early), e parte dele pode já estar feita quando o pedes. Com um limite, cada segundo depende da duração do vídeo inteiro, por isso tem de começar do zero.",
+					"Não dá para escrever um número teu, e a lista acaba nos 20 MB. Um limite também nunca torna um ficheiro maior. Se o teu clip sair com 3 MB, fica com 3 MB."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "E se o meu vídeo for demasiado longo para o limite?",
+				"answer": "O menu avisa-te. Podes encurtar o vídeo, acelerar a parte lenta ou enviar [um link](features/share-links), que não liga ao limite."
+			},
+			{
+				"question": "Tenho de saber o que é um codec?",
+				"answer": "Não tens. O H.264 já está escolhido e funciona em todo o lado. Os ficheiros HEVC são cerca de um terço mais pequenos, para quem sabe que a outra pessoa os consegue abrir."
+			},
+			{
+				"question": "Posso mesmo exportar 4K a 60 fps?",
+				"answer": "Podes, desde que não haja limite. O H.264 fica-se pelos 4096 píxeis de lado, por isso escolhe HEVC se o teu vídeo for mais largo do que isso."
+			},
+			{
+				"question": "Quanto custa?",
+				"answer": "Nada, seja qual for o tamanho, e não há marca de água. Precisas de Apple silicon e do macOS 15 ou posterior."
+			}
+		],
+		"related": [
+			"guides/video-size-limits",
+			"guides/how-to-make-a-screen-recording-smaller-on-mac",
+			"glossary/bitrate"
+		],
+		"audiences": ["support", "creators", "developers", "qa"]
+	},
+	"gif-export": {
+		"title": "Um GIF que respeita as cores e o limite de tamanho",
+		"description": "Transforma uma gravação do ecrã em GIF no Mac e diz que tamanho pode ter. Sai um GIF de alta qualidade com menos de 10 MB, que se repete sem piscar.",
+		"lede": "Um fotograma de um GIF pode ter 256 cores. A tua app tem mais umas quantas. Então o GIF pisca, as sombras viram anéis e, no fim, o site recusa o ficheiro na mesma, porque tem 38 MB. O Grip escolhe novas cores quando a cena muda e, pelo meio, não mexe nelas. Tu dizes quantos megabytes o GIF pode ter, e a imagem é feita para caber.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Como fazer um GIF",
+				"body": [
+					{
+						"steps": [
+							"Termina a gravação. Aparece um pequeno cartão.",
+							"Clica em “GIF” no cartão. Sai em 720p, a 15 fotogramas por segundo, com menos de 10 MB.",
+							"Cola-o. Já está no teu clipboard."
+						]
+					},
+					"Se quiseres escolher mais do que isso, clica em “Editar”, carrega em `⇧⌘E` e muda o formato para GIF.",
+					{
+						"list": [
+							"**O limite de tamanho** pode ser de 5, 10, 15 ou 20 MB, ou nenhum.",
+							"**O GIF repete-se** para sempre, uma vez, duas ou três.",
+							"**A taxa de fotogramas** vai de 10 a 30. Para um formulário ou um menu, 10 chega bem, e a imagem pode ser maior.",
+							"**Tem mais de um minuto?** O menu avisa-te de que o GIF vai ficar grande e lento. Acredita nele e envia um MP4."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "A quem dá jeito",
+				"body": [
+					{
+						"list": [
+							"[**Quem mantém projetos open source**](for/open-source-maintainers). Alguém abre o teu README e dá-lhe quatro segundos. Nessa altura a demo já está a correr, e não passa dos [10 MB que o GitHub aceita](guides/github-readme-video-size).",
+							"[**Programadores**](for/developers). O bug é um menu que se fecha cedo demais. No pull request fecha-se uma e outra vez, e quem revê o código nem teve de carregar no play.",
+							"[**Quem escreve documentação**](for/docs-writers). O passo 3 é “arrasta a coluna para lá da borda”, e ninguém percebe isso pela frase. Agora o gesto repete-se mesmo ao lado dela.",
+							"[**Designers**](for/designers). O teu cabeçalho passa aos poucos de pêssego a cor-de-rosa. No GIF continua a passar aos poucos, onde o normal era contares cinco riscas."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Como funciona por dentro",
+				"body": [
+					"A maior parte do trabalho é escolher as cores. O Grip mantém um conjunto enquanto ele servir para o que está no ecrã. Quando passas para outra página, ou aparece uma cor que não está no conjunto, faz um novo. Enquanto escreves num campo, nada muda, por isso nada pisca.",
+					"As zonas lisas, como uma página branca ou uma barra lateral cinzenta, são as primeiras a receber a cor exata. Os gradientes são misturados com pontinhos num padrão fixo. Um ponto que não se mexe não tem de ser guardado outra vez, e o Grip só guarda a parte da imagem que mudou. Três segundos contigo a ler não pesam quase nada.",
+					"Para acertar no tamanho, o Grip faz primeiro o GIF inteiro muito pequeno, a 240p, e pesa-o. Não lhe basta medir o início, porque as gravações do ecrã andam aos solavancos. Não acontece nada durante dez segundos, e depois fazes scroll por uma galeria de fotografias. Depois do ensaio, faz a imagem tão grande quanto o teu limite deixa.",
+					"Aqui as sombras escuras também saíam em anéis. Arredondávamos as cores à bruta, e agora já não.",
+					"Não há som, porque o formato não o tem. Não dá para escrever um tamanho teu nem para afinar as cores. E, se a imagem tiver de encolher para menos de 120 píxeis, o Grip não continua e diz-te para encurtares o clip."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "GIF ou MP4?",
+				"answer": "Um GIF para uns segundos que se devem repetir sem ninguém carregar no play. Um MP4 para tudo o que passe de um minuto ou leve a tua voz."
+			},
+			{
+				"question": "Posso fazer um GIF de um vídeo que já tenho?",
+				"answer": "Podes. Abre o MP4 ou o MOV no Grip e exporta-o como GIF."
+			},
+			{
+				"question": "Porque é que o meu GIF saiu com menos de 720p?",
+				"answer": "Teve de ser, para ficar abaixo do limite. O Grip encolhe a imagem e não mexe na taxa de fotogramas nem nas cores. Corta uns segundos, e ela cresce."
+			},
+			{
+				"question": "É grátis, e funciona no meu Mac?",
+				"answer": "É grátis, também para trabalho. Funciona se o teu Mac tiver Apple silicon e o macOS 15 ou posterior."
+			}
+		],
+		"related": [
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif",
+			"guides/mac-screen-recorders-that-make-gifs"
+		],
+		"audiences": ["open-source-maintainers", "developers", "docs-writers", "designers"],
+		"others": ["export"]
+	},
+	"share-links": {
+		"title": "Um link que a tua equipa pode comentar",
+		"description": "Envia uma gravação do teu Mac como link. As pessoas veem o vídeo no browser e deixam comentários no segundo exato, sem precisarem de conta.",
+		"lede": "“Lá para o meio, a coisa azul.” Foi este o feedback que recebeste sobre um ficheiro de nove minutos. Da próxima vez, clica em “Link” quando parares de gravar. Assim que o vídeo está feito, tens o endereço no clipboard, e podes colá-lo com o envio ainda a meio. Quem o abrir pode deixar um comentário no segundo exato, e em cima da coisa azul.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Como enviar um link",
+				"body": [
+					{
+						"steps": [
+							"Termina a gravação e clica em “Link” no pequeno cartão que aparece no fim.",
+							"Da primeira vez, inicia sessão no browser. Usas o Google ou um código enviado por email, por isso não há mais uma palavra-passe.",
+							"Cola o link. Se alguém o abrir cedo demais, a página mostra em que ponto vai o envio.",
+							"Abre a página mais tarde e lê o que escreveram."
+						]
+					},
+					{
+						"list": [
+							"**No editor** é “Partilhar” e depois “Criar link”. É aí que escolhes entre “Qualquer pessoa com o link” e “Link privado”.",
+							"**Um link privado** é para a tua equipa e para as pessoas a quem enviares o endereço exato. O primeiro link de uma gravação é do outro tipo, a não ser que escolhas “Link privado” no editor. Depois disso, um novo link de vídeo é tão privado como o mais recente que o projeto ainda tem, também a partir do cartão. Se já não houver nenhum, ou se o envio do link mais recente tiver falhado, o Grip guia-se pelo que veio por último: um link que criaste, mesmo que fosse do próprio projeto, ou uma escolha em “Visibilidade”. “Partilhar” mostra que tipo vais ter antes de criares o link. Se mais tarde tornares um link privado, ele recebe um endereço novo, e o antigo deixa de funcionar.",
+							"**Ficaste sem Wi-Fi?** O envio continua onde parou, mesmo que feches o Grip entretanto.",
+							"**Para enviar o próprio projeto**, usa o separador Projeto em “Partilhar”. A outra pessoa precisa do Grip. Recebe também a gravação em bruto: o que cortaste, o que está [por baixo de uma máscara](features/video-blur) e as teclas em que carregaste, exceto nos campos de palavra-passe."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "A quem dá jeito",
+				"body": [
+					{
+						"list": [
+							"[**Designers**](for/designers). “O espaçamento está mal.” O comentário está nos 0:42, na borda esquerda do cartão do preço, por isso não tens de responder a perguntar onde.",
+							"[**Equipas remotas**](for/remote-teams). O freelancer está nove horas à frente e não entra em nenhuma das tuas ferramentas. Vê o vídeo ao pequeno-almoço e deixa dois comentários, e ninguém teve de o convidar.",
+							"[**Product managers**](for/product-managers). O ticket do mês passado ainda aponta para o bug. Pedes ao teu agente que [grave a correção](features/agent-demos) na app web e a ponha atrás desse mesmo link. Agora o ticket antigo mostra o vídeo novo.",
+							"[**Quem vende**](for/sales). Enviaste a visita guiada na quinta-feira, e na sexta tem quatro visualizações. As da tua própria equipa não contam, por isso há alguém do outro lado a ver.",
+							"[**Equipas que não podem enviar nada para fora**](for/privacy-first-teams). A maior parte das tuas gravações nunca sai do Mac. Esta pode sair, por isso crias um link privado no editor. Até esse clique, nada tinha ido para lado nenhum."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Como funciona por dentro",
+				"body": [
+					"O Grip faz primeiro o MP4 e pede um endereço para ele a bestboy.dev. Copia o endereço, e só então começa a enviar. O que faz a partilha de um vídeo parecer lenta é esperar pelo envio, por isso aqui o link vem primeiro.",
+					"O que é enviado é o vídeo com o título e o nome do ficheiro, a duração e o tamanho, e um fotograma para a pré-visualização. Uma demo que o teu agente gravou leva também os capítulos e um GIF. A transcrição fica no teu Mac.",
+					"Os links são grátis enquanto o Grip estiver em acesso antecipado. Tens 25 envios por mês, até 2 GB cada um, e um link dura 90 dias. Um projeto partilhado conta como um envio. As visualizações e os comentários não têm limite.",
+					"O Grip não mostra nenhum contador para os 25. Deixámo-lo de fora para que ninguém fique a pensar se uma gravação merece ser partilhada. Se os gastares todos, os teus links continuam a funcionar, e o Grip diz-te em que data podes voltar a enviar.",
+					"Um link não tem palavra-passe, e as visualizações são um número sem nomes. O editor mostra quantos comentários há, mas é na página que os lês. E, se fores tu a mudar o vídeo, “Novo link” dá-te um endereço novo. Só um agente consegue pôr um vídeo novo atrás do antigo."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "A outra pessoa tem de criar conta?",
+				"answer": "Não tem, nem para ver nem para comentar. Só tu é que inicias sessão."
+			},
+			{
+				"question": "Posso voltar atrás com um link?",
+				"answer": "Podes. Abre “Partilhar” no editor e clica em “Apagar link”."
+			},
+			{
+				"question": "E se eu precisar do link durante mais de 90 dias?",
+				"answer": "A gravação continua no teu Mac, por isso podes criar um link novo a partir dela. Para uma coisa que tem de ficar no ar durante anos, exporta o ficheiro e põe-no no teu próprio site."
+			},
+			{
+				"question": "Posso partilhar sem enviar nada para a internet?",
+				"answer": "Podes. “Copiar”, no cartão, põe no clipboard um MP4 [com menos de 20 MB](features/file-size), para colares onde quiseres."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"guides/screen-recorders-with-share-links",
+			"use/send-a-private-link"
+		],
+		"audiences": ["designers", "remote-teams", "product-managers", "sales", "privacy-first-teams"],
+		"others": ["links"]
+	},
+	"private-by-design": {
+		"title": "O que fica no teu Mac e o que não fica",
+		"description": "Um gravador de ecrã offline para Mac, sem conta para gravar nem editar. Vê o que vai para a internet e quando, e como se desativa a telemetria.",
+		"lede": "A equipa de segurança quer saber para onde vão as gravações, e de preferência numa linha. Aqui está ela: ficam no Mac que as fez até alguém partilhar uma. O Grip grava, edita, escreve as legendas e remove o fundo ali mesmo. Vai à internet por mais meia dúzia de coisas, e estão todas na tabela aqui em baixo.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "O que desativar",
+				"body": [
+					{
+						"steps": [
+							"Carrega em `⌘,` no Grip para abrir as Definições.",
+							"Desativa “Partilhar estatísticas de utilização”.",
+							"Não inicies sessão. Só precisas disso para os links."
+						]
+					},
+					{
+						"list": [
+							"**Para nunca enviar uma única contagem**, define `DO_NOT_TRACK=1` antes de o Grip abrir pela primeira vez. As estatísticas estão ativadas até dizeres que não.",
+							"**Uma linha no perfil da tua shell** só funciona quando abres o Grip a partir dessa shell. Se o abres na Dock, define a variável para toda a sessão do macOS ou usa o interruptor.",
+							"**As legendas precisam de um download.** O modelo de transcrição tem cerca de 670 MB e vem da primeira vez que pedes uma transcrição. Depois disso, as legendas funcionam num avião."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "A quem dá jeito",
+				"body": [
+					{
+						"list": [
+							"[**Equipas que não podem enviar nada para fora**](for/privacy-first-teams). Distribuis 40 Macs e não queres abrir as Definições em cada um. Define `DO_NOT_TRACK=1` para a sessão do macOS quando os preparares, e nenhum deles envia estatísticas de utilização.",
+							"[**Programadores**](for/developers). Não tens de acreditar no que uma página web diz sobre isto. O código está [no GitHub](https://github.com/bestboystudio/grip), e `electron/usage.ts` é o ficheiro que envia as estatísticas. Começa por aí.",
+							"[**Equipas de apoio**](for/support). A gravação mostra a morada de um cliente. [Tapas a morada](features/video-blur) e cortas o vídeo no teu portátil, e não há cópia na nuvem para juntar à lista de sítios onde estão os dados dele.",
+							"[**Professores**](for/teachers). Gravas a ficha de exercícios e pões o ficheiro na drive da escola. São 28 alunos que não criam mais uma conta, e tu também não."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "O que vai para a internet e quando",
+				"body": [
+					{
+						"table": {
+							"head": ["O quê", "Quando", "Para onde"],
+							"rows": [
+								["As verificações de atualizações, com um ID aleatório, e os downloads", "Quando o Grip abre e depois mais ou menos de quatro em quatro horas", "`github.com`"],
+								["O modelo de transcrição", "Uma vez, na primeira transcrição pedida por ti ou pelo teu agente", "`huggingface.co`"],
+								["As estatísticas de utilização", "À medida que usas o Grip, a não ser que as tenhas desativado", "`bestboy.dev`"],
+								["A tua conta", "Quando inicias ou terminas sessão, e de cada vez que abres uma gravação no editor com sessão iniciada", "`bestboy.dev`"],
+								["Um vídeo ou projeto que partilhas, com o título e um fotograma", "Quando tu ou o teu agente criam o link. Um envio interrompido continua quando o Grip volta a abrir", "`bestboy.dev`"],
+								["As mudanças num link, as visualizações e o número de comentários dele", "Quando mudas quem pode ver, apagas o link ou abres “Partilhar”", "`bestboy.dev`"],
+								["Os comentários num link", "Quando o teu agente os lê ou lhes responde", "`bestboy.dev`"],
+								["Um projeto que alguém te enviou", "Quando abres o link dessa pessoa no Grip", "O endereço que está no link"],
+								["Uma página que o teu agente grava", "Enquanto a grava", "Essa página"]
+							]
+						}
+					},
+					"As estatísticas de utilização são contagens. Uma diz que uma gravação acabou, quanto tempo durou e se a câmara estava ligada. Outra diz que exportaste um GIF. Contam também os dias em que usas o Grip e os passos da configuração inicial a que chegaste. Vão com a versão do Grip e do macOS, e com a tua conta se tiveres sessão iniciada, ou com um ID aleatório se não tiveres. Os nomes dos ficheiros, os caminhos e o que está na imagem não vão.",
+					"Quando as desativas, uma última contagem diz isso mesmo, sem ID, e o ID é apagado.",
+					"Não há interruptor para as atualizações, e o `DO_NOT_TRACK` não as impede. Mais vale dizermos-te aqui do que descobrires isso num registo da firewall.",
+					"Os relatórios de falhas ficam numa pasta no teu Mac, e o Grip nunca os envia. Se ligares um agente, ele fala com o Grip no teu Mac. O que a app do agente envia à empresa que a faz é entre ti e essa empresa."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Posso usar o Grip sem internet nenhuma?",
+				"answer": "Podes, para gravar, editar e exportar. Se quiseres legendas, descarrega o modelo de transcrição enquanto tens ligação. Os links precisam de internet, claro."
+			},
+			{
+				"question": "Onde estão exatamente os meus ficheiros?",
+				"answer": "As gravações estão em `~/Movies/Grip`. O Grip guarda também as tuas últimas cem capturas de ecrã numa pasta só dele, em Application Support, e os originais daquelas em que desenhaste."
+			},
+			{
+				"question": "E um vídeo que já partilhei?",
+				"answer": "Está em bestboy.dev, e o link funciona durante 90 dias ou até o apagares. Se partilhaste o projeto, a gravação em bruto foi com ele. A página dos [links de partilha](features/share-links) tem os pormenores."
+			},
+			{
+				"question": "Remover o fundo usa algum servidor?",
+				"answer": "Não usa. O macOS sabe encontrar uma pessoa numa imagem sozinho, e o Grip aproveita isso."
+			},
+			{
+				"question": "Em que Macs funciona?",
+				"answer": "Em Macs com Apple silicon e macOS 15 ou posterior. É grátis e open source."
+			}
+		],
+		"related": [
+			"use/record-what-cannot-leave",
+			"guides/screen-recorders-that-keep-video-on-your-mac",
+			"glossary/on-device"
+		],
+		"audiences": ["privacy-first-teams", "developers", "support", "teachers"],
+		"others": ["storage"]
+	}
+}

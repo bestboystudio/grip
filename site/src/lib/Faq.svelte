@@ -1,11 +1,19 @@
 <!-- The questions: a sticky heading that points to GitHub for the rest, and each question opening to its answer. -->
 <script lang="ts">
+	import { page } from '$app/state';
 	import BeatLabel, { type Beat } from './BeatLabel.svelte';
 	import { GITHUB_URL } from './links.ts';
+	import { joined } from './locale.ts';
 
-	type Props = { beat: Beat; faqs: readonly Readonly<{ question: string; answer: string }>[] };
+	type Props = {
+		beat: Beat;
+		faqs: readonly Readonly<{ question: string; answer: string }>[];
+		title: string;
+		another: string;
+		ask: string;
+	};
 
-	let { beat, faqs }: Props = $props();
+	let { beat, faqs, title, another, ask }: Props = $props();
 
 	const pad = (value: number): string => String(value).padStart(2, '0');
 </script>
@@ -15,9 +23,9 @@
 		<BeatLabel {...beat} />
 		<div class="faq">
 			<div class="faq-intro rise">
-				<h2 id="faq-title">Good questions.</h2>
+				<h2 id="faq-title">{title}</h2>
 				<p>
-					Another question? <a href="{GITHUB_URL}/issues">Ask on GitHub</a>
+					{joined(page.data.ui.lang, [another, ''])}<a href="{GITHUB_URL}/issues">{ask}</a>
 				</p>
 			</div>
 			<div class="answers rise">

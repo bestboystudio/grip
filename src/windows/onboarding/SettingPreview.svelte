@@ -9,6 +9,7 @@
   import Countdown, { burst, pop } from '../area/Countdown.svelte'
   import Widget from '../widget/Widget.svelte'
   import type { Settings } from '../recorder/shell.svelte.ts'
+  import { t } from '../../shared/i18n.ts'
   import { AUTO_STRENGTH, type AutoStrength, type AutoStyle } from '../../shared/project.ts'
 
   /** `style` and `strength`: how auto zoom zooms and how far, for its preview. */
@@ -86,10 +87,7 @@
     {@render app()}
     {#if on}
       <div class="notes" transition:fade={{ duration: 200 }}>
-        <p>
-          Hi, I’m Sam. In the next minute I’ll show you how to share a project with your team. First, open the project and
-          press Share. Pick who can see it, then copy the link. That’s it: they can watch it right away, and leave comments.
-        </p>
+        <p>{t('Hi, I’m Sam. In the next minute I’ll show you how to share a project with your team. First, open the project and press Share. Pick who can see it, then copy the link. That’s it: they can watch it right away, and leave comments.')}</p>
       </div>
     {/if}
   {:else if kind === 'hideDesktopIcons'}

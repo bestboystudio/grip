@@ -1,0 +1,766 @@
+{
+	"x-video-size": {
+		"title": "Xに投稿できる画面録画の長さ",
+		"description": "X（Twitter）に投稿できる動画は、Premiumなしなら140秒、512 MBまで。合う形式と、画面録画を上限に収めて書き出す方法もわかります。",
+		"lede": "Xのヘルプセンターには140秒、開発者向けドキュメントには20分と書いてあります。どちらもPremiumなしのアカウントの話で、容量はどちらも512 MBです。私たちなら、ヘルプセンターに従います。録画を2分20秒までにカットすれば、どちらのページが正しくても収まります。",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "デプロイのダッシュボード。カーソルがDeployボタンへすべっていくと画面がズームし、クリックのあと、ビルドの表示がBuildingからReadyに変わります。",
+			"caption": "5秒の動画で、終わると最初に戻ります。Xでも、1分までの動画なら同じように繰り返します。"
+		},
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Xの上限",
+				"body": [
+					{
+						"table": {
+							"head": [
+								"Premiumなし",
+								"上限"
+							],
+							"rows": [
+								[
+									"長さ",
+									"140秒"
+								],
+								[
+									"容量",
+									"512 MB"
+								],
+								[
+									"映像（Web）",
+									"最大1920 × 1200か1200 × 1900ピクセル"
+								],
+								[
+									"形",
+									"1:2.39から2.39:1"
+								],
+								[
+									"フレームレート（Web）",
+									"最大40 fps"
+								],
+								[
+									"[ビットレート](glossary/bitrate)（Web）",
+									"最大25 Mbps"
+								]
+							],
+							"source": "https://help.x.com/en/using-x/x-videos",
+							"checked": "2026-12-26"
+						}
+					},
+					{
+						"list": [
+							{
+								"text": "**Premiumの場合：**x.comとiOSでは4時間、16 GBまで。Androidでは10分まで。2時間を超えると、映像は720pにする必要があります。",
+								"source": "https://help.x.com/en/using-x/premium-longer-videos",
+								"checked": "2026-12-26"
+							},
+							{
+								"text": "**形式：**Xの開発者向けドキュメントがすすめているのは、[H.264](glossary/h264)のMP4です。",
+								"source": "https://docs.x.com/x-api/media/quickstart/best-practices",
+								"checked": "2026-12-26"
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "pages",
+				"title": "20分と書いてあることもある理由",
+				"body": [
+					"Xには上限についてのページが3つあり、内容が食い違っています。Premiumなしのアカウントについては、こう書いてあります。",
+					{
+						"list": [
+							{
+								"text": "**ヘルプセンター：**140秒、512 MB。",
+								"source": "https://help.x.com/en/using-x/x-videos",
+								"checked": "2026-12-26"
+							},
+							{
+								"text": "**開発者向けドキュメント：**20分、512 MB。",
+								"source": "https://docs.x.com/x-api/media/quickstart/best-practices",
+								"checked": "2026-12-26"
+							},
+							{
+								"text": "**開発者向けの変更履歴（2026年9月1日）：**20分、8 GB。",
+								"source": "https://docs.x.com/changelog",
+								"checked": "2026-12-26"
+							}
+						]
+					},
+					"開発者向けドキュメントには、この上限はXのアプリと同じだとも書いてあります。つまりどれかのページが古いのですが、どれなのかは私たちにもわかりません。ヘルプセンターに書いてあるのは、自分で押すアップロードボタンの話です。私たちなら、こちらに合わせて準備します。もっと長い録画でも、試してみてかまいません。短くカットしたほうも用意しておきましょう。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "上限に収まる動画を書き出す",
+				"body": [
+					{
+						"steps": [
+							"再生ボタンの隣で、全体の長さを確かめます。2:20を超えていたら、いらない部分の両端で`C`を押し、その部分をクリックして`X`を押します。",
+							"プレビューの上のメニューで[形](features/every-format)を選びます。正方形か縦長にすると、横長の録画は左右がはみ出し、画面がカーソルを追いかけます。ほかの方法も2つ、下にあります。",
+							"`⇧⌘E`を押して、MP4、720p、30 fps、H.264にします。",
+							"**場所を選んで保存**を選び、できたファイルを投稿に付けます。"
+						]
+					},
+					"正方形や縦長にする残りの2つは、**切り抜き**の中にあります。まず、そこで形を選びます。**埋める**は、画面の同じ場所を映し続けます。見せたいところに枠をドラッグしてください。**収める**なら画面全体が入り、上下に背景が出ます。その分だけ画面が小さくなるので、文字を読んでほしいところは`Z`でズームします。",
+					"30 fpsは自分で選んでください。Gripは60 fpsから始まり、XのWebでの上限は40 fpsです。",
+					"720pにするのは、Xの開発者向けドキュメントに合わせたからです。Premiumなしだと、[見る人に届くのは720p](https://docs.x.com/x-api/media/quickstart/best-practices)です。それに、縦長の1080pは高さが1920ピクセルあり、表の上限を20ピクセル超えます。「画質」が「SNS」なら、2:20の動画もこの設定で80 MB未満。512 MBのことは忘れて大丈夫です。"
+				]
+			},
+			{
+				"id": "text",
+				"title": "文字が小さくなりすぎるとき",
+				"body": [
+					"Macの画面は720pの動画よりピクセルが多いので、メニューもコードも縮みます。見せたい瞬間に移動し、`Z`を押してそこにズームしてください。次に録るときは、ウインドウだけを録画して、画面の残りは外しておきます。縦長の動画にするなら、先にそのウインドウを細くします。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "動画は自動で再生されますか？",
+				"answer": "はい、再生されます。Xによると、タイムラインでは[動画もGIFも自動で再生されます](https://help.x.com/en/using-x/x-videos)。60秒以下の動画なら、終わるとまた最初から始まります。"
+			},
+			{
+				"question": "代わりにGIFを投稿したほうがいいですか？",
+				"answer": "音のいらない数秒なら、GIFでも大丈夫です。Xが受け付けるGIFは、[Webで15 MB、スマホで5 MBまで](https://help.x.com/en/using-x/posting-gifs-and-pictures)です。Gripの「ループ」は「無限」のままにしてください。1回しか再生しないGIFは、静止画になってしまいます。"
+			},
+			{
+				"question": "10分の録画はどうすればいいですか？",
+				"answer": "いちばんいい2分を投稿して、その下に残りへのリンクを置いてください。[Gripのリンク](features/share-links)が使えるのは90日なので、来年も見つけてほしいものはYouTubeに上げましょう。"
+			}
+		],
+		"related": [
+			"use/post-your-progress",
+			"features/every-format",
+			"guides/linkedin-video-size"
+		],
+		"audiences": [
+			"founders",
+			"creators"
+		]
+	},
+	"linkedin-video-size": {
+		"title": "LinkedInに投稿できる動画のサイズと形式",
+		"description": "LinkedInの動画は、MP4かMOVで15分、5 GBまで。画面録画に合うアスペクト比と、正方形で書き出す手順もわかります。",
+		"lede": "録ったものは、まず間違いなく投稿できます。LinkedInは15分、5 GBまで受け付けて、形もほとんど何でも大丈夫です。送るのはMP4にします。手をかけるなら、音のほうです。LinkedInには音なしで始まる動画もあるので、声の入ったデモには字幕が要ります。",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "captions",
+			"alt": "リリース当日のチェックリスト。ナレーションに合わせて「Changelog, done.」「Demo video, done.」という大きな字幕が1語ずつ出て、項目にチェックが付いていきます。",
+			"caption": "この録画には声が入っています。今、目で読んでいるのがその声です。"
+		},
+		"sections": [
+			{
+				"id": "limits",
+				"title": "LinkedInの条件",
+				"body": [
+					{
+						"table": {
+							"head": [
+								"動画",
+								"条件"
+							],
+							"rows": [
+								[
+									"長さ",
+									"3秒から15分"
+								],
+								[
+									"容量",
+									"75 KBから5 GB"
+								],
+								[
+									"映像",
+									"256 × 144から4096 × 2304ピクセル"
+								],
+								[
+									"形",
+									"1:2.4から2.4:1"
+								],
+								[
+									"フレームレート",
+									"10 fpsから60 fps"
+								],
+								[
+									"[ビットレート](glossary/bitrate)",
+									"192 Kbpsから30 Mbps"
+								]
+							],
+							"source": "https://www.linkedin.com/help/linkedin/answer/a548372",
+							"checked": "2026-12-26"
+						}
+					},
+					"MP4とMOVは、[パソコンからもスマホからも投稿できます](https://www.linkedin.com/help/linkedin/answer/a564109)。ProResは避けてください。アップロードできても、そのあとLinkedInが[処理できない](https://www.linkedin.com/help/linkedin/answer/a548372)ことがあります。"
+				]
+			},
+			{
+				"id": "shape",
+				"title": "正方形、縦長、横長",
+				"body": [
+					"LinkedInのページにあるのは範囲だけで、おすすめの形は書いてありません。画面録画なら、私たちは正方形にします。縦に持ったスマホでは横長の動画の2倍近い高さになり、それでも画面の半分強が一度に見えます。",
+					"その代わり、左右は切れます。録画が正方形の高さいっぱいに広がり、映る場所がカーソルを追いかけます。縦長でも同じで、横長の画面なら3分の1ほどしか見えません。デモに画面全体が必要なら、**切り抜き**をクリックし、1:1を選んで**収める**にします。画面全体が正方形の中に入り、上下に背景が出ます。ただ、スマホで見る文字の大きさは、横長の動画と変わりません。LinkedInは横長も受け付けるので、アスペクト比を「自動」のままにする手もあります。大事なところだけを録画すれば、切れる部分も少なくなります。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "字幕付きの正方形の動画を作る",
+				"body": [
+					{
+						"steps": [
+							"録画を開き、「字幕」タブで**文字起こし**をクリックします（日本語の音声は未対応）。話した言葉が動画に出ます。",
+							"「文字起こし」タブで、ひととおり読みます。間違った言葉は、ダブルクリックして直します。まず見るのは、製品の名前です。",
+							"プレビューの上にあるアスペクト比のメニューで正方形を選び、最後まで再生します。見せたいものが映っていないところでは、`Z`を押してズーム先を決めます。",
+							"`⇧⌘E`を押して、MP4、1080p、H.264にします。",
+							"**場所を選んで保存**を選び、できたファイルを投稿に付けます。"
+						]
+					},
+					"ここでは4Kを使わないでください。Gripの4Kのファイルは30 Mbpsを超えることがあり、LinkedInの上限がちょうどそこです。60 fpsは問題ありません。",
+					"LinkedInは、[文字やロゴを端から離す](https://www.linkedin.com/help/linkedin/answer/a548372)ようにとも書いています。Gripの字幕は、最初から下の端と離れています。自分で入れたタイトルが左右の端に近ければ、内側に動かしてください。"
+				]
+			},
+			{
+				"id": "gif",
+				"title": "GIFを投稿するつもりだったなら",
+				"body": [
+					"LinkedInのGIFは[500フレームまで](https://www.linkedin.com/help/linkedin/answer/a564109)です。GripのGIFは、変えなければ15 fpsなので、33秒で上限に着きます。音もありません。私たちなら、MP4を投稿します。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "そもそも、音は聞いてもらえますか？",
+				"answer": "見る人が音をオンにすれば、聞いてもらえます。LinkedInによると、スクロールしている間は[音なしで始まる動画もあります](https://www.linkedin.com/help/linkedin/answer/a565326)。音があってもなくても伝わる動画の作り方は、[こちらのページ](use/video-that-works-on-mute)にあります。"
+			},
+			{
+				"question": "QuickTimeのファイルをそのまま使えますか？",
+				"answer": "はい、使えます。.movはLinkedInのリストに入っているので、`⇧⌘5`で録ったものが気に入っているなら、それをアップロードしてください。字幕を付けたり正方形にしたりするには、エディタが必要です。Gripで`⌘I`を押して、ファイルを選んでください。"
+			},
+			{
+				"question": "15分より長いときは？",
+				"answer": "1本のままでは投稿できません。フィード用に2分の動画を作り、長いほうはYouTubeに上げて、投稿にリンクを付けてください。"
+			}
+		],
+		"related": [
+			"use/video-that-works-on-mute",
+			"guides/x-video-size",
+			"features/every-format"
+		],
+		"audiences": [
+			"founders",
+			"sales"
+		]
+	},
+	"youtube-export-settings": {
+		"title": "画面録画をYouTube向けに書き出す設定",
+		"description": "画面録画をYouTubeに上げるなら、MP4、H.264、1440p、60 fps。チュートリアルに合う解像度と、Macの画面録画をアップロードする手順もわかります。",
+		"lede": "MP4、H.264、1440p、60 fps、容量の上限はなし。画面録画ならこれで全部で、Gripでは1440p以外が最初から選ばれています。チュートリアルが15分を超えるなら、やることがもう1つ。それは書き出しのメニューではなく、YouTubeのアカウントにあります。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "YouTubeがすすめる設定",
+				"body": [
+					{
+						"table": {
+							"head": [
+								"設定",
+								"YouTubeのおすすめ"
+							],
+							"rows": [
+								[
+									"ファイル",
+									"MP4"
+								],
+								[
+									"コーデック",
+									"H.264"
+								],
+								[
+									"フレームレート",
+									"録画したときのまま"
+								],
+								[
+									"[ビットレート](glossary/bitrate)（1080p、24から30 fps）",
+									"8 Mbps"
+								],
+								[
+									"ビットレート（1080p、48から60 fps）",
+									"12 Mbps"
+								]
+							],
+							"source": "https://support.google.com/youtube/answer/1722171?hl=en",
+							"checked": "2026-12-26"
+						}
+					},
+					{
+						"list": [
+							{
+								"text": "**長さ：**アカウントを確認するまでは、15分まで。",
+								"source": "https://support.google.com/youtube/answer/71673?hl=en",
+								"checked": "2026-12-26"
+							},
+							{
+								"text": "**確認したあと：**12時間か256 GBの、先に達したほうまで。",
+								"source": "https://support.google.com/youtube/answer/71673?hl=en",
+								"checked": "2026-12-26"
+							},
+							{
+								"text": "**形：**パソコンでは16:9が標準です。ほかの形には、プレーヤーのほうが合わせます。",
+								"source": "https://support.google.com/youtube/answer/6375112?hl=en",
+								"checked": "2026-12-26"
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Macの標準機能で録ったなら",
+				"body": [
+					"`⇧⌘5`で録ると.movになり、.movは[YouTubeのリスト](https://support.google.com/youtube/troubleshooter/2888402?hl=en)に入っています。うまく録れていて、カットもズームも要らないなら、そのままアップロードしてください。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Gripの設定",
+				"body": [
+					{
+						"steps": [
+							"プレビューの上にある、アスペクト比のメニューを見ます。「自動」のままにします。横長を選びたいときは、先に次の項目を読んでください。",
+							"`⇧⌘E`を押して、MP4、1440p、60 fps、H.264にします。",
+							"「画質」は「SNS」、「容量の上限」は「なし」のままにします。",
+							"**場所を選んで保存**を選び、できたファイルをYouTube Studioでアップロードします。Gripは、アップロードまではしません。"
+						]
+					},
+					"1080pより1440pを選ぶのは、小さな文字のためです。Retinaディスプレイのピクセルはどちらよりも多く、1440pのほうがたくさん残せます。録った画面がそれだけ大きければ、4Kにしてください。",
+					"「SNS」という名前は、チュートリアルには合わない気がします。でも、中身には余裕があります。60 fpsの1080pなら14 Mbpsまで使えて、YouTubeのおすすめは12 Mbpsです。次からは`⌘E`を押すだけで、同じ書き出しを繰り返せます。"
+				]
+			},
+			{
+				"id": "bars",
+				"title": "左右に出る帯",
+				"body": [
+					"MacBookの画面は、16:9より少しだけ縦に長い形です。横長を選ぶと、Gripはその左右に背景を出します。YouTubeは、[動画に帯を入れないように](https://support.google.com/youtube/answer/6375112?hl=en)と書いています。ほかの形には、プレーヤーが自分で合わせるからです。だから「自動」を使いましょう。または、**切り抜き**をクリックし、16:9を選んで**埋める**にします。画面の高さが、ほんの少しだけ切れます。",
+					{
+						"media": "formats",
+						"alt": "1つのチャットアプリの録画を、横長、正方形、縦長で並べています。横長にはアプリ全体が映り、ほかの2つでは画面がカーソルについていきます。",
+						"caption": "左は普通のYouTube動画に。ほかの2つを上げると、Shortsになります。"
+					},
+					"正方形と縦長では、別のことが起きます。横長の録画は左右がはみ出し、画面がカーソルを追いかけます。それに、3分までの正方形か縦長の動画は、YouTubeでは[Shortsになります](https://support.google.com/youtube/answer/15424877?hl=en)。",
+					"Shortsに画面全体を入れるには、**切り抜き**をクリックし、9:16を選んで**収める**にします。画面は動画の高さの3分の1ほどになり、小さな文字はスマホでは読みにくくなります。"
+				]
+			},
+			{
+				"id": "long",
+				"title": "15分を超えるチュートリアル",
+				"body": [
+					"アップロードする前に、アカウントを確認します。YouTubeから[SMSか電話でコードが届く](https://support.google.com/youtube/answer/171664?hl=en)ので、それを入力すれば、長い動画も上げられます。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "YouTubeには、H.264とHEVCのどちらがいいですか？",
+				"answer": "H.264です。YouTubeはどちらも受け付けますが、おすすめの設定にあるのは[H.264](glossary/h264)です。"
+			},
+			{
+				"question": "チュートリアルを4Kにする意味はありますか？",
+				"answer": "4Kか5Kの画面を録ったなら、あります。ファイルは1440pの2倍より大きくなることもあり、その分アップロードに時間がかかります。"
+			},
+			{
+				"question": "見る人が消せる字幕は、どうやって付けますか？",
+				"answer": "「字幕」タブで**文字起こし**をクリックし（日本語の音声は未対応）、「文字起こし」タブで[SRT](glossary/srt)をクリックします。YouTube Studioでは「字幕」を開いて、[そのファイルをアップロード](https://support.google.com/youtube/answer/2734796?hl=en)してください。書き出す前に「字幕を表示」をオフにしないと、同じ言葉が二重に出ます。"
+			}
+		],
+		"related": [
+			"glossary/h264",
+			"guides/shorts-reels-tiktok-size"
+		],
+		"audiences": [
+			"creators",
+			"teachers"
+		]
+	},
+	"shorts-reels-tiktok-size": {
+		"title": "Shorts、Reels、TikTokに合う動画のサイズ",
+		"description": "Shorts、Reels、TikTokに合うのは、縦長9:16の1080 × 1920。YouTube Shortsの長さは3分までです。書き出し1回で、3つとも投稿できます。",
+		"lede": "1080 × 1920ピクセルで3分未満にすれば、3つとも同じファイルを受け付けます。3分はYouTubeの決まりで、ほかの2つはもっと長くても大丈夫です。だから、書き出すのは1回だけ。本当に考えるのは、横長の画面のどこを、その細い枠に入れるかです。",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "formats",
+			"alt": "同じチャットアプリの録画を、横長、正方形、縦長で並べています。縦長に映っているのはスレッドだけで、返信を書いて送る間、画面がカーソルについていきます。",
+			"caption": "右が9:16です。アプリの残りの部分も、枠の外で録画に残っています。"
+		},
+		"sections": [
+			{
+				"id": "limits",
+				"title": "それぞれの上限",
+				"body": [
+					{
+						"facts": [
+							{
+								"label": "YouTube Shorts",
+								"value": "3分まで、正方形か縦長、[最大1080p](https://support.google.com/youtube/answer/10059070?hl=en)",
+								"source": "https://support.google.com/youtube/answer/12779649?hl=en",
+								"checked": "2026-12-26"
+							},
+							{
+								"label": "Instagram Reelsの形",
+								"value": "1.91:1から9:16、720ピクセル以上、30 fps以上",
+								"source": "https://help.instagram.com/1038071743007909",
+								"checked": "2026-12-26"
+							},
+							{
+								"label": "Instagram Reelsの長さ",
+								"value": "20分まで",
+								"source": "https://help.instagram.com/225190788256708",
+								"checked": "2026-12-26"
+							},
+							{
+								"label": "TikTok",
+								"value": "アップロードは60分まで、アプリでの録画は10分まで",
+								"source": "https://www.tiktok.com/support/faq_detail?id=7581821547946580492",
+								"checked": "2026-12-26"
+							}
+						]
+					},
+					"ほかのアプリに投稿してもらうなら、もっと小さい数字になります。",
+					{
+						"list": [
+							{
+								"text": "**アプリからのReels：**3秒から15分、300 MBまで。",
+								"source": "https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media.md",
+								"checked": "2026-12-26"
+							},
+							{
+								"text": "**アプリからのTikTok：**10分、4 GBまで。3分までのアカウントもあります。",
+								"source": "https://developers.tiktok.com/docs/en/content-posting-api-media-requirements",
+								"checked": "2026-12-26"
+							}
+						]
+					},
+					"この2つは、開発者向けドキュメントの数字です。自分でアップロードするなら、ヘルプページの数字に従ってください。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "縦長のファイルを書き出す",
+				"body": [
+					{
+						"steps": [
+							"録画を開き、プレビューの上にあるアスペクト比のメニューで縦長を選びます。",
+							"最後まで再生します。見えるのは横長の画面の3分の1ほどで、映る場所がカーソルを追いかけます。違うところが映っていたら、`Z`を押してズーム先を決めます。",
+							"再生ボタンの隣にある全体の長さが、3:00未満なのを確かめます。",
+							"`⇧⌘E`を押して、MP4、1080p、30 fps、H.264にします。この形の1080pは、幅1080、高さ1920のことです。",
+							"**場所を選んで保存**を選び、同じファイルを3回アップロードします。"
+						]
+					},
+					"3分の1では足りないなら、画面の一部だけを録画します。細いウインドウか、比率を9:16に固定した範囲です。それなら、ほとんど何もはみ出しません。もう録ってある動画では、映す場所を固定できます。**切り抜き**をクリックし、9:16を選んで**埋める**にしてから、見せたいところに枠をドラッグします。",
+					"「埋める」の隣の**収める**なら、画面全体が入ります。画面は動画の高さの3分の1ほどになって真ん中に入り、上下に背景が出ます。スマホでは小さな文字が読みにくいので、大事なところで`Z`を押します。カメラをオンにして録ったなら、[画面分割](features/camera-layouts)でも画面全体が見えます。顔は、その上か下に並びます。",
+					"30 fpsにするのは、さっきの300 MBのためです。「画質」が「SNS」なら、3分の動画は30 fpsで220 MB未満。60 fpsだと、300 MBを超えることがあります。"
+				]
+			},
+			{
+				"id": "after",
+				"title": "投稿する前に",
+				"body": [
+					{
+						"list": [
+							{
+								"text": "**音楽。**1分を超えるShortsに著作権の申し立てが付くと、どの国でもブロックされます。録画中に何が流れていたか、思い出してください。",
+								"source": "https://support.google.com/youtube/answer/15424877?hl=en",
+								"checked": "2026-12-26"
+							},
+							{
+								"text": "**余分な数秒。**TikTokのWebサイトは、動画をまるごと投稿します。TikTokで短くするにはスマホのアプリが必要なので、先にトリムしておきましょう。",
+								"source": "https://www.tiktok.com/support/faq_detail?id=7581826684085606968",
+								"checked": "2026-12-26"
+							}
+						]
+					},
+					"縦長の動画では、字幕が横長の動画より高い位置に出ます。3つのアプリはどれも、画面の下のほうにボタンや文字を重ねるからです。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "正方形の動画もShortsになりますか？",
+				"answer": "はい、3分以下ならなります。YouTubeは、[正方形と縦長](https://support.google.com/youtube/answer/12779649?hl=en)のどちらもShortsとして扱います。"
+			},
+			{
+				"question": "4Kで書き出したほうがいいですか？",
+				"answer": "いいえ、その必要はありません。Shortsは1080pまでで、縦長の4Kは幅が2160ピクセルあります。[Instagramの開発者向けドキュメント](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media.md)では、1920ピクセルまでです。"
+			},
+			{
+				"question": "動画が5分あるときは？",
+				"answer": "ReelsとTikTokには、そのまま投稿できます。YouTubeでは、普通の動画になります。Shortsにしたいなら、先に待ち時間をカットするか、[速くして](features/speed)ください。"
+			}
+		],
+		"related": [
+			"guides/how-to-make-a-vertical-screen-recording-on-mac",
+			"use/one-take-every-feed",
+			"glossary/aspect-ratio"
+		],
+		"audiences": [
+			"creators",
+			"founders"
+		]
+	},
+	"product-hunt-gallery-size": {
+		"title": "Product Huntのギャラリー画像のサイズ",
+		"description": "Product Huntのギャラリー画像は1270 × 760、サムネイルは240 × 240で2 MBまで。GIFのサムネイルの作り方と、動画の載せ方もわかります。",
+		"lede": "Product Huntのページに必要な画像は2種類です。1270 × 760ピクセルのギャラリー画像と、240 × 240の正方形のサムネイル。ギャラリーには、3枚以上がすすめられています。サムネイルは動かせますが、2 MB以下にしないといけません。動画は、アップロードしません。リンクを貼り付けます。",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "screenshot-background",
+			"alt": "Gripのエディタで開いた、週間カレンダーのスクリーンショット。カーソルが壁紙の上を動き、クリックした1枚がカレンダーの後ろに残ります。そのあと角が丸くなり、影が付きます。",
+			"caption": "壁紙を付けると、撮った画像より大きくなります。サイズを合わせる設定は、下にあります。"
+		},
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Product Huntの条件",
+				"body": [
+					{
+						"table": {
+							"head": [
+								"対象",
+								"サイズ",
+								"必要かどうか"
+							],
+							"rows": [
+								[
+									"ギャラリー画像",
+									"1270 × 760ピクセル",
+									"1枚以上"
+								],
+								[
+									"ロゴ（サムネイル）",
+									"240 × 240ピクセル、JPGかPNGかGIF、2 MBまで",
+									"必須"
+								],
+								[
+									"動画かデモ",
+									"リンク",
+									"任意（推奨）"
+								]
+							],
+							"source": "https://help.producthunt.com/en/articles/17834537-4-build-your-product-page",
+							"checked": "2026-12-26"
+						}
+					},
+					"ギャラリー画像の容量も、どの動画サイトなら受け付けるかも、このページには書いてありません。入力した内容は下書きとして保存されます。何日か前に全部入れて、そこで見え方を確かめておきましょう。"
+				]
+			},
+			{
+				"id": "gallery",
+				"title": "1270 × 760のギャラリー画像",
+				"body": [
+					"macOSだけでもできます。この形より少し縦に長いスクショを`⇧⌘4`で撮り、「プレビュー」で開きます。「ツール > サイズを調整」を選んで、[幅を入力](https://support.apple.com/guide/preview/prvw2015/mac)します。それから、高さを760に切り抜きます。",
+					"Gripでは、撮る前にサイズを決めます。",
+					{
+						"steps": [
+							"製品の画面を開き、Gripのショートカットを押して、[範囲](features/exact-area)をドラッグで囲みます。",
+							"その下の2つの欄に1270と760を入力し、枠を好きな場所に動かします。",
+							"`⌘C`を押してから、そのあとに出る小さなカードで**デスクトップに保存**をクリックします。"
+						]
+					},
+					"Retinaディスプレイでは、この枠に入るのは、思っていた広さの4分の1です。Gripは実際のピクセルを数えるからです。アプリが入りきらなければ、2540と1520を入力してください。形は同じで、大きさは2倍。「プレビュー」で1270まで縮められます。",
+					"[壁紙](features/screenshot-editor)を付けるなら、アスペクト比のメニューで「カスタム」を選び、16.7 : 10と入力します。画像は大きくなりますが、ギャラリーの形のままです。"
+				]
+			},
+			{
+				"id": "thumbnail",
+				"title": "動くサムネイル",
+				"body": [
+					"GIFのロゴが動くのは、[誰かがカーソルを合わせたときだけ](https://help.producthunt.com/en/articles/17834537-4-build-your-product-page)です。それまでは最初のフレームが出ているので、空っぽの画面ではなく、ロゴから始めましょう。",
+					"Gripでは、録画する前に、範囲の比率を1:1に固定します。横長の録画を正方形にすると、左右が切れます。「切り抜き」の**収める**なら全部残りますが、240ピクセルでは誰にも読めません。それから、480pのGIFで書き出します。Gripで作れるいちばん小さなGIFで、求められているサイズの2倍です。長さは2、3秒にして、2 MB以下かどうかをFinderで確かめてください。Gripのメニューにある容量の上限は、いちばん小さくて5 MBだからです。"
+				]
+			},
+			{
+				"id": "video",
+				"title": "動画",
+				"body": [
+					"Product Huntのアドバイスに、うれしい一文がありました。",
+					{
+						"list": [
+							{
+								"text": "「自分の声を入れたシンプルな画面録画は、大きな予算をかけた予告編より力を発揮することがあります。」",
+								"source": "https://help.producthunt.com/en/articles/17834537-4-build-your-product-page",
+								"checked": "2026-12-26"
+							}
+						]
+					},
+					"ずっと置いておける場所に上げてから、リンクを貼り付けます。ここにGripのリンクは使わないでください。Gripのリンクは[90日で切れます](features/share-links)が、公開したページはそのあとも残ります。動画で何を話すかは、[別のページ](use/launch-video)にまとめました。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "ギャラリー画像はGIFでもいいですか？",
+				"answer": "はい、GIFでも大丈夫です。Product Huntは、[大事な瞬間を見せる短いGIF](https://help.producthunt.com/en/articles/17834537-4-build-your-product-page)が合うと書いています。アスペクト比を「カスタム」の16.7 : 10にして、720pで書き出してください。1202 × 720くらいになります。"
+			},
+			{
+				"question": "サムネイルとロゴは同じものですか？",
+				"answer": "はい、同じ1枚の画像です。Product Huntのヘルプページでは、ロゴと呼ばれています。"
+			},
+			{
+				"question": "同じ画像をXにも投稿できますか？",
+				"answer": "はい、投稿できます。Xは[5 MBまでのPNG](https://docs.x.com/x-api/media/quickstart/best-practices)を受け付けます。動画はXではファイルのまま上げるので、[Xの上限](guides/x-video-size)も見ておいてください。"
+			}
+		],
+		"related": [
+			"use/launch-video",
+			"features/screenshot-editor",
+			"guides/x-video-size"
+		],
+		"audiences": [
+			"founders",
+			"open-source-maintainers"
+		]
+	},
+	"app-store-preview-size": {
+		"title": "App StoreのAppプレビューのサイズ",
+		"description": "App StoreのAppプレビュー動画のサイズを、iPhone、iPad、Macごとにまとめました。最近のiPhoneは886 × 1920です。録画を合わせる方法も。",
+		"lede": "最近のiPhone用は886 × 1920ピクセルですが、このサイズで録画できるiPhoneはありません。だから、iPhoneで録ったままのファイルは合わず、Gripのファイルも合いません。最後に、コマンド1つでサイズを変えます。Macのアプリはもっと簡単で、1920 × 1080。書き出しのメニューからそのまま作れます。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Appleが受け付けるサイズ",
+				"body": [
+					{
+						"table": {
+							"head": [
+								"デバイス",
+								"縦向き",
+								"横向き"
+							],
+							"rows": [
+								[
+									"Face IDかDynamic IslandのあるiPhone",
+									"886 × 1920",
+									"1920 × 886"
+								],
+								[
+									"iPhone 8 Plus、7 Plus",
+									"1080 × 1920",
+									"1920 × 1080"
+								],
+								[
+									"iPhone 8、SE（第2、第3世代）",
+									"750 × 1334",
+									"1334 × 750"
+								],
+								[
+									"iPad（13インチ）",
+									"1200 × 1600",
+									"1600 × 1200"
+								],
+								[
+									"Mac",
+									"不可",
+									"1920 × 1080"
+								]
+							],
+							"source": "https://developer.apple.com/help/app-store-connect/reference/app-information/app-preview-specifications",
+							"checked": "2026-12-26"
+						}
+					},
+					{
+						"list": [
+							{
+								"text": "**長さ：**15秒から30秒。",
+								"source": "https://developer.apple.com/help/app-store-connect/reference/app-information/app-preview-specifications",
+								"checked": "2026-12-26"
+							},
+							{
+								"text": "**ファイル：**500 MBまで。H.264の.mov、.m4v、.mp4のどれか。",
+								"source": "https://developer.apple.com/help/app-store-connect/reference/app-information/app-preview-specifications",
+								"checked": "2026-12-26"
+							},
+							{
+								"text": "**フレームレート：**最大30 fps。",
+								"source": "https://developer.apple.com/help/app-store-connect/reference/app-information/app-preview-specifications",
+								"checked": "2026-12-26"
+							},
+							{
+								"text": "**本数：**デバイスのサイズと言語ごとに3本。",
+								"source": "https://developer.apple.com/help/app-store-connect/reference/app-information/app-preview-specifications",
+								"checked": "2026-12-26"
+							}
+						]
+					},
+					"Apple TVとVision Proのサイズも、同じページにあります。"
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Macにあるアプリで作る",
+				"body": [
+					"Appleのアプリだけでも作れます。iPhoneをつないでQuickTime Playerで録画し、iMovieで[「ファイル > 新規アプリケーションプレビュー」](https://support.apple.com/guide/imovie/create-an-app-preview-movd5d987b5d/mac)を選びます。できあがったら、[「共有 > プレビュー」](https://support.apple.com/guide/imovie/export-an-app-preview-mov2a7eb8a27/mac)を選びます。どのサイズで出てくるかはAppleのページに書いてないので、できたファイルを表と見比べてください。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Gripを使う方法",
+				"body": [
+					{
+						"steps": [
+							"iPhoneをつなぎ、Gripの選択画面で録画する対象のボタンをクリックして、[「デバイス」から選びます](features/record-iphone)。音の出るアプリなら、システム音声をオンにします。",
+							"録画の両端を内側にドラッグして、再生ボタンの隣にある全体の長さを15秒から30秒にします。",
+							"壁紙、デバイスフレーム、ズームは付けません。Appleが求めているのは、[アプリの中にあるものだけ](https://developer.apple.com/app-store/app-previews/)です。",
+							"アスペクト比は「自動」のままにします。縦長は9:16で、iPhoneの画面はそれより細いからです。",
+							"`⇧⌘E`を押して、MP4、1080p、30 fps、H.264にし、app.mp4という名前で保存します。"
+						]
+					},
+					"これで、幅1080ピクセル、高さ2340ピクセルくらいのファイルができました。無料のコマンドラインツール[ffmpeg](https://ffmpeg.org)で、表のサイズにします。",
+					{
+						"code": "ffmpeg -i app.mp4 -vf \"scale=886:1920:force_original_aspect_ratio=increase,crop=886:1920,setsar=1\" -r 30 -c:v libx264 -b:v 11M -c:a aac -b:a 256k preview.mp4"
+					},
+					"app.mp4のあるフォルダで実行してください。余った数ピクセルは切り落とされます。iPad用なら1440pで書き出し、2か所とも1200:1600と書きます。私たちが1080 × 2348のテスト用ファイルで実行したら、30 fpsで886 × 1920になりました。App Store Connectにはアップロードしていないので、そこはまだ試していません。"
+				]
+			},
+			{
+				"id": "mac-app",
+				"title": "Macのアプリのプレビュー",
+				"body": [
+					"**切り抜き**をクリックし、16:9を選んで**埋める**にします。MacBookの画面は、16:9より縦に長いからです。1080p、30 fpsで書き出すと、1920 × 1080になります。1つだけ細かい話があります。Gripの音声は160 kbpsで、Appleのページにあるのは256 kbpsです。さっきのコマンドを1920:1080にして実行すれば、これも直ります。"
+				]
+			},
+			{
+				"id": "after",
+				"title": "アップロードしたあと",
+				"body": [
+					"プレビューは[音がオフの状態で始まる](https://developer.apple.com/app-store/app-previews/)ので、声での説明には頼らないでください。静止画として出るのは5秒のところのフレームで、[ほかのフレームも選べます](https://developer.apple.com/help/app-store-connect/reference/app-information/app-preview-specifications)。動画の処理が終わるまで、最大24時間かかることがあります。リリース当日まで残しておかないようにしましょう。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "iPhoneの機種ごとに必要ですか？",
+				"answer": "いいえ、機種ごとには要りません。どの機種でもアプリの見た目が同じなら、いちばん大きいサイズを作れば、[Appleが縮めて使います](https://developer.apple.com/help/app-store-connect/reference/app-information/app-preview-specifications)。"
+			},
+			{
+				"question": "アプリをスマホのフレームに入れてもいいですか？",
+				"answer": "App StoreのAppプレビューでは、入れられません。自分のWebサイトなら大丈夫です。[作り方はこちら](use/show-your-iphone-app)。"
+			},
+			{
+				"question": "60 fpsでアップロードできますか？",
+				"answer": "いいえ、できません。Appleが受け付けるのは30 fpsまでです。Gripは60 fpsから始まるので、書き出す前に変えてください。"
+			}
+		],
+		"related": [
+			"use/show-your-iphone-app",
+			"features/record-iphone",
+			"guides/how-to-record-an-iphone-screen-on-mac"
+		],
+		"audiences": [
+			"developers",
+			"founders"
+		]
+	}
+}

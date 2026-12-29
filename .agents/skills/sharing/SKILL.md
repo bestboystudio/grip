@@ -12,6 +12,9 @@ Its `docs/api.md` is the contract; a change to what Grip sends or reads changes 
   The link is on the clipboard once the server creates the item, before the first byte goes up (`created` in `electron/share.ts`): a link that waits for the whole upload is what makes sharing feel slow.
   An agent's share (`exportWithoutAsking`, record_demo) leaves the clipboard alone: the user may have copied something since.
 - The link page streams with fast start in any browser and supports private links, timestamped comments, and view counts that exclude the team.
+  A new link made without a stated privacy, as the result card's or an agent's `share_project`, is as private as the newest link of its kind, video or project, that the project still has among the last 200 shares (`nextPrivate` in `src/shared/share.ts`).
+  With none there, or a failed upload, it takes the project's stored choice: who could watch the last link of either kind made or changed, or the last pick in Visibility, which the bundle's own `share.json` keeps past a deleted link, a restart, and a rename or move.
+  So once a private video link is deleted, the next one is public when an older public video link is left, or when a public project link came later.
 - Share a whole editable project as a link.
 - A new version puts a new video behind a ready video's link (`versionOf` on `POST /api/items`, set from `electron/upload.ts`), so every place the link was posted shows it with no new post; record_demo's `link` uses it.
   A version is an upload like any other and counts as one; it keeps its link's privacy, and the link page lists every version.

@@ -8,7 +8,7 @@
   "main": "electron/main.ts",
   "scripts": {
     "dev": "node scripts/dev.ts",
-    "build": "node --disable-warning=ExperimentalWarning scripts/strip.ts && npm run build:native && vite build",
+    "build": "node --disable-warning=ExperimentalWarning scripts/strip.ts && node scripts/i18n.ts lproj && npm run build:native && vite build",
     "build:native": "cd native && napi build --platform --release --dts index.d.ts --no-js",
     "start": "electron .",
     "check": "svelte-check --tsconfig ./tsconfig.json --config ./svelte.config.js",
@@ -36,14 +36,54 @@
         ]
       },
       "dist/**/*",
+      "src/shared/i18n/*.json",
+      "!src/shared/i18n/keys.json",
       "native/studio.*.node"
     ],
     "extraMetadata": {
       "main": "electron/main.js"
     },
+    "electronLanguages": [
+      "en",
+      "bg",
+      "cs",
+      "da",
+      "de",
+      "el",
+      "es",
+      "et",
+      "fi",
+      "fr",
+      "hr",
+      "hu",
+      "id",
+      "it",
+      "ja",
+      "ko",
+      "lt",
+      "lv",
+      "nb",
+      "nl",
+      "pl",
+      "pt_BR",
+      "pt_PT",
+      "ro",
+      "sk",
+      "sl",
+      "sv",
+      "tr",
+      "uk",
+      "vi",
+      "zh_CN",
+      "zh_TW"
+    ],
     "extraResources": [
       "LICENSE",
       "NOTICE",
+      {
+        "from": "build/lproj",
+        "to": "."
+      },
       {
         "from": "build/Credits.html",
         "to": "Credits.html"
@@ -59,6 +99,12 @@
       {
         "from": "node_modules/electron/dist/LICENSES.chromium.html",
         "to": "LICENSES.chromium.html"
+      }
+    ],
+    "extraFiles": [
+      {
+        "from": "node_modules/electron/dist/Electron.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/en.lproj",
+        "to": "Frameworks/Electron Framework.framework/Versions/A/Resources/mt.lproj"
       }
     ],
     "asarUnpack": [

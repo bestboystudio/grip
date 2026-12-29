@@ -11,9 +11,9 @@
   import { onMount, untrack } from 'svelte'
   import { invoke, on } from '../../lib/ipc.ts'
   import { fileUrl } from '../../engine/media/index.ts'
-  import { defaultOptions, formatBytes, type ExportOptions, type JobInfo } from '../../engine/export/options.ts'
+  import { defaultOptions, megabytes, type ExportOptions, type JobInfo } from '../../engine/export/options.ts'
   import Icon from '../../ui/Icon.svelte'
-  import { formatTime } from '../recorder/shell.svelte.ts'
+  import { bytes, clock, percent, t } from '../../shared/i18n.ts'
 
   let { params }: { params: URLSearchParams } = $props()
   const query = untrack(() => params) // a window's route never changes
@@ -74,8 +74,8 @@
   const settled = $derived(!asking && (shot ? !!did : job ? ['done', 'canceled'].includes(job.state) : !query.has('reopened')))
   $effect(() => {
     if (!settled || hovered) return
-    const t = setTimeout(close, 4000)
-    return () => clearTimeout(t)
+    const timer = setTimeout(close, 4000)
+    return () => clearTimeout(timer)
   })
 
   async function run(dest: 'clipboard' | 'share', options: ExportOptions) {
@@ -129,18 +129,23 @@
   }
 
   function status(j: JobInfo): string {
-    const what = j.options?.format === 'gif' ? 'GIF' : j.dest === 'share' ? 'link' : 'video'
-    if (j.state === 'failed') return j.error ?? 'The export failed.'
-    if (j.state === 'canceled') return 'Canceled'
-    if (j.state === 'done') return j.dest === 'share' ? 'Link copied' : `${what === 'GIF' ? 'GIF' : 'Video'} copied · ${formatBytes(j.bytes ?? 0)}. Paste it anywhere.`
-    if (j.state === 'uploading') return 'Uploading…'
-    if (j.state === 'queued') return 'Waiting…'
-    return `${j.phase?.startsWith('Fitting') ? j.phase : `Making the ${what}`} · ${Math.floor(j.progress * 100)}%`
+    const gif = j.options?.format === 'gif'
+    if (j.state === 'failed') return j.error ?? t('The export failed.')
+    if (j.state === 'canceled') return t('Cancelled')
+    if (j.state === 'done') {
+      const size = bytes(j.bytes ?? 0)
+      return j.dest === 'share' ? t('Link copied') : gif ? t('GIF copied · {size}. Paste it anywhere.', { size }) : t('Video copied · {size}. Paste it anywhere.', { size })
+    }
+    if (j.state === 'uploading') return t('Uploading…')
+    if (j.state === 'queued') return t('Waiting…', 'export queue')
+    // A refit says more than what is being made.
+    const doing = j.phase === 'Fitting the size limit' ? t('Fitting under {size}', { size: megabytes(j.options.maxMB) }) : gif ? t('Making the GIF') : j.dest === 'share' ? t('Making the link') : t('Making the video')
+    return `${doing} · ${percent(j.progress)}`
   }
 </script>
 
 <main class="card hud" bind:this={card} onpointerenter={() => (hovered = true)} onpointerleave={() => (hovered = false)}>
-  <div class="picture" class:grab={!!file} draggable={!!file} ondragstart={drag} role="img" aria-label={shot ? 'Screenshot' : 'Recording'}>
+  <div class="picture" class:grab={!!file} draggable={!!file} ondragstart={drag} role="img" aria-label={shot ? t('Screenshot') : t('Recording', 'one take')}>
     {#if shot}
       <img bind:this={picture} src={fileUrl(shot)} alt="" onload={pictureSized} onerror={pictureSized} />
     {:else}
@@ -158,35 +163,35 @@
       ></video>
       <!-- A recording's actions sit over its picture, shown while the pointer is on the card. -->
       <div class="overlay">
-        <button class="btn primary" disabled={active || asking} onclick={() => run('clipboard', PRESETS.mp4)} title="Copy an MP4 under 20 MB, to paste anywhere"><Icon name="copy" size={16} />Copy</button>
-        <button class="btn" disabled={active || asking} onclick={() => run('clipboard', PRESETS.gif)} title="Copy a GIF under 10 MB"><Icon name="image" size={16} />GIF</button>
-        <button class="btn" disabled={active || asking} onclick={() => run('share', defaultOptions())} title="Upload and copy a link"><Icon name="link" size={16} />Link</button>
-        <button class="btn" onclick={edit} title="Open in the editor"><Icon name="edit" size={16} />Edit</button>
+        <button class="btn primary" disabled={active || asking} onclick={() => run('clipboard', PRESETS.mp4)} title={t('Copy an MP4 under {size}, to paste anywhere', { size: bytes(PRESETS.mp4.maxMB * 1e6) })}><Icon name="copy" size={16} />{t('Copy')}</button>
+        <button class="btn" disabled={active || asking} onclick={() => run('clipboard', PRESETS.gif)} title={t('Copy a GIF under {size}', { size: bytes(PRESETS.gif.maxMB * 1e6) })}><Icon name="image" size={16} />GIF</button>
+        <button class="btn" disabled={active || asking} onclick={() => run('share', defaultOptions())} title={t('Upload and copy a link')}><Icon name="link" size={16} />{t('Link')}</button>
+        <button class="btn" onclick={edit} title={t('Open in the editor')}><Icon name="edit" size={16} />{t('Edit')}</button>
       </div>
     {/if}
-    <button class="close" aria-label="Close" onclick={close}><Icon name="close" size={14} /></button>
+    <button class="close" aria-label={t('Close')} onclick={close}><Icon name="close" size={14} /></button>
   </div>
 
   <div class="title">
-    <span>{shot ? 'Screenshot' : 'Recording'}</span>
+    <span>{shot ? t('Screenshot') : t('Recording', 'one take')}</span>
     {#if shot}
-      {#if did}<span class="meta ok"><Icon name="check" size={14} />{did === 'saved' ? 'Saved to Desktop' : 'Copied to clipboard'}</span>{/if}
+      {#if did}<span class="meta ok"><Icon name="check" size={14} />{did === 'saved' ? t('Saved to Desktop') : t('Copied to clipboard')}</span>{/if}
     {:else if duration}
-      <span class="meta">{formatTime(duration)}</span>
+      <span class="meta">{clock(duration)}</span>
     {/if}
   </div>
 
   {#if shot}
     <div class="actions">
       {#if did !== 'copied'}
-        <button class="btn" onclick={copyShot}><Icon name="copy" size={16} />Copy</button>
+        <button class="btn" onclick={copyShot}><Icon name="copy" size={16} />{t('Copy')}</button>
       {/if}
       {#if saved}
-        <button class="btn" onclick={() => invoke('shell:reveal', shot)} title="Show in Finder"><img class="app" src={finder || undefined} alt="" />Open</button>
+        <button class="btn" onclick={() => invoke('shell:reveal', shot)} title={t('Show in Finder')}><img class="app" src={finder || undefined} alt="" />{t('Open')}</button>
       {:else}
-        <button class="btn" onclick={saveShot}><Icon name="download" size={16} />Save to Desktop</button>
+        <button class="btn" onclick={saveShot}><Icon name="download" size={16} />{t('Save to Desktop')}</button>
       {/if}
-      <button class="btn" onclick={editShot} title="Style it in the editor: a background, a preset, a shape for posts"><Icon name="edit" size={16} />Edit</button>
+      <button class="btn" onclick={editShot} title={t('Style it in the editor: a background, a preset, a shape for posts')}><Icon name="edit" size={16} />{t('Edit')}</button>
     </div>
   {:else if job}
     <div class="status" class:failed={job.state === 'failed'} role="status">
@@ -194,7 +199,7 @@
       <span class="text">
         {#if job.state === 'done'}<Icon name="check" size={14} />{/if}
         {#if job.state === 'done' && job.url}
-          Link copied ·<a href={job.url} target="_blank" rel="noreferrer">{job.url.replace(/^https?:\/\//, '')}</a>
+          {t('Link copied')} ·<a href={job.url} target="_blank" rel="noreferrer">{job.url.replace(/^https?:\/\//, '')}</a>
         {:else}
           {status(job)}
         {/if}
@@ -284,6 +289,7 @@
   }
   .actions {
     display: flex;
+    flex-wrap: wrap; /* names too long for one row take a second */
     gap: 6px;
   }
   .actions .btn {
@@ -301,7 +307,7 @@
     position: absolute;
     inset: 0;
     display: grid;
-    grid-template-columns: repeat(2, 100px);
+    grid-template-columns: repeat(2, minmax(100px, max-content));
     place-content: center;
     gap: 8px;
     background: rgb(0 0 0 / 0.5);
@@ -339,19 +345,19 @@
   .status.failed {
     color: var(--error-content);
   }
-  .status.failed .text {
-    white-space: normal; /* a reason is read whole, not cut at the card's edge */
-  }
   .text {
     display: inline-flex;
     align-items: center;
     gap: 4px;
     min-width: 0;
-    overflow: hidden;
+    text-wrap: pretty;
+  }
+  .text:has(a) {
+    flex-wrap: wrap; /* the link goes under words too long to stand beside it */
     white-space: nowrap;
-    text-overflow: ellipsis;
   }
   .text :global(svg) {
+    flex: none;
     color: var(--success);
   }
   .text a {

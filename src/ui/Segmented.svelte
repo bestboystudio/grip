@@ -63,7 +63,7 @@
   .row.disabled { opacity: 0.4; pointer-events: none; }
   .label { flex: none; width: var(--label-w, 92px); color: var(--fg-secondary); font-size: 12px; }
   /* A well sunk into the panel; the chosen option rises out of it. */
-  .seg { position: relative; isolation: isolate; flex: 1; min-width: 0; display: flex; gap: 2px; padding: 2px; border-radius: var(--radius); background: var(--control-track); box-shadow: var(--hairline); }
+  .seg { position: relative; isolation: isolate; flex: 1; min-width: 0; display: flex; flex-wrap: wrap; /* names too long for one row take a second */ gap: 2px; padding: 2px; border-radius: var(--radius); background: var(--control-track); box-shadow: var(--hairline); }
   .thumb {
     position: absolute; top: 0; left: 0; z-index: -1; border-radius: var(--radius-sm); background: var(--control-raised);
     box-shadow: inset 0 0 0 0.5px var(--border-default), 0 1px 2px rgb(0 0 0 / 0.3);

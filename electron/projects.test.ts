@@ -246,9 +246,9 @@ test('import clones an .mp4/.mov into a new bundle', async () => {
   await assert.rejects(importVideo(join(media, 'mic.m4a'), dir), /imports \.mp4 and \.mov/)
   await assert.rejects(importVideo(join(media, 'missing.mp4'), dir), /was not found/)
   await writeFile(join(media, 'junk.mp4'), 'not a video')
-  await assert.rejects(importVideo(join(media, 'junk.mp4'), dir), /can't read “junk\.mp4”/)
+  await assert.rejects(importVideo(join(media, 'junk.mp4'), dir), /cannot read “junk\.mp4”/)
   await writeFile(join(media, 'cut.mp4'), (await readFile(join(media, 'screen.mp4'))).subarray(0, 300)) // header only
-  await assert.rejects(importVideo(join(media, 'cut.mp4'), dir), /can't read “cut\.mp4”. It may be damaged/)
+  await assert.rejects(importVideo(join(media, 'cut.mp4'), dir), /cannot read “cut\.mp4”. It may be damaged/)
   assert.deepEqual((await readdir(dir)).sort(), ['Clip #2 ✨ é 2.grip', 'Clip #2 ✨ é.grip']) // failures leave nothing behind
 })
 
@@ -330,6 +330,7 @@ test('presets bundle their assets, apply anywhere, and fall back to defaults for
   await writeFile(join(from, 'assets', 'look.cube'), 'LUT_3D_SIZE 2')
   const style = createProject('', sources).style
   style.padding = 12
+  Object.assign(style, { aspect: '9:16', fit: true }) // Crop's Fit goes with the shape it is about
   style.background = { kind: 'image', file: 'assets/bg.JPG' }
   style.camera.lut = 'assets/look.cube'
 
@@ -351,7 +352,7 @@ test('presets bundle their assets, apply anywhere, and fall back to defaults for
   assert.deepEqual((await listPresets(dir)).map((p) => [p.id, p.name, p.style.padding]), [[saved.id, 'Warmer', 20]])
   await savePreset('Warm ✨ #1', from, style, dir, saved.id)
   const applied = await applyPreset(saved.id, to, dir)
-  assert.equal(applied.padding, 12)
+  assert.deepEqual([applied.padding, applied.aspect, applied.fit], [12, '9:16', true])
   assert.deepEqual(applied.background, saved.style.background)
   assert.equal(await readFile(join(to, (applied.background as { file: string }).file), 'utf8'), 'image bytes')
   assert.equal(await readFile(join(to, applied.camera.lut!), 'utf8'), 'LUT_3D_SIZE 2')
@@ -376,6 +377,8 @@ test('presets bundle their assets, apply anywhere, and fall back to defaults for
   await writeFile(hostile, JSON.stringify({ format: 'grip-preset', version: 1, name: 'Proto', style: { background: { kind: 'image', file: '__proto__' } }, assets: {} }))
   const proto = await importPreset(hostile, dir)
   assert.deepEqual((await applyPreset(proto.id, to, dir)).background, createProject('', sources).style.background)
+  await writeFile(hostile, JSON.stringify({ format: 'grip-preset', version: 1, name: 'Odd', style: { fit: 'yes' }, assets: {} }))
+  await assert.rejects(importPreset(hostile, dir), /damaged/)
   await writeFile(hostile, JSON.stringify({ format: 'grip-preset', version: 99, name: 'Future', style: {}, assets: {} }))
   await assert.rejects(importPreset(hostile, dir), /newer version of Grip/)
   await assert.rejects(applyPreset('../../etc/passwd', to, dir), /Unknown preset/)

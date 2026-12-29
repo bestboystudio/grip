@@ -5,6 +5,7 @@
   import Icon from '../recorder/Icon.svelte'
   import { inputs, shell } from '../recorder/shell.svelte.ts'
   import { on } from '../../lib/ipc.ts'
+  import { t } from '../../shared/i18n.ts'
 
   let { params }: { params: URLSearchParams } = $props()
 
@@ -25,13 +26,13 @@
     let gone = false
     open(id).then(
       (s) => {
-        if (gone) return s.getTracks().forEach((t) => t.stop())
+        if (gone) return s.getTracks().forEach((track) => track.stop())
         stream = s
         error = ''
         video.srcObject = s
-        s.getVideoTracks()[0]?.addEventListener('ended', () => void (gone || (error = 'Camera disconnected')))
+        s.getVideoTracks()[0]?.addEventListener('ended', () => void (gone || (error = t('Camera disconnected'))))
       },
-      (e: DOMException) => (error = e?.name === 'NotAllowedError' ? 'Allow camera access in System Settings' : e?.name === 'NotFoundError' ? 'Camera not connected' : 'Camera unavailable'),
+      (e: DOMException) => (error = e?.name === 'NotAllowedError' ? t('Allow camera access in System Settings') : e?.name === 'NotFoundError' ? t('Camera not connected') : t('Camera unavailable')),
     )
     return () => {
       gone = true

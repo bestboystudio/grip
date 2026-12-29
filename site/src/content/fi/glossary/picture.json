@@ -1,0 +1,244 @@
+{
+	"color-banding": {
+		"title": "Värien porrastuminen (banding)",
+		"description": "Raitoja siinä, missä pitäisi olla tasainen liuku. Miksi tummat väriliu’ut ja varjot raidoittuvat videolla ja miten raidoista pääsee eroon.",
+		"lede": "Värit porrastuvat, kun tasaisen liu’un tilalle tulee raitoja. Olet nähnyt sen pimeässä elokuvassa: joku osoittaa taskulampulla seinää, ja valon ympärillä on renkaita.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Miksi väriliu’ussasi on viivoja",
+				"body": [
+					"Useimmissa videoissa on [220 kirkkaustasoa](blog/why-gradients-break-into-rings) mustan ja valkoisen välillä. Tumma tausta käyttää niistä ehkä kymmentä. Kun ne kymmenen levitetään 2\u00a0000 pikselin levyiselle näytölle, jokaisesta tulee 200 pikselin levyinen raita.",
+					"Vaaleissakin taustoissa on portaita, mutta niitä ei näe. Tummassa sama porras on paljon suurempi muutos.",
+					"Usein raidat näkyvät vasta viennin jälkeen. Editori voi piilottaa portaat hyvin hienon kohinan alle. Viennin täytyy säästää tilaa, joten se heittää kohinan pois, ja raidat palaavat. Katso valmis tiedosto, ennen kuin julkaiset sen, älä pelkkää esikatselua."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Mikä auttaa Gripissä ja muualla",
+				"body": [
+					"Valitse vaaleampi [tausta](features/backgrounds) tai väriliuku, jonka kaksi väriä ovat kauempana toisistaan. Silloin tasoja on enemmän jaettavaksi, ja jokainen raita kapenee.",
+					"Varjoille käy samoin. Meidän varjomme oli kerran leveä ja haalea, ja se hajosi renkaiksi. Nyt se on kapea."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Porrastuminen GIF:ssä",
+				"body": [
+					"Videossa voi olla miljoonia värejä. GIF:ssä niitä on [enintään 256](glossary/gif-palette), joten liuku hajoaa siinä paljon aiemmin."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Auttaako suurempi bittinopeus?",
+				"answer": "Ei oikeastaan. Kun kokeilimme, tiedostosta tuli monta kertaa isompi, ja raidat olivat yhä siinä. Vaihda mieluummin väriliukua."
+			}
+		],
+		"related": [
+			"blog/why-gradients-break-into-rings",
+			"features/backgrounds",
+			"glossary/gif-palette"
+		]
+	},
+	"display-p3": {
+		"title": "Display P3",
+		"description": "Applen väriavaruus, jossa on enemmän värejä kuin sRGB:ssä. Miksi punainen on toisen näytöllä laimeampi ja mitä sille tapahtuu videossa.",
+		"lede": "Display P3 on väriavaruus eli joukko värejä, ja se ulottuu pidemmälle kuin verkossa tavallinen sRGB. Jos punainen on Macillasi punaisempi kuin työkaverin näytöllä, syy voi olla tämä. Sinun näyttösi pystyy siihen punaiseen, työkaverin ei.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Milloin sen huomaa",
+				"body": [
+					"Sen [loi Apple](https://developer.apple.com/documentation/coregraphics/cgcolorspace/displayp3), ja se on [noin 50\u00a0% suurempi kuin sRGB](https://webkit.org/blog/10042/wide-gamut-color-in-css-with-display-p3/). Kaikki lisätila on voimakkaissa väreissä. Harmaa asetussivu näyttää molemmissa samalta. Kirkkaanvihreä nappi ei välttämättä.",
+					"P3-kuvassa on mukana myös lappu, jossa lukee, että se on P3. Jotkin ohjelmat eivät lue lappua. Ne näyttävät luvut niin kuin ne olisivat sRGB:tä, ja kaikki jää vähän latteaksi. Jos kuvakaappauksen väreistä lähtee potku, kun liität sen jonnekin, syy on luultavasti tässä."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Kuvakaappaukset ja videot Gripissä",
+				"body": [
+					"[Kuvakaappaus](features/one-shortcut) säilyttää Display P3 -värit, aivan kuten macOS:n oma. Mitään ei tarvitse säätää.",
+					"Video on sRGB, joten hyvin voimakas väri menettää matkalla vähän. Jos jonkun pitää arvioida tarkkaa sävyä, lähetä videon mukana kuvakaappaus. Ja jos koko video näyttää haalealta, eivät vain voimakkaat värit, [syy on jokin muu](blog/why-screen-recordings-look-washed-out)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Display P3 ja LUT",
+				"body": [
+					"Display P3 kertoo, mitä värejä kuvassa voi olla. [LUT](glossary/lut) muuttaa niitä, joita siinä on."
+				]
+			}
+		],
+		"related": [
+			"blog/why-screen-recordings-look-washed-out",
+			"features/one-shortcut",
+			"glossary/lut"
+		]
+	},
+	"lut": {
+		"title": "LUT",
+		"description": "Taulukko, joka vaihtaa kuvan jokaisen värin toiseen. Mikä .cube-tiedosto on ja miten sillä säädetään kameran värit näytön nauhoituksessa.",
+		"lede": "LUT on taulukko, joka kertoo jokaisesta kuvan väristä, mikä väri näytetään sen tilalla. Kirjaimet tulevat sanoista lookup table, hakutaulukko. Se toimii kuin puhelimesi lämmin suodatin: sisään menee valkoista, ja ulos tulee vähän kellertävää valkoista.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Mitä sillä tekee näytön nauhoituksessa",
+				"body": [
+					"Se on kasvojasi varten. Nauhoitat illalla lämpimän lampun valossa, ja videolla olet oranssi puhtaan valkoisen ohjelman vieressä. Viileämpi sävy tuo sinut lähemmäs sitä.",
+					"Itse näytön voit jättää rauhaan. Joku on valinnut ne värit, ja katsojien kuuluu nähdä ne sellaisina kuin ne ovat.",
+					"Jos joku lähetti sinulle `.cube`-tiedoston, se on juuri tämä taulukko, tallennettuna tekstinä. Monet niistä on tehty kameroille, jotka kuvaavat tahallaan harmaata ja latteaa kuvaa. Tavallisella webkameralla ne voivat olla aivan liian voimakkaita, joten katso ensin ihoasi."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Näin käytät sitä Gripissä",
+				"body": [
+					{
+						"steps": [
+							"Avaa nauhoitus editorissa ja siirry Kamera-välilehdelle.",
+							"Avaa ”Väri” ja kokeile, miltä näyttää ”Lämmin”, ”Viileä”, ”Eloisa”, ”Filmi” tai ”Mustavalkoinen”.",
+							"Oman tiedostosi saat käyttöön, kun valitset **Avaa .cube-LUT…** listan lopusta."
+						]
+					},
+					"Se muuttaa [kameraasi](features/camera-layouts) eikä mitään muuta. Voimakkuudelle ei ole säädintä. Jos sävy on liikaa, valitse toinen tai palaa vaihtoehtoon ”Luonnollinen”.",
+					"Grip lukee 3D-LUTeja. Jos se sanoo, että omasi on 1D, pyydä 3D-versio siltä, joka tiedoston lähetti."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUT ja Display P3",
+				"body": [
+					"LUT muuttaa kuvan värejä. [Display P3](glossary/display-p3) kertoo, mitä värejä kuvassa voi ylipäätään olla."
+				]
+			}
+		],
+		"related": [
+			"features/camera-layouts",
+			"glossary/display-p3",
+			"features/backgrounds"
+		]
+	},
+	"motion-blur": {
+		"title": "Liikesumennus (motion blur)",
+		"description": "Sumea vana, jonka nopea liike jättää kuvaan. Miksi kursori näyttää nauhoituksessa hyppivän ilman sitä ja mistä sen saa vahvemmaksi tai pois.",
+		"lede": "Kun jokin liikkuu juuri silloin, kun kamera ottaa kuvan, siitä jää sumea vana. Se on liikesumennus. Vilkuta webkameralle ja pysäytä video. Kätesi on pelkkä juova, mutta kun toistat videon, se näyttää vilkutukselta.",
+		"updated": "2026-12-27",
+		"media": {
+			"media": "hero",
+			"alt": "Luettelo deployista. Kursori lentää Deploy-napille samalla, kun kuva zoomaa lähemmäs, ja molemmat ovat matkalla sumeita. Kun nappia klikataan, ne ovat taas teräviä.",
+			"caption": "Katso tekstiä, kun kuva siirtyy lähemmäs. Se on hetken sumea, ja sitä tuskin huomaa."
+		},
+		"sections": [
+			{
+				"id": "why",
+				"title": "Miksi näytön nauhoitus tarvitsee sitä",
+				"body": [
+					"Mac piirtää kursorin terävänä yhteen paikkaan ja sitten terävänä seuraavaan. Kun liikutat sitä hitaasti, paikat ovat niin lähekkäin, että se näyttää hyvältä. Kun heilautat sen näytön poikki, näet muutaman erillisen nuolen ja aukkoja niiden välissä. Kursori näyttää hyppivän.",
+					"Lisää reitille sumea vana, niin nuolista tulee taas yksi liike."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Mihin Grip lisää sen",
+				"body": [
+					"Kursoriin, zoomauksiin ja lasiseen luuppiin, kun se on matkalla. Se, mitä lasin alla on, pysyy terävänä. Mitä nopeampi liike, sitä pidempi vana, ja kaikki, mikä pysähtyy, on terävää. Grip piirtää [kursorin](features/smooth-cursor) nauhoituksen jälkeen listasta, johon on kirjattu, missä hiiresi oli, joten se tietää reitin. [Siksi kursori ei ole nauhoituksessa](blog/why-the-cursor-is-not-in-the-video).",
+					"Se on päällä alusta asti. Jos haluat muuttaa sitä, avaa Animaatio-välilehti ja vedä kohdassa ”Liikesumennus” säädintä ”Määrä”. Kun se on pienimmillään, sumennus on pois päältä."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Liikesumennus ja kuvataajuus",
+				"body": [
+					"[Kuvataajuus](glossary/frame-rate) kertoo, montako kuvaa sekunnissa on. Liikesumennus peittää niiden väliset aukot, joten tarvitset sitä enemmän, kun kuvia on 30, kuin silloin, kun niitä on 60."
+				]
+			}
+		],
+		"related": [
+			"features/smooth-cursor",
+			"glossary/frame-rate",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"gif-palette": {
+		"title": "GIF:n väripaletti",
+		"description": "Lista väreistä, joita GIF saa käyttää, enintään 256. Miksi ohjelmastasi tehty GIF on rakeinen ja mitä asialle voi tehdä.",
+		"lede": "GIF ottaa värinsä listasta, jossa on enintään 256 väriä, ja se lista on sen väripaletti. Siksi GIF:ksi tallennettu valokuva näyttää sanomalehdestä leikatulta. Väriä, jota listassa ei ole, jäljitellään pisteillä.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Mitä se tekee ohjelmallesi",
+				"body": [
+					"Useimmat ohjelmaikkunat selviävät siitä hyvin. Niissä on valkoista, muutama harmaa ja sininen nappi, ja siihen 256 riittää. Sitten näkyviin tulee valokuva, väriliuku tai pehmeä varjo. Silloin GIF:n täytyy sekoittaa pisteitä niistä väreistä, joita sillä on.",
+					"Vielä huonommin käy, kun yhden listan pitää riittää koko GIF:lle. Jos se tehtiin kirjautumissivullesi, sen jälkeen tuleva kuvagalleria saa kirjautumissivun värit."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Miten Grip valitsee värit",
+				"body": [
+					"[Grip tekee uuden paletin](features/gif-export), kun näkymä vaihtuu, ja pitää sen niin kauan kuin se sopii. Siksi värit eivät välky, kun kirjoitat. Tasaiset alueet, kuten valkoinen sivu, saavat ensimmäisinä täsmälleen oman värinsä.",
+					"Värejä ei voi valita itse. Jos GIF on silti rakeinen, kuvassa on liikaa kaikkea. Ota taustakuva pois tai jätä valokuva kuvan ulkopuolelle. Jos kumpikaan ei auta, lähetä MP4."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Pisteitä vai raitoja",
+				"body": [
+					"Pisteiden tehtävä on peittää, että jokin väri puuttuu. Ilman niitä liuku muuttuu raidoiksi, ja se on [värien porrastumista](glossary/color-banding)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Miksi GIF:ssä on vain 256 väriä?",
+				"answer": "GIF ei tallenna jokaiselle pikselille väriä. Se tallentaa numeron, joka osoittaa paikan listassa, eikä [tiedostomuodossa](https://www.w3.org/Graphics/GIF/spec-gif89a.txt) ole tilaa pidemmälle listalle kuin 256."
+			}
+		],
+		"related": [
+			"features/gif-export",
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif"
+		]
+	},
+	"mask": {
+		"title": "Maski",
+		"description": "Kuvan osa, joka saa oman tehosteensa, kuten sumennuksen nimen päälle. Miksi sumennus karkaa paikaltaan, kun video zoomaa, ja miten sen estää.",
+		"lede": "Maski merkitsee kuvasta yhden osan, jotta tehoste osuu siihen eikä mihinkään muuhun. Uutisissa sumennettu rekisterikilpi on sellainen. Kilpi on maskin alla, ja katu sen ympärillä on sellainen kuin se kuvattiin.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Miksi tarvitset sellaisen ja miten se karkaa",
+				"body": [
+					"Sivupalkissa näkyy asiakkaan sähköpostiosoite, etkä halua nauhoittaa kaikkea uudelleen. Sumennat osoitteen, ja se näyttää hyvältä. Sitten video zoomaa, osoite siirtyy ylös ja vasemmalle, ja sumennus jää siihen, missä se oli.",
+					"Niin käy, kun maski on valmiin kuvan päällä. Sen pitää olla nauhoituksen päällä mutta zoomauksen alla, jotta molemmat liikkuvat yhdessä."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Maskit Gripissä",
+				"body": [
+					"Paina `B` ja vedä kohdan yli. Maski on [kiinni nauhoitetussa näytössä](features/video-blur), joten kun zoomaus suurentaa nimeä, sumennuskin suurenee. Klikkaa sitä aikajanalla hiiren oikealla, niin löydät kaksi muuta lajia. ”Pikselöinti” tekee kohdasta palikoita, ja ”Korostus” tummentaa kaiken sen ympäriltä.",
+					"Se ei seuraa sivua, joka vierii. [Ohjeessa](guides/how-to-blur-part-of-a-video-on-mac) kerrotaan, mitä silloin tehdään. Ja nimi on yhä projektissasi, maskin alla, joten lähetä muille viety video."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Maski vai rajaus",
+				"body": [
+					"[Rajaus](guides/how-to-crop-a-screen-recording-on-mac) leikkaa reunat pois koko videosta. Maski pitää kuvan yhtä isona kuin ennenkin ja peittää yhden kohdan, niin pitkäksi aikaa kuin haluat."
+				]
+			}
+		],
+		"related": [
+			"features/video-blur",
+			"guides/how-to-blur-part-of-a-video-on-mac",
+			"use/hide-customer-data"
+		]
+	}
+}

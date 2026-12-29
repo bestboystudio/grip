@@ -2,6 +2,8 @@
 // and writes it into the page before the browser gets it (`worker/index.ts`). Every event the page reports names the
 // line (`track.ts`), so Logdash shows the downloads each one earns per hero it showed. `current` is the line the
 // page is built with, the one the Open Graph image shows, and the control.
+// The test runs in English alone: the home page of another language shows the headline of its own content, and its events
+// name the language in place of a line, so its visitors count for none of these.
 // To end the test, write the winner into `current` and delete the others.
 export const HEADLINES = {
 	current: ['Professional recordings', 'and screenshots within seconds.'],

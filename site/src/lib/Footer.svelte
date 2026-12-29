@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
-	import Arrow from './Arrow.svelte';
 	import GitHubIcon from './GitHubIcon.svelte';
-	import { GITHUB_URL, HOME, isExternal, SITEMAP } from './links';
+	import LanguageMenu from './LanguageMenu.svelte';
+	import { GITHUB_URL } from './links.ts';
+	import { footer, home } from './nav.ts';
+	import { t } from './text.ts';
 	import ThemeSwitcher from './ThemeSwitcher.svelte';
 
 	let { sitemap = false }: { sitemap?: boolean } = $props();
@@ -12,25 +14,18 @@
 	{#if sitemap}
 		<div class="map">
 			<div class="about">
-				<a class="mark" href={HOME}>
+				<a class="mark" href={home()}>
 					<img class="app-icon" src={asset('icons/grip.webp')} width="28" height="28" alt="" />
 					Grip
 				</a>
-				<p>Professional recordings and screenshots within seconds.</p>
+				<p>{t('footer.about')}</p>
 			</div>
-			{#each SITEMAP as column (column.label)}
+			{#each footer() as column (column.label)}
 				<nav aria-label={column.label}>
 					<h2>{column.label}</h2>
 					<ul>
 						{#each column.links as link (link.href)}
-							<li>
-								<a
-									href={link.href}
-									data-sveltekit-reload={link.reload || isExternal(link) ? true : undefined}
-								>
-									{link.title}{#if isExternal(link)}<Arrow class="out" />{/if}
-								</a>
-							</li>
+							<li><a href={link.href} hreflang={link.hreflang}>{link.title}</a></li>
 						{/each}
 					</ul>
 				</nav>
@@ -39,9 +34,10 @@
 	{/if}
 	<div class="line">
 		<p class="tiny">
-			<span>© 2026 Bestboy and Grip contributors</span>
+			<span>{t('footer.rights')}</span>
 		</p>
 		<div class="end tips">
+			<LanguageMenu place="foot" />
 			<ThemeSwitcher />
 			<a class="social" href={GITHUB_URL} aria-label="GitHub" data-tip="GitHub">
 				<GitHubIcon size={16} />
@@ -73,7 +69,7 @@
 
 	.map {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) repeat(5, minmax(0, 10rem));
+		grid-template-columns: minmax(0, 1fr) repeat(3, minmax(0, 12rem));
 		gap: 48px 24px;
 		padding: 72px max(var(--pad), env(safe-area-inset-right)) 0
 			max(var(--pad), env(safe-area-inset-left));
@@ -119,7 +115,6 @@
 	li a {
 		display: inline-flex;
 		align-items: center;
-		gap: 6px;
 		min-height: 28px;
 		color: var(--fg-secondary);
 		font-size: 14px;
@@ -130,12 +125,6 @@
 
 	li a:active {
 		color: var(--fg-default);
-	}
-
-	li a :global(.out) {
-		width: 9px;
-		height: 9px;
-		color: var(--fg-faint);
 	}
 
 	.line {

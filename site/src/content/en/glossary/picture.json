@@ -1,0 +1,244 @@
+{
+	"color-banding": {
+		"title": "Color banding",
+		"description": "Stripes in what should be a smooth fade. Why dark gradients and shadows get them in a video, and how to get rid of them.",
+		"lede": "Color banding is when a smooth fade comes out as stripes. You’ve seen it in a dark film, when somebody points a flashlight at a wall and the light has rings around it.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Why your gradient has lines",
+				"body": [
+					"Most video has [220 levels of brightness](blog/why-gradients-break-into-rings) between black and white. A dark background might use ten of them. Stretch those ten across a screen that’s 2,000 pixels wide, and each one is a stripe of 200 pixels.",
+					"Light backgrounds have steps too, but you don’t see them. The same step is a much bigger change on something dark.",
+					"It often shows up only after the export. An editor can hide the steps under very fine noise. The export has to save space, so it drops the noise, and the stripes are back. Look at the finished file before you post it, not only at the preview."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "What helps, in Grip and elsewhere",
+				"body": [
+					"Pick a lighter [background](features/backgrounds), or a gradient whose two colors are further apart. Then there are more levels to go around, and each stripe gets thinner.",
+					"Shadows do it as well. Ours was wide and faint once, and it broke into rings. Now it’s tight."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Banding in a GIF",
+				"body": [
+					"A video can mix millions of colors. A GIF has [256 at most](glossary/gif-palette), so a fade breaks up much sooner there."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Does a higher bitrate fix it?",
+				"answer": "Not really. When we tried, the file got several times bigger and still had stripes. Change the gradient instead."
+			}
+		],
+		"related": [
+			"blog/why-gradients-break-into-rings",
+			"features/backgrounds",
+			"glossary/gif-palette"
+		]
+	},
+	"display-p3": {
+		"title": "Display P3",
+		"description": "A wider set of colors than sRGB, made by Apple. Why a red looks duller on someone else’s screen, and what happens to it in a video.",
+		"lede": "Display P3 is a set of colors that goes further than sRGB, the usual one on the web. If the red on your Mac is redder than on your coworker’s monitor, this can be why. Your screen can show that red, and theirs can’t.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "When you notice it",
+				"body": [
+					"Apple [created it](https://developer.apple.com/documentation/coregraphics/cgcolorspace/displayp3), and it’s [around 50 percent larger than sRGB](https://webkit.org/blog/10042/wide-gamut-color-in-css-with-display-p3/). The extra room is all in the strong colors. A gray settings page looks the same in both. A bright green button may not.",
+					"A P3 picture also carries a note that says it’s P3. Some apps don’t read the note. They show the numbers as if they were sRGB, and everything looks a little flat. If a screenshot loses its punch after you paste it somewhere, that’s a likely reason."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Screenshots and videos in Grip",
+				"body": [
+					"A [screenshot](features/one-shortcut) keeps Display P3, the same as one from macOS. There’s nothing to set.",
+					"A video is sRGB, so a very strong color loses a bit on the way. If somebody has to judge the exact shade, send a screenshot along with the video. And if the whole video looks pale, not only the strong colors, [that’s something else](blog/why-screen-recordings-look-washed-out)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Display P3 and a LUT",
+				"body": [
+					"Display P3 says which colors a picture can have. [A LUT](glossary/lut) changes the ones it has."
+				]
+			}
+		],
+		"related": [
+			"blog/why-screen-recordings-look-washed-out",
+			"features/one-shortcut",
+			"glossary/lut"
+		]
+	},
+	"lut": {
+		"title": "LUT",
+		"description": "A table that swaps each color in a picture for another one. What a .cube file is, and how to use one on your camera in a screen recording.",
+		"lede": "A LUT is a table that says, for each color in a picture, which color to show instead. The letters stand for lookup table. It works like the warm filter on your phone: white goes in, and a slightly yellow white comes out.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "What it’s for in a screen recording",
+				"body": [
+					"It’s for your face. You record at night with a warm lamp on, and you come out orange next to a clean white app. A cooler look brings you closer to it.",
+					"Leave the screen itself alone. Somebody chose those colors, and people should see them as they are.",
+					"If someone sent you a `.cube` file, that’s the table, saved as text. Many of them are made for cameras that film gray and flat on purpose. On a normal webcam they can be far too strong, so look at your skin first."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "How to use one in Grip",
+				"body": [
+					{
+						"steps": [
+							"Open the recording in the editor and go to the Camera tab.",
+							"Open Color and try Warm, Cool, Vivid, Film, or Black & white.",
+							"For your own file, choose **Load .cube LUT…** at the end of that list."
+						]
+					},
+					"It changes [your camera](features/camera-layouts) and nothing else. There’s no slider for the strength. If a look is too much, pick another one, or go back to Natural.",
+					"Grip reads 3D LUTs. If it tells you that yours is 1D, ask whoever sent it for the 3D version."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUT and Display P3",
+				"body": [
+					"A LUT changes the colors in a picture. [Display P3](glossary/display-p3) says which colors the picture can have in the first place."
+				]
+			}
+		],
+		"related": [
+			"features/camera-layouts",
+			"glossary/display-p3",
+			"features/backgrounds"
+		]
+	},
+	"motion-blur": {
+		"title": "Motion blur",
+		"description": "The smear a fast move leaves in a picture. Why a recorded cursor seems to jump without it, and where to turn it up, down or off.",
+		"lede": "When something moves while a camera takes the picture, it leaves a smear, and that’s motion blur. Wave at your webcam and pause the video. Your hand is a streak, but when you play it, it looks like waving.",
+		"updated": "2026-12-27",
+		"media": {
+			"media": "hero",
+			"alt": "A list of deployments. The cursor flies to the Deploy button while the view zooms in, and both are smeared along the way. They’re sharp again when the button is clicked.",
+			"caption": "Watch the text while the view moves in. It’s smeared for a moment, and you hardly notice."
+		},
+		"sections": [
+			{
+				"id": "why",
+				"title": "Why a screen recording needs it",
+				"body": [
+					"Your Mac draws the cursor sharp in one place, and then sharp in the next. Move slowly and the places are so close that it looks fine. Flick it across the screen, and you get a few separate arrows with gaps between them. The cursor seems to jump.",
+					"Put a smear along the path, and the arrows become one move again."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Where Grip adds it",
+				"body": [
+					"On the cursor, on zooms, and on the glass loupe while it travels. What’s under the glass stays sharp. The faster the move, the longer the smear, and anything that stops is sharp. Grip draws [the cursor](features/smooth-cursor) after the take from a list of where your mouse was, so it knows the path. [That’s why the cursor isn’t in the recording](blog/why-the-cursor-is-not-in-the-video).",
+					"It’s on when you start. To change it, open the Animation tab and drag Amount under Motion blur. All the way down is off."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Motion blur and frame rate",
+				"body": [
+					"[Frame rate](glossary/frame-rate) is how many pictures there are in a second. Motion blur covers the gaps between them, so you need it more at 30 than at 60."
+				]
+			}
+		],
+		"related": [
+			"features/smooth-cursor",
+			"glossary/frame-rate",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"gif-palette": {
+		"title": "GIF palette",
+		"description": "The list of colors a GIF may use, 256 at most. Why a GIF of your app gets grainy, and what you can do about it.",
+		"lede": "A GIF takes its colors from a list of 256 at most, and that list is its palette. It’s why a photo saved as a GIF looks like it came out of a newspaper. The colors that aren’t on the list are faked with dots.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "What it does to your app",
+				"body": [
+					"Most app windows get through fine. There’s white, a few grays and a blue button, and 256 is enough for that. Then a photo comes up, or a gradient, or a soft shadow. Now the GIF has to mix dots of the colors it has.",
+					"It gets worse when one list has to last for the whole GIF. If it was made for your login page, the photo gallery after it gets the login page’s colors."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "How Grip picks the colors",
+				"body": [
+					"[Grip makes a new palette](features/gif-export) when the scene changes, and keeps it for as long as it fits. So the colors don’t flicker while you type. Flat areas such as a white page get their exact color first.",
+					"You can’t set the colors yourself. If your GIF is still grainy, there’s too much in the picture. Take the wallpaper off, or keep the photo out of the shot. If neither works, send an MP4."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Dots or stripes",
+				"body": [
+					"The dots are there to hide that a color is missing. Without them, a fade turns into stripes, and that’s [color banding](glossary/color-banding)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Why do GIFs have only 256 colors?",
+				"answer": "A GIF doesn’t store a color for each pixel. It stores a number that points into the list, and [the format](https://www.w3.org/Graphics/GIF/spec-gif89a.txt) has no room for a list longer than 256."
+			}
+		],
+		"related": [
+			"features/gif-export",
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif"
+		]
+	},
+	"mask": {
+		"title": "Mask",
+		"description": "A part of the picture that gets its own effect, such as a blur over a name. Why a blur slips when the video zooms, and how to avoid it.",
+		"lede": "A mask marks off one part of the picture, so an effect lands there and nowhere else. A blurred license plate on the news is one. The plate is under the mask, and the street around it stays as it was filmed.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Why you need one, and how it slips",
+				"body": [
+					"There’s a customer’s email in the sidebar, in a take you don’t want to do again. You blur it, and it looks fine. Then the video zooms in, the email moves up and to the left, and the blur stays where it was.",
+					"That happens when a mask sits on the finished picture. It has to sit on the recording, under the zoom, so that both move together."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Masks in Grip",
+				"body": [
+					"Press `B` and drag over the spot. The mask is [pinned to the recorded screen](features/video-blur), so when a zoom makes the name bigger, the blur gets bigger too. Right-click it on the timeline for the other two kinds. Pixelate turns the spot into blocks, and Highlight darkens everything around it.",
+					"It doesn’t follow a page that scrolls. [The guide](guides/how-to-blur-part-of-a-video-on-mac) shows what to do then. And the name is still in your project, under the mask, so send people the exported video."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Mask or crop",
+				"body": [
+					"[A crop](guides/how-to-crop-a-screen-recording-on-mac) cuts the edges off the whole video. A mask keeps the picture as big as it was and covers one spot, for as long as you say."
+				]
+			}
+		],
+		"related": [
+			"features/video-blur",
+			"guides/how-to-blur-part-of-a-video-on-mac",
+			"use/hide-customer-data"
+		]
+	}
+}

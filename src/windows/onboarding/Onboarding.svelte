@@ -12,52 +12,63 @@
   import { ensurePermission, setSettings, shell, type Permission, type PermissionStatus, type Settings } from '../recorder/shell.svelte.ts'
   import appIcon from '../../../build/icon.png'
   import { acceleratorOf, modifiersOf, pressed, symbols, takesAppKeys, type Press } from '../../shared/shortcut.ts'
+  import { list, locale, plural, t } from '../../shared/i18n.ts'
+  import { sentences } from '../../shared/messages.ts'
+  import { DEFAULT_LOCALE, flag, LOCALES } from '../../shared/locales.ts'
+  import { accessibilityRow } from '../../shared/permission.ts'
   import type { AutoStrength, AutoStyle } from '../../shared/project.ts'
+  import Rich from '../../ui/Rich.svelte'
   import Segmented from '../../ui/Segmented.svelte'
+  import Select from '../../ui/Select.svelte'
   import LoginSwitch from './LoginSwitch.svelte'
   import SettingPreview from './SettingPreview.svelte'
 
   let { params }: { params: URLSearchParams } = $props()
 
-  const ROWS: Array<{ id: Permission; title: string; reason: string; icon: IconName; required?: boolean }> = [
-    { id: 'screen', title: 'Screen Recording', reason: 'So Grip can record your screen, with the sound your Mac plays.', icon: 'screen', required: true },
-    { id: 'accessibility', title: 'Accessibility', reason: 'Shows your keystrokes, and fits the window you record to size.', icon: 'accessibility' },
-    { id: 'microphone', title: 'Microphone', reason: 'Records your voice.', icon: 'mic' },
-    { id: 'camera', title: 'Camera', reason: 'Records you in a bubble next to your screen.', icon: 'camera' },
-  ]
-  const NEED: Record<Permission, string> = {
-    screen: 'Screen Recording is off for Grip, so it can’t record. Turn it back on below, and you can go on.',
-    accessibility: 'Accessibility is off for Grip, so your keystrokes won’t show. Turn it back on below.',
-    microphone: 'The microphone is off for Grip. Turn it back on below.',
-    camera: 'The camera is off for Grip. Turn it back on below.',
-  }
-  const TOGGLES: Array<[keyof Settings, string, string]> = [
-    ['countdown', 'Countdown', '3, 2, 1 before the recording starts.'],
-    ['showWidget', 'Recording controls', 'A small timer with pause, restart, finish, and delete.'],
-    ['showCamera', 'Camera preview', 'Your camera in a bubble while you record.'],
-    ['speakerNotes', 'Speaker notes', 'A prompter only you can see while you record.'],
-    ['hideDesktopIcons', 'Hide desktop icons', 'Keeps a busy desktop out of your recordings.'],
-  ]
+  const ROWS: Array<{ id: Permission; title: string; reason: string; icon: IconName; required?: boolean }> = $derived([
+    { id: 'screen', title: t('Screen & System Audio Recording'), reason: t('So Grip can record your screen, with the sound your Mac plays.'), icon: 'screen', required: true },
+    { id: 'accessibility', title: accessibilityRow(), reason: t('Shows your keystrokes, and fits the window you record to size.'), icon: 'accessibility' },
+    { id: 'microphone', title: t('Microphone', 'macOS permission'), reason: t('Records your voice.'), icon: 'mic' },
+    { id: 'camera', title: t('Camera', 'macOS permission'), reason: t('Records you in a bubble next to your screen.'), icon: 'camera' },
+  ])
+  const NEED: Record<Permission, string> = $derived({
+    screen: t('Screen & System Audio Recording is off for Grip, so it cannot record. Turn it back on below, and you can go on.'),
+    accessibility: t('{permission} is off for Grip, so your keystrokes will not show. Turn it back on below.', { permission: accessibilityRow() }),
+    microphone: t('The microphone is off for Grip. Turn it back on below.'),
+    camera: t('The camera is off for Grip. Turn it back on below.'),
+  })
+  const TOGGLES: Array<[keyof Settings, string, string]> = $derived([
+    ['countdown', t('Countdown'), t('3, 2, 1 before the recording starts.')],
+    ['showWidget', t('Recording controls'), t('A small timer with pause, restart, finish, and delete.')],
+    ['showCamera', t('Camera preview'), t('Your camera in a bubble while you record.')],
+    ['speakerNotes', t('Speaker notes'), t('A prompter only you can see while you record.')],
+    ['hideDesktopIcons', t('Hide desktop icons'), t('Keeps a busy desktop out of your recordings.')],
+  ])
   let previewed = $state(0) // the recording option the preview plays: the last one pointed at or focused
   // Auto zoom: how it zooms and how far, each with what the preview's caption says of it.
-  const STYLES: Array<{ value: AutoStyle; label: string; title?: string; says: string }> = [
-    { value: 'camera', label: 'Camera', says: 'The picture moves in on your work.' },
-    { value: 'glass', label: 'Glass', says: 'A lens magnifies your work, and the picture stays still.' },
-    { value: 'both', label: 'Both', title: 'Camera and glass', says: 'The picture moves in on your work, and a lens shows single clicks.' },
-  ]
-  const STRENGTHS: Array<{ value: AutoStrength; label: string; says: string }> = [
-    { value: 'subtle', label: 'Subtle', says: 'It goes in a little.' },
-    { value: 'balanced', label: 'Balanced', says: 'It goes in enough to read small labels.' },
-    { value: 'close', label: 'Close', says: 'It goes in close, for fine print.' },
-  ]
+  const STYLES: Array<{ value: AutoStyle; label: string; title?: string; says: string }> = $derived([
+    { value: 'camera', label: t('Camera', 'zoom style'), says: t('The picture moves in on your work.') },
+    { value: 'glass', label: t('Loupe'), says: t('A loupe magnifies your work, and the picture stays still.') },
+    { value: 'both', label: t('Both'), title: t('Camera and loupe'), says: t('The picture moves in on your work, and a loupe shows single clicks.') },
+  ])
+  const STRENGTHS: Array<{ value: AutoStrength; label: string; says: string }> = $derived([
+    { value: 'subtle', label: t('Subtle'), says: t('It goes in a little.') },
+    { value: 'balanced', label: t('Balanced'), says: t('It goes in enough to read small labels.') },
+    { value: 'close', label: t('Close', 'near'), says: t('It goes in close, for fine print.') },
+  ])
   const zooms = $derived(!!shell.settings?.autoZoom)
   const zoomStyle = $derived(STYLES.find((o) => o.value === shell.settings?.autoZoomStyle) ?? STYLES[0])
   const zoomStrength = $derived(STRENGTHS.find((o) => o.value === shell.settings?.autoZoomStrength) ?? STRENGTHS[0])
-  const SHORTCUTS = [
-    ['Pause or resume', '⌥⇧⌘P'],
-    ['Delete recording', '⌥⇧⌘⌫'],
-    ['Start or stop the prompter', '⌥⌘.'],
-  ]
+  const SHORTCUTS = $derived([
+    [t('Pause or resume'), '⌥⇧⌘P'],
+    [t('Delete recording'), '⌥⇧⌘⌫'],
+    [t('Start or stop the prompter'), symbols('Alt+Command+.')],
+  ])
+  const LANGUAGES: Array<{ value: Settings['language']; label: string }> = $derived([
+    { value: 'system', label: t('System default') },
+    ...LOCALES.map((l) => ({ value: l.code, label: `${flag(l.flag)} ${l.name}` })),
+  ])
+  const WRONG = $derived(`https://github.com/bestboystudio/grip/issues/new?template=translation.yml&language=${locale()}&where=Grip%20app`)
 
   // The route is fixed for the window's life: read it once.
   const query = untrack(() => Object.fromEntries(params))
@@ -181,7 +192,7 @@
     if (!typingKeys) return
     held = pressed(press) // each key as it goes down, the ones that make no shortcut too
     const keys = acceleratorOf(press)
-    keysNote = keys === null ? `Add ⌘ or ⌃: ${held} alone types text.` : ''
+    keysNote = keys === null ? t('Add ⌘ or ⌃: {keys} alone types text.', { keys: held }) : ''
     if (!keys) return // only modifiers so far, or keys that type text
     typingKeys = false
     use(keys)
@@ -191,12 +202,13 @@
   const MACOS_KEYS = 'Shift+Command+5'
   async function use(keys: string) {
     const ok = await invoke('shell:shortcut', keys)
+    const shown = { keys: symbols(keys) ?? '' }
     keysNote = !ok
-      ? `Another app uses ${symbols(keys)}. Try another.`
+      ? t('Another app uses {keys}. Try another.', shown)
       : ok === 'macos'
-        ? `Grip takes ${symbols(keys)} over from macOS until you quit Grip.`
+        ? t('Grip takes {keys} over from macOS until you quit Grip.', shown)
         : takesAppKeys(keys)
-          ? `Saved. Other apps lose ${symbols(keys)} while Grip runs.`
+          ? t('Saved. Other apps lose {keys} while Grip runs.', shown)
           : ''
   }
 </script>
@@ -209,9 +221,10 @@
       <!-- Allowed, yet recording was refused: macOS applies a new grant only after a relaunch, and
            can keep a stale one after an update. -->
       <div class="banner" role="alert">
-        Screen Recording is on for Grip, but macOS refused to record. <button class="link" onclick={() => invoke('shell:relaunch')}>Restart Grip</button>
-        to apply it. Still refused? Turn Grip off and on again in
-        <button class="link" onclick={() => invoke('recording:openPermissionSettings', 'screen')}>System Settings</button>.
+        <Rich text={t('Screen & System Audio Recording is on for Grip, but macOS refused to record. <restart>Restart Grip</restart> to apply it. Still refused? Turn Grip off and on again in <settings>System Settings</settings>.')}>
+          {#snippet restart(text)}<button class="link" onclick={() => invoke('shell:relaunch')}>{text}</button>{/snippet}
+          {#snippet settings(text)}<button class="link" onclick={() => invoke('recording:openPermissionSettings', 'screen')}>{text}</button>{/snippet}
+        </Rich>
       </div>
     {/if}
   {/if}
@@ -224,25 +237,29 @@
       <li class:need={need === row.id && s !== 'granted'}>
         <span class="tile"><Icon name={row.icon} size={20} /></span>
         <div class="text">
-          <div class="title">{row.title}{#if row.required}<span class="tag">Required</span>{/if}</div>
+          <div class="title">{row.title}{#if row.required}<span class="tag">{t('Required')}</span>{/if}</div>
           <div class="reason">{row.reason}</div>
           {#if row.id === 'screen' && (screenNew || (s !== 'granted' && asked.includes('screen')))}
             <div class="reason">
-              {screenNew ? 'macOS applies it after a restart.' : 'Turned it on? macOS applies it after a restart.'}
-              <button class="link" onclick={() => invoke('shell:relaunch')}>Restart Grip</button>
+              {screenNew ? t('macOS applies it after a restart.') : t('Turned it on? macOS applies it after a restart.')}
+              <button class="link" onclick={() => invoke('shell:relaunch')}>{t('Restart Grip')}</button>
             </div>
           {/if}
         </div>
         {#if s === 'granted'}
-          <span class="ok"><Icon name="check" size={15} stroke={2.2} />Allowed</span>
+          <span class="ok"><Icon name="check" size={15} stroke={2.2} />{t('Allowed')}</span>
         {:else if s === 'restricted'}
-          <span class="reason">Set by your organization</span>
+          <span class="reason">{t('Set by your organization')}</span>
         {:else if s === 'notDetermined' && asking.includes(row.id)}
           <!-- macOS's prompt is up: one answer away. -->
-          <button class="button ask" disabled aria-busy="true" aria-label="Waiting for your answer to macOS about {row.title}">Waiting…</button>
+          <button class="button ask" disabled aria-busy="true" aria-label={t('Waiting for your answer to macOS about {permission}', { permission: row.title })}>{t('Waiting…', 'answer to macOS')}</button>
         {:else if s}
-          <button class="button" class:ask={s === 'notDetermined'} aria-label="{s === 'notDetermined' ? 'Allow' : 'Open System Settings for'} {row.title}" onclick={() => request(row.id)}
-            >{s === 'notDetermined' ? 'Allow' : 'Open System Settings'}</button
+          {@const permission = row.title}
+          <button
+            class="button"
+            class:ask={s === 'notDetermined'}
+            aria-label={s === 'notDetermined' ? t('Allow {permission}', { permission }) : t('Open System Settings for {permission}', { permission })}
+            onclick={() => request(row.id)}>{s === 'notDetermined' ? t('Allow') : t('Open System Settings')}</button
           >
         {/if}
       </li>
@@ -251,8 +268,8 @@
       <li>
         <span class="stack">{#each folded as row (row.id)}<span><Icon name={row.icon} size={15} /></span>{/each}</span>
         <div class="text">
-          <div class="title">{folded.length === shown.length ? 'All permissions allowed' : `${folded.length} more allowed`}</div>
-          <div class="reason">{folded.map((r) => r.title).join(', ')}</div>
+          <div class="title">{folded.length === shown.length ? t('All permissions allowed') : plural(folded.length, '{n} more allowed', '{n} more allowed')}</div>
+          <div class="reason">{list(folded.map((r) => r.title), { type: 'unit' })}</div>
         </div>
       </li>
     {/if}
@@ -262,63 +279,62 @@
 <svelte:window onkeydown={stepKeys} onkeyup={stepKeys} onblur={away} onfocus={back} />
 
 <main class="window">
-  <div class="titlebar">{#if page === 'settings'}<span class="name">Settings</span>{/if}</div>
+  <div class="titlebar">{#if page === 'settings'}<span class="name">{t('Settings')}</span>{/if}</div>
   {#if page === 'welcome'}
     <section class="welcome">
       <img src={appIcon} alt="" width="128" height="128" />
-      <h1>Welcome to Grip</h1>
-      <p>Record your screen once. Grip adds the smooth cursor and the captions for you, and the zooms when you turn them on.</p>
-      <button class="button primary" onclick={() => ((page = 'permissions'), setSettings({ welcomed: true }))}>Get Started</button>
+      <h1>{t('Welcome to Grip')}</h1>
+      <p>{t('Record your screen once. Grip adds the smooth cursor, and the zooms when you turn them on. In the editor, one click writes captions for speech in 25 European languages.')}</p>
+      <button class="button primary" onclick={() => ((page = 'permissions'), setSettings({ welcomed: true }))}>{t('Get started')}</button>
     </section>
   {:else if page === 'permissions'}
     <section class="body">
-      <h2>Let Grip see your screen</h2>
-      <p class="lead">That is the one thing it needs. The rest is up to you.</p>
+      <h2>{t('Let Grip see your screen')}</h2>
+      <p class="lead">{t('That is the one thing it needs. The rest is up to you.')}</p>
       {@render needBanner()}
       {@render permissionList()}
     </section>
     <footer>
       <!-- No way past without Screen Recording: Grip can do nothing without it. -->
-      <span class="reason">{#if !screenOk}Turn on Screen Recording, and you are ready.{/if}</span>
-      <button class="button primary" disabled={!screenOk} onclick={toShortcut}>Continue</button>
+      <span class="reason">{#if !screenOk}{t('Turn on Screen & System Audio Recording, and you are ready.')}{/if}</span>
+      <button class="button primary" disabled={!screenOk} onclick={toShortcut}>{t('Continue')}</button>
     </footer>
   {:else if page === 'shortcut'}
     <!-- People reach for different keys, macOS's screenshot ones among them: Grip presets none and
          waits for theirs. While it listens, the field reads as an input waiting for them: a caret,
          and each key as it goes down. -->
     <section class="welcome">
-      <button class="caps" aria-label={typingKeys ? 'Recording shortcut: press your keys' : `Recording shortcut: ${recordKeys || 'none'}. Change`} onclick={listen}>
+      <button class="caps" aria-label={typingKeys ? t('Recording shortcut: press your keys') : recordKeys ? t('Recording shortcut: {keys}. Change', { keys: recordKeys }) : t('Recording shortcut: none. Change')} onclick={listen}>
         {#if typingKeys}
           {#each caps(held) as key (key)}<kbd>{key}</kbd>{/each}
-          <span class="slot"><span class="caret"></span>{#if !held}Press your shortcut{/if}</span>
+          <span class="slot"><span class="caret"></span>{#if !held}{t('Press your shortcut')}{/if}</span>
         {:else if recordKeys}
           {#each caps(recordKeys) as key (key)}<kbd>{key}</kbd>{/each}
         {:else}
-          <kbd class="empty">Set a shortcut</kbd>
+          <kbd class="empty">{t('Set a shortcut')}</kbd>
         {/if}
       </button>
-      <h1>Pick your shortcut</h1>
-      <p>
-        Press the keys you like to reach for. They open Grip from any app. macOS’s screenshot keys work too. Grip shares
-        usage stats, never what you record. Turn it off in Settings.
-      </p>
+      <h1>{t('Pick your shortcut')}</h1>
+      <p>{t('Press the keys you like to reach for. They open Grip from any app. macOS’s screenshot keys work too. Grip shares usage stats, never what you record. Turn it off in Settings.')}</p>
       <p class="after" role="status">
         {#if keysNote}{keysNote}
-        {:else if !typingKeys && recordKeys}Saved. {recordKeys} is yours. Click the keys to change them.
-        {:else if status?.accessibility && status.accessibility !== 'granted'}macOS’s own keys reach Grip with
-          <button class="link" onclick={() => request('accessibility')}>Accessibility</button> on.
-        {:else if typingKeys && recordKeys}Press the new keys, or Esc to keep {recordKeys}.{/if}
+        {:else if !typingKeys && recordKeys}{t('Saved. {keys} is yours. Click the keys to change them.', { keys: recordKeys })}
+        {:else if status?.accessibility && status.accessibility !== 'granted'}
+          <Rich text={t('macOS’s own keys reach Grip with <accessibility>{permission}</accessibility> on.', { permission: accessibilityRow() })}>
+            {#snippet accessibility(text)}<button class="link" onclick={() => request('accessibility')}>{text}</button>{/snippet}
+          </Rich>
+        {:else if typingKeys && recordKeys}{t('Press the new keys, or Esc to keep {keys}.', { keys: recordKeys })}{/if}
       </p>
     </section>
     <footer>
-      <span>{#if !recordKeys}<button class="link" onclick={finish}>Skip for now</button>{/if}</span>
+      <span>{#if !recordKeys}<button class="link" onclick={finish}>{t('Skip for now')}</button>{/if}</span>
       <LoginSwitch bind:checked={atLogin} bind:reached={explained} keys={recordKeys} />
-      <button class="button primary" disabled={!recordKeys} onclick={finish}>Continue</button>
+      <button class="button primary" disabled={!recordKeys} onclick={finish}>{t('Continue')}</button>
     </footer>
   {:else}
     <section class="body scroll">
       {@render needBanner()}
-      <h3>Recording</h3>
+      <h3>{t('Recording')}</h3>
       <div class="recording">
         <ul class="rows compact">
           {#each TOGGLES as [key, title, reason], i (key)}
@@ -339,52 +355,51 @@
           </figcaption>
         </figure>
       </div>
-      <h3>Auto zoom</h3>
+      <h3>{t('Auto zoom')}</h3>
       <div class="zoom">
         <ul class="rows compact">
           <li>
             <label class="switch">
               <span class="text">
-                <span class="title">Auto zoom</span>
-                <span class="reason">Grip moves in where you click and type.</span>
+                <span class="title">{t('Auto zoom')}</span>
+                <span class="reason">{t('Grip moves in where you click and type.')}</span>
               </span>
               <input type="checkbox" role="switch" checked={zooms} onchange={(e) => setSettings({ autoZoom: e.currentTarget.checked })} />
             </label>
           </li>
           <li class="pick" class:waits={!zooms}>
-            <span>Style</span>
-            <Segmented ariaLabel="Style" options={STYLES} value={zoomStyle.value} disabled={!zooms} onchange={(autoZoomStyle) => setSettings({ autoZoomStyle })} />
+            <span>{t('Style')}</span>
+            <Segmented ariaLabel={t('Style')} options={STYLES} value={zoomStyle.value} disabled={!zooms} onchange={(autoZoomStyle) => setSettings({ autoZoomStyle })} />
           </li>
           <li class="pick" class:waits={!zooms}>
-            <span>Strength</span>
-            <Segmented ariaLabel="Strength" options={STRENGTHS} value={zoomStrength.value} disabled={!zooms} onchange={(autoZoomStrength) => setSettings({ autoZoomStrength })} />
+            <span>{t('Strength')}</span>
+            <Segmented ariaLabel={t('Strength')} options={STRENGTHS} value={zoomStrength.value} disabled={!zooms} onchange={(autoZoomStrength) => setSettings({ autoZoomStrength })} />
           </li>
         </ul>
         <!-- The caption alone says what a style and a strength do, so it is read out when a choice changes it. -->
         <figure class="preview">
           <SettingPreview kind="autoZoom" on={zooms} style={zoomStyle.value} strength={zoomStrength.value} />
           <figcaption aria-live="polite">
-            <div class="title">{zooms ? (zoomStyle.title ?? zoomStyle.label) : 'Off'}</div>
-            <div class="reason">{zooms ? `${zoomStyle.says} ${zoomStrength.says}` : 'New recordings play as you recorded them.'}</div>
+            <div class="title">{zooms ? (zoomStyle.title ?? zoomStyle.label) : t('Off', 'auto zoom')}</div>
+            <div class="reason">{zooms ? sentences(zoomStyle.says, zoomStrength.says) : t('New recordings play as you recorded them.')}</div>
           </figcaption>
         </figure>
       </div>
-      <h3>Keyboard shortcuts</h3>
+      <h3>{t('Keyboard shortcuts')}</h3>
       <ul class="rows compact">
         <li>
           <div class="text">
-            <div class="title">New recording, or finish</div>
+            <div class="title">{t('New recording, or finish')}</div>
             <!-- macOS's own shortcuts reach this field while it listens, with Accessibility on; Grip turns off the one it takes. -->
             <div class="reason" role="status">
               {keysNote ||
                 (!typingKeys
                   ? taken
-                    ? `Another app took ${savedKeys} first, so it does nothing. Click it to pick other keys.`
+                    ? t('Another app took {keys} first, so it does nothing. Click it to pick other keys.', { keys: savedKeys })
                     : recordKeys
-                      ? 'Works in any app. Click it to change it.'
-                      : 'Opens Grip from any app. Click to set one.'
-                  : (savedKeys ? 'Press the new keys, or ⌫ to remove them. ' : 'Press the new keys. ') +
-                    (status?.accessibility === 'granted' ? 'macOS’s screenshot keys work too.' : 'To use macOS’s own, allow Accessibility below.'))}
+                      ? t('Works in any app. Click it to change it.')
+                      : t('Opens Grip from any app. Click to set one.')
+                  : sentences(savedKeys ? t('Press the new keys, or ⌫ to remove them.') : t('Press the new keys.'), status?.accessibility === 'granted' ? t('macOS’s screenshot keys work too.') : t('To use macOS’s own, allow {permission} below.', { permission: accessibilityRow() })))}
             </div>
           </div>
           <button
@@ -392,36 +407,50 @@
             class:typing={typingKeys}
             class:taken={taken && !typingKeys}
             class:empty={!(typingKeys ? held : savedKeys)}
-            aria-label="New recording shortcut: {taken ? `${savedKeys}, taken by another app` : recordKeys || 'none'}. Change"
-            title="Click to change"
+            aria-label={taken
+              ? t('New recording shortcut: {keys}, taken by another app. Change', { keys: savedKeys })
+              : recordKeys
+                ? t('New recording shortcut: {keys}. Change', { keys: recordKeys })
+                : t('New recording shortcut: none. Change')}
+            title={t('Click to change')}
             onclick={listen}
             onkeydown={typeKeys}
-            onblur={stopListening}>{typingKeys ? held || 'Type a shortcut' : savedKeys || 'Set a shortcut'}</button
+            onblur={stopListening}>{typingKeys ? held || t('Type a shortcut') : savedKeys || t('Set a shortcut')}</button
           >
         </li>
         <li>
           <label class="switch">
             <span class="text">
-              <span class="title">Record with ⇧⌘5</span>
-              <span class="reason">Opens Grip instead of macOS’s screenshot toolbar.</span>
+              <span class="title">{t('Record with ⇧⌘5')}</span>
+              <span class="reason">{t('Opens Grip instead of macOS’s screenshot toolbar.')}</span>
             </span>
             <input type="checkbox" role="switch" checked={shell.settings?.recordShortcut === MACOS_KEYS && !taken} onchange={(e) => use(e.currentTarget.checked ? MACOS_KEYS : '')} />
           </label>
         </li>
-        {#each SHORTCUTS as [label, keys] (label)}
+        {#each SHORTCUTS as [label, keys] (keys)}
           <li>
             <div class="text"><div class="title">{label}</div></div>
             <kbd>{keys}</kbd>
           </li>
         {/each}
       </ul>
-      <h3>General</h3>
+      <h3>{t('General')}</h3>
       <ul class="rows compact">
+        <li class="language">
+          <Select label={t('Language')} options={LANGUAGES} value={shell.settings?.language ?? 'system'} onchange={(language) => setSettings({ language })} />
+          {#if locale() !== DEFAULT_LOCALE}
+            <div class="reason">
+              <Rich text={t('Translated automatically. Something reads wrong? <tell>Tell us</tell>')}>
+                {#snippet tell(text)}<a class="link" href={WRONG} target="_blank">{text}</a>{/snippet}
+              </Rich>
+            </div>
+          {/if}
+        </li>
         <li>
           <label class="switch">
             <span class="text">
-              <span class="title">Open at login</span>
-              <span class="reason">Grip waits in the menu bar, so it opens at once.</span>
+              <span class="title">{t('Open at login')}</span>
+              <span class="reason">{t('Grip waits in the menu bar, so it opens at once.')}</span>
             </span>
             <input
               type="checkbox"
@@ -437,30 +466,30 @@
         <li>
           <label class="switch">
             <span class="text">
-              <span class="title">Share usage stats</span>
-              <span class="reason">Like a finished recording, with your account when signed in. Never what you record.</span>
+              <span class="title">{t('Share usage stats')}</span>
+              <span class="reason">{t('Like a finished recording, with your account when signed in. Never what you record.')}</span>
             </span>
             <input type="checkbox" role="switch" checked={shell.settings?.usageCounts !== false} onchange={(e) => setSettings({ usageCounts: e.currentTarget.checked })} />
           </label>
         </li>
       </ul>
-      <h3>Agents</h3>
-      <p class="note">Agent apps can list, cut, zoom, caption, export, and share your projects with Grip’s tools.</p>
+      <h3>{t('Agents')}</h3>
+      <p class="note">{t('Agent apps can list, cut, zoom, caption, export, and share your projects with Grip’s tools.')}</p>
       {#if agents}
         <ul class="rows compact">
-          {#each [['Claude Code', agents.command], ['Other agent apps', agents.config]] as [title, code] (title)}
+          {#each [['Claude Code', agents.command], [t('Other agent apps'), agents.config]] as [title, code] (title)}
             <li>
               <div class="text">
                 <div class="title">{title}</div>
                 <pre class="code">{code}</pre>
               </div>
-              <button class="button copy" onclick={() => copy(title, code)}>{copied === title ? 'Copied' : 'Copy'}</button>
+              <button class="button copy" onclick={() => copy(title, code)}>{copied === title ? t('Copied') : t('Copy')}</button>
             </li>
           {/each}
         </ul>
       {/if}
       <!-- Last: onboarding is where permissions come first, and an allowed one needs nothing here. -->
-      <h3>Permissions</h3>
+      <h3>{t('Permissions')}</h3>
       {@render permissionList()}
     </section>
   {/if}
@@ -515,6 +544,7 @@
     margin: 0 0 30px;
     font-size: 14px;
     line-height: 1.5;
+    text-wrap: pretty; /* no last line of one word, whatever the language */
     color: var(--fg-secondary);
   }
   /* The record shortcut as key caps, one per key: a click types new ones. */
@@ -677,12 +707,18 @@
   .recording figcaption .reason {
     min-height: 2lh;
   }
-  /* Auto zoom: its switch, then how it zooms and how far, which wait while it is off. */
+  /* Auto zoom: its switch, then how it zooms and how far, which wait while it is off. Choices too long for the
+     row in some language go under their label. */
   .zoom .pick {
-    display: grid;
-    grid-template-columns: 62px 1fr;
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 8px;
+  }
+  .pick > :global(.row) {
+    flex: 1 1 auto;
   }
   .pick > span {
+    min-width: 62px;
     font-size: 13px;
     font-weight: 600;
   }
@@ -706,6 +742,24 @@
   }
   .switch .reason {
     display: block;
+  }
+  /* The language menu, its label a row title like the others', and under it who translated it. */
+  .rows li.language {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0;
+  }
+  .language :global(label) {
+    flex: 1;
+    width: auto;
+    color: var(--fg-default);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .language :global(.box) {
+    flex: none;
+    width: 220px;
   }
   .recording label {
     display: flex;
@@ -778,6 +832,7 @@
     font-weight: 600;
   }
   .tag {
+    flex: none;
     padding: 1px 6px;
     border-radius: var(--radius-xs);
     background: var(--surface-150);

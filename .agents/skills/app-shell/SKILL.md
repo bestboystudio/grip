@@ -31,6 +31,8 @@ The native macOS app around everything else.
   A frozen screen nobody asked for reads as a hung Mac to a new user.
   While another app watches the screen (a call that shares it, a recorder), Grip opens as it always does, and the toolbar's Present says so: it takes the brand tint and reads "Your screen is shared" under its name.
   The bar is wider by those words then (`SHARED`), and it keeps its middle where the user left it (`spotOn`).
+  `TOOLBAR` and `SHARED` fit English.
+  In a language with longer words, the page measures the bar at its natural width, the longest source's name included, and the shell widens the window to it (`shell:words`).
   Grip asks each second while the picker is open, so a share that starts or ends under the toolbar shows at once; a share read only as the picker opened left the toolbar wrong until the next open.
   Grip that opened to present by itself took the screen from a user who forgot the share and came to record.
   The toolbar names one source: a button with the mode picked last, whose menu holds Display, Window, Area, and Device, and the camera, the microphone, and system audio are an icon each, named in their menus and tooltips.
@@ -93,6 +95,7 @@ The native macOS app around everything else.
   The field shows each key as it goes down, refused ones too: a field that stays empty while keys are held reads as broken.
   A switch in Settings hands ⇧⌘5 to Grip (off leaves none); while the user types a shortcut, macOS's shortcuts reach the field, and the macOS one on the keys picked stays off while Grip runs: back on when the user picks other keys or quits Grip.
   macOS lets its shortcuts through only to the active app with Accessibility on, and Chromium still drops every key macOS reserves before the page sees it, so the field takes its keys from AppKit.
+  macOS calls that permission's row Accessibility up to 26, Device Control and Data Access on 27.0 to 27.2, and System & App Protection Override from 27.3, where Accessibility is another row: every text takes the name from `accessibilityRow()` in `src/shared/permission.ts`.
   Only real key presses prove this works: a page-level key event skips both layers.
   The field's key capture ends when its window blurs, closes, or crashes, and main refuses it for any page but Settings or onboarding in front: a capture that outlived its field ate every shortcut on the Mac.
   `recordShortcut` keeps the user's choice and `recordShortcutTaken` marks keys another app held at launch; every label (tray, app menu, widget, Settings) shows `workingShortcut()`, and Settings says which app took them.
@@ -106,7 +109,7 @@ The native macOS app around everything else.
   Every unit of that work registers in one place (`electron/work.ts`): a recording, its start, and its save, an export, a share upload, a voice pass or camera analysis, a voiceover take, a transcription, an agent's demo, and a playing preview.
   Nothing else gates a quit: each domain had its own `before-quit` check, so the prompt named one kind of work while another was cut short, and side effects ran before the user answered.
   The prompt names every kind running (`quitPrompt`); a save alone has the one button Quit After Saving, since nothing reads as keep.
-  After Restart to Update its buttons say Restart, never Quit (`quitPrompt(list, 'Restart')`).
+  After Restart to Update in a menu, or Restart to update in a window, its buttons say Restart, never Quit (`quitPrompt(list, 'Restart')`).
   A playing preview is quiet: the prompt never names it, but the away restart waits for it.
   The quit is confirmed only after the prompt and after every editor saved; then each work ends its own way (`abort`): a start that recorded nothing yet is cancelled, a recording stops and saves, an export removes its partial file, an upload pauses for the next launch.
   Work that begins after that is ended at once, so a voice pass a recording's save starts never holds the quit up.
@@ -132,10 +135,10 @@ The native macOS app around everything else.
   A restart into an update, asked for or not, comes back to the menu bar and to the editors that were open, each where it was: updating is no reason to open the picker.
   An open editor never holds an update back, since it saves and comes back; only work a restart cuts short does (a recording, an export, a transcription, a playing preview).
   An editor left open for days held back every update until its next quit, and a preview can play for long with no input, which reads as the user being away.
-  Check for Updates… answers in a card under the menu bar icon, never in a system dialog: checking, the download with what's new, ready, up to date, or what failed with Try Again.
+  Check for Updates… answers in a card under the menu bar icon, never in a system dialog: checking, the download with what's new, ready, up to date, or what failed with Try again.
   The question of moving Grip to Applications asks there too.
   A system dialog for each step read as cheap: one click on Check for Updates… took up to three modals to get through.
-  A waiting update also shows on the recording toolbar, with Later and Restart to Update.
+  A waiting update also shows on the recording toolbar, with Later and Restart to update.
   Later holds that version back for a day (`settings.updateLater`), on the card too; a newer version shows at once.
   The away restart needs 15 min with no input, locked or not, and never comes in the 15 min after a wake: the lock screen alone quit Grip under a user who had stepped away for a minute.
   It asks nobody, since under the lock screen nobody answers: an editor whose save fails keeps its edits and cancels it, and no new try comes until the user was back.

@@ -1,6 +1,7 @@
 <!-- Labelled native <select>: opens the real macOS menu, with typeahead and keyboard support built in.
      An icon in the box stands in for the label, which then only names the control for screen readers. -->
 <script lang="ts" generics="T extends string">
+  import { t } from '../shared/i18n.ts'
   import Icon, { type IconName } from './Icon.svelte'
 
   let {
@@ -32,7 +33,7 @@
       {value}
       {disabled}
       class:iconic={!!icon}
-      aria-label={label && !icon ? undefined : (label ?? 'Choose')}
+      aria-label={label && !icon ? undefined : (label ?? t('Choose'))}
       onchange={(e) => {
         onchange(e.currentTarget.value as T)
         e.currentTarget.value = value

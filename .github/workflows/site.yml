@@ -6,11 +6,15 @@ on:
     branches: [main]
     paths:
       - site/**
+      - src/shared/locales.ts
+      - docs/i18n/*/guide.md
       - .github/readme/**
       - .github/workflows/site.yml
   pull_request:
     paths:
       - site/**
+      - src/shared/locales.ts
+      - docs/i18n/*/guide.md
       - .github/readme/**
       - .github/workflows/site.yml
 
@@ -42,11 +46,11 @@ jobs:
         run: npx --yes wrangler@4 deploy
       # IndexNow tells Bing about each page at once, and ChatGPT, Copilot, and DuckDuckGo search Bing's index.
       # The key in static/indexnow.txt, served under /grip, proves that the list comes from this site.
-      # ponytail: sends every page on each deploy; send only the changed ones if the sitemap grows past a few hundred.
+      # ponytail: sends every page on each deploy, 10,000 at most in one request; past that, send only the changed ones.
       - name: Send every page to IndexNow
         if: github.event_name == 'push' && env.CLOUDFLARE_API_TOKEN != ''
         run: |
-          urls=$(grep -o '<loc>[^<]*' build/grip/sitemap.xml | cut -c6- | jq -R . | jq -sc .)
-          jq -nc --arg key "$(cat static/indexnow.txt)" --argjson urls "$urls" \
-            '{host: "bestboy.dev", key: $key, keyLocation: "https://bestboy.dev/grip/indexnow.txt", urlList: $urls}' |
+          grep -oh '<loc>[^<]*' build/grip/sitemap-*.xml | cut -c6- |
+            jq -Rnc --arg key "$(cat static/indexnow.txt)" \
+              '{host: "bestboy.dev", key: $key, keyLocation: "https://bestboy.dev/grip/indexnow.txt", urlList: [inputs]}' |
             curl -fsS https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' --data-binary @-

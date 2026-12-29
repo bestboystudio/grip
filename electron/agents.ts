@@ -37,6 +37,7 @@ import { bundleArg, liveRecording, projectsDir, readProject, recentProjects, upd
 import { exportListeners, exportWithoutAsking } from './export.ts'
 import { loadSpoken, runTranscript, type Progress as Heard } from './transcript.ts'
 import { editorFor, openProject } from './shell/recorder.ts'
+import { inEnglish } from './shell/language.ts'
 import { settings } from './shell/settings.ts'
 import { plainError } from './shell/errors.ts'
 import { hidden } from './windows.ts'
@@ -46,7 +47,7 @@ import { DEMO_INPUT } from '../src/shared/demo.ts'
 import { applyEdits, LIMITS, parseEdits, type Edit } from '../src/shared/edits.ts'
 import { CAPTION_FONTS, type Project, type Transcript } from '../src/shared/project.ts'
 import { parseEvents, type InputEvent } from '../src/shared/events.ts'
-import { cuts, mapRange, timeMap, toOutput, toSource, type TimeMap } from '../src/shared/timemap.ts'
+import { cuts, mapRange, timeMap, toOutputs, toSource, type TimeMap } from '../src/shared/timemap.ts'
 import { outputWords, PAUSE_KEEP, PAUSE_MIN, resolveWordEdits } from '../src/engine/transcript/index.ts'
 import { lookOf, zoomProblems } from '../src/engine/zoom/index.ts'
 import { layoutOf } from '../src/engine/scene.ts'
@@ -265,7 +266,7 @@ const TOOLS: Tool[] = [
     name: 'share_project',
     title: 'Share project',
     description: 'Upload a project as a video and return its share link on bestboy.dev; the user’s clipboard stays as it is. Needs Grip signed in to a Bestboy account. Waits up to 45 s; a longer export returns its id for export_status.',
-    inputSchema: { type: 'object', properties: { project: PROJECT, private: { type: 'boolean', description: 'Only the user’s team, and people sent this exact link, can watch. Default: false.' } }, required: ['project'] },
+    inputSchema: { type: 'object', properties: { project: PROJECT, private: { type: 'boolean', description: 'Only the user’s team, and people sent this exact link, can watch. Default: as private as the project’s newest video link that still exists. With none, or when its upload failed, as what came last: a link of either kind, or the user’s pick in Visibility; false for a project never shared. After a private link is deleted, the next one can be public, so pass true when the video must stay private.' } }, required: ['project'] },
     annotations: { ...WRITES, openWorldHint: true },
     run: shareProject,
   },
@@ -327,7 +328,7 @@ const TOOLS: Tool[] = [
     name: 'record_demo',
     title: 'Record demo',
     description:
-      'Film a web page while Grip runs steps on it, to show a UI change with no person in the loop. Grip opens the page where nobody sees it (no Screen Recording permission), moves the pointer to each target as a hand would, clicks, types, presses keys, and scrolls with real input (the page’s alerts and confirms never show, and a confirm answers no), and keeps it as a new project made like a recording: the smooth cursor, click effects, and, when Auto zoom is on in Grip’s Settings, auto zooms on the clicks and typing where the page’s text is too small to read (at the default size it reads as it is, and the video plays wide). Auto zoom is off until the user turns it on there, and edit_project’s add_zoom zooms either way. Then it exports an MP4 and a GIF into the folder export_project uses, and with share uploads them for a link; with link, the video becomes the next version behind an earlier demo’s link, so the places it was posted show the fix. It answers with the project, the files, the link and its version, the length, and each step: its label, whether it worked, and its output time, with an image of each step as it ended, as get_frame renders it. A step whose element does not show within 10 s, or a page that fails to load, stops the demo: the answer names the step and why, with an image of the page, and keeps no project. Waits up to 45 s; a longer one returns its id for export_status.',
+      'Film a web page while Grip runs steps on it, to show a UI change with no person in the loop. Grip opens the page where nobody sees it (no Screen Recording permission), moves the pointer to each target as a hand would, clicks, types, presses keys, and scrolls with real input (the page’s alerts and confirms never show, and a confirm answers no), and keeps it as a new project made like a recording: the smooth cursor, click effects, and, when Auto zoom is on in Grip’s Settings, auto zooms on the clicks and typing where the page’s text shows smaller than the strength picked there asks for (at the default size with no preset, Subtle, the strength it starts at, plays wide, and Balanced and Close zoom in, the camera to 1.3x and 1.65x). Auto zoom is off until the user turns it on there, and edit_project’s add_zoom zooms either way. Then it exports an MP4 and a GIF into the folder export_project uses, and with share uploads them for a link; with link, the video becomes the next version behind an earlier demo’s link, so the places it was posted show the fix. It answers with the project, the files, the link and its version, the length, and each step: its label, whether it worked, and its output time, with an image of each step as it ended, as get_frame renders it. A step whose element does not show within 10 s, or a page that fails to load, stops the demo: the answer names the step and why, with an image of the page, and keeps no project. Waits up to 45 s; a longer one returns its id for export_status.',
     inputSchema: DEMO_INPUT,
     annotations: { ...WRITES, openWorldHint: true },
     run: (a, progress) => recordDemo(a, progress, getFrame),
@@ -494,7 +495,7 @@ async function exportProject(a: Args, progress: Progress): Promise<Result> {
 async function shareProject(a: Args, progress: Progress): Promise<Result> {
   const path = await locate(a.project)
   if (a.private !== undefined && typeof a.private !== 'boolean') throw new Error('private must be true or false.')
-  return report(await settle(await queue({ bundle: path, options: defaultOptions(), dest: 'share', private: a.private === true }), progress))
+  return report(await settle(await queue({ bundle: path, options: defaultOptions(), dest: 'share', private: a.private }), progress))
 }
 
 async function exportStatus(a: Args, progress: Progress): Promise<Result> {
@@ -716,11 +717,12 @@ async function describe({ path, project: p, open }: Opened, note: string, [from,
     })
     .filter(playing)
     .sort((a, b) => a.start - b.start)
-  // Presses on the recorded screen that play (one inside a cut never shows), at their first play.
+  // Presses on the recorded screen that play (one inside a cut never shows), each time they do: a duplicated clip plays its clicks again.
   const allClicks = (screen ? (await recorded(path, p)).downs : [])
     .flatMap((e) => {
-      const [at, x, y] = [toOutput(m, e.t), e.x / screen!.width, e.y / screen!.height]
-      return at === null || at < from || at >= to || x < 0 || y < 0 || x > 1 || y > 1 ? [] : [{ t: r3(at), x: r3(x), y: r3(y) }]
+      const [x, y] = [e.x / screen!.width, e.y / screen!.height]
+      if (x < 0 || y < 0 || x > 1 || y > 1) return []
+      return toOutputs(m, e.t).flatMap((at) => (at < from || at >= to ? [] : [{ t: r3(at), x: r3(x), y: r3(y) }]))
     })
     .sort((a, b) => a.t - b.t)
   const allCuts = cuts(m, p.sources.duration)
@@ -998,7 +1000,7 @@ function session(sock: Socket) {
     for (const line of lines) {
       if (!line.trim()) continue
       running++
-      void message(line, send).finally(() => {
+      void inEnglish(() => message(line, send)).finally(() => {
         running--
         settled()
       })

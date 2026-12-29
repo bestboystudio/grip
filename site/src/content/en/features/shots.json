@@ -1,0 +1,332 @@
+{
+	"one-shortcut": {
+		"title": "One shortcut for screenshots and recordings",
+		"description": "Replace the Mac screenshot shortcut with one that also records. Press it, drag over an area, then ⌘C copies a picture and ↩︎ starts a video.",
+		"lede": "The error is on your screen for about a second. You spend that second remembering which app takes the picture and which one records. With Grip there’s one shortcut to press, and it can be the `⇧⌘5` your fingers already know. The screen freezes, you drag over the error, and then you decide: `⌘C` copies a picture, `↩︎` starts a video.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "take",
+			"alt": "A customer list on a frozen screen. An area is picked, an arrow points at Payment failed, one email is pixelated, and the picture is copied. Then the same area is recorded while a red circle is drawn around Payment failed, and a card with Copy, GIF, Link and Edit shows up.",
+			"caption": "First a picture, then a video of the same spot, from the same shortcut."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "What to press",
+				"body": [
+					{
+						"steps": [
+							"Turn on **Record with `⇧⌘5`** in Settings, or set keys of your own there.",
+							"Press the shortcut when the thing is on your screen.",
+							"Drag over the part you want.",
+							"Press `⌘C` to copy a picture, or `↩︎` to record.",
+							"If you’re recording, press the same shortcut to finish."
+						]
+					},
+					{
+						"list": [
+							"**Your last area is still there.** It shows as an outline with a “Last area” tag. Click it, and it’s picked again.",
+							"**It opens the way you left it.** If you captured a window last time, it starts with windows. The source button in the toolbar has areas, displays, and [an iPhone or iPad on a cable](features/record-iphone) too.",
+							"**For a video, press `↩︎` before you draw.** Once you pick a drawing tool it’s a picture, and `↩︎` copies it.",
+							"**`Esc` closes it,** and nothing is saved."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Who it helps",
+				"body": [
+					{
+						"list": [
+							"[**Developers**](for/developers). A toast with the stack trace slides in and will be gone in a moment. You press the keys, and now it’s part of a frozen screen. Drag around it when you’re ready.",
+							"[**People who code with agents**](for/agents). Round five on the same broken card. Your last area is outlined where you left it, so it’s one click, `⌘C`, and paste into the chat.",
+							"[**Support teams**](for/support). You wanted to send a picture of the print dialog. Then you notice the trouble starts after the click. Press `↩︎` on the area you already have, and show them the click.",
+							"[**Testers**](for/qa). The dropdown closes as soon as you click anywhere else. Open it, point at the wrong row, and press the shortcut. The menu is in the picture, with that row still highlighted."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "How it works inside",
+				"body": [
+					"Grip waits in the menu bar with its overlay already loaded, one for each display. That’s how it’s up 8 ms after the keys. The frozen picture lands a moment later, because macOS needs about 100 ms to hand over a whole display. When we waited for that picture before showing anything, every open took 200 ms.",
+					"In that first moment your mouse goes right through the overlay, and it leaves the keyboard alone. The app under it never finds out that something opened on top. That’s why menus stay open for the picture.",
+					"Your last area comes back as an outline and nothing more. Windows move between takes. If the area came back picked, one fast `↩︎` would record the wrong place.",
+					"`⇧⌘5` belongs to macOS. The switch in Settings turns the Mac’s own shortcut off while Grip runs, and it needs no permission for that. Quit Grip or pick other keys, and it works again. If you’d rather press the keys into the shortcut field, allow System & App Protection Override (Accessibility before macOS 27, Device Control and Data Access before 27.3) first. Without it, the field doesn’t hear the keys macOS keeps for itself.",
+					"There’s no default shortcut, since people reach for different keys. You choose yours during setup. A short one like `⌘4` is fine too, but then no other app gets those keys, and Grip tells you so when you pick it."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Do the other Mac screenshot keys still work?",
+				"answer": "Yes. Grip only takes the keys you give it, so `⇧⌘3` and `⇧⌘4` stay with macOS. [Here’s how to change those](guides/how-to-change-screenshot-shortcuts-on-mac)."
+			},
+			{
+				"question": "Can’t the Mac’s own toolbar already do both?",
+				"answer": "The one on `⇧⌘5` can take pictures and record, yes. [This page](vs/macos-screenshot) puts the two side by side, so you can see if you need the switch."
+			},
+			{
+				"question": "What if I have two displays?",
+				"answer": "Both freeze, and the toolbar follows your pointer to the one you’re working on."
+			},
+			{
+				"question": "What does it cost, and what does it need?",
+				"answer": "It’s free, for work too, and there’s no account. You need a Mac with Apple silicon and macOS 15 or later."
+			}
+		],
+		"related": ["guides/how-to-change-screenshot-shortcuts-on-mac", "guides/mac-screenshot-shortcuts", "use/show-your-agent"],
+		"audiences": ["developers", "agents", "support", "qa"]
+	},
+	"exact-area": {
+		"title": "Pick an area to the exact pixel",
+		"description": "Take a screenshot with exact dimensions on your Mac. Type a size, lock the aspect ratio, and read each gap in pixels off a ruler line while you drag.",
+		"lede": "44 pixels of space on the right, 26 at the bottom. You can tell something’s off, so you crop it again, and now it’s off the other way. In Grip, blue lines count the pixels while you drag. Hold `⇧` on a corner, and both gaps come out the same.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "An area is dragged around a window and pushed past the edge of the screen, and the screen steps back to make room. A glass lens shows the window’s corner, with blue lines that read 44 and 26 pixels. With Shift held, both lines read the same number.",
+			"caption": "44 and 26. Then `⇧` goes down, and they match."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "How to get it exact",
+				"body": [
+					{
+						"steps": [
+							"Press your shortcut and drag roughly around the thing.",
+							"Grab a corner and read the two numbers.",
+							"Hold `⇧` to make them equal, and keep dragging until there’s as much space as you like.",
+							"Hold `Z` when you need to see single pixels.",
+							"Press `⌘C`."
+						]
+					},
+					{
+						"list": [
+							"**You can type the size.** There are two fields under the area. Put 1200 in the first one and press `↩︎`.",
+							"**You can lock the shape.** Pick 16:9, 4:3, 1:1 or 9:16 next to the size. The next area you draw keeps it.",
+							"**A window can change size too.** Pick Window as the source, then a shape on the card. For 16:9, Grip makes the window 1920 by 1080 points, or the next common size that fits your display.",
+							"**A window at the edge can get a margin.** Push the area into the edge of the screen and hold it there for half a second. The screen steps back, and your wallpaper goes on past the edge."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Who it helps",
+				"body": [
+					{
+						"list": [
+							"[**Designers**](for/designers). The card leans to one side, and you want to know by how much. Put the area’s corner just inside the card’s corner. The lines run to the text and say 44 and 26, and that’s your comment written.",
+							"[**People who write docs**](for/docs-writers). Chapter 4 has eleven pictures, and they should all be as wide as the column. You type 1200 once. For the other ten, you click your last area.",
+							"[**Testers**](for/qa). Is that border one pixel or two? Hold `Z` over it and count, before you file a bug about it.",
+							"[**Solo founders**](for/founders). Your app sits right against the edge of the screen, and the launch picture needs some air. Push the area into that edge, and the window gets a margin it never had.",
+							"[**Developers**](for/developers). The README needs one window. Pick Window, press `⌘C`, and it comes out alone with clear corners. The chat app behind it stays out."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "How it works inside",
+				"body": [
+					"When the screen freezes, Grip goes over the picture and marks every place where one pixel is clearly different from the next. The blue lines stop at those marks. A soft shadow changes too little from pixel to pixel to count, so a line runs through the shadow and stops at the card that casts it.",
+					"You only get lines on the sides you’re dragging. Four at once is noise. Nothing snaps either, because an area that jumps to an edge by itself fights your hand. `⇧` is there for when you want the help.",
+					"The lens behind `Z` makes everything six times bigger, and your pointer stays on the pixel you’re aiming at. At first it came up by itself whenever you slowed down. It covered the very thing you were trying to frame, so now it waits for the key.",
+					"The extra room past the screen’s edge is your own desktop picture, mirrored so there’s no seam. If a window runs off the screen, it stays cut there. That room is only for pictures, too. A recording stops at the edge of the screen, and you add space around it later, in the editor.",
+					"A typed size isn’t locked. Drag a handle afterwards and the number changes with it. To move the area and keep its size, drag it from the middle."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Are those real pixels or points?",
+				"answer": "Real pixels. On a Retina display there are two for each point, so a gap that says 24 is 12 in your CSS."
+			},
+			{
+				"question": "Can I use it as a ruler and take no picture?",
+				"answer": "Yes. Drag, read the number, press `Esc`. [This guide](guides/how-to-measure-pixels-on-a-mac-screen) goes through it."
+			},
+			{
+				"question": "Can I record at an exact size?",
+				"answer": "Yes. Press `↩︎` in place of `⌘C`. The area has to be on the screen, with nothing past the edge."
+			},
+			{
+				"question": "Which Macs does it run on?",
+				"answer": "The ones with Apple silicon, on macOS 15 or later. It’s free and needs no account."
+			}
+		],
+		"related": ["guides/how-to-measure-pixels-on-a-mac-screen", "use/docs-screenshots", "use/prove-a-layout-gap"],
+		"audiences": ["designers", "docs-writers", "qa", "founders", "developers"]
+	},
+	"screenshot-editor": {
+		"title": "Dress up a screenshot before you post it",
+		"description": "Put a gradient or a wallpaper background behind a screenshot on your Mac. Add round corners and a shadow, and copy a pretty screenshot ready to post.",
+		"lede": "Your app is white. The feed is white. You post a screenshot, and nobody can tell where the page ends and your app begins. Click Edit on the card that follows a screenshot, pick a wallpaper, and round the corners. `⌘C` copies it back out with every pixel it had.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "screenshot-background",
+			"alt": "A screenshot of a week calendar is open in the Grip editor. The pointer moves over the wallpapers, and each one shows behind the screenshot until a click picks one. The corners are rounded, a shadow is added, and the pointer stops on Copy.",
+			"caption": "Point at a wallpaper to try it. Click to keep it."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "How to do it",
+				"body": [
+					{
+						"steps": [
+							"Take a screenshot with your shortcut and `⌘C`.",
+							"Click **Edit** on the card in the corner.",
+							"Open Background, then Wallpaper, and run the pointer over the tiles.",
+							"Click the one you like, then drag Roundness and Shadow.",
+							"Press `⌘C` to copy it, or `⌘S` to save it to the Desktop."
+						]
+					},
+					{
+						"list": [
+							"**An old picture works too.** Drop a PNG on Grip’s icon in the menu bar or the Dock.",
+							"**Pick the shape for the feed.** 16:9, 4:5, 1:1, 9:16 or your own numbers. Auto and 16:9 show a wide screenshot whole, with the wallpaper around it. In 4:5, 1:1 and 9:16 it fills the height, and its sides fall outside. To keep all of it in one of those, click Crop, pick the shape and choose Fit. It comes out smaller.",
+							"**You can save the look as a preset.** The next screenshot gets it in one click.",
+							"**What you drew is still loose.** An arrow from before the copy opens here as an arrow. Bend it, or drag a box somewhere else."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Who it helps",
+				"body": [
+					{
+						"list": [
+							"[**Solo founders**](for/founders). The launch post is written, it goes out in a minute, and the picture is a bare window. You add a wallpaper and a shadow, copy it, and press Post.",
+							"[**Designers**](for/designers). Someone sends you a PNG of the new signup page. You drop it on Grip and run the pointer over ten wallpapers, and the picture changes under your hand. Nothing is picked until you click.",
+							"[**Developers**](for/developers). The README picture is done, and only now you see your arrow covers the version number. You nudge the arrow and copy it again. You don’t have to get the app back into that state.",
+							"[**People who make videos**](for/creators). The feed wants 4:5, and your screenshot is as wide as your display. Click Crop, pick 4:5 and Cover, and drag the box to the part people should see."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "How it works inside",
+				"body": [
+					"A screenshot opens in the same editor as a video, as a video that never moves. The timeline is gone, and two tabs are left: Presets and Background. The code that puts a wallpaper behind a recording puts it behind your picture, so the launch post and the launch video can match.",
+					"There are [166 wallpapers](wallpapers), and none of them is an image file. Your Mac’s graphics chip draws each one at the size you need, so it’s as sharp behind a full 5K screen as behind a tiny dialog. A gradient, a plain color or an image of your own works too.",
+					"Your screenshot isn’t scaled down to fit. The picture grows around it, and you see the final size above the preview. There’s one limit: 8000 pixels on the long side. Put a lot of padding around a huge screen, and past that point the whole picture gets smaller.",
+					"Pick a wallpaper while there’s no padding, and Grip adds some, or you’d never see the wallpaper. One undo takes both back.",
+					"Click Edit on the same screenshot tomorrow, and you get the same project with everything you did to it. If each click made a new one, your edits would look lost.",
+					"It reads PNG files and writes PNG files, nothing else. There’s no share link for a picture either. You copy it or save it."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Can I open a JPEG?",
+				"answer": "No, only a PNG. Open the JPEG in Preview, export it as PNG, and drop that on Grip."
+			},
+			{
+				"question": "Where does the edited picture live?",
+				"answer": "As a project in the Grip folder inside Movies, on your Mac. You’ll also find it under Recent in the menu bar."
+			},
+			{
+				"question": "Does Grip put its logo on the picture?",
+				"answer": "No. There’s no watermark, and it’s free for work too."
+			},
+			{
+				"question": "Can I put it in a laptop frame?",
+				"answer": "Yes. The same tab has a MacBook, an iPhone and an iPad. [Device frames](features/device-frames) has the details."
+			},
+			{
+				"question": "What does it run on?",
+				"answer": "A Mac with Apple silicon and macOS 15 or later."
+			}
+		],
+		"related": ["guides/how-to-add-a-background-to-a-screenshot-on-mac", "use/post-your-progress", "guides/mac-screenshot-apps"],
+		"audiences": ["founders", "designers", "developers", "creators"]
+	},
+	"result-card": {
+		"title": "A card after every take: copy, GIF, link, edit",
+		"description": "Copy a screen recording to the clipboard on your Mac, or make a GIF or a link, right from a small card. Recent reopens your last screenshot or take.",
+		"lede": "When you stop a recording in Grip, no editor opens. You get a small card in the corner with four buttons: Copy, GIF, Link and Edit. Press Copy, paste the video where you need it, and you’re done. Ignore the card and it leaves after 4 seconds. The recording waits under Recent in the menu bar.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "take",
+			"alt": "A screenshot is copied, and a card in the corner says Copied to clipboard with a Save to Desktop button. Then the same spot is recorded, and a second card shows the recording, 7 seconds long, with Copy, GIF, Link and Edit over its picture.",
+			"caption": "One card after the picture, and another after the video."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "How to use the card",
+				"body": [
+					{
+						"steps": [
+							"Press your shortcut to finish the recording.",
+							"Move the mouse onto the card. The buttons show up over the picture.",
+							"Click **Copy**, **GIF** or **Link**.",
+							"Wait for the check mark, then paste."
+						]
+					},
+					{
+						"list": [
+							"**A screenshot is already copied.** `⌘C` did that. Its card has Save to Desktop, and Edit for [a background](features/screenshot-editor).",
+							"**The preview is a file.** Drag it into another app and drop it. For a recording, click Copy or GIF first, because the file isn’t made before that.",
+							"**The card stays while your mouse is on it,** and while it’s making something. If you close it early, Grip goes on and tells you when the video is on your clipboard.",
+							"**Too late?** Right-click Grip in the menu bar and open Recent. Click a take, and its card is back."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Who it helps",
+				"body": [
+					{
+						"list": [
+							"[**Support teams**](for/support). The customer is still in the chat and still can’t find the export. You record it once, press Copy, and paste an MP4 under 20 MB before they type again.",
+							"[**Developers**](for/developers). The issue needs to show the flicker, and a GIF plays right in the page. You click GIF and paste a file under 10 MB, with no converter in between.",
+							"[**Remote teams**](for/remote-teams). The upload has a minute to go, and the link is already on your clipboard. You send the message now, while you still remember what it was about.",
+							"[**Testers**](for/qa). “Do you still have the one from yesterday?” Open Recent and look under Yesterday. It’s the third thumbnail, the one with the broken header.",
+							"[**People who code with agents**](for/agents). Your agent wants a file, and you have a picture on the clipboard. Drag the preview from the card into the agent’s window. Your Desktop stays as empty as it was."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "How it works inside",
+				"body": [
+					"Each button has one setting, and we picked it for you. Copy makes a 1080p MP4 that has to [stay under 20 MB](features/file-size). A take of two and a half minutes still fits at that size. After that the picture gets smaller, and somewhere past eleven minutes Grip tells you the take is too long.",
+					"[A GIF](features/gif-export) is 720p at 15 frames a second. If it comes out over 10 MB, Grip makes the picture smaller and tries again. If you want to choose the numbers yourself, that’s what Edit is for.",
+					"With Link, Grip makes the video first and then asks for the address before it sends anything. So you can paste the link while the upload runs. Sharing feels slow when you have to sit and wait for a progress bar.",
+					"The card used to stay until you closed it. After every take it sat on top of your work, so now it leaves by itself.",
+					"Recent holds your last hundred screenshots and recordings, and your projects, under the dates you know from Finder. The first version kept five, and the morning’s takes were gone by the afternoon. When a screenshot falls off the end, Grip deletes its own copy. The ones you saved to the Desktop stay, and so does every recording."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "What do I paste, a video or a picture of it?",
+				"answer": "The video. Copy puts a real MP4 file on your clipboard, so it goes into a chat or an email like any other file."
+			},
+			{
+				"question": "Where are my recordings?",
+				"answer": "In the Grip folder inside Movies, on your Mac. Grip doesn’t delete them, so throw out the ones you don’t need."
+			},
+			{
+				"question": "Do I need an account?",
+				"answer": "Only for Link. You sign in once, and the people who watch don’t need to. Links last 90 days, and [this page](features/share-links) has the limits."
+			},
+			{
+				"question": "What does it run on?",
+				"answer": "A Mac with Apple silicon and macOS 15 or later. It’s free, for work too."
+			}
+		],
+		"related": ["use/answer-a-ticket", "guides/slack-video-size", "guides/how-to-change-where-screenshots-save-on-mac"],
+		"audiences": ["support", "developers", "remote-teams", "qa", "agents"]
+	}
+}

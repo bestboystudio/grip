@@ -1,0 +1,682 @@
+{
+	"github-readme-video-size": {
+		"title": "GitHubのREADMEに載せられる動画のサイズ",
+		"description": "READMEに載せる動画の上限は、GitHubの無料プランで10 MB、有料プランで100 MB。GIFは10 MBまでです。収まるMP4の作り方と載せ方も。",
+		"lede": "リポジトリの持ち主がGitHubの無料プランなら、10 MBまで。有料プランなら、動画は100 MBまで載せられます。GIFは、どちらでも10 MBまで。これは、本文にアップロードするファイルの話です。Gitでコミットするなら、もっと大きなGIFも置けます。ただ、READMEを開いた人が全員、それをダウンロードすることになります。",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "デプロイの一覧。大きな黒いカーソルがDeployボタンへすべっていくと画面がズームし、クリックのあとはビルドの状態へ移って、表示がReadyに変わります。",
+			"caption": "Grip自身のREADMEも、同じデモから始まります。ファイルは約2 MBです。"
+		},
+		"sections": [
+			{
+				"id": "limits",
+				"title": "GitHubの上限",
+				"body": [
+					{
+						"table": {
+							"head": ["アップロードするもの", "上限"],
+							"rows": [
+								["動画（持ち主が無料プラン）", "10 MB"],
+								["動画（持ち主が有料プラン）", "100 MB"],
+								["画像かGIF", "10 MB"]
+							],
+							"source": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files",
+							"checked": "2026-12-26"
+						}
+					},
+					"動画は、MP4、MOV、WebMのどれかです。GitHubのおすすめは[H.264](glossary/h264)。それ以外は、再生できるかどうかがブラウザによって変わるからです。",
+					"リポジトリそのものに入れるファイルには、別の上限があります。",
+					{
+						"list": [
+							{
+								"text": "**github.comで追加する場合：**25 MiBまで。",
+								"source": "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github",
+								"checked": "2026-12-26"
+							},
+							{
+								"text": "**Gitでプッシュする場合：**100 MiBを超えるファイルは、GitHubがブロックします。",
+								"source": "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github",
+								"checked": "2026-12-26"
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "gif",
+				"title": "GIFか、動画か",
+				"body": [
+					"GIFは画像の扱いです。コミットして、Markdownを1行書けば表示され、クリックしなくても動きます。見る人が[自動再生をオフ](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings)にしているときだけは、止まったままです。音のいらない数秒なら、私たちはGIFを選びます。[作り方はこちら](use/readme-gif)。",
+					"声を聞いてほしいときや、デモが15秒くらいより長いときは、動画にします。GitHubは2021年から、[READMEへの動画のアップロード](https://github.blog/changelog/2021-05-13-video-uploads-now-generally-available/)に対応しています。",
+					"私たちのREADMEは、また別のやり方です。動く画像が6つあり、どれも2 MBから3 MBのAVIFファイルです。`ffmpeg`で作って、文章と一緒にコミットしてあります。AVIFはGitHubのドキュメントに出てくる形式ではないので、まねする前にブランチで試してください。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "10 MB以下のMP4を作る",
+				"body": [
+					{
+						"steps": [
+							"デモを録画します。Gripのショートカットで止めて、そのあとに出る小さなカードの**編集**をクリックします。",
+							"`⇧⌘E`を押します。「形式」はMP4、「コーデック」はH.264のままで、「容量の上限」を10 MBにします。",
+							"**場所を選んで保存**を選び、ファイルをデスクトップに置きます。",
+							"github.comでREADMEを開き、鉛筆のアイコンをクリックして、動画を見せたい場所にファイルをドラッグします。",
+							"GitHubが入れるアドレスは、その1行だけで置いておきます。プレビューを確かめて、コミットします。"
+						]
+					},
+					"カードには**コピー**ボタンもありますが、こちらはチャット向けです。20 MB以下に収めるので、長めの録画だと、無料プランには大きすぎることがあります。"
+				]
+			},
+			{
+				"id": "mac",
+				"title": "QuickTime Playerを使う方法",
+				"body": [
+					"録画を開いて「ファイル > 書き出す」を選び、720pにします。できるのはH.264の.movで、GitHubも受け付けます。容量は数字で指定できないので、Finderで確かめてください。まだ10 MBを超えていたら、いらない部分を削って、もう一度書き出します。",
+					{
+						"link": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac",
+						"text": "QuickTime Playerでの書き出しについてのAppleのページ"
+					}
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "動画は何分まで載せられますか？",
+				"answer": "GitHubが書いているのは容量だけで、長さには触れていません。上限が10 MBなら、Gripで1分20秒くらいまでは1080pのまま載せられます。それより長いと映像が小さくなり、5分半を過ぎると[もう収まりません](features/file-size)。"
+			},
+			{
+				"question": "GitHubのアカウントがなくても見られますか？",
+				"answer": "公開リポジトリなら見られます。そこにアップロードしたファイルは、ログインしなくても開けます。非公開リポジトリのファイルは、そのリポジトリにアクセスできる人にしか見えません。"
+			},
+			{
+				"question": "MP4をコミットして、READMEからそれを指定してもいいですか？",
+				"answer": "コミットはできます。でも、その方法でREADMEの中で再生できるとは、GitHubのドキュメントに書いてありません。アップロードならできると書いてあるので、そちらにしてください。"
+			}
+		],
+		"related": ["use/readme-gif", "features/gif-export", "guides/video-size-limits"],
+		"audiences": ["open-source-maintainers", "developers"]
+	},
+	"github-pull-request-video-size": {
+		"title": "GitHubのプルリクエストと動画のサイズ",
+		"metaTitle": "GitHubのプルリクエストに付けられる動画のサイズ",
+		"description": "プルリクエストに添付できる動画は10 MBまで。リポジトリの持ち主がGitHubの有料プランなら100 MBまでです。画面録画をIssueに付けるときも同じです。",
+		"lede": "持ち主がGitHubの無料プランを使っているリポジトリなら、動画は10 MBまで。有料プランなら100 MBまでですが、そこにコメントする全員がそうとはかぎりません。GIFは、どちらでも10 MBを超えられません。Issueも同じルールなので、覚えるのは1回で済みます。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "GitHubの上限",
+				"body": [
+					{
+						"table": {
+							"head": ["添付するもの", "上限"],
+							"rows": [
+								["動画（持ち主が無料プラン）", "10 MB"],
+								["動画（持ち主が有料プラン）", "100 MB"],
+								["画像かGIF", "10 MB"],
+								["ZIPなど、ほかのファイル", "25 MB"]
+							],
+							"source": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files",
+							"checked": "2026-12-26"
+						}
+					},
+					"有料プランのリポジトリで10 MBを超えられるのは、組織のメンバーか外部コラボレーター、それに自分でもGitHubにお金を払っている人です。個人の無料アカウントから、会社のリポジトリに修正を送るなら、10 MBまでと考えておきましょう。",
+					"MP4、MOV、WebMのどれでも添付でき、GitHubのおすすめは[H.264](glossary/h264)です。20 MBの動画をZIPにして添付する、という手も一応あります。でも、レビュアーがダウンロードして解凍しないと見られないので、まず見てもらえません。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "上限に収まるMP4を添付する",
+				"body": [
+					{
+						"steps": [
+							"録画のあとに出る小さなカードで、**編集**をクリックします。",
+							"`⇧⌘E`を押して、「容量の上限」を10 MBにします。",
+							"**場所を選んで保存**を選び、デスクトップに保存します。",
+							"ファイルを説明欄にドラッグし、文章の中にアドレスが出るまで待ちます。"
+						]
+					},
+					"次からは`⌘E`を押すだけで、上限も含めて同じ書き出しを繰り返せます。",
+					"数秒で終わる変更なら、エディタを開くまでもありません。カードの**GIF**をクリックし、チェックマークが出たら、サムネイルを説明欄にドラッグします。最初から10 MB以下です。"
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Macの標準機能で録った動画",
+				"body": [
+					"`⇧⌘5`で録ると、.movで保存されます。容量が小さければ、そのままドラッグして添付できます。macOS 26以降では、[形式を選べる](https://support.apple.com/102618)Macもあります。選ぶなら、H.264になるSDRです。HDRだと[HEVC](glossary/hevc)で録画され、レビュアーのブラウザでは再生できないかもしれません。"
+				]
+			},
+			{
+				"id": "terminal",
+				"title": "ターミナルから、またはエージェントから",
+				"body": [
+					{ "code": "gh pr comment 214 --attach demo.mp4" },
+					"これには、リポジトリへのプッシュ権限が必要です。文章の途中に動画を置きたいときは、次の1行だけの段落を作り、同じファイルを添付します。",
+					{ "code": "![](demo.mp4)" },
+					"[この1行は、GitHubの上でプレーヤーになります](https://docs.github.com/en/github-cli/github-cli/attaching-files-with-github-cli)。文の中に入れると、ただのリンクになります。",
+					"Gripをつないだエージェントなら、[変更を録画して](features/agent-demos)、このコマンドまで実行してくれます。ただ、エージェントは容量の上限を決められません。30秒以内の流れを1つだけ頼んで、ファイルの容量も確かめてもらいましょう。",
+					"説明のいちばん上に、共有リンクを置いてもらう手もあります。レビューのあとは、エージェントが直したところを録画して、新しい動画を同じリンクに入れます。リンクが使えるのは90日です。来年この変更を見たい人がいそうなら、ファイルを添付してください。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "非公開リポジトリの動画は、誰が見られますか？",
+				"answer": "見られるのは、そのリポジトリにアクセスできる人だけです。公開リポジトリなら、ログインしなくても誰でもファイルを開けます。"
+			},
+			{
+				"question": "文章から消せば、ファイルも消えますか？",
+				"answer": "消えるとは思わないでください。ファイルは、添付した瞬間にアップロードされます。まだ何も投稿していなくても、です。取り消す方法は、GitHubのページに書いてありません。だから、ドラッグする前に動画を一度見ておきましょう。"
+			},
+			{
+				"question": "動画に代替テキストを付けられますか？",
+				"answer": "GitHubのコマンドラインツールでは付けられません。付けられるのは画像だけです。動画の上に、中で何が起きるかを1文で書いておきましょう。"
+			}
+		],
+		"related": ["use/pull-request-demo", "use/pull-request-walkthrough", "features/file-size"],
+		"audiences": ["developers", "agents"]
+	},
+	"linear-video-size": {
+		"title": "LinearのIssueに載せられる動画のサイズ",
+		"description": "Linearにアップロードできるのは、無料プランで10 MBまで。有料プランに上限はありません。Issueに動画を付ける方法と、画面録画を小さくする手順も。",
+		"lede": "Linearの料金表によると、ファイルのアップロードは無料プランで10 MBまで、有料プランなら無制限です。会社が払っているなら、録ったものをそのままドラッグすれば終わりです。そうでなければ、動画を10 MB以下にします。1080pの画面で約80秒。おかしくなる直前から録り始めれば、バグ1つには十分な長さです。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Linearの上限",
+				"body": [
+					{
+						"table": {
+							"head": ["プラン", "アップロード"],
+							"rows": [
+								["無料", "10 MB"],
+								["Basic、Business、Enterprise", "無制限"]
+							],
+							"source": "https://linear.app/pricing",
+							"checked": "2026-12-26"
+						}
+					},
+					"料金表に書いてあるのは、これだけです。10 MBが1ファイルの上限なのか、全部を合わせた上限なのかは、書いてありません。",
+					"メールでIssueを作るなら、[メールは25 MBまで](https://linear.app/docs/creating-issues)です。それより大きいと届きません。",
+					"Linearのドキュメントに、動画の形式の名前は出てきません。私たちなら、[H.264](glossary/h264)のMP4を送ります。Gripで何も変えなければ、この形式になります。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "動画を10 MB以下にする",
+				"body": [
+					{
+						"steps": [
+							"バグを録画します。Gripのショートカットで止めて、そのあとに出る小さなカードの**編集**をクリックします。",
+							"おかしくなる前の部分をカットします。`C`で再生ヘッドの位置を分割し、いらないクリップを選んで`X`で削除します。",
+							"`⇧⌘E`を押し、「容量の上限」を10 MBにして、**場所を選んで保存**を選びます。",
+							"Issueで`/`を入力し、**Insert media…**を選びます。"
+						]
+					},
+					{ "link": "https://linear.app/docs/editor", "text": "エディタについてのLinearのページ" },
+					"バグが出るまでに4分もクリックが続くなら、[そこを8倍速にします](features/speed)。30秒で済み、ファイルも上限に収まります。",
+					"無料プランでは、カードの**コピー**に気をつけてください。20 MB近いファイルができることがあります。**GIF**なら10 MB以下なので、そのまま貼り付けられます。"
+				]
+			},
+			{
+				"id": "mac",
+				"title": "QuickTime Playerを使う方法",
+				"body": [
+					"`⇧⌘5`で録った動画も小さくできます。QuickTime Playerで開き、「ファイル > 書き出す」で720pを選んだら、Finderで容量を確かめます。480pもありますが、[大きくても640 × 480ピクセル](https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac)なので、エラーメッセージは読めません。"
+				]
+			},
+			{
+				"id": "who",
+				"title": "ファイルを開ける人",
+				"body": [
+					"アップロードしたファイルはLinearの非公開ストレージに入り、開くには[ログインが必要です](https://linear.app/developers/file-storage-authentication.md)。チームの中なら、誰も気になりません。でも、ファイルのアドレスをコピーして外注先に送ると、相手は見られません。",
+					"そういうときは、動画そのものか、[共有リンク](features/share-links)を送ります。リンクなら、アカウントがなくても90日間見られます。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "代わりに、Issueにリンクを貼ってもいいですか？",
+				"answer": "はい、大丈夫です。それなら10 MBの上限は関係ありません。カードの**リンク**をクリックして、貼り付けてください。リンクのページでは、動画のちょうどその秒にコメントを付けられます。ただ、コメントはそのページに残り、Linearには出ません。"
+			},
+			{
+				"question": "YouTubeの動画は、Issueの中で再生できますか？",
+				"answer": "はい、再生できます。[LinearのYouTube連携](https://linear.app/integrations/youtube)を使うと、貼り付けたリンクが、その場で再生できる動画に変わります。"
+			},
+			{
+				"question": "動画の長さは何分までですか？",
+				"answer": "長さの決まりは、Linearのドキュメントに書いてありません。だから無料プランでは、10 MBに入るかどうかで決まります。Gripなら、映像を小さくして5分半くらいまで入ります。"
+			}
+		],
+		"related": ["use/show-the-flow-you-want", "guides/jira-video-size", "features/file-size"],
+		"audiences": ["product-managers", "developers"]
+	},
+	"jira-video-size": {
+		"title": "Jiraのチケットに添付できる動画のサイズ",
+		"description": "Jiraの添付ファイルの上限は、初期設定で1ファイル1 GB。画面録画はMP4、MOV、WebMのどれでも添付できます。無料サイトは全部で2 GBまでなので注意。",
+		"lede": "壊れたプルダウンの動画は、Jiraなら1 GBあっても添付できます。管理者が上限を変えていなければ、ですが。実際の動画がそんなに大きくなることは、まずありません。引っかかるとしたら無料プランで、添付ファイルは全部合わせて2 GBまで。1本20 MBなら、100本目でいっぱいです。そのころには、1本目を誰が上げたのか、もう誰も覚えていません。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Jiraの上限",
+				"body": [
+					{
+						"table": {
+							"head": ["対象", "上限"],
+							"rows": [
+								["1ファイル", "1 GBか、管理者が決めた値"],
+								["全ファイル（無料プラン）", "アプリごとに2 GB"],
+								["全ファイル（Standard）", "アプリごとに250 GB"],
+								["全ファイル（Premium）", "無制限"],
+								["チケット1件のファイル数", "2,000"]
+							],
+							"source": "https://support.atlassian.com/jira-software-cloud/docs/add-an-attachment-to-an-issue/",
+							"checked": "2026-12-26"
+						}
+					},
+					"1ファイルの上限は、管理者が[2 GBまで上げられます](https://support.atlassian.com/jira-cloud-administration/docs/configure-file-attachments/)。それより上にはできません。「アプリごとに」というのは、JiraとJira Service Managementに、それぞれ2 GBずつあるという意味です。",
+					"MP4、MOV、WebMは、どれもJiraの動画形式のリストに入っています。GIFは、画像のほうに入っています。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "録画を添付する",
+				"body": [
+					{
+						"steps": [
+							"Gripでバグを録画し、ショートカットを押して止めます。",
+							"そのあとに出る小さなカードで**コピー**をクリックし、チェックマークが出るまで待ちます。",
+							"カードのサムネイルを、チケットにドラッグします。"
+						]
+					},
+					"これで、20 MB以下のMP4が付きました。エディタは一度も開いていません。ただ、無料サイトなら開いたほうが得です。**編集**をクリックし、`⇧⌘E`を押して、「容量の上限」を5 MBにします。100本でいっぱいだったところに、400本入ります。それでも、39秒までの画面なら1080pのままです。",
+					"`⇧⌘5`でデスクトップにできる.movをドラッグしても大丈夫です。Jiraはそのまま受け付けます。"
+				]
+			},
+			{
+				"id": "names",
+				"title": "Jiraがファイル名を嫌がるとき",
+				"body": [
+					"ファイル名に使えない文字があります。`%`、`:`、`$`、`?`、`*`、それにスラッシュ、バックスラッシュ、引用符です。",
+					"Gripで録ったばかりの録画は、日付と時刻が名前になります。時刻の区切りはピリオドなので、問題ありません。でも、書き出したファイルにはプロジェクトの名前が付きます。プロジェクト名が「決済が50%オフ?」なら、Gripは`%`も`?`もファイル名に残します。置き換えるのは、スラッシュとコロンだけです。だから添付する前に、Finderで名前を変えてください。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "自社サーバーのJiraでも同じですか？",
+				"answer": "ここに書いた数字は、Jira Cloudのものです。会社が自分でJiraを動かしているなら、管理している人に聞いてください。"
+			},
+			{
+				"question": "チケットを見せずに、動画だけ送れますか？",
+				"answer": "添付ファイルへのリンクをコピーでき、開いた人にはプレビューが見えます。サイトの外の人でも開けるかどうかは、Atlassianのページに書いてありません。外注先に送るなら、アカウントなしで開ける[Gripのリンク](features/share-links)を使ってください。"
+			},
+			{
+				"question": "GIFとMP4、どちらを添付すればいいですか？",
+				"answer": "2秒のちらつきならGIFです。録画の中で話しているなら、GIFには音がないので、MP4にしてください。"
+			}
+		],
+		"related": ["use/bug-report", "guides/linear-video-size"],
+		"audiences": ["qa", "product-managers"]
+	},
+	"slack-video-size": {
+		"title": "Slackで送れる動画のサイズの上限",
+		"description": "Slackで送れるファイルは1 GBまで、Slackで録画するクリップは5分まで。画面録画をSlackで送る方法と、いつまで見られるかもわかります。",
+		"lede": "メンバーでもゲストでも、1ファイル1 GBまで上げられます。でも、やめておきましょう。電車の中で開く人がいます。20 MB以下のMP4でも、同じ2分の画面を見せられます。それから、無料のワークスペースでは日付にも気をつけてください。ファイルは90日たつと見えなくなります。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Slackの上限",
+				"body": [
+					{
+						"table": {
+							"head": ["対象", "上限"],
+							"rows": [
+								["1ファイル", "1 GB"],
+								["メッセージ1件のファイル数", "10"],
+								[
+									"[Slackで録画するクリップ](https://slack.com/help/articles/4406235165587-Record-audio-and-video-clips-in-Slack)",
+									"5分"
+								],
+								[
+									"[無料のワークスペースで見られるファイル](https://slack.com/help/articles/115002422943-Usage-limits-for-free-workspaces)",
+									"直近90日分"
+								],
+								[
+									"[無料のワークスペースに残るファイル](https://slack.com/help/articles/115002422943-Usage-limits-for-free-workspaces)",
+									"1年、その後は削除"
+								]
+							],
+							"source": "https://slack.com/help/articles/201330736-Add-files-to-Slack",
+							"checked": "2026-12-26"
+						}
+					}
+				]
+			},
+			{
+				"id": "builtin",
+				"title": "Slackでも画面を録画できる",
+				"body": [
+					"「ちょっとこれ見て」くらいなら、ほかのアプリは要りません。",
+					{
+						"steps": [
+							"チャンネルのメッセージ欄でプラス記号をクリックし、**Record video clip**を選びます。",
+							"共有するウインドウを選び、**Record**をクリックします。",
+							"**Stop Recording**をクリックし、サムネイルを選んで、**Done**をクリックします。",
+							"送信します。"
+						]
+					},
+					{
+						"link": "https://slack.com/help/articles/4406235165587-Record-audio-and-video-clips-in-Slack",
+						"text": "クリップについてのSlackのページ"
+					},
+					"カメラの映像も入れられて、クリップにはSlackの字幕もあります。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Gripを使う方法",
+				"body": [
+					{
+						"steps": [
+							"Gripのショートカットを押し、相手に見せるところをドラッグで囲んで、`↩︎`を押します。",
+							"もう一度ショートカットを押して止めます。",
+							"そのあとに出る小さなカードで、**コピー**をクリックします。チェックマークが出たら、Slackに貼り付けます。"
+						]
+					},
+					"Gripを使うといいのは、最初の部分をカットしたいときや、1か所にズームしたいときです。その場合は、送る前にカードの**編集**をクリックします。クリックした場所は、編集してもしなくても動画に出ます。",
+					"**コピー**でできるのは、20 MB以下のMP4です。2分40秒くらいまでの録画なら1080pのまま。それより長いと映像が小さくなり、11分を過ぎるともう入りません。GIFでも送れますが、[Slackではアニメーションを止められる](https://slack.com/help/articles/228023907-Manage-animated-images-and-emoji)ので、止めている人にはGIFが動きません。"
+				]
+			},
+			{
+				"id": "free",
+				"title": "いつまで残るか",
+				"body": [
+					"無料のワークスペースで、毎月の請求書の作り方を動画にしたなら、チャンネルに置いたままにしないでください。1月に投稿すると、5月にはもう誰も見られません。",
+					"Gripのリンクにしても同じで、こちらも90日で切れます。MP4はいつものドキュメントと同じ場所に置いて、そのページのリンクを投稿しましょう。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Slackの動画は何分までですか？",
+				"answer": "Slackで録画するクリップなら、5分までです。アップロードするファイルについては、Slackは容量しか書いていません。"
+			},
+			{
+				"question": "ほかの会社と共有しているチャンネルに、アップロードできないのはなぜですか？",
+				"answer": "Slackによると、Slack Connectの会話ではアップロードが制限されることがあります。ワークスペースのオーナーか管理者に聞いてください。"
+			},
+			{
+				"question": "動画のちょうどその瞬間に、コメントをもらえますか？",
+				"answer": "Slackの返信は、メッセージ全体に付くスレッドになります。Gripのカードで**リンク**をクリックすれば、その秒に[コメントを付けられるページ](features/share-links)ができます。"
+			}
+		],
+		"related": ["features/result-card", "use/skip-the-status-meeting", "guides/discord-video-size"],
+		"audiences": ["remote-teams", "support"]
+	},
+	"discord-video-size": {
+		"title": "Discordの上限20 MBに収まる動画の長さ",
+		"description": "Discordで送れる動画は、無料アカウントだと20 MBまで。Macで動画を20 MB以下に圧縮する方法と、画面録画をDiscordで送る手順です。",
+		"lede": "Gripで作るファイルなら、1080pの画面録画で約2分40秒。映像が小さくなってもよければ、11分まで入ります。無料アカウントの上限は1ファイル20 MBで、2026年8月までは10 MBでした。Discordは圧縮する前に容量を見るので、ファイルは最初から小さくしておきます。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Discordの上限",
+				"body": [
+					{
+						"table": {
+							"head": ["対象", "1ファイル"],
+							"rows": [
+								["無料アカウント", "20 MB"],
+								["Nitro Basic", "50 MB"],
+								["Nitro", "1 GB"],
+								[
+									"[レベル2のサーバーの全員](https://support.discord.com/hc/en-us/articles/360028038352-Server-Boosting-FAQ)",
+									"50 MB"
+								],
+								[
+									"[レベル3のサーバーの全員](https://support.discord.com/hc/en-us/articles/360028038352-Server-Boosting-FAQ)",
+									"100 MB"
+								]
+							],
+							"source": "https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ",
+							"checked": "2026-12-26"
+						}
+					},
+					"Discordは一部の人で、もっと大きな上限も試しています。だから、自分の上限が表より大きいこともあります。",
+					"Discordがよくある形式として挙げている中に、MOVもMP4も入っています。MP4の中身は、[H.264](glossary/h264)、[HEVC](glossary/hevc)、AV1のどれでも大丈夫です。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Gripで録画して送る",
+				"body": [
+					{
+						"steps": [
+							"Gripのショートカットを押し、見せたいところをドラッグで囲んで、`↩︎`を押します。",
+							"終わったら、もう一度ショートカットを押します。",
+							"そのあとに出る小さなカードで**コピー**をクリックし、チェックマークが出るまで待ちます。",
+							"メッセージに貼り付けます。"
+						]
+					},
+					"**コピー**でできるのはH.264のMP4で、20 MB以下に収まります。録画が長いと、まず1秒60フレームが30フレームに減り、それから映像が小さくなります。11分を過ぎると、Gripはあきらめて、トリムするように伝えます。",
+					"ブーストされたサーバーの上限は、Gripで選べる上限より大きくなります。Gripで選べるのは20 MBまでです。**編集**をクリックし、`⇧⌘E`を押して、「容量の上限」を「なし」にしたら、できたファイルの容量を確かめてください。"
+				]
+			},
+			{
+				"id": "mac",
+				"title": "もう手元にある録画",
+				"body": [
+					"QuickTime Playerで開いて「ファイル > 書き出す」を選び、720pにします。できるのはH.264の.movです。QuickTimeは何MBまでにするかを聞いてこないので、Finderで確かめて、まだ20 MBを超えていたら短くします。",
+					{
+						"link": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac",
+						"text": "QuickTime Playerでの書き出しについてのAppleのページ"
+					},
+					"この.movはGripでも開けて、上限を20 MBにして書き出せます。"
+				]
+			},
+			{
+				"id": "refused",
+				"title": "大きすぎるとDiscordに断られる理由",
+				"body": [
+					"スマホのアプリは、前は動画を縮めてから容量を見ていました。今は、デスクトップのアプリがずっとそうしてきたように、すぐに容量を見ます。だから無料アカウントでは、30 MBの動画は送れません。Discordが縮めれば小さくなったはずの動画でも、です。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "スマホから送ると、動画の画質が落ちるのはなぜですか？",
+				"answer": "スマホのアプリが圧縮するからです。設定を変えなければ、480pになります。[設定のBest Quality](https://support.discord.com/hc/en-us/articles/9665451164951-Video-Upload-Quality-Settings-on-Mobile-FAQ)なら720pまで、Nitroがあれば1080pまで上がります。中の文字を読んでもらいたい動画は、Macから送ってください。"
+			},
+			{
+				"question": "WebMでも送れますか？",
+				"answer": "WebMは、Discordがよくある形式として挙げている中にありません。再生できるかどうかも書いてありません。MP4で書き出してください。"
+			},
+			{
+				"question": "どうしても20 MB以下にならないときは？",
+				"answer": "カードの**リンク**をクリックして、それを貼り付けてください。動画はブラウザで開くので、[20 MBの上限は関係ありません](features/share-links)。リンクは90日使えます。"
+			}
+		],
+		"related": ["features/result-card", "guides/slack-video-size", "guides/how-to-make-a-screen-recording-smaller-on-mac"],
+		"audiences": ["creators", "open-source-maintainers"]
+	},
+	"notion-video-size": {
+		"title": "Notionに載せられる動画のサイズ",
+		"description": "Notionに載せられる動画は、無料プランで1ファイル5 MB、有料プランで5 GBまで。画面録画の埋め込み方と、動画が再生できないときの直し方も。",
+		"lede": "数字は2つだけで、その間はありません。無料プランは1ファイル5 MB未満、有料プランは5 GBまで。5 MBと聞くと、何も入らなそうです。でも画面録画は、ほとんどの部分が動きません。1080pで約40秒入ります。使い方の説明なら、ちょうど手順1つ分です。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Notionの上限",
+				"body": [
+					{
+						"table": {
+							"head": ["プラン", "1ファイル", "全ファイルの合計"],
+							"rows": [
+								["無料", "5 MB", "512 MB"],
+								[
+									"Plus",
+									"5 GB",
+									"[256 GB、追加メンバー1人ごとに5 GB](https://www.notion.com/help/file-storage-limits-in-notion)"
+								],
+								[
+									"Business",
+									"5 GB",
+									"[512 GB、追加メンバー1人ごとに10 GB](https://www.notion.com/help/file-storage-limits-in-notion)"
+								]
+							],
+							"source": "https://www.notion.com/help/images-files-and-media",
+							"checked": "2026-12-26"
+						}
+					},
+					"無料のワークスペースでは、512 MBを全員で分け合います。5 MBの動画なら、100本くらいです。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "5 MB以下の動画を作る",
+				"body": [
+					{
+						"steps": [
+							"手順を1つ録画します。Gripのショートカットで止めて、そのあとに出る小さなカードの**編集**をクリックします。",
+							"始まりと終わりをカットして、その手順だけを残します。",
+							"`⇧⌘E`を押し、「容量の上限」を5 MBにして、**場所を選んで保存**を選びます。",
+							"Notionで`/video`（日本語版では「/動画」）と入力し、`↩︎`を押します。**アップロード**を選んで、ファイルを選択します。"
+						]
+					},
+					"39秒を過ぎると映像が小さくなり、2分45秒を過ぎるともう入りません。[書き出す前に、Gripが知らせます](features/file-size)。超えていたら、動画を2本に分けましょう。ドキュメントの中なら、それぞれが説明する文のすぐ下に置けます。"
+				]
+			},
+			{
+				"id": "playing",
+				"title": "動画が再生できないとき",
+				"body": [
+					"Notionで再生できるのは、使っているブラウザとシステムで再生できるものです。ヘルプページには、Notionが対応していない方法で圧縮されたMP4もある、という注意もあります。確実なのは[H.264](glossary/h264)です。「コーデック」を変えなければ、GripもH.264を使います。",
+					".movについては、Notionの答えが2つあります。[ヘルプページ](https://www.notion.com/help/images-files-and-media)が動画の形式として挙げているのは、MP4だけです。[開発者向けのページ](https://developers.notion.com/guides/data-apis/working-with-files-and-media)には、MOVやWebMのほかに十数種類が並んでいます。こちらは、プログラムがアップロードするファイルの話です。私たちなら、ヘルプページのほうに従います。目の前のアプリについて書いてあるのは、そちらだからです。",
+					"Macだと、ここが少し面倒です。`⇧⌘5`で保存されるのは.movで、[QuickTime PlayerはMP4で書き出せません](https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac)。.movをGripで開けば、そこからMP4で書き出せます。"
+				]
+			},
+			{
+				"id": "link",
+				"title": "リンクを使うとき",
+				"body": [
+					"5分の説明動画は、無料プランには入りません。YouTubeかVimeoに上げてアドレスを貼り付ければ、Notionに埋め込めます。",
+					"[Gripのリンク](features/share-links)も貼り付けられて、見た人がコメントを付けられます。ただし90日で切れるので、レビューに使って、マニュアルには使わないでください。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "GIFも使えますか？",
+				"answer": "はい、使えます。NotionはGIFを画像として受け付けます。無料プランでは、GIFも5 MB未満にします。Gripで「形式」をGIFに、「容量の上限」を5 MBにしてください。"
+			},
+			{
+				"question": "小さいファイルなのに、アップロードできないのはなぜですか？",
+				"answer": "ワークスペースがいっぱいなのかもしれません。512 MBになると、次の1日1回の確認のときに、[Notionが新しいアップロードを止めます](https://www.notion.com/help/file-storage-limits-in-notion)。ファイルをいくつか削除すれば、その次の確認のあとで、またアップロードできます。"
+			},
+			{
+				"question": "動画の長さは何分までですか？",
+				"answer": "長さは、Notionのヘルプページに書いてありません。無料プランの5 MBなら、Gripで2分45秒まで入ります。"
+			}
+		],
+		"related": ["use/help-center-video", "features/file-size", "glossary/h264"],
+		"audiences": ["docs-writers", "product-managers"]
+	},
+	"email-video-size": {
+		"title": "メールで送れる動画のサイズ",
+		"description": "Gmailに添付できる動画は25 MBまで、iCloudメールは20 MBまで。Macの画面録画をメールで送る方法と、リンクにしたほうがいいときがわかります。",
+		"lede": "Gmailに添付できるのは25 MBまで、iCloudメールは1通20 MBまで。それでも私たちは、10 MBを目安にします。ファイルはメールで運ばれる間にふくらみますし、相手のメールボックスが何MBまで受け取るかもわかりません。10 MBなら、1080pの画面で約80秒。もっと必要なら、リンクを送りましょう。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "それぞれの上限",
+				"body": [
+					{
+						"table": {
+							"head": ["送る側", "上限"],
+							"rows": [
+								["Gmail（個人用）", "25 MB"],
+								["[iCloudメール](https://support.apple.com/102198)", "1通20 MB、Mail Dropなら5 GB"],
+								[
+									"[Outlook.com](https://support.microsoft.com/outlook/sending-limits-in-outlook-com)",
+									"1ファイル25 MB、OneDriveからなら2 GB"
+								],
+								[
+									"[Outlookのアプリ](https://support.microsoft.com/outlook/reduce-attachment-size-to-send-large-files-with-outlook)（Outlook.comかGmailのアカウント）",
+									"1通20 MB"
+								]
+							],
+							"source": "https://support.google.com/mail/answer/6584?hl=en",
+							"checked": "2026-12-26"
+						}
+					},
+					"Microsoftの数字は2つあります。1つのページでは、Outlook.comは1ファイル25 MB。もう1つのページでは、OutlookのアプリでOutlook.comやGmailのようなアカウントを使うと、メール全体で20 MBです。私たちなら、20 MBに合わせます。小さいほうの数字ですし、メールの中身を全部数えているからです。"
+				]
+			},
+			{
+				"id": "grows",
+				"title": "19 MBのファイルでも大きすぎる理由",
+				"body": [
+					"メールは、ファイルを文字に詰め直してから送ります。そのせいで、ファイルは大きくなります。Googleによると[約37%](https://knowledge.workspace.google.com/admin/gmail/gmail-receiving-limits-in-google-workspace)です。19 MBの動画なら、26 MBになります。",
+					"仕事用のアカウントでは、Googleは25 MBを[大きくなる前の容量](https://knowledge.workspace.google.com/admin/gmail/gmail-sending-limits-in-google-workspace)で数えるので、さっきの動画も送れます。個人用のアカウントがどうなのかは書いてありません。iCloudについても、Appleは書いていません。10 MBなら、気にしなくて大丈夫です。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "10 MBのファイルを作る",
+				"body": [
+					{
+						"steps": [
+							"返事を録画します。Gripのショートカットで止めて、そのあとに出る小さなカードの**編集**をクリックします。",
+							"`⇧⌘E`を押して、「容量の上限」を10 MBにします。",
+							"**クリップボードにコピー**を選び、「メール」の返信に貼り付けます。",
+							"その上に、何が見られるかを1行で書きます。"
+						]
+					},
+					"Gmailから送るなら、カードの**コピー**で足ります。20 MB以下のMP4ができて、何も開かなくて済みます。"
+				]
+			},
+			{
+				"id": "mac",
+				"title": "もっと大きなファイルはMail Dropで",
+				"body": [
+					"いつもどおり、「メール」で動画を添付します。メールが大きすぎると、Mail Dropを使うかどうかを聞かれます。使うと答えれば、5 GBまでのファイルがiCloudを通って届きます。iCloudの容量は減りません。相手は30日以内にダウンロードします。",
+					{ "link": "https://support.apple.com/108329", "text": "Mail DropについてのAppleのページ" },
+					"Gmailにも似た仕組みがあります。上限を超えると、ファイルを外して、代わりにGoogleドライブのリンクを入れます。"
+				]
+			},
+			{
+				"id": "link",
+				"title": "リンクのほうがいいとき",
+				"body": [
+					"送り先の会社の上限はもっと低いかもしれず、それは外からは見えません。リンクは1行の文字なので、添付ファイルの上限に引っかかりません。カードの**リンク**をクリックして、貼り付けます。相手はアカウントなしでブラウザで見られて、こちらには開かれた回数がわかります。[リンクが使えるのは90日です](features/share-links)。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "動画は、メールの中でそのまま再生されますか？",
+				"answer": "再生されるとは約束できません。私たちが読んだヘルプページの、どこにも書いてないからです。相手はファイルを開くことになると考えて、開いてほしい理由を本文に書いておきましょう。"
+			},
+			{
+				"question": "動画をZIPにすると小さくなりますか？",
+				"answer": "ほとんど小さくなりません。MP4はもう圧縮されているので、ZIPにしても同じくらいの容量です。動画をカットするか、容量の上限を下げてください。"
+			},
+			{
+				"question": "仕事用のGmailの上限はいくつですか？",
+				"answer": "送信も受信も、上限は管理者が決めています。管理者に聞くか、10 MB以下にしておいてください。"
+			}
+		],
+		"related": ["use/answer-a-ticket", "use/follow-up-after-a-call", "features/share-links"],
+		"audiences": ["support", "sales"]
+	}
+}

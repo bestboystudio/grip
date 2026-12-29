@@ -38,6 +38,7 @@ import { native } from './native.ts'
 import { forRecording, setSettings, settings } from './shell/settings.ts'
 import { count } from './usage.ts'
 import { createBundle, projectEvents, projectsDir, readProject, writeNewRecording } from './projects.ts'
+import { t } from '../src/shared/i18n.ts'
 
 /** Main-process listeners, in place of the renderer broadcasts:
  *  'state' (RecState), 'bundle' (dir: a take's bundle, as soon as it exists), 'finished' (dir, { reason,
@@ -125,10 +126,11 @@ function broadcast(channel: string, ...args: unknown[]) {
   for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send(channel, ...args)
 }
 
-/** "Recording 2026-10-04 at 13.20.11" ("Screenshot ..." with that `kind`), made unique if one already exists. */
-export function recordingName(d: Date, taken: (name: string) => boolean = () => false, kind = 'Recording'): string {
+/** "Recording 2026-10-04 at 13.20.11" ("Screenshot ..." with that `kind`), made unique if one already exists. The
+ *  date and time are digits in every language, so names sort by date and captures.ts finds what they follow. */
+export function recordingName(d: Date, taken: (name: string) => boolean = () => false, kind = t('Recording', 'file name')): string {
   const p = (n: number) => String(n).padStart(2, '0')
-  const base = `${kind} ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} at ${p(d.getHours())}.${p(d.getMinutes())}.${p(d.getSeconds())}`
+  const base = t('{name} {date} at {time}', { name: kind, date: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, time: `${p(d.getHours())}.${p(d.getMinutes())}.${p(d.getSeconds())}` })
   let name = base
   for (let i = 2; taken(name); i++) name = `${base} (${i})`
   return name
@@ -157,13 +159,13 @@ function finish(dir: string, sources: RecordingSources, reason = 'user', message
   p = (async () => {
     if (!sources.screen && !sources.camera && !sources.mic && !sources.system) {
       if (!existsSync(join(dir, 'sources', 'screen.mp4'))) await rm(dir, { recursive: true, force: true }) // launch recovery repairs what native could not
-      return fail(message ?? 'Nothing was recorded.')
+      return fail(message ?? t('Nothing was recorded.'))
     }
     try {
       await writeNewRecording(dir, sources, forRecording())
     } catch (err) {
       // The sources stay: the next launch rebuilds the project from them (projects.ts recoverBundles).
-      return fail(`Grip could not save the recording (${why(err)}). Grip repairs it the next time it opens.`)
+      return fail(t('Grip could not save the recording ({reason}). It will be recovered the next time Grip opens.', { reason: why(err) }))
     }
     count('recorded', {
       seconds: Math.round(sources.duration),
@@ -234,13 +236,14 @@ export function present(req: StartRequest, cameras: { id: string }[] | null, mic
   // ponytail: cameras are named from the engine's own lists (each start's), not the toolbar's
   // (camera.ts): one plugged in and out again before any take is "The camera you picked". Feed `names`
   // from camera:list if that reads too vague.
-  const named = (id: string, what: string) => (known.has(id) ? `“${known.get(id)}”` : `The ${what} you picked`)
   if (gone(req.cameraId, cameras)) {
-    warnings.push({ code: 'camera', message: `${named(req.cameraId!, 'camera')} is not connected, so this recording has no camera.` })
+    const name = known.get(req.cameraId!)
+    warnings.push({ code: 'camera', message: name ? t('“{name}” is not connected, so this recording has no camera.', { name }) : t('The camera you picked is not connected, so this recording has no camera.') })
     req = { ...req, cameraId: undefined }
   }
   if (gone(req.micId, mics)) {
-    warnings.push({ code: 'mic', message: `${named(req.micId!, 'microphone')} is not connected, so this recording has no microphone.` })
+    const name = known.get(req.micId!)
+    warnings.push({ code: 'mic', message: name ? t('“{name}” is not connected, so this recording has no microphone.', { name }) : t('The microphone you picked is not connected, so this recording has no microphone.') })
     req = { ...req, micId: undefined }
   }
   return { req, warnings }
@@ -260,9 +263,9 @@ async function devices(req: StartRequest) {
 async function start(req: StartRequest): Promise<string> {
   const s = capture.recordingState()
   const busy =
-    cancels ? 'Grip is still cancelling the last recording.' : starting || s === 'starting' ? 'A recording is already starting.' : s === 'stopping' ? 'Grip is still saving the last recording.' : s !== 'idle' ? 'A recording is already running.' : ''
+    cancels ? t('Grip is still cancelling the last recording.') : starting || s === 'starting' ? t('A recording is already starting.') : s === 'stopping' ? t('Grip is still saving the last recording.') : s !== 'idle' ? t('A recording is already running.') : ''
   if (busy) {
-    log(`[engine] start refused (${starting ? 'a start is in flight' : s}): ${busy}`)
+    log(`[engine] start refused (${cancels ? 'a cancel is in flight' : starting ? 'a start is in flight' : s})`)
     throw new Error(busy)
   }
   log(`[engine] start: ${req.target.kind}, camera ${req.cameraId || 'none'}, mic ${req.micId || 'none'}, system audio ${req.systemAudio ? 'on' : 'off'}`)
@@ -291,7 +294,7 @@ async function start(req: StartRequest): Promise<string> {
       throw new Error(CANCELLED)
     }
     // The native engine had a take of its own: never a silent success.
-    if (state !== 'recording') throw new Error('A recording is already running.')
+    if (state !== 'recording') throw new Error(t('A recording is already running.'))
     checked.warnings.forEach(warn)
     log(`[engine] recording ${title(dir)}`)
     return dir

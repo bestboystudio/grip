@@ -1,0 +1,682 @@
+{
+	"github-readme-video-size": {
+		"title": "Hur stor får en video vara i en GitHub-README?",
+		"description": "En video i en README på GitHub får vara 10 MB med gratisplan och 100 MB med betalplan. En GIF får vara 10 MB. Så lägger du in en MP4 som ryms.",
+		"lede": "10 MB, om den som äger repot har GitHubs gratisplan. Med en betalplan får en video vara 100 MB. För en GIF är det stopp vid 10 MB i båda fallen. Det gäller filer som du laddar upp i själva texten. En GIF som du committar med Git får vara större, men då måste alla som öppnar din README hämta den.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "En lista över deployer. Bilden zoomar in när en stor svart muspekare glider till knappen Deploy och klickar på den, och går sedan vidare till byggets status när den blir Ready.",
+			"caption": "Samma demo ligger först i vår egen README, som en fil på ungefär 2 MB."
+		},
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Det här tar GitHub emot",
+				"body": [
+					{
+						"table": {
+							"head": ["Det du laddar upp", "Gräns"],
+							"rows": [
+								["Video, ägare med gratisplan", "10 MB"],
+								["Video, ägare med betalplan", "100 MB"],
+								["Bild eller GIF", "10 MB"]
+							],
+							"source": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files",
+							"checked": "2026-12-26"
+						}
+					},
+					"Videon kan vara en MP4, en MOV eller en WebM. GitHub rekommenderar [H.264](glossary/h264), för om något annat går att spela upp beror på webbläsaren.",
+					"För en fil i själva repot gäller andra gränser:",
+					{
+						"list": [
+							{
+								"text": "**Tillagd på github.com:** upp till 25 MiB.",
+								"source": "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github",
+								"checked": "2026-12-26"
+							},
+							{
+								"text": "**Pushad med Git:** GitHub blockerar allt över 100 MiB.",
+								"source": "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github",
+								"checked": "2026-12-26"
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "gif",
+				"title": "GIF eller video",
+				"body": [
+					"En GIF räknas som en bild. Du committar den, en rad Markdown visar den, och den rör sig utan att någon klickar, om läsaren inte har [stängt av automatisk uppspelning](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings). För några tysta sekunder hade vi valt en GIF, och [så här gör du en](use/readme-gif).",
+					"Ta en video när folk behöver höra dig, eller när din demo är längre än 15 sekunder eller så. GitHub har [tagit emot uppladdningar i README-filer](https://github.blog/changelog/2021-05-13-video-uploads-now-generally-available/) sedan 2021.",
+					"Vår egen README gör på ett annat sätt. Dess sex rörliga bilder är AVIF-filer på 2 till 3 MB var, gjorda med `ffmpeg` och committade bredvid texten. AVIF finns inte bland formaten som GitHubs dokumentation nämner, så testa i en branch innan du gör som vi."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Gör en MP4 under 10 MB",
+				"body": [
+					{
+						"steps": [
+							"Spela in din demo, tryck på ditt kortkommando för Grip för att stoppa, och klicka på **Redigera** på det lilla kortet som dyker upp.",
+							"Tryck på `⇧⌘E`. Låt Format stå på MP4 och Codec på H.264, och sätt Storleksgräns till 10 MB.",
+							"Välj **Spara som** och lägg filen på skrivbordet.",
+							"Öppna din README på github.com, klicka på pennan och dra filen till stället där den ska synas.",
+							"Låt adressen som GitHub lägger in stå på en egen rad. Titta på förhandsvisningen och committa sedan."
+						]
+					},
+					"Kortet har också knappen **Kopiera**, och den är gjord för chattar. Den håller filen under 20 MB, så en längre inspelning kan bli för stor för en gratisplan."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Med QuickTime Player",
+				"body": [
+					"Öppna inspelningen, välj Arkiv > Exportera som och ta 720p. Du får en .mov i H.264, och sådana tar GitHub emot. Du kan inte skriva in en storlek, så titta på filen i Finder. Är den fortfarande över 10 MB trimmar du den och exporterar igen.",
+					{
+						"link": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac",
+						"text": "Apples sida om att exportera från QuickTime Player"
+					}
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Hur lång får videon vara?",
+				"answer": "GitHub anger en storlek men ingen längd. Med en gräns på 10 MB håller Grip videon i 1080p i ungefär 1 minut och 20 sekunder. Efter det blir bilden mindre, och efter 5 och en halv minut [får den inte plats alls](features/file-size)."
+			},
+			{
+				"question": "Kan folk titta på den utan ett GitHub-konto?",
+				"answer": "I ett publikt repo, ja. Uppladdade filer där går att öppna utan att logga in. I ett privat är det bara de som har tillgång till repot som ser dem."
+			},
+			{
+				"question": "Kan jag committa MP4-filen och länka till den?",
+				"answer": "Du kan committa den, men GitHubs dokumentation säger inte att den då går att spela upp i en README. Däremot står det att du kan ladda upp den, så gör det."
+			}
+		],
+		"related": ["use/readme-gif", "features/gif-export", "guides/video-size-limits"],
+		"audiences": ["open-source-maintainers", "developers"]
+	},
+	"github-pull-request-video-size": {
+		"title": "Hur stor får en video vara i en pull request på GitHub?",
+		"metaTitle": "Maxstorlek för video i en pull request på GitHub",
+		"description": "En video i en pull request på GitHub får vara 10 MB, eller 100 MB om repots ägare betalar. Så bifogar du en skärminspelning, även i en issue.",
+		"lede": "Hör repot till någon med GitHubs gratisplan får en video vara 10 MB. Betalar ägaren får den vara 100 MB, men inte för alla som kommenterar där. En GIF får inte vara över 10 MB i något av fallen. Ärenden fungerar likadant, så det här behöver du bara komma ihåg en gång.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Det här tar GitHub emot",
+				"body": [
+					{
+						"table": {
+							"head": ["Det du bifogar", "Gräns"],
+							"rows": [
+								["Video, ägare med gratisplan", "10 MB"],
+								["Video, ägare med betalplan", "100 MB"],
+								["Bild eller GIF", "10 MB"],
+								["Annan fil, till exempel en ZIP", "25 MB"]
+							],
+							"source": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files",
+							"checked": "2026-12-26"
+						}
+					},
+					"För att få gå över 10 MB i ett repo med betalplan måste du vara medlem i organisationen eller extern medarbetare (”outside collaborator”), eller betala för GitHub själv. Skickar du en fix till ett företag från ditt eget gratiskonto får du räkna med 10.",
+					"MP4, MOV och WebM går alla bra, och GitHub rekommenderar [H.264](glossary/h264). Och ja, du kan zippa en video på 20 MB och bifoga den. Men då måste den som granskar hämta filen och packa upp den, och det kommer inte att hända."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Bifoga en MP4 som ryms",
+				"body": [
+					{
+						"steps": [
+							"Klicka på **Redigera** på det lilla kortet som dyker upp efter inspelningen.",
+							"Tryck på `⇧⌘E` och sätt Storleksgräns till 10 MB.",
+							"Välj **Spara som** och spara filen på skrivbordet.",
+							"Dra in filen i beskrivningen, och vänta tills adressen till den syns i texten."
+						]
+					},
+					"Från och med nu gör `⌘E` samma export igen, med gränsen och allt.",
+					"Är ändringen över på några sekunder hoppar du över redigeraren. Klicka på **GIF** på kortet, vänta på bocken och dra förhandsvisningen till beskrivningen. Den är redan under 10 MB."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "En inspelning från Macen",
+				"body": [
+					"Det som `⇧⌘5` sparar är en .mov, och är den liten nog kan du dra in den som den är. Med macOS 26 eller senare [låter vissa Macar dig välja format](https://support.apple.com/102618). Ta SDR, som är H.264. HDR spelas in i [HEVC](glossary/hevc), och det är inte säkert att det går att spela upp i webbläsaren hos den som granskar."
+				]
+			},
+			{
+				"id": "terminal",
+				"title": "Från terminalen, eller från din agent",
+				"body": [
+					{ "code": "gh pr comment 214 --attach demo.mp4" },
+					"Du behöver få pusha till repot för det här. Vill du ha videon mitt i texten lägger du in det här som ett eget stycke, och bifogar samma fil:",
+					{ "code": "![](demo.mp4)" },
+					"[GitHub gör om det till en spelare](https://docs.github.com/en/github-cli/github-cli/attaching-files-with-github-cli). Inne i en mening blir det bara en länk.",
+					"En agent som har Grip kan [spela in ändringen](features/agent-demos) och köra kommandot åt dig. Den kan inte sätta en storleksgräns, så be om ett enda flöde på under 30 sekunder, och låt den kolla hur stor filen blev.",
+					"Eller säg åt den att lägga en länk högst upp i beskrivningen. Efter granskningen spelar den in fixen, och den nya videon hamnar bakom samma länk. Länken gäller i 90 dagar. Kommer någon att vilja se ändringen nästa år bifogar du filen."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Vem kan se en video i ett privat repo?",
+				"answer": "De som har tillgång till repot, och ingen annan. I ett publikt kan vem som helst öppna filen utan att logga in."
+			},
+			{
+				"question": "Försvinner filen om jag raderar den ur texten?",
+				"answer": "Räkna inte med det. GitHub laddar upp filen i samma ögonblick som du bifogar den, innan du har postat något, och på sidan om det står det inte hur du tar tillbaka den. Så titta igenom videon en gång innan du drar in den."
+			},
+			{
+				"question": "Kan jag lägga till alt-text till en video?",
+				"answer": "Inte med GitHubs kommandoradsverktyg, som bara har det för bilder. Skriv en mening ovanför videon som berättar vad som händer i den."
+			}
+		],
+		"related": ["use/pull-request-demo", "use/pull-request-walkthrough", "features/file-size"],
+		"audiences": ["developers", "agents"]
+	},
+	"linear-video-size": {
+		"title": "Hur stor får en video vara i ett Linear-ärende?",
+		"description": "Linears gräns för uppladdningar är 10 MB i gratisplanen, och betalplanerna har ingen. Så bifogar du en video i ett ärende och håller filen liten.",
+		"lede": "I Linears prislista står det 10 MB för filuppladdningar i gratisplanen, och obegränsat i betalplanerna. Så betalar företaget drar du in vad du än spelade in. Gör det inte det håller du videon under 10 MB, och det är ungefär 80 sekunder av skärmen i 1080p. Det räcker gott för en bugg, om du börjar precis innan den händer.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Det här tar Linear emot",
+				"body": [
+					{
+						"table": {
+							"head": ["Plan", "Filuppladdning"],
+							"rows": [
+								["Free", "10 MB"],
+								["Basic, Business och Enterprise", "Obegränsat"]
+							],
+							"source": "https://linear.app/pricing",
+							"checked": "2026-12-26"
+						}
+					},
+					"Mer än så står det inte i prislistan. Den säger inte om de 10 MB gäller en fil eller alla tillsammans.",
+					"Skapar du ärenden med mejl [får mejlet vara 25 MB](https://linear.app/docs/creating-issues). Är det större kommer det inte fram.",
+					"Linears dokumentation nämner inga videoformat. Vi hade skickat en MP4 i [H.264](glossary/h264), och det är vad Grip gör om du inte ändrar det."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Få ett klipp under 10 MB",
+				"body": [
+					{
+						"steps": [
+							"Spela in buggen, tryck på ditt kortkommando för Grip för att stoppa, och klicka på **Redigera** på det lilla kortet som dyker upp.",
+							"Klipp bort det som kommer innan något går fel. `C` klipper vid spelhuvudet, och `X` tar bort klippet du har markerat.",
+							"Tryck på `⇧⌘E`, sätt Storleksgräns till 10 MB och välj **Spara som**.",
+							"Skriv `/` i ärendet och välj **Insert media…**."
+						]
+					},
+					{ "link": "https://linear.app/docs/editor", "text": "Linears sida om sin textredigerare" },
+					"Krävs det fyra minuters klickande innan buggen visar sig [kör du den delen i 8×](features/speed). Då tar den 30 sekunder, och filen ryms ändå.",
+					"I gratisplanen får du se upp med **Kopiera** på kortet. Den kan göra en fil på upp till 20 MB. **GIF** håller sig under 10, och den kan du klistra in."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Med QuickTime Player",
+				"body": [
+					"Du kan krympa en inspelning från `⇧⌘5` också. Öppna den i QuickTime Player, välj Arkiv > Exportera som och ta 720p, och titta sedan på storleken i Finder. Det går att välja 480p också, men [det är högst 640 gånger 480 pixlar](https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac), och då går det inte att läsa ett felmeddelande."
+				]
+			},
+			{
+				"id": "who",
+				"title": "Vem kan öppna filen?",
+				"body": [
+					"Det du laddar upp hamnar i Linears privata lagring, och [du måste vara inloggad](https://linear.app/developers/file-storage-authentication.md) för att öppna det. Inom teamet märker ingen av det. Men kopierar du filens adress och skickar den till en leverantör får leverantören inte se videon.",
+					"Skicka själva videon i stället, eller [en länk](features/share-links). Den går att öppna utan konto i 90 dagar."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kan jag lägga en länk i ärendet i stället?",
+				"answer": "Ja, och då spelar de 10 MB ingen roll. Klicka på **Länk** på kortet och klistra in den. Folk kan kommentera på exakt rätt sekund där, men kommentarerna stannar på videons sida och syns inte i Linear."
+			},
+			{
+				"question": "Går det att spela upp en YouTube-video i ett ärende?",
+				"answer": "Ja. Med [Linears YouTube-integration](https://linear.app/integrations/youtube) blir en länk som du klistrar in en video som du kan spela upp direkt där."
+			},
+			{
+				"question": "Hur lång får en video vara?",
+				"answer": "Linears dokumentation anger ingen längd, så i gratisplanen är det de 10 MB som avgör. Grip får in ungefär 5 och en halv minut i dem, med en mindre bild."
+			}
+		],
+		"related": ["use/show-the-flow-you-want", "guides/jira-video-size", "features/file-size"],
+		"audiences": ["product-managers", "developers"]
+	},
+	"jira-video-size": {
+		"title": "Hur stor får en video vara i ett Jira-ärende?",
+		"description": "En bilaga i Jira får vara 1 GB per fil från början. Bifoga skärminspelningen som MP4, MOV eller WebM, och håll koll på gratisplanens 2 GB.",
+		"lede": "En video av en trasig rullgardinsmeny får väga 1 GB i Jira, om inte er admin har ändrat det. Din kommer inte i närheten. Det som kan ställa till det är gratisplanen, där alla bilagor får dela på 2 GB. Med klipp på 20 MB blir det fullt vid det hundrade, och då minns ingen längre vem som laddade upp det första.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Det här tar Jira emot",
+				"body": [
+					{
+						"table": {
+							"head": ["Vad", "Gräns"],
+							"rows": [
+								["En fil", "1 GB, eller vad er admin har valt"],
+								["Alla filer, Free", "2 GB per app"],
+								["Alla filer, Standard", "250 GB per app"],
+								["Alla filer, Premium", "Obegränsat"],
+								["Filer i ett ärende", "2 000"]
+							],
+							"source": "https://support.atlassian.com/jira-software-cloud/docs/add-an-attachment-to-an-issue/",
+							"checked": "2026-12-26"
+						}
+					},
+					"En admin kan [höja den första siffran till 2 GB](https://support.atlassian.com/jira-cloud-administration/docs/configure-file-attachments/), men inte mer. ”Per app” betyder att Jira och Jira Service Management har sina egna 2 GB var.",
+					"MP4, MOV och WebM finns alla på Jiras lista över videotyper. En GIF står där som bild."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Bifoga en inspelning",
+				"body": [
+					{
+						"steps": [
+							"Spela in buggen med Grip och tryck på ditt kortkommando för att stoppa.",
+							"Klicka på **Kopiera** på det lilla kortet som dyker upp, och vänta på bocken.",
+							"Dra förhandsvisningen från kortet till ärendet."
+						]
+					},
+					"Det blir en MP4 under 20 MB, och du öppnade aldrig redigeraren. Har ni gratisplanen är det värt att göra det. Klicka på **Redigera**, tryck på `⇧⌘E` och sätt Storleksgräns till 5 MB. Då ryms 400 klipp där det förut gick in 100, och 39 sekunder av skärmen får ändå 1080p.",
+					"Du kan också dra in den .mov som `⇧⌘5` lägger på skrivbordet. Jira tar emot den som den är."
+				]
+			},
+			{
+				"id": "names",
+				"title": "När Jira inte gillar namnet",
+				"body": [
+					"Ett filnamn får inte innehålla något av det här: `%`, `:`, `$`, `?`, `*`, ett snedstreck, ett omvänt snedstreck eller ett citattecken.",
+					"En ny inspelning i Grip får sitt namn av datumet och tiden, med punkter i tiden, och det går bra. Men en export får projektets namn. Döper du projektet till ”Kassan 50\u00a0% rabatt?” låter Grip både `%` och `?` stå kvar i filnamnet. Det är bara snedstreck och kolon som byts ut. Så byt namn på filen i Finder innan du bifogar den."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Gäller samma sak för Jira på vår egen server?",
+				"answer": "De här siffrorna gäller Jira Cloud. Kör företaget Jira på egen hand får du fråga den som sköter det."
+			},
+			{
+				"question": "Kan jag skicka videon till någon utan ärendet?",
+				"answer": "Du kan kopiera en länk till bilagan, och den som öppnar länken ser en förhandsvisning. Atlassians sida säger inte om det fungerar för folk utanför er sajt. Till en leverantör använder du [en länk från Grip](features/share-links), som går att öppna utan konto."
+			},
+			{
+				"question": "Ska jag bifoga en GIF eller en MP4?",
+				"answer": "För ett flimmer på två sekunder, en GIF. Pratar du i inspelningen måste det bli en MP4, för en GIF har inget ljud."
+			}
+		],
+		"related": ["use/bug-report", "guides/linear-video-size"],
+		"audiences": ["qa", "product-managers"]
+	},
+	"slack-video-size": {
+		"title": "Hur stor får en video vara i Slack?",
+		"description": "En fil i Slack får vara 1 GB, och ett klipp du spelar in i Slack får vara 5 minuter. Så skickar du en skärminspelning, och så länge ligger den kvar.",
+		"lede": "Du får ladda upp 1 GB per fil, både som medlem och som gäst. Snälla, låt bli. Någon kommer att öppna den på tåget. En MP4 under 20 MB visar samma två minuter av din skärm. Och i en gratis arbetsyta får du tänka på datumet också, för där försvinner filer ur sikte efter 90 dagar.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Det här tar Slack emot",
+				"body": [
+					{
+						"table": {
+							"head": ["Vad", "Gräns"],
+							"rows": [
+								["En fil", "1 GB"],
+								["Filer i ett meddelande", "10"],
+								[
+									"[Klipp du spelar in i Slack](https://slack.com/help/articles/4406235165587-Record-audio-and-video-clips-in-Slack)",
+									"5 minuter"
+								],
+								[
+									"[Filer du ser i en gratis arbetsyta](https://slack.com/help/articles/115002422943-Usage-limits-for-free-workspaces)",
+									"De senaste 90 dagarna"
+								],
+								[
+									"[Filer Slack sparar i en gratis arbetsyta](https://slack.com/help/articles/115002422943-Usage-limits-for-free-workspaces)",
+									"1 år, sedan raderas de"
+								]
+							],
+							"source": "https://slack.com/help/articles/201330736-Add-files-to-Slack",
+							"checked": "2026-12-26"
+						}
+					}
+				]
+			},
+			{
+				"id": "builtin",
+				"title": "Slack kan spela in skärmen",
+				"body": [
+					"För ett snabbt ”kolla här” behöver du ingen annan app.",
+					{
+						"steps": [
+							"Klicka på plustecknet i meddelandefältet i kanalen, och sedan på **Record video clip**.",
+							"Välj ett fönster att dela och klicka på **Record**.",
+							"Klicka på **Stop Recording**, välj en miniatyr och klicka på **Done**.",
+							"Skicka klippet."
+						]
+					},
+					{
+						"link": "https://slack.com/help/articles/4406235165587-Record-audio-and-video-clips-in-Slack",
+						"text": "Slacks sida om klipp"
+					},
+					"Kameran kan vara med, och Slack har undertexter för klipp."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Med Grip",
+				"body": [
+					{
+						"steps": [
+							"Tryck på ditt kortkommando för Grip, dra över den del de behöver se och tryck på `↩︎`.",
+							"Tryck på kortkommandot igen för att stoppa.",
+							"Klicka på **Kopiera** på det lilla kortet som dyker upp. När bocken syns går du till Slack och klistrar in."
+						]
+					},
+					"Det är värt det när du vill klippa bort början eller zooma in på en viss sak. Klicka då på **Redigera** på kortet innan du skickar videon. Klicken syns i den hur du än gör.",
+					"**Kopiera** gör en MP4 under 20 MB. En inspelning på upp till 2 minuter och 40 sekunder eller så får behålla 1080p, en längre får mindre bild, och efter elva minuter ryms den inte längre. En GIF fungerar också, men [man kan stoppa animationer i Slack](https://slack.com/help/articles/228023907-Manage-animated-images-and-emoji), och då står din stilla."
+				]
+			},
+			{
+				"id": "free",
+				"title": "Så länge ligger den kvar",
+				"body": [
+					"Är arbetsytan gratis och videon visar hur man gör månadens fakturor ska den inte få bli kvar i kanalen. Lägg upp den i januari, så kan ingen se den i maj.",
+					"En länk från Grip räddar den inte heller, för den gäller också i 90 dagar. Spara MP4-filen där ni har er dokumentation, och posta länken till den sidan."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Hur lång får en video i Slack vara?",
+				"answer": "Ett klipp du spelar in i Slack får vara 5 minuter. För en fil du laddar upp anger Slack bara storleken."
+			},
+			{
+				"question": "Varför kan jag inte ladda upp i en kanal vi delar med ett annat företag?",
+				"answer": "Slack skriver att uppladdningar kan vara begränsade i konversationer med Slack Connect. Fråga en ägare eller admin för er arbetsyta."
+			},
+			{
+				"question": "Kan jag få kommentarer på ett exakt ögonblick?",
+				"answer": "Slack lägger svaren i en tråd under hela meddelandet. Med **Länk** på Grips kort får du [en sida med kommentarer](features/share-links) på sekunden de handlar om."
+			}
+		],
+		"related": ["features/result-card", "use/skip-the-status-meeting", "guides/discord-video-size"],
+		"audiences": ["remote-teams", "support"]
+	},
+	"discord-video-size": {
+		"title": "Vilken video ryms under Discords gräns på 20 MB?",
+		"description": "Med ett gratiskonto på Discord får en video vara 20 MB. Så komprimerar du en video till under 20 MB på Mac och skickar en skärminspelning på Discord.",
+		"lede": "Ungefär 2 minuter och 40 sekunder av din skärm i 1080p, om det är Grip som gör filen. Får bilden krympa ryms upp till 11 minuter. Med ett gratiskonto får en fil vara 20 MB, och fram till augusti 2026 var det 10. Discord tittar på storleken innan något komprimeras, så filen måste vara liten från början.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Det här tar Discord emot",
+				"body": [
+					{
+						"table": {
+							"head": ["Vem", "Per fil"],
+							"rows": [
+								["Ett gratiskonto", "20 MB"],
+								["Nitro Basic", "50 MB"],
+								["Nitro", "1 GB"],
+								[
+									"[Alla på en server med nivå 2](https://support.discord.com/hc/en-us/articles/360028038352-Server-Boosting-FAQ)",
+									"50 MB"
+								],
+								[
+									"[Alla på en server med nivå 3](https://support.discord.com/hc/en-us/articles/360028038352-Server-Boosting-FAQ)",
+									"100 MB"
+								]
+							],
+							"source": "https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ",
+							"checked": "2026-12-26"
+						}
+					},
+					"Discord testar också högre gränser med vissa användare, så din kan vara högre än vad som står i tabellen.",
+					"MOV och MP4 finns båda på Discords lista över vanliga typer. En MP4 kan vara i [H.264](glossary/h264), [HEVC](glossary/hevc) eller AV1."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Skicka en inspelning med Grip",
+				"body": [
+					{
+						"steps": [
+							"Tryck på ditt kortkommando för Grip, dra över det du vill visa och tryck på `↩︎`.",
+							"Tryck på kortkommandot igen när du är klar.",
+							"Klicka på **Kopiera** på det lilla kortet som dyker upp, och vänta på bocken.",
+							"Klistra in videon i meddelandet."
+						]
+					},
+					"**Kopiera** gör en MP4 i H.264 och håller den under 20 MB. Är inspelningen lång går den först från 60 bildrutor i sekunden till 30, och sedan blir bilden mindre. Efter elva minuter ger Grip upp och ber dig trimma.",
+					"På en boostad server har du mer utrymme än Grips storleksgränser, som slutar på 20 MB. Klicka på **Redigera**, tryck på `⇧⌘E`, sätt Storleksgräns till ”Ingen” och titta på hur stor filen blir."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "En inspelning du redan har",
+				"body": [
+					"Öppna den i QuickTime Player, välj Arkiv > Exportera som och ta 720p. Du får en .mov i H.264. QuickTime frågar inte hur stor den får bli, så kolla i Finder, och trimma den om den fortfarande är över 20 MB.",
+					{
+						"link": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac",
+						"text": "Apples sida om att exportera från QuickTime Player"
+					},
+					"Du kan öppna den där .mov-filen i Grip också, och exportera den med en gräns på 20 MB."
+				]
+			},
+			{
+				"id": "refused",
+				"title": "Därför säger Discord att den är för stor",
+				"body": [
+					"Mobilappen brukade krympa en video först och titta på storleken efteråt. Nu kollar den direkt, som datorappen alltid har gjort. Så en video på 30 MB går inte igenom med ett gratiskonto, även om Discord hade kunnat göra den mindre."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Varför ser min video sämre ut när jag skickar den från mobilen?",
+				"answer": "Mobilappen komprimerar den, till 480p om du inte ändrar det. [Best Quality i appens inställningar](https://support.discord.com/hc/en-us/articles/9665451164951-Video-Upload-Quality-Settings-on-Mobile-FAQ) går upp till 720p, eller 1080p om du har Nitro. Ska folk läsa text i den skickar du den från Macen."
+			},
+			{
+				"question": "Kan jag skicka en WebM?",
+				"answer": "Discord nämner den inte bland de vanliga typerna, och säger inte om den går att spela upp. Exportera en MP4."
+			},
+			{
+				"question": "Vad gör jag om jag inte får den under 20 MB?",
+				"answer": "Klicka på **Länk** på kortet och klistra in den i stället. Videon öppnas i webbläsaren, [de 20 MB gäller inte](features/share-links), och länken fungerar i 90 dagar."
+			}
+		],
+		"related": ["features/result-card", "guides/slack-video-size", "guides/how-to-make-a-screen-recording-smaller-on-mac"],
+		"audiences": ["creators", "open-source-maintainers"]
+	},
+	"notion-video-size": {
+		"title": "Hur stor får en video vara i Notion?",
+		"description": "I Notion får en fil vara 5 MB med gratisplanen och 5 GB med en betalplan. Så bäddar du in en skärminspelning, och fixar en video som inte spelas upp.",
+		"lede": "Det finns två siffror och ingenting emellan: under 5 MB per fil i gratisplanen, och upp till 5 GB i en betalplan. Fem megabyte låter pyttelite, men det mesta i en skärminspelning rör sig inte. Ungefär 40 sekunder ryms i 1080p, och det är ett steg i en instruktion.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Det här tar Notion emot",
+				"body": [
+					{
+						"table": {
+							"head": ["Plan", "En fil", "Alla filer ihop"],
+							"rows": [
+								["Free", "5 MB", "512 MB"],
+								[
+									"Plus",
+									"5 GB",
+									"[256 GB, och 5 GB för varje medlem du lägger till](https://www.notion.com/help/file-storage-limits-in-notion)"
+								],
+								[
+									"Business",
+									"5 GB",
+									"[512 GB, och 10 GB för varje medlem du lägger till](https://www.notion.com/help/file-storage-limits-in-notion)"
+								]
+							],
+							"source": "https://www.notion.com/help/images-files-and-media",
+							"checked": "2026-12-26"
+						}
+					},
+					"Alla i en gratis arbetsyta delar på de 512 MB. Det är ungefär hundra klipp på 5 MB."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Gör ett klipp under 5 MB",
+				"body": [
+					{
+						"steps": [
+							"Spela in ett steg, tryck på ditt kortkommando för Grip för att stoppa, och klicka på **Redigera** på det lilla kortet som dyker upp.",
+							"Klipp bort början och slutet, så att bara själva steget är kvar.",
+							"Tryck på `⇧⌘E`, sätt Storleksgräns till 5 MB och välj **Spara som**.",
+							"Skriv `/video` i Notion och tryck på `↩︎`. Välj **Ladda upp** och sedan filen."
+						]
+					},
+					"Efter 39 sekunder blir bilden mindre, och efter 2 minuter och 45 sekunder får videon inte plats längre. [Grip säger till innan du exporterar](features/file-size). Går du över gör du två klipp. I ett dokument kan de ligga under de två meningar de hör till."
+				]
+			},
+			{
+				"id": "playing",
+				"title": "När videon inte spelas upp",
+				"body": [
+					"Notion spelar upp det som din webbläsare och ditt system klarar. Hjälpsidan varnar också för att vissa MP4-filer är komprimerade på ett sätt som Notion inte stöder. [H.264](glossary/h264) är det säkra valet, och Grip använder det om du inte ändrar Codec.",
+					"För en .mov har Notion två svar. [Hjälpsidan](https://www.notion.com/help/images-files-and-media) nämner MP4 för video och inget annat. [Sidan för utvecklare](https://developers.notion.com/guides/data-apis/working-with-files-and-media) räknar upp MOV, WebM och mer än ett dussin till, för filer som ett program laddar upp. Vi hade gått efter hjälpsidan, för den handlar om appen du har framför dig.",
+					"Macen gör det svårare än det borde vara. `⇧⌘5` sparar en .mov, och [QuickTime Player exporterar inte MP4](https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac). Du kan öppna .mov-filen i Grip och exportera en MP4 därifrån."
+				]
+			},
+			{
+				"id": "link",
+				"title": "När du ska ta en länk",
+				"body": [
+					"En genomgång på fem minuter får inte plats i gratisplanen. Lägg den på YouTube eller Vimeo och klistra in adressen, så kan Notion bädda in den.",
+					"Du kan klistra in [en länk från Grip](features/share-links) också, och där kan folk kommentera. Den gäller i 90 dagar, så använd den när något ska granskas och inte i handboken."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kan jag använda en GIF?",
+				"answer": "Ja, Notion tar emot GIF:ar som bilder. De måste också vara under 5 MB i gratisplanen. I Grip sätter du Format till GIF och Storleksgräns till 5 MB."
+			},
+			{
+				"question": "Min fil är liten. Varför kan jag inte ladda upp den?",
+				"answer": "Arbetsytan kan vara full. Vid 512 MB [pausar Notion nya uppladdningar](https://www.notion.com/help/file-storage-limits-in-notion) när nästa dagliga kontroll körs. Radera några filer, så är de igång igen efter kontrollen därpå."
+			},
+			{
+				"question": "Hur lång får en video vara?",
+				"answer": "Notions hjälpsida anger ingen längd. I gratisplanen får Grip in upp till 2 minuter och 45 sekunder i de 5 MB."
+			}
+		],
+		"related": ["use/help-center-video", "features/file-size", "glossary/h264"],
+		"audiences": ["docs-writers", "product-managers"]
+	},
+	"email-video-size": {
+		"title": "Hur stor får en video vara i ett mejl?",
+		"description": "I Gmail får en bilaga vara 25 MB, och Mail på iCloud tar 20 MB. Så mejlar du en skärminspelning från din Mac, och så vet du när en länk är bättre.",
+		"lede": "I Gmail får du bifoga 25 MB, och ett meddelande via iCloud får vara 20 MB. Vi hade ändå siktat på 10. Filer växer på vägen genom mejlen, och du vet inte vad inkorgen i andra änden tar emot. Tio megabyte är ungefär 80 sekunder av skärmen i 1080p. Behöver du mer skickar du en länk.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "limits",
+				"title": "Det här tar de emot",
+				"body": [
+					{
+						"table": {
+							"head": ["Du skickar från", "Gräns"],
+							"rows": [
+								["Gmail, privat konto", "25 MB"],
+								["[Mail på iCloud](https://support.apple.com/102198)", "20 MB för meddelandet, eller 5 GB med Mail Drop"],
+								[
+									"[Outlook.com](https://support.microsoft.com/outlook/sending-limits-in-outlook-com)",
+									"25 MB per fil, eller 2 GB från OneDrive"
+								],
+								[
+									"[Outlook-appen](https://support.microsoft.com/outlook/reduce-attachment-size-to-send-large-files-with-outlook), med ett konto från Outlook.com eller Gmail",
+									"20 MB för mejlet"
+								]
+							],
+							"source": "https://support.google.com/mail/answer/6584?hl=en",
+							"checked": "2026-12-26"
+						}
+					},
+					"Microsoft har två siffror. På en sida står det 25 MB per fil för Outlook.com. På en annan står det 20 MB för hela mejlet, om du använder Outlook-appen med ett konto från till exempel Outlook.com eller Gmail. Vi hade gått efter 20. Det är den lägre, och den räknar in allt i mejlet."
+				]
+			},
+			{
+				"id": "grows",
+				"title": "Därför kan en fil på 19 MB vara för stor",
+				"body": [
+					"En fil packas om till text innan den mejlas iväg, och då blir den större. Google säger [ungefär 37 procent](https://knowledge.workspace.google.com/admin/gmail/gmail-receiving-limits-in-google-workspace). Då är en video på 19 MB uppe i 26 MB.",
+					"För jobbkonton räknar Google de 25 MB [före den ökningen](https://knowledge.workspace.google.com/admin/gmail/gmail-sending-limits-in-google-workspace), så där går den igenom. För privata konton säger Google inget om saken, och det gör inte Apple för iCloud heller. Vid 10 MB behöver du inte bry dig."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Gör en fil på 10 MB",
+				"body": [
+					{
+						"steps": [
+							"Spela in ditt svar, tryck på ditt kortkommando för Grip för att stoppa, och klicka på **Redigera** på det lilla kortet som dyker upp.",
+							"Tryck på `⇧⌘E` och sätt Storleksgräns till 10 MB.",
+							"Välj **Kopiera till urklipp**, och klistra in videon i svaret i Mail.",
+							"Skriv en rad ovanför som säger vad de får se."
+						]
+					},
+					"Skickar du från Gmail räcker **Kopiera** på kortet. Det blir en MP4 under 20 MB, och du behöver inte öppna något."
+				]
+			},
+			{
+				"id": "mac",
+				"title": "Större filer, med Mail Drop",
+				"body": [
+					"Bifoga videon i Mail som du alltid gör. Är meddelandet för stort frågar Mail om du vill använda Mail Drop. Svara ja, så går filen via iCloud, upp till 5 GB. Den räknas inte mot din iCloud-lagring. Mottagaren har 30 dagar på sig att hämta den.",
+					{ "link": "https://support.apple.com/108329", "text": "Apples sida om Mail Drop" },
+					"Gmail gör något liknande. Går du över gränsen plockar Gmail ut filen och lägger in en länk till Google Drive."
+				]
+			},
+			{
+				"id": "link",
+				"title": "När en länk är bättre",
+				"body": [
+					"Företaget du skriver till kan ha en lägre gräns, och den ser du inte utifrån. En länk är en rad text, så ingen gräns för bilagor stoppar den. Klicka på **Länk** på kortet och klistra in den. De tittar i webbläsaren, utan konto, och du ser hur många gånger videon har öppnats. [Länken gäller i 90 dagar](features/share-links)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Går videon att spela upp inne i mejlet?",
+				"answer": "Det kan vi inte lova, för det står inte på någon av hjälpsidorna vi har läst. Räkna med att de får öppna filen, och skriv i mejlet varför de ska göra det."
+			},
+			{
+				"question": "Hjälper det att zippa videon?",
+				"answer": "Knappt. En MP4 är redan komprimerad, så ZIP-filen blir ungefär lika stor. Klipp videon kortare eller sätt en lägre storleksgräns."
+			},
+			{
+				"question": "Vilken gräns har ett jobbkonto i Gmail?",
+				"answer": "Den som er administratör har satt, både för att skicka och för att ta emot. Fråga, eller håll dig till 10 MB."
+			}
+		],
+		"related": ["use/answer-a-ticket", "use/follow-up-after-a-call", "features/share-links"],
+		"audiences": ["support", "sales"]
+	}
+}

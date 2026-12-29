@@ -22,15 +22,43 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-1c1c1e" alt="AGPL-3.0 license"></a>
 </p>
 
+<!-- languages -->
+<p align="center">
+  <a href="README.md">🇺🇸&nbsp;English</a> ·
+  <a href="docs/i18n/cs/README.md">🇨🇿&nbsp;Čeština</a> ·
+  <a href="docs/i18n/da/README.md">🇩🇰&nbsp;Dansk</a> ·
+  <a href="docs/i18n/de/README.md">🇩🇪&nbsp;Deutsch</a> ·
+  <a href="docs/i18n/es/README.md">🇪🇸&nbsp;Español</a> ·
+  <a href="docs/i18n/fr/README.md">🇫🇷&nbsp;Français</a> ·
+  <a href="docs/i18n/it/README.md">🇮🇹&nbsp;Italiano</a> ·
+  <a href="docs/i18n/hu/README.md">🇭🇺&nbsp;Magyar</a> ·
+  <a href="docs/i18n/nl/README.md">🇳🇱&nbsp;Nederlands</a> ·
+  <a href="docs/i18n/nb/README.md">🇳🇴&nbsp;Norsk</a> ·
+  <a href="docs/i18n/pl/README.md">🇵🇱&nbsp;Polski</a> ·
+  <a href="docs/i18n/pt-BR/README.md">🇧🇷&nbsp;Português&nbsp;(Brasil)</a> ·
+  <a href="docs/i18n/pt-PT/README.md">🇵🇹&nbsp;Português&nbsp;(Portugal)</a> ·
+  <a href="docs/i18n/ro/README.md">🇷🇴&nbsp;Română</a> ·
+  <a href="docs/i18n/fi/README.md">🇫🇮&nbsp;Suomi</a> ·
+  <a href="docs/i18n/sv/README.md">🇸🇪&nbsp;Svenska</a> ·
+  <a href="docs/i18n/tr/README.md">🇹🇷&nbsp;Türkçe</a> ·
+  <a href="docs/i18n/el/README.md">🇬🇷&nbsp;Ελληνικά</a> ·
+  <a href="docs/i18n/uk/README.md">🇺🇦&nbsp;Українська</a> ·
+  <a href="docs/i18n/ko/README.md">🇰🇷&nbsp;한국어</a> ·
+  <a href="docs/i18n/ja/README.md">🇯🇵&nbsp;日本語</a> ·
+  <a href="docs/i18n/zh-Hans/README.md">🇨🇳&nbsp;简体中文</a> ·
+  <a href="docs/i18n/zh-Hant/README.md">🇹🇼&nbsp;繁體中文</a>
+</p>
+<!-- /languages -->
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset=".github/readme/hero-light.avif">
-    <img src=".github/readme/hero.avif" width="100%" alt="A deployments dashboard polished by Grip on a wallpaper of black silk lit from blue to orange, in a seamless loop: the view zooms in as the cursor glides to the Deploy button. The click swells through the screen and the build turns Building. The view stays in and follows the cursor back to the build's status, holds as the build turns Ready, and zooms out.">
+    <img src=".github/readme/hero.avif" width="100%" alt="A deployments dashboard polished by Grip on a wallpaper of black silk lit from blue to orange, in a seamless loop: the view zooms in as the cursor glides to the Deploy button. The click swells through the screen and the build turns Building. The view stays in, glides over to the build's status, holds as the build turns Ready, and zooms out.">
   </picture>
 </p>
 
 <p align="center">
-  <sub>Exported by Grip from a raw 5-second take, with auto-zoom on.
+  <sub>Exported by Grip from a raw 5-second take, with auto zoom on.
   The zoom, the smooth cursor, and the click swell are automatic.
   The only edits: a wallpaper and a larger cursor.
   The take ends where it starts, so it loops.</sub>
@@ -45,15 +73,17 @@
 ## What is Grip?
 
 Grip is a screenshot tool, a screen recorder, and a video editor for the Mac, behind one shortcut.
-Press it and the screen freezes, 8 ms later.
+Press it, and Grip's overlay is up 8 ms later.
+The screen freezes about 100 ms after that.
 **⌘C** copies a screenshot, and **↩︎** starts a recording.
 
 Most screen recorders are one more app to open.
 Grip sits on the keys you already press: one switch in Settings puts it on **⇧⌘5**, where it opens instead of the macOS screenshot toolbar.
 
 Raw screen recordings are hard to watch: a tiny cursor on a huge screen, nothing in focus, and a lot of "um".
-A Grip recording comes out with the smooth cursor, the captions, and the clean voice already in it.
-Turn on auto-zoom, and it zooms where you click too.
+A Grip recording comes out with the smooth cursor and the clean voice already in it.
+Turn on auto zoom, and it zooms where you click too.
+Captions are one click away in the editor.
 Stop the recording, and the video is one click from your clipboard or a share link.
 
 | Grip takes the place of | With |
@@ -61,7 +91,7 @@ Stop the recording, and the video is one click from your clipboard or a share li
 | The macOS screenshot shortcut | The same keys, plus arrows, boxes, ink, text, and pixelate before you paste. |
 | A screen recorder | Screen, camera, mic, and system audio on one clock, with every click and keystroke beside them. |
 | A screen annotation app | Present: draw on your shared screen, on a blank board, or on the live screen, for the people on the call. |
-| A motion designer | Automatic zooms, a glass loupe, a smooth cursor, click effects, and keycaps. |
+| A motion designer | Auto zoom, a glass loupe, a smooth cursor, click effects, and keycaps. |
 | A video editor | A transcript you edit like a doc, and a timeline you drive from the keyboard. |
 | A captioning service | Captions and a cleaned-up voice, made on your Mac in 25 European languages. |
 | A GIF converter and an upload tool | An MP4 under 20 MB, a GIF under 10 MB, or a link your team comments on. |
@@ -72,18 +102,22 @@ Stop the recording, and the video is one click from your clipboard or a share li
 
 ## One keystroke: screenshot or video
 
-Press your shortcut and the screen freezes under Grip's overlay, in the mode you used last, with your last area still selected.
-Draw arrows, boxes, ink, and text on top, and pixelate what's private.
-Then copy it, save it, or record it.
+Press your shortcut and the screen freezes under Grip's overlay, in the mode you used last.
+Drag an area, or click your last one: its outline is still there.
+Copy it or record it.
+Before you copy, draw arrows, boxes, ink, and text on top, and pixelate what's private.
 
 <p align="center">
-  <img src=".github/readme/capture.webp" width="100%" alt="Grip's capture overlay on a frozen screen: a selected area of a web app with a red box around the Project name field, a red arrow and the label 'Name it, then create' pointing at the Create project button, a yellow pen underline under the heading, and two pixelated project names. A tool strip with arrow, rectangle, pen, text, pixelate, and six colors sits beside the area, and a bar below it offers Save ⌘S and Copy ⌘C.">
+  <img src=".github/readme/capture.webp" width="100%" alt="Grip's capture overlay on a frozen screen: a selected area of a web app with a red box around the Project name field, a red arrow and the label 'Name it, then create' pointing at the Create project button, a yellow pen underline under the heading, and two pixelated project names. A tool strip with arrow, rectangle, pen, text, pixelate, and six colors sits beside the area, and a bar below it offers Copy ⌘C.">
 </p>
 
 ## It zooms where you click
 
-Turn on auto-zoom, and clicks and typing become zooms that follow your cursor.
-It is off until you do: a recording plays as you made it.
+Turn on auto zoom, and clicks and typing become zooms.
+The camera goes in where you work and holds still there.
+In the camera style, one click on its own gets no zoom.
+In any style, a small window that reads well already gets none.
+Auto zoom is off until you turn it on: a recording plays as you made it.
 Zoom with the camera, with a glass loupe, or with both, as far in as you pick: Subtle, Balanced, or Close.
 A glass loupe magnifies one spot and keeps the rest of the screen in view, so nobody gets dizzy.
 Magnified text stays sharp, in the preview and in the export.
@@ -112,7 +146,7 @@ Transcription needs no server and no account.
 ## Edit a video like a doc
 
 Select words in the transcript and press Delete, and the video follows.
-Filler words and long pauses go in one click.
+Filler words and long pauses take two clicks each: one marks them, the next cuts the words or shortens the pauses.
 The timeline works from the keyboard: `C` cuts, `X` ripple-deletes, `Z` adds a zoom, and `⌘K` reaches every action.
 
 <p align="center">
@@ -147,7 +181,7 @@ When your screen is shared, the toolbar says so, and Grip never starts a present
 ## Frame it after the take
 
 A new recording shows the screen edge to edge.
-Add a MacBook, iPhone, or iPad frame and one of 166 wallpapers later, and take them back with one undo.
+Add a MacBook, iPhone, or iPad frame and one of 166 wallpapers later, and take them back with one undo each.
 Every wallpaper is drawn live on the GPU, so it stays sharp at any size.
 
 <p align="center">
@@ -164,20 +198,22 @@ Every wallpaper is drawn live on the GPU, so it stays sharp at any size.
 ## One take, every format
 
 Export 16:9 for a video site, 1:1 for a feed, and 9:16 for a phone from the same recording.
-Narrow formats follow the cursor, so nothing important falls out of frame.
-An MP4 goes up to 4K at 60 fps, and a GIF fits under the size you set.
+Square and tall formats fill their height with the recording and follow the cursor, so the sides of a wide one fall outside the picture.
+Auto and 16:9 show all of it.
+In **Crop**, **Fit** shows all of it in any shape, over your background, and **Cover** keeps the part you pick.
+An MP4 goes up to 4K at 60 fps, and a GIF fits under the limit you pick: 5, 10, 15, or 20 MB.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset=".github/readme/formats-light.avif">
-    <img src=".github/readme/formats.avif" width="100%" alt="One chat recording exported three ways and played side by side: 16:9 for YouTube, 1:1 for LinkedIn, and 9:16 for Reels. In each, the view follows the cursor as the user opens a thread, replies 'Safari + iOS look good. Ship it 🚀', sends it with ⌘↩︎, and reacts with 🎉.">
+    <img src=".github/readme/formats.avif" width="100%" alt="One chat recording exported three ways and played side by side: 16:9 for YouTube, 1:1 for LinkedIn, and 9:16 for Reels. In each, the view stays on the work as the user opens a thread, replies 'Safari + iOS look good. Ship it 🚀', sends it with ⌘↩︎, and reacts with 🎉.">
   </picture>
 </p>
 
 ## Your agent records the demo
 
 Grip is an MCP server.
-Claude Code, Codex, or Cursor films a UI change for the pull request, with no one at the keyboard.
+Claude Code, Codex, or Grok Build (formerly Cursor) films a UI change for the pull request, with no one at the keyboard.
 The agent reads the comments your team leaves on the link, fixes what they ask, and records the next version.
 
 ```sh
@@ -196,31 +232,31 @@ claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/gr
 - The overlay is up 8 ms after the keys
 - An area, one window, or a whole display
 - A window comes alone, with clear corners
-- Arrow, rectangle, pen, text, and pixelate, each on one key, in six colors
+- Arrow, rectangle, pen, and text in six colors, and pixelate, each on one key
 - Bend an arrow by the dot in its middle
 - Pen ink that thins with speed, or with pressure on a stylus
 - Move any shape, and undo any stroke
-- Exact sizes, locked ratios, and window size presets
+- Exact sizes in pixels, locked ratios, and window size presets in points
 - Measure lines in pixels while you size an area, and even space on both sides with **Shift**
 - Hold **Z** for a glass lens over the pixels you aim at
 - Push an area into the screen's edge, and the screen steps back to give it a margin
-- **⌘C** copies, and **⌘S** saves to the Desktop
+- **⌘C** copies, and the card that follows saves to the Desktop
 - Edit a screenshot after the fact: a wallpaper, padding, corners, a shadow, and more marks
-- Display P3 colors
+- Display P3 colors in the screenshot you copy, and sRGB in videos and in a screenshot you edit
 - Recent in the menu bar reopens your last hundred captures and your projects, with thumbnails, grouped by date
 
 ### Recording
 
 - An area, a window, a display, or an iPhone or iPad over USB, from one source button
-- Camera, mic, and system audio on one clock
+- Camera, mic, and system audio on one clock, a call's voices included
 - A toolbar that follows your pointer to any display, with a tooltip on every button
-- A 3-2-1 countdown that shows whether auto-zoom is on
+- A 3-2-1 countdown that shows whether auto zoom is on
 - A camera bubble under your camera that stays out of the video
 - Draw on screen with ink that fades
 - Speaker notes in a prompter only you can see
 - Grip's own windows never show up in the recording
 - Hide the desktop icons
-- Pause, resume, restart, or discard a take
+- Pause, resume, restart, or discard a take, and Grip asks before you lose one
 - A warning when the mic goes silent or disconnects
 - A result card after every take: copy, GIF, link, or edit
 - An interrupted recording is rebuilt at the next launch
@@ -237,10 +273,10 @@ claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/gr
 
 ### Zoom and cursor
 
-- Auto-zoom from clicks and typing, off until you turn it on
-- Zooms go as far in as your text needs, and none when it reads well already
+- Auto zoom from clicks and typing, off until you turn it on
+- Zooms as deep as the size of your screen needs for 13 pt text, and none when that reads well already
 - Zoom with the camera, a glass loupe, or both, at three strengths
-- A glass loupe that follows the cursor, rigid or liquid, in your size
+- A glass loupe that holds on one spot or follows the cursor, rigid or liquid, in your size
 - Every zoom is a timeline item you can move, retime, or switch off
 - A smooth glide or a focused move
 - A cursor redrawn from events: smoothed, exact on every click, hidden when idle
@@ -249,7 +285,7 @@ claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/gr
 - Click effects: a swell through the screen, a lit wave, a soft circle, or a focus ring
 - Click sounds
 - A larger cursor or a touch-style circle
-- Keystrokes as macOS keycaps in your keyboard layout
+- Shortcuts as macOS keycaps in your keyboard layout, once you allow System & App Protection Override (Accessibility before macOS 27, Device Control and Data Access before 27.3), and never the letters you type
 - The keys you hold as you click, shown in the video
 - Password fields stay private
 
@@ -266,21 +302,21 @@ claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/gr
 ### Editing
 
 - Edit by transcript
-- Remove filler words and shorten long pauses in one click
+- Remove filler sounds such as "um", in 14 languages, or shorten long pauses, in two clicks each
 - Fix a caption word with a double-click
 - A keyboard-first timeline and a `⌘K` command menu
 - Cut, ripple-delete, copy, paste, duplicate, and merge clips
 - Cut or delete in one track, and the others stay as they are
 - Pictures on every clip, and drag a clip to reorder it
-- Trim to the exact frame with a trim loupe
+- Trim to the exact frame with a trim lens
 - Reset a trim, or bring back anything you cut
 - Crop the recording, and zooms aim inside the crop
-- Fill a format with the recording, or fit all of it inside
+- Square and tall formats filled with the recording, and all of it in Auto, in 16:9, or with **Fit** in any shape
 - Speed from 0.25× to 8× with the pitch preserved
-- Punch-in voiceover from the playhead
+- Punch-in voiceover from the playhead, with the old line muted under it
 - Mic and system audio per clip, from muted to 200%
 - A background music track that loops with no gap
-- Masks that blur, pixelate, or highlight, locked to the content through zooms
+- Masks that blur, pixelate, or highlight one spot at a time, and stay on it through zooms
 - Autosave, and undo for every edit
 
 ### Camera
@@ -304,20 +340,20 @@ claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/gr
 
 ### Export and share
 
-- MP4 in H.264 or HEVC, from 720p to 4K at 30 or 60 fps
+- MP4 in H.264 or HEVC, from 720p to 4K at 30 or 60 fps, in Studio, Social, Web, or Small quality
 - Encoded on your Mac's media engine with B-frames, for more detail at the same size
-- A size limit that Grip fits the file under
-- GIF with per-scene palettes, a loop count, and a size target
+- A size limit of 5, 10, 15, or 20 MB that Grip fits the file under
+- GIF with per-scene palettes, a loop count, and the same size limits
 - To a file, the clipboard, or a link
 - Exports queue in the background while you edit
 - Batch export of many projects
 - Share links with timestamped comments, private links, and view counts
 - Uploads that resume after a lost connection or a restart
-- Share the whole editable project with one link
+- Share the whole editable project with one link, the raw recording included
 
 ### Agents and automation
 
-- An MCP server for Claude Code, Codex, Cursor, and other agent apps
+- An MCP server for Claude Code, Codex, Grok Build, and other agent apps
 - `record_demo` films a web app with no one at the keyboard
 - Agents cut, speed up, zoom, caption, export, and share your projects
 - Agents read the comments on a share link and reply on each thread
@@ -334,8 +370,11 @@ The [guide](docs/guide.md) explains each one.
 Grip is signed and notarized by Apple, and it updates itself.
 It needs macOS 15 or later on Apple silicon.
 
-On the first launch Grip asks for Screen Recording, then for your shortcut.
-To use the macOS screenshot keys, allow Accessibility when Grip asks.
+On the first launch Grip asks for Screen & System Audio Recording, then for your shortcut.
+macOS applies Screen & System Audio Recording after a restart, so click **Restart Grip** once you've allowed it.
+For **⇧⌘5**, turn on **Record with ⇧⌘5** in Settings: that needs no permission.
+To type another macOS screenshot key into the shortcut field, such as **⇧⌘4**, allow System & App Protection Override (Accessibility before macOS 27, Device Control and Data Access before 27.3) first.
+That permission also puts your keystrokes in the video and sets a window to a preset size.
 
 # Use
 
@@ -344,14 +383,16 @@ To use the macOS screenshot keys, allow Accessibility when Grip asks.
 1. Press your shortcut.
 2. Drag an area, or pick a window or a display.
 3. Mark it up with **A R P T B**: arrow, rectangle, pen, text, pixelate.
-4. Press **⌘C** to copy it, or **⌘S** to save it.
+4. Press **⌘C** to copy it.
+   To keep it as a file too, click **Save to Desktop** on the card that follows.
 
 ## Record
 
 1. Press your shortcut.
-2. Press **↩︎** to record the area after a 3-2-1 countdown.
-3. Press your shortcut again to finish.
-4. On the result card, copy the MP4, make a GIF, get a link, or open the editor.
+2. Drag an area, or click your last one.
+3. Press **↩︎** to record it after a 3-2-1 countdown.
+4. Press your shortcut again to finish.
+5. On the result card, copy the MP4, make a GIF, get a link, or open the editor.
 
 ## Present
 
@@ -366,6 +407,7 @@ To use the macOS screenshot keys, allow Accessibility when Grip asks.
 2. Add, move, or retime zooms on the timeline.
 3. Pick a wallpaper, a device frame, and a format.
 4. Press **⌘E** to export.
+   The first time it opens the export menu, and after that it repeats your last export.
 
 Every [shortcut](docs/guide.md#shortcuts) is in the guide.
 
@@ -444,6 +486,8 @@ Read [AGENTS.md](AGENTS.md) for the invariants and the code style, and the skill
 # License
 
 Copyright (C) 2026 Szymon Grącki and Grip contributors
+
+Made in Poland.
 
 Licensed under [AGPL-3.0-only](LICENSE).
 As an additional term under AGPL section 7(e), the license grants no rights to the names Grip and Best Boy or their logos: see [TRADEMARKS.md](TRADEMARKS.md).

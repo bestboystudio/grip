@@ -1,0 +1,333 @@
+{
+	"one-shortcut": {
+		"title": "Egy gyorsbillentyű képernyőképhez és felvételhez",
+		"description": "Cseréld le a Mac képernyőkép-billentyűit egyre, ami videót is felvesz. Nyomd meg, jelölj ki egy területet: a ⌘C képet másol, a ↩︎ videót indít.",
+		"lede": "A hiba nagyjából egy másodpercig van a képernyőn. Ez a másodperc azzal megy el, hogy felidézed, melyik app csinál képet, és melyik vesz fel. A Gripben egyetlen gyorsbillentyű van, és ez lehet a `⇧⌘5`, amit az ujjaid már ismernek. A képernyő megáll, húzással kijelölöd a hibát, és csak utána döntesz: a `⌘C` képet másol, a `↩︎` videót indít.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "take",
+			"alt": "Ügyféllista egy kimerevített képernyőn. Egy terület ki van jelölve, egy nyíl a Payment failed feliratra mutat, egy e-mail-cím ki van pixelezve, és a kép a vágólapra kerül. Aztán ugyanarról a területről felvétel készül, közben egy piros kör rajzolódik a Payment failed köré, végül megjelenik egy kártya a Copy, a GIF, a Link és az Edit gombbal.",
+			"caption": "Előbb egy kép, aztán egy videó ugyanarról a helyről, ugyanazzal a gyorsbillentyűvel."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Mit nyomj meg",
+				"body": [
+					{
+						"steps": [
+							"Kapcsold be a Beállításokban a **Felvétel `⇧⌘5`-tel** lehetőséget, vagy adj meg ott saját billentyűket.",
+							"Nyomd meg a gyorsbillentyűt, amikor a képernyődön van, ami kell.",
+							"Jelöld ki húzással azt a részt, amelyiket szeretnéd.",
+							"Nyomj `⌘C`-t, ha képet másolnál, vagy `↩︎`-t, ha felvennéd.",
+							"A felvételt ugyanazzal a gyorsbillentyűvel állítod le."
+						]
+					},
+					{
+						"list": [
+							"**A legutóbbi területed még ott van.** Körvonalként látszik, „Legutóbbi terület” címkével. Kattints rá, és újra ki van jelölve.",
+							"**Úgy nyílik meg, ahogy hagytad.** Ha legutóbb egy ablakot rögzítettél, ablakokkal indul. Az eszköztáron a forrás gombjánál területek, képernyők és [egy kábellel csatlakoztatott iPhone vagy iPad](features/record-iphone) is várnak.",
+							"**Videóhoz a rajzolás előtt nyomj `↩︎`-t.** Ha már rajzeszközt választottál, abból kép lesz, és a `↩︎` kimásolja.",
+							"**Az `Esc` bezárja,** és semmit sem ment el."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kinek jön jól",
+				"body": [
+					{
+						"list": [
+							"[**Fejlesztők**](for/developers). Becsúszik egy értesítés a stack trace-szel, és mindjárt el is tűnik. Megnyomod a billentyűket, és már egy kimerevített képernyőn van. Ráérsz kijelölni.",
+							"[**AI-ügynökkel kódolók**](for/agents). Ötödik kör ugyanazzal az elrontott kártyával. A legutóbbi területed körvonala ott van, ahol hagytad, így elég egy kattintás, egy `⌘C`, és beilleszted a chatbe.",
+							"[**Ügyfélszolgálatok**](for/support). A nyomtatás ablakáról küldtél volna képet. Aztán észreveszed, hogy a baj a kattintás után kezdődik. Nyomj `↩︎`-t a már kijelölt területen, és mutasd meg nekik a kattintást.",
+							"[**Tesztelők**](for/qa). A legördülő menü bezárul, amint máshová kattintasz. Nyisd le, vidd a kurzort a rossz sorra, és nyomd meg a gyorsbillentyűt. A menü rajta van a képen, és az a sor még mindig ki van emelve."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Hogyan működik belülről",
+				"body": [
+					"A Grip a menüsoron várakozik, és a felülete minden képernyőhöz előre be van töltve. Ezért van ott 8 ms-mal a billentyűk után. A kimerevített kép egy pillanattal később érkezik, mert a macOS-nek nagyjából 100 ms kell, hogy átadjon egy egész képernyőt. Amikor megvártuk ezt a képet, és csak utána mutattunk bármit, minden megnyitás 200 ms volt.",
+					"Ebben az első pillanatban az egered átmegy a Grip rétegén, és a billentyűzet is az alatta lévő appé marad. Az app nem veszi észre, hogy bármi megnyílt fölötte. Ezért maradnak nyitva a menük a képhez.",
+					"A legutóbbi területed csak körvonalként jön vissza. Az ablakok két felvétel között elmozdulnak. Ha a terület rögtön kijelölve jönne vissza, egy gyors `↩︎` rossz helyet venne fel.",
+					"A `⇧⌘5` a macOS-é. A Beállításokban lévő kapcsoló kikapcsolja a Mac saját gyorsbillentyűjét, amíg a Grip fut, és ehhez nem kell engedély. Ha kilépsz a Gripből, vagy más billentyűket választasz, a Macé megint működik. Ha inkább a gyorsbillentyű mezőjébe nyomnád be, előbb add meg a „System & App Protection Override” engedélyt (macOS 27 előtt „Kisegítő lehetőségek”, 27.3 előtt „Eszközvezérlés és adathozzáférés”). Enélkül a mező nem hallja azokat a billentyűket, amelyeket a macOS megtart magának.",
+					"Alapértelmezett gyorsbillentyű nincs, mert mindenkinek más áll kézre. A tiédet a beállításkor választod ki. Egy rövid is jó, például a `⌘4`, de akkor azokat a billentyűket más app nem kapja meg, és a Grip szól is erről, amikor kiválasztod."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "A Mac többi képernyőkép-billentyűje is működik tovább?",
+				"answer": "Igen. A Grip csak azokat veszi el, amelyeket megadsz neki, így a `⇧⌘3` és a `⇧⌘4` a macOS-é marad. [Így állíthatod át azokat](guides/how-to-change-screenshot-shortcuts-on-mac)."
+			},
+			{
+				"question": "Nem tudja mindkettőt a Mac saját eszköztára is?",
+				"answer": "De, a `⇧⌘5` eszköztára képet is csinál, és fel is vesz. [Ez az oldal](vs/macos-screenshot) egymás mellé teszi a kettőt, hogy lásd, kell-e váltanod."
+			},
+			{
+				"question": "Mi van, ha két képernyőm van?",
+				"answer": "Mindkettő megáll, az eszköztár pedig követi a kurzorodat arra, amelyiken dolgozol."
+			},
+			{
+				"question": "Mennyibe kerül, és mi kell hozzá?",
+				"answer": "Ingyenes, munkára is, és nem kell fiók. Egy Apple-chipes Mac kell hozzá, macOS 15 vagy újabb rendszerrel."
+			}
+		],
+		"related": ["guides/how-to-change-screenshot-shortcuts-on-mac", "guides/mac-screenshot-shortcuts", "use/show-your-agent"],
+		"audiences": ["developers", "agents", "support", "qa"]
+	},
+	"exact-area": {
+		"title": "Jelölj ki területet pixelre pontosan",
+		"description": "Képernyőkép pontos méretben Macen. Írd be a méretet, rögzítsd a képarányt, és húzás közben olvasd le a vonalzóról, hány pixel egy-egy hézag.",
+		"lede": "Jobbra 44 pixel hely, alul 26. Érzed, hogy valami nem stimmel, úgyhogy újra körbevágod, és most a másik irányba csúszik el. A Gripben kék vonalak számolják a pixeleket, amíg húzol. Tartsd nyomva a `⇧` billentyűt az egyik sarkon, és a két hézag egyforma lesz.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Egy területet húznak egy ablak köré, túl a képernyő szélén, mire a képernyő hátrébb lép, hogy legyen hely. Egy nagyító az ablak sarkát mutatja, kék vonalakkal, amelyeken 44 és 26 pixel áll. A Shift nyomva tartásával mindkét vonalon ugyanaz a szám látszik.",
+			"caption": "44 és 26. Aztán lenyomod a `⇧` billentyűt, és egyformák."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Hogyan legyen pontos",
+				"body": [
+					{
+						"steps": [
+							"Nyomd meg a gyorsbillentyűdet, és nagyjából húzd körbe, ami kell.",
+							"Fogd meg az egyik sarkát, és olvasd le a két számot.",
+							"Tartsd nyomva a `⇧` billentyűt, hogy egyformák legyenek, és húzd addig, amíg annyi hely nem lesz, amennyi tetszik.",
+							"Tartsd nyomva a `Z` billentyűt, ha egyenként akarod látni a pixeleket.",
+							"Nyomj `⌘C`-t."
+						]
+					},
+					{
+						"list": [
+							"**A méretet be is írhatod.** A terület alatt két mező van. Írj az elsőbe 1200-at, és nyomj egy `↩︎`-t.",
+							"**A képarányt rögzítheted.** Válaszd a méret mellett a 16:9, a 4:3, az 1:1 vagy a 9:16 arányt. A következő terület, amit kijelölsz, megtartja.",
+							"**Egy ablakot is átméretezhetsz.** Válaszd forrásnak az „Ablak” lehetőséget, aztán a kártyán egy képarányt. 16:9-hez a Grip 1920 × 1080 pontosra állítja az ablakot, vagy a következő gyakori méretre, ami elfér a képernyődön.",
+							"**A képernyő szélén lévő ablak is kaphat margót.** Told a területet a képernyő széléhez, és tartsd ott fél másodpercig. A képernyő hátrébb lép, és a háttérképed a szélen túl is folytatódik."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kinek jön jól",
+				"body": [
+					{
+						"list": [
+							"[**Designerek**](for/designers). A kártya az egyik oldalra húz, és tudni akarod, mennyivel. Tedd a terület sarkát közvetlenül a kártya sarkán belülre. A vonalak a szövegig érnek, 44-et és 26-ot mutatnak, és már meg is van a hozzászólásod.",
+							"[**Dokumentációírók**](for/docs-writers). A 4. fejezetben tizenegy kép van, és mindnek olyan szélesnek kellene lennie, mint a hasáb. Egyszer beírod, hogy 1200. A többi tíznél a legutóbbi területedre kattintasz.",
+							"[**Tesztelők**](for/qa). Az a szegély egy pixel vagy kettő? Tartsd fölötte nyomva a `Z` billentyűt, és számold meg, mielőtt hibajegyet írsz róla.",
+							"[**Egyszemélyes startupok**](for/founders). Az appod pont a képernyő szélén áll, az indulás képére viszont kellene egy kis levegő. Told a területet arra a szélre, és az ablak kap egy margót, ami sosem volt neki.",
+							"[**Fejlesztők**](for/developers). A README-be egyetlen ablak kell. Válaszd az „Ablak” forrást, nyomj `⌘C`-t, és egymagában jön ki, átlátszó sarkokkal. A mögötte lévő chatapp kimarad."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Hogyan működik belülről",
+				"body": [
+					"Amikor a képernyő megáll, a Grip végigmegy a képen, és megjelöl minden helyet, ahol egy pixel jól láthatóan más, mint a mellette lévő. A kék vonalak ezeknél a jeleknél állnak meg. Egy lágy árnyék pixelről pixelre túl keveset változik ahhoz, hogy számítson, így a vonal átmegy rajta, és annál a kártyánál áll meg, amelyik az árnyékot veti.",
+					"Csak azokon az oldalakon látsz vonalat, amelyeket húzol. Négy egyszerre már zavaró. Semmi sem tapad a szélekhez, mert ha a terület magától odaugrik, a kezed ellen dolgozik. A `⇧` arra van, amikor kéred a segítséget.",
+					"A `Z` mögötti nagyító mindent hatszorosára nagyít, a kurzorod pedig azon a pixelen marad, amelyiket célzod. Eleinte magától jött elő, valahányszor lelassítottál. Pont azt takarta el, amit ki akartál jelölni, úgyhogy most megvárja a billentyűt.",
+					"A képernyő szélén túli plusz hely a saját háttérképed, tükrözve, hogy ne látszódjon az illesztés. Ha egy ablak kilóg a képernyőről, ott elvágva marad. Ez a hely amúgy is csak képekhez van. A felvétel a képernyő szélénél megáll, és később, a szerkesztőben adsz hozzá helyet.",
+					"A beírt méret nincs rögzítve. Ha utána húzol egy fogantyút, a szám vele változik. Ha úgy tennéd arrébb a területet, hogy a mérete megmaradjon, a közepénél fogva húzd."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ezek igazi pixelek vagy pontok?",
+				"answer": "Igazi pixelek. Egy Retina kijelzőn minden pontra kettő jut, így ami itt 24, az a CSS-edben 12."
+			},
+			{
+				"question": "Használhatom vonalzónak, kép nélkül?",
+				"answer": "Igen. Jelölj ki egy területet, olvasd le a számot, aztán nyomj `Esc`-et. [Ez az útmutató](guides/how-to-measure-pixels-on-a-mac-screen) végigmegy rajta."
+			},
+			{
+				"question": "Felvehetek pontos méretben is?",
+				"answer": "Igen. Nyomj `↩︎`-t `⌘C` helyett. A területnek a képernyőn kell lennie, és a szélén semmi sem lóghat túl."
+			},
+			{
+				"question": "Melyik Maceken fut?",
+				"answer": "Az Apple-chipeseken, macOS 15 vagy újabb rendszerrel. Ingyenes, és nem kell hozzá fiók."
+			}
+		],
+		"related": ["guides/how-to-measure-pixels-on-a-mac-screen", "use/docs-screenshots", "use/prove-a-layout-gap"],
+		"audiences": ["designers", "docs-writers", "qa", "founders", "developers"]
+	},
+	"screenshot-editor": {
+		"title": "Öltöztesd fel a képernyőképet, mielőtt posztolod",
+		"description": "Tegyél színátmenetet vagy háttérképet a képernyőkép mögé Macen. Kerekítsd le a sarkait, adj hozzá árnyékot, és máris kimásolhatod a posztodhoz.",
+		"lede": "Fehér az appod. Fehér a feed is. Kiteszel egy képernyőképet, és senki sem látja, hol ér véget az oldal, és hol kezdődik az appod. A képernyőkép után megjelenő kis kártyán kattints a „Szerkesztés” gombra, válassz egy háttérképet, és kerekítsd le a sarkokat. A `⌘C` kimásolja, és egyetlen pixele sem vész el.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "screenshot-background",
+			"alt": "Egy heti naptár képernyőképe van nyitva a Grip szerkesztőjében. A kurzor végigmegy a háttérképeken, és mindegyik megjelenik a képernyőkép mögött, amíg egy kattintás ki nem választ egyet. A sarkok lekerekednek, árnyék is kerül a kép alá, és a kurzor megáll a Copy gombon.",
+			"caption": "Vidd a kurzort egy háttérképre, és kipróbálod. Kattints rá, és marad."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Hogyan csináld",
+				"body": [
+					{
+						"steps": [
+							"Csinálj egy képernyőképet a gyorsbillentyűddel és a `⌘C`-vel.",
+							"Kattints a **Szerkesztés** gombra a sarokban megjelenő kártyán.",
+							"Nyisd meg a Háttér fület, azon a Háttérkép részt, és vidd végig a kurzort a bélyegképeken.",
+							"Kattints arra, amelyik tetszik, aztán húzd meg a „Lekerekítés” és az „Árnyék” csúszkát.",
+							"Nyomj `⌘C`-t a másoláshoz, vagy `⌘S`-t, ha az íróasztalra mentenéd."
+						]
+					},
+					{
+						"list": [
+							"**Régi képpel is megy.** Húzz egy PNG-t a Grip ikonjára a menüsoron vagy a Dockon.",
+							"**Válassz a feedhez illő képarányt.** 16:9, 4:5, 1:1, 9:16 vagy a saját számaid. Az „Automatikus” és a 16:9 egészben mutatja a széles képernyőképet, körülötte a háttérképpel. 4:5, 1:1 és 9:16 arányban a kép a teljes magasságot kitölti, és az oldalai kilógnak. Ha ezek egyikében is az egészet szeretnéd látni, kattints a „Körbevágás” gombra, válaszd ki az arányt, aztán az „Igazítás” lehetőséget. Így kisebb lesz.",
+							"**A kinézetet sablonként is elmentheted.** A következő képernyőkép egy kattintással megkapja.",
+							"**Amit rajzoltál, még mozgatható.** A másolás előtt rajzolt nyíl itt is nyílként nyílik meg. Hajlítsd meg, vagy húzz máshová egy téglalapot."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kinek jön jól",
+				"body": [
+					{
+						"list": [
+							"[**Egyszemélyes startupok**](for/founders). Az indulás posztja kész, egy perc múlva kimegy, és a kép egy csupasz ablak. Teszel mögé háttérképet és árnyékot, kimásolod, és mehet a poszt.",
+							"[**Designerek**](for/designers). Valaki átküld egy PNG-t az új regisztrációs oldalról. Ráhúzod a Gripre, végigviszed a kurzort tíz háttérképen, és a kép a kezed alatt változik. Semmi sincs kiválasztva, amíg nem kattintasz.",
+							"[**Fejlesztők**](for/developers). Kész a README képe, és csak most látod, hogy a nyilad eltakarja a verziószámot. Odébb tolod a nyilat, és újra kimásolod. Nem kell az appot megint ugyanabba az állapotba hoznod.",
+							"[**Videósok**](for/creators). A feed 4:5-öt kér, a képernyőképed viszont olyan széles, mint a képernyőd. Kattints a „Körbevágás” gombra, válaszd a 4:5-öt és a „Kitöltés” lehetőséget, aztán húzd a téglalapot arra a részre, amit látni kell."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Hogyan működik belülről",
+				"body": [
+					"A képernyőkép ugyanabban a szerkesztőben nyílik meg, mint a videó, mégpedig olyan videóként, ami sosem mozdul. Az idővonal eltűnik, és két fül marad: a Sablonok és a Háttér. Az a kód, ami a felvétel mögé teszi a háttérképet, a képed mögé is odateszi, így az indulás posztja és videója egyformán nézhet ki.",
+					"[166 háttérkép](wallpapers) van, és egyik sem képfájl. A Maced grafikus chipje mindet abban a méretben rajzolja meg, ami kell, így egy teljes 5K képernyő mögött is olyan éles, mint egy apró párbeszédablak mögött. Színátmenet, egyszínű háttér vagy saját kép is megy.",
+					"A Grip nem kicsinyíti le a képernyőképedet, hogy elférjen. A kép nő meg körülötte, és a végső méretet az előnézet fölött látod. Egy határ van: 8000 pixel a hosszabb oldalon. Ha egy óriási képernyő köré nagy margót teszel, e fölött az egész kép kisebb lesz.",
+					"Ha margó nélkül választasz háttérképet, a Grip tesz hozzá egy kicsit, különben nem is látnád a háttérképet. Egyetlen visszavonás mindkettőt leveszi.",
+					"Ha holnap ugyanannál a képernyőképnél kattintasz a „Szerkesztés” gombra, ugyanazt a projektet kapod, mindennel, amit csináltál vele. Ha minden kattintás újat nyitna, úgy látszana, mintha elvesztek volna a módosításaid.",
+					"PNG-t olvas és PNG-t ír, mást nem. Képhez megosztási link sincs. Kimásolod, vagy elmented."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Megnyithatok egy JPEG-et?",
+				"answer": "Nem, csak PNG-t. Nyisd meg a JPEG-et a Megtekintőben, exportáld PNG-ként, és azt húzd a Gripre."
+			},
+			{
+				"question": "Hová kerül a szerkesztett kép?",
+				"answer": "Projektként a Macedre, a Filmek mappán belül a Grip mappába. A menüsoron, a „Legutóbbiak” között is megtalálod."
+			},
+			{
+				"question": "Ráteszi a Grip a logóját a képre?",
+				"answer": "Nem. Nincs vízjel, és munkára is ingyenes."
+			},
+			{
+				"question": "Tehetem laptopkeretbe?",
+				"answer": "Igen. Ugyanezen a fülön van MacBook, iPhone és iPad is. A részletek a [készülékkeretek](features/device-frames) oldalán vannak."
+			},
+			{
+				"question": "Min fut?",
+				"answer": "Apple-chipes Macen, macOS 15 vagy újabb rendszerrel."
+			}
+		],
+		"related": ["guides/how-to-add-a-background-to-a-screenshot-on-mac", "use/post-your-progress", "guides/mac-screenshot-apps"],
+		"audiences": ["founders", "designers", "developers", "creators"]
+	},
+	"result-card": {
+		"title": "Kártya minden felvétel után: másolás, GIF, link, szerkesztés",
+		"metaTitle": "Kártya minden felvétel után: másolás, GIF vagy link",
+		"description": "Másolj képernyőfelvételt a vágólapra Macen, vagy csinálj belőle GIF-et vagy linket egy kis kártyáról. A Legutóbbiak közül az előzőket is visszahozod.",
+		"lede": "Ha a Gripben leállítod a felvételt, nem nyílik meg szerkesztő. Egy kis kártyát kapsz a sarokban, négy gombbal: „Másolás”, „GIF”, „Link” és „Szerkesztés”. Nyomd meg a „Másolás” gombot, illeszd be a videót, ahová kell, és kész. Ha nem foglalkozol a kártyával, 4 másodperc után eltűnik. A felvétel a menüsoron, a „Legutóbbiak” között vár.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "take",
+			"alt": "Egy képernyőkép a vágólapra kerül, és a sarokban megjelenő kártyán az áll, hogy Copied to clipboard, mellette a Save to Desktop gomb. Aztán ugyanarról a helyről felvétel készül, és egy második kártya mutatja a 7 másodperces felvételt, a képén a Copy, a GIF, a Link és az Edit gombbal.",
+			"caption": "Egy kártya a kép után, és egy másik a videó után."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Hogyan használd a kártyát",
+				"body": [
+					{
+						"steps": [
+							"Állítsd le a felvételt a gyorsbillentyűddel.",
+							"Vidd az egeret a kártyára. A gombok megjelennek a képén.",
+							"Kattints a **Másolás**, a **GIF** vagy a **Link** gombra.",
+							"Várd meg a pipát, aztán illeszd be."
+						]
+					},
+					{
+						"list": [
+							"**A képernyőkép már a vágólapon van.** Ezt a `⌘C` intézte el. A kártyáján ott a „Mentés az íróasztalra” gomb, és ott a „Szerkesztés” is, ha [hátteret](features/screenshot-editor) tennél mögé.",
+							"**Az előnézet igazi fájl.** Húzd át egy másik appba, és engedd el. Felvételnél előbb kattints a „Másolás” vagy a „GIF” gombra, mert a fájl csak akkor készül el.",
+							"**A kártya marad, amíg rajta van az egered,** és amíg dolgozik valamin. Ha korábban bezárod, a Grip folytatja, és szól, amikor a videó a vágólapon van.",
+							"**Lekésted?** Kattints jobb gombbal a Gripre a menüsoron, és nyisd meg a „Legutóbbiak” menüt. Kattints egy felvételre, és visszajön a kártyája."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kinek jön jól",
+				"body": [
+					{
+						"list": [
+							"[**Ügyfélszolgálatok**](for/support). Az ügyfél még a chatben van, és még mindig nem találja az exportálást. Egyszer felveszed, megnyomod a „Másolás” gombot, és beillesztesz egy 20 MB alatti MP4-et, mielőtt újra írna.",
+							"[**Fejlesztők**](for/developers). A hibajegyen látszania kell a villogásnak, és a GIF magától lejátszódik az oldalon. Megnyomod a „GIF” gombot, és beillesztesz egy 10 MB alatti fájlt, átalakító program nélkül.",
+							"[**Távolról dolgozó csapatok**](for/remote-teams). A feltöltésből még egy perc hátravan, de a link már a vágólapodon van. Most küldöd el az üzenetet, amíg még emlékszel, miről szólt.",
+							"[**Tesztelők**](for/qa). „Megvan még a tegnapi?” Nyisd meg a „Legutóbbiak” menüt, és nézd meg a „Tegnap” alatt. A harmadik bélyegkép az, amelyiken szétesett a fejléc.",
+							"[**AI-ügynökkel kódolók**](for/agents). Az ügynököd fájlt kér, neked pedig egy kép van a vágólapon. Húzd át az előnézetet a kártyáról az ügynök ablakába. Az íróasztalod olyan üres marad, amilyen volt."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Hogyan működik belülről",
+				"body": [
+					"Minden gombnak egyetlen beállítása van, és azt mi választottuk ki neked. A „Másolás” olyan 1080p-s MP4-et készít, aminek [20 MB alatt kell maradnia](features/file-size). Egy két és fél perces felvétel még belefér ebben a méretben. Ennél hosszabbnál kisebb lesz a kép, és valahol tizenegy perc fölött a Grip szól, hogy túl hosszú a felvétel.",
+					"[A GIF](features/gif-export) 720p-s, másodpercenként 15 képkockával. Ha 10 MB fölé jön ki, a Grip kisebbre veszi a képet, és újra próbálja. Ha te akarod megadni a számokat, arra való a „Szerkesztés”.",
+					"A „Link” gombnál a Grip előbb elkészíti a videót, aztán a címet kéri el, és csak utána küld el bármit. Így a linket már feltöltés közben beillesztheted. A megosztás akkor tűnik lassúnak, ha egy folyamatjelző előtt kell ülnöd.",
+					"Régen a kártya addig maradt, amíg be nem zártad. Minden felvétel után ott ült a munkád tetején, úgyhogy most magától eltűnik.",
+					"A „Legutóbbiak” az utolsó száz képernyőképedet és felvételedet őrzi, meg a projektjeidet, a Finderből ismert dátumok alatt. Az első verzió ötöt tartott meg, és a délelőtti felvételek délutánra eltűntek. Ha egy képernyőkép lecsúszik a lista végéről, a Grip törli a saját példányát. Amit az íróasztalra mentettél, az marad, és minden felvétel is."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Mit illesztek be, a videót vagy egy képet róla?",
+				"answer": "A videót. A „Másolás” igazi MP4-fájlt tesz a vágólapra, így úgy megy chatbe vagy e-mailbe, mint bármelyik másik fájl."
+			},
+			{
+				"question": "Hol vannak a felvételeim?",
+				"answer": "A Maceden, a Filmek mappán belül a Grip mappában. A Grip nem törli őket, úgyhogy amelyik nem kell, azt dobd ki te."
+			},
+			{
+				"question": "Kell hozzá fiók?",
+				"answer": "Csak a „Link” gombhoz. Egyszer bejelentkezel, és aki megnézi, annak nem kell. A linkek 90 napig élnek, és [ezen az oldalon](features/share-links) találod a korlátokat."
+			},
+			{
+				"question": "Min fut?",
+				"answer": "Apple-chipes Macen, macOS 15 vagy újabb rendszerrel. Ingyenes, munkára is."
+			}
+		],
+		"related": ["use/answer-a-ticket", "guides/slack-video-size", "guides/how-to-change-where-screenshots-save-on-mac"],
+		"audiences": ["support", "developers", "remote-teams", "qa", "agents"]
+	}
+}

@@ -1,0 +1,562 @@
+{
+	"record-any-source": {
+		"title": "Képernyő, kamera, mikrofon és hang egy felvételben",
+		"description": "Képernyőfelvétel kamerával és hanggal Macen. Vegyél fel egy ablakot, egy területet vagy egy képernyőt: a hang egy óra után sem csúszik el a szádtól.",
+		"lede": "A képen becsukod a szád. Fél másodperccel később hallatszik, hogy „köszi, hogy megnézted”. A kamera és a mikrofon a maga órája szerint ment, és ötven perc után ez már látszik. A Gripben egyetlen órához igazodnak, a képernyővel és a Mac hangjával együtt. Válassz képernyőt, ablakot vagy területet, kapcsold be, ami kell, és nyomj egy `↩︎`-t.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Egy felvétel a Grip szerkesztőjében. Az idővonalon képek látszanak a képernyőről, alattuk kék hullámként a hang, külön sorban pedig a lenyomott billentyűk.",
+			"caption": "Egy felvétel a szerkesztőben. A hang és a billentyűk külön vannak a képtől, így az egyiket átállíthatod, a többi pedig marad."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Hogyan vedd fel",
+				"body": [
+					{
+						"steps": [
+							"Nyomd meg a gyorsbillentyűdet.",
+							"Kattints az eszköztáron a forrás gombjára, és válassz: „Képernyő”, „Ablak” vagy „Terület”.",
+							"Kattints a kamerára és a mikrofonra, és válaszd ki a listából a tiédet.",
+							"Jelölj ki húzással egy területet, vagy vidd a kurzort arra az ablakra vagy képernyőre, amelyiket felvennéd.",
+							"Nyomj egy `↩︎`-t. A 3-2-1 után már megy is a felvétel.",
+							"Ha végeztél, nyomd meg újra a gyorsbillentyűt."
+						]
+					},
+					{
+						"list": [
+							"**A kamera és a mikrofon ki van kapcsolva, amíg nem választasz egyet.** [A Mac hangja](features/system-audio) viszont az elejétől be van kapcsolva. A Grip megjegyzi, mit választottál, és legközelebb ugyanazzal indul.",
+							"**Mondj valamit, mielőtt megnyomod a `↩︎` billentyűt.** A mikrofon ikonja alatt egy kis csík mozog, ha a Grip hall téged.",
+							"**Az eltakart ablakot listából választod.** Kattints jobb gombbal a forrás gombjára, és látod az összes nyitott ablakot. Amint kiválasztasz egyet, indul a visszaszámlálás.",
+							"**Telefonnal is megy.** Ugyanebben a menüben, a „Készülék” alatt [ott van a kábellel csatlakoztatott iPhone vagy iPad](features/record-iphone)."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kinek jön jól",
+				"body": [
+					{
+						"list": [
+							"[**Tanárok**](for/teachers). A törtek ezúttal 50 percig tartottak. Amikor a legvégén megkérdezed, hogy „van kérdés?”, a szád még mindig a szavakkal együtt mozog.",
+							"[**Értékesítők**](for/sales). Az értékesítési táblázatod ott van nyitva közvetlenül a demó mellett. Forrásnak a demó ablakát választod, így a táblázat nincs a videón, akkor sem, ha rácsúszik.",
+							"[**Videósok**](for/creators). Az app, amit mutatsz, olyan intróval indul, ami kétszer olyan hangos, mint te. Az intró külön sávon van, úgyhogy leveszed 50%-ra, és megtartod a felvételt.",
+							"[**Fejlesztők**](for/developers). A hiba a második monitorodon van, és a kurzorod is. Az eszköztár már ott vár. Ha a forrás a „Képernyő”, a `↩︎` azt veszi fel, amelyiken a kurzorod áll."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Hogyan működik belülről",
+				"body": [
+					"Egy felvétel néhány külön fájl: a képernyő, a kamera, a mikrofon, a Mac hangja, meg egy lista a kattintásaidról és a lenyomott billentyűkről. A kurzorod benne sincs a képernyő fájljában. A Grip ebből a listából rajzolja újra, így utólag is [finomabbra vagy nagyobbra állíthatod](features/smooth-cursor).",
+					"A nehéz rész az idő. Minden mikrofonnak megvan a maga elképzelése arról, meddig tart egy másodperc, és amelyik 0,03%-kal siet, az egy óra múlva már egy egész másodperccel jár előrébb. Ezért a Grip folyamatosan összeveti a hangot a Mac órájával. Amint egy ezredmásodperc az eltérés, hozzátesz vagy elhagy egyetlen mintát, ami a másodperc 1/48\u00a0000 része. Ezt nem lehet hallani. A tesztünk egy órán át járatja ezt a siető mikrofont, és a végén 1,5 ezredmásodpercnél is kisebb az eltérés.",
+					"A képernyőt pixelről pixelre veszi fel, másodpercenként legfeljebb 60 képkockával. A kamera 1080p-ben vesz fel, 30-cal.",
+					"Az ablakot egymagában veszi fel, az árnyéka nélkül, és követi, ha arrébb viszed. Ha bezárod, ott véget ér a felvétel, és a Grip elmenti.",
+					"Egy felvételbe egy képernyőforrás, egy kamera és egy mikrofon fér. Két képernyőt nem lehet egyszerre felvenni, és a vendégednek sem adhatsz második mikrofont."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Felvehetem csak a kamerámat?",
+				"answer": "Képernyőforrás nélkül nem. Vedd fel mindkettőt, aztán a szerkesztőben [töltsd ki a képet a kameráddal](features/camera-layouts)."
+			},
+			{
+				"question": "Nem tudja ezt a Mac magától is?",
+				"answer": "Részben tudja. A `⇧⌘5` felveszi a képernyőt a mikrofonoddal. A kamerát külön veszed fel a QuickTime Playerben, és a kettőt neked kell összeraknod. [Ez az útmutató](guides/how-to-record-screen-and-camera-on-mac) megmutatja a lépéseket."
+			},
+			{
+				"question": "Milyen engedélyeket kér?",
+				"answer": "A „Képernyő- és rendszerhangfelvétel” engedélyt, amikor beállítod a Gripet, és a „System & App Protection Override” engedélyt (macOS 27 előtt „Kisegítő lehetőségek”, 27.3 előtt „Eszközvezérlés és adathozzáférés”), ha a lenyomott billentyűket is látni szeretnéd a videón. A kameráról és a mikrofonról a macOS akkor kérdez, amikor először választasz egyet."
+			},
+			{
+				"question": "Min fut, és mennyibe kerül?",
+				"answer": "Apple-chipes Macen fut, macOS 15 vagy újabb rendszerrel. Ingyenes, munkára is, és a felvételhez nem kell fiók."
+			}
+		],
+		"related": ["guides/how-to-record-your-screen-on-mac", "features/system-audio", "glossary/picture-in-picture"],
+		"audiences": ["teachers", "sales", "creators", "developers"],
+		"others": ["capture"]
+	},
+	"system-audio": {
+		"title": "Vedd fel a Mac hangját a képernyővel együtt",
+		"description": "Képernyőfelvétel hanggal Macen, illesztőprogram nélkül. A rendszerhang és a mikrofonod két külön sáv, és mindkettőnek saját hangereje van.",
+		"lede": "Azért vetted fel a hibát, hogy bebizonyítsd: kétszer csipog. Erre jön a válasz: „és hol a hang?” Jogos, a videó néma. A Grip a képernyővel együtt azt is felveszi, amit a Mac lejátszik, és ez az elejétől be van kapcsolva. A te hangod külön sávra kerül, így lehalkíthatod az appot, és a saját hangodhoz nem kell nyúlnod.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Hogyan vedd fel a hangot",
+				"body": [
+					{
+						"steps": [
+							"Nyomd meg a gyorsbillentyűdet, és válaszd ki, mit veszel fel.",
+							"Keresd meg az eszköztáron azt az ikont, amelyiken egy hangjegy van egy képernyőn. Ha át van húzva, kattints rá.",
+							"Ha beszélni is szeretnél, válaszd ki mellette a mikrofonodat.",
+							"Nyomj egy `↩︎`-t, és játszd le a hangot.",
+							"Ha végeztél, nyomd meg újra a gyorsbillentyűt."
+						]
+					},
+					{
+						"list": [
+							"**Ha beszélsz, tegyél fel fejhallgatót.** Nélküle a mikrofonod a hangszórót is hallja, és minden hang kétszer szól a videóban. Ezt a visszhangot a Grip nem veszi ki.",
+							"**A hangerőt a felvétel után állítsd be.** A felvétel után megjelenő kis kártyán kattints a „Szerkesztés” gombra, és nyisd meg a Hang fület. A „Mikrofon” és a „Rendszerhang” külön csúszkát kap, 0-tól 200%-ig.",
+							"**Egyetlen hangos résznek is lehet saját hangereje.** Kattints jobb gombbal arra a klipre az idővonalon, és állítsd át a rendszerhangját. A videó többi része marad, ahogy volt."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kinek jön jól",
+				"body": [
+					{
+						"list": [
+							"[**Tesztelők**](for/qa). A chat widget némítva is csilingel. Múlt héten leírtad, és a hibajegy azzal jött vissza, hogy „nem reprodukálható”. Most videó is van benne, és mindenki hallja.",
+							"[**Videósok**](for/creators). Egy szintetizátort mutatsz, és elnyomja a hangodat. A szerkesztőben leveszed 60%-ra, és nem kell még egyszer eljátszanod a szólót.",
+							"[**Tanárok**](for/teachers). Az órában van 40 másodperc bálnaének. A gyerekek otthon a bálnát hallják, és nem azt, ahogy te adod elő a bálnát.",
+							"[**Ügyfélszolgálatok**](for/support). Egy ügyfél azt mondja, hogy a híváswidgetük rossz hangon csörög. Felvétel közben hagyod egyszer megcsörrenni, és a fejlesztők a saját fülükkel hallják."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Hogyan működik belülről",
+				"body": [
+					"Illesztőprogramot nem kell telepítened. A macOS ugyanúgy át tudja adni egy appnak a hangot, amit lejátszik, mint a képernyőt, és a Grip egyszerre kéri a kettőt. Ezért hívják a kapcsolót a Rendszerbeállításokban úgy, hogy „Képernyő- és rendszerhangfelvétel”.",
+					"Régen kivétel volt, ha egyetlen ablakot vettél fel. Ilyenkor a macOS csak annak az appnak a hangját adja, amelyiké az ablak. Ha tehát a böngészőt vetted fel, miközben egy másik appban hívásban voltál, a hívás kimaradt a videóból. A Grip ma már egy második streamet is nyit a hangnak, és bármit választasz, megkapsz mindent, amit a Mac lejátszik.",
+					"A minden tényleg mindent jelent. Egyetlen appot nem választhatsz ki, úgyhogy mielőtt elkezded, lépj ki a zenéből és a csapat chatjéből. A Grip csak a saját hangjait hagyja ki, meg a macOS felugró értesítéseit a hangjukkal együtt. Ha a csipogás, amire vadászol, egy értesítésé, ne számíts rá, hogy ott lesz.",
+					"A Grip csak a mikrofonodról szedi le a zajt, így a szintetizátor úgy szól, ahogy a szobában szólt. A legvégén egy limiter együtt figyeli a két sávot, és a hang akkor sem torzít, ha az egyiket 200%-ra tolod."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Tudja ezt a Mac külön app nélkül is?",
+				"answer": "A macOS 27-től igen. Nyomd meg a `⇧⌘5` billentyűket, nyisd meg a „Beállítások” menüt, és válaszd a „Rendszerhangok felvétele” pontot. [Ez az útmutató](guides/how-to-record-system-audio-on-mac) a korábbi verziókra is kitér."
+			},
+			{
+				"question": "Véletlenül bekapcsolva hagytam. Utólag elnémíthatom?",
+				"answer": "Igen, az egész videóban vagy egyetlen klipben. Külön sávon van, úgyhogy a te hangod nem változik."
+			},
+			{
+				"question": "Az iPhone-om hangját is felveszi?",
+				"answer": "Igen, ha [kábelen át veszed fel a telefont](features/record-iphone). Ugyanaz a hangjegyes ikon kapcsolja be és ki."
+			},
+			{
+				"question": "Elmenthetem csak a hangot?",
+				"answer": "Nem. A Grip MP4-et exportál hanggal, vagy GIF-et hang nélkül."
+			},
+			{
+				"question": "Ingyenes?",
+				"answer": "Igen, munkára is, és a felvételhez nem kell fiók. macOS 15-ön vagy újabbon fut, Apple-chippel."
+			}
+		],
+		"related": ["guides/how-to-record-system-audio-on-mac", "features/record-any-source", "use/bug-report"],
+		"audiences": ["qa", "creators", "teachers", "support"]
+	},
+	"record-iphone": {
+		"title": "Vedd fel az iPhone vagy az iPad képernyőjét Macen",
+		"description": "iPhone vagy iPad képernyőjének felvétele Macen, USB-n, hanggal együtt. A telefon saját pixeleit kapod, és a képet iPhone-keretbe is teheted.",
+		"lede": "Senki sem a hüvelykujjadra kíváncsi. De ha a telefonodat egy másik telefonnal filmezed, az ujjad kapja a főszerepet, a mennyezeti lámpa tükörképe mellett. Kösd rá az iPhone-t a Macre, és a Grip magát a képernyőt veszi fel a kábelen át, a hangjával együtt. Ha telefont is szeretnél köré, a szerkesztőben kap egy rajzoltat.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Hogyan vedd fel a telefont",
+				"body": [
+					{
+						"steps": [
+							"Csatlakoztasd az iPhone-t vagy az iPadet egy kábellel, és írd be a jelkódját.",
+							"Nyomd meg a gyorsbillentyűdet, és kattints az eszköztáron a forrás gombjára.",
+							"A „Készülék” alatt válaszd ki a telefont a neve alapján. A 3-2-1 rögtön elindul.",
+							"Használd az appot a telefonon.",
+							"Ha végeztél, nyomd meg a gyorsbillentyűdet a Macen.",
+							"A felvétel után megjelenő kis kártyán kattints a „Szerkesztés” gombra, nyisd meg a Háttér fület, és a „Készülékkeret” alatt válaszd az iPhone-t."
+						]
+					},
+					{
+						"list": [
+							"**Előbb a mikrofont és a kamerát válaszd ki.** A telefonnal együtt mennek a felvételbe, és ha már kiválasztottad a készüléket, csak a visszaszámlálás van hátra.",
+							"**Fordítsd el a telefont, mielőtt elkezded.** A Grip az első képkocka irányát tartja meg. Ha felvétel közben fordítod el, az a rész az oldalára dőlve látszik.",
+							"**A telefont nézd.** A Mac felvétel közben nem mutat róla élő képet.",
+							"**Ne hagyd elaludni a képernyőjét.** A zárolt telefon nem küld képet."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kinek jön jól",
+				"body": [
+					{
+						"list": [
+							"[**Fejlesztők**](for/developers). A szimulátorban még jó volt. Az igazi telefonon a billentyűzet eltakarja a fizetés gombot, és a pull requestben most már videó van róla.",
+							"[**Egyszemélyes startupok**](for/founders). A landing oldalra iPhone-keretben megy a felvétel. A mai poszthoz a keretet átállítod arra, hogy „Nincs”, és újra exportálod ugyanazt a tíz másodpercet.",
+							"[**Tesztelők**](for/qa). A tesztekhez használt iPad összeomlik, ha megnyitod a harmadik fotót. Kábelen át veszed fel, így nem kell videót előkeresned a Fotókból, és elküldened magadnak.",
+							"[**Designerek**](for/designers). Mindenki böngészőablakban nézte át a prototípust, és ott jól fest az alsó gombsor. A telefonon túl közel van a képernyő széléhez, és most ezt ők is látják."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Hogyan működik belülről",
+				"body": [
+					"A Mac szemében a rákötött iPhone képernyője nagyon hasonlít egy kamerára. A Grip pixelről pixelre azt veszi fel, amit a telefon küld, így egy 402 pont széles iPhone-ból 1206 × 2622 pixeles videó lesz. Ezért kéri hozzá a macOS a „Kamera” engedélyt is, akkor is, ha a saját kamerád ki van kapcsolva.",
+					"Amit a telefon nem küld, az az ujjad. A Grip nem látja az érintéseidet, így itt nincs se kattintáseffekt, se automatikus zoom. A zoomokat kézzel teszed be: nyomd meg a `Z` billentyűt a szerkesztőben, aztán kattints a helyére az előnézeten. [A képernyőre rajzoló toll](features/draw-while-recording) sem megy, mert az a Mac képernyőire rajzol.",
+					"A keret a kép köré kerül, és nem vág le belőle. Ha a felvételhez fektetve tartod a telefont, a keret is elfekszik. Egy iPhone van és egy iPad, modellek és színek nélkül. Az iPhone-on van Dynamic Island. Ha a tiéden nincs, az a fekete kapszula eltakar egy darabot az appodból, és lehet, hogy keret nélkül jobban tetszik.",
+					"Ha valaki megbotlik a kábelben, a felvétel ott véget ér, és a Grip addig a pontig elmenti."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Nincs a listán a telefonom. Most mi legyen?",
+				"answer": "Írd be a jelkódot a telefonon, aztán nyisd meg újra a menüt. Ha még mindig nincs ott, próbálj ki egy másik kábelt, mert van, amelyik csak tölt."
+			},
+			{
+				"question": "Kábel nélkül is működik?",
+				"answer": "Nem. A Grip csak a kábellel csatlakoztatott telefont látja."
+			},
+			{
+				"question": "Nem tudja ezt a QuickTime Player is?",
+				"answer": "De, a csatlakoztatott iPhone-t fel tudja venni. [Itt vannak a lépések](guides/how-to-record-an-iphone-screen-on-mac). A Grip akkor jön jól, ha keretet is szeretnél, vagy az arcodat az app mellé."
+			},
+			{
+				"question": "Csinálhatok képernyőképet a telefonról?",
+				"answer": "A Macről nem. Csináld meg a telefonon, küldd át, és húzd a PNG-t a Gripre, ha [háttérképet tennél mögé](features/screenshot-editor)."
+			},
+			{
+				"question": "Mi kell hozzá?",
+				"answer": "Egy Apple-chipes Mac, macOS 15 vagy újabb, és a kábel. A Grip ingyenes, munkára is."
+			}
+		],
+		"related": ["use/iphone-bug", "guides/how-to-record-an-iphone-screen-on-mac", "features/device-frames"],
+		"audiences": ["developers", "founders", "qa", "designers"]
+	},
+	"camera-bubble": {
+		"title": "Kerek kamerakép, amitől a kamerába nézel",
+		"description": "Lebegő, kerek kamerakép a Maceden. Képernyőfelvétel közben a kamerába nézel, a webkamera képét pedig a felvétel után helyezed el a videón.",
+		"lede": "Nézd meg az egyik videódat, és figyeld a szemedet. Végig lefelé és balra néz, mert ott volt a kis kép az arcodról. A Grip ezt a képet a képernyő tetejére teszi, közvetlenül a kamera alá. Így is megnézed majd magadat tíz másodpercenként. Csak most már szemkontaktusnak látszik.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Hogyan használd",
+				"body": [
+					{
+						"steps": [
+							"Nyomd meg a gyorsbillentyűdet.",
+							"Kattints az eszköztáron a kamera ikonjára, és válaszd ki a kamerádat. A kerek kép megjelenik fent.",
+							"Jelöld ki húzással a területet, nyomj egy `↩︎`-t, és beszélj a kerek képhez.",
+							"Ha végeztél, nyomd meg a gyorsbillentyűt, és a megjelenő kis kártyán kattints a „Szerkesztés” gombra.",
+							"Nyisd meg a Kamera fület, és válassz egy sarkot az arcodnak, vagy húzd a helyére az előnézeten."
+						]
+					},
+					{
+						"list": [
+							"**Elhalványul, ha ráviszed a kurzort.** Látod, mi van alatta, de a kattintás így is a kerek képet éri. Ha az alatta lévő gomb kell, húzd arrébb a képet.",
+							"**Ott marad, ahová leteszed.** Minden képernyőn a saját helyére emlékszik. Ha fent, középtájt engeded el, visszaáll a kamera alá.",
+							"**El is rejtheted.** Kattints a kamera ikonjára, és kapcsold ki a „Kamera előnézetének megjelenítése” pontot. A kamera attól még felvesz."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kinek jön jól",
+				"body": [
+					{
+						"list": [
+							"[**Értékesítők**](for/sales). A vevőd kilenc időzónával arrébb van, és reggeli közben nézi majd meg. Egyedül vetted fel, az íróasztalodnál, mégis a szemébe nézel, amikor kimondod az árat.",
+							"[**Videósok**](for/creators). Bal oldalt feláll a hajad. A kerek kép olyan, mint egy tükör, így elsőre megigazítod, és maga a kerek kép nincs a videón.",
+							"[**Tanárok**](for/teachers). Egy menüt magyarázol, ami pont a kerek kép mögött nyílik meg. Odaviszed a kurzort, és az arcod már nem takarja a 3. sort.",
+							"[**Távolról dolgozó csapatok**](for/remote-teams). Tíz percig szerkesztettél egy táblázatot, és semmi sem takarta. A videón, amit a csapatod kap, az arcod a jobb alsó sarokban van, vagy bal oldalt, ha az összegek jobbra esnek."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Hogyan működik belülről",
+				"body": [
+					"A kerek kép csak neked szól. A Grip a saját ablakait kihagyja a felvételből, a kamerád képe pedig külön fájlba megy, 1080p-ben. A videón az arcod először a jobb alsó sarokba kerül, akárhol volt a kerek kép. Ezt elsőre elrontottuk: ha arrébb tetted a kerek képet az útból, a videón is elmozdult az arcod.",
+					"A Grip nem tudja, hol van a kamerád. A képernyő tetejének közepére teszi a képet, mert a beépített kamera ott ül, és a legtöbb webkamerát is oda csíptetik. Ha a tiéd bal oldalt áll egy állványon, húzd oda egyszer a kerek képet.",
+					"Az arcod tükrözve látszik a kerek képen és a videón is. Ha szöveg van a pólódon, kapcsold ki a „Tükrözés” pontot a Kamera fülön, különben visszafelé olvassák.",
+					"Ha kihúzod a kamerát, a kerek kép szól. Nem mutat helyette másik kamerát, mert nem azt veszi fel a Grip.",
+					"A kép mindig kerek, és egyetlen mérete van. A tekintetedet pedig a Grip nem igazítja ki a videón. Ha félrenézel, akkor félrenézel."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Lehet nagyobb az arcom a videón?",
+				"answer": "Igen, a Kamera fülön a „Méret” csúszkával. Az intróhoz [az egész képet is kitöltheted vele](features/camera-layouts), és utána visszamehetsz a sarokba."
+			},
+			{
+				"question": "Lehet az iPhone-om a kamera?",
+				"answer": "Ha a macOS felajánlja kameraként, a Grip listáján is ott van."
+			},
+			{
+				"question": "A jegyzeteim is lehetnek odafent?",
+				"answer": "Igen. [Az előadói jegyzetek](features/speaker-notes) is fent középen nyílnak meg, úgyhogy húzd arrébb az egyiket."
+			},
+			{
+				"question": "Elküldi valahová a kamerám képét?",
+				"answer": "Nem. A Maceden veszi fel, és ott is marad, amíg meg nem osztod a videót."
+			},
+			{
+				"question": "Min fut?",
+				"answer": "macOS 15-ön vagy újabbon, Apple-chippel. Ingyenes, munkára is."
+			}
+		],
+		"related": ["features/camera-layouts", "use/read-a-script-on-camera", "guides/how-to-record-screen-and-camera-on-mac"],
+		"audiences": ["sales", "creators", "teachers", "remote-teams"]
+	},
+	"speaker-notes": {
+		"title": "Előadói jegyzetek, amiket csak te látsz",
+		"description": "Súgógép képernyőfelvételhez Macen. Az előadói jegyzetek a kamera közelében gördülnek, a te tempódban, és a videón nem látszanak.",
+		"lede": "Három. Kettő. Egy. És elszállt a második mondat. Egy perce még megvolt, a konyhában. A Gripben van egy kis ablak a jegyzeteknek: a kamerád közelében nyílik meg, és gördül, amíg beszélsz. Ott hagyhatod annak az appnak a kellős közepén, amit felveszel, a videóba akkor sem kerül bele.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Hogyan állítsd be",
+				"body": [
+					{
+						"steps": [
+							"Nyomd meg a gyorsbillentyűdet.",
+							"Kattints az eszköztáron a fogaskerékre, és válaszd az „Előadói jegyzetek megjelenítése” pontot.",
+							"Írd vagy illeszd be, amit mondani szeretnél.",
+							"Jelöld ki húzással a területet, és nyomj egy `↩︎`-t.",
+							"A 3-2-1 után nyomd meg az `⌥⌘.` billentyűket, és kezdj el olvasni."
+						]
+					},
+					{
+						"list": [
+							"**A tempódat elég egyszer megkeresned.** Percenként 20 sorral indul. Amíg a szöveg gördül, az egyik csúszka a sebességet állítja, a másik a méretet, és a Grip mindkettőt megjegyzi.",
+							"**Elvesztetted a fonalat?** Kattints a szövegre, és megáll. Kattints rá újra, és megy tovább. Két ujjal vissza is görgethetsz.",
+							"**Az `⌥⌘.` nem szünet.** Ha másodszor is megnyomod, a gördülésnek vége. A következő nyomásra elölről indul.",
+							"**A jegyzetek megvárják a második nekifutást.** A következő felvételnél is ott lesznek."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kinek jön jól",
+				"body": [
+					{
+						"list": [
+							"[**Egyszemélyes startupok**](for/founders). Három ár van, és mindig a középsőt rontod el. Most a 9, a 24 és a 60 pont akkor gördül el előtted, amikor kimondod.",
+							"[**Értékesítők**](for/sales). Ott a képernyődön a vevő neve, úgy leírva, ahogy ejteni kell, meg a két kérdés, amit kedden feltett. A videón úgy hangzik, mintha mindezt fejből tudnád.",
+							"[**Tanárok**](for/teachers). A feladat közepén jársz, és mindkét kezed foglalt. Az `⌥⌘.` bármelyik appból működik, így elindítod a jegyzeteket, és nem kell otthagynod a feladatlapot.",
+							"[**Videósok**](for/creators). A forgatókönyved eddig a második monitoron volt, és minden videón úgy nézel ki, mint akihez épp benyitottak. Most egy ujjnyira van az objektív alatt."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Hogyan működik belülről",
+				"body": [
+					"Amikor a Grip elkéri a macOS-től a képernyő képét, azt is megmondja, mit hagyjon ki, és ezen a listán a saját ablakai is rajta vannak. A jegyzetek mögötti appot úgy veszi fel, mintha semmi sem lenne előtte.",
+					"A szöveg végig egyforma sebességgel halad. Nem figyel rád, úgyhogy ha gyorsabban beszélsz, mint ahogy gördül, állítsd át a sebességet. A pixel törtrészeivel mozgatjuk, így percenként 5 sornál is siklik, és nem apró lépésekben araszol.",
+					"Az ablak mindig fent középen nyílik meg. A felső sávjánál fogva húzhatod arrébb, és ha a szélét húzod, több sor fér bele. [A kerek kamerakép](features/camera-bubble) is ugyanott nyílik meg, úgyhogy tedd arrébb az egyiket, mielőtt elkezded.",
+					"Egyetlen oldal sima szöveg. Nincs félkövér, nincs másik szöveg, amire átválthatnál, és fájlt sem lehet megnyitni benne."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Használhatom videóhívás közben?",
+				"answer": "Nem arra való. A jegyzetek csak a Grip eszköztárával együtt vagy felvétel közben nyílnak meg. A Grip megkéri ugyan a macOS-t, hogy rejtse el őket a többi app elől, de a macOS újabb verziói nem mindig hallgatnak rá. Előbb egy baráttal próbáld ki, és csak utána egy ügyféllel."
+			},
+			{
+				"question": "Mi történik a szöveg végén?",
+				"answer": "Ott megáll, és az utolsó sorok a képernyőn maradnak."
+			},
+			{
+				"question": "Egy mondatot így is elrontottam. Vegyem fel újra az egészet?",
+				"answer": "Nem kell. [Mondd rá újra azt az egy mondatot a videóra](features/voiceover), a felvétel többi része marad."
+			},
+			{
+				"question": "Hová menti a jegyzeteimet?",
+				"answer": "A Macedre, a Grip beállításai közé. Nem tölti fel őket sehová."
+			},
+			{
+				"question": "Min fut?",
+				"answer": "macOS 15-ön vagy újabbon, Apple-chippel. Ingyenes, és nem kell hozzá fiók."
+			}
+		],
+		"related": ["use/read-a-script-on-camera", "features/camera-bubble", "features/voiceover"],
+		"audiences": ["founders", "sales", "teachers", "creators"]
+	},
+	"pause-and-restart": {
+		"title": "Szünet vagy újrakezdés, gombok nélkül a videón",
+		"description": "Képernyőfelvevő Macre szünet gombbal. Állítsd meg bármelyik appból, vagy dobd el a felvételt, és kezdd újra. A gombok nem látszanak a videón.",
+		"lede": "Hét percből a hatodiknál jársz, és csöngetnek. Naná. Nyomd meg az `⌥⇧⌘P` billentyűket, vedd át a csomagot, nyomd meg őket újra, és ugyanabban a felvételben vagy. Ha már a legelső mondatba belegabalyodsz, dobd el a felvételt, és két kattintással kezdd elölről. A gombok mindehhez a képernyődön vannak, a videón nem.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Mit nyomj meg",
+				"body": [
+					{
+						"steps": [
+							"Szünethez nyomd meg az `⌥⇧⌘P` billentyűket. Az óra megáll.",
+							"Nyomd meg őket újra, és megy tovább.",
+							"Ha elölről kezdenéd, kattints a Grip gombjai között a kerek nyílra, aztán az „Újrakezdés” gombra.",
+							"Ha nem kell a felvétel, nyomd meg az `⌥⇧⌘⌫` billentyűket, és kattints a „Törlés” gombra.",
+							"Ha végeztél, nyomd meg a gyorsbillentyűdet."
+						]
+					},
+					{
+						"list": [
+							"**A szünethez a billentyűket használd.** A Grip felveszi, merre jár a kurzorod. Ha elsétálsz vele a szünet gombig, a séta is benne lesz a videóban.",
+							"**Az újrakezdésnél nincs visszaszámlálás.** Amint jóváhagyod, már megy is az új felvétel, úgyhogy előbb rakd vissza az ablakaidat.",
+							"**Szünethez ne a menüsor ikonjára kattints.** A kattintás leállítja a felvételt. Ha jobb gombbal kattintasz rá, ott a „Felvétel szüneteltetése” és a „Felvétel törlése”.",
+							"**A gombokat arrébb teheted.** Húzd őket máshová, vagy kattints rájuk jobb gombbal, és rejtsd el őket. A menüsor ikonja visszahozza őket.",
+							"**A rendetlen íróasztalt is elrejtheted.** Felvétel előtt kattints az eszköztáron a fogaskerékre, és válaszd az „Íróasztali ikonok elrejtése” pontot."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kinek jön jól",
+				"body": [
+					{
+						"list": [
+							"[**Tanárok**](for/teachers). Az óra fájlja 300 MB, és nem sieti el a dolgot. Amikor megjelenik a folyamatjelző, szünetet nyomsz, és akkor folytatod, amikor a fájl megnyílt.",
+							"[**Videósok**](for/creators). „Sziasztok, üdv a, ööö.” Újrakezdés. Este nem vár rád egy mappa tizenegy rossz felvétellel, amit ki kellene takarítani.",
+							"[**Ügyfélszolgálatok**](for/support). Az íróasztalodon az egyik mappán egy másik ügyfél neve áll. Elrejted az ikonokat, és ez az ügyfél a háttérképedet látja.",
+							"[**Távolról dolgozó csapatok**](for/remote-teams). A hétfői beszámoló közepén megcsörren a telefonod. Megnyomod az `⌥⇧⌘P` billentyűket, és beleszólsz. A negyven ember, aki megkapja a videót, sosem tudja meg."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Hogyan működik belülről",
+				"body": [
+					"A szünet egyetlen órát állít meg. A képernyő, a kamera és minden hang erről olvassa le az időt, ezért együtt állnak meg, és együtt mennek tovább. A kamera és a mikrofon nyitva marad, amíg távol vagy, és a kamera lámpája is ég. Amit közben látnak és hallanak, azt a Grip nem menti el.",
+					"A videóban a szünet egy ugrás. Az előtte lévő utolsó képkocka után rögtön az utána lévő első jön, és az idővonal nem jelöli meg a helyét. Hagyd az ablakaidat ott, ahol voltak, és szinte senki sem veszi észre.",
+					"A Grip gombjai azért maradnak ki, mert a Grip a saját ablakait minden felvételből kihagyja. Ugyanezt teszi a macOS felugró értesítéseivel, így az ebédről szóló üzenet sincs benne.",
+					"Az íróasztali ikonok csak a felvételről tűnnek el. A saját képernyődön ott maradnak, ahol vannak. Egy bökkenő van: amíg az ikonok el vannak rejtve, az a Finder-ablak is hiányzik a videóból, amelyet felvétel közben nyitsz meg. Nyisd meg, mielőtt elkezded.",
+					"Az „Újrakezdés” és a „Törlés” is rákérdez előbb. A régi felvétel nem kerül a Kukába, úgyhogy nem lehet visszahozni."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Milyen hosszú lehet egy szünet?",
+				"answer": "Amilyen hosszú csak kell. A Grip nem szab neki határt."
+			},
+			{
+				"question": "Mi történik, ha szünet közben állítom le a felvételt?",
+				"answer": "A videó ott ér véget, ahol szünetet nyomtál."
+			},
+			{
+				"question": "Elfelejtettem szünetet nyomni. Kivághatom azt a részt?",
+				"answer": "Igen. Ha közben beszéltél, [töröld a szavakat](features/edit-by-transcript), és a videó is megy velük. Ha nem, vágd ki a klipből az idővonalon."
+			},
+			{
+				"question": "Átállíthatom a szünet billentyűit?",
+				"answer": "Nem. A felvételt indító és leállító gyorsbillentyűt te választod, a szünet viszont az `⌥⇧⌘P` marad."
+			},
+			{
+				"question": "Min fut?",
+				"answer": "macOS 15-ön vagy újabbon, Apple-chippel. Ingyenes, munkára is."
+			}
+		],
+		"related": ["guides/how-to-pause-a-screen-recording-on-mac", "guides/how-to-hide-desktop-icons-on-mac", "use/record-a-lesson"],
+		"audiences": ["teachers", "creators", "support", "remote-teams"]
+	},
+	"safe-takes": {
+		"title": "Egy összeomlás pár másodpercet visz, nem a felvételt",
+		"description": "Képernyőfelvétel helyreállítása összeomlás után. A Grip menet közben a lemezre ír, a következő megnyitáskor helyreállít, és szól, ha néma a mikrofon.",
+		"lede": "Egy-két másodperc. Ennyit veszítesz, ha a Grip felvétel közben összeomlik, akkor is, ha már negyven perce beszélsz. A felvétel menet közben a lemezedre kerül. Nyisd meg újra a Gripet, még ha félsz is egy kicsit odanézni, és ott van a szerkesztőben, vágásra készen.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Mit csinálj összeomlás után",
+				"body": [
+					{
+						"steps": [
+							"Nyisd meg a Gripet.",
+							"Várd meg a szerkesztőt. A felvétel magától megnyílik benne, és egy sorban ott áll, hogy a Grip helyreállította.",
+							"Játszd le az utolsó tíz másodpercet, hogy tudd, hol áll meg.",
+							"Vágd meg, és exportáld, mint bármelyik másikat."
+						]
+					},
+					"Van, ami összeomlás nélkül is tönkreteszi a felvételt. Ezekről a Grip akkor szól, amikor még tehetsz valamit:",
+					{
+						"list": [
+							"**Néma a mikrofonod.** Ha 3 másodpercig nem jön jel, egy értesítés megnevezi a mikrofont, és megkérdezi, nincs-e lenémítva, vagy nincs-e lecsukva a Mac.",
+							"**Eltűnt a mikrofonod vagy a kamerád.** Egy értesítés megírja, melyik csatlakozott le, és a felvétel nélküle megy tovább.",
+							"**Kezd megtelni a lemezed.** A figyelmeztetés akkor jön, amikor 3 GB-nál kevesebb a szabad hely. 300 MB alatt a Grip leáll, és elmenti, ami megvan.",
+							"**Véletlenül megnyomtad a `⌘Q` billentyűket.** A Grip előbb rákérdez, és kilépés előtt elmenti a felvételt."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kinek jön jól",
+				"body": [
+					{
+						"list": [
+							"[**Tanárok**](for/teachers). A Grip öt perccel az óra vége előtt összeomlik. Újra megnyitod, és az óra megvan az utolsó másodpercekig. Már csak a befejezést kell felvenned.",
+							"[**Videósok**](for/creators). Be van nyomva a némítás gomb a mikrofonodon. Három másodperc után megtudod, amikor még az egész óra előtted van.",
+							"[**Egyszemélyes startupok**](for/founders). A befektetői demó negyedik felvétele közben megtelik a lemezed, pedig a negyedik volt a jó. A Grip elmenti, és megírja, miért állt le.",
+							"[**Tesztelők**](for/qa). Az app, amit tesztelsz, felzabálja az összes memóriát, és magával rántja a Gripet is. Pont ez a hiba, és megvan videón, csak a végéről hiányzik egy-két másodperc."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Hogyan működik belülről",
+				"body": [
+					"Egy átlagos MP4 akkor kapja meg a tartalomjegyzékét, amikor leáll a felvétel. Ha előbb megy el az áram, marad egy nagy fájl, amit nem lehet lejátszani. Ezért a Grip minden másodpercben lezár egy kis darabot a fájlból. Összeomlás után minden ép képkockát megtart, a szakadt végét eldobja, a többiből pedig rendes MP4-et csinál. A képet nem tömöríti még egyszer.",
+					"A képernyő, a kamera, a mikrofon és a Mac hangja egy-egy fájl. Nem akartunk minden darabhoz új fájlt. Három óra alatt több tízezer lenne belőlük, és azt lassú másolni és biztonsági mentésbe tenni.",
+					"Az egyik tesztünk nagyjából három és fél másodperc után kilövi a felvételt, és megnézi, megvan-e belőle legalább két másodperc. Egy másik addig vesz fel egy kis lemezre, amíg el nem fogy a hely, és megnézi, hogy a videó lejátszható maradt-e.",
+					"A módosításaid is biztonságban vannak. A Grip minden mentést új fájlba ír, mielőtt lecserélné a régit, és az azelőtti verziót is megtartja biztonsági másolatnak.",
+					"Vannak határai. A mikrofonra csak akkor figyelmeztet, ha egyáltalán nem jön jel, azt tehát nem mondja meg, hogy távolról szólsz. A figyelmeztetések a macOS értesítései, és a Fókusz visszatarthatja őket. A felvétel pedig egyetlen lemezen van, a Filmek mappán belül a Grip mappában. Ha nem veszítheted el, másold át máshová is."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Más egy áramszünet, mint egy összeomlás?",
+				"answer": "Többe kerülhet. Ha csak a Grip omlik össze, a macOS még kiírja a lemezre, amit a Grip átadott neki. Áramszünetnél ezt senki sem teszi meg, így azt kapod vissza, ami addig a lemezre került. Az összeomlást teszteljük, [az áramszünetet még nem teszteltük](blog/how-a-take-survives-a-power-cut)."
+			},
+			{
+				"question": "Folytathatom ugyanazt a felvételt?",
+				"answer": "Nem. Az elmentett rész önálló projekt, a többit pedig új felvételként veszed fel."
+			},
+			{
+				"question": "Mi történik, ha bezárom az ablakot, amit felveszek?",
+				"answer": "A Grip ott befejezi a felvételt, és elmenti. Ugyanez történik, ha kihúzod a képernyőt vagy az iPhone-t, amit épp felveszel."
+			},
+			{
+				"question": "Miért nem indul el a felvétel?",
+				"answer": "Ha az üzenet a lemezről szól, 1 GB-nál kevesebb a szabad hely. Szabadíts fel egy kicsit, és próbáld újra."
+			},
+			{
+				"question": "Min fut?",
+				"answer": "macOS 15-ön vagy újabbon, Apple-chippel. A Grip ingyenes és nyílt forráskódú, és a felvételhez nem kell fiók."
+			}
+		],
+		"related": ["blog/how-a-take-survives-a-power-cut", "features/pause-and-restart", "use/record-a-lesson"],
+		"audiences": ["teachers", "creators", "founders", "qa"]
+	}
+}

@@ -2,14 +2,18 @@
 // into view, and how far down the page was read. Logdash itself counts page views, exits, and errors. Disco December
 // reports its own steps (`Disco.svelte`, `Send.svelte`).
 import { DOWNLOAD_URL } from '#lib/links.ts';
+import { loose, split } from '#lib/locale.ts';
+import { DEFAULT_LOCALE } from '../../../src/shared/locales.ts';
 
 type Props = Record<string, string | number | boolean | undefined>;
 
 // Logdash's script is deferred, so the page can start before it runs; a browser it does not count (an automated one)
 // never gets it, and the event is dropped.
-// Every event names the hero headline the worker gave this visitor (`headline.ts`), where it gave one.
+// Every event names the hero's headline (`headline.ts`): in English the line the worker gave this visitor, where it gave
+// one, and on another language's pages, which show their own, that language.
 export function track(name: string, props: Props): void {
-	const event = { ...props, headline: document.documentElement.dataset.headline };
+	const { lang } = split(location.pathname);
+	const event = { ...props, headline: lang === DEFAULT_LOCALE ? document.documentElement.dataset.headline : lang };
 	if (window.logdash) return window.logdash.track(name, event);
 	document
 		.querySelector('script[data-site]')
@@ -25,10 +29,10 @@ function partOf(element: Element): string {
 // What a control says, as a screen reader reads it.
 function labelOf(element: Element): string {
 	const label = element.getAttribute('aria-label');
-	if (label) return label;
+	if (label) return loose(label);
 	const copy = element.cloneNode(true) as Element;
 	for (const hidden of copy.querySelectorAll('[aria-hidden="true"]')) hidden.remove();
-	return (copy.textContent ?? '').replace(/\s+/gu, ' ').trim();
+	return loose(copy.textContent ?? '').replace(/\s+/gu, ' ').trim();
 }
 
 // Listens in the capture phase, before the control's own handler runs, so a toggle reports the state it was in.

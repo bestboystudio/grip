@@ -18,6 +18,7 @@ import { basename, dirname, extname, isAbsolute, join } from 'node:path'
 import { checkFile, importAsset } from './editor.ts'
 import { writeAsset } from './presets.ts'
 import { bundleArg, locked } from './projects.ts'
+import { t } from '../src/shared/i18n.ts'
 
 export const DESKTOP = '/System/Library/Desktop Pictures'
 /** Where System Settings puts wallpapers it downloads on demand (a .madesktop in DESKTOP is the stub). */
@@ -99,7 +100,7 @@ export async function listMacWallpapers(root?: string, assets?: string) {
 export async function importMacWallpaper(bundle: unknown, name: unknown, root?: string, assets?: string): Promise<string> {
   if (typeof bundle !== 'string' || !isAbsolute(bundle)) throw new Error('Invalid import request.')
   const w = (await findMacWallpapers(root, assets)).find((x) => x.name === name)
-  if (!w) throw new Error('This wallpaper is no longer installed on this Mac.')
+  if (!w) throw new Error(t('This wallpaper is no longer installed on this Mac.'))
   const file = macFile(w.name)
   if (await isFile(join(bundle, file))) return file
   return inTemp(async (dir) => {
@@ -107,7 +108,7 @@ export async function importMacWallpaper(bundle: unknown, name: unknown, root?: 
     // Full resolution, the source's color profile kept (Display P3 for most), quality high enough
     // that smooth gradients show no blocking at 5K.
     await convert(w.image, out, ['-s', 'formatOptions', '95']).catch(() => {
-      throw new Error(`“${w.name}” could not be converted. Check that the disk has free space.`)
+      throw new Error(t('“{name}” could not be converted. Check that the disk has free space.', { name: w.name }))
     })
     return importAsset(bundle, out, 'image')
   })
@@ -137,7 +138,7 @@ export async function addCustom(picked: unknown, dir = customDir()) {
     return await custom(dir, file)
   } catch {
     await removeCustom(file, dir)
-    throw new Error(`“${basename(src)}” could not be read as an image.`)
+    throw new Error(t('“{name}” could not be read as an image.', { name: basename(src) }))
   }
 }
 
@@ -152,10 +153,10 @@ export async function removeCustom(file: unknown, dir = customDir()) {
 export async function importCustom(bundle: unknown, file: unknown, dir = customDir()): Promise<string> {
   const b = bundleArg(bundle)
   if (!isCustom(file)) throw new Error('Unknown background.')
-  if (!(await isFile(join(b, 'project.json')))) throw new Error('This project is no longer on disk.')
+  if (!(await isFile(join(b, 'project.json')))) throw new Error(t('This project is no longer on disk.'))
   if (await isFile(join(b, file))) return file
   const data = await readFile(join(dir, file)).catch(() => {
-    throw new Error('This image is no longer in Custom.')
+    throw new Error(t('This image is no longer in Custom.'))
   })
   return locked(() => writeAsset(b, file, data))
 }

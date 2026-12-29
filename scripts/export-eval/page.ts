@@ -47,7 +47,7 @@ try {
     const options = { ...defaultOptions(), size: j.size, codec: j.codec, quality: j.quality, maxMB: 0 }
     const [before, t0] = [puts, performance.now()]
     const size = await exportProject(
-      { id: j.name, name: j.name, bundle, options, dest: 'file', path: '', state: 'running', progress: 0, phase: '', project: p },
+      { id: j.name, name: j.name, bundle, options, dest: 'file', path: '', state: 'running', progress: 0, phase: 'Starting', project: p },
       { write: (pos: number, data: Uint8Array) => send(`/write?f=${j.name}&pos=${pos}`, data), progress: () => {} },
       j.cache ? cache : undefined,
       j.name === 'head-studio' ? dumping : encoders,

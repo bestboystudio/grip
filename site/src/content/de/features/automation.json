@@ -1,0 +1,244 @@
+{
+	"agent-demos": {
+		"title": "Dein Agent filmt, was er geändert hat",
+		"description": "Dein KI-Agent nimmt eine Demo deiner Web-App auf: Grip ist ein MCP-Server, und record_demo klickt sich durch die Seite und macht ein MP4 und ein GIF.",
+		"lede": "Im Pull Request steht, der Filter sei jetzt besser. Um zu verstehen, was das heißt, lässt du alles liegen, checkst den Branch aus und startest die App. Oder du lässt es dir von dem Agenten zeigen, der ihn geschrieben hat. Bitte um eine Demo, und er öffnet mit Grips `record_demo` die Seite, klickt sich durch den neuen Filter und gibt dir ein MP4 und ein GIF.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "So bittest du um eine Demo",
+				"body": [
+					{
+						"steps": [
+							"Füge Grip einmal zu deinem Agenten hinzu. Die Zeile zum Kopieren steht in den Einstellungen unter „Agenten“.",
+							"Lass deine App laufen, zum Beispiel auf localhost.",
+							"Sag ihm: „Film den neuen Filter mit Grip und häng das Video an den Pull Request.“",
+							"Schau es dir an, bevor es jemand anders tut."
+						]
+					},
+					"Für Claude Code ist es diese Zeile:",
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					{
+						"list": [
+							"**Bleib bei einer Sache.** Eine Demo hat bis zu 30 Schritte, und für eine Änderung ist eine halbe Minute reichlich.",
+							"**Nach dem Review noch etwas korrigiert?** Gib dem Agenten den Link der ersten Demo. Das neue Video kommt hinter denselben Link, also braucht der Pull Request keinen neuen Kommentar.",
+							"**Schritte können Namen haben.** Auf der Seite hinter dem Link werden daraus Kapitel, etwa „Nach Datum filtern“.",
+							"**Die Zooms kommen aus deinen Einstellungen.** Die Demo zoomt, wenn der [Auto-Zoom](features/auto-zoom) in den Einstellungen an ist, und er ist aus, bis du ihn einschaltest. Er fängt bei „Dezent“ an, und da bleibt eine Seite in der Standardgröße, 1440 mal 900, ganz im Bild. „Ausgewogen“ zoomt auf 1.3× und „Nah“ auf 1.65×. Auch ohne Auto-Zoom kannst du den Agenten bitten, einen Zoom zu setzen und das Video neu zu exportieren."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Wo das hilft",
+				"body": [
+					{
+						"list": [
+							"[**Coden mit Agenten**](for/agents). Der Agent sagt, er ist fertig. Du siehst dem Filter zwölf Sekunden bei der Arbeit zu, dann liest du den Diff, und du bist immer noch im selben Chat.",
+							"[**Softwareentwicklung**](for/developers). Du steckst tief in einer anderen Datei. Die Seite, die er filmt, taucht nie auf deinem Bildschirm auf, und sie hat einen eigenen Cursor, also bleibt deiner, wo er ist.",
+							"[**Open-Source-Projekte**](for/open-source-maintainers). Jemand, den du nicht kennst, schickt eine neue Datumsauswahl. Ganz oben ist ein Video, und du siehst, dass sie in der Wochenansicht nicht stimmt, bevor du eine einzige Zeile auscheckst.",
+							"[**Tests und QA**](for/qa). Die Demo ist eine Liste: hier klicken, das eintippen, auf „Gespeichert“ warten. Nach dem Fix geht der Agent dieselbe Liste durch, und du hast zwei Videos mit denselben Schritten zum Vergleichen."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Was dahintersteckt",
+				"body": [
+					"Grip öffnet die Seite in einem Fenster, das nie zu sehen ist, und holt sich das Bild direkt daraus. Dein Schreibtisch, deine Nachrichten und deine anderen Tabs können nicht hineingeraten, denn der Bildschirm wird gar nicht gefilmt. Deshalb braucht es dafür auch keine Berechtigung „Aufnahme von Bildschirm & Systemaudio“.",
+					"Die Klicks und Tasten sind echte Eingaben. Der Cursor bewegt sich wie von Hand geführt: Zu einem fernen Button braucht er länger als zu einem nahen, und sein Weg macht eine leichte Kurve. Getippt werden etwa zwölf Buchstaben pro Sekunde, ein wenig ungleichmäßig.",
+					"Vor einem Klick scrollt Grip den Button ins Bild und wartet, bis ihn nichts mehr verdeckt und er stillsteht. Dauert das länger als 10 Sekunden, bricht die Demo ab. Der Agent bekommt den Schritt, den Grund und ein Bild der Seite, und Grip behält von dieser Aufnahme nichts. Klappt alles, bekommt der Agent zu jedem Schritt ein Einzelbild und kann sich ansehen, was er gefilmt hat.",
+					"Jede Demo startet abgemeldet, weil das Fenster seine Cookies jedes Mal vergisst. Hat deine App einen Login, gehört er zu den Schritten, also leg dafür ein Testkonto an.",
+					"Filmen lassen sich so nur Webseiten. Eine Mac-App, deinen Schreibtisch oder ein Handy nimmst du weiter selbst auf. Ton gibt es auch keinen, aber die Demo ist ein normales Grip-Projekt, also kannst du sie öffnen und [darüber sprechen](features/voiceover)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Welche Agenten können das?",
+				"answer": "Claude Code, Codex, Grok Build (früher Cursor) und jede andere App, die [MCP](glossary/mcp-server) spricht. Hat deiner nur eine Shell, kann er [den Befehl grip](features/automation) ausführen."
+			},
+			{
+				"question": "Geht das Video online?",
+				"answer": "Nur wenn du um einen Link bittest, und dafür musst du in Grip angemeldet sein. Ohne Link bekommst du zwei Dateien auf deinem Mac, in dem Ordner, in den du zuletzt exportiert hast, oder auf dem Schreibtisch, wenn du noch nie exportiert hast."
+			},
+			{
+				"question": "Was passiert, wenn die Seite „Bist du sicher?“ fragt?",
+				"answer": "Kommt die Frage vom Browser selbst, ist die Antwort Nein, und im Video ist sie nie zu sehen. Ein Dialog, der zu deiner Seite gehört, funktioniert wie jeder andere Button."
+			},
+			{
+				"question": "Was brauche ich?",
+				"answer": "Einen Mac mit Apple-Chip ab macOS 15. Grip ist kostenlos und Open Source."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "features/agent-editing"],
+		"audiences": ["agents", "developers", "open-source-maintainers", "qa"]
+	},
+	"agent-editing": {
+		"title": "Lass deinen Agenten das Video schneiden",
+		"description": "Videos am Mac per MCP von Claude oder anderen KI-Agenten schneiden lassen: Ähs raus, Zooms und Untertitel rein, und jede Runde lässt sich zurücknehmen.",
+		"lede": "Diese Aufnahme hättest du nie geschnitten. Sie liegt seit Dienstag da, mit elf Ähs und einer langen Wartezeit, in der eine Seite lädt. Also sag deinem Agenten: Nimm die Ähs raus, zoom auf den Export-Button, mach Untertitel. Die Änderungen landen im offenen Editor, während du zusiehst, und `⌘Z` nimmt die ganze Runde zurück.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Ein Agent in einem Terminal soll in einem Grip-Projekt die Füllwörter herausschneiden, auf einen Klick zoomen und die Untertitel einschalten. Im Editor daneben landen die Schnitte und der Zoom in der Timeline, und dann läuft das fertige Video.",
+			"caption": "Links steht die Bitte. Die Timeline rechts macht, was da steht."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "So gibst du es ab",
+				"body": [
+					{
+						"steps": [
+							"Füge Grip einmal zu deinem Agenten hinzu. Die Zeile zum Kopieren steht in den Einstellungen unter „Agenten“.",
+							"Öffne die Aufnahme in Grips Editor und lass sie offen.",
+							"Sag, was du willst: „Nimm die Ähs raus, kürze die Pausen, zoom auf den Export-Button und mach Untertitel.“",
+							"Spiel es ab. Gefällt es dir nicht, drücke `⌘Z` oder sag, was anders werden soll.",
+							"Bitte um das MP4 oder um einen Link."
+						]
+					},
+					{
+						"list": [
+							"**Gib ihm deinen Text, wenn du abgelesen hast.** Die Untertitel halten sich dann daran, auch bei Namen und Kommas.",
+							"**Zeig mit Worten.** „Zoom heran, wenn ich Preise sage“ reicht schon. Der Agent bekommt jedes Wort mit seiner Zeit und jeden Klick mit seinem Ort.",
+							"**Die ersten Untertitel dauern länger.** Grip lädt einmal sein Sprachmodell herunter, etwa 670 MB, und schreibt sie danach auf deinem Mac."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Wo das hilft",
+				"body": [
+					{
+						"list": [
+							"[**Coden mit Agenten**](for/agents). Du tippst eine Zeile über die Ähs und den Export-Button und gehst zurück zum Code. Wenn du das nächste Mal aufschaust, ist das Video geschnitten.",
+							"[**Solo-Gründung**](for/founders). Das Video fürs Changelog wird geschnitten, während du E-Mails beantwortest. Einen Schnitt findest du furchtbar, also willst du die Stelle zurück, und sie ist noch da, weil sich die Aufnahme nie geändert hat.",
+							"[**Produktmanagement**](for/product-managers). Unter dem Link stehen neun Kommentare, und drei davon meinen denselben Tippfehler in einem Untertitel. Dein Agent liest sie alle, korrigiert den Untertitel, teilt die neue Fassung und antwortet auf jeden.",
+							"[**Videoproduktion**](for/creators). Du hast vom Blatt gelesen, und die Untertitel schreiben den Namen deines Gasts trotzdem auf zwei Arten. Füg den Text ein, und er steht in jedem Untertitel gleich."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Was dahintersteckt",
+				"body": [
+					"Der Agent sagt, was er will, und Grip kümmert sich darum, wie es geht. „Nimm die Ähs raus“ startet denselben Code wie der Button im Tab „Transkript“. Würde ein Schnitt mitten in einem Wort enden, rückt er an den Rand dieses Wortes.",
+					"Wir haben das so aufgeteilt, damit ein kleines Modell weniger falsch machen kann. Um ein „äh“ zu finden, muss es keine Wörter zählen. Bei einem eigenen Schnitt oder Zoom sucht es die Sekunden weiter selbst aus. [Dazu gibt es einen Beitrag](blog/small-models-make-the-same-video).",
+					"Nach jeder Runde antwortet Grip mit dem, was noch nicht stimmt: ein Zoom, der zum Lesen zu kurz ist, oder eine Kamerafahrt, die noch läuft, wenn ein Schnitt kommt. Die Lösung steht gleich daneben, und der Agent kann sie direkt zurückschicken. Er kann sich auch jedes Bild des fertigen Videos geben lassen und seine eigene Arbeit prüfen.",
+					"Die Änderungen einer Runde kommen alle zusammen. Ergibt eine davon keinen Sinn, wird keine gemacht, und der Agent erfährt, welche es war.",
+					"Lass den Editor wirklich offen. Ist das Projekt geschlossen, schreibt der Agent in die Datei, und `⌘Z` hat später nichts zum Zurücknehmen.",
+					"Er kann schneiden, das Tempo ändern, zoomen und Untertitel machen. Das Hintergrundbild, die Musik, die Masken und das Kameralayout bleiben deine Sache. Und eine Aufnahme löschen kann er nicht."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Geht meine Aufnahme an die KI-Firma?",
+				"answer": "Grip gibt dem Agenten das Transkript, deine Klicks und die Einzelbilder, um die er bittet, und die Agenten-App schickt das an ihr Modell. Darf niemand von außen diesen Bildschirm sehen, schneide das Video selbst."
+			},
+			{
+				"question": "Mit welchen Agenten geht das?",
+				"answer": "Mit Claude Code, [Claude Desktop](agents/claude-desktop), Codex, Grok Build (früher Cursor) und anderen Apps, die [MCP](glossary/mcp-server) sprechen."
+			},
+			{
+				"question": "Kann er auch meinen Bildschirm für mich aufnehmen?",
+				"answer": "Nein, die Aufnahme startest du. Das Einzige, was er allein filmt, ist [eine Webseite](features/agent-demos)."
+			},
+			{
+				"question": "Brauche ich ein Grip-Konto?",
+				"answer": "Zum Schneiden und Exportieren nicht. Du meldest dich an, wenn du einen Link willst oder wenn der Agent dort Kommentare beantworten soll."
+			},
+			{
+				"question": "Worauf läuft Grip?",
+				"answer": "Auf Macs mit Apple-Chip ab macOS 15. Grip ist kostenlos, und was dein Agent kostet, entscheidet sein Hersteller."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "agents/claude-desktop", "blog/small-models-make-the-same-video"],
+		"audiences": ["agents", "founders", "product-managers", "creators"]
+	},
+	"automation": {
+		"title": "Grip aus Skript, Raycast oder Shell steuern",
+		"description": "Screenrecorder für Mac mit Kommandozeile: Der Befehl grip filmt eine Webseite nach einer JSON-Datei, und eine grip://-URL öffnet Grip aus Raycast.",
+		"lede": "Dieselbe Seite, dieselben neun Klicks, bei jeder neuen Version. Bei der vierten klickst du etwas schneller, und bei der sechsten lässt du einen Schritt aus. Schreib die Klicks einmal auf. Der Befehl `grip` filmt sie nach einer Datei in deinem Repository, und ein Link mit `grip://` öffnet Grips Overlay aus Raycast, aus der App „Kurzbefehle“ oder aus einem Testplan.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Was du eintippst",
+				"body": [
+					"Der Befehl ist in der App schon dabei. Das hier listet auf, was er kann:",
+					{ "code": "/Applications/Grip.app/Contents/Resources/grip" },
+					{
+						"steps": [
+							"Leg in deinem `PATH` einen Symlink darauf an, dann reicht es, `grip` zu tippen.",
+							"Speichere die Seite und die Klicks als `demo.json`.",
+							"Führ `grip record_demo < demo.json` aus.",
+							"Nimm die Pfade des MP4 und des GIFs aus der Ausgabe."
+						]
+					},
+					"Eine kleine `demo.json` sieht so aus:",
+					{ "code": "{\n  \"url\": \"http://localhost:5173\",\n  \"steps\": [\n    { \"type\": \"Ship it\", \"into\": \"#task\", \"say\": \"Add a task\" },\n    { \"click\": \"text=Add task\" },\n    { \"wait\": \"text=\\\"Ship it\\\"\" }\n  ]\n}" },
+					"Die Links funktionieren überall, wo sich eine URL öffnen lässt. In einer Shell ist das `open`:",
+					{ "code": "open \"grip://record?mode=area\"\nopen \"grip://stop\"\nopen \"grip://open?path=/Users/me/Movies/Demo.grip\"" },
+					{
+						"list": [
+							"**`grip://record` öffnet das Overlay.** Zum Starten drückst du weiter `↩︎`. Der Modus kann `area`, `window`, `display` oder `device` sein, und ohne Modus bekommst du deinen letzten.",
+							"**`grip://stop` stoppt die Aufnahme,** genau wie dein Tastenkürzel."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Wo das hilft",
+				"body": [
+					{
+						"list": [
+							"[**Softwareentwicklung**](for/developers). Das Release-Skript filmt die neue Version. Jemand hat den Button umbenannt, also findet Schritt 3 ihn nicht, und das Skript bricht mit einem Fehler ab. Besser dort als in den Versionshinweisen.",
+							"[**Coden mit Agenten**](for/agents). Dein Agent hat eine Shell und kein MCP. Er führt `grip get_project` aus, liest das JSON und fängt an zu schneiden.",
+							"[**Tests und QA**](for/qa). Schritt 1 des Testplans hat erklärt, welchen Modus man auswählt. Jetzt steht dort ein Link mit `mode=window`. Ein Klick darauf, und es kann losgehen.",
+							"[**Open-Source-Projekte**](for/open-source-maintainers). Die Demo in deiner README ist eine JSON-Datei neben dem Code. Die Symbolleiste ändert sich, du führst den Befehl noch einmal aus und hast ein neues GIF zum Einsetzen."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Was dahintersteckt",
+				"body": [
+					"`grip` ist ein kurzes Shell-Skript in der App. Es gibt deinen Aufruf auf demselben Weg an Grip weiter, den auch der Aufruf eines Agenten nimmt, also haben beide dieselben Tools. Es benutzt nur, was jeder Mac schon hat, und Node brauchst du nicht.",
+					"Läuft Grip nicht, startet der Befehl es in der Menüleiste und gibt ihm bis zu 20 Sekunden. Ein Fenster geht dabei nicht auf.",
+					"Der Befehl gibt die Antwort aus und danach die Daten als JSON. Bilder landen in einem temporären Ordner, und du bekommst ihre Pfade. Der Exit-Code ist 0, wenn der Aufruf geklappt hat, 1, wenn er fehlgeschlagen ist, und 2, wenn in deinem JSON ein Tippfehler steckt.",
+					"Auf eine Sache fällt man in einem Skript leicht herein. Ein Aufruf dauert nie länger als 45 Sekunden, weil Agenten-Apps nach etwa einer Minute nicht mehr warten. Eine längere Demo antwortet mit einer `id` und dem Status `running`, und auch das ist Exit-Code 0. Ruf `grip export_status` mit dieser `id` auf, bis der Status `done` ist.",
+					"Lies auch den Pfad aus der Antwort. Ein Export ersetzt nie eine Datei, also bekommt die zweite `Demo.mp4` eine Nummer.",
+					"Kein Befehl startet eine Aufnahme deines Bildschirms, ohne dass jemand da ist. `record_demo` filmt Webseiten, und `grip://record` wartet auf dich."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kann ein Link auf irgendeiner Website eine Aufnahme starten?",
+				"answer": "Nein. Mehr als das Overlay öffnen kann `grip://record` nicht. Aufgenommen wird erst, wenn du `↩︎` drückst."
+			},
+			{
+				"question": "Wie richte ich das in Raycast ein?",
+				"answer": "Du speicherst dort den Link mit `grip://` und gibst ihm ein Tastenkürzel. Die Schritte stehen in [dieser Anleitung](guides/how-to-start-a-screen-recording-from-raycast)."
+			},
+			{
+				"question": "Läuft das auf einem Build-Server mit Linux?",
+				"answer": "Nein. Es läuft nur auf einem Mac mit Apple-Chip ab macOS 15, auf dem Grip installiert ist."
+			},
+			{
+				"question": "Kann der Befehl auch schneiden und exportieren?",
+				"answer": "Ja. Alles, was ein Agent kann, ist ein Befehl, etwa `grip export_project`. Was beim Schneiden geht, steht unter [Schneiden mit Agenten](features/agent-editing)."
+			}
+		],
+		"related": ["guides/how-to-start-a-screen-recording-from-raycast", "guides/how-to-record-a-web-demo-from-the-terminal", "features/agent-demos"],
+		"audiences": ["developers", "agents", "qa", "open-source-maintainers"]
+	}
+}

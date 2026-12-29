@@ -61,6 +61,8 @@
 </script>
 
 <script lang="ts">
+	import { t } from './text.ts';
+
 	type Props = {
 		// An image, or else a clip.
 		src?: string;
@@ -121,7 +123,7 @@
 		<button
 			class="toggle"
 			type="button"
-			aria-label={paused ? 'Play the clip' : 'Pause the clip'}
+			aria-label={t(paused ? 'media.play' : 'media.pause')}
 			onclick={toggle}
 		>
 			<svg viewBox="0 0 16 16" aria-hidden="true">

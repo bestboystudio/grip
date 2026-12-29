@@ -1,9 +1,11 @@
 <!-- Speaker notes (#/notes): what to say, under the menu bar near the camera, only for the user (the
      window stays out of the recording). Write them here, then Start: the prompter scrolls them at a
-     steady pace. ⌥⌘. starts and stops it from any app; Space pauses, Esc goes back to editing. -->
+     steady pace. ⌥⌘. (⌥⌘: on AZERTY) starts and stops it from any app; Space pauses, Esc goes back to editing. -->
 <script lang="ts">
   import { onMount } from 'svelte'
   import { on } from '../../lib/ipc.ts'
+  import { t } from '../../shared/i18n.ts'
+  import { symbols } from '../../shared/shortcut.ts'
   import Icon from '../recorder/Icon.svelte'
   import { setSettings, shell } from '../recorder/shell.svelte.ts'
 
@@ -65,17 +67,17 @@
 <main class="notes hud" style:--size="{prompter.size}px">
   <header>
     {#if prompting}
-      <button class="icon" aria-label="Back to editing" title="Back to editing (Esc)" onclick={stop}><Icon name="stop" size={16} /></button>
-      <button class="icon" aria-label={playing ? 'Pause' : 'Play'} title="{playing ? 'Pause' : 'Play'} (Space)" onclick={() => (playing = !playing)}>
+      <button class="icon" aria-label={t('Back to editing')} title={t('Back to editing (Esc)')} onclick={stop}><Icon name="stop" size={16} /></button>
+      <button class="icon" aria-label={playing ? t('Pause') : t('Play')} title={playing ? t('Pause (Space)') : t('Play (Space)')} onclick={() => (playing = !playing)}>
         <Icon name={playing ? 'pause' : 'play'} size={16} />
       </button>
-      <label class="tune">Speed<input type="range" min="5" max="60" step="1" value={prompter.speed} oninput={(e) => tune({ speed: +e.currentTarget.value })} /></label>
-      <label class="tune">Size<input type="range" min="14" max="48" step="1" value={prompter.size} oninput={(e) => tune({ size: +e.currentTarget.value })} /></label>
+      <label class="tune">{t('Speed')}<input type="range" min="5" max="60" step="1" value={prompter.speed} oninput={(e) => tune({ speed: +e.currentTarget.value })} /></label>
+      <label class="tune">{t('Size')}<input type="range" min="14" max="48" step="1" value={prompter.size} oninput={(e) => tune({ size: +e.currentTarget.value })} /></label>
     {:else}
-      <span class="title">Speaker Notes</span>
-      <button class="start" disabled={!notes.trim()} title="Start prompter (⌥⌘.)" onclick={start}><Icon name="play" size={13} />Start Prompter</button>
+      <span class="title">{t('Speaker notes')}</span>
+      <button class="start" disabled={!notes.trim()} title={t('Start prompter (⌥⌘.)').replace('⌥⌘.', () => symbols('Alt+Command+.')!)} onclick={start}><Icon name="play" size={13} />{t('Start prompter')}</button>
     {/if}
-    <button class="icon" aria-label="Hide speaker notes" title="Hide speaker notes" onclick={() => setSettings({ speakerNotes: false })}><Icon name="close" size={16} stroke={2} /></button>
+    <button class="icon" aria-label={t('Hide speaker notes')} title={t('Hide speaker notes')} onclick={() => setSettings({ speakerNotes: false })}><Icon name="close" size={16} stroke={2} /></button>
   </header>
   {#if prompting}
     <!-- Wheel or trackpad nudges the text; a click pauses or plays. -->
@@ -83,7 +85,7 @@
       <div class="text" bind:this={content} style:transform="translateY({-pos}px)">{notes}</div>
     </div>
   {:else}
-    <textarea aria-label="Speaker notes" placeholder="Write what you want to say. Only you see these notes. They stay out of the recording." value={notes} oninput={(e) => edit(e.currentTarget.value)}
+    <textarea aria-label={t('Speaker notes')} placeholder={t('Write what you want to say. Only you see these notes. They stay out of the recording.')} value={notes} oninput={(e) => edit(e.currentTarget.value)}
     ></textarea>
   {/if}
 </main>
@@ -128,6 +130,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    flex: none;
     border: 0;
     padding: 0;
     background: none;
@@ -163,12 +166,15 @@
     align-items: center;
     gap: 6px;
     margin-left: 8px;
+    white-space: nowrap;
     font-size: 11.5px;
     color: var(--fg-secondary);
   }
   .tune input {
     appearance: none;
-    width: 72px;
+    width: 100%;
+    min-width: 16px; /* the names stay whole in a narrow window */
+    max-width: 72px;
     height: 3px;
     margin: 0;
     border-radius: 1.5px;
@@ -183,7 +189,7 @@
     box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
   }
   .tune:last-of-type {
-    flex: 1;
+    flex: 1 1 auto;
   }
   textarea {
     flex: 1;

@@ -11,10 +11,13 @@ import { dirname, join } from 'node:path'
 import type { Permission } from '../../native/index.d.ts'
 import type { Rect } from './bounds.ts'
 import { AUTO_STRENGTH, AUTO_STYLES, autoLook, type AutoStrength, type AutoStyle, type ZoomLook } from '../../src/shared/project.ts'
-import { symbols } from '../../src/shared/shortcut.ts'
+import { LOCALES, type Locale } from '../../src/shared/locales.ts'
+import { notation } from '../../src/shared/shortcut.ts'
 import { log } from '../log.ts'
 
 export interface Settings {
+  /** What Grip speaks: the Mac's language, or this one (electron/shell/language.ts). */
+  language: 'system' | Locale
   camera: string | null // capture device id; null = no camera
   mic: string | null
   systemAudio: boolean
@@ -74,6 +77,7 @@ export interface Settings {
 const VERSION = 1
 
 const defaults: Settings = {
+  language: 'system',
   camera: null,
   mic: null,
   systemAudio: true,
@@ -113,6 +117,7 @@ const PERMISSIONS: unknown[] = ['screen', 'accessibility', 'microphone', 'camera
 
 /** What each key may hold. Whole values only: a nested object missing a field fails, never merges. */
 const valid: { [K in keyof Settings]: (v: unknown) => boolean } = {
+  language: (v) => v === 'system' || LOCALES.some((l) => l.code === v),
   camera: textOrNull,
   mic: textOrNull,
   systemAudio: bool,
@@ -134,7 +139,7 @@ const valid: { [K in keyof Settings]: (v: unknown) => boolean } = {
   onboarded: bool,
   prompted: (v) => Array.isArray(v) && v.every((p) => PERMISSIONS.includes(p)),
   windows: (v) => obj(v) && Object.values(v).every(rect),
-  recordShortcut: (v) => v === '' || (text(v) && symbols(v as string) !== null),
+  recordShortcut: (v) => v === '' || (text(v) && notation(v as string) !== null),
   recordShortcutTaken: bool,
   borrowedShortcuts: (v) => Array.isArray(v) && v.every(Number.isInteger),
   usageCounts: bool,
@@ -144,7 +149,7 @@ const valid: { [K in keyof Settings]: (v: unknown) => boolean } = {
 
 /** The keys a page may set (settings:set). The rest are main's: the record shortcut goes through
  *  shell:shortcut, which registers it before it saves it, and onboarded through shell:finish-onboarding. */
-const PAGE = new Set<string>(['camera', 'mic', 'systemAudio', 'countdown', 'showWidget', 'showCamera', 'autoZoom', 'autoZoomStyle', 'autoZoomStrength', 'preset', 'zoomLook', 'hideDesktopIcons', 'speakerNotes', 'notes', 'prompter', 'welcomed', 'usageCounts'] satisfies Array<keyof Settings>)
+const PAGE = new Set<string>(['language', 'camera', 'mic', 'systemAudio', 'countdown', 'showWidget', 'showCamera', 'autoZoom', 'autoZoomStyle', 'autoZoomStrength', 'preset', 'zoomLook', 'hideDesktopIcons', 'speakerNotes', 'notes', 'prompter', 'welcomed', 'usageCounts'] satisfies Array<keyof Settings>)
 
 const file = () => join(app.getPath('userData'), 'settings.json')
 const lastGood = () => join(app.getPath('userData'), 'settings.last.json')

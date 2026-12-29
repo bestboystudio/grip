@@ -1,22 +1,33 @@
-<!-- Output aspect ratio, in the preview toolbar like a camera's frame setting: presets plus a custom W:H. -->
+<!-- Output aspect ratio, in the preview toolbar like a camera's frame setting: presets plus a custom W:H. A shape
+     picked here fills a square or tall output, so it takes the video out of Crop's Fit; while in Fit, the menu says so
+     with an entry of its own, and the same shape is there to pick. -->
 <script lang="ts">
   import { doc, edit } from '../../lib/doc.svelte.ts'
   import { outputSize } from '../../engine/scene.ts'
-  import type { Aspect } from '../../shared/project.ts'
+  import { t } from '../../shared/i18n.ts'
+  import { isFit, type Aspect } from '../../shared/project.ts'
   import Icon from '../../ui/Icon.svelte'
 
   const aspect = $derived(doc.project!.style.aspect)
-  const custom = $derived(typeof aspect === 'object' ? aspect : null)
-  const options: Array<[string, string]> = [
-    ['auto', 'Auto'],
-    ['16:9', 'Wide 16:9'],
-    ['9:16', 'Vertical 9:16'],
-    ['4:5', 'Portrait 4:5'],
-    ['1:1', 'Square 1:1'],
-    ['custom', 'Custom'],
-  ]
+  const fit = $derived(isFit(doc.project!))
+  const custom = $derived(typeof aspect === 'object' && !fit ? aspect : null)
+  const options: Array<[string, string]> = $derived([
+    ...(fit ? [['fit', t('Fit {ratio}', { ratio: typeof aspect === 'object' ? `${aspect.w}:${aspect.h}` : aspect })] as [string, string]] : []),
+    ['auto', t('Auto', 'aspect ratio')],
+    ['16:9', t('Wide 16:9')],
+    ['9:16', t('Vertical 9:16')],
+    ['4:5', t('Portrait 4:5')],
+    ['1:1', t('Square 1:1')],
+    ['custom', t('Custom', 'aspect ratio')],
+  ])
 
   const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
+
+  const pick = (aspect: Aspect) =>
+    edit((p) => {
+      p.style.aspect = aspect
+      delete p.style.fit
+    })
 
   function choose(v: string) {
     let next: Aspect
@@ -25,7 +36,7 @@
       const g = gcd(width, height)
       next = { w: width / g, h: height / g }
     } else next = v as Aspect
-    edit((p) => { p.style.aspect = next })
+    pick(next)
   }
 
   // Ratios past 5:1 either way make outputs no encoder or platform accepts.
@@ -34,22 +45,22 @@
     if (!custom || !(v > 0)) return
     const other = key === 'w' ? custom.h : custom.w
     const clamped = Math.min(Math.max(v, other / 5), other * 5)
-    edit((p) => { p.style.aspect = { ...custom, [key]: Math.round(clamped * 100) / 100 } })
+    pick({ ...custom, [key]: Math.round(clamped * 100) / 100 })
   }
 </script>
 
 <div class="aspect">
   <label class="pick">
     <Icon name="aspect" size={16} />
-    <select aria-label="Aspect ratio" value={custom ? 'custom' : (aspect as string)} onchange={(e) => choose(e.currentTarget.value)}>
+    <select aria-label={t('Aspect ratio')} value={fit ? 'fit' : custom ? 'custom' : (aspect as string)} onchange={(e) => choose(e.currentTarget.value)}>
       {#each options as [value, label] (value)}<option {value}>{label}</option>{/each}
     </select>
     <Icon name="chevron" size={14} />
   </label>
   {#if custom}
-    <input type="number" min="0.1" step="any" value={custom.w} aria-label="Aspect width" onchange={(e) => { setTerm('w', e.currentTarget.value); e.currentTarget.value = String(custom?.w ?? '') }} />
+    <input type="number" min="0.1" step="any" value={custom.w} aria-label={t('Aspect width')} onchange={(e) => { setTerm('w', e.currentTarget.value); e.currentTarget.value = String(custom?.w ?? '') }} />
     <span aria-hidden="true">:</span>
-    <input type="number" min="0.1" step="any" value={custom.h} aria-label="Aspect height" onchange={(e) => { setTerm('h', e.currentTarget.value); e.currentTarget.value = String(custom?.h ?? '') }} />
+    <input type="number" min="0.1" step="any" value={custom.h} aria-label={t('Aspect height')} onchange={(e) => { setTerm('h', e.currentTarget.value); e.currentTarget.value = String(custom?.h ?? '') }} />
   {/if}
 </div>
 

@@ -8,6 +8,7 @@
      keyboard moves it, and each only where it fits between the line and the frame's edge. -->
 <script lang="ts">
 	import { on } from 'svelte/events';
+	import { t } from './text.ts';
 
 	type Props = {
 		before: string;
@@ -89,8 +90,8 @@
 		max="100"
 		step="any"
 		bind:value={split}
-		aria-label="Before and after"
-		aria-valuetext="{Math.round(split)}% before, {100 - Math.round(split)}% after"
+		aria-label={t('compare.slider')}
+		aria-valuetext={t('compare.split', { before: String(Math.round(split)), after: String(100 - Math.round(split)) })}
 		onpointermove={track}
 		onpointerleave={() => (pointerX = null)}
 		onpointerdown={grab}
@@ -103,12 +104,12 @@
 		<span
 			class={['label was', { shown: labeled && fits(lineX, beforeWidth) }]}
 			style:top="{labelY}px"
-			bind:offsetWidth={beforeWidth}>Before</span
+			bind:offsetWidth={beforeWidth}>{t('compare.before')}</span
 		>
 		<span
 			class={['label now', { shown: labeled && fits(frameWidth - lineX, afterWidth) }]}
 			style:top="{labelY}px"
-			bind:offsetWidth={afterWidth}>After</span
+			bind:offsetWidth={afterWidth}>{t('compare.after')}</span
 		>
 	</div>
 </div>

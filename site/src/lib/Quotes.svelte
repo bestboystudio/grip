@@ -5,6 +5,8 @@
 </script>
 
 <script lang="ts">
+	import { t } from './text.ts';
+
 	let { quotes }: { quotes: readonly Quote[] } = $props();
 
 	let paused = $state(false);
@@ -36,7 +38,7 @@
 	<button
 		class="pause"
 		type="button"
-		aria-label="Pause the quotes"
+		aria-label={t('quotes.pause')}
 		aria-pressed={paused}
 		onclick={() => (paused = !paused)}
 	>

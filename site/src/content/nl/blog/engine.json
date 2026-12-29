@@ -1,0 +1,293 @@
+{
+	"how-a-take-survives-a-power-cut": {
+		"title": "Hoe een opname een stroomstoring overleeft",
+		"description": "Waarom een videobestand na een crash niet opengaat, hoe Grip dat oplost met elke seconde een korte lijst, en wat we nog niet hebben kunnen testen.",
+		"lede": "De stroom valt uit, en je Mac gaat mee. Je was al een uur aan het opnemen. Als alles het weer doet, staat er een bestand op de schijf, en het is groot, dus dat uur moet erin zitten. Je dubbelklikt erop, en de speler krijgt het niet open. Met het beeld is niets mis. Wat ontbreekt, is de lijst die zegt waar alles staat.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "list",
+				"title": "De lijst aan het eind",
+				"body": [
+					"Een MP4-bestand heeft twee delen. Het ene is de data, een lange rij gecomprimeerde beelden of geluid. Het andere is een lijst van wat er in die data zit: frame 1 begint bij deze byte en is zo lang, frame 2 begint daar. De standaard noemt die lijst de `moov`-box. Zonder die lijst weet een speler niet waar het ene frame ophoudt en het volgende begint.",
+					"Je kent de hele lijst pas als je het laatste frame hebt. Normaal wordt hij dus geschreven als je op Stop drukt. Valt de Mac voor die tijd uit, dan komt de lijst er nooit, en zit je met een uur prima video die door niets te lezen is."
+				]
+			},
+			{
+				"id": "fragments",
+				"title": "Elke seconde een korte lijst",
+				"body": [
+					"De MP4-standaard heeft daar iets op gevonden: fragmenten. Je schrijft een stukje video en een korte lijst voor dat stukje, en dan het volgende stukje met zijn lijst. Houdt alles opeens op, dan kun je elk stukje dat zijn lijst al had nog afspelen.",
+					"`AVAssetWriter` van Apple schrijft onze bestanden, en die doet dit als je erom vraagt. Wij vragen elke seconde om een lijst:",
+					{
+						"code": "/// Seconds between movie fragments: the most a crash can lose.\nconst FRAGMENT_SECS: f64 = 1.0;\n\nw.setMovieFragmentInterval(CMTime::with_seconds(FRAGMENT_SECS, 600));"
+					},
+					"Het scherm, de camera, je microfoon en het geluid van de Mac zelf krijgen elk een bestand, en die worden allemaal zo geschreven. We hadden ook elke keer een nieuw klein bestand kunnen maken. Maar bij drie uur opnemen worden dat er tienduizenden, en dan duurt kopiëren of een back-up maken lang.",
+					"Je muis en je toetsen zijn makkelijker. Die gaan in een tekstbestand, met één regel voor elk ding dat je doet, en dat bestand wordt vier keer per seconde bijgewerkt. Is de laatste regel doormidden gescheurd, dan slaat Grip die over."
+				]
+			},
+			{
+				"id": "still",
+				"title": "Als er niets beweegt",
+				"body": [
+					"macOS stuurt alleen een nieuw beeld als er iets op het scherm verandert. Praat je tien minuten bij één slide, dan valt er niets nieuws te schrijven. Na een crash zou de video ophouden bij het laatste wat bewoog, tien minuten eerder dan je stem.",
+					"Dus zolang het scherm stilstaat, schrijft Grip het laatste beeld elke halve seconde nog een keer. Het bestand blijft groeien, en wordt zo lang als het hoort te zijn."
+				]
+			},
+			{
+				"id": "launch",
+				"title": "Wat er gebeurt als je Grip weer opent",
+				"body": [
+					"Een opname die gewoon wordt afgerond, krijgt een bestand met de naam `project.json`. Bij het opstarten zoekt Grip naar opnames die wel video of geluid hebben, maar niet zo’n bestand. Dat zijn de opnames die zijn afgebroken.",
+					"Grip leest elk bestand vanaf het begin tot er iets gescheurd is, en kort het in tot het laatste hele frame. Wijst de laatste lijst naar iets voorbij het einde van het bestand, dan weigert de lezer van Apple zelf namelijk alles, en sleurt één gescheurde seconde het hele uur mee.",
+					"Dan kopieert Grip de frames naar een gewone MP4 met één volledige lijst. Niets wordt opnieuw gecomprimeerd, dus het beeld is precies wat je hebt opgenomen. Het gescheurde bestand wordt pas vervangen als het kopiëren is gelukt. Valt de Mac ook tijdens de reparatie uit, dan doet Grip het de volgende keer gewoon opnieuw.",
+					"Daarna opent de opname in de editor, met de regel ‘Grip stopte onverwacht en heeft deze opname teruggehaald.’"
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Hoe we het testen",
+				"body": [
+					"Eén test begint een opname in een tweede proces, geeft dat ongeveer drieënhalve seconde, en schiet het af met `kill -9`. Het proces krijgt geen kans om op te ruimen. Wat overblijft, moet af te spelen zijn, en er moeten minstens twee seconden van over zijn.",
+					"Een andere test maakt expres gescheurde bestanden. Die neemt een opname die is afgebroken en kapt die nog een keer af: aan de rand van elke box in het bestand, negen bytes verder, halverwege, en midden in een frame. Daarna draait de test elke keer de reparatie en telt de frames. Elk heel frame moet er zijn, en geen enkel ander.",
+					"Je bewerkingen hebben een eigen test. Een script slaat een project steeds opnieuw op, en wij schieten dat script honderd keer af, telkens op een willekeurig moment. Het bestand op de schijf moet de oude versie zijn of de nieuwe, nooit iets ertussenin. Dat lukt omdat Grip de nieuwe versie in een apart bestand schrijft, de schijf dat laat bevestigen met `F_FULLFSYNC`, en de twee dan pas omwisselt."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Wat Grip niet kan beloven",
+				"body": [
+					"We hebben in een test nog nooit de stekker eruit getrokken. Gaat alleen Grip onderuit, dan draait macOS nog, en dat schrijft weg wat Grip al had doorgegeven. Valt de stroom uit, dan doet niemand dat. We laten het aan `AVAssetWriter` over om de video op de schijf te krijgen, en we hebben niet gemeten hoe ver die kan achterlopen. Dus ‘ongeveer een seconde’ is wat we van een crash weten. Na een stroomstoring draait dezelfde reparatie op wat de schijf heeft gehaald, en kun je meer kwijt zijn.",
+					"Het allereerste begin is ook een zwakke plek. Zolang de eerste lijst er niet is, valt er niets te repareren.",
+					"En hoe fijn de pixels van je scherm zijn, noteert Grip pas als je stopt, dus een afgebroken opname weet dat niet. De reparatie gaat uit van je hoofdscherm. Heb je een ander soort scherm opgenomen, dan kan automatische zoom zich vergissen in de grootte van je tekst, en zet je die zooms misschien liever zelf neer.",
+					"Dit staat allemaal op één schijf. Begeeft die schijf het, dan kunnen we je niet helpen."
+				]
+			}
+		],
+		"related": [
+			"features/safe-takes",
+			"use/record-a-lesson",
+			"blog/one-time-map"
+		]
+	},
+	"one-time-map": {
+		"title": "Eén omrekentabel, en je ondertiteling loopt gelijk",
+		"description": "Na een knip loopt ondertiteling niet meer gelijk als elk deel van een editor zelf rekent. In Grip vragen ze het allemaal aan één klein bestand. Zo werkt het.",
+		"lede": "Je haalt tien seconden uit het midden, en de video wordt er beter van. Dan komt de ondertiteling na de knip tien seconden te laat, onder de verkeerde zin. De zoom die je op de knop ‘Bewaar’ had gezet, laat nu een lege hoek van de pagina zien. Alles staat nog waar het stond voordat je knipte.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "De editor van Grip met een korte demo open. In het transcript zijn twee keer ‘um’ en één keer ‘ah’ doorgestreept. Op de tijdlijn staan vier clips met een oranje schaartje bij elk van de drie knippen, twee zooms boven de clips, en de toetsen en de woorden in rijen eronder.",
+			"caption": "Drie knippen, vier clips. De zooms, de toetsen en de woorden zijn allemaal opgeschoven en vullen de gaten."
+		},
+		"sections": [
+			{
+				"id": "clocks",
+				"title": "Twee klokken",
+				"body": [
+					"Een bewerkte video heeft twee klokken. Je zei ‘klik op Bewaar’ toen de opname anderhalve minuut liep, en dat blijft altijd waar. Maar knip je daarvoor tien seconden weg, dan hoort je kijker het op 1:20. Speel je het begin twee keer zo snel af, dan is het nog eerder.",
+					"Dus moet alles van de klok van de opname naar die van de video: de ondertiteling, de zooms, de toetsen in beeld, je stem. In editors zoals die van ons gaat elk onderdeel al snel zelf rekenen, en kweekt elk zijn eigen bug. Het ondertitelbestand vergeet de knippen. De microfoon schuift weg van het beeld zodra het er veel zijn. Zooms verspringen als een clip langer wordt."
+				]
+			},
+			{
+				"id": "recording",
+				"title": "Alles houdt de tijd van de opname aan",
+				"body": [
+					"In Grip weet niets wat je toevoegt wanneer het in de video aan de beurt is. Een zoom is opgeslagen als ‘van 1:29 tot 1:33 van de opname’. Dat geldt ook voor elk woord van het transcript, elk vervaagd gebied, elke klik en elke toets waarop je drukte. Zelfs de afspeelkop wordt zo opgeslagen.",
+					"Als je knipt, verandert daar niets aan. Wat wel verandert, is een lijst met clips, de stukken die je hebt gehouden. Elke clip heeft een begin en een einde in de opname, en een snelheid. In het beeld bovenaan zijn het er vier, en de doorgestreepte woorden staan nog in het transcript omdat ze nog in de opname zitten."
+				]
+			},
+			{
+				"id": "map",
+				"title": "De omrekentabel",
+				"body": [
+					"Tussen de twee klokken zit een klein bestand met de naam `timemap.ts`, dat de ene tijd omrekent naar de andere. Om te weten waar elke clip in de video terechtkomt, telt het op wat ervoor staat:",
+					{
+						"code": "for (const c of clips) {\n  outStarts.push(t)\n  t += (c.end - c.start) / c.speed\n}"
+					},
+					"Je kunt het twee dingen vragen. Om de video op 0:45 te tekenen, vraagt Grip welk moment van de opname daar speelt. Om een stuk ondertiteling te plaatsen, vraagt Grip het andersom: wanneer klinkt dit woord? Daarop kan het antwoord ‘nooit’ zijn, omdat je het hebt weggeknipt. Heb je een clip gedupliceerd, dan zijn het meerdere plekken, en laat elke kopie zijn ondertiteling, zijn klikeffecten, zijn toetsen en je tekening zien.",
+					"De preview en de export vragen het allebei aan dit bestand. De ondertiteling, het `.srt`-bestand, het geluid, de tijdlijn en een AI-agent die je video voor je bewerkt, doen dat ook. Bovenaan staat een opmerking voor wie om middernacht een slim idee krijgt: ‘Bouw deze omrekening nooit ergens anders na.’"
+				]
+			},
+			{
+				"id": "edges",
+				"title": "Vlak naast een knip",
+				"body": [
+					"Bij klikken bleek ‘nooit’ niet te kloppen. Als je klikt, kan Grip een klein effect laten zien dat ongeveer een halve seconde duurt. Stel, je knipt het stuk weg waarin je de knop zocht, en die knip eindigt een oogwenk na de klik. Het moment van de klik was dan weg, dus het effect ook, en in de video ging er zomaar een pagina open.",
+					"Sinds november speelt de rest van het effect door in het beeld dat meteen na de knip komt. Een toets waarop je drukte, doet dat ook.",
+					"Voor woorden geldt een andere regel. Gaat een knip midden door een woord, dan staat het alleen in de ondertiteling als je er meer dan de helft van hoort. En knip je een ‘eh’ uit een zin, dan blijft de regel één geheel.",
+					"Snel moet het ook nog zijn. Terwijl je aan de rand van een clip sleept, krijgt alles op de tijdlijn bij elk frame een nieuwe plek. Dus gaat de tabel de clips niet een voor een langs. Hij kijkt in het midden van de lijst, bepaalt in welke helft het antwoord zit, en doet dat nog eens tot hij er is. Zo zou je ook een naam opzoeken in een telefoonboek."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Hoe we het testen",
+				"body": [
+					"Eén test doet 200 rondes waarin die willekeurig knipt, clips verwijdert en de snelheid verandert. Na elke ronde kiest de test drie momenten in elk stuk ondertiteling en vraagt de tabel wat daar speelt. Dat moet het woord zijn dat er staat.",
+					"Voor het geluid hakken we een opname met honderd korte piepjes in 300 clips. Elk piepje moet klinken binnen twee milliseconden van waar de tabel het neerzet.",
+					"Er is ook een verzonnen project van twee uur lang, met 500 clips, 300 zooms en ongeveer 20.000 woorden. Kost het 40 milliseconden of meer om alle plekken daarvan opnieuw uit te rekenen, dan faalt de test."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Waar het nog misgaat",
+				"body": [
+					"Achtergrondmuziek gebruikt de omrekentabel niet. Een nummer hoort bij de video, dus het speelt door terwijl jij het beeld eronder knipt. Heb je een beat gelijkgelegd met een klik, dan schuift een knip daarvoor de klik op, en blijft de beat waar hij was."
+				]
+			}
+		],
+		"related": [
+			"features/keyboard-timeline",
+			"features/captions",
+			"glossary/ripple-delete",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"why-the-export-is-done-early": {
+		"title": "Waarom je export begint voordat je op Exporteer drukt",
+		"description": "Grip maakt je video in stukken van twee seconden terwijl je bewerkt, en gebruikt opnieuw wat nog klopt. Hoe Grip dat weet, en wanneer alles over moet.",
+		"lede": "Een minuut 4K-video met 60 frames per seconde bestaat uit 3.600 beelden. In onze tests verwerkt de video-encoder van een Mac er ongeveer 80 per seconde. Dat is 45 seconden naar een voortgangsbalk kijken, voor elke minuut van een video waarvan je dacht dat hij af was. Hangt je Mac aan de lader, dan begint Grip dus al terwijl je nog bewerkt.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "work",
+				"title": "Waar je op wacht",
+				"body": [
+					"Om een video te exporteren tekent Grip er elk frame van, met de wallpaper, de zoom, de cursor en de ondertiteling. Elk frame gaat dan naar de encoder, het deel van de chip in je Mac dat van beelden H.264 of HEVC maakt.",
+					"We hebben geprobeerd meerdere encoders naast elkaar te laten draaien. Een of vier, in 4K bleef het totaal steken op ongeveer 80 frames per seconde, want ze delen dezelfde hardware. Veel korter konden we het werk niet maken. Wat we wel konden, was eerder beginnen."
+				]
+			},
+			{
+				"id": "pieces",
+				"title": "Stukken van twee seconden",
+				"body": [
+					"Verander één woord ondertiteling in een video van tien minuten, en bijna alles is nog hetzelfde. Dan wil je de oude export houden en alleen het veranderde stuk omwisselen. Maar de meeste frames in een video zijn opgeslagen als ‘zoals het frame hiernaast, behalve hier’, en sommige leunen op frames aan beide kanten. Die heten [B-frames](glossary/b-frame). Til je er een stuk tussenuit, dan kan het de frames kwijtraken waarop het leunt.",
+					"Dus maakt Grip de video in stukken van twee seconden. Elk stuk begint met een frame dat in zijn geheel is opgeslagen, en niets erin leunt op een frame erbuiten. Stukken die af zijn, gaan achter elkaar het eindbestand in, byte voor byte gekopieerd."
+				]
+			},
+			{
+				"id": "name",
+				"title": "Hoe Grip weet dat een stuk nog goed is",
+				"body": [
+					"We hadden je bewerkingen kunnen bijhouden: je hebt een zoom verplaatst, dus deze drie stukken zijn verouderd. Maar vergeet één geval, en iemand exporteert een video met de ondertiteling van vorige week erin.",
+					"In plaats daarvan noemt Grip een stuk naar wat je erin ziet. Voor elk frame van het stuk schrijft Grip alles op wat er getekend gaat worden: welk moment van de opname, waar het beeld op is ingezoomd, welke woorden er staan. Daar komen de instellingen van de encoder bij, en de bestanden waaruit wordt gelezen. Van dat alles maakt Grip een korte vingerafdruk, een SHA-256-hash.",
+					{
+						"code": "for (let i = from; i < to; i++) {\n  const { t, ...scene } = sceneAt(p, i / fps)\n  parts.push(JSON.stringify([scene, motionAt(p, i / fps) ?? 0], steady))\n}"
+					},
+					"`sceneAt` zegt hoe een frame eruitziet. De `t` die eruit komt, is het moment waarop dat frame in de video speelt, en die halen we er expres af. Knip de eerste twee seconden weg, en elk later stuk speelt twee seconden eerder, maar laat dezelfde beelden zien. De naam is niet veranderd, dus Grip gebruikt het opnieuw.",
+					"Verander de marge om het venster, en elk frame ziet er anders uit. Dan is elke naam nieuw, en wordt alles opnieuw gemaakt."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Wanneer het gebeurt",
+				"body": [
+					"Het werk begint drie seconden nadat je laatste wijziging is opgeslagen, in een venster dat je nooit ziet. Het gebruikt de instellingen van je laatste export. Was dat een GIF, of zat er een groottelimiet op, dan maakt Grip de versie die een link zou gebruiken.",
+					"Het gaat opzij als je opneemt, exporteert of de preview afspeelt. Het stopt ook als je Mac op de batterij werkt of heet wordt. De stukken die af zijn, blijven op de schijf staan.",
+					"Druk je op ‘Exporteer’, dan zoekt Grip de naam van elk stuk op, pakt de stukken die er al zijn en maakt de rest. Het geluid is niet zo opgedeeld. Verander er iets aan, en al het geluid wordt opnieuw gemaakt. Dat gaat ongeveer 90 keer zo snel als het afspeelt, dus een video van tien minuten heeft er zo’n zeven seconden voor nodig."
+				]
+			},
+			{
+				"id": "warm",
+				"title": "De stukken die er slechter uitzagen",
+				"body": [
+					"Toen we stukken aan elkaar zetten, zagen de stukken die na een bewerking waren gemaakt er slechter uit dan de rest. Hoeveel detail een encoder aan een frame besteedt, hangt deels af van wat hij tot dan toe heeft gezien. Die van ons was midden in een video aangezet en had nog niets gezien. Hij besteedde te weinig, en dat ging 14 seconden zo door.",
+					"Nu krijgt hij een aanloop. Voordat de encoder een stuk uit het midden maakt, krijgt hij de acht seconden die ervoor zitten, en dat deel gooien we weg. We vergelijken het resultaat met een video die in één keer is gemaakt, met VMAF, een score van 0 tot 100 voor hoeveel een video op zijn origineel lijkt. De twee schelen hooguit 0,05."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Wanneer alles toch over moet",
+				"body": [
+					"De stukken liggen op een vast raster, om de twee seconden een, vanaf het begin van de video. Knip je 1,3 seconde weg, dan komt alles na de knip tussen de lijnen terecht, en worden al die stukken opnieuw gemaakt. Een nieuw raster bij elke clip zou dat oplossen. Dat hebben we nog niet gedaan.",
+					"Een GIF begint bij nul als je op ‘Exporteer’ drukt, en een video met een [groottelimiet](features/file-size) ook.",
+					"De stukken nemen ook plek in. Grip bewaart er tot 20 GB van, gooit weg wat het langst niet is gebruikt, en maakt er geen meer bij als er op je schijf nog maar 20 GB vrij is. Een nieuwe versie van Grip begint zonder stukken, want die tekent een frame misschien net anders."
+				]
+			}
+		],
+		"related": [
+			"glossary/b-frame",
+			"features/every-format",
+			"features/file-size",
+			"blog/one-time-map"
+		]
+	},
+	"why-screen-recordings-look-washed-out": {
+		"title": "Waarom schermopnames er flets uitzien",
+		"description": "We volgen één grijs van het scherm naar het bestand naar een website, en vinden het label dat het lichter maakt. Met de fix uit november die we terugdraaiden.",
+		"lede": "Zet je app en een opname ervan naast elkaar. Het grijs in de zijbalk is lichter in de video. Zwart is nog zwart, wit is nog wit, en alles ertussenin ziet eruit alsof het een keer te vaak is gewassen. Terwijl niemand aan de kleur heeft gezeten.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "label",
+				"title": "Een getal en een label",
+				"body": [
+					"Een grijze pixel is opgeslagen als een getal. Neem 128, ongeveer halverwege tussen zwart op 0 en wit op 255.",
+					"Het getal alleen zegt niet hoe licht de pixel moet zijn. Dat hangt af van een curve, en daar bestaan er meerdere van. Apps op je scherm gebruiken meestal een curve die sRGB heet. Video heeft een eigen curve, uit een standaard met de naam BT.709. Dus zit er op een videobestand een label dat zegt voor welke curve de getallen zijn gemaakt.",
+					"Bij zwart en bij wit komen de curves samen, en daartussen niet. Plak het verkeerde label op een video, en de speler maakt elk grijs een beetje lichter of donkerder dan het was. Worden ze allemaal lichter, dan ziet het er flets uit."
+				]
+			},
+			{
+				"id": "capture",
+				"title": "Het verkeerde label aan het begin",
+				"body": [
+					"Op een Mac komt het beeld van je scherm uit ScreenCaptureKit van Apple. Dat geeft ons de goede getallen met het verkeerde label. Jouw 128 komt aan als 128, met BT.709 erop. Sla je dat zo op, dan gelooft QuickTime het label en laat het 139 zien.",
+					"Dus verandert Grip het label op elk frame in sRGB voordat het frame wordt opgeslagen. De getallen blijven zoals ze zijn.",
+					"Opnames van voor die fix hebben het oude label nog, en we gaan niet achteraf je bestanden veranderen. Speel je er zo een af in Grip, dan gaat elke pixel op de grafische chip hier doorheen:",
+					{
+						"code": "let linear = select(pow((s + 0.055) / 1.055, vec3f(2.4)), s / 12.92, s <= vec3f(0.04045));\nreturn pow(linear, vec3f(1.0 / 1.961));"
+					},
+					"De eerste regel haalt de curve van sRGB eraf. De tweede draait de curve terug waarmee macOS BT.709 laat zien, en dat is het getal tot de macht 1,961. Er gaat een 139 in, en er komt 128 uit."
+				]
+			},
+			{
+				"id": "export",
+				"title": "De fix die we terugdraaiden",
+				"body": [
+					"Als het eerlijke label werkte voor opnames, moest het ook werken voor exports. Op 2 november, in versie 0.28.1, plakten we daar ook sRGB op. In de release notes stond ‘Kleuren blijven precies zoals ze zijn, en zien er in QuickTime niet meer flets uit.’ In QuickTime klopte dat.",
+					"Toen werden donkere delen van video’s op sommige websites zwart. Een site die je video aanneemt, maakt er meestal een eigen kopie van, en wil die kopie in BT.709. Zo’n site las ons label, zag sRGB, en rekende om. Een donker grijs van 17 kwam eruit als 7, en dat is bijna niets.",
+					"Een video heeft dit label op twee plekken, één keer in het bestand en één keer in de videostream zelf. We hadden alleen het label in het bestand veranderd. Het andere ook veranderen helpt niet, want sommige sites lezen dat en rekenen net zo goed om.",
+					"Dus sinds 0.44, van 19 november, zeggen onze exports op beide plekken BT.709, en zijn de getallen nog steeds die van je scherm. Strikt genomen is dat label fout. Het is ook het label waar websites van afblijven.",
+					"Dat heeft een prijs. QuickTime maakt de grijzen weer lichter, dus een 136 ziet eruit als 146, net als bij andere video’s van het web. Dat hadden we liever dan zwarte schaduwen. Een speler laat de video alleen lichter zien, en met je bestand is niets mis. Rekent een site hem om, dan is het donkere detail uit die kopie verdwenen."
+				]
+			},
+			{
+				"id": "missing",
+				"title": "Als het label eraf valt",
+				"body": [
+					"Een clip kan ook door iets anders bleek worden. De clips in onze README maken we kleiner voordat we ze daar neerzetten, en bij die stap valt het label eraf. Een browser die geen label op een video vindt, gokt op BT.709, dus onze donkere vensters zouden grijs worden, terwijl er met de originelen niets mis is. Het script dat ze maakt, plakt het label er weer op.",
+					"Worden je opnames pas bleek nadat ze door een andere tool zijn gegaan, kijk dan hier het eerst. Het label raakt makkelijk kwijt, en je krijgt geen waarschuwing."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Hoe we het testen",
+				"body": [
+					"Eén test maakt een grijs van 128 met het verkeerde label, zoals macOS het aanlevert, en neemt dat op. Het bestand moet 128 zeggen, en het moet sRGB zeggen.",
+					"Een andere exporteert drie kleuren: een grijs uit een oude opname, een grijs uit een nieuwe, en puur rood. Elke kleur moet terugkomen binnen drie stappen van waar die begon, met BT.709 op het label."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Wat er nog niet klopt",
+				"body": [
+					"Een export ziet er in QuickTime iets lichter uit dan in Grip. We kennen geen label dat daar klopt en ook op elke website veilig is.",
+					"Grip neemt ook op in sRGB, en veel Mac-schermen kunnen sterkere kleuren laten zien dan daarin passen. Dat grotere bereik heet [Display P3](glossary/display-p3). Heeft je app een heel felle accentkleur, dan spat die in een opname wat minder van het scherm. Screenshots houden hem zoals hij is."
+				]
+			}
+		],
+		"related": [
+			"glossary/display-p3",
+			"guides/youtube-export-settings",
+			"features/every-format"
+		]
+	}
+}

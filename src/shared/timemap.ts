@@ -43,9 +43,10 @@ export function toSource(m: TimeMap, out: number): number {
   return Math.min(c.start + (t - m.outStarts[i]) * c.speed, c.end)
 }
 
-/** Source seconds -> output seconds, or null when that moment is cut out. First occurrence wins.
- *  O(log n + clips holding src): every click, keystroke, and word of a 2-hour project goes through it. */
-export function toOutput(m: TimeMap, src: number): number | null {
+/** Every output time the source moment plays at, in output order: none when it is cut out, one per copy when the
+ *  clip that holds it was duplicated or pasted. O(log n + clips holding src): every click, keystroke, and point
+ *  of ink of a 2-hour project goes through it. */
+export function toOutputs(m: TimeMap, src: number): number[] {
   const { order, maxEnd } = indexOf(m)
   const n = m.clips.length
   let lo = 0
@@ -55,28 +56,40 @@ export function toOutput(m: TimeMap, src: number): number | null {
     if (m.clips[order[mid]].start <= src + EPS) lo = mid + 1
     else hi = mid
   }
-  let best = -1
+  const hits: number[] = []
   for (let k = lo - 1; k >= 0 && maxEnd[k] >= src - EPS; k--) {
     const i = order[k]
     const c = m.clips[i]
-    if ((best < 0 || i < best) && src >= c.start - EPS && (src < c.end - EPS || (i === n - 1 && src <= c.end + EPS))) best = i
+    if (src >= c.start - EPS && (src < c.end - EPS || (i === n - 1 && src <= c.end + EPS))) hits.push(i)
   }
-  return best < 0 ? null : m.outStarts[best] + (Math.max(src, m.clips[best].start) - m.clips[best].start) / m.clips[best].speed
+  return hits.sort((a, b) => a - b).map((i) => m.outStarts[i] + (Math.max(src, m.clips[i].start) - m.clips[i].start) / m.clips[i].speed)
 }
 
-/** toOutput, carrying a moment cut out over to the footage kept within `reach` source seconds after it:
+/** The first of toOutputs, or null when that moment is cut out: for what is in one place only, as the playhead is.
+ *  A timed item plays in every copy, so it takes toOutputs, carryToOutputs, or mapRange. */
+export const toOutput = (m: TimeMap, src: number): number | null => toOutputs(m, src)[0] ?? null
+
+/** toOutputs, carrying a moment cut out over to the footage kept within `reach` source seconds after it:
  *  `from` is where that footage starts playing, and `out` lies as far before it as the moment lay before
  *  that footage, so an animation the moment started plays on there as it did before the cut. A kept
- *  moment is its own `from`. Null when nothing within reach is kept. */
-export function carryToOutput(m: TimeMap, src: number, reach: number): { out: number; from: number } | null {
-  const at = toOutput(m, src)
-  if (at !== null) return { out: at, from: at }
-  const from = mapRange(m, src, src + reach)[0]?.[0]
-  return from === undefined ? null : { out: from - (toSource(m, from) - src) / speedAt(m, from), from }
+ *  moment is its own `from`. Footage that plays again shows it again: once each time the source goes back,
+ *  and for a carried moment only once what it started has ended. Empty when nothing within reach is kept. */
+export function carryToOutputs(m: TimeMap, src: number, reach: number): Array<{ out: number; from: number }> {
+  const plays: Array<{ out: number; from: number }> = []
+  let seen = Infinity // source second the footage has played to
+  for (const i of clipsOver(m, src, src + reach)) {
+    const c = m.clips[i]
+    const s = Math.max(src, c.start)
+    const from = m.outStarts[i] + (s - c.start) / c.speed
+    const last = plays.at(-1)
+    if (s < seen - EPS && (s - src < EPS || !last || from - last.out > reach)) plays.push({ out: from - (s - src) / c.speed, from })
+    seen = Math.min(src + reach, c.end)
+  }
+  return plays
 }
 
 /** Clip indices sorted by source start, with a running max of source ends: lets mapRange and
- *  toOutput visit only the clips that can hold a time, O(log n + hits) instead of O(n). Built once per map. */
+ *  toOutputs visit only the clips that can hold a time, O(log n + hits) instead of O(n). Built once per map. */
 const sourceIndex = new WeakMap<TimeMap, { order: number[]; maxEnd: number[] }>()
 function indexOf(m: TimeMap) {
   let ix = sourceIndex.get(m)
@@ -89,9 +102,8 @@ function indexOf(m: TimeMap) {
   return ix
 }
 
-/** A source range -> the output ranges that survive cuts, in output order. A split that removes
- *  nothing (consecutive clips continuing the same source) does not break a range in two. */
-export function mapRange(m: TimeMap, start: number, end: number): Array<[number, number]> {
+/** Indices of the clips that play part of source range start..end, in output order. */
+function clipsOver(m: TimeMap, start: number, end: number): number[] {
   const { order, maxEnd } = indexOf(m)
   let lo = 0
   let hi = order.length // first k with clips[order[k]].start >= end
@@ -101,14 +113,22 @@ export function mapRange(m: TimeMap, start: number, end: number): Array<[number,
     else hi = mid
   }
   const hits: number[] = []
-  for (let k = lo - 1; k >= 0 && maxEnd[k] > start; k--) if (m.clips[order[k]].end > start) hits.push(order[k])
+  for (let k = lo - 1; k >= 0 && maxEnd[k] > start; k--) {
+    const c = m.clips[order[k]]
+    if (Math.min(end, c.end) - Math.max(start, c.start) > EPS) hits.push(order[k])
+  }
+  return hits.sort((a, b) => a - b)
+}
+
+/** A source range -> the output ranges that survive cuts, in output order. A split that removes
+ *  nothing (consecutive clips continuing the same source) does not break a range in two. */
+export function mapRange(m: TimeMap, start: number, end: number): Array<[number, number]> {
   const out: Array<[number, number]> = []
   let prev = -1
-  for (const i of hits.sort((a, b) => a - b)) {
+  for (const i of clipsOver(m, start, end)) {
     const c = m.clips[i]
     const s = Math.max(start, c.start)
     const e = Math.min(end, c.end)
-    if (e - s <= EPS) continue
     const b = m.outStarts[i] + (e - c.start) / c.speed
     if (i > 0 && prev === i - 1 && s === c.start && Math.abs(m.clips[prev].end - s) < EPS) out[out.length - 1][1] = b
     else out.push([m.outStarts[i] + (s - c.start) / c.speed, b])

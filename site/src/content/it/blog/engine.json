@@ -1,0 +1,295 @@
+{
+	"how-a-take-survives-a-power-cut": {
+		"title": "Come una registrazione sopravvive a un blackout",
+		"description": "Perché un file video non si apre dopo un crash, come Grip ci gira intorno scrivendo un piccolo indice ogni secondo, e cosa non siamo riusciti a testare.",
+		"lede": "Salta la corrente, e il Mac se ne va con lei. Stavi registrando da un’ora. Quando torna, sul disco c’è un file, ed è grosso, quindi l’ora dev’essere lì dentro. Fai doppio clic, e il player non lo apre. Le immagini stanno bene. Manca l’elenco che dice dov’è ogni cosa.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "list",
+				"title": "L’elenco in fondo",
+				"body": [
+					"Un file MP4 ha due parti. Una sono i dati, una lunga fila di immagini o di suoni compressi. L’altra è un elenco di quello che c’è nei dati: il fotogramma 1 comincia a questo byte ed è lungo così, il fotogramma 2 comincia laggiù. Lo standard chiama quell’elenco box `moov`. Senza, un player non sa dove finisce un fotogramma e dove comincia il prossimo.",
+					"Tutto l’elenco lo conosci solo quando hai l’ultimo fotogramma. Quindi di solito si scrive quando fermi la registrazione. Se il Mac muore prima, non lo scrive più nessuno, e ti resta un’ora di buon video che niente riesce a leggere."
+				]
+			},
+			{
+				"id": "fragments",
+				"title": "Un elenco breve ogni secondo",
+				"body": [
+					"Lo standard MP4 ha un modo per girarci intorno, i frammenti. Scrivi un pezzetto di video e un elenco breve per quel pezzetto, poi il pezzetto dopo con il suo elenco. Se si ferma tutto, i pezzetti che hanno già il loro elenco si possono ancora riprodurre.",
+					"A scrivere i nostri file è `AVAssetWriter` di Apple, e se glielo chiedi lo fa. Noi gli chiediamo un elenco ogni secondo:",
+					{
+						"code": "/// Seconds between movie fragments: the most a crash can lose.\nconst FRAGMENT_SECS: f64 = 1.0;\n\nw.setMovieFragmentInterval(CMTime::with_seconds(FRAGMENT_SECS, 600));"
+					},
+					"Lo schermo, la webcam, il microfono e l’audio del Mac hanno un file ciascuno, tutti scritti così. Avremmo potuto fare ogni volta un nuovo file piccolo. Ma tre ore di registrazione sarebbero decine di migliaia di file, lenti da copiare e da mettere in un backup.",
+					"Con il mouse e i tasti è più facile. Vanno in un file di testo, una riga per ogni cosa che fai, e il file si aggiorna quattro volte al secondo. Se l’ultima riga è strappata a metà, Grip la salta."
+				]
+			},
+			{
+				"id": "still",
+				"title": "Quando non si muove niente",
+				"body": [
+					"macOS manda una nuova immagine solo quando sullo schermo cambia qualcosa. Parla per dieci minuti sulla stessa slide, e di nuovo da scrivere non c’è niente. Dopo un crash il video finirebbe all’ultima cosa che si è mossa, dieci minuti prima della tua voce.",
+					"Quindi, finché lo schermo è fermo, Grip riscrive l’ultima immagine ogni mezzo secondo. Il file continua a crescere, ed è lungo quanto deve."
+				]
+			},
+			{
+				"id": "launch",
+				"title": "Cosa succede quando riapri Grip",
+				"body": [
+					"Una registrazione che finisce come si deve riceve un file che si chiama `project.json`. All’avvio, Grip cerca le registrazioni che hanno il video o l’audio ma non quel file. Sono quelle interrotte.",
+					"Legge ogni file dall’inizio finché non trova qualcosa di strappato, e lo taglia all’ultimo fotogramma intero. Se l’ultimo elenco indica un punto oltre la fine del file, il lettore di Apple rifiuta tutto, e un secondo strappato si porta via l’ora intera.",
+					"Poi Grip copia i fotogrammi in un normale MP4 con un solo elenco completo. Non si comprime niente una seconda volta, quindi l’immagine è esattamente quella che hai registrato. Il file strappato si sostituisce solo quando la copia è riuscita. Se il Mac muore anche durante la riparazione, al prossimo avvio si ricomincia.",
+					"Dopo, la registrazione si apre nell’editor con una riga che dice “Grip ha recuperato questa registrazione dopo una chiusura imprevista”."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Come lo testiamo",
+				"body": [
+					"Un test avvia una registrazione in un secondo processo, gli lascia circa tre secondi e mezzo, e lo uccide con `kill -9`. Il processo non ha modo di mettere in ordine. Quello che resta si deve poter riprodurre, e di quei secondi ne devono restare almeno due.",
+					"Un altro test strappa i file apposta. Prende una registrazione interrotta e la taglia ancora: sul bordo di ogni box del file, nove byte più in là, a metà strada, e in mezzo a un fotogramma. Dopo ogni taglio fa partire la riparazione e conta. I fotogrammi interi devono esserci tutti, e nessun altro.",
+					"Il montaggio ha un test tutto suo. Uno script salva un progetto di continuo, e noi lo uccidiamo in un momento a caso, cento volte. Il file sul disco deve essere la versione vecchia o quella nuova, mai un miscuglio. Funziona perché Grip scrive la versione nuova in un file a parte, se la fa confermare dal disco con `F_FULLFSYNC`, e solo allora scambia i due."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Cosa non può promettere",
+				"body": [
+					"In un test, la spina non l’abbiamo mai staccata. Quando muore solo Grip, macOS è ancora in piedi, e finisce di scrivere quello che Grip gli ha passato. Quando va via la corrente, non lo fa nessuno. A portare il video sul disco ci pensa `AVAssetWriter`, e non abbiamo misurato quanto può restare indietro. Quindi “circa un secondo” è quello che sappiamo per un crash. Dopo un blackout la stessa riparazione lavora su quello che è arrivato sul disco, e può mancarti di più.",
+					"Anche l’inizio è un punto debole. Finché non c’è il primo elenco, non c’è niente da riparare.",
+					"E quanto sono fitti i pixel del tuo schermo, Grip se lo segna quando fermi, quindi in una registrazione interrotta quel dato non c’è. La riparazione dà per buono il tuo schermo principale. Se ne hai registrato uno di un altro tipo, lo zoom automatico può sbagliare a valutare quanto è grande il testo, e forse ti conviene mettere quegli zoom a mano.",
+					"Tutto questo sta su un disco solo. Se è il disco a morire, non possiamo aiutarti."
+				]
+			}
+		],
+		"related": [
+			"features/safe-takes",
+			"use/record-a-lesson",
+			"blog/one-time-map"
+		]
+	},
+	"one-time-map": {
+		"title": "Una sola mappa del tempo, e i sottotitoli stanno al passo",
+		"metaTitle": "Una mappa del tempo per sottotitoli in sincrono",
+		"description": "Dopo un taglio i sottotitoli vanno fuori sincrono, se ogni parte di un editor fa i conti per sé. In Grip chiedono tutti a un piccolo file. Funziona così.",
+		"lede": "Togli dieci secondi dal mezzo, e il video è migliore. Poi i sottotitoli dopo il taglio arrivano con dieci secondi di ritardo, sotto la frase sbagliata. Lo zoom che avevi messo sul pulsante Salva ora mostra un angolo vuoto della pagina. Stanno tutti ancora dov’erano prima del taglio.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "L’editor di Grip con una breve demo aperta. Nella trascrizione sono barrati due um e un ah. Sulla timeline ci sono quattro clip, con un segnalino arancione a forbice su ognuno dei tre tagli, due zoom sopra le clip, e i tasti e le parole nelle righe sotto.",
+			"caption": "Tre tagli, quattro clip. Gli zoom, i tasti e le parole si sono spostati tutti per chiudere i vuoti."
+		},
+		"sections": [
+			{
+				"id": "clocks",
+				"title": "Due orologi",
+				"body": [
+					"Un video montato ha due orologi. Hai detto “clicca Salva” a un minuto e mezzo dall’inizio della registrazione, e sarà vero per sempre. Ma se prima di quel punto tagli dieci secondi, chi guarda lo sente a 1:20. Se poi l’inizio va a velocità doppia, lo sente ancora prima.",
+					"Quindi tutto deve passare dall’orologio della registrazione a quello del video: i sottotitoli, gli zoom, i tasti sullo schermo, la tua voce. Negli editor come il nostro, di solito ognuno fa i conti per sé e si alleva il suo bug. Il file dei sottotitoli si dimentica dei tagli. Il microfono scivola via dalle immagini, quando i tagli sono tanti. Gli zoom si spostano quando una clip si allunga."
+				]
+			},
+			{
+				"id": "recording",
+				"title": "Tutto resta sull’ora della registrazione",
+				"body": [
+					"In Grip, niente di quello che aggiungi sa quando passa nel video. Uno zoom è salvato come “da 1:29 a 1:33 della registrazione”. Vale anche per ogni parola della trascrizione, ogni area sfocata, ogni clic e ogni tasto che hai premuto. Perfino la testina si salva così.",
+					"Quando tagli, non cambia nessuno di loro. Cambia un elenco di clip, i pezzi che hai tenuto. Ognuna ha un inizio e una fine nella registrazione, e una velocità. Nell’immagine in alto sono quattro, e le parole barrate sono ancora nella trascrizione perché sono ancora nella registrazione."
+				]
+			},
+			{
+				"id": "map",
+				"title": "La mappa",
+				"body": [
+					"Tra i due orologi c’è un piccolo file che si chiama `timemap.ts`. Per sapere in che punto del video cade ogni clip, somma quelle che vengono prima:",
+					{
+						"code": "for (const c of clips) {\n  outStarts.push(t)\n  t += (c.end - c.start) / c.speed\n}"
+					},
+					"Gli puoi chiedere due cose. Per disegnare il video a 0:45, Grip chiede quale momento della registrazione passa di lì. Per mettere un sottotitolo chiede il contrario: quando si sente questa parola? La risposta può essere “mai”, perché l’hai tagliata. Se hai duplicato una clip, i punti sono più di uno, e ogni copia mostra i suoi sottotitoli, i suoi effetti clic, i suoi tasti e quello che hai disegnato.",
+					"Lo chiedono a questo file sia l’anteprima sia l’esportazione. E anche i sottotitoli, il file `.srt`, l’audio, la timeline, e un agente AI che monta il video per te. In cima c’è un commento per chi ha un’idea geniale a mezzanotte: “Non riscrivere mai questa mappa da un’altra parte”."
+				]
+			},
+			{
+				"id": "edges",
+				"title": "Accanto a un taglio",
+				"body": [
+					"Per i clic, “mai” si è rivelata la risposta sbagliata. Quando clicchi, Grip può mostrare un piccolo effetto che dura circa mezzo secondo. Metti che tagli la parte in cui cercavi il pulsante, e che il taglio finisca un battito di ciglia dopo il clic. Il momento del clic non c’era più, quindi non c’era più nemmeno il suo effetto, e nel video una pagina si apriva da sola.",
+					"Da novembre, quello che resta dell’effetto continua sulle immagini subito dopo il taglio. Con un tasto che hai premuto succede lo stesso.",
+					"Per le parole ci vuole un’altra regola. Se un taglio ne attraversa una, il sottotitolo la mostra solo quando se ne sente più della metà. E quando togli un “ehm” da una frase, la riga resta tutta d’un pezzo.",
+					"La mappa deve anche essere veloce. Mentre trascini il bordo di una clip, a ogni fotogramma tutto quello che c’è sulla timeline cambia posto. Quindi non passa le clip una per una. Guarda a metà dell’elenco, decide da quale parte sta la risposta, e ricomincia da lì finché non la trova. È come cercheresti un nome in un elenco telefonico."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Come lo testiamo",
+				"body": [
+					"Un test fa 200 giri di tagli, eliminazioni e cambi di velocità, tutti a caso. Dopo ogni giro prende tre momenti dentro ogni sottotitolo e chiede alla mappa cosa si sente lì. Deve essere la parola del sottotitolo.",
+					"Per l’audio, facciamo a pezzi una registrazione con dentro cento brevi bip, fino ad avere 300 clip. Ogni bip deve uscire a non più di due millisecondi da dove lo mette la mappa.",
+					"C’è anche un progetto inventato che dura due ore, con 500 clip, 300 zoom e circa 20.000 parole. Se per ricalcolare tutti i suoi punti ci vogliono 40 millisecondi o più, il test fallisce."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Dove sbaglia ancora",
+				"body": [
+					"La musica di sottofondo non usa la mappa. Una canzone appartiene al video, quindi va avanti anche se sotto tagli le immagini. Se hai allineato una battuta con un clic, un taglio prima di quel punto sposta il clic e lascia la battuta dov’era."
+				]
+			}
+		],
+		"related": [
+			"features/keyboard-timeline",
+			"features/captions",
+			"glossary/ripple-delete",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"why-the-export-is-done-early": {
+		"title": "Perché l’esportazione parte prima che premi Esporta",
+		"description": "Grip codifica il video a pezzi di due secondi mentre monti, e riusa quelli che vanno ancora bene. Come li riconosce, e quando deve ricominciare da capo.",
+		"lede": "Un minuto di video in 4K a 60 fotogrammi al secondo sono 3.600 immagini. Nei nostri test, l’encoder video di un Mac ne smaltisce circa 80 al secondo. Sono 45 secondi a guardare una barra che avanza, per ogni minuto di un video che credevi finito. Quindi, quando il Mac è attaccato alla corrente, Grip comincia mentre stai ancora montando.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "work",
+				"title": "Cosa stai aspettando",
+				"body": [
+					"Per esportare un video, Grip ne disegna ogni fotogramma, con il wallpaper, lo zoom, il cursore e i sottotitoli. Poi ogni fotogramma va all’encoder, la parte del chip del Mac che trasforma le immagini in H.264 o HEVC.",
+					"Abbiamo provato a far lavorare più encoder fianco a fianco. Con uno o con quattro, il totale restava intorno agli 80 fotogrammi al secondo in 4K, perché si dividono lo stesso hardware. Accorciare di molto il lavoro non si poteva. Si poteva cominciare prima."
+				]
+			},
+			{
+				"id": "pieces",
+				"title": "Pezzi da due secondi",
+				"body": [
+					"Cambia un sottotitolo in un video di dieci minuti, e quasi tutto è uguale a prima. Verrebbe da tenere la vecchia esportazione e sostituire solo la parte cambiata. Ma in un video quasi tutti i fotogrammi sono salvati come “uguale a quello accanto a me, tranne qui”, e alcuni si appoggiano a fotogrammi da tutte e due le parti. Si chiamano [B-frame](glossary/b-frame). Togli un tratto dal mezzo, e può perdere i fotogrammi a cui si appoggia.",
+					"Quindi Grip fa il video a pezzi di due secondi. Ogni pezzo comincia con un fotogramma salvato per intero, e lì dentro niente si appoggia a un fotogramma che sta fuori. I pezzi finiti entrano nel file finale uno dopo l’altro, copiati byte per byte."
+				]
+			},
+			{
+				"id": "name",
+				"title": "Come sa che un pezzo va ancora bene",
+				"body": [
+					"Avremmo potuto tenere il conto delle tue modifiche: hai spostato uno zoom, quindi questi tre pezzi sono scaduti. Ma basta dimenticarsi un caso, e qualcuno esporta un video con dentro il sottotitolo della settimana scorsa.",
+					"Invece un pezzo prende il nome da quello che ci si vede. Per ognuno dei suoi fotogrammi, Grip scrive tutto quello che andrà disegnato: quale momento della registrazione, dov’è l’inquadratura, quali parole ci sono sullo schermo. Ci aggiunge le impostazioni dell’encoder e i file da cui legge, e di tutto questo fa una breve impronta, un hash SHA-256.",
+					{
+						"code": "for (let i = from; i < to; i++) {\n  const { t, ...scene } = sceneAt(p, i / fps)\n  parts.push(JSON.stringify([scene, motionAt(p, i / fps) ?? 0], steady))\n}"
+					},
+					"`sceneAt` dice com’è fatto un fotogramma. La `t` che restituisce è il momento in cui quel fotogramma passa nel video, e noi la togliamo apposta. Taglia i primi due secondi, e tutti i pezzi dopo passano due secondi prima ma mostrano le stesse immagini. Il nome non è cambiato, quindi Grip li riusa.",
+					"Cambia il margine intorno alla finestra, e ogni fotogramma è diverso. Allora sono nuovi tutti i nomi, e si rifà tutto."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Quando lavora",
+				"body": [
+					"Il lavoro comincia tre secondi dopo il salvataggio della tua ultima modifica, in una finestra che non vedi mai. Usa le impostazioni della tua ultima esportazione. Se era una GIF, o aveva una dimensione massima, prepara la versione che andrebbe in un link.",
+					"Si fa da parte quando registri, esporti o riproduci l’anteprima. Si ferma anche quando il Mac va a batteria o scalda. I pezzi già fatti restano sul disco.",
+					"Quando premi Esporta, Grip cerca il nome di ogni pezzo, prende quelli che ha e codifica gli altri. L’audio non è diviso così. Se ne cambi una parte, si rifà tutto. Va circa 90 volte più in fretta di quanto dura, quindi per un video di dieci minuti bastano circa sette secondi."
+				]
+			},
+			{
+				"id": "warm",
+				"title": "I pezzi che venivano peggio",
+				"body": [
+					"Quando mettevamo insieme i pezzi, quelli fatti dopo una modifica venivano peggio degli altri. Un encoder decide quanto dettaglio spendere su un fotogramma anche in base a quello che ha visto fino a lì. Il nostro si era acceso a metà di un video e non aveva visto niente. Spendeva troppo poco, e andava avanti così per 14 secondi.",
+					"Ora prende la rincorsa. Prima di fare un pezzo a metà del video, l’encoder riceve gli otto secondi che lo precedono, e quella parte la buttiamo via. Poi confrontiamo il risultato con un video fatto tutto d’un fiato, usando VMAF, un punteggio da 0 a 100 che dice quanto un video somiglia all’originale. Tra i due la differenza è di 0,05 punti al massimo."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Quando ricomincia comunque da capo",
+				"body": [
+					"I pezzi stanno su una griglia fissa, uno ogni due secondi dall’inizio del video. Se tagli 1,3 secondi, tutto quello che viene dopo il taglio cade tra una riga e l’altra, e quei pezzi si rifanno tutti. Con una griglia nuova a ogni clip il problema sparirebbe. Non l’abbiamo ancora fatto.",
+					"Una GIF parte da zero quando premi Esporta, e lo stesso vale per un video con una [dimensione massima](features/file-size).",
+					"E i pezzi occupano spazio. Grip ne tiene fino a 20 GB, butta via quelli che non usa da più tempo, e smette di aggiungerne quando sul disco restano gli ultimi 20 GB. Una nuova versione di Grip comincia senza, perché potrebbe disegnare un fotogramma in modo diverso."
+				]
+			}
+		],
+		"related": [
+			"glossary/b-frame",
+			"features/every-format",
+			"features/file-size",
+			"blog/one-time-map"
+		]
+	},
+	"why-screen-recordings-look-washed-out": {
+		"title": "Perché le registrazioni dello schermo sembrano sbiadite",
+		"metaTitle": "Perché i video dello schermo sembrano sbiaditi",
+		"description": "Seguiamo un grigio dallo schermo al file a un sito, e troviamo l’etichetta che lo schiarisce. Con la correzione che a novembre abbiamo fatto e poi ritirato.",
+		"lede": "Metti fianco a fianco la tua app e una sua registrazione. Nel video il grigio della barra laterale è più chiaro. Il nero è ancora nero, il bianco è ancora bianco, e tutto quello che sta in mezzo sembra passato in lavatrice una volta di troppo. Eppure il colore non l’ha toccato nessuno.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "label",
+				"title": "Un numero e un’etichetta",
+				"body": [
+					"Un pixel grigio è salvato come un numero. Prendi 128, più o meno a metà strada tra il nero, che è 0, e il bianco, che è 255.",
+					"Il numero da solo non dice quanto deve essere luminoso il pixel. Dipende da una curva, e di curve ce n’è più di una. Le app sul tuo schermo usano quasi sempre quella che si chiama sRGB. Il video ha la sua, che viene da uno standard chiamato BT.709. Quindi un file video porta un’etichetta che dice per quale curva sono fatti i suoi numeri.",
+					"Le curve si incontrano nel nero e nel bianco, ma non in mezzo. Metti a un video l’etichetta sbagliata, e il player fa ogni grigio un po’ più chiaro o un po’ più scuro di com’era. Quando si schiariscono tutti, il video sembra sbiadito."
+				]
+			},
+			{
+				"id": "capture",
+				"title": "L’etichetta sbagliata in partenza",
+				"body": [
+					"Su un Mac, l’immagine dello schermo arriva da ScreenCaptureKit di Apple. Ci dà i numeri giusti con l’etichetta sbagliata. Il tuo 128 arriva come 128, segnato BT.709. Salvalo così, e QuickTime crede all’etichetta e mostra 139.",
+					"Quindi, prima di salvare un fotogramma, Grip ne cambia l’etichetta in sRGB. I numeri restano come sono.",
+					"Le registrazioni fatte prima di quella correzione hanno ancora la vecchia etichetta, e noi non torniamo indietro a cambiare i tuoi file. Quando ne riproduci una in Grip, sul chip grafico ogni pixel passa da qui:",
+					{
+						"code": "let linear = select(pow((s + 0.055) / 1.055, vec3f(2.4)), s / 12.92, s <= vec3f(0.04045));\nreturn pow(linear, vec3f(1.0 / 1.961));"
+					},
+					"La prima riga toglie la curva sRGB. La seconda annulla quella che macOS usa per mostrare BT.709, cioè il numero elevato alla potenza di 1,961. Entra un 139, ed esce un 128."
+				]
+			},
+			{
+				"id": "export",
+				"title": "La correzione che abbiamo ritirato",
+				"body": [
+					"Se l’etichetta onesta funzionava per le registrazioni, doveva funzionare anche per le esportazioni. Il 2 novembre, con la versione 0.28.1, abbiamo segnato come sRGB anche quelle. Le note di versione dicevano “i colori restano esatti e in QuickTime non sembrano più sbiaditi”. In QuickTime era vero.",
+					"Poi su certi siti le parti scure dei video sono diventate nere. Un sito che riceve il tuo video di solito se ne fa una copia, e quella copia la vuole in BT.709. Leggeva la nostra etichetta, vedeva sRGB, e convertiva. Un grigio scuro da 17 usciva come 7, cioè quasi niente.",
+					"In un video questa etichetta sta in due posti, una volta nel file e una volta dentro il flusso video. Noi avevamo cambiato solo quella nel file. Cambiare anche l’altra non serve, perché certi siti leggono quella e convertono lo stesso.",
+					"Quindi dalla 0.44, del 19 novembre, le nostre esportazioni dicono BT.709 in tutti e due i posti, e i numeri sono ancora quelli del tuo schermo. A rigore, quell’etichetta è sbagliata. È anche quella che i siti lasciano in pace.",
+					"Ha un prezzo. QuickTime schiarisce di nuovo i grigi, quindi un 136 sembra un 146, come succede con gli altri video del web. Tra questo e le ombre nere, abbiamo scelto questo. Un player si limita a mostrare il video più chiaro, e il tuo file sta ancora bene. Quando invece un sito lo converte, dalla sua copia i dettagli scuri spariscono."
+				]
+			},
+			{
+				"id": "missing",
+				"title": "Quando l’etichetta si stacca",
+				"body": [
+					"Una clip può impallidire anche per un altro motivo. Quelle del nostro README le rimpiccioliamo prima di metterle lì, e in quel passaggio l’etichetta si perde. Un browser che su un video non trova l’etichetta tira a indovinare e dice BT.709, quindi le nostre finestre scure diventerebbero grigie, con gli originali ancora a posto. Lo script che le prepara gliela riattacca.",
+					"Se le tue registrazioni sembrano pallide solo dopo essere passate da un altro strumento, controlla prima questo. L’etichetta si perde facilmente, e nessuno ti avvisa."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Come lo testiamo",
+				"body": [
+					"Un test fa un grigio da 128 con l’etichetta sbagliata, come lo consegna macOS, e lo registra. Il file deve dire 128, e deve dire sRGB.",
+					"Un altro esporta tre colori: un grigio di una vecchia registrazione, un grigio di una nuova, e un rosso puro. Ognuno deve tornare a non più di tre gradini da dov’era partito, con BT.709 sull’etichetta."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Cosa ancora non torna",
+				"body": [
+					"Un’esportazione in QuickTime sembra un po’ più chiara che in Grip. Un’etichetta che sia giusta lì e che non dia problemi su nessun sito, non la conosciamo.",
+					"Poi Grip registra in sRGB, e molti schermi dei Mac mostrano colori più forti di quelli che ci stanno in sRGB. Quella gamma più ampia si chiama [Display P3](glossary/display-p3). Se la tua app ha un colore molto acceso, nella registrazione perde un po’ di forza. Gli screenshot lo conservano."
+				]
+			}
+		],
+		"related": [
+			"glossary/display-p3",
+			"guides/youtube-export-settings",
+			"features/every-format"
+		]
+	}
+}

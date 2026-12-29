@@ -3,6 +3,7 @@
 // electron/export.ts imports this too.
 
 import type { Project } from '../../shared/project.ts'
+import { number, t } from '../../shared/i18n.ts'
 
 export type Format = 'mp4' | 'gif'
 export type Codec = 'h264' | 'hevc'
@@ -64,10 +65,13 @@ export interface ExportRequest {
   path?: string // absolute output path for 'file'; asked with a save dialog when absent
   dir?: string // absolute folder for 'file': saved there under the project's name without asking (asked when the folder is gone)
   quiet?: boolean // the asking window shows the outcome itself: no notification while it is open
-  private?: boolean // share: a private link (only the team, and people sent this exact link)
+  private?: boolean // share: a private link (only the team, and people sent this exact link); left out, as the project's last link is
 }
 
 export type JobState = 'queued' | 'running' | 'uploading' | 'done' | 'failed' | 'canceled'
+
+/** The step an export is on: an identity, in the English an agent reads. A window says it in its own words. */
+export type Phase = 'Waiting' | 'Starting' | 'Enhancing voice' | 'Rendering' | 'Fitting the size limit' | 'Measuring' | 'Finalizing' | 'Uploading' | 'Done'
 
 export interface JobInfo {
   id: string
@@ -78,7 +82,7 @@ export interface JobInfo {
   path: string // final output file
   state: JobState
   progress: number // 0..1; 1 only once the file is complete on disk
-  phase: string // human-readable step, e.g. "Rendering", "Finalizing"
+  phase: Phase
   error?: string
   url?: string // share link
   bytes?: number // final file size
@@ -95,7 +99,7 @@ export interface ExportIO {
   /** Write bytes at a file position; resolves once written (backpressure). */
   write(position: number, data: Uint8Array): Promise<void>
   /** 0..0.99 while encoding. The file is only complete (1) once the caller has closed it. */
-  progress(p: number, phase: string): void
+  progress(p: number, phase: Phase): void
 }
 
 /** No step of a healthy export takes this long: one frame, one audio chunk, finalizing. */
@@ -169,7 +173,10 @@ export function estimateBytes(duration: number, width: number, height: number, o
 
 export const even = (n: number) => Math.max(2, Math.round(n / 2) * 2)
 
-export const tooLong = (mb: number) => `This video is too long to fit under ${mb} MB. Trim it, or export without a size limit.`
+export const megabytes = (mb: number) => number(mb, { style: 'unit', unit: 'megabyte' })
+export const tooLong = (mb: number) => t('This video is too long to fit under {size}. Trim it, or export without a size limit.', { size: megabytes(mb) })
+/** What a pass does: the ones after the first refit the size. */
+export const passPhase = (pass: number): Phase => (pass === 1 ? 'Rendering' : 'Fitting the size limit')
 
 /** How an MP4 of `duration` output seconds fits under `limit` bytes (0 = no limit), from the encoder's
  *  size `base`. Gives up as little as it must, in order: none (the selected quality fits), a capped
@@ -204,8 +211,8 @@ export function formatBytes(n: number): string {
 }
 
 /** A project name as a macOS file name: keeps #, emoji, accents, and spaces; drops what the
- *  filesystem rejects or hides ("/", ":", control characters, a leading dot). */
-export function safeFileName(name: string): string {
+ *  filesystem rejects or hides ("/", ":", control characters, a leading dot). `untitled` when nothing is left. */
+export function safeFileName(name: string, untitled: string): string {
   const s = name
     .replace(/[/:\p{Cc}]/gu, '-')
     .replace(/^[.\s]+/, '')
@@ -218,7 +225,7 @@ export function safeFileName(name: string): string {
     if (bytes > 220) break
     out += ch
   }
-  return out.trim() || 'Untitled'
+  return out.trim() || untitled
 }
 
 /** "<base>.<ext>", or "<base> 2.<ext>", "<base> 3.<ext>"... when `taken(name)` says it exists. */

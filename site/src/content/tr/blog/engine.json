@@ -1,0 +1,293 @@
+{
+	"how-a-take-survives-a-power-cut": {
+		"title": "Bir kayıt elektrik kesintisinden nasıl sağ çıkar?",
+		"description": "Video dosyası çökmeden sonra neden açılmaz, Grip bunu aşmak için her saniye nasıl küçük bir liste yazıyor, neyi hâlâ test edemedik?",
+		"lede": "Elektrik gidiyor, Mac’in de onunla birlikte. Kaydın bir saatini doldurmuştun. Elektrik gelince diskte bir dosya buluyorsun, kocaman, demek ki o bir saat içinde. Çift tıklıyorsun, oynatıcı açmıyor. Görüntünün bir şeyi yok. Eksik olan, neyin nerede olduğunu söyleyen liste.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "list",
+				"title": "Sondaki liste",
+				"body": [
+					"Bir MP4 dosyası iki parçadan oluşur. Biri verinin kendisi, art arda dizilmiş sıkıştırılmış görüntüler ya da ses. Öteki de verinin içinde ne olduğunun listesi: 1. kare şu baytta başlıyor, şu kadar uzun, 2. kare şurada başlıyor. Standart bu listeye `moov` kutusu diyor. O olmadan oynatıcı bir karenin nerede bitip ötekinin nerede başladığını bilemez.",
+					"Listenin tamamını ancak son kare elindeyken bilirsin. O yüzden genelde liste, sen “Durdur” düğmesine basınca yazılır. Mac ondan önce giderse hiç yazılmaz, elinde hiçbir programın okuyamadığı bir saatlik sapasağlam video kalır."
+				]
+			},
+			{
+				"id": "fragments",
+				"title": "Her saniye kısa bir liste",
+				"body": [
+					"MP4 standardında bunun bir çaresi var, adı da fragment, yani parça. Biraz video yazarsın, ardından o parçanın kısa listesini, sonra bir sonraki parçayı ve onun listesini. Her şey birden durursa, listesi yazılmış bütün parçalar yine oynar.",
+					"Dosyalarımızı Apple’ın `AVAssetWriter` aracı yazıyor, istersen bunu da yapıyor. Biz her saniye bir liste istiyoruz:",
+					{
+						"code": "/// Seconds between movie fragments: the most a crash can lose.\nconst FRAGMENT_SECS: f64 = 1.0;\n\nw.setMovieFragmentInterval(CMTime::with_seconds(FRAGMENT_SECS, 600));"
+					},
+					"Ekranın, kameranın, mikrofonunun ve Mac’in kendi sesinin birer dosyası var, hepsi böyle yazılıyor. Bunun yerine her seferinde yeni, küçük bir dosya da açabilirdik. Ama üç saatlik kayıt on binlerce dosya ederdi, onları kopyalamak da yedeklemek de uzun sürüyor.",
+					"Fareyle klavyenin işi daha kolay. Onlar bir metin dosyasına gidiyor, yaptığın her şey için bir satır, dosya da saniyede dört kez güncelleniyor. Son satır ortasından yırtılmışsa Grip onu atlıyor."
+				]
+			},
+			{
+				"id": "still",
+				"title": "Hiçbir şey kıpırdamayınca",
+				"body": [
+					"macOS ancak ekranda bir şey değişince yeni bir görüntü gönderiyor. Tek bir slaytın üzerinde on dakika konuşursan yazılacak yeni bir şey çıkmaz. Çökmeden sonra video en son kıpırdayan şeyde biterdi, sesinden on dakika önce.",
+					"O yüzden ekran dururken Grip son görüntüyü yarım saniyede bir yeniden yazıyor. Dosya büyümeye devam ediyor, süresi de olması gerektiği kadar oluyor."
+				]
+			},
+			{
+				"id": "launch",
+				"title": "Grip’i yeniden açınca ne oluyor?",
+				"body": [
+					"Normal biten bir kayda `project.json` adlı bir dosya eklenir. Grip açılırken videosu ya da sesi olup bu dosyası olmayan kayıtları arar. Yarıda kesilenler onlardır.",
+					"Her dosyayı, yırtık bir yer bulana kadar baştan okur, sonra son sağlam kareye kadar geri keser. Son liste dosyanın bittiği yerin ötesini gösteriyorsa Apple’ın kendi okuyucusu hepsini birden reddeder, yırtık bir saniye koca bir saati de yanında götürür.",
+					"Ardından Grip kareleri, tek ve tam bir listesi olan normal bir MP4 dosyasına kopyalar. Hiçbir şey yeniden sıkıştırılmaz, yani görüntü kayda aldığının ta kendisidir. Yırtık dosyanın yerine yenisi ancak kopya sağlam çıkınca geçer. Mac onarım sırasında da giderse Grip bir sonraki açılışta baştan yapar.",
+					"Ondan sonra kayıt düzenleyicide açılır, şu satırla: “Grip beklenmedik şekilde kapandıktan sonra bu kayıt kurtarıldı.”"
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Nasıl test ediyoruz?",
+				"body": [
+					"Testlerden biri ikinci bir süreçte kayıt başlatıyor, ona yaklaşık üç buçuk saniye veriyor, sonra `kill -9` ile öldürüyor. Sürecin ortalığı toplamaya fırsatı olmuyor. Geriye kalanın oynaması ve en az iki saniye sürmesi gerekiyor.",
+					"Bir başkası bilerek yırtık dosya üretiyor. Yarıda kalmış bir kaydı alıp bir daha kesiyor: dosyadaki her kutunun kenarından, dokuz bayt daha içeriden, tam ortasından, bir de bir karenin ortasından. Her kesimden sonra onarımı çalıştırıp sayıyor. Sağlam karelerin hepsi orada olmalı, fazladan tek bir kare bile olmamalı.",
+					"Düzenlemelerinin ayrı bir testi var. Bir script projeyi durmadan kaydediyor, biz de onu rastgele bir anda öldürüyoruz, hem de yüz kez. Diskteki dosya ya eski hâli ya yeni hâli olmalı, asla ikisinin karışımı değil. Olmuyor da, çünkü Grip yeni hâli ayrı bir dosyaya yazıyor, yazıldığını diske `F_FULLFSYNC` ile onaylatıyor, ancak ondan sonra ikisinin yerini değiştiriyor."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Neyin sözünü veremiyoruz?",
+				"body": [
+					"Hiçbir testte fişi çekmedik. Yalnızca Grip çökerse macOS hâlâ çalışıyordur, Grip’in ona verdiklerini yazmayı bitirir. Elektrik gidince bunu yapacak kimse kalmaz. Videoyu diske ulaştırmayı `AVAssetWriter` aracına bırakıyoruz, ne kadar geriden gelebildiğini ise ölçmedik. Yani “yaklaşık bir saniye” çökme için bildiğimiz şey. Elektrik kesintisinden sonra aynı onarım, diske ne ulaştıysa onunla çalışır, kaybın daha fazla olabilir.",
+					"En baş da zayıf bir nokta. İlk liste yazılana kadar onarılacak bir şey yok.",
+					"Grip ekranındaki piksellerin ne kadar sık olduğunu da sen kaydı bitirince not ediyor, yani yarıda kalan bir kayıtta bu bilgi yok. Onarım, ana ekranını kayda aldığını varsayıyor. Başka türden bir ekransa otomatik yakınlaştırma yazının boyunu yanlış tahmin edebilir, o yakınlaştırmaları elle ayarlamak isteyebilirsin.",
+					"Bunların hepsi tek bir diskte duruyor. Diskin kendisi ölürse elimizden bir şey gelmez."
+				]
+			}
+		],
+		"related": [
+			"features/safe-takes",
+			"use/record-a-lesson",
+			"blog/one-time-map"
+		]
+	},
+	"one-time-map": {
+		"title": "Tek bir zaman haritası, yerinden kaymayan altyazı",
+		"description": "Düzenleyicinin her parçası kendi hesabını yapınca altyazı kesimden sonra kayar. Grip’te hepsi tek bir küçük dosyaya soruyor, nasıl çalıştığını anlattık.",
+		"lede": "Ortadan on saniye çıkarıyorsun, video güzelleşiyor. Ama kesimden sonraki altyazı on saniye geç, yanlış cümlenin altında çıkıyor. Kaydet düğmesine koyduğun yakınlaştırma da artık sayfanın boş bir köşesini gösteriyor. Hepsi hâlâ kesimden önceki yerinde duruyor.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Grip düzenleyicisinde kısa bir demo açık. Transkriptte iki “um” ile bir “ah” kelimesinin üzeri çizili. Zaman çizelgesinde dört klip var, üç kesimin her birinde turuncu bir makas işareti, kliplerin üzerinde iki yakınlaştırma, altlarındaki satırlarda da tuşlar ve kelimeler duruyor.",
+			"caption": "Üç kesim, dört klip. Boşluklar kapansın diye yakınlaştırmalar, tuşlar ve kelimeler hep birlikte öne kaydı."
+		},
+		"sections": [
+			{
+				"id": "clocks",
+				"title": "İki ayrı zaman",
+				"body": [
+					"Düzenlenmiş bir videoda iki ayrı zaman işler. “Kaydet’e tıkla” dediğinde kayıtta bir buçuk dakika geçmişti, bu hiç değişmez. Ama ondan önce on saniye çıkarırsan izleyen kişi bunu 1:20’de duyar. Başını iki kat hızlı oynatırsan daha da erken duyar.",
+					"Yani her şeyin kaydın zamanından videonun zamanına geçmesi gerekiyor: altyazının (Türkçe konuşmada altyazı yok), yakınlaştırmaların, ekrandaki tuşların, sesinin. Bizimki gibi düzenleyicilerde bunların her biri kendi hesabını yapmaya, kendi hatasını büyütmeye meyillidir. Altyazı dosyası kesimleri unutur. Kesimler çoğalınca mikrofon görüntüden kopar. Klip uzayınca yakınlaştırmalar yer değiştirir."
+				]
+			},
+			{
+				"id": "recording",
+				"title": "Her şey kaydın zamanında durur",
+				"body": [
+					"Grip’te eklediğin hiçbir şey videoda ne zaman oynayacağını bilmez. Yakınlaştırma “kaydın 1:29 ile 1:33 arası” diye saklanır. Transkriptteki her kelime, bulanıklaştırdığın her alan, her tıklama, bastığın her tuş da öyle. Oynatma kafasının yeri bile böyle kaydedilir.",
+					"Bir yeri çıkardığında bunların hiçbiri değişmez. Değişen, kliplerin listesidir, yani elinde tuttuğun parçaların. Her birinin kayıtta bir başı ve bir sonu, bir de hızı vardır. Yukarıdaki resimde dört tane var, üzeri çizili kelimeler de hâlâ transkriptte, çünkü hâlâ kayıttalar."
+				]
+			},
+			{
+				"id": "map",
+				"title": "Harita",
+				"body": [
+					"İki zamanın arasında `timemap.ts` adlı küçük bir dosya duruyor. Her klibin videoda nereye düştüğünü bulmak için ondan öncekileri topluyor:",
+					{
+						"code": "for (const c of clips) {\n  outStarts.push(t)\n  t += (c.end - c.start) / c.speed\n}"
+					},
+					"Ona iki şey sorabilirsin. Grip videonun 0:45 anını çizerken orada kaydın hangi anının oynadığını soruyor. Altyazıyı yerleştirirken de tersini: bu kelime ne zaman oynuyor? Bunun cevabı “hiçbir zaman” olabilir, çünkü onu çıkarmışsındır. Bir klibi çoğalttıysan cevap birden fazla yerdir, her kopya da altyazısını, tıklama efektlerini, tuşlarını ve çizdiklerini gösterir.",
+					"Önizleme de dışa aktarma da bu dosyaya soruyor. Altyazı, `.srt` dosyası, ses, zaman çizelgesi, videonu senin yerine düzenleyen bir yapay zekâ ajanı da öyle. Dosyanın başında, gece yarısı aklına parlak bir fikir gelecek kişi için bir not var: “Bu eşlemeyi asla başka bir yerde yeniden yazma.”"
+				]
+			},
+			{
+				"id": "edges",
+				"title": "Kesimin hemen yanı",
+				"body": [
+					"“Hiçbir zaman” cevabı tıklamalarda yanlış çıktı. Tıkladığında Grip yaklaşık yarım saniye süren küçük bir efekt gösterebilir. Diyelim düğmeyi aradığın bölümü çıkardın, kesim de tıklamadan bir göz kırpması sonra bitti. Tıklamanın kendi anı gitmişti, efekti de onunla gitti, videoda sayfa kendi kendine açıldı.",
+					"Kasımdan beri efektten ne kaldıysa kesimden hemen sonraki görüntüde oynamaya devam ediyor. Bastığın bir tuş da öyle.",
+					"Kelimelere başka bir kural lazım. Kesim bir kelimenin ortasından geçerse, altyazısı ancak yarısından fazlası duyuluyorsa görünüyor. Bir cümleden “um” çıkardığında da satır bölünmüyor.",
+					"Bir de hızlı olması lazım. Sen bir klibin kenarını sürüklerken zaman çizelgesindeki her şey her karede yeni bir yer alıyor. O yüzden harita klipleri tek tek gezmiyor. Listenin ortasına bakıyor, cevabın hangi yarıda olduğuna karar veriyor, bulana kadar bunu tekrarlıyor. Telefon rehberinde isim aramak gibi."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Nasıl test ediyoruz?",
+				"body": [
+					"Testlerden biri 200 tur boyunca rastgele kesiyor, siliyor, hız değiştiriyor. Her turdan sonra her altyazının içinden üç an seçip haritaya orada ne oynadığını soruyor. Cevap, altyazıdaki kelime olmak zorunda.",
+					"Ses için, içinde yüz kısa bip olan bir kaydı 300 klibe doğruyoruz. Her bip, haritanın gösterdiği yerden en fazla iki milisaniye şaşabilir.",
+					"Bir de iki saatlik uydurma bir projemiz var, içinde 500 klip, 300 yakınlaştırma ve yaklaşık 20.000 kelime duruyor. Hepsinin yerini yeniden hesaplamak 40 milisaniye ya da daha uzun sürerse test başarısız oluyor."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Nerede hâlâ şaşıyor?",
+				"body": [
+					"Fon müziği haritayı kullanmıyor. Şarkı videoya ait, yani sen altındaki görüntüyü keserken o çalmaya devam ediyor. Müzikteki bir vuruşu bir tıklamaya denk getirdiysen, ondan önceki bir kesim tıklamayı kaydırır, vuruşu olduğu yerde bırakır."
+				]
+			}
+		],
+		"related": [
+			"features/keyboard-timeline",
+			"features/captions",
+			"glossary/ripple-delete",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"why-the-export-is-done-early": {
+		"title": "Dışa aktarma neden sen düğmeye basmadan başlıyor?",
+		"description": "Sen düzenlerken Grip videoyu iki saniyelik parçalar hâlinde kodlar. Hangi parçanın hâlâ işe yaradığını nasıl anlıyor, ne zaman baştan başlıyor?",
+		"lede": "Saniyede 60 karelik 4K videonun bir dakikası 3.600 resim eder. Testlerimizde bir Mac’in video kodlayıcısı bunlardan saniyede yaklaşık 80 tane bitiriyor. Yani bitti sandığın videonun her dakikası için 45 saniye ilerleme çubuğuna bakıyorsun. O yüzden Mac’in prize takılıysa Grip, sen daha düzenlerken işe başlıyor.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "work",
+				"title": "Neyi bekliyorsun?",
+				"body": [
+					"Grip bir videoyu dışa aktarırken her karesini çizer: duvar kâğıdı, yakınlaştırma, imleç, altyazı, hepsiyle. Sonra her kare kodlayıcıya gider, yani Mac’in işlemcisinde resimleri H.264 ya da HEVC yapan bölüme.",
+					"Birkaç kodlayıcıyı yan yana çalıştırmayı denedik. Bir tane de olsa dört tane de olsa toplam, 4K’da saniyede yaklaşık 80 karede kaldı, çünkü hepsi aynı donanımı paylaşıyor. İşi pek kısaltamıyorduk. Ama daha erken başlayabilirdik."
+				]
+			},
+			{
+				"id": "pieces",
+				"title": "İki saniyelik parçalar",
+				"body": [
+					"On dakikalık bir videoda tek bir altyazıyı değiştir, neredeyse tamamı eskisiyle aynı kalır. Eski dosyayı tutup yalnızca değişen yeri yenilemek istersin. Ama bir videodaki karelerin çoğu “yanımdaki kare gibi, yalnızca şurası farklı” diye saklanır, bazıları da iki yanındaki karelere birden yaslanır. Onlara [B karesi (B-frame)](glossary/b-frame) denir. Ortadan bir bölümü çekip alırsan yaslandığı kareleri kaybedebilir.",
+					"O yüzden Grip videoyu iki saniyelik parçalar hâlinde yapıyor. Her parça, bütün olarak saklanan bir kareyle başlıyor, içindeki hiçbir şey dışarıdaki bir kareye yaslanmıyor. Biten parçalar da son dosyaya arka arkaya, bayt bayt kopyalanıyor."
+				]
+			},
+			{
+				"id": "name",
+				"title": "Parçanın hâlâ işe yaradığını nereden biliyor?",
+				"body": [
+					"Yaptığın değişiklikleri takip edebilirdik: bir yakınlaştırmayı taşıdın, demek ki şu üç parça eskidi. Ama tek bir durumu unutsak biri, içinde geçen haftanın altyazısı olan bir video dışa aktarır.",
+					"Onun yerine parça adını, içinde görünenden alıyor. Grip parçanın her karesi için çizilecek her şeyi yazıyor: kaydın hangi anı, kamera nerede, ekranda hangi kelimeler var. Buna kodlayıcının ayarlarını ve okuduğu dosyaları ekliyor, hepsini kısa bir parmak izine, bir SHA-256 özetine çeviriyor.",
+					{
+						"code": "for (let i = from; i < to; i++) {\n  const { t, ...scene } = sceneAt(p, i / fps)\n  parts.push(JSON.stringify([scene, motionAt(p, i / fps) ?? 0], steady))\n}"
+					},
+					"`sceneAt` bir karenin nasıl göründüğünü söylüyor. Döndürdüğü `t`, o karenin videoda ne zaman oynadığı, onu bilerek dışarıda bırakıyoruz. İlk iki saniyeyi çıkarırsan sonraki bütün parçalar iki saniye erken oynar, ama aynı görüntüleri gösterir. Adları değişmediği için Grip onları yeniden kullanır.",
+					"Pencerenin çevresindeki kenar boşluğunu değiştirirsen her kare farklı görünür. O zaman bütün adlar yenidir, hepsi baştan yapılır."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Ne zaman çalışıyor?",
+				"body": [
+					"İş, son değişikliğin kaydedildikten üç saniye sonra, senin hiç görmediğin bir pencerede başlıyor. En son dışa aktardığın videonun ayarlarını kullanıyor. Onu GIF olarak aldıysan ya da boyut sınırı koyduysan, paylaşım bağlantısında kullanılacak sürümü hazırlıyor.",
+					"Kayıt yaparken, dışa aktarırken ya da önizlemeyi oynatırken kenara çekiliyor. Mac’in pille çalışıyorsa ya da ısındıysa da duruyor. Biten parçalar diskte kalıyor.",
+					"Sen “Dışa aktar” düğmesine basınca Grip her parçanın adına bakıyor, elinde olanları alıyor, kalanını kodluyor. Ses böyle bölünmüyor. Bir yerini değiştirirsen hepsi baştan yapılıyor. Ama ses, çalma hızının yaklaşık 90 katı hızla hazırlanıyor, yani on dakikalık bir videoya yaklaşık yedi saniye yetiyor."
+				]
+			},
+			{
+				"id": "warm",
+				"title": "Daha kötü görünen parçalar",
+				"body": [
+					"Parçaları birleştirince, bir düzenlemeden sonra yapılanlar ötekilerden kötü çıktı. Kodlayıcı bir kareye ne kadar ayrıntı harcayacağına biraz da o ana kadar gördüklerine bakarak karar verir. Bizimki videonun ortasında açılmıştı, hiçbir şey görmemişti. Eli sıkı davrandı, bu da 14 saniye sürdü.",
+					"Artık ona hız alacak yer bırakıyoruz. Kodlayıcı ortadaki bir parçayı yapmadan önce ondan önceki sekiz saniyeyi alıyor, o kısmı sonra atıyoruz. Sonucu, tek seferde yapılmış bir videoyla karşılaştırıyoruz. Bunun için VMAF kullanıyoruz, videonun aslına ne kadar benzediğini gösteren, 0 ile 100 arası bir puan. İkisinin arasındaki fark 0,05 puanı geçmiyor."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ne zaman yine de baştan başlıyor?",
+				"body": [
+					"Parçalar sabit bir ızgarada duruyor, videonun başından itibaren iki saniyede bir. 1,3 saniye çıkarırsan kesimden sonraki her şey çizgilerin arasına düşüyor, o parçaların hepsi yeniden yapılıyor. Her klipte yeni bir ızgara başlatmak bunu çözerdi. Onu henüz yapmadık.",
+					"GIF, sen “Dışa aktar” düğmesine basınca sıfırdan başlıyor, [boyut sınırı](features/file-size) olan bir video da öyle.",
+					"Parçalar yer de kaplıyor. Grip bunlardan en fazla 20 GB tutuyor, en uzun süredir kullanmadıklarını atıyor, diskinde son 20 GB kalınca da yenisini eklemiyor. Grip’in yeni bir sürümü ise hiç parça olmadan başlıyor, çünkü bir kareyi farklı çizebilir."
+				]
+			}
+		],
+		"related": [
+			"glossary/b-frame",
+			"features/every-format",
+			"features/file-size",
+			"blog/one-time-map"
+		]
+	},
+	"why-screen-recordings-look-washed-out": {
+		"title": "Ekran kayıtları neden soluk görünür?",
+		"description": "Tek bir griyi ekrandan dosyaya, oradan web sitesine kadar takip edip onu açan etiketi bulduk. Kasımda yayınlayıp geri aldığımız düzeltme de burada.",
+		"lede": "Uygulamanla kaydını yan yana koy. Kenar çubuğundaki gri, videoda daha açık. Siyah hâlâ siyah, beyaz hâlâ beyaz, aradaki her şey ise bir kez fazla yıkanmış gibi. Oysa renklere kimse dokunmadı.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "label",
+				"title": "Bir sayı, bir etiket",
+				"body": [
+					"Gri bir piksel sayı olarak saklanır. Mesela 128, siyahın 0, beyazın 255 olduğu yerde aşağı yukarı ortadadır.",
+					"Sayı tek başına pikselin ne kadar parlak olacağını söylemez. O bir eğriye bağlıdır, eğri de birden fazla. Ekranındaki uygulamalar çoğunlukla sRGB adlı eğriyi kullanır. Videonun kendi eğrisi var, BT.709 adlı bir standarttan geliyor. O yüzden bir video dosyası, sayılarının hangi eğriye göre yazıldığını söyleyen bir etiket taşır.",
+					"Eğriler siyahta ve beyazda buluşur, arada buluşmaz. Videoya yanlış etiket yapıştırırsan oynatıcı her griyi olduğundan biraz daha açık ya da koyu gösterir. Hepsi birden açılırsa video soluk görünür."
+				]
+			},
+			{
+				"id": "capture",
+				"title": "Etiket daha baştan yanlış",
+				"body": [
+					"Mac’te ekranının görüntüsünü Apple’ın ScreenCaptureKit adlı aracı verir. Sayılar doğru gelir, etiket yanlış. Senin 128 değerin 128 olarak gelir, üzerinde BT.709 yazar. Öyle kaydedersen QuickTime etikete inanır, 139 gösterir.",
+					"O yüzden Grip her karenin etiketini, kare kaydedilmeden önce sRGB yapıyor. Sayılar olduğu gibi kalıyor.",
+					"Bu düzeltmeden önceki kayıtlarda hâlâ eski etiket var, geri dönüp dosyalarını değiştirmiyoruz. Onlardan biri Grip’te oynarken her piksel grafik işlemcisinde şuradan geçiyor:",
+					{
+						"code": "let linear = select(pow((s + 0.055) / 1.055, vec3f(2.4)), s / 12.92, s <= vec3f(0.04045));\nreturn pow(linear, vec3f(1.0 / 1.961));"
+					},
+					"İlk satır sRGB eğrisini kaldırıyor. İkincisi, macOS’in BT.709 göstermek için kullandığı eğriyi geri alıyor, o da sayının 1,961 üssü. İçeri 139 giriyor, dışarı 128 çıkıyor."
+				]
+			},
+			{
+				"id": "export",
+				"title": "Geri aldığımız düzeltme",
+				"body": [
+					"Dürüst etiket kayıtlarda işe yaradıysa dışa aktarılan videolarda da yaramalıydı. 2 Kasım’da, 0.28.1 sürümünde onları da sRGB diye işaretledik. Sürüm notlarında “Renkler birebir aynı kalıyor, QuickTime’da da artık soluk görünmüyor.” yazıyordu. QuickTime için bu doğruydu.",
+					"Sonra videoların koyu yerleri bazı sitelerde simsiyah oldu. Videonu alan bir site genelde kendi kopyasını çıkarır, o kopyayı da BT.709 olarak ister. Bizim etiketi okudu, sRGB gördü, dönüştürdü. 17 olan koyu bir gri 7 olarak çıktı, bu da yok denecek kadar az.",
+					"Bu etiket videoda iki yerde durur, bir dosyada, bir de video akışının içinde. Biz yalnızca dosyadakini değiştirmiştik. Ötekini de değiştirmek işe yaramıyor, çünkü bazı siteler onu okuyup yine dönüştürüyor.",
+					"O yüzden 19 Kasım’daki 0.44’ten beri dışa aktarılan videolarda iki yerde de BT.709 yazıyor, sayılar ise hâlâ ekranındakiler. Doğrusunu istersen o etiket yanlış. Ama sitelerin dokunmadığı etiket de o.",
+					"Bunun da bir bedeli var. QuickTime grileri yine açıyor, yani 136 değeri 146 gibi görünüyor, internetteki diğer videolarda olduğu gibi. Simsiyah gölgelerdense bunu seçtik. Oynatıcı videoyu yalnızca daha açık gösterir, dosyanın bir şeyi olmaz. Site dönüştürünce ise koyu yerlerdeki ayrıntı onun kopyasından silinir."
+				]
+			},
+			{
+				"id": "missing",
+				"title": "Etiket düşünce",
+				"body": [
+					"Bir klip başka bir nedenle de solabilir. README’mizdekileri oraya koymadan önce küçültüyoruz, etiket de o adımda düşüyor. Videoda etiket bulamayan tarayıcı BT.709 olduğunu varsayar, bizim koyu pencereler de griye dönerdi, asıl dosyalar sapasağlamken. Klipleri hazırlayan script etiketi geri yapıştırıyor.",
+					"Kayıtların ancak başka bir araçtan geçtikten sonra soluk görünüyorsa önce buna bak. Etiket kolay kaybolur, kimse de seni uyarmaz."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Nasıl test ediyoruz?",
+				"body": [
+					"Testlerden biri, macOS’in verdiği gibi yanlış etiketli, 128 değerinde bir gri üretip kayda alıyor. Dosyada 128 yazması, etiketin de sRGB olması gerekiyor.",
+					"Bir başkası üç rengi dışa aktarıyor: eski bir kayıttan bir gri, yeni bir kayıttan bir gri, bir de saf kırmızı. Her biri başladığı yerden en fazla üç adım şaşabilir, etikette de BT.709 yazmalı."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Hâlâ tam olmayanlar",
+				"body": [
+					"Dışa aktardığın video QuickTime’da, Grip’te göründüğünden biraz daha açık görünür. Hem orada doğru hem de her sitede güvenli bir etiket bilmiyoruz.",
+					"Grip ayrıca sRGB ile kayıt yapıyor, birçok Mac ekranı ise sRGB’ye sığmayacak kadar canlı renkler gösterebiliyor. O daha geniş aralığın adı [Display P3](glossary/display-p3). Uygulamanda çok parlak bir vurgu rengi varsa kayıtta canlılığının bir kısmını kaybeder. Ekran görüntüsünde ise kaybetmez."
+				]
+			}
+		],
+		"related": [
+			"glossary/display-p3",
+			"guides/youtube-export-settings",
+			"features/every-format"
+		]
+	}
+}

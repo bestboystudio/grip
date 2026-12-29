@@ -2,6 +2,8 @@
 import type { CameraPosition, Clip, Project, Rect } from '../../shared/project.ts'
 import type { Scene } from '../../engine/scene.ts'
 import { timeMap, toOutput } from '../../shared/timemap.ts'
+import { locale, number, t } from '../../shared/i18n.ts'
+import { localized } from '../../shared/messages.ts'
 
 /** Output time to reopen at for a saved source playhead; if that moment was cut, the nearest kept moment. */
 export function resumeAt(clips: Clip[], src: number): number {
@@ -93,29 +95,54 @@ export function cornerAt(x: number, y: number, w: number, h: number): CameraPosi
   return `${y < h / 2 ? 'top' : 'bottom'}-${x < w / 2 ? 'left' : 'right'}`
 }
 
-/** The one time display: 0:05.58, 12:03.10, 1:02:03.45, or 0:05 / 0:05.5 with fewer `digits`.
- *  Floored like a timecode, so every place shows the same digits for the same moment; `hours` keeps
- *  the hour field under an hour too (ruler labels of a long project line up). */
+// The timeline's canvas writes hundreds of numbers a frame, and Intl takes some 20 µs for each: what it wrote is
+// kept until the language changes.
+const kept = new Map<string, string>()
+let keptIn = ''
+/** What `write` makes, kept under `key`. */
+export function keep(key: string, write: () => string): string {
+  const now = locale()
+  if (now !== keptIn || kept.size > 50_000) kept.clear()
+  keptIn = now
+  const hit = kept.get(key)
+  if (hit !== undefined) return hit
+  const text = write()
+  kept.set(key, text)
+  return text
+}
+
+/** A speed or a zoom's level: "1.5×". */
+export const times = (n: number) => keep(`times ${n}`, () => `${number(n)}×`)
+/** A volume: "150%". */
+export const volume = (v: number) => keep(`volume ${v}`, () => number(v, { style: 'percent' }))
+/** Seconds beside other text: "1.5s". */
+export const seconds = (n: number, digits: number) =>
+  keep(`seconds ${digits} ${n}`, () => number(n, { style: 'unit', unit: 'second', unitDisplay: 'narrow', minimumFractionDigits: digits, maximumFractionDigits: digits }))
+
+/** The one time display: 0:05.58, 12:03.10, 1:02:03.45, or 0:05 / 0:05.5 with fewer `digits`, its decimal mark
+ *  the language's. Floored like a timecode, so every place shows the same digits for the same moment; `hours`
+ *  keeps the hour field under an hour too (ruler labels of a long project line up). */
 export function formatTime(t: number, digits = 2, hours = false): string {
   const k = 10 ** digits
   const n = Math.floor(Math.max(0, t) * k + 1e-6) // the epsilon absorbs float noise (11.37 * 100 = 1136.99...)
-  const s = Math.floor(n / k)
-  const ss = String(s % 60).padStart(2, '0') + (digits ? '.' + String(n % k).padStart(digits, '0') : '')
-  const m = Math.floor(s / 60)
-  return hours || m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}:${ss}` : `${m}:${ss}`
+  return keep(`time ${digits} ${hours} ${n}`, () => {
+    const ss = number((n % (60 * k)) / k, { minimumIntegerDigits: 2, minimumFractionDigits: digits, maximumFractionDigits: digits })
+    const m = Math.floor(n / k / 60)
+    return hours || m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}:${ss}` : `${m}:${ss}`
+  })
 }
 
-const CODES: Record<string, string> = {
-  ENOENT: 'It was moved, renamed, or deleted.',
-  EACCES: 'Grip does not have permission to open it.',
-  EPERM: 'Grip does not have permission to open it.',
-  ENOSPC: 'The disk is full.',
-  EROFS: 'The disk is read-only.',
+const CODES: Record<string, () => string> = {
+  ENOENT: () => t('It was moved, renamed, or deleted.'),
+  EACCES: () => t('Grip does not have permission to open it.'),
+  EPERM: () => t('Grip does not have permission to open it.'),
+  ENOSPC: () => t('The disk is full.'),
+  EROFS: () => t('The disk is read-only.'),
 }
 
 /** A one-line, plain-language reason for an error. IPC errors arrive as "Error invoking remote method 'x':
  *  Error: <reason>", and Node file errors as "ENOENT: no such file or directory, open '<path>'". */
 export function reason(e: unknown): string {
   const msg = String(e instanceof Error ? e.message : e).replace(/^Error invoking remote method '[^']+': (\w*Error: )?/, '')
-  return CODES[/^(E[A-Z]+):/.exec(msg)?.[1] ?? ''] ?? msg
+  return CODES[/^(E[A-Z]+):/.exec(msg)?.[1] ?? '']?.() ?? localized(msg)
 }

@@ -1,7 +1,7 @@
 // Owner: projects. Bundle lifecycle and the "projects:*" IPC channels. A bundle is a folder
 // `<name>.grip/` holding sources/ (immutable raw recordings), voiceovers/ (takes recorded in the
 // editor, electron/voiceover.ts), project.json (the edit document), project.json.bak (the previous
-// save), thumbnail.png, and assets/ (preset images, LUTs).
+// save), thumbnail.png, assets/ (preset images, LUTs), and share.json (who can watch its links, electron/share.ts).
 //
 //   projects:open(path, { recent? }) -> { project, path, notice? }  migrated + validated; path follows
 //                                             in-app renames; an interrupted recording or a damaged
@@ -21,7 +21,8 @@
 //   projects:presets:*                        see ./presets.ts
 // Event to all windows: projects:sources(path, sources) after a main-side updateProject().
 // Main-process events: projectEvents 'recovered' (path) for each bundle rebuilt at launch,
-// 'opened' (path, project) when an editor opens a bundle, 'saved' (path, project) after each write of project.json.
+// 'opened' (path, project) when an editor opens a bundle, 'saved' (path, project) after each write of project.json,
+// 'renamed' (from, to) after a rename in Grip.
 //
 // Other main-process domains import the helpers below; keep their signatures.
 import electron from 'electron'
@@ -33,6 +34,7 @@ import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path
 import { createProject, isStill, STILL_DURATION, type AutoLook, type Project, type Shape, type Sources } from '../src/shared/project.ts'
 import { migrate, newerError, validateProject } from '../src/shared/migrate.ts'
 import { parseEvents } from '../src/shared/events.ts'
+import { t } from '../src/shared/i18n.ts'
 import { generateAutoZooms } from '../src/engine/zoom/index.ts'
 import { readableLevel } from '../src/engine/scene.ts'
 import { applyPreset, registerPresets } from './presets.ts'
@@ -124,7 +126,7 @@ export async function readProject(bundle: string): Promise<Project> {
       p = migrate(JSON.parse(await readFile(file + '.bak', 'utf8')))
       console.warn(`[projects] ${file} unreadable (${(e as Error).message}), opened the backup`)
     } catch {
-      throw (e as { code?: string }).code === 'ENOENT' ? new Error(`“${basename(bundle, '.grip')}” has no project file.`) : e
+      throw (e as { code?: string }).code === 'ENOENT' ? new Error(t('“{name}” has no project file.', { name: basename(bundle, '.grip') })) : e
     }
   }
   p.name = basename(bundle, '.grip')
@@ -186,7 +188,7 @@ export function sanitizeName(name: string): string {
     if (Buffer.byteLength(out + segment) > 200) break
     out += segment
   }
-  return out.trim() || 'Untitled'
+  return out.trim() || t('Untitled')
 }
 
 /** Rename a bundle in place; a taken name gets " 2", " 3"... Returns the new path. The project's
@@ -247,12 +249,12 @@ export async function openBundle(bundle: string): Promise<{ project: Project | n
       console.warn(`[projects] ${file} is damaged (${(e as Error).message}), rebuilding from the recording`)
       await rename(file, file + '.damaged')
       const project = await rebuildProject(bundle)
-      return { project, notice: 'This project’s edits were damaged, so Grip rebuilt it from the recording.' }
+      return { project, notice: t('This project’s edits were damaged, so Grip rebuilt it from the recording.') }
     }
     // A voiceover cut off before the editor saved it is placed first.
     return project.sources.takes?.some((t) => t.pending) ? (await import('./voiceover.ts')).recoverTakes(bundle, project) : { project }
   }
-  return { project: await rebuildProject(bundle), notice: 'This recording was recovered after Grip quit unexpectedly.' }
+  return { project: await rebuildProject(bundle), notice: t('This recording was recovered after Grip quit unexpectedly.') }
 }
 
 /** Why `bundle` can't open now, or '': a recording is still writing it (its `recording` or `saving` work
@@ -263,7 +265,7 @@ export function liveRecording(bundle: string): string {
   const live = inFlight('starting', 'recording', 'saving').filter((w) => w.path)
   if (!live.length) return ''
   const me = canonical(bundle)
-  return live.some((w) => canonical(w.path!) === me) ? `“${basename(bundle, '.grip')}” is still being recorded. It opens once Grip has saved the recording.` : ''
+  return live.some((w) => canonical(w.path!) === me) ? t('“{name}” is still being recorded. It opens once Grip has saved the recording.', { name: basename(bundle, '.grip') }) : ''
 }
 
 /** A path as the disk spells it, for comparing two: APFS finds a name in any case and either Unicode
@@ -321,13 +323,13 @@ export async function rebuildProject(bundle: string): Promise<Project | null> {
  *  MPEG-4 Part 2, ALAC audio) is converted to HEVC + AAC by macOS instead. Returns the bundle path. */
 export async function importVideo(file: string, dir = projectsDir()): Promise<string> {
   const ext = extname(file).toLowerCase()
-  const label = `“${basename(file)}”`
-  if (ext !== '.mp4' && ext !== '.mov') throw new Error(`Grip imports .mp4 and .mov videos, not ${label}.`)
+  const name = basename(file)
+  if (ext !== '.mp4' && ext !== '.mov') throw new Error(t('Grip imports .mp4 and .mov videos, not “{name}”.', { name }))
   const info = await probe(file).catch((e) => {
-    if (e.code === 'ENOENT') throw new Error(`${label} was not found.`)
+    if (e.code === 'ENOENT') throw new Error(t('“{name}” was not found.', { name }))
     return null // mediabunny can't read it; macOS may (convert below)
   })
-  if (info && !info.video) throw new Error(`${label} has no video track.`)
+  if (info && !info.video) throw new Error(t('“{name}” has no video track.', { name }))
   const playable = !!info?.video && PLAYABLE_VIDEO.includes(info.video.codec ?? '') && (!info.audio || PLAYABLE_AUDIO.test(info.audio.codec ?? ''))
   const bundle = await createBundle(basename(file, extname(file)), dir)
   try {
@@ -335,10 +337,10 @@ export async function importVideo(file: string, dir = projectsDir()): Promise<st
     // Via a temporary name, so a crash mid-copy never looks like a recording to recover.
     const part = join(bundle, 'sources/screen.part.mov')
     if (playable) await copyFile(file, part, constants.COPYFILE_FICLONE)
-    else await convert(file, part).catch(() => { throw new Error(`Grip can't read ${label}. It may be damaged or in an unsupported format.`) })
+    else await convert(file, part).catch(() => { throw new Error(t('Grip cannot read “{name}”. It may be damaged or in an unsupported format.', { name })) })
     await rename(part, join(bundle, rel))
     const media = playable ? info : await probe(join(bundle, rel))
-    if (!media?.video) throw new Error(`${label} has no video track.`)
+    if (!media?.video) throw new Error(t('“{name}” has no video track.', { name }))
     const { width, height, fps } = media.video
     const p = createProject(basename(bundle, '.grip'), {
       duration: media.duration,
@@ -350,7 +352,7 @@ export async function importVideo(file: string, dir = projectsDir()): Promise<st
     await writeProject(bundle, p)
   } catch (e) {
     await rm(bundle, { recursive: true, force: true })
-    throw (e as { code?: string }).code === 'ENOSPC' ? new Error(`Not enough free disk space to import ${label}.`) : e
+    throw (e as { code?: string }).code === 'ENOSPC' ? new Error(t('Not enough free disk space to import “{name}”.', { name })) : e
   }
   return bundle
 }
@@ -358,12 +360,12 @@ export async function importVideo(file: string, dir = projectsDir()): Promise<st
 /** A screenshot (.png) as a new still project (isStill), its look `preset`'s like a new recording's: the image
  *  is copied in as sources/screen.png, at the display scale its density says. Returns the bundle path. */
 export async function importImage(file: string, dir = projectsDir(), preset?: string | null, shapes?: Shape[]): Promise<string> {
-  const label = `“${basename(file)}”`
+  const name = basename(file)
   const png = await readFile(file).catch((e) => {
-    throw e.code === 'ENOENT' ? new Error(`${label} was not found.`) : e
+    throw e.code === 'ENOENT' ? new Error(t('“{name}” was not found.', { name })) : e
   })
   const info = pngInfo(png)
-  if (!info?.width || !info.height) throw new Error(`Grip can't read ${label}. Grip opens screenshots saved as PNG.`)
+  if (!info?.width || !info.height) throw new Error(t('Grip cannot read “{name}”. Grip opens screenshots saved as PNG.', { name }))
   const bundle = await createBundle(basename(file, extname(file)), dir)
   try {
     const screen = { file: 'sources/screen.png', width: info.width, height: info.height, fps: 1, scale: info.scale }
@@ -371,7 +373,7 @@ export async function importImage(file: string, dir = projectsDir(), preset?: st
     await writeNewRecording(bundle, { duration: STILL_DURATION, screen }, { preset, shapes })
   } catch (e) {
     await rm(bundle, { recursive: true, force: true })
-    throw (e as { code?: string }).code === 'ENOSPC' ? new Error(`Not enough free disk space to import ${label}.`) : e
+    throw (e as { code?: string }).code === 'ENOSPC' ? new Error(t('Not enough free disk space to import “{name}”.', { name })) : e
   }
   return bundle
 }
@@ -499,9 +501,9 @@ async function write(bundle: string, project: Project) {
     await writeFileAtomic(file, JSON.stringify(project, null, 2))
     projectEvents.emit('saved', bundle, project)
   } catch (e) {
-    const name = `“${basename(bundle, '.grip')}”`
-    if ((e as { code?: string }).code === 'ENOENT') throw new Error(`${name} was moved or deleted, so its edits can't be saved.`)
-    throw Object.assign(new Error(`${name} couldn't be saved. ${plainError(e).message}`), { code: (e as { code?: string }).code })
+    const name = basename(bundle, '.grip')
+    if ((e as { code?: string }).code === 'ENOENT') throw new Error(t('“{name}” was moved or deleted, so its edits cannot be saved.', { name }))
+    throw Object.assign(new Error(t('“{name}” could not be saved. {reason}', { name, reason: plainError(e).message })), { code: (e as { code?: string }).code })
   }
 }
 
@@ -609,10 +611,10 @@ export function registerProjects(settings = fromSettings) {
 
   ipcMain.handle('projects:open', async (_e, path: unknown, o?: { recent?: boolean }) => {
     const bundle = bundleArg(path)
-    const name = `“${basename(bundle, '.grip')}”`
-    if (!(await exists(bundle))) throw new Error(`${name} was not found. It may have been moved or deleted.`)
+    const name = basename(bundle, '.grip')
+    if (!(await exists(bundle))) throw new Error(t('“{name}” was not found. It may have been moved or deleted.', { name }))
     const { project, notice } = await openBundle(bundle)
-    if (!project) throw new Error(`${name} has no project file and no recording to recover.`)
+    if (!project) throw new Error(t('“{name}” has no project file and no recording to recover.', { name }))
     if (o?.recent !== false) await addRecent(bundle)
     projectEvents.emit('opened', bundle, project)
     return { project, path: bundle, notice }
@@ -622,7 +624,7 @@ export function registerProjects(settings = fromSettings) {
   ipcMain.handle('projects:import', async (e, file?: unknown) => {
     if (file === undefined) {
       const win = BrowserWindow.fromWebContents(e.sender)
-      const opts = { properties: ['openFile' as const], filters: [{ name: 'Videos', extensions: ['mp4', 'mov'] }] }
+      const opts = { properties: ['openFile' as const], filters: [{ name: t('Videos'), extensions: ['mp4', 'mov'] }] }
       const r = await (win ? dialog.showOpenDialog(win, opts) : dialog.showOpenDialog(opts))
       if (r.canceled || !r.filePaths[0]) return null
       file = r.filePaths[0]
@@ -635,19 +637,20 @@ export function registerProjects(settings = fromSettings) {
   )
   ipcMain.handle('projects:recent', () => recentProjects())
   ipcMain.handle('projects:rename', async (_e, path: unknown, name: unknown) => {
-    if (typeof name !== 'string' || !name.trim()) throw new Error('A project needs a name.')
+    if (typeof name !== 'string' || !name.trim()) throw new Error(t('A project needs a name.'))
     const from = bundleArg(path)
     const to = await renameBundle(from, name)
     if (to !== from) {
       await updateRecent((l) => l.map((r) => (r.path === from ? { ...r, path: to } : r)))
       moveCapture(from, to)
+      projectEvents.emit('renamed', from, to)
     }
     return { path: to, name: basename(to, '.grip') }
   })
   ipcMain.handle('projects:reveal', (_e, path: unknown) => shell.showItemInFolder(bundleArg(path)))
   ipcMain.handle('projects:remove', async (_e, path: unknown) => {
     const bundle = bundleArg(path)
-    if (!(await stat(bundle).catch(() => null))?.isDirectory()) throw new Error(`“${basename(bundle, '.grip')}” was not found.`)
+    if (!(await stat(bundle).catch(() => null))?.isDirectory()) throw new Error(t('“{name}” was not found.', { name: basename(bundle, '.grip') }))
     await locked(() => shell.trashItem(bundle))
     await updateRecent((l) => l.filter((r) => r.path !== bundle))
   })

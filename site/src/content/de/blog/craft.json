@@ -1,0 +1,344 @@
+{
+	"how-we-drew-an-arrow": {
+		"title": "Wie wir einen Pfeil gezeichnet haben, und dann noch mal",
+		"metaTitle": "Wie wir einen Pfeil immer wieder gezeichnet haben",
+		"description": "Ein Pfeil auf einem Screenshot, in fünf Versionen: wie er sich biegt, warum der dünne unterging und welche Zahlen heute in Grips Pfeil stecken. Mit Code.",
+		"lede": "Du schickst den Screenshot eines ganzen Kalenders mit einem einzigen Pfeil darauf, und zurück kommt: „Welchen Termin meinst du?“ Der Pfeil war da. Er war nur dünn, und so ein Kalender besteht aus lauter Kästchen. Diesen Pfeil haben wir im November herausgebracht. Es war unser dritter. Heute steckt in Grip der fünfte.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Ein Wochenkalender mit zwei gezeichneten Pfeilen: ein kurzer, gerader roter am Termin Design review und ein langer, gebogener blauer an Launch day. Beide haben eine gefüllte Spitze und eine Linie, die zur Spitze hin breiter wird.",
+			"caption": "Der vierte Pfeil. Beim fünften bekommen lange wie der blaue eine größere Spitze."
+		},
+		"sections": [
+			{
+				"id": "first",
+				"title": "Eine Linie mit einem Dreieck dran",
+				"body": [
+					"Der erste Pfeil kam am 6. Oktober mit Version 0.3. Er war eine 4 Punkt breite Linie mit einem gefüllten Dreieck am Ende. (Punkt ist die Einheit, in der macOS einen Bildschirm misst. Auf einem Retina-Display sind das zwei Pixel.) Wir malten die Linie, dann das Dreieck, und beide warfen einen weichen Schatten. Die Spitze warf also einen Schatten auf ihre eigene Linie.",
+					"Dieser Pfeil hielt genau einen Tag. Am nächsten Morgen war der Pfeil eine einzige Form, hinten dünn und zur Spitze hin breiter. Eine Form wirft einen Schatten. Er konnte allerdings nur geradeaus, und dabei blieb es sieben Wochen lang."
+				]
+			},
+			{
+				"id": "bend",
+				"title": "Der Pfeil lernt Kurven",
+				"body": [
+					"Ein gerader Pfeil zum Button in der Ecke läuft quer über den Text daneben. Am 28. November haben wir Pfeile gebaut, die außen herumgehen.",
+					"Der erste Versuch hatte einen Griff, genau in der Mitte. Zog man daran, wurde der Pfeil zu einem Stück von einem Kreis. Das ergibt einen Bogen, mehr nicht. Keine halbe Stunde später hatte er stattdessen Punkte: Der Pfeil geht durch so viele, wie du ihm gibst, und zwischen je zweien sitzt noch einer, an dem du ziehst, wenn du einen weiteren willst.",
+					"Die Linie durch diese Punkte ist eine Kette aus kubischen Bézierkurven. Das sind die mit den Griffen, die du aus Zeichenprogrammen kennst. An jedem Punkt zeigt der Griff in dieselbe Richtung wie eine Linie vom Punkt davor zum Punkt danach. So sind sich die beiden Kurven, die sich dort treffen, einig, wohin es geht. Der Griff ist so lang wie diese Linie, mal 1,25, geteilt durch 6. Lass die 1,25 weg, und du hast eine Kurve aus dem Lehrbuch, die Catmull-Rom heißt. Unsere ist ein bisschen bauchiger.",
+					"Auf einer Kurve braucht die Spitze etwas Zuwendung. Du kannst sie nicht einfach vom Anfang des Pfeils zu seinem Ende ausrichten, denn die Linie kommt aus einer anderen Richtung an. Zieh also einen Kreis um das Ende, mit der Länge der Spitze als Radius. Wo die Linie diesen Kreis schneidet, fängt die Spitze an, und von dort zeigt sie zum Ende.",
+					"Am Anfang zeigte ein ausgewählter Pfeil ständig alle diese Punkte, und es wurde ziemlich eng auf ihm. Die zum Hinzufügen siehst du jetzt nur noch, solange der Cursor auf dem Pfeil ist."
+				]
+			},
+			{
+				"id": "thin",
+				"title": "Der dünne",
+				"body": [
+					"Am selben Abend haben wir auch das Aussehen geändert. Wir haben es mit einer Spitze probiert, die mit dem Pfeil wächst, ein Zehntel seiner Länge. Vierzehn Minuten später war sie wieder draußen, und wir hatten eine gleichmäßige Linie mit einem offenen V am Ende, so wie man es mit dem Stift zeichnet. Zwei Minuten danach haben wir das V größer gemacht, weil es am Ende eines langen Pfeils auf einem vollen Screenshot schwach wirkte.",
+					{
+						"media": "arrow-before",
+						"alt": "Derselbe Wochenkalender mit denselben zwei Pfeilen, gezeichnet als gleichmäßig dünne Linien mit einem offenen V als Spitze. Zwischen den bunten Terminen sind sie schwerer zu finden.",
+						"caption": "Der dritte Pfeil, auf demselben Kalender."
+					},
+					"In den Versionshinweisen zu 0.48 stand „Klarere Pfeile“. Klar waren sie. Am 13. Dezember haben wir den Code für die Pfeile wieder aufgemacht und aufgeschrieben, warum: Eine überall gleich breite Linie mit einem offenen V wirkte auf einem vollen Screenshot schwach. Genau das hatte uns 15 Tage vorher schon gestört, und ein größeres V hatte nicht geholfen."
+				]
+			},
+			{
+				"id": "back",
+				"title": "Die Rückseite der Spitze",
+				"body": [
+					"Also zurück zu einer einzigen gefüllten Form. Hinten ist der Pfeil rund und 2,4 Punkt breit, und bis zur Spitze wächst die Linie auf 8 Punkt. Die Spitze ist 24 Punkt lang, fast genauso breit und hat abgerundete Ecken. Das ist der Pfeil vom zweiten Tag, nur fast doppelt so kräftig.",
+					"Blieb noch die hintere Kante der Spitze, der Teil, über den man nie nachdenkt. Gerade abgeschnitten sah sie plump aus. Wir haben die beiden Ecken um ein Fünftel der Spitzenlänge nach hinten gezogen, und das war zu viel. Geblieben sind wir bei einem Achtel.",
+					"Am selben Abend kam das als 0.59 heraus. Etwa drei Stunden später haben wir es ersetzt."
+				]
+			},
+			{
+				"id": "length",
+				"title": "Kurze Pfeile und lange Pfeile",
+				"body": [
+					"In 0.59 hatte jeder Pfeil dieselbe Spitze, und an einem langen sah das komisch aus. Man möchte meinen, dass man dann einfach alles größer macht. Aber wenn die Linie so schnell wuchs wie die Spitze, sah sie dick aus. Und eine größere Spitze will ihre Ecken weiter hinten haben.",
+					"Also wächst jedes Teil in seinem eigenen Tempo. Mit jeder Verdopplung der Länge, von 80 Punkt bis 640, wird die Spitze 6 Punkt länger und die Linie 1 Punkt breiter.",
+					{
+						"table": {
+							"head": ["Länge des Pfeils", "Linie an der Spitze", "Länge der Spitze", "Ecken nach hinten, als Teil der Spitze"],
+							"rows": [
+								["80 Punkt", "8", "24", "ein Achtel"],
+								["160 Punkt", "9", "30", "0,15"],
+								["320 Punkt", "10", "36", "0,175"],
+								["ab 640 Punkt", "11", "42", "ein Fünftel"]
+							]
+						}
+					},
+					"In der letzten Zeile steht dasselbe Fünftel, das an der kleinen Spitze zu viel war. Ein Pfeil unter 80 Punkt schrumpft im Ganzen.",
+					"Und eine Spitze, die mit ihrem Pfeil wächst, ist genau die Idee, die wir im November nach 14 Minuten verworfen haben."
+				]
+			},
+			{
+				"id": "shape",
+				"title": "Die Form zum Mitnehmen",
+				"body": [
+					"Hier sind die Zahlen, mit `len` als Länge der ganzen Linie. Alles ist in Punkt.",
+					{
+						"code": "const g = Math.min(3, Math.log2(Math.max(1, len / 80))) // doublings past 80\nconst base = 8 * Math.min(1, len / 80)                  // under 80, all of it shrinks\n\nconst head = 3 * base * (1 + g / 4)    // length of the head\nconst half = 0.48 * head               // half its width\nconst sweep = head * (0.125 + g / 40)  // how far the corners are pulled back\nconst shaft = base * (1 + g / 8)       // width of the line at the head\n\n// width of the line on the way: t is 0 at the tail and 1 at the head\nconst width = (t) => shaft * (0.3 + 0.7 * t)"
+					},
+					"Zum Zeichnen gehst du die Kurve entlang und markierst auf jeder Seite die Hälfte von `width(t)`. Verbinde beide Kanten mit der Spitze, runde ihre Ecken mit dem 0,06-Fachen ihrer Länge ab und füll alles als einen einzigen Pfad.",
+					"Das Original ist eine Funktion namens `arrowShape` in [Grips Quellcode](https://github.com/bestboystudio/grip). Der Code steht unter der AGPL, also lies die Lizenz, bevor du ihn in etwas mit geschlossenem Quellcode einfügst."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Was er immer noch nicht kann",
+				"body": [
+					"Die Dicke kannst du nicht einstellen, und es gibt weder gestrichelte Pfeile noch welche mit zwei Spitzen. Bei 640 Punkt hört auch das Wachsen auf. Auf einem großen Bildschirm kannst du einen doppelt so langen zeichnen, und er bekommt dieselbe Spitze von 42 Punkt."
+				]
+			}
+		],
+		"related": ["features/arrow", "use/show-your-agent", "blog/how-we-made-glass-from-pixels"]
+	},
+	"how-we-made-glass-from-pixels": {
+		"title": "Wie wir aus Pixeln Glas gemacht haben",
+		"description": "So zeichnet Grip seine Glaslupe: was sich am Rand biegt, warum das Milchglas nach 12 Tagen wieder wegkam und welche Zeilen Shader-Code das Bild biegen.",
+		"lede": "Schneide einen Kreis aus dem Bildschirm, zeig ihn doppelt so groß, und er tut, was er soll. Er sieht nur aus wie ein Aufkleber. Wir wollten einen Klumpen Glas, der auf der Seite liegt. Das hat von der ersten Oktoberwoche bis zum ersten Dezember gedauert, und 12 Tage mittendrin war es Milchglas.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "loupe",
+			"alt": "Ein Umsatz-Dashboard mit einer runden Glaslupe darauf. Die Lupe folgt dem Cursor an einem Diagramm entlang und vergrößert die Zahl jedes Tages. Linien, die bis an ihren Rand reichen, biegen sich und bekommen feine Farbsäume, und unter der Lupe liegt ein weicher Schatten.",
+			"caption": "Achte auf die Linien im Diagramm, dort, wo sie den Rand erreichen."
+		},
+		"sections": [
+			{
+				"id": "sticker",
+				"title": "Eine Scheibe mit weißem Ring",
+				"body": [
+					"Bei uns heißt sie einfach Lupe. Die erste, vom 5. Oktober, war ein vergrößerter Kreis, auf den wir allerhand gemalt hatten: einen weißen Ring, einen weißen Glanz von links oben, einen Schlagschatten. Das Bild darin war fast flach.",
+					"Am 16. Oktober haben wir Ring und Schatten weggenommen und uns einen Wassertropfen auf einem Bildschirm zum Vorbild genommen. In der Mitte ist so ein Tropfen flach, und dort vergrößert er. Zum Rand hin fällt er ab, und da muss sich das Bild biegen.",
+					"Das Biegen übernimmt ein Shader, ein kleines Programm, das der Grafikchip für jedes Pixel einmal ausführt. Bei der Lupe beantwortet er eine einzige Frage: Ich bin so weit von der Mitte entfernt, welche Stelle der Aufnahme zeige ich also? In der flachen Mitte einer 2×-Lupe ist das die Stelle, die halb so weit draußen liegt. Für den Rand haben wir vier Anläufe gebraucht."
+				]
+			},
+			{
+				"id": "rim",
+				"title": "Vier Ränder",
+				"body": [
+					{
+						"list": [
+							"**Gestaucht.** In den äußeren 22 % des Radius schrumpfte das Bild auf seine normale Größe zurück, damit es am Rand zur Seite passte. Das ist viel Seite in einem dünnen Streifen, und sie zerfiel in Schlieren.",
+							"**Angehalten.** Zwei Tage später wurde das Bild zum Rand hin langsamer und stand ganz außen still. Jetzt war jeder Strich eines Buchstabens, der es so weit schaffte, bis nach außen verschmiert.",
+							"**Gefaltet.** Am 3. November hielt es kurz vor der Kante an und kehrte um. Der äußere Teil des Rands wurde zum Spiegel für das, was gleich daneben weiter innen liegt.",
+							"**Eingehakt.** Am 15. November haben wir das letzte Stück 4,5-mal so schnell zurücklaufen lassen. Jetzt endet eine Linie, die die Kante erreicht, in einem kleinen Haken, so wie in dickem Glas."
+						]
+					},
+					"Der vierte ist geblieben. So sieht die Biegung für eine Lupe mit 1.5× oder mehr aus:",
+					{
+						"code": "// rho: how far this pixel is from the center, 1 at the edge of the lens\n// returns how far from the center to look in the recording\nfn look(rho: f32, mag: f32) -> f32 {\n  if (rho <= 0.85) { return rho / mag; } // the flat middle\n  let s = (rho - 0.85) / 0.15;           // 0 to 1 across the rim\n  let c = max(s - 0.72, 0.0);            // the hook, in its last part\n  return (0.85 + 0.15 * (s - 0.5 * s * s / 0.6 - 6.76 * c * c)) / mag;\n}"
+					},
+					"Unter 1.5× geht sie nach und nach in flaches Glas über, und bei 1× zeigt die Lupe genau das, was unter ihr liegt."
+				]
+			},
+			{
+				"id": "light",
+				"title": "Farbe und Licht",
+				"body": [
+					"Glas bricht blaues Licht stärker als rotes, deshalb hat eine dicke Linse am Rand Farbsäume. Anfangs haben wir unsere gemacht, indem wir Rot und Blau ein Stück weiter außen und ein Stück weiter innen abgelesen haben. Als sich das Bild am Rand dann faltete, riss das die Farben zu Regenbögen auseinander. Jetzt hängt der Abstand zwischen Rot und Blau davon ab, wie stark das Glas das Bild an dieser Stelle biegt. In der flachen Mitte biegt sich nichts, also hat der Text dort keine Säume.",
+					"Mit Glanz übertreibt man es schnell. Breite, helle Sicheln am Rand, und die Lupe sah aus wie Plastik. Ein Umriss ging auch nicht: Ein dunkler ist auf einer hellen Seite ein grauer Ring, und ein heller ist auf einer dunklen Seite ein weißer. Übrig ist eine feine Lichtlinie am oberen Rand. Früher kam das Licht von links oben, und dann fiel der Schatten der Lupe schräg, während die unter deinem Fenster und deiner Kamera gerade fielen. Jetzt kommt es direkt von oben."
+				]
+			},
+			{
+				"id": "frost",
+				"title": "Zwölf Tage Milchglas",
+				"body": [
+					"Am 3. November haben wir den Rand mattiert. Ganz außen sah man vor allem eine breite Unschärfe, und so nahm er den Ton der Seite an. In unseren Notizen von dem Abend steht, wie das aussah: „milchig auf heller Oberfläche, rauchig auf dunkler“.",
+					"Am 15. November haben wir das Milchglas wieder weggenommen. In den Notizen von dem Abend steht mit denselben Worten, was daran nicht stimmte: „milchig auf heller Oberfläche, rauchig auf dunkler“.",
+					"Jetzt ist das Glas bis ganz an die Kante klar und hört mit einem sauberen Schnitt auf."
+				]
+			},
+			{
+				"id": "around",
+				"title": "Die Seite drumherum",
+				"body": [
+					"Die Lupe muss sich von der Seite abheben, und eine Zeit lang haben wir dafür alles andere abgedunkelt. Mal gleichmäßig, mal direkt an der Lupe am dunkelsten und nach außen immer heller. Das mit dem Verlauf hatte [ein ganz eigenes Problem](blog/why-gradients-break-into-rings). Am Abend des 2. November waren wir wieder bei gleichmäßig und gingen in etwa 12 Minuten von 15 % auf 10 % und dann auf 8 %.",
+					"Am Ende haben wir es gelassen. Die Lupe hat jetzt einen breiten, weichen Schatten, und das reicht. Der Rest der Seite bleibt so hell, wie du ihn aufgenommen hast."
+				]
+			},
+			{
+				"id": "arrive",
+				"title": "Ihr Auftritt",
+				"body": [
+					"Am 17. November wuchs die Lupe aus der Stelle heraus, die sie gleich zeigen würde. Zwei Tage lang blieb das so. Aber etwas, das aus einem Punkt anschwillt, sieht aus wie ein Bildfehler.",
+					"Also siehst du jetzt, wie sie hochgehoben wird. Sie fängt flach auf der Seite an, bei 1× und mit etwas mehr als drei Vierteln ihrer Größe. Dann steigt sie in etwa einer Drittelsekunde auf 2×, und ihr Schatten wird dunkler und breiter, während sie sich von der Seite löst. Zurück nach unten geht es 30 % schneller."
+				]
+			},
+			{
+				"id": "blur",
+				"title": "Der Tooltip, den du gerade lesen wolltest",
+				"body": [
+					"Grip gibt allem, was sich bewegt, [Bewegungsunschärfe](glossary/motion-blur), und früher bekam auch das Bild in der Lupe welche ab. Dann folgte die Lupe einem langsamen Cursor, und der Tooltip, den sie zeigen sollte, war über 7 Pixel verschmiert.",
+					"Seit dem 1. Dezember bleibt scharf, was du durch das Glas siehst, auch wenn sich die Lupe bewegt. Nur Kante und Licht verwischen noch. Die Buchstaben bekommen außerdem etwas Nachhilfe, denn bei 2× hat die Aufnahme nicht genug Pixel für sie. Das ist [ein Beitrag für sich](blog/how-zoomed-text-stays-sharp)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Was sie nicht kann",
+				"body": [
+					"Die Lupe ist rund, und eine andere Form gibt es nicht. („Elastisch“ dehnt sie, während sie sich bewegt.) Sie verdeckt auch, was direkt neben der Stelle liegt, die du zeigst. Wenn man die Nachbarn sehen soll, nimm einen normalen Zoom."
+				]
+			}
+		],
+		"related": ["features/glass-loupe", "blog/how-zoomed-text-stays-sharp", "guides/how-to-zoom-in-on-a-screen-recording-on-mac"]
+	},
+	"how-zoomed-text-stays-sharp": {
+		"title": "Das winzige Netz, das Text beim Zoomen scharf hält",
+		"description": "Zoom in eine Bildschirmaufnahme, und der Text wird weich. Wie wir ein Netz von 121 KB an erfundenen App-Seiten trainiert haben und was es nicht schafft.",
+		"lede": "Zoom in einer Aufnahme auf die doppelte Größe, und die Buchstaben werden zu Suppe. Die Aufnahme hat nur die Pixel, die dein Bildschirm hatte. Bei 2× muss jedes davon den Platz von vier füllen, und irgendwer muss entscheiden, was dort hinkommt. In Grip macht das ein neuronales Netz. Es ist 121 KB groß, und gelernt hat es an Seiten, die überhaupt keinen Sinn ergeben.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "soup",
+				"title": "Woher die Suppe kommt",
+				"body": [
+					"Normalerweise füllt man die Lücke mit dem Durchschnitt der Pixel drumherum. Das heißt bilineare Skalierung, und jeder Grafikchip hat sie eingebaut. Auf einem Foto fällt das kaum auf. Aber ein Buchstabe ist eine harte Kante, Schwarz neben Weiß, und der Durchschnitt von Schwarz und Weiß ist Grau. Also bekommt jeder Strich einen weichen grauen Saum.",
+					"Dafür brauchst du nicht einmal einen Zoom. Nimm einen Bereich auf, der 1.526 Pixel breit ist, und exportiere ihn in 1440p, dann verteilt sich jedes aufgenommene Pixel auf 1,7 Pixel im Video.",
+					"Grip hat das auch so gemacht, bis Ende November Version 0.45 kam."
+				]
+			},
+			{
+				"id": "pages",
+				"title": "Seiten zum Lernen",
+				"body": [
+					"So etwas lernt ein Netz an Paaren: ein kleines Bild und dasselbe Bild mit allen Pixeln. Für die Oberflächen von Apps kannst du die selbst herstellen, denn ein Browser zeichnet dieselbe Seite in jeder Pixeldichte.",
+					"Also haben wir ein Skript, das sich Seiten ausdenkt. Sie haben Seitenleisten, Symbolleisten, Tabellen, Formulare, Menüs, Chats und Code. Die Wörter zieht es zufällig aus der Wörterbuchdatei, die auf jedem Mac liegt, und der Code ist der von Grip. Knapp die Hälfte der Seiten ist dunkel. Stell dir ein Formular vor, das ein Wörterbuch ausgefüllt hat.",
+					"Jede Seite wird in normaler Größe gezeichnet, dann in 2× und in 4×. Die dichtere Zeichnung ist die Musterlösung. Das Netz bekommt genau diese Zeichnung heruntergerechnet und muss den Weg zurück finden.",
+					"Jedes zweite Mal geht das kleine Bild vorher noch durch dieselbe [HEVC](glossary/hevc)-Komprimierung wie eine Aufnahme in Grip. Eine echte Aufnahme hat das schließlich auch hinter sich, also soll das Netz wissen, was dabei mit Buchstaben passiert.",
+					"Bilder, Verläufe und Rauschen kommen auf den Seiten auch vor. So lernt es, die Finger davon zu lassen."
+				]
+			},
+			{
+				"id": "network",
+				"title": "Was in den 121 KB steckt",
+				"body": [
+					"In der Datei sind zwei Netze: Eins macht das Bild doppelt so groß, das andere viermal so groß. Jedes hat vier Schichten, und jede Schicht schaut sich Quadrate von 3 mal 3 an. Das erste kommt auf etwa 5.400 Zahlen und das zweite auf etwa 7.100.",
+					"Sie achten nur auf die Helligkeit. Farbe speichert eine Aufnahme ohnehin in halber Auflösung, also bleibt es bei der Farbe beim einfachen Durchschnitt.",
+					"Und das Netz zeichnet einen Buchstaben nicht aus dem Nichts. Es fängt mit dem weichen, gemittelten Bild an und ergänzt, was fehlt."
+				]
+			},
+			{
+				"id": "score",
+				"title": "Wie viel es bringt",
+				"body": [
+					"24 Seiten halten wir aus dem Training heraus, damit wir an etwas testen können, was das Netz noch nie gesehen hat. Gemessen wird in Dezibel. Der Wert sagt, wie nah ein Bild am richtigen ist, und 10 mehr heißt: nur noch ein Zehntel des quadratischen Fehlers.",
+					{
+						"table": {
+							"head": ["Auf Seiten, die es noch nie gesehen hat", "Besser als der einfache Durchschnitt um"],
+							"rows": [
+								["Bikubische Skalierung, ein schlauerer Durchschnitt", "1,5 Dezibel"],
+								["Das Netz", "etwa 10 Dezibel"]
+							]
+						}
+					},
+					"Außerdem haben wir einen Test, der Text mit 11 bis 20 Pixeln zeichnet, ihn in 2× zeigt und fehlschlägt, wenn das Netz den einfachen Durchschnitt um weniger als 4 Dezibel schlägt."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Wann es läuft",
+				"body": [
+					"Es läuft auf dem Grafikchip, in der Vorschau und im Export, und nur für den Teil des Bildschirms, der gerade zu sehen ist. Solange das Bild stillsteht, macht es seine Arbeit einmal und behält das Ergebnis.",
+					"Man darf auch nicht merken, wann es anfängt. Würden die Buchstaben von einem Einzelbild zum nächsten scharf, gäbe es mitten im Zoom einen Sprung. Also blendet sich das scharfe Bild über das weiche, während der Zoom näher herangeht.",
+					"Einschalten musst du nichts. Es arbeitet in [Zooms](features/auto-zoom) genauso wie unter [der Lupe](blog/how-we-made-glass-from-pixels)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Was weich bleibt",
+				"body": [
+					"Die Farbe. Rote Buchstaben auf einem genauso hellen Grau haben keine Kante, die das Netz sehen könnte, also bleiben sie so weich wie vorher.",
+					"Und bei einer riesigen Aufnahme wechselt Grip vom 4×-Netz zum 2×-Netz, weil es sonst zu viele Pixel neu zeichnen müsste. Unser Test dafür ist ein 8K-Bildschirm, auf 3× herangezoomt."
+				]
+			}
+		],
+		"related": ["features/auto-zoom", "glossary/punch-in", "blog/how-we-made-glass-from-pixels"]
+	},
+	"why-gradients-break-into-rings": {
+		"title": "Warum ein weicher Schatten in Ringe zerfällt",
+		"description": "In der Vorschau ist der Schatten glatt, aus dem Export kommen Ringe. Warum der Encoder das übliche Mittel zunichtemacht und wie breit weiche Kanten sein dürfen.",
+		"lede": "Im Oktober zerfiel der weiche, dunkle Schein um unsere Lupe, eine runde Linse aus Glas, in Ringe, wie eine Zielscheibe. Wir fanden heraus, warum, behoben es, und das Bild war glatt. Zwei Wochen später waren die Ringe immer noch da, in jedem Video, das aus dem Export kam. Repariert hatten wir nämlich die Vorschau.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Woher die Ringe kommen",
+				"body": [
+					"Ein Video hat eine feste Zahl von Helligkeitsstufen. Bei [H.264](glossary/h264), dem Format der meisten Videos, sind es 220. Eine weiche Kante nimmt ein paar dieser Stufen und verteilt sie auf viele Pixel. Sind es für die Strecke zu wenige Stufen, wird aus jeder ein flacher Streifen. Um eine runde Lupe herum sind die Streifen Ringe. Das Ganze heißt [Color Banding](glossary/color-banding).",
+					"Unsere kamen vom Abdunkeln. Solange die Lupe zu sehen war, wurde der Rest des Bildes etwas dunkler, am meisten direkt neben der Lupe. Das war ein sanftes Gefälle über eine lange Strecke, also wurden die Ringe 10 bis 30 Pixel breit."
+				]
+			},
+			{
+				"id": "noise",
+				"title": "Die Lösung, die nur die Vorschau rettete",
+				"body": [
+					"Das übliche Mittel heißt Dithering. Du mischst Rauschen dazu, so fein, dass man es nicht sieht, und die Grenze zwischen zwei Stufen wird zerstreut, statt eine Linie zu bilden. Das machte Grip schon, nur aufgenommenes Video ließ es dabei aus. Am 18. Oktober, neun Stunden nachdem das Abdunkeln mit Verlauf dazugekommen war, haben wir das Rauschen auch darunter eingeschaltet. Die Vorschau war glatt.",
+					"Ein Encoder macht ein Video klein, indem er wegwirft, was du nicht vermisst. Rauschen, das man nicht sehen kann, ist genau so etwas. Also nimmt er das Rauschen heraus, und die Streifen sind wieder da.",
+					"Später haben wir es gemessen. Rauschen, das zwei Stufen stark ist und Körner von 2 Pixeln hat, überlebt H.264 in der Qualität nicht, die wir für diese Website benutzen. In höherer Qualität ist die Datei um ein Mehrfaches größer, und Streifen sind trotzdem noch drin.",
+					"Am 2. November haben wir das Gefälle aufgegeben. Von da an wurde das ganze Bild gleichmäßig um 8 % dunkler. Was flach ist, hat keine Stufen."
+				]
+			},
+			{
+				"id": "dark",
+				"title": "Warum es auf dunklen Bildschirmen schlimmer ist",
+				"body": [
+					"Am 15. November flog das Abdunkeln raus, und [die Lupe](blog/how-we-made-glass-from-pixels) bekam einen breiten, weichen Schatten. Auf einer hellen Seite ist das kein Problem. Auf einer dunklen kamen aus dem Export wieder Ringe, Dutzende Pixel breit.",
+					"Ein Schatten nimmt einen Teil des Lichts weg, und auf einer dunklen Seite gibt es nicht viel wegzunehmen. Außerdem sieht man im Dunkeln jede Stufe besser.",
+					{
+						"table": {
+							"head": ["Unser Schatten", "Auf einer weißen Seite", "Auf einer dunklen Seite"],
+							"rows": [
+								["Stufen, die er zur Verfügung hat", "137", "9"],
+								["So stark ändert eine Stufe das Licht", "etwa 1 %", "etwa 8 %"]
+							]
+						}
+					},
+					"Mit 137 Stufen darf ein Schatten sehr breit werden. Selbst eine Stufe alle 30 Pixel fällt auf einer hellen Seite nicht auf. Mit 9 Stufen geht das nicht."
+				]
+			},
+			{
+				"id": "width",
+				"title": "Wie breit eine weiche Kante sein darf",
+				"body": [
+					"Deshalb schaut der Schatten jetzt nach, worauf er fällt. Für jedes Pixel liest er ab, wie hell die Seite dort ist, und rechnet aus, um wie viele Stufen er es abdunkeln wird. Pro Stufe darf er 2 Pixel weit verlaufen (in einem 1080p-Video), mehr nicht. Auf einer hellen Seite bekommst du den breiten Schatten. Auf einer dunklen bleibt er dicht an der Lupe.",
+					"Das kam am 16. November mit 0.41, und die Regel kannst du dir für jedes Video ausleihen. Zähl die Stufen zwischen dem dunkelsten Teil deiner weichen Kante und der Seite drumherum. Wird der Streifen pro Stufe breiter als ein paar Pixel, mach die Kante schmaler.",
+					"Die Schatten unter deiner Aufnahme und deiner Kamera schauen nicht nach, denn sie sind schmal genug. Auf einem dunklen Hintergrundbild kommt bei ihnen schlimmstenfalls alle 9 Pixel eine Stufe."
+				]
+			},
+			{
+				"id": "gif",
+				"title": "Das GIF hatte seine eigenen Ringe",
+				"body": [
+					"Ein GIF hat es noch schwerer, weil es mit [256 Farben](glossary/gif-palette) auskommen muss. Daran lag es bei unseren Schatten aber gar nicht. Wenn Grip in der Farbpalette nach der ähnlichsten Farbe suchte, sortierte es die Farben erst in Eimer zu je vier Stufen. Die Stufen 12, 13, 14 und 15 eines dunklen Schattens kamen alle als dieselbe Farbe heraus, selbst wenn die Palette alle vier hatte.",
+					"Das haben wir am selben Tag behoben wie den Schatten. Grip schlägt jetzt die genaue Farbe nach."
+				]
+			},
+			{
+				"id": "check",
+				"title": "Ein Skript, das Treppen sucht",
+				"body": [
+					"Die Vorschau hatte uns schon einmal getäuscht, also haben wir an dem Tag auch ein kleines Skript geschrieben, das die exportierte Datei liest. Es sucht im dunklen Teil eines Einzelbilds nach drei oder mehr flachen Streifen hintereinander, jeder ein, zwei Stufen vom letzten entfernt und jeder mindestens 24 Pixel dick. Findet es welche, meldet es, wie breit sie sind, und schlägt fehl."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Wo noch Streifen entstehen können",
+				"body": [
+					"Hat die Seite, die du aufnimmst, selbst einen Verlauf, dann lässt Grip ihn, wie er ist, und der Encoder kann ihn immer noch in Streifen zerlegen. Ein Hintergrundbild in einem GIF kann auch welche bekommen. Und wird ein Video ein zweites Mal komprimiert, wie auf vielen Plattformen, auf die du es hochlädst, können darin Ringe entstehen, die es in deiner Datei nicht gab."
+				]
+			}
+		],
+		"related": ["glossary/color-banding", "wallpapers/midnight", "features/backgrounds"]
+	}
+}

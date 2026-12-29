@@ -5,6 +5,7 @@
   import UiIcon from '../../ui/Icon.svelte'
   import { tooltip } from '../../ui/tooltip.ts'
   import { COLORS, TOOLS, type Tool } from '../../engine/overlays/annotate.ts'
+  import { t } from '../../shared/i18n.ts'
 
   let {
     tool,
@@ -35,27 +36,29 @@
   } = $props()
 
   const ICONS = { arrow: 'arrow', rect: 'rect', pen: 'pen', text: 'text', blur: 'pixelate', erase: 'eraser' } as const
+  const NAMES: Record<Tool, string> = $derived({ arrow: t('Arrow'), rect: t('Rectangle'), pen: t('Pen'), text: t('Text'), blur: t('Pixelate'), erase: t('Eraser') })
+  const COLOR_NAMES: Record<string, string> = $derived({ Red: t('Red'), Yellow: t('Yellow'), Green: t('Green'), Blue: t('Blue'), White: t('White'), Black: t('Black') })
   const side = $derived(vertical ? 'right' : 'bottom')
 </script>
 
 {#if onpointer}
-  <button class="tool" class:row={!vertical} class:on={!tool} aria-pressed={!tool} aria-label="Pointer" onclick={onpointer} {@attach tooltip('Pointer', 'V', side)}><UiIcon name="cursor" /></button>
+  <button class="tool" class:row={!vertical} class:on={!tool} aria-pressed={!tool} aria-label={t('Pointer')} onclick={onpointer} {@attach tooltip(t('Pointer'), 'V', side)}><UiIcon name="cursor" /></button>
 {/if}
-{#each tools as t (t.id)}
-  <button class="tool" class:row={!vertical} class:on={tool === t.id} aria-pressed={tool === t.id} aria-label={t.label} disabled={off.includes(t.id)} onclick={() => onpick(t.id)} {@attach tooltip(t.label, t.key.toUpperCase(), side)}><UiIcon name={ICONS[t.id]} /></button>
+{#each tools as { id, key } (id)}
+  <button class="tool" class:row={!vertical} class:on={tool === id} aria-pressed={tool === id} aria-label={NAMES[id]} disabled={off.includes(id)} onclick={() => onpick(id)} {@attach tooltip(NAMES[id], key.toUpperCase(), side)}><UiIcon name={ICONS[id]} /></button>
 {/each}
 <span class="rule" class:row={!vertical}></span>
-<div class="swatches" class:row={!vertical} role="radiogroup" aria-label="Color">
+<div class="swatches" class:row={!vertical} role="radiogroup" aria-label={t('Color')}>
   {#each COLORS as c (c.value)}
-    <button class="swatch" class:row={!vertical} role="radio" aria-checked={color === c.value} aria-label={c.name} style:--c={c.value} onclick={() => oncolor(c.value)} {@attach tooltip(c.name, undefined, side)}></button>
+    <button class="swatch" class:row={!vertical} class:dark={c.name === 'Black'} role="radio" aria-checked={color === c.value} aria-label={COLOR_NAMES[c.name]} style:--c={c.value} onclick={() => oncolor(c.value)} {@attach tooltip(COLOR_NAMES[c.name], undefined, side)}></button>
   {/each}
 </div>
 {#if onundo}
   <span class="rule" class:row={!vertical}></span>
-  <button class="tool" class:row={!vertical} aria-label="Undo" disabled={!undoable} onclick={onundo} {@attach tooltip('Undo', '⌘Z', side)}><UiIcon name="undo" /></button>
+  <button class="tool" class:row={!vertical} aria-label={t('Undo')} disabled={!undoable} onclick={onundo} {@attach tooltip(t('Undo'), '⌘Z', side)}><UiIcon name="undo" /></button>
 {/if}
 {#if onclear}
-  <button class="tool" class:row={!vertical} aria-label="Clear all" disabled={!clearable} onclick={onclear} {@attach tooltip('Clear all', undefined, side)}><UiIcon name="trash" /></button>
+  <button class="tool" class:row={!vertical} aria-label={t('Clear all')} disabled={!clearable} onclick={onclear} {@attach tooltip(t('Clear all'), undefined, side)}><UiIcon name="trash" /></button>
 {/if}
 
 <style>
@@ -129,7 +132,7 @@
     height: 18px;
   }
   /* The dark swatch needs a lighter rim to show on the dark strip. */
-  .swatch[aria-label='Black'] {
+  .swatch.dark {
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
   }
   .swatch[aria-checked='true'] {

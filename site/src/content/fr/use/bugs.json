@@ -1,0 +1,677 @@
+{
+	"bug-report": {
+		"title": "Signalez un bug sans malentendu possible",
+		"description": "Un rapport de bug en vidéo sur Mac\u00a0: enregistrez les dix secondes où ça casse, étapes de reproduction comprises, et collez la vidéo dans le ticket.",
+		"lede": "«\u00a0Impossible à reproduire\u00a0», c’est la façon polie de dire que votre rapport faisait trois phrases. Alors n’en écrivez pas une quatrième. Rechargez la page, appuyez sur votre raccourci, et refaites le bug pendant que Grip enregistre. On voit vos clics et vos raccourcis dans la vidéo. Collez-la dans le ticket, et tout le monde voit le bug arriver.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Refaites le bug en vidéo",
+				"body": [
+					{
+						"steps": [
+							"Revenez là où tout marche encore, et rechargez la page.",
+							"Appuyez sur votre raccourci et tracez une zone autour de la page. Gardez la barre d’adresse dedans, pour qu’on voie où vous êtes.",
+							"Appuyez sur `↩︎`. Après le 3-2-1, refaites tout à votre vitesse normale.",
+							"Quand ça casse, attendez deux secondes. Puis appuyez sur votre raccourci pour arrêter.",
+							"Cliquez sur **Copier** sur [la petite carte](features/result-card) qui apparaît dans le coin, et collez la vidéo dans le ticket."
+						]
+					}
+				]
+			},
+			{
+				"id": "begin",
+				"title": "Où commencer l’enregistrement",
+				"body": [
+					"Si la vidéo s’ouvre sur le message d’erreur, il faut encore vous demander comment c’est arrivé. C’est pour ça que vous rechargez d’abord. On voit une page propre, puis chaque étape jusqu’aux dégâts.",
+					"Si vous avez dix secondes de plus, refaites le bug deux fois dans le même enregistrement. Une seule fois, ça peut être de la malchance."
+				]
+			},
+			{
+				"id": "seen",
+				"title": "Ce qu’on y voit",
+				"body": [
+					"[Chaque clic](features/click-effects) fait gonfler la page un instant. Si vous avez cliqué deux fois sur Payer, ça se compte.",
+					"Les raccourcis s’affichent sous forme de [touches de clavier](features/keystrokes), une fois que Grip a l’autorisation «\u00a0System & App Protection Override\u00a0» («\u00a0Accessibilité\u00a0» avant macOS 27, «\u00a0Contrôle de l’appareil et accès aux données\u00a0» avant 27.3). Ce que vous tapez dans un champ ne s’affiche pas. Si le bug a besoin d’un mot précis, mettez-le donc dans le ticket."
+				]
+			},
+			{
+				"id": "words",
+				"title": "Ce qu’il faut encore écrire",
+				"body": [
+					{
+						"list": [
+							"**Un titre avec le symptôme dedans.** «\u00a0Le paiement part deux fois après un double clic\u00a0» trouve la bonne personne. «\u00a0Paiement cassé\u00a0» ne trouve personne.",
+							"**Ce que vous attendiez.** La vidéo ne montre que l’autre moitié.",
+							"**Le navigateur, sa version et le type de compte.** Grip ne relève rien de tout ça.",
+							"**L’erreur en texte.** La prochaine personne qui tombe dessus va la chercher, et une recherche ne sait pas lire votre vidéo."
+						]
+					}
+				]
+			},
+			{
+				"id": "size",
+				"title": "Si le ticket refuse le fichier",
+				"body": [
+					"**Copier** vous donne un MP4 de moins de 20 MB. Jira accepte [jusqu’à 1 GB par fichier](guides/jira-video-size), sauf si votre admin a changé la limite. L’offre gratuite de Linear s’arrête [à 10 MB](guides/linear-video-size), tout comme [un dépôt GitHub avec une offre gratuite](guides/github-pull-request-video-size). Pour ces deux-là, cliquez sur **GIF**, qui reste sous les 10, ou exportez un MP4 avec [une limite de taille](features/file-size)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ce qui lui échappe",
+				"body": [
+					"Grip enregistre à partir du moment où vous le lui demandez. Il ne peut pas vous rendre les trente secondes d’avant. Pour un bug qui se montre deux fois par jour, il faut donc que l’enregistrement tourne à ce moment-là.",
+					"Les erreurs de la console et les appels réseau n’y sont pas non plus, sauf si vous ouvrez les outils de développement et les gardez dans la zone.",
+					"Et une faute de frappe sur un bouton n’a pas besoin d’une vidéo. Faites une capture avec `⇧⌘4` et écrivez une phrase."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Il faut quatre minutes pour arriver au bug. J’envoie tout\u00a0?",
+				"answer": "Non. Cliquez sur **Modifier** sur la carte et enlevez le milieu, ou passez-le [en 8×](features/speed). On voit quand même qu’il ne s’est rien passé de bizarre en route."
+			},
+			{
+				"question": "Est-ce que je dois parler\u00a0?",
+				"answer": "Seulement si on risque de rater quelque chose, comme un total dans un coin qui ne change pas. Le micro est désactivé tant que vous n’en choisissez pas un dans la barre d’outils."
+			},
+			{
+				"question": "Le nom d’un client est sur la page. Puis-je l’envoyer quand même\u00a0?",
+				"answer": "Cachez d’abord le nom. Voici [comment faire](use/hide-customer-data) dans une capture et dans une vidéo."
+			}
+		],
+		"related": ["guides/jira-video-size", "features/click-effects", "use/show-the-keys-that-break-it"],
+		"audiences": ["qa", "developers", "support", "open-source-maintainers"],
+		"close": "Essayez sur celui qu’on vous a fermé"
+	},
+	"show-the-keys-that-break-it": {
+		"title": "Montrez les touches exactes qui font tout casser",
+		"description": "Enregistrez un bug de clavier sur Mac avec les touches à l’écran. La vidéo montre vos raccourcis, et les touches que vous tenez pendant un clic.",
+		"lede": "Ça ne casse que si on tient `⇧` en cliquant. Vous avez écrit cette phrase dans quatre tickets, et à chaque fois quelqu’un a cliqué sans `⇧` et répondu «\u00a0chez moi, ça marche\u00a0». Enregistrez-le une fois avec Grip. La touche est à l’écran pendant que vous cliquez, et cette fois, impossible de la rater.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "On tire le coin d’une zone autour d’une fenêtre. Tant que la touche Maj est enfoncée, une touche de clavier avec le symbole Maj s’affiche en bas de la vidéo, et elle disparaît quand on la relâche.",
+			"caption": "Regardez en bas. La touche `⇧` s’affiche tant qu’on la tient en tirant la zone."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Mettre les touches dans la vidéo",
+				"body": [
+					{
+						"steps": [
+							"La première fois, ouvrez Réglages dans Grip, allez dans la section Autorisations, et activez «\u00a0System & App Protection Override\u00a0» («\u00a0Accessibilité\u00a0» avant macOS 27, «\u00a0Contrôle de l’appareil et accès aux données\u00a0» avant 27.3). Sans ça, la vidéo n’a pas de touches.",
+							"Appuyez sur votre raccourci, tracez une zone autour de l’app, et appuyez sur `↩︎`.",
+							"Faites-le sans la touche, pour qu’on voie que ça marche.",
+							"Refaites-le en tenant la touche, et laissez-le casser.",
+							"Appuyez sur votre raccourci pour arrêter, cliquez sur **Copier** sur la carte, et collez la vidéo dans le ticket."
+						]
+					}
+				]
+			},
+			{
+				"id": "pair",
+				"title": "Pourquoi le faire des deux façons",
+				"body": [
+					"Un clic marche. Cinq secondes plus tard, le même clic ne marche plus, et la seule nouveauté à l’écran, c’est un `⇧`. La personne qui reçoit le ticket sait quoi tenir et où cliquer, et peut commencer à chercher la cause.",
+					"Le clic lui-même [se voit aussi](features/click-effects), donc on sait que c’est bien le même bouton les deux fois."
+				]
+			},
+			{
+				"id": "shows",
+				"title": "Ce qui s’affiche, et ce qui ne s’affiche pas",
+				"body": [
+					{
+						"table": {
+							"head": ["Ce que vous faites", "Ce que montre la vidéo"],
+							"rows": [
+								["Tenir `⌥` et faire glisser", "`⌥`, jusqu’à un instant après l’avoir relâchée"],
+								["Appuyer trois fois sur `⌘Z`", "`⌘Z` et un petit ×3"],
+								["Appuyer sur `Esc`, `F5` ou une flèche", "Cette touche"],
+								["Appuyer sur `↩︎` juste après avoir tapé", "Rien, parce que ça compte comme du texte"],
+								["Appuyer sur `V` pour choisir un outil", "Rien, parce qu’une lettre seule ressemble aussi à du texte"],
+								["Taper un mot de passe", "Rien, et Grip ne le sauvegarde pas non plus"]
+							]
+						}
+					},
+					"Pour un bug qui a besoin de `↩︎` dans un formulaire, tapez donc le texte, attendez deux secondes, puis appuyez dessus. Pour une lettre seule, dites-la à voix haute, avec le micro activé."
+				]
+			},
+			{
+				"id": "layout",
+				"title": "Quand c’est la faute du clavier",
+				"body": [
+					"Votre raccourci marche au bureau de Berlin et nulle part ailleurs, ou l’inverse. [Les touches à l’écran](features/keystrokes) suivent la disposition de votre propre clavier. Un clavier allemand a un Ö là où un clavier américain a le point-virgule, et la vidéo dit Ö. En lisant ça, l’équipe de dev sait où chercher."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ce que ces touches ne savent pas faire",
+				"body": [
+					"Elles s’affichent au milieu, vers le bas, et on ne peut pas les déplacer. Si le bug est justement là, tirez la zone un peu plus bas que nécessaire, pour qu’elles tombent sur autre chose.",
+					"Elles ne montrent pas le timing. Si ça casse quand deux touches arrivent à 40 millisecondes d’écart, écrivez le chiffre.",
+					"L’enregistreur de votre Mac sait montrer les clics, mais [la liste d’options d’Apple](https://support.apple.com/102618) n’a rien pour les touches. Et si `⌘S` ne fait rien du tout, cette phrase est déjà le rapport complet. Laissez tomber la vidéo."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "J’ai fait l’enregistrement, et il n’y a pas de touches. Pourquoi\u00a0?",
+				"answer": "Parce que Grip n’avait pas l’autorisation «\u00a0System & App Protection Override\u00a0». Activez-la et refaites l’enregistrement. L’ancien ne contient aucune touche à récupérer."
+			},
+			{
+				"question": "Est-ce qu’on peut voir tout ce que j’ai tapé\u00a0?",
+				"answer": "Pas dans la vidéo. Mais le projet, sur votre Mac, garde la liste de ce que vous avez tapé, sauf les mots de passe. Envoyez donc le MP4, et pas le projet."
+			},
+			{
+				"question": "La touche disparaît trop vite. Peut-on la garder à l’écran\u00a0?",
+				"answer": "Oui, en la tenant plus longtemps. Si vous cliquez avec `⇧`, gardez aussi le bouton de la souris enfoncé. La touche s’affiche jusqu’à ce que vous la relâchiez, et encore 1,2 seconde après."
+			}
+		],
+		"related": ["features/keystrokes", "use/bug-report", "guides/mac-keyboard-symbols"],
+		"audiences": ["qa", "developers"],
+		"close": "Enregistrez-le avant le ticket numéro cinq"
+	},
+	"hide-customer-data": {
+		"title": "Montrez le bug sans le nom du client",
+		"description": "Masquez les données d’un client dans une capture ou une vidéo d’écran sur Mac. Cachez d’abord le nom, puis partagez l’image ou l’enregistrement.",
+		"lede": "Avec vos comptes de test, tout va bien, évidemment. La facture au total faux appartient à un vrai client, avec une vraie adresse juste en dessous. Vous pouvez quand même la montrer à l’équipe. Dans une capture, appuyez sur `B` et faites glisser le curseur sur le nom avant de copier. Dans une vidéo, cachez-le dans l’éditeur avant l’envoi.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "capture",
+			"alt": "Une app web figée dans Grip. Un rectangle rouge et une flèche montrent un champ de formulaire et un bouton, et des carrés recouvrent deux noms dans la liste des projets.",
+			"caption": "Deux noms de la liste sont en carrés. Le rectangle et la flèche montrent toujours ce qu’il faut."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Dans une capture",
+				"body": [
+					{
+						"steps": [
+							"Appuyez sur votre raccourci et tracez la plus petite zone qui montre encore le bug.",
+							"Appuyez sur `B` et faites glisser le curseur sur le nom.",
+							"Relisez ce qui reste, d’un coin à l’autre.",
+							"Appuyez sur `⌘C` et collez l’image dans le ticket."
+						]
+					},
+					"Si vous pouvez laisser le nom hors de la zone, faites plutôt ça. Il n’y a alors rien à [pixeliser](features/pixelate).",
+					{
+						"link": "guides/how-to-hide-part-of-a-screenshot-on-mac",
+						"text": "Un Mac, mais pas Grip\u00a0? Faites-le dans Aperçu"
+					}
+				]
+			},
+			{
+				"id": "video",
+				"title": "Dans un enregistrement",
+				"body": [
+					{
+						"steps": [
+							"Arrêtez l’enregistrement et cliquez sur **Modifier** sur la carte. **Copier** vous donnerait la vidéo avec le nom encore dedans.",
+							"Allez là où le nom apparaît pour la première fois, appuyez sur `B`, et faites glisser le curseur dessus dans l’aperçu.",
+							"Sur la timeline, tirez les bords du masque pour couvrir chaque seconde où le nom est là. Au départ, il dure 3 secondes.",
+							"Regardez la vidéo une fois, sans quitter cet endroit des yeux.",
+							"Appuyez sur `⌘E`, exportez, et envoyez ce fichier-là."
+						]
+					},
+					"[Le masque](features/video-blur) ne bouge pas quand la vidéo zoome. Il ne suit pas une page qui défile, alors évitez de la faire défiler dans cet enregistrement. Un seul masque s’affiche à la fois\u00a0: s’il y a deux noms, couvrez les deux d’un seul rectangle."
+				]
+			},
+			{
+				"id": "places",
+				"title": "Où le nom se cache encore",
+				"body": [
+					{
+						"list": [
+							"**L’onglet du navigateur et la barre d’adresse.** Beaucoup d’outils d’administration mettent l’e-mail du client dans les deux.",
+							"**Votre voix.** Si vous avez dit le nom, il est dans le son, et aussi dans les sous-titres si vous en avez fait. [Supprimez le mot](features/edit-by-transcript) dans la transcription, et il disparaît des deux."
+						]
+					}
+				]
+			},
+			{
+				"id": "stays",
+				"title": "Ce qui reste sur votre Mac",
+				"body": [
+					"L’image que vous collez est à plat. À la place du nom, il n’y a que des carrés, et aucun calque à soulever.",
+					"Mais l’image sans les carrés reste sur votre Mac, dans un dossier nommé Unmarked. Grip en a besoin pour que vous puissiez déplacer les carrés plus tard, et il la supprime après une centaine de captures plus récentes. Si vous avez cliqué sur **Modifier** sur la carte, le projet qui s’est ouvert l’a aussi. Le projet d’un enregistrement contient tout, nom compris, tant que vous ne le jetez pas. **Partager** peut aussi envoyer ce projet entier, alors vérifiez que c’est bien la vidéo qui part."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Quand cacher ne suffit pas",
+				"body": [
+					"Grip ne cherche pas les noms. Il couvre ce que vous lui montrez, et celui que vous n’avez pas vu part avec le ticket.",
+					"Les carrés sont une moyenne de ce qu’il y avait dessous, et on peut parfois en deviner un nombre court. Gardez les numéros de carte et les mots de passe hors de la zone.",
+					"Sur une page web, vous pouvez vous passer de tout ça. Ouvrez l’inspecteur du navigateur, cliquez deux fois sur le nom, et tapez «\u00a0Jeanne Exemple\u00a0». Ça tient jusqu’à ce que vous rechargiez la page."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "J’ai déjà envoyé un lien, et le nom est dedans. Je fais quoi\u00a0?",
+				"answer": "Ouvrez l’enregistrement dans l’éditeur, cliquez sur **Partager**, puis sur **Supprimer le lien**. Les personnes qui l’ont regardé avant ont vu le nom, alors prévenez qui doit le savoir."
+			},
+			{
+				"question": "Est-ce que la capture est envoyée en ligne\u00a0?",
+				"answer": "Non. `⌘C` la met dans le presse-papiers. Où elle va ensuite, c’est vous qui décidez."
+			},
+			{
+				"question": "Est-ce que ça suffit pour nos règles de confidentialité\u00a0?",
+				"answer": "Demandez à la personne qui les a écrites, et parlez-lui du dossier Unmarked. Si ces données n’ont rien à faire sur un portable, ne les capturez pas."
+			}
+		],
+		"related": ["features/pixelate", "features/video-blur", "guides/how-to-hide-part-of-a-screenshot-on-mac"],
+		"audiences": ["support", "qa", "privacy-first-teams", "sales"],
+		"close": "Cachez le prochain nom avant de coller"
+	},
+	"iphone-bug": {
+		"title": "Montrez le bug, pas une photo du téléphone",
+		"description": "Enregistrez un bug d’iPhone depuis votre Mac. Branchez le téléphone, montrez le plantage sur son propre écran, et collez la vidéo dans le rapport de bug.",
+		"lede": "Quelqu’un a filmé son téléphone avec un autre téléphone, et le reflet est pile sur le bug. Vous pourriez lui demander de recommencer, lumières éteintes. Ou bien branchez ce téléphone sur votre Mac et choisissez-le dans Grip. Vous avez ce qu’il y a sur son écran, au pixel près, avec le son.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Enregistrer l’écran du téléphone",
+				"body": [
+					{
+						"steps": [
+							"Branchez l’iPhone avec un câble et tapez son code.",
+							"Sur le téléphone, arrêtez-vous un écran avant le bug.",
+							"Sur le Mac, appuyez sur votre raccourci, cliquez sur le bouton de la source, et choisissez le téléphone sous «\u00a0Appareil\u00a0». Le 3-2-1 démarre tout de suite.",
+							"Refaites le bug.",
+							"Appuyez sur votre raccourci sur le Mac pour arrêter, cliquez sur **Copier** sur [la petite carte](features/result-card) qui apparaît dans le coin, et collez la vidéo dans le ticket."
+						]
+					},
+					"QuickTime Player enregistre aussi un iPhone branché, et il est déjà sur votre Mac. [Voici comment faire](guides/how-to-record-an-iphone-screen-on-mac). Ce que Grip ajoute, c’est un fichier de moins de 20 MB dans le presse-papiers, et un éditeur pour les bugs tout petits ou très rapides."
+				]
+			},
+			{
+				"id": "taps",
+				"title": "Dites où vous touchez",
+				"body": [
+					"Le téléphone envoie son image et son audio. Il n’envoie pas votre doigt. Dans la vidéo, un écran change tout seul, et personne ne sait si vous avez touché, balayé ou seulement attendu.",
+					"Choisissez donc votre micro dans la barre d’outils avant de choisir le téléphone, et racontez au fur et à mesure. «\u00a0Je touche Sauvegarder. Rien. Je touche encore.\u00a0» Grip enregistre votre voix [en même temps que le téléphone](features/record-iphone)."
+				]
+			},
+			{
+				"id": "before",
+				"title": "Avant le compte à rebours",
+				"body": [
+					{
+						"list": [
+							"**Activez un mode de concentration.** Grip garde les notifications de votre Mac hors de la vidéo, mais celles du téléphone font partie de son image.",
+							"**Tournez d’abord le téléphone.** Si le bug demande le téléphone à l’horizontale, tournez-le avant de le choisir. Si vous le faites en cours de route, le reste de la vidéo est couché sur le côté.",
+							"**Regardez le téléphone.** Le Mac ne montre pas son image en direct pendant l’enregistrement."
+						]
+					}
+				]
+			},
+			{
+				"id": "crash",
+				"title": "Si l’app plante",
+				"body": [
+					"Continuez à enregistrer. L’app a disparu, vous voilà sur l’écran d’accueil, et c’est ça, votre preuve. Rouvrez l’app et montrez ce qui reste. Le brouillon est-il encore là\u00a0? C’est la prochaine question qu’on vous posera.",
+					"Si le câble se débranche, l’enregistrement s’arrête là, et Grip sauvegarde tout ce qui précède."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Quand le câble ne sert à rien",
+				"body": [
+					"Si le téléphone est dans une autre ville, pas moyen de le brancher. Demandez qu’on utilise l’enregistrement de l’écran de l’iPhone, et qu’on vous envoie ce fichier. Déposez-le sur Grip s’il y a quelque chose à couper.",
+					"Grip voit les iPhone et les iPad, mais aucun téléphone Android. Et la vidéo ne dit pas pourquoi l’app a planté. Si vous avez le rapport de plantage, joignez-le."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Pourquoi macOS demande-t-il l’accès à la caméra\u00a0?",
+				"answer": "Parce que pour votre Mac, un iPhone branché ressemble à une caméra. Dites oui, même si votre propre caméra reste désactivée."
+			},
+			{
+				"question": "Le bug est minuscule. Peut-on zoomer dessus\u00a0?",
+				"answer": "Oui, à la main. Cliquez sur **Modifier** sur la carte, appuyez sur `Z`, et cliquez au bon endroit dans l’aperçu. Ici, Grip ne peut pas zoomer tout seul, parce qu’il ne voit pas où vous touchez."
+			},
+			{
+				"question": "Puis-je envoyer une simple image à la place\u00a0?",
+				"answer": "Oui, mais faites la capture sur le téléphone. Depuis un iPhone, Grip n’enregistre que de la vidéo."
+			}
+		],
+		"related": ["features/record-iphone", "guides/how-to-record-an-iphone-screen-on-mac", "use/bug-report"],
+		"audiences": ["qa", "developers", "support"],
+		"close": "Trouvez le câble"
+	},
+	"catch-a-glitch": {
+		"title": "Attrapez le bug qui dure une demi-seconde",
+		"description": "Enregistrez un clignotement à l’écran, ralentissez la vidéo pour voir le bug, et arrêtez-vous sur la seule image qui le montre. Sur quoi appuyer sur Mac.",
+		"lede": "«\u00a0Là.\u00a0» «\u00a0Où ça\u00a0?\u00a0» «\u00a0C’est parti.\u00a0» Vous en êtes à la troisième fois, et en face, on reste très poli. Enregistrez le clignotement, isolez le moment où il arrive, et passez-le en 0.25×. La demi-seconde en dure maintenant deux, et vous pouvez enfin regarder la même chose à deux.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "trim-lens",
+			"alt": "Sur la timeline de Grip, on tire la fin d’un clip. Une loupe s’ouvre au-dessus, avec les images des deux côtés de la coupe, et le curseur monte dans la loupe pour raccourcir le clip image par image.",
+			"caption": "Montez dans la loupe sans relâcher, et la fin du clip bouge image par image."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Du clignotement au ralenti",
+				"body": [
+					{
+						"steps": [
+							"Appuyez sur votre raccourci, tracez une zone autour de ce qui clignote, et appuyez sur `↩︎`.",
+							"Refaites le bug plusieurs fois. Une bonne suffit.",
+							"Appuyez sur votre raccourci pour arrêter, et cliquez sur **Modifier** sur la carte.",
+							"Appuyez sur `C` juste avant le clignotement, puis encore sur `C` juste après.",
+							"Faites un clic droit sur le clip du milieu, ouvrez «\u00a0Vitesse\u00a0», et choisissez 0.25×.",
+							"Appuyez sur `⌘E` et exportez le MP4."
+						]
+					}
+				]
+			},
+			{
+				"id": "frame",
+				"title": "S’arrêter sur la mauvaise image",
+				"body": [
+					"Appuyez plusieurs fois sur `⌘+` pour étirer la timeline. Puis faites glisser le curseur le long de la règle, tout en haut, jusqu’à voir l’image cassée dans l’aperçu. Les flèches du clavier ne servent à rien ici. Elles sautent d’une demi-seconde, et c’est toute la durée de votre bug.",
+					"Pour finir la vidéo sur cette image, ramenez la fin du clip dessus et [servez-vous de la loupe](features/keyboard-timeline) pour les derniers millimètres. Supprimez les clips qui suivent.",
+					"Vous voulez aussi l’image à part\u00a0? Faites `⇧⌘4`, le raccourci du Mac, sur l’aperçu. Grip laisse ses propres fenêtres hors de ses captures."
+				]
+			},
+			{
+				"id": "numbers",
+				"title": "Trop court, c’est combien",
+				"body": [
+					"Grip enregistre jusqu’à 60 images par seconde, donc une demi-seconde vous en donne environ 30 à regarder. Un flash qui dure une image vous en donne une. En 0.25×, elle reste un quinzième de seconde. Vous la verrez, mais mieux vaut quand même s’arrêter dessus.",
+					"[Le ralenti](features/speed) est un peu saccadé, parce que Grip n’invente pas d’images entre les vraies. Ici, c’est une bonne chose. Tout ce que vous y voyez était sur votre écran."
+				]
+			},
+			{
+				"id": "send",
+				"title": "Quoi envoyer",
+				"body": [
+					"Envoyez le MP4. Le GIF de la carte a 15 images par seconde, et un flash très court peut tomber entre deux.",
+					"La personne qui le reçoit peut aussi le parcourir. Dans QuickTime Player, `→` avance d’une image et `←` recule d’une image. [Apple donne la liste des touches ici](https://support.apple.com/guide/quicktime-player/keyboard-shortcuts-and-gestures-qtpa4808515d/mac)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ce qu’un enregistrement ne montre pas",
+				"body": [
+					"Grip ne remonte pas le temps. Si le bug arrive une fois par heure, lancez l’enregistrement, continuez votre travail, et enlevez le reste plus tard. Gardez un œil sur l’espace disque.",
+					"Sur un écran 120 Hz, ce qui ne dure qu’une image peut échapper à un enregistrement à 60.",
+					"Et si vous voyez le clignotement sur votre écran mais jamais dans la vidéo, regardez du côté du moniteur et de son câble. Grip enregistre ce que votre Mac dessine, avant que ça arrive au moniteur."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Peut-on descendre sous 0.25×\u00a0?",
+				"answer": "Non, un clip ne va pas plus lentement que ça. Après, arrêtez-vous sur l’image."
+			},
+			{
+				"question": "Que devient le son\u00a0?",
+				"answer": "Il dure quatre fois plus longtemps et garde sa hauteur. Sélectionnez le clip et appuyez sur `M` si vous n’en voulez pas."
+			},
+			{
+				"question": "Le bug est sur mon iPhone. Est-ce que ça marche\u00a0?",
+				"answer": "Oui. [Enregistrez le téléphone avec un câble](use/iphone-bug), puis coupez et ralentissez la vidéo de la même façon."
+			}
+		],
+		"related": ["features/speed", "features/keyboard-timeline", "guides/how-to-speed-up-a-video-on-mac"],
+		"audiences": ["qa", "designers", "developers"],
+		"close": "Cette fois, prenez-le en vidéo"
+	},
+	"prove-a-layout-gap": {
+		"title": "Prouvez que l’écart fait 12 pixels, et pas 16",
+		"description": "Vérifiez les espacements d’une interface sur Mac. Mesurez l’écart à l’écran en pixels, écrivez le chiffre sur une capture, et mettez fin au débat.",
+		"lede": "La maquette dit 16. La page dit autre chose, et quatre commentaires plus tard, on en est à parler de lunettes. Dans Grip, tirez le bord d’une zone à travers l’écart, et une ligne bleue compte les pixels pour vous. Écrivez le chiffre sur la capture et collez-la sous le dernier commentaire.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "On trace une zone autour d’une fenêtre. Une loupe en verre montre le coin de la fenêtre de tout près, avec deux lignes bleues qui comptent l’espace à côté et en dessous\u00a0: 44 et 26 pixels.",
+			"caption": "Chaque ligne bleue va du bord que vous tirez à la première chose qu’elle rencontre."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Mesurer l’écart",
+				"body": [
+					{
+						"steps": [
+							"Appuyez sur `⌘0` dans le navigateur, pour que la page soit à 100\u00a0%.",
+							"Appuyez sur votre raccourci Grip et tracez une zone autour du bloc qui est sous l’écart.",
+							"Attrapez le bord du haut et tirez-le à travers l’écart, presque jusqu’à l’en-tête.",
+							"Lisez le chiffre bleu avant de lâcher. La ligne disparaît dès que vous relâchez la souris.",
+							"Appuyez sur `T`, cliquez à côté de l’écart, tapez «\u00a012, devrait être 16\u00a0», et appuyez sur `↩︎`.",
+							"Appuyez sur `⌘C` et collez."
+						]
+					},
+					"Le chiffre bleu n’est pas dans l’image que vous copiez, alors ne sautez pas l’étape du texte. Si vous ne voulez que le chiffre, [un guide pour mesurer](guides/how-to-measure-pixels-on-a-mac-screen) s’arrête là."
+				]
+			},
+			{
+				"id": "retina",
+				"title": "Pourquoi Grip affiche 24",
+				"body": [
+					"Grip compte les vrais pixels, et [un écran Retina](features/exact-area) en a deux pour chaque pixel de votre CSS. Un écart de 12 affiche 24, et les 16 que vous vouliez afficheraient 32. Divisez par deux avant d’écrire. Si votre moniteur n’est pas Retina, le chiffre est déjà le bon."
+				]
+			},
+			{
+				"id": "edges",
+				"title": "Bien viser les bords",
+				"body": [
+					{
+						"list": [
+							"**Tenez `Z` pendant que vous tirez.** Une loupe grossit tout six fois, et vous voyez sur quel pixel vous êtes.",
+							"**Le chiffre tombe d’un coup à 1 ou 2\u00a0?** La zone est entrée dans l’en-tête. Revenez un peu en arrière.",
+							"**Attendez-vous à un pixel de moins.** Arrêtez-vous un pixel avant l’en-tête, et un écart de 24 affiche 23. Personne ne prendra ça pour 32.",
+							"**Ne mesurez pas jusqu’au texte.** Grip compte jusqu’en haut des lettres. Votre maquette compte jusqu’à la boîte qui les entoure, et il y a de l’air dans cette boîte. Prenez un bloc, un bouton ou une icône."
+						]
+					}
+				]
+			},
+			{
+				"id": "picture",
+				"title": "Une image qu’on peut vérifier",
+				"body": [
+					"Avant d’écrire, tirez les autres bords jusqu’à ce qu’on reconnaisse la page. Ensuite, [une flèche](features/arrow) avec `A` montre de quel écart vous parlez.",
+					"Faites pareil avec la maquette, ouverte à 100\u00a0%, et collez les deux. Deux images avec deux chiffres, ça ne laisse pas grand-chose à discuter.",
+					"Si c’est un agent qui corrige, [collez-lui l’image](use/show-your-agent) avec les mêmes mots dessus."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Quand l’inspecteur fait mieux",
+				"body": [
+					"Si c’est une page web et que vous pouvez ouvrir l’inspecteur du navigateur, commencez par là. Il vous donne la marge, et la règle qui l’a fixée.",
+					"Grip est là pour ce qui ne s’inspecte pas, comme une app native, une maquette reçue en PNG, ou un build qui ne tourne que sur la machine de test que vous avez devant vous.",
+					"Il ne compare pas la page à la maquette, et il ne sait pas que vous aimez les multiples de 8. Il compte un écart à la fois, et la discussion, c’est pour vous."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Est-ce que la zone s’aligne toute seule sur le bloc\u00a0?",
+				"answer": "Non, vous la placez où vous voulez. Tenez `⇧` pendant que vous tirez un coin, et les deux écarts à côté de ce coin deviennent égaux."
+			},
+			{
+				"question": "Faut-il faire une capture\u00a0?",
+				"answer": "Non. Lisez le chiffre et appuyez sur `Esc`."
+			},
+			{
+				"question": "Est-ce qu’une ombre compte comme un bord\u00a0?",
+				"answer": "Une ombre douce, non. La ligne la traverse et s’arrête au bloc. Une bordure, oui, même fine et grise."
+			}
+		],
+		"related": ["features/exact-area", "guides/how-to-measure-pixels-on-a-mac-screen", "use/show-your-agent"],
+		"audiences": ["designers", "qa", "agents"],
+		"close": "Allez mesurer cet écart"
+	},
+	"pull-request-walkthrough": {
+		"title": "Faites visiter votre pull request en vidéo",
+		"description": "Expliquez vos changements de code en vidéo. Enregistrez le diff sur Mac, entourez la ligne qui compte, et partagez le lien pour une revue de code à distance.",
+		"lede": "Le fichier 28. C’est celui qui compte, sur 41, et la personne qui relit va commencer par le fichier 1. En arrivant au bon, elle sera fatiguée. Enregistrez deux minutes de vous dans le diff. Allez droit au 28, dites pourquoi vous l’avez changé, entourez la ligne, et mettez le lien tout en haut de la description.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Deux minutes dans le diff",
+				"body": [
+					{
+						"steps": [
+							"Ouvrez le diff au fichier qui compte, et agrandissez la page jusqu’à pouvoir la lire depuis le bureau d’à côté.",
+							"Appuyez sur votre raccourci, choisissez votre micro dans la barre d’outils, et tracez une zone autour du diff.",
+							"Appuyez sur `↩︎` et dites pourquoi ce changement existe, avant de montrer le moindre code.",
+							"À la ligne qui compte, appuyez sur `⌥⇧⌘D` et entourez-la.",
+							"Appuyez sur `Esc` pour retrouver votre souris, et continuez à descendre dans la page.",
+							"Appuyez sur votre raccourci pour arrêter, cliquez sur **Lien** sur la carte, et collez le lien dans la description."
+						]
+					}
+				]
+			},
+			{
+				"id": "say",
+				"title": "Quoi dire",
+				"body": [
+					"Que vous avez renommé une fonction, ça se lit. Dites ce que le diff ne dit pas\u00a0:",
+					{
+						"list": [
+							"Quels fichiers on peut survoler. «\u00a0De 1 à 27, c’est le renommage.\u00a0»",
+							"Ce que vous avez essayé d’abord, et pourquoi ça n’y est pas.",
+							"La ligne dont vous doutez le plus. Dites-le à voix haute, et c’est là qu’on regardera."
+						]
+					}
+				]
+			},
+			{
+				"id": "pen",
+				"title": "Tant que le stylo est activé",
+				"body": [
+					"[Les traits](features/draw-while-recording) restent 3 secondes après le dernier, puis s’effacent, et le fichier 29 commence au propre. Ils sont posés sur l’écran, et pas sur le code. Si vous descendez trop tôt, votre cercle se retrouve autour de la mauvaise fonction.",
+					"Pas besoin de votre visage là-dedans. Mais si c’est votre première rencontre, activez quand même la caméra. [La bulle](features/camera-bubble) n’est pas dans la vidéo. Votre visage est d’abord en bas à droite, et s’il cache du code, vous le déplacez dans l’éditeur."
+				]
+			},
+			{
+				"id": "link",
+				"title": "Combien de temps dure le lien",
+				"body": [
+					"[Un lien Grip](features/share-links) dure 90 jours, et vous avez 25 envois par mois tant que Grip est en accès anticipé. Dans deux ans, quelqu’un lancera `git blame` sur cette ligne et tombera sur un lien mort. Écrivez donc aussi le pourquoi dans la description. Deux phrases suffisent.",
+					"Si vous préférez avoir la vidéo sur GitHub même, joignez le MP4. Une vidéo peut faire [10 MB dans un dépôt avec une offre gratuite, et 100 MB avec une offre payante](guides/github-pull-request-video-size). **Copier** promet seulement de rester sous les 20. Pour l’offre gratuite, exportez donc avec une limite de 10."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Quand un commentaire suffit",
+				"body": [
+					"Trois fichiers et un bon titre n’ont pas besoin d’une vidéo.",
+					"La revue elle-même a aussi sa place sur GitHub, à côté de la ligne. On peut commenter la vidéo à la seconde voulue, mais personne ne peut approuver une pull request depuis là.",
+					{
+						"link": "use/pull-request-demo",
+						"text": "Envie de montrer le résultat, et pas le code\u00a0? Votre agent peut l’enregistrer"
+					}
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Le dépôt est privé. Qui peut ouvrir le lien\u00a0?",
+				"answer": "Toute personne qui l’a. Dans l’éditeur, sous **Partager**, vous pouvez [le rendre privé](use/send-a-private-link)\u00a0: il s’ouvre alors pour votre équipe, et pour les personnes à qui vous envoyez ce lien précis. Le lien change à ce moment-là, donc réglez ça avant de le coller. Si le code ne doit pas quitter votre Mac, ne créez pas de lien du tout."
+			},
+			{
+				"question": "Est-ce qu’on verra mes autres onglets\u00a0?",
+				"answer": "Seulement ce qui est dans la zone. Tracez-la autour du diff et laissez la barre d’onglets dehors."
+			},
+			{
+				"question": "J’ai dit «\u00a0euh\u00a0» à chaque phrase. Est-ce que je recommence\u00a0?",
+				"answer": "Non. Cliquez sur **Modifier** sur la carte, ouvrez l’onglet Transcription, et [enlevez les tics de langage](features/filler-words). Puis partagez la vidéo depuis là."
+			}
+		],
+		"related": ["features/draw-while-recording", "use/pull-request-demo", "guides/github-pull-request-video-size"],
+		"audiences": ["developers", "remote-teams", "open-source-maintainers"],
+		"close": "Commencez par le fichier 28"
+	},
+	"hand-over-across-time-zones": {
+		"title": "Passez le relais avant de fermer l’ordinateur",
+		"description": "Passez le relais en vidéo à un collègue dans un autre fuseau horaire. Sur Mac, montrez où ça en est, dites quoi faire ensuite, et collez un seul lien.",
+		"lede": "Votre collègue commence quand vous dormez, avec votre petit mot pour seule aide\u00a0: «\u00a0marche presque, voir la branche\u00a0». Pendant huit heures, personne ne peut vous demander ce que veut dire «\u00a0presque\u00a0». Prenez trois minutes avant de fermer le portable. Enregistrez ce qui marche et ce qui ne marche pas, dites ce que vous feriez ensuite, et laissez le lien.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Les trois dernières minutes de la journée",
+				"body": [
+					{
+						"steps": [
+							"Poussez votre branche. Une vidéo de code qui n’existe que sur votre portable n’aide personne.",
+							"Laissez vos fenêtres ouvertes comme elles sont. Appuyez sur votre raccourci, choisissez «\u00a0Écran\u00a0» [comme source](features/record-any-source), et activez votre micro.",
+							"Appuyez sur `↩︎` et lancez le programme. Montrez ce qui marche, puis ce qui ne marche pas.",
+							"Finissez par la première chose que vous feriez avec une heure de plus.",
+							"Appuyez sur votre raccourci pour arrêter, et cliquez sur **Lien** sur la carte.",
+							"Collez-le là où on regardera en premier."
+						]
+					}
+				]
+			},
+			{
+				"id": "lid",
+				"title": "Attendez la fin de l’envoi",
+				"body": [
+					"Le lien est dans le presse-papiers avant que la vidéo soit en ligne. À midi, c’est pratique. À six heures du soir, c’est un piège. Si votre Mac s’endort au milieu de l’envoi, la suite attend que vous le rouvriez. Entre-temps, votre collègue a travaillé une demi-journée sans la vidéo. Alors attendez que ce soit fini."
+				]
+			},
+			{
+				"id": "type",
+				"title": "Quoi écrire sous le lien",
+				"body": [
+					"Personne ne peut copier un nom de branche dans une vidéo. Écrivez-le, avec le ticket et la commande que vous avez lancée.",
+					"Et dites dans la vidéo ce que vous n’auriez jamais pris la peine d’écrire, comme la correction tentée à quatre heures qui a tout empiré. Votre collègue ne la tentera pas à neuf heures."
+				]
+			},
+			{
+				"id": "follow",
+				"title": "Rendre la vidéo facile à suivre",
+				"body": [
+					{
+						"list": [
+							"**Activez les sous-titres si vous parlez vite.** Cliquez sur **Modifier**, ouvrez l’onglet Sous-titres, et cliquez sur **Transcrire**. [Les sous-titres](features/captions) sont dans la langue que vous avez parlée. La première fois, Grip télécharge environ 670 MB, alors faites ça pendant le déjeuner.",
+							"**Accélérez le build.** Trois minutes de barre de progression passent en 23 secondes environ [à 8×](features/speed).",
+							"**Regardez le lien le lendemain matin.** On peut y laisser un commentaire à la seconde où ce n’était plus clair."
+						]
+					},
+					"Si vous modifiez la vidéo, partagez-la avec **Partager**, en haut de l’éditeur. Le lien de la carte date d’avant vos changements."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Les soirs sans vidéo",
+				"body": [
+					"Tant que Grip est en accès anticipé, vous avez 25 envois par mois. Un relais chaque jour de travail en prend environ 21. Un jour ordinaire, cliquez sur **Copier** et collez le MP4 dans votre fil Slack. Il fait moins de 20 MB, et votre collègue peut quand même le revoir.",
+					"En plus, [les liens](features/share-links) ne marchent plus après 90 jours. Si quelque chose là-dedans compte plus longtemps que ça, sa place est dans le ticket.",
+					"Et quand le travail est fini, «\u00a0mergé, rien en attente\u00a0» est un relais parfait. Rentrez chez vous."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Faut-il Grip ou un compte pour regarder la vidéo\u00a0?",
+				"answer": "Non. Le lien s’ouvre dans un navigateur, et votre collègue peut y commenter sans compte. Vous, vous vous connectez une seule fois, quand vous créez votre premier lien."
+			},
+			{
+				"question": "Il y avait un mot de passe dans mon terminal. Puis-je envoyer la vidéo quand même\u00a0?",
+				"answer": "Oui, mais cliquez sur **Modifier** et [cachez-le](use/hide-customer-data) avant de partager. Si le mot de passe marche encore, changez-le aussi."
+			},
+			{
+				"question": "Avec la fatigue, je pars dans tous les sens. Une astuce\u00a0?",
+				"answer": "Écrivez trois lignes dans les [notes de présentation](features/speaker-notes) avant de commencer. Vous les voyez pendant l’enregistrement, et elles ne sont pas dans la vidéo."
+			}
+		],
+		"related": ["features/share-links", "use/skip-the-status-meeting", "guides/slack-video-size"],
+		"audiences": ["remote-teams", "developers", "support"],
+		"close": "Enregistrez le relais de ce soir avant de partir"
+	}
+}

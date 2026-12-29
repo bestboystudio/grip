@@ -1,0 +1,244 @@
+{
+	"color-banding": {
+		"title": "Színsávosodás (color banding)",
+		"description": "Csíkok ott, ahol sima átmenetnek kellene lennie. Miért jelennek meg egy videó sötét színátmenetein és árnyékain, és hogyan szabadulsz meg tőlük.",
+		"lede": "Színsávosodás (color banding) az, amikor egy sima átmenetből csíkok lesznek. Láttál már ilyet egy sötét filmben, amikor valaki a falra világít a zseblámpájával, és a fény körül gyűrűk vannak.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Miért csíkos a színátmeneted",
+				"body": [
+					"A legtöbb videóban [220 fényerőszint](blog/why-gradients-break-into-rings) van a fekete és a fehér között. Egy sötét háttér ebből talán tízet használ. Húzd szét azt a tízet egy 2000 pixel széles képernyőn, és mindegyikből egy 200 pixeles csík lesz.",
+					"A világos háttereken is vannak lépcsők, csak nem látod őket. Ugyanaz a lépcső valami sötéten sokkal nagyobb változás.",
+					"Sokszor csak exportálás után derül ki. Egy szerkesztő nagyon finom zajjal el tudja rejteni a lépcsőket. Az exportálásnak viszont spórolnia kell a hellyel, ezért kidobja a zajt, és a csíkok visszajönnek. Mielőtt posztolod, a kész fájlt is nézd meg, ne csak az előnézetet."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Mi segít, a Gripben és máshol",
+				"body": [
+					"Válassz világosabb [hátteret](features/backgrounds), vagy olyan színátmenetet, aminek a két színe távolabb van egymástól. Így több szint jut az egészre, és minden csík vékonyabb lesz.",
+					"Az árnyékok is csinálják. A miénk egyszer széles és halvány volt, és gyűrűkre esett szét. Most már keskeny."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Csíkok egy GIF-ben",
+				"body": [
+					"Egy videó több millió színt tud kikeverni. Egy GIF-nek [legfeljebb 256](glossary/gif-palette) van, úgyhogy ott sokkal hamarabb szétesik egy átmenet."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Segít rajta a nagyobb bitráta?",
+				"answer": "Nem igazán. Amikor kipróbáltuk, a fájl a többszörösére nőtt, és még mindig csíkos volt. Inkább a színátmeneten változtass."
+			}
+		],
+		"related": [
+			"blog/why-gradients-break-into-rings",
+			"features/backgrounds",
+			"glossary/gif-palette"
+		]
+	},
+	"display-p3": {
+		"title": "Display P3",
+		"description": "Az Apple színtartománya, ami szélesebb az sRGB-nél. Miért fakóbb egy piros a másik ember képernyőjén, és mi lesz vele egy videóban.",
+		"lede": "A Display P3 egy színtartomány, ami tovább ér, mint a weben megszokott sRGB. Ha a piros a te Maceden pirosabb, mint a kollégád monitorán, ez lehet az oka. A te képernyőd meg tudja mutatni azt a pirosat, az övé nem.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Mikor veszed észre",
+				"body": [
+					"[Az Apple találta ki](https://developer.apple.com/documentation/coregraphics/cgcolorspace/displayp3), és [nagyjából 50 százalékkal nagyobb az sRGB-nél](https://webkit.org/blog/10042/wide-gamut-color-in-css-with-display-p3/). A többlet mind az erős színeknél van. Egy szürke beállítási oldal mindkettőben ugyanúgy néz ki. Egy élénkzöld gomb nem biztos.",
+					"Egy P3-as képen egy címke is van, ami megmondja, hogy P3. Van app, amelyik nem olvassa el. Úgy mutatja a számokat, mintha sRGB-ben lennének, és minden egy kicsit fakóbb lesz. Ha egy képernyőkép veszít az erejéből, miután beillesztetted valahová, könnyen lehet, hogy ezért."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Képernyőképek és videók a Gripben",
+				"body": [
+					"Egy [képernyőkép](features/one-shortcut) megtartja a Display P3-at, ugyanúgy, mint a macOS sajátja. Semmit sem kell beállítanod.",
+					"Egy videó sRGB-ben van, így egy nagyon erős szín útközben veszít egy kicsit. Ha valakinek a pontos árnyalatról kell döntenie, küldj a videó mellé egy képernyőképet is. Ha pedig az egész videó fakó, nem csak az erős színek, [az valami más](blog/why-screen-recordings-look-washed-out)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Display P3 és LUT",
+				"body": [
+					"A Display P3 azt mondja meg, milyen színek lehetnek egy képen. [Egy LUT](glossary/lut) azokat változtatja meg, amik rajta vannak."
+				]
+			}
+		],
+		"related": [
+			"blog/why-screen-recordings-look-washed-out",
+			"features/one-shortcut",
+			"glossary/lut"
+		]
+	},
+	"lut": {
+		"title": "LUT",
+		"description": "Egy táblázat, ami egy kép minden színét egy másikra cseréli. Mi az a .cube fájl, és hogyan használd a kamerádhoz egy képernyőfelvételen.",
+		"lede": "A LUT egy táblázat, ami egy kép minden színéhez megmondja, melyik szín jelenjen meg helyette. A név az angol „lookup table” rövidítése, magyarul keresőtábla. Úgy működik, mint a meleg szűrő a telefonodon: bemegy a fehér, és egy kicsit sárgás fehér jön ki.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Mire való egy képernyőfelvételen",
+				"body": [
+					"Az arcodra. Este veszel fel, egy meleg fényű lámpa mellett, és narancssárga vagy egy tiszta fehér app mellett. Egy hidegebb színvilág közelebb visz hozzá.",
+					"Magához a képernyőhöz ne nyúlj. Azokat a színeket valaki kiválasztotta, és úgy kell látszaniuk, ahogy vannak.",
+					"Ha valaki egy `.cube` fájlt küldött neked, az maga a táblázat, szövegként elmentve. Sok közülük olyan kamerához készült, ami szándékosan szürkén és laposan filmez. Egy sima webkamerán túl erős is lehet, úgyhogy először a bőrödet nézd meg."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Hogyan használj egyet a Gripben",
+				"body": [
+					{
+						"steps": [
+							"Nyisd meg a felvételt a szerkesztőben, és menj a Kamera fülre.",
+							"Nyisd meg a „Szín” listáját, és próbáld ki: „Meleg”, „Hideg”, „Élénk”, „Film” vagy „Fekete-fehér”.",
+							"Ha saját fájlod van, válaszd a lista végén a **.cube LUT betöltése…** pontot."
+						]
+					},
+					"[A kamerádat](features/camera-layouts) változtatja meg, semmi mást. Az erősségéhez nincs csúszka. Ha egy színvilág túl sok, válassz másikat, vagy menj vissza a „Természetes” beállításra.",
+					"A Grip a 3D-s LUT-okat ismeri. Ha azt írja, hogy a tiéd 1D-s, kérd el a 3D-s változatot attól, akitől kaptad."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUT és Display P3",
+				"body": [
+					"Egy LUT a színeket változtatja meg egy képen. A [Display P3](glossary/display-p3) azt mondja meg, milyen színek lehetnek rajta egyáltalán."
+				]
+			}
+		],
+		"related": [
+			"features/camera-layouts",
+			"glossary/display-p3",
+			"features/backgrounds"
+		]
+	},
+	"motion-blur": {
+		"title": "Mozgási elmosódás (motion blur)",
+		"description": "A csík, amit egy gyors mozdulat hagy a képen. Miért ugrál nélküle egy felvett kurzor, és hol állíthatod erősebbre, gyengébbre, vagy kapcsolhatod ki.",
+		"lede": "Ha valami mozog, miközben a kamera a képet készíti, elkenődik, és ez a mozgási elmosódás (motion blur). Integess a webkamerádba, és állítsd meg a videót. A kezed csak egy csík, de ha lejátszod, integetésnek látszik.",
+		"updated": "2026-12-27",
+		"media": {
+			"media": "hero",
+			"alt": "Deployok listája. A kurzor a Deploy gombhoz siklik, miközben a kép ráközelít, és útközben mindkettő elmosódik. Mire a gombra kattint, megint élesek.",
+			"caption": "Figyeld a szöveget, amikor a kép ráközelít. Egy pillanatra elmosódik, és alig veszed észre."
+		},
+		"sections": [
+			{
+				"id": "why",
+				"title": "Miért kell egy képernyőfelvételnek",
+				"body": [
+					"A Maced élesen kirajzolja a kurzort az egyik helyen, aztán élesen a következőn. Ha lassan mozgatod, a helyek olyan közel vannak egymáshoz, hogy ez jól néz ki. Ha átrántod a képernyőn, pár külön nyilat látsz, köztük hézagokkal. Olyan, mintha a kurzor ugrálna.",
+					"Kend el az útja mentén, és a nyilakból megint egyetlen mozdulat lesz."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Hová teszi a Grip",
+				"body": [
+					"A kurzorra, a zoomokra és az üvegnagyítóra, amíg úton van. Ami a nagyító alatt látszik, éles marad. Minél gyorsabb a mozdulat, annál hosszabb a csík, és ami megáll, az éles. A Grip listát vezet arról, hol járt az egered, és a felvétel után ebből rajzolja meg [a kurzort](features/smooth-cursor), így ismeri az útját. [Ezért nincs a kurzor a felvételen](blog/why-the-cursor-is-not-in-the-video).",
+					"Alapból be van kapcsolva. Ha változtatnál rajta, nyisd meg az Animáció fület, és húzd a „Mozgási elmosódás” alatt a „Mérték” csúszkáját. Ha teljesen lehúzod, kikapcsol."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Mozgási elmosódás és képkockasebesség",
+				"body": [
+					"A [képkockasebesség](glossary/frame-rate) az, hogy hány kép van egy másodpercben. A mozgási elmosódás a köztük lévő hézagokat takarja el, úgyhogy 30-nál jobban kell, mint 60-nál."
+				]
+			}
+		],
+		"related": [
+			"features/smooth-cursor",
+			"glossary/frame-rate",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"gif-palette": {
+		"title": "GIF-paletta",
+		"description": "Azok a színek, amiket egy GIF használhat, legfeljebb 256. Miért lesz szemcsés egy GIF az appodról, és mit tehetsz ellene.",
+		"lede": "Egy GIF egy legfeljebb 256 színből álló listáról veszi a színeit, és ez a lista a palettája. Ezért néz ki egy GIF-ként elmentett fotó úgy, mintha újságból vágták volna ki. Ha egy szín nincs a listán, pontokból keveri ki.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Mit csinál az appoddal",
+				"body": [
+					"A legtöbb ablak megússza. Van benne fehér, pár szürke meg egy kék gomb, és ehhez elég a 256. Aztán jön egy fotó, egy színátmenet vagy egy lágy árnyék. A GIF-nek ilyenkor azokból a színekből kell pontokat kevernie, amik megvannak neki.",
+					"Még rosszabb, ha egyetlen listának kell kitartania az egész GIF-en át. Ha a bejelentkező oldaladhoz készült, akkor az utána jövő fotógaléria is a bejelentkező oldal színeit kapja."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Hogyan választ színeket a Grip",
+				"body": [
+					"[A Grip új palettát készít](features/gif-export), amikor változik a jelenet, és addig tartja meg, amíg illik a képhez. Így nem villognak a színek, miközben gépelsz. Az egyszínű felületek, például egy fehér oldal, elsőként kapják meg a pontos színüket.",
+					"A színeket nem te állítod be. Ha a GIF-ed így is szemcsés, túl sok minden van a képen. Vedd le a háttérképet, vagy hagyd ki a képből a fotót. Ha egyik sem segít, küldj MP4-et."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Pontok vagy csíkok",
+				"body": [
+					"A pontok azt rejtik el, hogy hiányzik egy szín. Nélkülük egy átmenetből csíkok lesznek, és az a [színsávosodás (color banding)](glossary/color-banding)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Miért van egy GIF-ben csak 256 szín?",
+				"answer": "Egy GIF nem színt tárol minden pixelhez, hanem egy számot, ami a lista egyik helyére mutat, és [a formátumban](https://www.w3.org/Graphics/GIF/spec-gif89a.txt) 256-nál hosszabb listának nincs hely."
+			}
+		],
+		"related": [
+			"features/gif-export",
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif"
+		]
+	},
+	"mask": {
+		"title": "Maszk",
+		"description": "A kép egy része, ami saját effektet kap, például elmosást egy néven. Miért csúszik el az elmosás, amikor a videó ráközelít, és hogyan kerülöd el.",
+		"lede": "A maszk kijelöli a kép egy részét, így egy effekt csak oda kerül, sehová máshová. Ilyen a híradóban egy elmosott rendszám. A rendszám a maszk alatt van, az utca körülötte pedig olyan marad, amilyennek lefilmezték.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Miért kell, és hogyan csúszik el",
+				"body": [
+					"Ott van egy ügyfél e-mail-címe az oldalsávban, egy olyan felvételen, amit nem akarsz újra megcsinálni. Elmosod, és jól néz ki. Aztán a videó ráközelít, az e-mail-cím feljebb és balra megy, az elmosás meg ott marad, ahol volt.",
+					"Ez akkor történik, ha a maszk a kész képen ül. A felvételen kell ülnie, a zoom alatt, hogy a kettő együtt mozogjon."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Maszkok a Gripben",
+				"body": [
+					"Nyomd meg a `B` billentyűt, és húzd végig az egeret azon a helyen. A maszk [a felvett képernyőhöz van rögzítve](features/video-blur), így ha egy zoomtól nagyobb lesz a név, az elmosás is nagyobb lesz. A másik két fajtához kattints rá jobb gombbal az idővonalon. A „Pixelezés” kockákra bontja azt a helyet, a „Kiemelés” pedig mindent elsötétít körülötte.",
+					"Azt nem követi, ha gördül az oldal. [Az útmutató](guides/how-to-blur-part-of-a-video-on-mac) megmutatja, mit tegyél olyankor. A név pedig továbbra is ott van a projektedben, a maszk alatt, úgyhogy az exportált videót küldd el."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Maszk vagy körbevágás",
+				"body": [
+					"[A körbevágás](guides/how-to-crop-a-screen-recording-on-mac) az egész videó széleit vágja le. A maszkkal a kép akkora marad, amekkora volt, és egyetlen helyet takar ki, addig, ameddig te mondod."
+				]
+			}
+		],
+		"related": [
+			"features/video-blur",
+			"guides/how-to-blur-part-of-a-video-on-mac",
+			"use/hide-customer-data"
+		]
+	}
+}

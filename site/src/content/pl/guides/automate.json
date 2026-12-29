@@ -1,0 +1,165 @@
+{
+	"how-to-start-a-screen-recording-from-raycast": {
+		"title": "Jak włączyć nagrywanie ekranu z Raycasta",
+		"description": "Jak włączyć nagrywanie ekranu na Macu z Raycasta, aplikacji Skróty albo skryptu. Zapisz adres grip:// jako quicklink, a jeśli chcesz, daj mu skrót.",
+		"lede": "Zrób w Raycaście quicklink z linkiem `grip://record?mode=area`. Uruchom go, a otworzy się nakładka Gripa. Zaznacz obszar, naciśnij `↩︎` i już nagrywasz. Drugi quicklink, z `grip://stop`, kończy nagranie. To zwykłe adresy URL, więc Skróty albo skrypt otworzą je równie dobrze.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Mac ma na to klawisze",
+				"body": [
+					"Jeśli chodzi tylko o szybki start, Raycast może wcale nie być Ci potrzebny.",
+					{
+						"steps": [
+							"Naciśnij `⇧⌘5`.",
+							"Kliknij przycisk całego ekranu, okna albo części ekranu.",
+							"Kliknij **Nagraj**. Jeśli nagrywasz okno, kliknij zamiast tego to okno.",
+							"Naciśnij `⌃⌘Esc`, żeby zatrzymać."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Strona Apple o nagrywaniu ekranu" }
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Jak zrobić quicklinki",
+				"body": [
+					"Potrzebny jest do tego Grip. Jest darmowy i działa na Macu z Apple silicon i macOS 15 lub nowszym.",
+					{
+						"steps": [
+							"Uruchom w Raycaście **Create Quicklink**.",
+							"Nazwij go „Nagraj obszar”, jako link wpisz `grip://record?mode=area` i zapisz.",
+							"Zrób drugi, o nazwie „Zatrzymaj nagranie”, z linkiem `grip://stop`.",
+							"Jeśli mają być często w użyciu, daj każdemu [alias albo skrót](https://manual.raycast.com/command-aliases-and-hotkeys)."
+						]
+					},
+					{ "link": "https://manual.raycast.com/quicklinks", "text": "Strona Raycasta o quicklinkach" },
+					"[Linków `grip://`](features/automation), które możesz tak zapisać, jest więcej:",
+					{
+						"table": {
+							"head": ["Link", "Co robi"],
+							"rows": [
+								["`grip://record?mode=area`", "Otwiera nakładkę, a Ty zaznaczasz obszar"],
+								["`grip://record?mode=window`", "Otwiera ją, żeby wybrać jedno okno"],
+								["`grip://record?mode=display`", "Otwiera ją, żeby wybrać cały ekran"],
+								["`grip://record?mode=device`", "Otwiera ją dla iPhone’a albo iPada na kablu"],
+								["`grip://record`", "Otwiera ją w ostatnio używanym trybie"],
+								["`grip://stop`", "Kończy nagranie"]
+							]
+						}
+					},
+					"W skrypcie użyj `open`. Nie pomijaj cudzysłowów, bo powłoka ma na znak zapytania własne pomysły.",
+					{ "code": "open \"grip://record?mode=window\"\nopen \"grip://stop\"" },
+					"Pierwsza linijka tylko otwiera nakładkę. Nagrywanie rusza, gdy naciśniesz `↩︎`, więc link na jakiejś stronie nie zacznie Cię nagrywać. Jeśli Grip nie jest uruchomiony, link go otworzy."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Co wybrać",
+				"body": [
+					"Grip ma też własny skrót. Najpierw otwiera nakładkę, a potem tymi samymi klawiszami kończysz nagranie. Jeśli to Ci wystarczy, daruj sobie quicklinki.",
+					"Zrób je, gdy chcesz mieć jeden klawisz do okna, a drugi do obszaru. Przydają się też w planie testów i w firmowej wiki. „Kliknij tu, żeby nagrać okno” czyta się łatwiej niż akapit o trybach.",
+					"A jeśli wolisz niczego nie instalować, zostań przy `⇧⌘5`."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Czy z Raycasta da się wstrzymać nagranie?",
+				"answer": "Takiego linku nie ma. Podczas nagrywania naciśnij `⌥⇧⌘P`, a potem jeszcze raz, żeby wznowić. [Wszystkie klawisze są na jednej stronie](guides/grip-keyboard-shortcuts)."
+			},
+			{
+				"question": "Co się stanie, gdy uruchomię link do nagrywania dwa razy?",
+				"answer": "Nagranie leci dalej. Grip mówi, że już nagrywa, i znów pokazuje przyciski nagrywania."
+			},
+			{
+				"question": "Czy skrypt może nagrywać, gdy nikogo nie ma przy Macu?",
+				"answer": "Ekranu nie, bo ktoś musi nacisnąć `↩︎`. Strona internetowa to co innego. Grip umie ją otworzyć i [nagrać bez niczyjej pomocy](guides/how-to-record-a-web-demo-from-the-terminal)."
+			}
+		],
+		"related": ["features/automation", "guides/grip-keyboard-shortcuts", "guides/how-to-record-a-web-demo-from-the-terminal"],
+		"audiences": ["developers"]
+	},
+	"how-to-record-a-web-demo-from-the-terminal": {
+		"title": "Jak nagrać demo strony z terminala",
+		"description": "Jak nagrać demo aplikacji webowej z wiersza poleceń na Macu: zapisz kliknięcia w pliku JSON, uruchom jedną komendę i masz MP4 i GIF-a z localhosta.",
+		"lede": "Zapisz adres i kliknięcia w pliku JSON i uruchom `grip record_demo < demo.json`. Grip otworzy stronę tam, gdzie jej nie widać, przejdzie kursorem przez Twoje kroki i zapisze MP4 i GIF-a. Myszy nie trzeba dotykać. A gdy za miesiąc strona się zmieni, uruchom ten sam plik jeszcze raz.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Bez Gripa",
+				"body": [
+					"Jeśli demo jest potrzebne tylko raz, nagraj je narzędziem z Maca i przeklikaj ręcznie:",
+					{
+						"steps": [
+							"Naciśnij `⇧⌘5` i kliknij **Nagraj zaznaczoną część**.",
+							"Obejmij zaznaczeniem stronę.",
+							"Kliknij **Nagraj** i przeklikaj swoje demo.",
+							"Naciśnij `⌃⌘Esc`, żeby zatrzymać."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Strona Apple o nagrywaniu ekranu" },
+					"Jeśli masz dla tej strony testy w Playwright, to już prawie wszystko. Playwright umie [nagrać wideo z każdego testu](https://playwright.dev/docs/videos), służy do tego opcja `video` w konfiguracji. Dopóki jej nie ustawisz, jest wyłączona."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Z komendą grip",
+				"body": [
+					{
+						"steps": [
+							"Uruchom swoją aplikację, na przykład na localhoście.",
+							"Zapisz kroki jako `demo.json`.",
+							"Uruchom dwie linijki, które są pod nim. Komenda [jest już w Gripie](features/automation), a pierwsza linijka daje jej krótką nazwę.",
+							"Obejrzyj MP4. Komenda wypisuje, gdzie jest. To biurko albo folder ostatniego eksportu."
+						]
+					},
+					{
+						"code": "{\n  \"url\": \"http://localhost:3000/invoices\",\n  \"title\": \"Filter by customer\",\n  \"steps\": [\n    { \"click\": \"text=Filter\", \"say\": \"Open the filter\" },\n    { \"type\": \"Fernwood\", \"into\": \"#customer\" },\n    { \"press\": \"Enter\" },\n    { \"wait\": \"text=\\\"2 invoices\\\"\", \"say\": \"Only theirs are left\" }\n  ]\n}"
+					},
+					{ "code": "alias grip=/Applications/Grip.app/Contents/Resources/grip\ngrip record_demo < demo.json" },
+					{
+						"table": {
+							"head": ["Krok", "Co mu podać"],
+							"rows": [
+								["`click`, `hover`, `scroll`", "Selektor CSS albo tekst ze strony, na przykład `text=Filter`"],
+								["`type`", "Tekst do wpisania, a w `into` pole, do którego ma trafić"],
+								["`press`", "Klawisz, na przykład `Enter` albo `Meta+K`"],
+								["`wait`", "Coś, co ma się pojawić, albo liczbę milisekund"]
+							]
+						}
+					},
+					"W jednym pliku zmieści się do 30 kroków. Jeśli po 10 sekundach przycisku nadal nie ma, demo się przerywa. Dowiadujesz się, który to krok i dlaczego, a po niedokończonym wideo nie trzeba sprzątać, bo go nie ma.",
+					"Długie demo nagrywa się dalej, choć komenda już odpowiedziała. Po 45 sekundach dostajesz od niej `id`, stan `running` i kod wyjścia 0. Pytaj dalej przez `grip export_status` z tym `id`, aż odpowie `done` albo `failed`. W skrypcie wpisz całą ścieżkę, bo alias działa tylko w Twojej własnej powłoce.",
+					"Potrzebujesz Maca z Apple silicon i macOS 15 lub nowszego."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Kiedy plik się opłaca",
+				"body": [
+					"Zrób to ręcznie, jeśli drugi raz tego nie nagrasz. Zapisanie kroków trwa dłużej niż przeklikanie ich raz.",
+					"Napisz plik, gdy wideo jest w miejscu, do którego ludzie wciąż zaglądają, na przykład w README albo w dokumentacji. Trzymaj go w repozytorium obok kodu. I nie musisz pisać go ręcznie. [Twój agent to umie](agents), a do tego zna selektory."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Czy Grip nagra stronę, na której trzeba się zalogować?",
+				"answer": "Tak, ale za każdym razem zaczyna bez logowania. Niech więc logowanie będzie w pierwszych krokach, i to na konto testowe, bo hasło leży w pliku i każdy może je przeczytać."
+			},
+			{
+				"question": "Czy nagram stronę w rozmiarze telefonu?",
+				"answer": "Tak. Dodaj obok adresu `\"width\": 390` i `\"height\": 844`. Bez nich strona ma 1440 na 900."
+			},
+			{
+				"question": "Czy mogę potem zmienić to wideo?",
+				"answer": "Tak. Za każdym razem zapisuje się też zwykły projekt Gripa. Otwórz go, żeby coś wyciąć, dodać zoom albo [dograć narrację](features/voiceover), bo demo nie ma dźwięku."
+			}
+		],
+		"related": ["features/automation", "agents/gemini-cli", "agents"],
+		"audiences": ["developers", "open-source-maintainers", "agents"]
+	}
+}

@@ -1,28 +1,45 @@
 // The editor's command registry: every action the editor offers, reachable from the ⌘K menu and
 // from its keyboard shortcuts. Any part of the editor adds its own:
 //
-//   $effect(() => registerCommands([{ id: 'export.open', title: 'Export…', group: 'Export', keys: ['⌘E'], run: open }]))
+//   $effect(() => registerCommands((t) => [{ id: 'crop', title: t('Crop…'), group: t('Project'), keys: ['⌥C'], run: crop }]))
+//
+// The table is a function of t (the file still imports t, so scripts/i18n.ts finds the strings): it runs in the
+// active language, and once more in English, and the menu finds a command by either name.
 //
 // Shortcuts use macOS notation, modifiers in macOS order (⌃⌥⇧⌘) then the key: 'C', '⇧⌘Z', '⌫', '⇧←',
-// 'Space', '1'. Letters are matched by the character the layout types when it is Latin, and by the
-// physical key otherwise (as macOS does for ⌘ shortcuts on Cyrillic, Greek, ... layouts).
+// 'Space', '1'. Letters are matched by what a Latin layout types, and by the physical key on any
+// other (src/lib/letter.ts). A sign is itself where a command has it, else its key's digit or place.
 // Shortcuts stay inactive while a text field has focus.
+import { digit, letter } from '../../../lib/letter.ts'
+import { t } from '../../../shared/i18n.ts'
 
-export interface Command {
-  id: string
+/** What names a command in the menu. */
+interface Words {
   title: string
   group: string // section in the ⌘K menu
-  keys?: string[]
   hint?: string // dim text after the title
+}
+
+export interface Command extends Words {
+  id: string
+  english?: Words // the same in English, for the search (registerCommands fills it in)
+  keys?: string[]
+  shown?: number // how many of the keys the menu shows, from the first: 2 without it
   run: () => void
   enabled?: () => boolean // hidden from the menu and shortcut ignored when false
   repeat?: boolean // keeps firing while the key is held (stepping), off for one-shot edits
 }
 
+/** t(), in the active language or in English. */
+export type Say = typeof t
+const english: Say = (text, ...args) => text.replace(/\{(\w+)\}/g, (_, name) => String((args[0] as Record<string, string | number>)[name]))
+
 let list: Command[] = []
 
 /** Add commands (replacing ones with the same id). Returns a function that removes them. */
-export function registerCommands(cmds: Command[]): () => void {
+export function registerCommands(table: Command[] | ((t: Say) => Command[])): () => void {
+  const plain = typeof table === 'function' ? table(english) : []
+  const cmds = typeof table === 'function' ? table(t).map((c, i) => ({ ...c, english: plain[i] })) : table
   const ids = new Set(cmds.map((c) => c.id))
   list = [...list.filter((c) => !ids.has(c.id)), ...cmds]
   return () => (list = list.filter((c) => !cmds.includes(c)))
@@ -49,15 +66,15 @@ const NAMED: Record<string, string> = {
 }
 
 /** The shortcut string a key event produces, e.g. '⇧⌘Z'. */
-export function keyOf(e: Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'altKey' | 'shiftKey' | 'metaKey'>): string {
-  let k = NAMED[e.key]
-  if (!k) {
-    if (/^[a-z0-9=\-[\];',./\\`]$/i.test(e.key)) k = e.key.toUpperCase()
-    else if (/^Key[A-Z]$/.test(e.code)) k = e.code.slice(3)
-    else if (/^Digit\d$/.test(e.code)) k = e.code.slice(5)
-    else k = PUNCTUATION[e.code] ?? e.key
-  }
-  return (e.ctrlKey ? '⌃' : '') + (e.altKey ? '⌥' : '') + (e.shiftKey ? '⇧' : '') + (e.metaKey ? '⌘' : '') + k
+export function keyOf(e: Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'altKey' | 'shiftKey' | 'metaKey' | 'isComposing'>, latin?: () => boolean): string {
+  const held = (e.ctrlKey ? '⌃' : '') + (e.altKey ? '⌥' : '') + (e.shiftKey ? '⇧' : '') + (e.metaKey ? '⌘' : '')
+  let k = NAMED[e.key] ?? letter(e, latin).toUpperCase()
+  // A sign some command has comes before the key's place: "French - PC" has its only "-" on 6, German "+" on "]".
+  const sign = held === '⇧⌘' && e.key === '=' ? '+' : e.key // with ⌘ held, macOS says "=" for the "+" of a US keyboard
+  if (!k && list.some((c) => c.keys?.includes(held + sign))) k = sign
+  k ||= digit(e)
+  if (!k) k = /^[0-9=\-[\];',./\\`]$/.test(e.key) ? e.key : (PUNCTUATION[e.code] ?? e.key)
+  return held + k
 }
 
 /** The parts of an element consumesKey reads (duck-typed, so it runs in tests without a DOM). */
@@ -103,18 +120,24 @@ export function commandForMenu(item: string, target: EventTarget | null): Comman
   return commandFor(e as unknown as KeyboardEvent)
 }
 
-/** Commands matching a query, best first: every word must appear; title prefix, then word starts, rank higher. */
+/** Text as the search compares it: no case and no accents, so "usun" finds "Usuń" and "isik" "Işık". */
+const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('ı', 'i')
+
+/** Commands matching a query, in the active language or in English, best first: every word must appear; title
+ *  prefix, then word starts, rank higher. */
 export function search(cmds: Command[], query: string): Command[] {
-  const q = query.trim().toLowerCase()
+  const q = fold(query.trim())
   if (!q) return cmds
   const words = q.split(/\s+/)
-  const scored: Array<[number, number, Command]> = []
-  cmds.forEach((c, i) => {
-    const title = c.title.toLowerCase()
-    const hay = `${title} ${c.group.toLowerCase()} ${c.hint?.toLowerCase() ?? ''} ${c.keys?.join(' ').toLowerCase() ?? ''}`
-    if (!words.every((w) => hay.includes(w))) return
-    const score = title.startsWith(q) ? 0 : words.every((w) => new RegExp(`(^|\\W)${RegExp.escape(w)}`).test(title)) ? 1 : 2
-    scored.push([score, i, c])
-  })
-  return scored.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((s) => s[2])
+  const starts = words.map((w) => new RegExp(`(^|[^\\p{L}\\p{N}])${RegExp.escape(w)}`, 'u'))
+  const score = (c: Words, keys = '') => {
+    const title = fold(c.title)
+    const hay = fold(`${title} ${c.group} ${c.hint ?? ''} ${keys}`)
+    return !words.every((w) => hay.includes(w)) ? Infinity : title.startsWith(q) ? 0 : starts.every((r) => r.test(title)) ? 1 : 2
+  }
+  return cmds
+    .map((c, i) => ({ c, i, score: Math.min(...[c, c.english ?? c].map((w) => score(w, c.keys?.join(' ')))) }))
+    .filter((s) => s.score < Infinity)
+    .sort((a, b) => a.score - b.score || a.i - b.i)
+    .map((s) => s.c)
 }

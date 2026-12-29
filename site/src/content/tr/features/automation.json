@@ -1,0 +1,244 @@
+{
+	"agent-demos": {
+		"title": "Ajanın kendi değişikliğini kayda alır",
+		"description": "Yapay zekâ ajanın web uygulamanın demosunu kayda alsın. Grip bir MCP sunucusu: record_demo sayfada tıklar, sonunda bir MP4 ve bir GIF verir.",
+		"lede": "Pull request filtreyi iyileştirdiğini söylüyor. Ne demek istediğini anlamak için elindeki işi bırakır, branch’e geçer, uygulamayı başlatırsın. Ya da onu yazan ajana bırakırsın, o gösterir. Bir demo iste. Ajan, Grip’in `record_demo` aracıyla sayfayı açar, yeni filtreyi tıklaya tıklaya gösterir, eline bir MP4 ve bir GIF verir.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Demoyu nasıl istersin?",
+				"body": [
+					{
+						"steps": [
+							"Grip’i ajanına bir kez ekle. Kopyalayacağın satır Ayarlar’da, Ajanlar bölümünde.",
+							"Uygulaman açık olsun, örneğin localhost’ta.",
+							"Şunu iste: “Yeni filtreyi Grip’le kayda al, videoyu pull request’e koy.”",
+							"Videoyu herkesten önce sen izle."
+						]
+					},
+					"Claude Code için satır şu:",
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					{
+						"list": [
+							"**Tek bir şey göster.** Bir demo en fazla 30 adım alır, tek bir değişikliğe de yarım dakika yeter.",
+							"**İncelemeden sonra bir şey mi düzelttin?** Ajana ilk demonun bağlantısını ver. Yeni video aynı bağlantının arkasına geçer, pull request’e yeni bir yorum yazmak gerekmez.",
+							"**Adımlara ad verebilirsin.** Bağlantıda bölüm olurlar, “Tarihe göre filtrele” gibi.",
+							"**Yakınlaştırmalar senin ayarlarından gelir.** Ayarlar’da [otomatik yakınlaştırma](features/auto-zoom) açıksa demo da yaklaşır, o da sen açana kadar kapalıdır. Başta “Hafif” seçilidir, o düzeyde varsayılan boyuttaki (1440’a 900) bir sayfa hiç yaklaşmadan oynar. “Dengeli” 1.3× yaklaşır, “Yakın” 1.65×. Otomatik yakınlaştırma kapalıyken de ajanından bir yakınlaştırma ekleyip videoyu yeniden dışa aktarmasını isteyebilirsin."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kimin işine yarar?",
+				"body": [
+					{
+						"list": [
+							"[**Ajanlarla kod yazanlar**](for/agents). Ajan bitirdiğini söylüyor. Filtrenin çalıştığını on iki saniye izliyor, sonra diff’i okuyorsun, hâlâ aynı sohbettesin.",
+							"[**Yazılımcılar**](for/developers). Başka bir dosyaya dalmışsın. Ajanın kayda aldığı sayfa ekranında hiç görünmez. Kendi imleci var, seninki bıraktığın yerde kalır.",
+							"[**Açık kaynak proje yürütenler**](for/open-source-maintainers). Hiç tanımadığın biri yeni bir tarih seçici gönderiyor. En üstte bir video var, haftalık görünümde yanlış çalıştığını kodun tek satırını indirmeden görüyorsun.",
+							"[**Testçiler**](for/qa). Demo aslında bir liste: şuna tıkla, şunu yaz, “Kaydedildi” yazısını bekle. Düzeltmeden sonra ajan aynı listeyi yeniden çalıştırır, elinde aynı adımların karşılaştırabileceğin iki videosu olur."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Perde arkası",
+				"body": [
+					"Grip sayfayı hiç görünmeyen bir pencerede açar, görüntüyü de doğrudan oradan alır. Masaüstün, mesajların ve diğer sekmelerin araya giremez, çünkü kayda alınan şey ekranın değil. Bu yüzden Ekran ve Sistem Sesi Kaydı izni de istemez.",
+					"Tıklamalar ve tuşlar gerçek. İmleç, el nasıl götürürse öyle gider: uzaktaki düğmeye yakındakinden daha uzun sürede varır, yolu da hafifçe kıvrılır. Yazı saniyede yaklaşık on iki harf hızla, azıcık düzensiz yazılır.",
+					"Grip tıklamadan önce sayfayı düğme görünene kadar kaydırır, önü açılana ve yerinde durana kadar bekler. Bu 10 saniyeden uzun sürerse demo durur. Ajan hangi adımda kaldığını, nedenini ve sayfanın bir resmini alır, Grip de o kayıttan hiçbir şey saklamaz. Her şey yolunda giderse ajana her adımdan bir kare gelir, yani neyi kayda aldığına bakabilir.",
+					"Her demo giriş yapılmamış hâlde başlar, çünkü pencere çerezlerini her seferinde unutur. Uygulaman giriş istiyorsa giriş de adımlardan biri olur, o yüzden bir test hesabı aç.",
+					"Yalnızca web sayfalarını kayda alır. Bir Mac uygulaması, masaüstün ya da telefonun yine sana kalır. Ses de yok, ama demo sıradan bir Grip projesidir, yani açıp [üzerine konuşabilirsin](features/voiceover)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Bunu hangi ajanlar yapabiliyor?",
+				"answer": "Claude Code, Codex, Grok Build (eski adıyla Cursor) ve [MCP](glossary/mcp-server) destekleyen bütün uygulamalar. Seninkinin yalnızca kabuğu varsa [grip komutunu](features/automation) çalıştırabilir."
+			},
+			{
+				"question": "Video internete çıkıyor mu?",
+				"answer": "Yalnızca sen bağlantı isteyince çıkıyor, onun için de Grip’te giriş yapmış olman lazım. Bağlantı istemezsen Mac’inde iki dosya olur: en son dışa aktardığın klasörde, henüz dışa aktarmadıysan masaüstünde."
+			},
+			{
+				"question": "Sayfa “Emin misin?” diye sorarsa ne oluyor?",
+				"answer": "Soran, tarayıcının kendi kutusuysa cevap “hayır” oluyor, kutu da videoda hiç görünmüyor. Sayfanın kendi penceresi ise diğer düğmeler gibi çalışıyor."
+			},
+			{
+				"question": "Bana ne lazım?",
+				"answer": "Apple silicon işlemcili bir Mac ve en az macOS 15. Grip ücretsiz ve açık kaynak."
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "features/agent-editing"],
+		"audiences": ["agents", "developers", "open-source-maintainers", "qa"]
+	},
+	"agent-editing": {
+		"title": "Videoyu ajanına kestir",
+		"description": "Mac’te ekran kaydını Claude ya da başka bir yapay zekâ ajanıyla düzenle. MCP ile “um”ları çıkarır, yaklaşır, altyazı ekler. Her turu geri alırsın.",
+		"lede": "O kaydı düzenlemeyecektin zaten. Salıdan beri öyle duruyor, içinde on bir “um” var, bir de sayfa yüklenirken uzun bir bekleyiş. O zaman ajanına söyle: “um”ları çıkar, dışa aktarma düğmesine yaklaş, altyazı ekle (Türkçe konuşmada altyazı yok). Değişiklikler gözünün önünde, açık düzenleyicide yapılır. `⌘Z` de bütün turu geri alır.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Terminaldeki bir ajandan bir Grip projesinde dolgu kelimelerini çıkarması, bir tıklamaya yaklaşması ve altyazıyı açması isteniyor. Yandaki düzenleyicide kesimler ve yakınlaştırma zaman çizelgesine yerleşiyor, ardından bitmiş video oynuyor.",
+			"caption": "İstek solda. Sağdaki zaman çizelgesi de söyleneni yapıyor."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "İşi ajanına nasıl verirsin?",
+				"body": [
+					{
+						"steps": [
+							"Grip’i ajanına bir kez ekle. Kopyalayacağın satır Ayarlar’da, Ajanlar bölümünde.",
+							"Kaydı Grip’in düzenleyicisinde aç, öyle bırak.",
+							"Ne istediğini söyle: “‘Um’ları çıkar, duraklamaları kısalt, dışa aktarma düğmesine yaklaş, altyazı ekle.”",
+							"Videoyu oynat. Beğenmezsen `⌘Z` tuşlarına bas ya da neyi değiştireceğini söyle.",
+							"MP4 ya da bağlantı iste."
+						]
+					},
+					{
+						"list": [
+							"**Okuduğun bir metin varsa onu da ver.** Altyazı o metne uyar, adlar ve virgüller dahil.",
+							"**Yeri sözle göster.** “Fiyat dediğimde yaklaş” yeter. Ajan her kelimeyi zamanıyla, her tıklamayı da yeriyle birlikte alır.",
+							"**İlk altyazı daha uzun sürer.** Grip konuşma modelini bir kez indirir, yaklaşık 670 MB. Ondan sonra altyazıyı Mac’inde yazar."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kimin işine yarar?",
+				"body": [
+					{
+						"list": [
+							"[**Ajanlarla kod yazanlar**](for/agents). “Um”lar ve dışa aktarma düğmesi için tek satır yazıp koda dönüyorsun. Başını bir daha kaldırdığında video kesilmiş oluyor.",
+							"[**Solo girişimciler**](for/founders). Sen e-postalara cevap verirken changelog videosu düzenleniyor. Kesimlerden biri hiç hoşuna gitmiyor, geri istiyorsun, geliyor, çünkü kaydın kendisi hiç değişmedi.",
+							"[**Ürün yöneticileri**](for/product-managers). Bağlantıda dokuz yorum var, üçü altyazıdaki aynı yazım hatasından söz ediyor. Ajanın hepsini okuyor, altyazıyı düzeltiyor, videonun yeni hâlini paylaşıyor, her birine cevap yazıyor.",
+							"[**Video çekenler**](for/creators). Metinden okudun, altyazı yine de konuğunun adını iki türlü yazdı. Metni yapıştır, adı her altyazıda aynı yazılsın."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Perde arkası",
+				"body": [
+					"Ajan ne istediğini söyler, nasıl yapılacağını Grip bulur. “‘Um’ları çıkar” isteği, Transkript sekmesindeki düğmeyle aynı kodu çalıştırır. Bir kesim bir kelimenin ortasında bitecekse o kelimenin kenarına kayar.",
+					"İşi böyle böldük ki küçük bir modelin yanılacağı yer azalsın. Bir “um” bulmak için kelime sayması gerekmez. Kendi kesimlerinde ve yakınlaştırmalarında saniyeyi yine o seçer. [Bununla ilgili bir yazı var](blog/small-models-make-the-same-video).",
+					"Grip her turdan sonra neyin hâlâ aksadığını söyler: okunamayacak kadar kısa bir yakınlaştırma ya da kesim geldiğinde hâlâ hareket eden bir görüntü. Çözümü de hemen yanındadır, ajan onu olduğu gibi geri gönderebilir. Bitmiş videodan istediği kareyi de isteyip kendi işine bakabilir.",
+					"Bir turdaki değişikliklerin hepsi birlikte yapılır. Biri anlamsızsa hiçbiri yapılmaz, ajan da hangisi olduğunu öğrenir.",
+					"Düzenleyiciyi gerçekten açık bırak. Proje kapalıyken ajan doğrudan dosyasına yazar, sonra `⌘Z` ile geri alacak bir şey bulamazsın.",
+					"Ajan kesebilir, hızı değiştirebilir, yakınlaştırabilir ve altyazıyla ilgilenebilir. Duvar kâğıdı, müzik, maskeler ve kamera yerleşimi hâlâ sende. Kayıt silmesinin de bir yolu yok."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kaydım yapay zekâ şirketine gidiyor mu?",
+				"answer": "Grip ajana transkripti, tıklamalarını ve istediği kareleri verir, ajan uygulaması da bunları kendi modeline gönderir. O ekranı dışarıdan kimsenin görmemesi gerekiyorsa kaydı kendin düzenle."
+			},
+			{
+				"question": "Hangi ajanlar çalışıyor?",
+				"answer": "Claude Code, [Claude Desktop](agents/claude-desktop), Codex, Grok Build (eski adıyla Cursor) ve [MCP](glossary/mcp-server) destekleyen diğer uygulamalar."
+			},
+			{
+				"question": "Ekranımı benim yerime kayda alabiliyor mu?",
+				"answer": "Alamıyor, kaydı sen başlatırsın. Tek başına kayda aldığı tek şey [bir web sayfası](features/agent-demos)."
+			},
+			{
+				"question": "Grip hesabı gerekiyor mu?",
+				"answer": "Düzenlemek ve dışa aktarmak için gerekmiyor. Bağlantı istediğinde ya da ajanın bir bağlantıdaki yorumlara cevap vereceğinde giriş yaparsın."
+			},
+			{
+				"question": "Hangi Mac’lerde çalışır?",
+				"answer": "Apple silicon işlemcili, macOS 15 ve üstü yüklü Mac’lerde. Grip ücretsiz, ajanının fiyatı ise onu yapana kalmış."
+			}
+		],
+		"related": ["use/agent-edits-your-video", "agents/claude-desktop", "blog/small-models-make-the-same-video"],
+		"audiences": ["agents", "founders", "product-managers", "creators"]
+	},
+	"automation": {
+		"title": "Grip’i script’ten, Raycast’ten ya da kabuktan yönet",
+		"description": "Komut satırı olan Mac ekran kaydedici. grip komutu web sayfasını JSON dosyasındaki adımlarla kayda alır, grip:// adresi onu Raycast’ten açar.",
+		"lede": "Aynı sayfa, aynı dokuz tıklama, her sürümde. Dördüncü sürümde biraz daha hızlı tıklarsın, altıncıda bir adımı atlarsın. Tıklamaları bir kez yaz, bitsin. `grip` komutu onları repondaki bir dosyadan okuyup kayda alır. `grip://` bağlantısı da kaydediciyi Raycast’ten, Kestirmeler’den ya da bir test planından açar.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Ne yazacaksın?",
+				"body": [
+					"Komut uygulamayla birlikte gelir. Neler yapabildiğini şu satır listeler:",
+					{ "code": "/Applications/Grip.app/Contents/Resources/grip" },
+					{
+						"steps": [
+							"Komutun sembolik bağlantısını (symlink) `PATH` içindeki bir klasöre koy, sonra `grip` yazman yeter.",
+							"Sayfayı ve tıklamaları `demo.json` adıyla kaydet.",
+							"`grip record_demo < demo.json` komutunu çalıştır.",
+							"MP4’ün ve GIF’in yolunu çıktıdan al."
+						]
+					},
+					"Küçük bir `demo.json` şöyle görünür:",
+					{ "code": "{\n  \"url\": \"http://localhost:5173\",\n  \"steps\": [\n    { \"type\": \"Ship it\", \"into\": \"#task\", \"say\": \"Add a task\" },\n    { \"click\": \"text=Add task\" },\n    { \"wait\": \"text=\\\"Ship it\\\"\" }\n  ]\n}" },
+					"Bağlantılar, URL açan her yerde çalışır. Kabukta bunun komutu `open`:",
+					{ "code": "open \"grip://record?mode=area\"\nopen \"grip://stop\"\nopen \"grip://open?path=/Users/me/Movies/Demo.grip\"" },
+					{
+						"list": [
+							"**`grip://record` seçim ekranını açar.** Kaydı başlatmak için yine `↩︎` tuşuna basarsın. Mod `area`, `window`, `display` ya da `device` olabilir, yazmazsan en son kullandığın gelir.",
+							"**`grip://stop` kaydı bitirir,** tıpkı kısayolun gibi."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kimin işine yarar?",
+				"body": [
+					{
+						"list": [
+							"[**Yazılımcılar**](for/developers). Yayın script’i yeni sürümü kayda alıyor. Biri düğmenin adını değiştirmiş, 3. adım onu bulamıyor, script de hata verip duruyor. Sürüm notlarında ortaya çıkmasından iyidir.",
+							"[**Ajanlarla kod yazanlar**](for/agents). Ajanının kabuğu var, MCP’si yok. `grip get_project` komutunu çalıştırıyor, JSON’u okuyor, kesmeye başlıyor.",
+							"[**Testçiler**](for/qa). Test planının 1. adımı hangi modun seçileceğini anlatıyordu. Artık orada, içinde `mode=window` geçen bir bağlantı var. Tıklayan kayda geçiyor.",
+							"[**Açık kaynak proje yürütenler**](for/open-source-maintainers). README’ndeki demo, kodun yanında duran bir JSON dosyası. Araç çubuğu değişince komutu yeniden çalıştırıyorsun, oraya koyacağın yeni GIF hazır."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Perde arkası",
+				"body": [
+					"`grip`, uygulamanın içinde duran kısa bir kabuk script’i. Çağrını Grip’e, ajanların çağrılarıyla aynı yoldan iletir, o yüzden ikisinin araçları da aynı. Yalnızca her Mac’te bulunan şeyleri kullanır, Node kurman gerekmez.",
+					"Grip çalışmıyorsa komut onu menü çubuğunda başlatır, açılması için 20 saniyeye kadar bekler. Hiçbir pencere açılmaz.",
+					"Önce cevabı, ardından verileri JSON olarak yazar. Resimler geçici bir klasöre gider, sana yolları gelir. Çağrı başarılıysa çıkış kodu 0, başarısızsa 1, JSON’unda yazım hatası varsa 2 olur.",
+					"Script’te başına iş açacak bir şey var. Bir çağrı hiçbir zaman 45 saniyeden uzun sürmez, çünkü ajan uygulamaları yaklaşık bir dakika sonra beklemeyi bırakır. Daha uzun bir demo sana bir `id` ve `running` durumunu döndürür, onun çıkış kodu da 0 olur. Durum `done` olana kadar o `id` ile `grip export_status` çağır.",
+					"Dosyanın yolunu da cevaptan oku. Dışa aktarma hiçbir dosyanın üzerine yazmaz, yani ikinci `Demo.mp4` bir numara alır.",
+					"Başında kimse yokken ekranını kayda almaya başlayan bir komut yok. `record_demo` web sayfalarını kayda alır, `grip://record` ise seni bekler."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Bir sitedeki bağlantı kayıt başlatabilir mi?",
+				"answer": "Başlatamaz. `grip://record` en fazla seçim ekranını açar. Sen `↩︎` tuşuna basana kadar hiçbir şey kayda alınmaz."
+			},
+			{
+				"question": "Raycast’te nasıl ayarlarım?",
+				"answer": "`grip://` bağlantısını oraya kaydedip bir kısayol atarsın. Adımlar [bu rehberde](guides/how-to-start-a-screen-recording-from-raycast)."
+			},
+			{
+				"question": "Linux bir build sunucusunda çalışıyor mu?",
+				"answer": "Çalışmıyor. Apple silicon işlemcili bir Mac, en az macOS 15 ve kurulu bir Grip istiyor."
+			},
+			{
+				"question": "Videoyu kesip dışa da aktarabiliyor mu?",
+				"answer": "Aktarabiliyor. Bir ajanın yapabildiği her şeyin bir komutu var, örneğin `grip export_project`. Kesimlerle neler yapabileceğini [ajanla düzenleme](features/agent-editing) sayfası gösteriyor."
+			}
+		],
+		"related": ["guides/how-to-start-a-screen-recording-from-raycast", "guides/how-to-record-a-web-demo-from-the-terminal", "features/agent-demos"],
+		"audiences": ["developers", "agents", "qa", "open-source-maintainers"]
+	}
+}

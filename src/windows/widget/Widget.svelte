@@ -11,7 +11,8 @@
   import { invoke } from '../../lib/ipc.ts'
   import Icon from '../recorder/Icon.svelte'
   import { tooltip } from '../../ui/tooltip.ts'
-  import { formatTime, shell } from '../recorder/shell.svelte.ts'
+  import { shell } from '../recorder/shell.svelte.ts'
+  import { clock, t } from '../../shared/i18n.ts'
   import { symbols } from '../../shared/shortcut.ts'
   import { paintDot } from './dot.ts'
 
@@ -78,7 +79,7 @@
    *  bar brings them back. */
   async function menu(e: MouseEvent) {
     if (preview) return
-    const items = [{ id: 'hide', label: 'Hide Recording Controls' }]
+    const items = [{ id: 'hide', label: t('Hide Recording Controls') }]
     if ((await invoke('shell:popup', items, e.clientX, e.clientY)) === 'hide') invoke('shell:hide-widget')
   }
 </script>
@@ -88,30 +89,30 @@
 <main class="widget hud">
   {#if starting || saving}
     <span class="spin" aria-hidden="true"></span>
-    <span class="say" role="status">{starting ? (slow ? 'Grip is taking long to start' : 'Starting…') : slow ? 'Still saving your recording…' : 'Saving…'}</span>
-    {#if starting}<button class="text" onclick={() => run('cancel')}>Cancel</button>{/if}
+    <span class="say" role="status">{starting ? (slow ? t('Grip is taking long to start') : t('Starting…')) : slow ? t('Still saving your recording…') : t('Saving…')}</span>
+    {#if starting}<button class="text" onclick={() => run('cancel')}>{t('Cancel')}</button>{/if}
   {:else if confirm}
-    <span class="say">{confirm === 'cancel' ? 'Delete recording?' : 'Start over?'}</span>
-    <button class="text" onclick={() => (confirm = null)}>Keep</button>
-    <button class="text danger" onclick={confirmed}>{confirm === 'cancel' ? 'Delete' : 'Restart'}</button>
+    <span class="say">{confirm === 'cancel' ? t('Delete recording?') : t('Start over?')}</span>
+    <button class="text" onclick={() => (confirm = null)}>{confirm === 'cancel' ? t('Keep', 'Delete recording?') : t('Keep', 'Start over?')}</button>
+    <button class="text danger" onclick={confirmed}>{confirm === 'cancel' ? t('Delete') : t('Restart', 'recording')}</button>
   {:else}
     <canvas class="dot" aria-hidden="true" {@attach glow}></canvas>
-    <span class="time" role="timer" aria-label="Recording time">{formatTime(seconds)}</span>
+    <span class="time" role="timer" aria-label={t('Recording time')}>{clock(seconds)}</span>
     <span class="sep"></span>
     <button
       class:on={shell.drawing}
-      aria-label="Draw on screen"
+      aria-label={t('Draw on screen')}
       aria-pressed={shell.drawing}
-      {@attach shell.drawing ? tooltip('Stop drawing', 'Esc') : tooltip('Draw on screen', '⌥⇧⌘D')}
+      {@attach shell.drawing ? tooltip(t('Stop drawing'), 'Esc') : tooltip(t('Draw on screen'), '⌥⇧⌘D')}
       disabled={paused || (!preview && shell.inkDisplay === null)}
       onclick={() => invoke('shell:draw')}><Icon name="pen" size={18} stroke={1.7} /></button
     >
-    <button aria-label={paused ? 'Resume' : 'Pause'} {@attach tooltip(paused ? 'Resume' : 'Pause', '⌥⇧⌘P')} onclick={() => run('toggle-pause')}>
+    <button aria-label={paused ? t('Resume') : t('Pause')} {@attach tooltip(paused ? t('Resume') : t('Pause'), '⌥⇧⌘P')} onclick={() => run('toggle-pause')}>
       <Icon name={paused ? 'play' : 'pause'} size={18} />
     </button>
-    <button aria-label="Restart" {@attach tooltip('Restart')} onclick={() => (confirm = 'restart')}><Icon name="restart" size={18} stroke={1.8} /></button>
-    <button class="stop" aria-label="Finish recording" {@attach tooltip('Finish', finishKeys || undefined)} onclick={() => run('stop')}><Icon name="stop" size={20} /></button>
-    <button aria-label="Delete recording" {@attach tooltip('Delete', '⌥⇧⌘⌫')} onclick={() => (confirm = 'cancel')}><Icon name="trash" size={18} stroke={1.7} /></button>
+    <button aria-label={t('Restart', 'recording')} {@attach tooltip(t('Restart', 'recording'))} onclick={() => (confirm = 'restart')}><Icon name="restart" size={18} stroke={1.8} /></button>
+    <button class="stop" aria-label={t('Finish recording')} {@attach tooltip(t('Finish'), finishKeys || undefined)} onclick={() => run('stop')}><Icon name="stop" size={20} /></button>
+    <button aria-label={t('Delete recording')} {@attach tooltip(t('Delete'), '⌥⇧⌘⌫')} onclick={() => (confirm = 'cancel')}><Icon name="trash" size={18} stroke={1.7} /></button>
   {/if}
 </main>
 

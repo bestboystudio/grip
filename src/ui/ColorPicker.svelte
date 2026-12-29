@@ -11,6 +11,7 @@
 </script>
 
 <script lang="ts">
+  import { t } from '../shared/i18n.ts'
   import { tooltip } from './tooltip.ts'
 
   let {
@@ -42,7 +43,7 @@
   <div class="row">
     <label for="{id}-hex">{label}</label>
     <span class="well" class:auto={auto?.on} style:background={auto?.on ? null : hex}>
-      <input type="color" value={hex} {disabled} aria-label="{label}: open color panel" oninput={(e) => onchange(e.currentTarget.value, `${id}:${session}`)} onchange={() => session++} />
+      <input type="color" value={hex} {disabled} aria-label={t('{label}: open color panel', { label })} oninput={(e) => onchange(e.currentTarget.value, `${id}:${session}`)} onchange={() => session++} />
     </span>
     <span class="hex">{#if !auto?.on}<span aria-hidden="true">#</span>{/if}<input
       id="{id}-hex"
@@ -61,7 +62,7 @@
     /></span>
   </div>
   {#if swatches.length || auto}
-    <div class="swatches" role="radiogroup" aria-label="{label} presets">
+    <div class="swatches" role="radiogroup" aria-label={t('{label} presets', { label })}>
       {#if auto}<input type="radio" class="auto" name="{id}-swatch" {disabled} checked={auto.on} aria-label={auto.label} onchange={auto.pick} {@attach tooltip(auto.label)} />{/if}
       {#each swatches as c (c)}
         <input type="radio" name="{id}-swatch" {disabled} checked={active && c.toLowerCase() === hex} style:background={c} aria-label={c} onchange={() => onchange(c.toLowerCase())} />

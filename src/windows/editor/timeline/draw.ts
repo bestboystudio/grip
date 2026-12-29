@@ -6,7 +6,8 @@ import type { CameraLayout, Clip, Mask, Voiceover, Zoom } from '../../../shared/
 import type { TimeMap } from '../../../shared/timemap.ts'
 import { pieces, type Piece } from '../../../shared/voiceover.ts'
 import * as M from './model.ts'
-import { formatTime } from '../helpers.ts'
+import { t } from '../../../shared/i18n.ts'
+import { formatTime, times, volume } from '../helpers.ts'
 import type { Waveforms } from './waveform.ts'
 import type { Frames } from './frames.ts'
 
@@ -235,19 +236,20 @@ const C = {
   scrollHot: 'rgba(255,255,255,0.22)',
 }
 
-const HINTS: Record<M.ItemTrack, string> = {
-  zooms: 'Click or drag to add a zoom',
-  layouts: 'Click or drag to add a camera layout',
-  masks: 'Click or drag to add a blur or highlight',
-  voiceovers: 'Press V to record a voiceover from the playhead',
+const HINTS: Record<M.ItemTrack, () => string> = {
+  zooms: () => t('Click or drag to add a zoom'),
+  layouts: () => t('Click or drag to add a camera layout'),
+  masks: () => t('Click or drag to add a blur or highlight'),
+  voiceovers: () => t('Press V to record a voiceover from the playhead'),
 }
-const LAYOUT_NAMES: Record<CameraLayout['kind'], [string, string]> = {
-  pip: ['Picture in picture', 'PiP'],
-  fullscreen: ['Fullscreen camera', 'Full'],
-  split: ['Split screen', 'Split'],
-  hidden: ['Camera hidden', 'Hidden'],
+/** In full, and where that has no room. */
+const LAYOUT_NAMES: Record<CameraLayout['kind'], () => [string, string]> = {
+  pip: () => [t('Picture in picture'), t('PiP')],
+  fullscreen: () => [t('Fullscreen camera'), t('Full', 'short camera layout')],
+  split: () => [t('Split screen'), t('Split', 'short camera layout')],
+  hidden: () => [t('Camera hidden'), t('Hidden', 'short camera layout')],
 }
-const MASK_NAMES: Record<Mask['kind'], string> = { blur: 'Blur', pixelate: 'Pixelate', highlight: 'Highlight' }
+const MASK_NAMES: Record<Mask['kind'], () => string> = { blur: () => t('Blur', 'mask'), pixelate: () => t('Pixelate'), highlight: () => t('Highlight') }
 
 /** Draw times of recent frames, for the lab's frame-time measurements. */
 export const stats = { ms: new Float32Array(600), n: 0 }
@@ -412,15 +414,14 @@ function clipBlock(ctx: CanvasRenderingContext2D, s: Scene, row: Row, c: Clip, b
   // The label: a chip over the frames at the left of the clip's visible part.
   const len = (c.end - c.start) / c.speed
   const meta: Seg[] = [{ text: M.span(len), font: F_META, color: C.clipMeta }]
-  meta.push({ icon: gauge, text: `${c.speed}×`, font: F_META, color: c.speed === 1 ? C.clipMeta : C.clipText, pill: c.speed === 1 ? undefined : C.pill })
-  const pct = (v: number) => `${Math.round(v * 100)}%`
+  meta.push({ icon: gauge, text: times(c.speed), font: F_META, color: c.speed === 1 ? C.clipMeta : C.clipText, pill: c.speed === 1 ? undefined : C.pill })
   const sys = c.systemVolume ?? 1
   if (c.muted) meta.push({ icon: mute, text: '', font: F_META, color: C.clipText, pill: C.pill })
   else {
-    if (s.mic && c.volume !== 1) meta.push({ icon: c.volume === 0 ? mute : speaker, text: pct(c.volume), font: F_META, color: C.clipText, pill: C.pill })
-    if (s.system && sys !== 1) meta.push({ icon: monitor, text: pct(sys), font: F_META, color: C.clipText, pill: C.pill })
+    if (s.mic && c.volume !== 1) meta.push({ icon: c.volume === 0 ? mute : speaker, text: volume(c.volume), font: F_META, color: C.clipText, pill: C.pill })
+    if (s.system && sys !== 1) meta.push({ icon: monitor, text: volume(sys), font: F_META, color: C.clipText, pill: C.pill })
   }
-  if (c.rawCursor) meta.push({ icon: arrow, text: 'Raw', font: F_META, color: C.clipText, pill: C.pill })
+  if (c.rawCursor) meta.push({ icon: arrow, text: t('Raw'), font: F_META, color: C.clipText, pill: C.pill })
   if (c.hideCursor) meta.push({ icon: noArrow, text: '', font: F_META, color: C.clipText, pill: C.pill })
   const x = Math.max(xa, 0) + RIM + 5
   const room = Math.min(xb, v.W) - RIM - 5 - x
@@ -605,11 +606,12 @@ function itemLane(ctx: CanvasRenderingContext2D, s: Scene, row: Row, track: M.It
     ctx.fill()
   }
   const live = track === 'voiceovers' ? s.take : null
-  if (!l.items.length && !(track === 'voiceovers' && s.taking) && lb - la > 160) {
+  const hint = !l.items.length && !(track === 'voiceovers' && s.taking) && HINTS[track]()
+  if (hint && lb - la > measure(ctx, F_META, hint) + 16) {
     ctx.font = F_META
     ctx.textAlign = 'center'
     ctx.fillStyle = C.hint
-    ctx.fillText(HINTS[track], (la + lb) / 2, row.y + row.h / 2 + 4)
+    ctx.fillText(hint, (la + lb) / 2, row.y + row.h / 2 + 4)
   }
   const [from, to] = M.visible(l, tA, tB)
   const shown: Array<[M.Block, number, number]> = []
@@ -676,7 +678,7 @@ function liveTake(ctx: CanvasRenderingContext2D, s: Scene, row: Row, take: NonNu
   ;(cw < 5 ? cap : grip)(ctx, xa, y, cw, h, capColor)
   ctx.restore()
   topEdge(ctx, v, xa, y, w, h, r, edge)
-  const title: Seg[] = [{ icon: micIcon, text: `Voiceover ${take.n}`, font: F_TITLE, color: C.text }]
+  const title: Seg[] = [{ icon: micIcon, text: t('Voiceover {n}', { n: take.n }), font: F_TITLE, color: C.text }]
   const meta: Seg[] = [{ text: M.span(s.time - take.from), font: F_META, color: C.meta }]
   const room = Math.min(xb, v.W) - Math.max(xa + cw, 0) - 8
   const pick = [[...title, ...meta], title].find((segs) => fitsRow(ctx, segs, room))
@@ -752,7 +754,7 @@ function overlapBands(ctx: CanvasRenderingContext2D, s: Scene, row: Row, l: M.La
     const xa = snap(v, xOf(v, o.a))
     const xb = snap(v, xOf(v, o.b))
     const zs = o.items.map((i) => l.items[i]).reverse()
-    const each = (full: boolean) => zs.flatMap((z, k): Seg[] => [...(k ? [plus] : []), { ...(full ? { icon: z.mode === 'loupe' ? lens : magnifier } : {}), text: `${z.level}×`, font: F_META, color: C.text }])
+    const each = (full: boolean) => zs.flatMap((z, k): Seg[] => [...(k ? [plus] : []), { ...(full ? { icon: z.mode === 'loupe' ? lens : magnifier } : {}), text: times(z.level), font: F_META, color: C.text }])
     const room = Math.min(xb, v.W) - Math.max(xa, 0) - 2 * EDGE
     const label = [each(true), each(false)].find((segs) => fitsRow(ctx, segs, room))
     if (!label) continue
@@ -834,10 +836,10 @@ function itemBlock(ctx: CanvasRenderingContext2D, s: Scene, row: Row, track: M.I
   ctx.clip()
   if (zoom) {
     const on = zoom.enabled
-    const how = zoom.mode === 'loupe' ? 'Loupe' : zoom.target.kind === 'point' ? 'Manual' : 'Auto'
-    const title: Seg[] = [{ icon: magnifier, text: on ? 'Zoom' : 'Zoom off', font: F_TITLE, color: on ? C.text : C.textOff }]
+    const how = zoom.mode === 'loupe' ? t('Loupe') : zoom.target.kind === 'point' ? t('Manual') : t('Auto', 'zoom target')
+    const title: Seg[] = [{ icon: magnifier, text: on ? t('Zoom') : t('Zoom off'), font: F_TITLE, color: on ? C.text : C.textOff }]
     const meta: Seg[] = [
-      { text: `${zoom.level}×`, font: F_META, color: on ? C.meta : C.textOff },
+      { text: times(zoom.level), font: F_META, color: on ? C.meta : C.textOff },
       { icon: zoom.target.kind === 'point' ? target : arrow, text: how, font: F_META, color: on ? C.meta : C.textOff },
     ]
     if (fitsRow(ctx, title, room) && fitsRow(ctx, meta, room)) {
@@ -848,12 +850,13 @@ function itemBlock(ctx: CanvasRenderingContext2D, s: Scene, row: Row, track: M.I
     // The name over the take's waveform; muted, it dims and says so.
     const vo = it as Voiceover
     const color = vo.muted ? C.textOff : C.text
-    const title: Seg[] = [{ icon: micIcon, text: `Voiceover ${s.voices.get(vo.id)?.n ?? ''}`.trim(), font: F_TITLE, color }]
+    const n = s.voices.get(vo.id)?.n
+    const title: Seg[] = [{ icon: micIcon, text: n === undefined ? t('Voiceover') : t('Voiceover {n}', { n }), font: F_TITLE, color }]
     const meta: Seg[] = vo.muted ? [{ icon: mute, text: '', font: F_META, color, pill: C.pill }] : [{ text: M.span(b.b - b.a), font: F_META, color: C.meta }]
     const pick = [[...title, ...meta], title].find((segs) => fitsRow(ctx, segs, room))
     if (pick) row1(ctx, pick, cx, y + 14)
   } else {
-    const [long, short] = track === 'layouts' ? LAYOUT_NAMES[(it as CameraLayout).kind] : [MASK_NAMES[(it as Mask).kind], MASK_NAMES[(it as Mask).kind]]
+    const [long, short = long] = track === 'layouts' ? LAYOUT_NAMES[(it as CameraLayout).kind]() : [MASK_NAMES[(it as Mask).kind]()]
     const icon = track === 'layouts' ? camera : maskIcon
     const full: Seg[] = [{ icon, text: long, font: F_TITLE, color: C.text }]
     const brief: Seg[] = [{ text: short, font: F_TITLE, color: C.text }]

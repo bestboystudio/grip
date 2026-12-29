@@ -1,0 +1,512 @@
+{
+	"agents": {
+		"title": "Niille, jotka koodaavat agenttien kanssa",
+		"description": "Kuvakaappaukset ja näytön nauhoitus Macilla tekoälyn kanssa koodaaville. Näytä agentillesi nuolella, mitä tarkoitat, ja pyydä demo siitä, mitä se teki.",
+		"lede": "Agenttisi siirsi väärän napin. Kirjoitit ”ei kun se toinen”, joten se siirsi senkin, ja nyt kuvailet nappeja kuin lakimies. Näytä sille näyttösi. Paina pikanäppäintäsi, vedä alue, piirrä nuoli nappiin, paina `⌘C` ja liitä kuva chattiin näppäimillä `⌘V`. Ja kun se sanoo, että valmista on, pyydä sitä nauhoittamaan, mitä se rakensi.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Viikkokalenteri, johon on piirretty kaksi nuolta. Lyhyt punainen osoittaa Design review -tapahtumaa, ja pitkä sininen kaartaa Farmers marketin ohi ylös Launch day -tapahtumaan.",
+			"caption": "Käytä kahta väriä, niin ”siirrä punaista, jätä sininen paikalleen” on jo kokonainen viesti."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Mitä näytät ja mitä pyydät",
+				"body": [
+					{
+						"list": [
+							"**Se muutti väärää kohtaa.** Paina `A` ja [piirrä nuoli](features/arrow) siihen, jota tarkoitit. [Koko homma](use/show-your-agent) on neljä vaihetta.",
+							"**Kaksi asiaa on pielessä, ja toinen voi odottaa.** Piirrä kiireellisen ympärille [suorakulmio](features/markup) näppäimellä `R` ja kirjoita viereen ”tämä ensin” näppäimellä `T`.",
+							"**Kuvassa näkyy asiakas.** [Peitä nimi](features/pixelate) näppäimellä `B`, ennen kuin kopioit, sillä kaikki, minkä liität, menee myös mallille. Salasana jätetään kokonaan alueen ulkopuolelle.",
+							"**Se sanoo olevansa valmis.** Pyydä video. Agentti klikkaa muutoksen läpi verkkosovelluksessasi ja [laittaa videon pull requestiin](use/pull-request-demo).",
+							"**Tiimisi kommentoi sitä videota.** Agentti voi [lukea kommentit, korjata sivun ja vastata](use/agent-answers-comments). Pyydä vastaukset ensin itsellesi luettavaksi.",
+							"**Nauhoitit jotain itse, ja siitä tuli liian pitkä.** Kerro agentille, [mitä leikataan](use/agent-edits-your-video), ja katso, kun leikkaukset ilmestyvät avoimeen editoriin."
+						]
+					}
+				]
+			},
+			{
+				"id": "words",
+				"title": "Mitä kirjoitat kuvan alle",
+				"body": [
+					"Nuoli kertoo missä, mutta sinun pitää vielä kertoa mitä. ”Tee tästä sininen” riittää, koska agentti näkee, mitä nappia tarkoitat. Jos kirjoitat ”korjaa tämä”, se joutuu arvaamaan, mikä sinua häiritsee.",
+					"Jätä kohdan ympärille vähän muutakin sivua. Otsikko tai kentän nimi antaa agentille jotain, mitä etsiä koodistasi.",
+					"Jos kyse on valikosta, joka sulkeutuu, kun klikkaat muualle, avaa valikko ensin ja paina vasta sitten pikanäppäintäsi. Näyttö jäätyy [valikko auki](guides/how-to-screenshot-an-open-menu-on-mac).",
+					"Virheilmoitus, jonka voi kopioida, menee agentille tekstinä ja kokonaan. Säästä kuva sille, mitä et voi kopioida."
+				]
+			},
+			{
+				"id": "film",
+				"title": "Kun agentti on kameran takana",
+				"body": [
+					"Grip on [MCP-palvelin](glossary/mcp-server), joten agenttisi voi käyttää sitä niin kuin muitakin työkalujaan. [Claude Codeen](agents/claude-code) lisäät sen yhdellä rivillä:",
+					{
+						"code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp"
+					},
+					"[Codexille](agents/codex) on samanlainen rivi. [Grok Build](agents/cursor) (aiemmin Cursor) ja [Devin Desktop](agents/windsurf) (aiemmin Windsurf) tarvitsevat muutaman rivin JSONia. Jos agentillasi on vain komentotulkki, [`grip`-komennossa](features/automation) on samat työkalut.",
+					"Pyydä sitten: ”Nauhoita uusi kutsulomake Gripillä ja laita linkki pull requestiin.” Agentti [kirjoittaa vaiheet](features/agent-demos), ja Grip nauhoittaa ne ikkunassa, jota et näe, joten voit jatkaa töitä. Saat MP4:n ja GIF:n, ja jos olet kirjautunut Gripiin, myös linkin.",
+					"Kun demo kestää yli 45 sekuntia, agentti saa vastauksen `running` ja joutuu kysymään uudelleen. Jos se palaa luoksesi ilman videota, käske sen kysyä.",
+					"Pyydä sitä myös tallentamaan vaiheet repoosi. Seuraavan uudistuksen jälkeen [ajat sen tiedoston](use/refresh-a-demo) etkä tarvitse agenttia."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mitä kannattaa tietää, ennen kuin käytät Gripiä",
+				"body": [
+					"Grip ei näytä agentille näyttöäsi. Se nauhoittaa agentille verkkosivuja, ja loput liität sinä. Mac-ohjelman, päätteen tai puhelimen nauhoitat itse.",
+					"Nauhoituksiin, jotka sinulla jo on Gripissä, agentti kyllä pääsee, kun olet yhdistänyt sen. Sanat ja ruudut, joita se sieltä lukee, [menevät sen mallille](features/agent-editing).",
+					"Jokainen demo alkaa ilman kirjautumista. Jos ohjelmaasi pitää kirjautua, anna agentille testitili.",
+					"Diffin luet yhä itse. Videosta näet, joko se kannattaa.",
+					"Ja linkit loppuvat. Ne lakkaavat toimimasta 90 päivän jälkeen, ja kun Grip on ennakkokäytössä, saat 25 lähetystä kuussa. Pieneen muutokseen riittää GIF."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Minkä agenttien kanssa Grip toimii?",
+				"answer": "Kuvakaappauksissa kaikkien, joihin voi liittää kuvan. Päätteessä näppäin voi olla `Ctrl+V`, kuten [Claude Codessa](agents/claude-code). Nauhoittamisessa ja leikkaamisessa kaikkien, jotka tukevat MCP:tä tai osaavat ajaa komentoja komentotulkissa. [Tällä sivulla](agents) on ohjeet jokaiselle."
+			},
+			{
+				"question": "Kysyykö Grip minulta, ennen kuin se nauhoittaa?",
+				"answer": "Grip ei kysy. Ohjelma, jossa agenttisi toimii, voi kysyä, ennen kuin se kutsuu Gripiä. Klikkaukset ovat aitoja, joten katso osoite, ennen kuin annat luvan."
+			},
+			{
+				"question": "Tarvitsenko tilin?",
+				"answer": "Vain linkkejä varten. Grip on ilmainen, myös työkäytössä, ja se tarvitsee Macin, jossa on Applen siru ja macOS 15 tai uudempi. Agenttisi hinnasta päättää sen tekijä."
+			}
+		],
+		"related": [
+			"use/show-your-agent",
+			"features/agent-demos",
+			"agents"
+		]
+	},
+	"developers": {
+		"title": "Kehittäjille",
+		"description": "Näytön nauhoitusohjelma ja kuvakaappaustyökalu Macilla koodaaville. Nauhoita koodausdemo, bugi tai pull request ja liitä se sinne, missä sitä tarvitaan.",
+		"lede": "Kirjoitat pull requestin kuvausta jo kolmatta kappaletta ja selität yhä, mistä pudotusvalikosta on kyse. Videona se kestäisi neljä sekuntia. Gripillä painat pikanäppäintä, vedät alueen, avaat pudotusvalikon ja liität videon siihen, missä kappaleet olivat. Loppu sivu kertoo, mikä tiedosto menee minnekin.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "capture",
+			"alt": "Verkkosovellus jäädytettynä Gripin kerroksen alla. Punainen suorakulmio rajaa lomakkeen kentän, nuoli ja teksti osoittavat Create project -nappia, ja alueen vieressä on pystyrivi piirtotyökaluja.",
+			"caption": "Näyttö on tässä jäädytetty, eikä mitään ole vielä kopioitu. Ensin piirretään."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Mitä nauhoitat ja minne se menee",
+				"body": [
+					"Kaikkeen tähän on [yksi pikanäppäin](features/one-shortcut), ja se voi olla sinulle jo tuttu `⇧⌘5`. Vedä alue ja paina `⌘C`, jos haluat kuvan, tai `↩︎`, jos haluat videon. Sama pikanäppäin pysäyttää nauhoituksen.",
+					{
+						"list": [
+							"**Bugi jonkun toisen koodissa.** Lataa sivu uudelleen ja [riko se kameran edessä](use/bug-report). Klikkaa **Kopioi** pienessä kortissa, joka ilmestyy näytölle, ja liitä MP4 tikettiin.",
+							"**Iso pull request.** Laita mikrofoni päälle, avaa diffi ja [mene suoraan siihen tiedostoon, jolla on väliä](use/pull-request-walkthrough). `⌥⇧⌘D` antaa sinulle kynän, jolla ympyröit rivin.",
+							"**README.** Pieni ikkuna, iso fontti, aja komento, klikkaa **GIF**. [Tiedosto](features/gif-export) jää alle 10 MB:n, ja [täältä löydät koko homman](use/readme-gif) Markdown-riviä myöten.",
+							"**Nappi, jossa on väärä sana.** Siihen riittää kuvakaappaus. Näppäimellä `A` vedät [nuolen](features/arrow) nappiin, ja näppäimellä `T` kirjoitat viereen oikean sanan."
+						]
+					}
+				]
+			},
+			{
+				"id": "keys",
+				"title": "Mitä muut näkevät, kun koodaat",
+				"body": [
+					"Pikanäppäimesi näkyvät videolla [näppäinkuvina](features/keystrokes), kun olet antanut Gripille luvan ”System & App Protection Override” (ennen macOS 27:ää ”Käyttöapu”, ennen versiota 27.3 ”Laitehallinta ja tietojen käyttö”). Avaa tiedosto näppäimillä `⌘P`, eikä kenenkään tarvitse kysyä, miten teit sen. Kirjoittaminen ei näy näppäinkuvina, ja yksittäinen kirjainkin on kirjoittamista. Jos siis esittelet Vimiä, muut näkevät paljon `Esc`-näppäintä eivätkä juuri muuta.",
+					"Kun buildi on hidas, paina editorissa `C` siinä, missä se alkaa, ja `C` siinä, missä se päättyy. Klikkaa sitä klippiä hiiren oikealla, avaa [Nopeus](features/speed) ja valitse 8×. Kaksi minuuttia edistymispalkkia on ohi viidessätoista sekunnissa.",
+					"Tarkista ennen lähettämistä, ettei missään näy päätettä, jossa on token. Kuvakaappauksessa `B` [pikselöi sen](features/pixelate). Videolla [laitat sen päälle maskin](features/video-blur) editorissa. Vaihda token silti."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Demo, joka pitäisi nauhoittaa uudelleen",
+				"body": [
+					"Jos ohjelmasi on verkkosivu, klikkaukset voivat asua repossasi. Kirjoita osoite ja vaiheet JSON-tiedostoon ja lisää [`grip`-komento](features/automation) `PATH`-muuttujaan, niin se nauhoittaa sivun ikkunassa, jota et koskaan näe.",
+					{
+						"code": "grip record_demo < demos/invite.json"
+					},
+					"Saat MP4:n ja GIF:n. Jos joku on vaihtanut napin nimen, ajo pysähtyy ja kertoo, mikä vaihe oli menossa. [Tästä oppaasta](guides/how-to-record-a-web-demo-from-the-terminal) näet, miten pääset alkuun. Tai anna [agenttisi](features/agent-demos) kirjoittaa vaiheet, kirjoittihan se napinkin, ja [laittaa video pull requestiin](use/pull-request-demo)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mitä joudut yhä kirjoittamaan",
+				"body": [
+					"Grip nauhoittaa näyttösi, klikkauksesi ja näppäimesi. Konsoli ja verkkoliikenteen välilehti eivät ole mukana, ellei niitä ole auki alueen sisällä. Liitä stack trace myös tekstinä, koska kukaan ei voi kopioida rivinumeroa videolta.",
+					"Katso tiedoston koko, ennen kuin lisäät videon pull requestiin. **Kopioi** lupaa vain pysyä alle 20 MB:n, ja GitHubin ilmaispaketin repossa [raja on 10](guides/github-pull-request-video-size). Kun viet videon editorista, voit [asettaa rajaksi 10](features/file-size).",
+					"Ja linkki on tämän viikon katselmointia varten. Se lakkaa toimimasta 90 päivän jälkeen. Commit-viestisi ei lakkaa, joten perustelut kuuluvat sinne."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Voinko käynnistää Gripin Raycastista tai skriptistä?",
+				"answer": "Voit. `open \"grip://record?mode=window\"` avaa Gripin kerroksen näytön päälle, ja nauhoituksen aloitat itse. Skripti ei saa Gripiä nauhoittamaan näyttöäsi selkäsi takana. [Näin teet sen Raycastissa](guides/how-to-start-a-screen-recording-from-raycast)."
+			},
+			{
+				"question": "Lähteekö koodini nettiin?",
+				"answer": "Vain, jos teet linkin tai jos yhdistämäsi agentti tekee sen. Nauhoitat, muokkaat ja viet omalla Macillasi, ja **Kopioi** vie tiedoston leikepöydällesi."
+			},
+			{
+				"question": "Voinko buildata Gripin itse?",
+				"answer": "Voit. Koodi on [GitHubissa](https://github.com/bestboystudio/grip) AGPL-3.0-lisenssillä, ja tarvitset Node 24:n, Rustin ja Xcoden komentorivityökalut. Valmis ohjelmakin on ilmainen, myös työkäytössä. Kumpikin tapa vaatii Macin, jossa on Applen siru ja macOS 15 tai uudempi."
+			}
+		],
+		"related": [
+			"use/pull-request-walkthrough",
+			"features/automation",
+			"guides/github-pull-request-video-size"
+		]
+	},
+	"founders": {
+		"title": "Yksinyrittäjille",
+		"description": "Ilmainen näytön nauhoitusohjelma Macille yksinyrittäjille ja startupeille. Tee demovideo, laskeutumissivun silmukka ja tukivideo itse, ilman designeria.",
+		"lede": "Maanantaista asti olet ollut myös videotiimi. Kukaan ei kysynyt, haluatko. Laskeutumissivulla on demon paikalla harmaa laatikko, ja olet kiertänyt sitä laatikkoa jo viikon. Nauhoita tuotteesi kerran niin kuin näyttäisit sen ystävälle, ja anna zoomausten seurata klikkauksiasi. Grip on ilmainen, joten ainakaan siitä ei tule kuittia kirjanpitoon.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Sivu, jolla on lista deployista. Kursori liukuu Deploy-napille, kuva zoomaa lähemmäs klikkauksen ajaksi, ja listan ylimmäksi tulleen uuden buildin tila vaihtuu Buildingista Readyksi.",
+			"caption": "Viisi sekuntia, joissa joku käyttää tuotetta. Automaattizoomaus oli päällä, joten kukaan ei tehnyt tuota zoomausta käsin."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Mitä teet ensin",
+				"body": [
+					"Aloita harmaasta laatikosta, koska ihmiset näkevät sen joka päivä. Tee ohjelmassasi yksi asia ja lopeta samaan näkymään, josta aloitit, niin [video voi pyöriä silmukkana](use/landing-page-loop). Jos se näyttää paljaalta, laita sen ympärille [MacBook](features/device-frames) Tausta-välilehdellä.",
+					"Sitten julkaisuvideo. Ota [automaattizoomaus](features/auto-zoom) käyttöön asetuksissa, sillä se on pois päältä, kunnes laitat sen päälle. Käy läpi se yksi asia, jota varten tuotteesi on, ja puhu samalla, kun klikkaat. [Tässä ovat vaiheet](use/launch-video) ensimmäisestä klikkauksesta valmiiseen tiedostoon.",
+					"Seuraava ei ole markkinointia lainkaan. Joku kirjoittaa ja kysyy, mistä vienti löytyy, ja olet vastannut siihen ennenkin. Nauhoita, kun teet sen itse, klikkaa **Kopioi** pienessä kortissa, joka ilmestyy näytölle, ja [liitä video vastaukseesi](use/answer-a-ticket). Editoria et avaa sitä varten.",
+					"Kun viikolla ei valmistu mitään isoa, [yksi kuvakaappaus siitä, mitä rakensit](use/post-your-progress), riittää julkaisuksi."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Jotta kaikki näyttävät samalta yritykseltä",
+				"body": [
+					"Teet näitä kuukausien välein, etkä kolmannen kohdalla enää muista, mikä sininen se oli. Kun siis ensimmäinen näyttää hyvältä, avaa Esiasetukset-välilehti ja klikkaa **Tallenna nykyinen ulkoasu**. Valitse uuden esiasetuksen vieressä olevasta ⋯-valikosta **Käytä uusissa nauhoituksissa**. Seuraavassa videossa ovat heti sama [taustakuva, kulmat ja varjo](features/backgrounds).",
+					"Jos syöte haluaa neliön tai pystyvideon, [vie sama nauhoitus siinä muodossa](use/one-take-every-feed). Kuva [seuraa kursoriasi](features/every-format), ja leveän nauhoituksen reunat jäävät sen ulkopuolelle. Jos koko ikkunan pitää näkyä, klikkaa **Rajaa**, valitse muoto ja sitten **Sovita**. Pystyvideossa ikkuna jää silloin pieneksi, joten jos siinä on pientä tekstiä, julkaise leveä."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Milloin tarvitset toisen ohjelman tai ihmisen",
+				"body": [
+					"Gripissä ei ole otsikkoplansseja, sen mukana ei tule musiikkia, eikä se osaa yhdistää kahta nauhoitusta. Jos haluat alkuun logosi mustalla taustalla, lisää se jälkeenpäin iMoviessa.",
+					"Grip ei myöskään kerro, mitä sinun kannattaa sanoa. Jos kaikki, joille olet näyttänyt tuotetta, kysyvät samaa, aloita video vastauksesta.",
+					"Äläkä rakenna sivustoasi [linkkien](features/share-links) varaan. Ne ovat ilmaisia, kun Grip on ennakkokäytössä, mutta saat 25 lähetystä kuussa, ja jokainen linkki lakkaa toimimasta 90 päivän jälkeen. Laita MP4 omalle palvelimellesi. Linkki sopii sijoittajalle, joka haluaa [käydä kanssasi läpi tämän kuun luvut](use/walk-investors-through-numbers)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Onko Grip ilmainen yrityksellekin?",
+				"answer": "On, kaupallisessakin käytössä. Ei tilausta, ei vesileimaa, ja tilin tarvitset vain linkkejä varten. Grip tarvitsee Macin, jossa on Applen siru ja macOS 15 tai uudempi. [Tässä oppaassa](guides/free-screen-recorders-mac) vertaillaan ilmaisia nauhoitusohjelmia Macille."
+			},
+			{
+				"question": "Tuotteeni on iPhone-ohjelma. Toimiiko tämä?",
+				"answer": "Toimii, kaapelilla. Nauhoitat puhelimen oman näytön ja [laitat sen ympärille iPhonen](use/show-your-iphone-app) jälkeenpäin. Puhelin ei kerro Macille, mihin napautat, joten zoomaukset lisäät itse."
+			},
+			{
+				"question": "En ole koskaan editoinut videota. Mistä aloitan?",
+				"answer": "Alusta ja lopusta. Vedä klipin alku siihen, missä alkaa tapahtua, ja tee sama toisessa päässä. Jos jokin lause keskellä meni pieleen, [poista se litteroinnista](features/edit-by-transcript). `⌘Z` peruu näistä minkä tahansa."
+			}
+		],
+		"related": [
+			"use/launch-video",
+			"use/landing-page-loop",
+			"guides/free-screen-recorders-mac"
+		]
+	},
+	"designers": {
+		"title": "Designereille",
+		"description": "Näytön nauhoitusohjelma Macille designereille. Esittele prototyyppi videolla, saa palaute suoraan videoon ja mittaa väli, joka meni toteutuksessa pieleen.",
+		"lede": "”Saisiko siihen vähän särmää?” Se on ainoa kommentti näkymästä, jota olet hionut pikseli kerrallaan koko iltapäivän. Et voi estää ihmisiä kirjoittamasta niin. Voit kuitenkin lähettää heille prototyypistä videon, jossa kommentti kuuluu yhteen sekuntiin ja voi osoittaa yhtä kohtaa. Silloin tiedät edes, mitä ”siihen” tarkoittaa.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Ikkunan ympärille vedetään alue. Pyöreä luuppi suurentaa ikkunan kulman, ja siniset viivat näyttävät, montako pikseliä ikkunan ja alueen reunojen väliin jää.",
+			"caption": "Siniset viivat laskevat tilaa ikkunan ympärillä, kun vedät. Kun pidät näppäintä `⇧` pohjassa, molemmille puolille jää yhtä paljon."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Prototyypistä toteutukseen",
+				"body": [
+					"Kun haluat mielipiteen, käy prototyyppi läpi ja nauhoita se mikrofoni päällä. Kun tulet kohtaan, josta et ole varma, paina `⌥⇧⌘D`, [ympyröi se](features/draw-while-recording) ja kysy kysymyksesi. Klikkaa sitten **Linkki** pienessä kortissa, joka ilmestyy näytölle, ja laita [linkki](features/share-links) kiertoon. [Tällä sivulla](use/design-review) on muutama kysymys, jotka toimivat paremmin kuin ”mitä mieltä?”.",
+					"Kun toteutus tulee takaisin ja yksi kortti on liian ylhäällä, mittaa se. Paina pikanäppäintäsi, vedä alue ja venytä sen reuna välin yli. [Sininen viiva](features/exact-area) laskee pikselit. Retina-näytöllä [puolita luku](use/prove-a-layout-gap), ennen kuin vertaat sitä designtiedostoosi. Kirjoita se välin viereen näppäimellä `T`, paina `⌘C` ja liitä kuva tikettiin.",
+					"Jos näkymää ei ole vielä olemassa ja olette kaikki puhelussa, paina esitystilassa `2` ja [luonnostele se tyhjälle taululle](use/sketch-on-a-blank-board)."
+				]
+			},
+			{
+				"id": "motion",
+				"title": "Kun kyse on liikkeestä",
+				"body": [
+					"Pyysit valikkoa, joka hidastuu juuri ennen kuin asettuu paikalleen. Se, minkä sait, näyttää väärältä, ja se on ohi, ennen kuin ehdit sanoa miksi. Nauhoita, kun valikko aukeaa, trimmaa klippi siihen puoleen sekuntiin ja [toista se nopeudella 0.25×](use/catch-a-glitch). Nyt näette molemmat, hidastuuko se vai pysähtyykö kuin seinään.",
+					"Tee sama prototyypillesi ja laita molemmat videot samaan tikettiin."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Esitykseen ja portfolioon",
+				"body": [
+					"Korkea suorakulmio dialla voi olla mitä tahansa. Valitse nauhoituksen jälkeen kohdasta [Laitekehys](features/device-frames) iPhone, niin [se on puhelin](use/show-your-iphone-app). Tarjolla ovat myös iPad ja MacBook, ja niiden taakse voit laittaa [oman taustakuvasi](features/backgrounds).",
+					"Jos prototyyppi pyörii oikeassa puhelimessa, [yhdistä puhelin kaapelilla](features/record-iphone) ja nauhoita sen näyttö sieltä. Teksti, jonka selainikkunasta lukee helposti, voi olla puhelimessa pikkuruista, ja näin asiakaskin näkee sen."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mikä jää designtyökaluusi",
+				"body": [
+					"Jos haluat tietää, löytävätkö ihmiset valikon, anna heille prototyyppi ja katso. Video näyttää vain, että sinä löydät sen.",
+					"Grip laskee sen, mitä näytöllä on, eikä ole koskaan nähnyt tiedostoasi. Se sanoo 12, ja sinun pitää tietää, että siinä kuuluisi olla 16.",
+					"Kehykset näkyvät suoraan edestä, yksi malli kutakin. Jos haluat läppärin leijumaan vinossa, tarvitset 3D-työkalun. Ja kynä, jolla piirrät nauhoituksen aikana, on punainen. Voit piilottaa kaikki viivat editorissa, mutta yksittäistä ympyrää et saa pois."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ovatko värit oikein?",
+				"answer": "Kuvakaappauksessa, jonka kopioit näppäimillä `⌘C`, ovat. Siinä säilyvät Display P3 -värit, jotka Macisi näyttää. Video on sRGB, ja niin on myös kuvakaappaus, jonka viimeistelet editorissa, joten korostusväri, joka ei mahdu siihen, menettää osan tehostaan. GIF:n ruudussa on enintään 256 väriä, joten älä arvioi väriliukua GIF:stä."
+			},
+			{
+				"question": "Tarvitseeko asiakas tilin kommentointiin?",
+				"answer": "Ei tarvitse. Hän avaa linkin selaimessa ja kirjoittaa. Uudesta nauhoituksesta kortti tekee linkin, joka aukeaa kaikille, joilla se on. Jos vain asiakkaan kuuluu nähdä video, klikkaa **Muokkaa** ja tee [yksityinen linkki](use/send-a-private-link) **Jaa**-napista."
+			},
+			{
+				"question": "Toimiiko Grip designtyökaluni kanssa?",
+				"answer": "Toimii, koska Grip nauhoittaa näytön eikä välitä siitä, mikä ohjelma siinä on. Samasta syystä se ei voi lukea tasojasi eikä laittaa kommenttia tiedostoosi. Grip on ilmainen, myös työkäytössä, ja se tarvitsee Macin, jossa on Applen siru ja macOS 15 tai uudempi."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"use/prove-a-layout-gap",
+			"features/device-frames"
+		]
+	},
+	"product-managers": {
+		"title": "Tuotepäälliköille",
+		"description": "Näytön nauhoitusohjelma Macille tuotepäälliköille. Nauhoita ominaisuuden esittely, piirrä, mitä pitää muuttaa, ja tee video, kun ominaisuus julkaistaan.",
+		"lede": "Tähän mennessä ominaisuudella on ollut yksi ensi-ilta. Se oli sinun päässäsi, ja se meni loistavasti. Kaikki muut saivat tiketin. Avaa käyttäjäpolku sellaisena kuin se nyt on, nauhoita, kun käyt sen läpi, ja piirrä, minkä pitäisi muuttua. Se video on niille, jotka rakentavat sen. Kun ominaisuus julkaistaan, nauhoitat valmiin niille, jotka siitä maksavat.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Nauhoitus auki Gripin editorissa. Vasemmalla litteroinnissa on kolme yliviivattua täytesanaa, oikealla esikatselussa lasiluuppi on napin päällä, ja alareunassa kulkee aikajana.",
+			"caption": "Esittely editorissa. Yliviivatut sanat ovat poissa videoltakin."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Niille, jotka rakentavat sen",
+				"body": [
+					"Laita video [speksin alkuun](use/show-the-flow-you-want), luetelmien yläpuolelle. Kun nauhoitat, `⌥⇧⌘D` antaa sinulle [punaisen kynän](features/draw-while-recording). Vedä yli vaihe, joka lähtee, ja sano, mitä tulee tilalle.",
+					"Käy polku sitten läpi uudelleen asiakkaana, joka jättää yhden kentän tyhjäksi. Se tahtoo unohtua tiketeistä.",
+					"Jos uusi näkymä on vielä rautalankamalli, nauhoitettavaa ei ole. Paina pikanäppäintäsi, vedä alue sen yli ja [kirjoita kuvaan](features/markup) näppäimellä `T`."
+				]
+			},
+			{
+				"id": "customers",
+				"title": "Niille, jotka siitä maksavat",
+				"body": [
+					"”Nopeammat suodattimet”, sanovat julkaisutiedot. Nauhoita, kun joku suodattaa, trimmaa video [siihen hetkeen, kun se toimii](use/changelog-clip), ja laita se rivin viereen. Se on myös hyvä vastaus asiakkaalle, joka pyysi sitä keväällä.",
+					"Joskus uutinen on yksi luku isossa taulukossa. Paina editorissa `Z` ja valitse kohdasta ”Tyyppi” [Luuppi](features/glass-loupe). Se luku suurenee, ja taulukko sen ympärillä pysyy paikallaan, joten katsoja näkee, millä rivillä ollaan."
+				]
+			},
+			{
+				"id": "cut",
+				"title": "Kun puhuit liian pitkään",
+				"body": [
+					"Siitä piti tulla kolme minuuttia, ja siitä tuli yhdeksän, koska vastasit koko ajan kysymyksiin, joita kukaan ei ollut esittänyt. Klikkaa **Muokkaa** pienessä kortissa, joka ilmestyy näytölle, avaa [Litterointi-välilehti](features/edit-by-transcript) ja klikkaa **Litteroi**. Nyt voit [leikata lukemalla](use/cut-the-rambling): valitse lause, paina `Delete`, ja se kohta on poissa videolta.",
+					"**Poista täytesanat** löytää jokaisen ”um”-sanan, ja **Leikkaa** ottaa ne pois. Grip tunnistaa täytesanat 14 kielellä, mutta suomenkieliset leikkaat itse, niin kuin sen lauseen. Ensimmäinen litterointi lataa noin 670 MB:n puhemallin, joten älä kokeile sitä ensimmäistä kertaa viisi minuuttia ennen katselmointia."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mitä video ei tee puolestasi",
+				"body": [
+					"Pidä luetelmat. Kukaan ei löydä kohtaa ”enintään 50 riviä” videota kelaamalla, joten luvut ja nappien tekstit kuuluvat speksiin.",
+					"Kun myynti ja kehitys haluavat päinvastaisia asioita, video ei ratkaise sitä. Kutsu heidät puheluun ja [piirrä jaetulle näytölle](use/draw-on-a-call), kun he puhuvat.",
+					"Etkä saa tietää, kuka videon katsoi. [Linkki](features/share-links) laskee katselukerrat ilman nimiä. Jos sinun pitää tietää, että tietty ihminen on nähnyt sen, kysy häneltä."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Tarvitseeko koko tiimi Macin?",
+				"answer": "Vain ne, jotka nauhoittavat, ja heidän Macissaan pitää olla Applen siru ja macOS 15 tai uudempi. Grip on heille kaikille ilmainen, myös työkäytössä. Muut avaavat linkin selaimessa. Siellä he voivat myös kommentoida ilman tiliä."
+			},
+			{
+				"question": "Voinko vaihtaa videon, jonka linkin olen jo lähettänyt?",
+				"answer": "Et, jos nauhoitit sen itse. Uusi leikkaus saa uuden linkin. Jos [agenttisi nauhoitti demon](features/agent-demos), se voi [käydä kommentit läpi](use/agent-answers-comments) ja laittaa seuraavan version vanhan linkin taakse."
+			},
+			{
+				"question": "Ominaisuudesta ei ole vielä kerrottu julkisesti. Onko linkki tarpeeksi turvallinen?",
+				"answer": "Uudesta nauhoituksesta kortti tekee linkin, joka aukeaa kaikille, joilla se on. Editorissa voit tehdä **Jaa**-napista [yksityisen linkin](use/send-a-private-link) tiimillesi ja niille, joille sen lähetät. Video lähtee silloinkin osoitteeseen bestboy.dev. Jos sekin on liikaa, vie MP4 ja laita se sinne, missä speksinne ovat."
+			}
+		],
+		"related": [
+			"use/show-the-flow-you-want",
+			"use/changelog-clip",
+			"features/edit-by-transcript"
+		]
+	},
+	"qa": {
+		"title": "Testaajille ja QA-tiimeille",
+		"description": "Bugien nauhoitustyökalu testaajille Macilla. Nauhoita näyttö klikkauksineen ja näppäimineen tai merkitse bugi kuvakaappaukseen ja liitä se tikettiin.",
+		"lede": "Tiketti on taas sinun sarakkeessasi, ja siinä lukee ”minulla toimii”. Kokeilet uudelleen, varmuuden vuoksi. Asetat suodattimen, menet takaisin, asetat sen uudelleen, ja lista on tyhjä. Siihen meni kuusi sekuntia. Nauhoita ne kuusi sekuntia Gripillä, jokaista klikkausta myöten, ja liitä ne kommentin alle. On vaikea kirjoittaa ”minulla toimii” videon alle, jossa se ei toimi.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Joku vetää ikkunan ympärille alueen sen kulmasta. Kun hän pitää vaihtonäppäintä pohjassa, kuvan alareunaan ilmestyy vaihtonäppäimen näppäinkuva, ja se katoaa, kun hän päästää irti.",
+			"caption": "Alareunan `⇧` näkyy, koska joku piti sitä pohjassa. Tiketissäsi se on juuri se vaihe, jota muut eivät huomaa."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Mitä mikäkin bugi tarvitsee",
+				"body": [
+					{
+						"table": {
+							"head": [
+								"Bugi",
+								"Mitä laitat tikettiin"
+							],
+							"rows": [
+								[
+									"Siihen pääsee vasta neljän vaiheen jälkeen",
+									"[Video, joka alkaa puhtaalta sivulta](use/bug-report)"
+								],
+								[
+									"Se vaatii näppäimen pohjaan",
+									"[Näppäin näkyviin](use/show-the-keys-that-break-it) klikkauksen viereen"
+								],
+								[
+									"Se välähtää ja on poissa",
+									"[Sama puolikas sekunti nopeudella 0.25×](use/catch-a-glitch)"
+								],
+								[
+									"Se on neljä pikseliä pielessä",
+									"[Kuvakaappaus, jossa luku näkyy](use/prove-a-layout-gap)"
+								],
+								[
+									"Se tulee vain puhelimessa",
+									"[iPhonen oma näyttö](use/iphone-bug), kaapelilla"
+								],
+								[
+									"Se on asiakkaan tilillä",
+									"Mikä tahansa näistä, [nimi peitettynä](use/hide-customer-data)"
+								]
+							]
+						}
+					},
+					"Ne neljä pikseliä laskee [sininen viiva](features/exact-area), kun vedät aluetta. Jos bugin luo pääsemiseen menee minuutteja, säilytä matka sinne ja [toista se nopeudella 8×](features/speed).",
+					"[Klikkaukset](features/click-effects) näkyvät videolla ensimmäisestä nauhoituksesta alkaen. [Näppäimet](features/keystrokes) näkyvät vasta, kun olet antanut Gripille luvan ”System & App Protection Override” (ennen macOS 27:ää ”Käyttöapu”, ennen versiota 27.3 ”Laitehallinta ja tietojen käyttö”), joten tee se heti ensimmäisenä päivänä. Jos lupa puuttui nauhoituksen aikana, siinä ei ole näppäimiä, joita palauttaa."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Kun korjaus tulee",
+				"body": [
+					"Etsi ensimmäinen nauhoituksesi valikkorivin kohdasta **Äskeiset**, joka pitää tallessa sata viimeisintä kuvakaappaustasi ja nauhoitustasi. Katso se kerran, jotta teet samat vaiheet samassa järjestyksessä, ja nauhoita sitten uudelleen. Nyt tiketissä on ennen ja jälkeen.",
+					"Jos kyse on verkkosivusta, sinun ei tarvitse klikata sitä itse joka kerta. [`grip`-komento](features/automation) nauhoittaa sivun vaihelistan mukaan ja pysähtyy virheeseen, kun jokin nappi puuttuu. Testisarja se ei silti ole. Se tietää, että pystyi klikkaamaan. Onko loppusumma oikein, sen katsot yhä itse."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mitä Grip ei nappaa",
+				"body": [
+					"Gripillä on vain se, mitä tapahtui nauhoituksen aloittamisen jälkeen. Jos bugi tulee kerran päivässä, aloita nauhoitus, tee tavallinen kierroksesi ja [leikkaa loput pois](features/keyboard-timeline). Pidä levyä silmällä. Grip varoittaa, kun tila käy vähiin, eikä aloita, jos vapaata tilaa on alle 1 GB.",
+					"Grip ei kirjaa buildin numeroa, selainta eikä konsolin lokia, eikä se tee tikettiä. Liität videon ja kirjoitat ne itse.",
+					"Ja se tarvitsee Macin, jossa on Applen siru ja macOS 15 tai uudempi. Se nauhoittaa sen Macin tai [kaapelilla kytketyn iPhonen tai iPadin](features/record-iphone). Windowsin tai Androidin bugiin tarvitset toisen nauhoitusohjelman."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ottaako Jira tiedoston vastaan?",
+				"answer": "Ottaa. **Kopioi** antaa alle 20 MB:n MP4-tiedoston, ja Jira ottaa vastaan enintään 1 GB, ellei ylläpitäjänne ole muuttanut rajaa. [Tällä sivulla](guides/jira-video-size) on tarkemmat tiedot."
+			},
+			{
+				"question": "Päätyykö testisalasanani videolle?",
+				"answer": "Ei näppäinkuvina, eikä Grip tallenna sitä, mitä kirjoitat salasanakenttään. Muu kirjoittamasi teksti jää projektiin Macillesi. Lisää siis tikettiin MP4 äläkä lähetä projektia."
+			},
+			{
+				"question": "Voiko Gripin laittaa testaussuunnitelmaan?",
+				"answer": "Voi. Linkki `grip://record?mode=window` avaa Gripin kerroksen oikeassa tilassa, joten testaajan ei tarvitse tietää, mikä tila valitaan. Nauhoituksen hän aloittaa yhä itse, ja hänen Macillaan pitää olla Grip. Se on ilmainen heille kaikille, myös työkäytössä."
+			}
+		],
+		"related": [
+			"use/bug-report",
+			"use/catch-a-glitch",
+			"guides/jira-video-size"
+		]
+	},
+	"open-source-maintainers": {
+		"title": "Avoimen lähdekoodin ylläpitäjille",
+		"description": "Nauhoita GitHub-projektistasi demo Macilla ja laita se READMEen GIF-tiedostona. Nauhoitusohjelma ylläpitäjille, ja sen omakin lähdekoodi on avoin.",
+		"lede": "Työkalusi tulostaa koko riippuvuuspuun väreissä, raskaat paketit punaisella. READMEssäsi lukee ”komentorivityökalu riippuvuuksien tutkimiseen”. Se, että työkalu on kiva, selviää vasta, kun sen on asentanut. Tai sitten sen voi nähdä toiminnassa. Nauhoita kymmenen sekuntia päätettäsi ja laita GIF asennuskomennon yläpuolelle. Nauhoitusohjelmankin lähdekoodi on avoin.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Demo Gripin omasta READMEstä. Kursori siirtyy Deploy-napille ja painaa sitä, kuva seuraa, ja listan ylimmän buildin tila vaihtuu Buildingista Readyksi, ennen kuin kuva taas loittonee.",
+			"caption": "Tämä nauhoitus on oman READMEmme alussa. Se kestää viisi sekuntia ja päättyy siihen, mistä alkaa, joten se pyörii silmukkana."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Missä kuva säästää kirjoittamista",
+				"body": [
+					"README tulee ensin. Tee päätteestä pieni ja fontista iso, aja työkalusi kerran ja klikkaa **GIF** pienessä kortissa, joka ilmestyy näytölle. [Tiedosto jää alle 10 MB:n](features/gif-export), ja sen verran [GitHub ottaa vastaan](guides/github-readme-video-size), kun lisäät kuvan. [README-sivulla](use/readme-gif) on jokainen vaihe Markdown-riviä myöten.",
+					"Sitten kysymys, joka palaa aina uutena tikettinä. Joku ei löydä asetusta, ja sinä tiedät tarkalleen, missä se on. Paina pikanäppäintäsi, vedä alue ja piirrä siihen nuoli näppäimellä `A`. [Teksti ja suorakulmiot](features/markup) ovat nekin yhden näppäimen takana. `⌘C` kopioi kuvan, ja liität sen kommenttiin. Ensi kerralla linkität siihen kommenttiin.",
+					"Valitse julkaisutiedoista muutos, jota ihmiset olivat pyytäneet, ja [näytä se](use/changelog-clip). Riippuvuuksien päivitykset saavat jäädä tekstiksi.",
+					"Voit pyytää kuvia muiltakin. Lisää pull requestien pohjaan rivi: ”Jos tämä muuttaa jotain näytöllä, lisää nauhoitus.” Ei ole väliä, millä ohjelmalla se tehdään."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Pidä demo koodin vieressä",
+				"body": [
+					"Jos projektisi on verkkosovellus, demo voi olla tiedosto repossa. Siinä ovat sivu ja klikkaukset, ja [`grip`-komento](features/automation) nauhoittaa ne.",
+					{
+						"code": "grip record_demo < demos/quickstart.json"
+					},
+					"Kun siirrät työkalupalkkia, aja se uudelleen ja commitoi uusi GIF. [Täältä näet, mitä tiedostoon tulee](use/refresh-a-demo). Agenttisikin voi [kirjoittaa ja nauhoittaa sen](features/agent-demos). Komentorivityökalun tai Mac-ohjelman nauhoitat yhä käsin."
+				]
+			},
+			{
+				"id": "license",
+				"title": "Meidän avoin lähdekoodimme",
+				"body": [
+					"Grip on [GitHubissa](https://github.com/bestboystudio/grip) AGPL-3.0-lisenssillä, joten voit lukea koodia, buildata sen ja forkata sen. Lisenssi ei kata nimiä Grip ja Bestboy eikä niiden logoja, joten forkki tarvitsee oman nimen.",
+					"Emme ota vastaan pull requesteja ulkopuolelta. Jos se on sinulle este, on parempi tietää se nyt, ja [tässä oppaassa](guides/open-source-screen-recorders-mac) ovat muut avoimen lähdekoodin nauhoitusohjelmat Macille. Tikettejä otamme vastaan, ja haluamme oikeasti kuulla zoomauksesta, joka osuu väärään paikkaan."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kuka ei voi käyttää Gripiä",
+				"body": [
+					"Ne projektisi kehittäjät, joilla on Linux tai Windows. Grip tarvitsee Macin, jossa on Applen siru ja macOS 15 tai uudempi. Niin tarvitsee komentokin, joten Linux-runner ei voi nauhoittaa demoasi joka pushilla.",
+					"Ja pidä teksti GIF:n alla. Haku ei löydä sitä, mitä kuvassa on, ja GitHubissa kuka tahansa voi [ottaa animoidut kuvat pois käytöstä](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Lähettääkö Grip tietoja kotiin?",
+				"answer": "Lähettää, mutta vain lukuja, kuten ”nauhoitus päättyi”, ei koskaan sitä, mitä nauhoitit. Ota lukujen lähetys pois käytöstä asetuksissa tai aseta `DO_NOT_TRACK=1`. Sen koodi on tiedostossa `electron/usage.ts`, ja [tällä sivulla](features/private-by-design) on lista kaikesta muusta, mikä menee verkkoon."
+			},
+			{
+				"question": "Tuleeko GIF-tiedostoon vesileima?",
+				"answer": "Ei tule. Tiliäkään et tarvitse sen tekemiseen, ja Grip on ilmainen, vaikka projektisi tuottaisi rahaa."
+			},
+			{
+				"question": "Pitäisikö sen olla video eikä GIF?",
+				"answer": "Pitäisi, jos puhut siinä tai se on yli minuutin pituinen. GIF:ssä ei ole ääntä, ja se kasvaa nopeasti isoksi. [Tässä oppaassa](guides/github-readme-video-size) ovat rajat kummallekin."
+			}
+		],
+		"related": [
+			"use/readme-gif",
+			"guides/open-source-screen-recorders-mac",
+			"guides/github-readme-video-size"
+		]
+	}
+}

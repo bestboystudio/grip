@@ -10,6 +10,7 @@
 
 <script lang="ts">
   import { arrowHandles, dragHandle, FONT, FONT_FAMILY, handleAt, moved, shapeAt, tiny, type Arrow, type P, type Shape, type Tool } from '../../engine/overlays/annotate.ts'
+  import { t } from '../../shared/i18n.ts'
 
   let {
     shapes,
@@ -190,7 +191,7 @@
       style:font="600 {FONT * f}px/{FONT * 1.25 * f}px {FONT_FAMILY}"
       rows={typing.text.split('\n').length}
       spellcheck="false"
-      aria-label="Text"
+      aria-label={t('Text')}
       bind:value={typing.text}
       {@attach (el) => el.focus()}
       onpointerdown={(e) => e.stopPropagation()}

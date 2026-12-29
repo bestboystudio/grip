@@ -1,0 +1,165 @@
+{
+	"how-to-start-a-screen-recording-from-raycast": {
+		"title": "Näin aloitat näytön nauhoituksen Raycastista",
+		"description": "Aloita näytön nauhoitus Macilla Raycastista, Pikakomennoista tai skriptistä. Tallenna grip://-osoite quicklinkiksi ja anna sille vaikka pikanäppäin.",
+		"lede": "Tee Raycastiin quicklink, jonka linkki on `grip://record?mode=area`. Kun ajat sen, Gripin kerros avautuu näytön päälle. Valitse alue vetämällä ja paina `↩︎`, niin nauhoitus on käynnissä. Toinen quicklink, jonka linkki on `grip://stop`, pysäyttää nauhoituksen. Ne ovat tavallisia URL-osoitteita, joten Pikakomennot tai skripti avaa ne ihan yhtä hyvin.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Macissa on tähän jo näppäin",
+				"body": [
+					"Jos haluat vain päästä nopeasti alkuun, et ehkä tarvitse Raycastia lainkaan.",
+					{
+						"steps": [
+							"Paina `⇧⌘5`.",
+							"Klikkaa nappia, joka tallentaa koko näytön, ikkunan tai osan näytöstä.",
+							"Klikkaa **Tallenna**. Jos valitsit ikkunan, klikkaa sen sijaan sitä ikkunaa.",
+							"Pysäytä painamalla `⌃⌘Esc`."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Applen ohje näytön nauhoittamiseen" }
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Tee quicklinkit",
+				"body": [
+					"Tätä varten Macissasi pitää olla Grip. Se on ilmainen ja toimii Macilla, jossa on Applen siru ja macOS 15 tai uudempi.",
+					{
+						"steps": [
+							"Aja Raycastissa **Create Quicklink**.",
+							"Anna sille nimeksi ”Nauhoita alue”, kirjoita linkiksi `grip://record?mode=area` ja tallenna.",
+							"Tee toinen, jonka nimi on ”Pysäytä nauhoitus” ja linkki `grip://stop`.",
+							"Jos käytät niitä paljon, anna kummallekin [alias tai pikanäppäin](https://manual.raycast.com/command-aliases-and-hotkeys)."
+						]
+					},
+					{ "link": "https://manual.raycast.com/quicklinks", "text": "Raycastin ohje quicklinkeistä" },
+					"Voit tallentaa muutaman muunkin [`grip://`-linkin](features/automation):",
+					{
+						"table": {
+							"head": ["Linkki", "Mitä se tekee"],
+							"rows": [
+								["`grip://record?mode=area`", "Avaa kerroksen, ja valitset alueen vetämällä"],
+								["`grip://record?mode=window`", "Avaa sen, ja valitset yhden ikkunan"],
+								["`grip://record?mode=display`", "Avaa sen, ja valitset kokonaisen näytön"],
+								["`grip://record?mode=device`", "Avaa sen kaapelissa olevalle iPhonelle tai iPadille"],
+								["`grip://record`", "Avaa sen niin kuin käytit sitä viimeksi"],
+								["`grip://stop`", "Pysäyttää nauhoituksen"]
+							]
+						}
+					},
+					"Käytä skriptissä komentoa `open`. Pidä lainausmerkit, koska komentotulkilla on kysymysmerkistä omat ajatuksensa.",
+					{ "code": "open \"grip://record?mode=window\"\nopen \"grip://stop\"" },
+					"Ensimmäinen vie vasta kerrokseen. Nauhoitus alkaa, kun painat `↩︎`, joten minkään verkkosivun linkki ei voi alkaa kuvata sinua. Jos Grip ei ole käynnissä, linkki avaa sen."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Mitä kannattaa käyttää",
+				"body": [
+					"Gripillä on oma pikanäppäin. Se avaa kerroksen, ja samat näppäimet pysäyttävät nauhoituksen. Jos et tarvitse muuta, jätä quicklinkit väliin.",
+					"Tee ne, kun haluat yhden näppäimen ikkunalle ja toisen alueelle. Niistä on hyötyä myös testaussuunnitelmassa tai tiimin wikissä. ”Nauhoita ikkuna klikkaamalla tästä” on helpompi ohje kuin kokonainen kappale eri tiloista.",
+					"Ja jos yrität säästyä yhdeltä asennukselta, pysy näppäimissä `⇧⌘5`."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Voinko keskeyttää nauhoituksen Raycastista?",
+				"answer": "Et voi, siihen ei ole linkkiä. Paina nauhoituksen aikana `⌥⇧⌘P`, ja jatka painamalla uudelleen. [Kaikki näppäimet ovat yhdellä sivulla](guides/grip-keyboard-shortcuts)."
+			},
+			{
+				"question": "Mitä tapahtuu, jos ajan nauhoituslinkin kahdesti?",
+				"answer": "Nauhoituksesi jatkuu. Grip kertoo, että nauhoitus on jo käynnissä, ja tuo säätimet taas näkyviin."
+			},
+			{
+				"question": "Voiko skripti nauhoittaa, kun kukaan ei ole Macin ääressä?",
+				"answer": "Näyttöäsi se ei voi, koska jonkun pitää painaa `↩︎`. Verkkosivu on eri asia. Grip voi avata sellaisen ja [kuvata sen itse](guides/how-to-record-a-web-demo-from-the-terminal)."
+			}
+		],
+		"related": ["features/automation", "guides/grip-keyboard-shortcuts", "guides/how-to-record-a-web-demo-from-the-terminal"],
+		"audiences": ["developers"]
+	},
+	"how-to-record-a-web-demo-from-the-terminal": {
+		"title": "Näin nauhoitat demon verkkosivusta komentoriviltä",
+		"description": "Nauhoita demo selaimesta Macin komentoriviltä. Kirjoita klikkaukset JSON-tiedostoon ja aja yksi komento, niin saat localhostista MP4:n ja GIF:n.",
+		"lede": "Kirjoita URL ja klikkaukset JSON-tiedostoon ja aja `grip record_demo < demo.json`. Grip avaa sivun näkymättömissä, vie kursorin vaiheidesi läpi ja tallentaa MP4:n ja GIF:n. Hiireen ei tarvitse koskea. Kun sivu ensi kuussa muuttuu, aja sama tiedosto uudelleen.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Ilman Gripiä",
+				"body": [
+					"Jos tarvitset demon vain kerran, käytä Macin omaa nauhoitustyökalua ja klikkaa itse:",
+					{
+						"steps": [
+							"Paina `⇧⌘5` ja klikkaa **Tallenna valittu alue**.",
+							"Vedä alueen reunat sivun ympärille.",
+							"Klikkaa **Tallenna** ja klikkaa demosi läpi.",
+							"Pysäytä painamalla `⌃⌘Esc`."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Applen ohje näytön nauhoittamiseen" },
+					"Jos sivulla on jo Playwright-testit, olet melkein perillä. Playwright osaa [nauhoittaa jokaisesta testistä videon](https://playwright.dev/docs/videos), kun sen asetustiedostossa on valinta `video`. Se on pois päältä, kunnes asetat sen."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Komennolla grip",
+				"body": [
+					{
+						"steps": [
+							"Käynnistä ohjelmasi, esimerkiksi localhostissa.",
+							"Tallenna vaiheet tiedostoon `demo.json`.",
+							"Aja ne kaksi riviä, jotka ovat sen alla. Komento [tulee Gripin mukana](features/automation), ja ensimmäinen rivi antaa sille lyhyen nimen.",
+							"Katso MP4. Komento kertoo, missä se on: työpöydällä tai kansiossa, johon veit viimeksi jotain."
+						]
+					},
+					{
+						"code": "{\n  \"url\": \"http://localhost:3000/invoices\",\n  \"title\": \"Filter by customer\",\n  \"steps\": [\n    { \"click\": \"text=Filter\", \"say\": \"Open the filter\" },\n    { \"type\": \"Fernwood\", \"into\": \"#customer\" },\n    { \"press\": \"Enter\" },\n    { \"wait\": \"text=\\\"2 invoices\\\"\", \"say\": \"Only theirs are left\" }\n  ]\n}"
+					},
+					{ "code": "alias grip=/Applications/Grip.app/Contents/Resources/grip\ngrip record_demo < demo.json" },
+					{
+						"table": {
+							"head": ["Vaihe", "Mitä sille annat"],
+							"rows": [
+								["`click`, `hover`, `scroll`", "CSS-valitsin tai sivulla oleva teksti, kuten `text=Filter`"],
+								["`type`", "Sanat, ja kenttä kohtaan `into`"],
+								["`press`", "Näppäin, kuten `Enter` tai `Meta+K`"],
+								["`wait`", "Jotain, minkä pitää ilmestyä, tai aika millisekunteina"]
+							]
+						}
+					},
+					"Yhteen tiedostoon mahtuu enintään 30 vaihetta. Jos nappi ei ole ilmestynyt 10 sekunnissa, ajo loppuu. Saat tietää, mikä vaihe se oli ja miksi, eikä poistettavaksi jää puolivalmista videota.",
+					"Pitkän demon teko jatkuu vielä senkin jälkeen, kun komento on vastannut. Vastaus tulee 45 sekunnin kohdalla, ja siinä ovat `id`, tila `running` ja paluukoodi 0. Kysy uudelleen komennolla `grip export_status` ja samalla `id`:llä, kunnes vastaus on `done` tai `failed`. Kirjoita skriptiin koko polku, koska alias toimii vain omassa komentotulkissasi.",
+					"Tarvitset Macin, jossa on Applen siru ja macOS 15 tai uudempi."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Milloin tiedosto on vaivan arvoinen",
+				"body": [
+					"Tee demo käsin, jos et aio kuvata tätä enää koskaan. Vaiheiden kirjoittamisessa menee kauemmin kuin yhdessä klikkauskierroksessa.",
+					"Kirjoita tiedosto, kun video on paikassa, jota ihmiset katsovat jatkuvasti, kuten READMEssä tai ohjeissasi. Laita se repoon koodin viereen. Itse sitä ei tarvitse edes kirjoittaa. [Agenttisi osaa](agents), ja se tuntee valitsimet."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Voiko sillä kuvata sivun, joka vaatii kirjautumisen?",
+				"answer": "Voi, mutta jokaisen ajon alussa olet kirjautunut ulos. Tee kirjautumisesta ensimmäiset vaiheet ja käytä testitiliä, koska salasana on tiedostossa kenen tahansa luettavana."
+			},
+			{
+				"question": "Voinko kuvata sivun puhelimen kokoisena?",
+				"answer": "Voit. Lisää URL:n viereen `\"width\": 390` ja `\"height\": 844`. Ilman niitä sivun koko on 1440 × 900."
+			},
+			{
+				"question": "Voinko vielä muokata videota?",
+				"answer": "Voit. Jokainen ajo tallentaa myös tavallisen Grip-projektin. Avaa se, kun haluat leikata jotain, lisätä zoomauksen tai [puhua demon päälle](features/voiceover), sillä ääntä siinä ei ole."
+			}
+		],
+		"related": ["features/automation", "agents/gemini-cli", "agents"],
+		"audiences": ["developers", "open-source-maintainers", "agents"]
+	}
+}

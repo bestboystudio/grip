@@ -1,0 +1,349 @@
+{
+	"file-size": {
+		"title": "Alegi o limită, iar videoul încape sub ea",
+		"description": "Exporți un video sub 20 MB, pe Mac, sau sub 5, 10 ori 15. Alegi întâi limita de mărime a fișierului. Fără limită, ajungi până la 4K la 60 fps.",
+		"lede": "Formularul primește 10 MB, iar fișierul tău are 61. Așa că îl exporți din nou, mai mic, și iese de 14. Apoi de 11. În Grip alegi limita înainte să exporți, iar ce iese e sub ea. Dacă videoul e prea lung pentru asta, meniul îți spune pe loc, așa că n-ai așteptat degeaba.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Cum pui limita",
+				"body": [
+					{
+						"steps": [
+							"Apasă `⇧⌘E` în editor.",
+							"La „Limită de mărime”, alege 5, 10, 15 sau 20 MB.",
+							"Uită-te la rândul care apare dacă trebuie să renunți la ceva. Îți spune la ce mărime iese imaginea și, dacă scade și ea, rata de cadre.",
+							"Salvează-l într-un dosar sau copiază-l în clipboard."
+						]
+					},
+					"Data viitoare, `⌘E` face din nou același export, cu tot cu limită. Cu H.264, cam atât încape:",
+					{
+						"table": {
+							"head": ["Limită", "Rămâne 1080p până la", "Mai încape până la"],
+							"rows": [
+								["5 MB", "39 de secunde", "2 min 45 s"],
+								["10 MB", "1 min 20 s", "5 minute și jumătate"],
+								["15 MB", "2 minute", "8 min 20 s"],
+								["20 MB", "2 min 40 s", "11 minute"]
+							]
+						}
+					},
+					{
+						"list": [
+							"**Ai nevoie de ceva mai mult?** Schimbă codecul pe HEVC. La 1080p încape atunci cu vreo 40 la sută mai mult, dar playerele vechi nu pot deschide fișierul.",
+							"**Vrei doar să-l lipești?** „Copiază”, de pe cardul care apare după înregistrare, face un MP4 sub 20 MB fără să te întrebe nimic."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Cui îi folosește",
+				"body": [
+					{
+						"list": [
+							"[**Echipe de suport**](for/support). Formularul de tichete al furnizorului tău primește 10 MB. Atașezi 50 de secunde cu eroarea, iar primul fișier trece.",
+							"[**Cei care fac videouri**](for/creators). Cel 4K la 60 fps e pentru canalul tău. Cel mic ajunge la un prieten care vede mereu greșeala de scriere. Pornești amândouă exporturile și tai mai departe.",
+							"[**Programatori**](for/developers). Pe planul gratuit de la GitHub, un video dintr-un pull request poate avea 10 MB. Alegi limita o dată, iar de atunci `⌘E` face un fișier pe care GitHub îl primește. Am scris și [celelalte limite](guides/github-pull-request-video-size).",
+							"[**Testeri și QA**](for/qa). Testul de anduranță a mers o oră, iar o oră nu încape în 20 MB. Pune-l la [viteza 8×](features/speed) și ține șapte minute și jumătate, care încap."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Cum funcționează pe dinăuntru",
+				"body": [
+					"Grip renunță la cât mai puțin. Întâi videoul primește mai puțini biți. Apoi trece de la 60 de cadre pe secundă la 30, și abia după aceea se micșorează imaginea, până la 360p.",
+					"De la un punct încolo, Grip nu mai taie din biți. Sub punctul acela, textul se face terci imediat ce derulezi, iar o imagine mai mică, dar clară, se citește mai ușor.",
+					"Țintește cu 10 la sută sub limita ta, pentru că un encoder nu nimerește mereu unde îl trimiți. Dacă fișierul e tot prea mare, Grip îl face din nou cu mai puțini biți, de cel mult două ori.",
+					"Asta poate dura mai mult decât un export obișnuit. Când Macul e în priză, nu e încins și are loc pe disc, Grip [pregătește videoul în pauzele tale de editare](blog/why-the-export-is-done-early), așa că o parte poate fi gata când îl ceri. Cu o limită, fiecare secundă depinde de cât de lung e tot videoul, deci Grip trebuie să ia totul de la zero.",
+					"Nu poți scrie un număr ales de tine, iar lista se oprește la 20 MB. Și o limită nu face niciodată un fișier mai mare. Dacă videoul tău iese de 3 MB, de 3 MB rămâne."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ce fac dacă videoul e prea lung pentru limită?",
+				"answer": "Meniul te anunță. Poți să scurtezi videoul, să grăbești partea lentă sau să trimiți [un link](features/share-links), care nu ține cont de limită."
+			},
+			{
+				"question": "Trebuie să știu ce e un codec?",
+				"answer": "Nu. H.264 e deja ales și merge oriunde. Fișierele HEVC sunt cam cu o treime mai mici, pentru cei care știu că la celălalt capăt se pot deschide."
+			},
+			{
+				"question": "Chiar pot exporta 4K la 60 fps?",
+				"answer": "Da, dacă nu pui nicio limită. H.264 se oprește la 4096 de pixeli pe o latură, așa că alege HEVC dacă videoul tău e mai lat de atât."
+			},
+			{
+				"question": "Cât costă?",
+				"answer": "Nimic, la orice mărime, și nu pune watermark. Ai nevoie de un Mac cu cip Apple și de macOS 15 sau mai nou."
+			}
+		],
+		"related": [
+			"guides/video-size-limits",
+			"guides/how-to-make-a-screen-recording-smaller-on-mac",
+			"glossary/bitrate"
+		],
+		"audiences": ["support", "creators", "developers", "qa"]
+	},
+	"gif-export": {
+		"title": "Un GIF care își ține și culorile, și limita",
+		"description": "Faci un GIF dintr-o înregistrare de ecran cu o aplicație de Mac care te întreabă cât de mare poate fi. Iese clar, sub 10 MB, se repetă și nu pâlpâie.",
+		"lede": "Un cadru de GIF poate avea 256 de culori. Aplicația ta are câteva în plus. Așa că GIF-ul pâlpâie, umbrele se fac inele, iar site-ul refuză oricum fișierul, pentru că are 38 MB. Grip alege culori noi când se schimbă scena, iar între timp le ține pe loc. Tu spui câți MB poate avea, iar imaginea se face pe măsură.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Cum faci unul",
+				"body": [
+					{
+						"steps": [
+							"Oprește înregistrarea. Apare un card.",
+							"Dă clic pe „GIF” pe card. Primești 720p la 15 cadre pe secundă, sub 10 MB.",
+							"Lipește-l. E deja în clipboard."
+						]
+					},
+					"Dacă vrei să alegi mai multe, dă clic pe „Editează”, apasă `⇧⌘E` și pune formatul pe GIF.",
+					{
+						"list": [
+							"**Limita de mărime** poate fi de 5, 10, 15 sau 20 MB. Sau poate lipsi.",
+							"**Repetarea** merge la nesfârșit, o dată, de două ori sau de trei ori.",
+							"**Rata de cadre** merge de la 10 la 30. Pentru un formular sau un meniu ajunge 10, iar imaginea poate fi mai mare.",
+							"**Trece de un minut?** Meniul te avertizează că iese mare și lent. Crede-l și trimite un MP4."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Cui îi folosește",
+				"body": [
+					{
+						"list": [
+							"[**Maintaineri open source**](for/open-source-maintainers). Cineva îți deschide README-ul și îi dă patru secunde. Până atunci demo-ul rulează deja și e sub cei [10 MB pe care îi primește GitHub](guides/github-readme-video-size).",
+							"[**Programatori**](for/developers). Bugul e un meniu care se închide prea devreme. În pull request se închide iar și iar, iar reviewerul n-a trebuit să pornească nimic.",
+							"[**Cei care scriu documentație**](for/docs-writers). Pasul 3 e „trage coloana dincolo de margine”, și din propoziție nu pricepe nimeni. Acum mișcarea se repetă chiar lângă ea.",
+							"[**Designeri**](for/designers). Antetul tău trece de la piersică la roz. În GIF trece tot lin, acolo unde de obicei numeri cinci benzi."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Cum funcționează pe dinăuntru",
+				"body": [
+					"Cea mai multă muncă e la alegerea culorilor. Grip păstrează un set cât timp se potrivește cu ce e pe ecran. Când treci pe altă pagină sau apare o culoare care nu e în set, face altul. Cât scrii într-un câmp nu se schimbă nimic, deci nu pâlpâie nimic.",
+					"Zonele uniforme, ca o pagină albă sau o bară laterală gri, își primesc culoarea exactă înaintea tuturor. Gradientele se fac din puncte minuscule, așezate după un model fix. Un punct care stă pe loc nu trebuie salvat din nou, iar Grip păstrează doar partea din imagine care s-a schimbat. Trei secunde în care citești nu cântăresc aproape nimic.",
+					"Ca să nimerească o mărime, Grip face întâi tot GIF-ul foarte mic, la 240p, și îl cântărește. Nu poate măsura doar începutul, pentru că într-o înregistrare de ecran totul vine în rafale. Zece secunde nu se întâmplă nimic, apoi derulezi printr-o galerie de poze. După proba asta, face imaginea atât de mare cât îi dă voie limita.",
+					"Umbrele închise ieșeau și la noi în inele. Rotunjeam culorile prea grosolan, iar acum nu mai facem asta.",
+					"Sunet nu are, pentru că formatul nu știe de sunet. Nu poți scrie o mărime aleasă de tine și nici nu poți regla culorile. Iar dacă imaginea ar trebui să scadă sub 120 de pixeli, Grip se oprește și îți spune să scurtezi videoul."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "GIF sau MP4?",
+				"answer": "GIF pentru câteva secunde care să se repete fără să apese nimeni pe redare. MP4 pentru orice trece de un minut sau are vocea ta în el."
+			},
+			{
+				"question": "Pot face un GIF dintr-un video pe care îl am deja?",
+				"answer": "Da. Deschide MP4-ul sau MOV-ul în Grip și exportă-l ca GIF."
+			},
+			{
+				"question": "De ce a ieșit GIF-ul meu mai mic de 720p?",
+				"answer": "Ca să rămână sub limită. Grip micșorează imaginea și lasă în pace rata de cadre și culorile. Taie câteva secunde și imaginea se mărește."
+			},
+			{
+				"question": "E gratuit și merge pe Macul meu?",
+				"answer": "E gratuit, și pentru muncă. Merge dacă Macul tău are cip Apple și macOS 15 sau mai nou."
+			}
+		],
+		"related": [
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif",
+			"guides/mac-screen-recorders-that-make-gifs"
+		],
+		"audiences": ["open-source-maintainers", "developers", "docs-writers", "designers"],
+		"others": ["export"]
+	},
+	"share-links": {
+		"title": "Un link la care echipa ta lasă comentarii",
+		"description": "Trimiți o înregistrare ca link, de pe Mac. Lumea o vede în browser și lasă comentarii la secunda exactă din video, fără să-și facă un cont.",
+		"lede": "„Cam pe la mijloc, chestia aia albastră”. Ăsta e feedbackul pe care l-ai primit la un fișier de nouă minute. Data viitoare, dă clic pe „Link” când oprești înregistrarea. Imediat ce videoul e gata, adresa e în clipboard și o poți lipi cât încă se încarcă. Cine o deschide poate lăsa un comentariu exact la secunda aceea și exact pe chestia albastră.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Cum trimiți unul",
+				"body": [
+					{
+						"steps": [
+							"Oprește înregistrarea și dă clic pe „Link” pe card.",
+							"La primul link te conectezi în browser, o singură dată. Folosești Google sau un cod primit pe e-mail, deci nu ai o parolă nouă.",
+							"Lipește linkul. Dacă îl deschide cineva prea devreme, pagina arată cât s-a încărcat.",
+							"Deschide pagina mai târziu și citește ce au scris."
+						]
+					},
+					{
+						"list": [
+							"**În editor** apeși pe „Distribuie”, apoi pe „Creează un link”. Acolo alegi între „Oricine are linkul” și „Link privat”.",
+							"**Un link privat** e pentru echipa ta și pentru cei cărora le trimiți adresa exactă. Primul link al unei înregistrări e de celălalt fel, dacă nu alegi „Link privat” în editor. După aceea, un link nou către video e la fel de privat ca cel mai nou pe care îl mai are proiectul, și când îl faci de pe card. Dacă nu a mai rămas niciunul sau dacă încărcarea celui mai nou nu a reușit, Grip se ia după ce ai făcut ultima dată: un link, fie și către proiectul în sine, sau o alegere la „Vizibilitate”. „Distribuie” îți arată ce fel de link primești înainte să-l faci. Dacă treci mai târziu un link pe privat, primește o adresă nouă, iar cea veche nu mai merge.",
+							"**A picat Wi-Fi-ul?** Încărcarea continuă de unde a rămas, chiar dacă între timp închizi Grip.",
+							"**Ca să trimiți chiar proiectul**, folosește fila Proiect din „Distribuie”. Celălalt are nevoie de Grip. Primește și înregistrarea brută: ce ai tăiat, ce e [sub o mască](features/video-blur) și tastele pe care le-ai apăsat, mai puțin cele din câmpurile cu parole."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Cui îi folosește",
+				"body": [
+					{
+						"list": [
+							"[**Designeri**](for/designers). „Spațierea e greșită”. Comentariul stă la 0:42, pe marginea din stânga a cardului cu prețul, așa că nu mai trebuie să scrii înapoi ca să întrebi unde.",
+							"[**Echipe remote**](for/remote-teams). Colaboratorul extern e cu nouă ore înaintea ta și n-are cont în niciunul dintre programele voastre. Se uită la micul dejun și lasă două comentarii, și n-a trebuit să-l invite nimeni.",
+							"[**Product manageri**](for/product-managers). Tichetul de luna trecută încă duce la bug. Îi ceri agentului să [filmeze reparația](features/agent-demos) în aplicația web și s-o pună la același link. Acum tichetul vechi arată videoul nou.",
+							"[**Oameni de vânzări**](for/sales). Ai trimis prezentarea joi, iar vineri are patru vizualizări. Ale echipei tale nu se numără, deci cineva de la ei se uită.",
+							"[**Echipe care nu au voie să încarce nimic**](for/privacy-first-teams). Cele mai multe înregistrări ale tale nu pleacă niciodată de pe Mac. Asta are voie, așa că faci un link privat în editor. Până la clicul acela nu plecase nimic nicăieri."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Cum funcționează pe dinăuntru",
+				"body": [
+					"Grip face întâi MP4-ul și îi ia o adresă de la bestboy.dev. Copiază adresa și abia apoi începe să încarce. Când distribui un video, așteptarea la încărcare e cea care pare lungă, așa că aici linkul vine primul.",
+					"Pe server ajunge videoul, cu titlul și numele fișierului, durata și mărimea lui, plus un cadru pentru previzualizare. Un demo filmat de agentul tău aduce și capitolele lui, și un GIF. Transcrierea rămâne pe Macul tău.",
+					"Linkurile sunt gratuite cât timp Grip e în acces timpuriu. Ai 25 de încărcări pe lună, de până la 2 GB fiecare, iar un link ține 90 de zile. Un proiect distribuit se numără ca o încărcare. Vizualizările și comentariile n-au limită.",
+					"În Grip nu există un contor pentru cele 25. L-am lăsat deoparte ca să nu stea nimeni să cântărească dacă o înregistrare merită trimisă. Dacă totuși le termini, linkurile tale merg mai departe, iar Grip îți spune data de la care poți încărca din nou.",
+					"Un link n-are parolă, iar vizualizările sunt un număr, fără nume. Editorul arată câte comentarii sunt, dar le citești pe pagină. Iar dacă schimbi tu videoul, „Link nou” îți dă o adresă nouă. Doar un agent poate pune un video nou la adresa veche."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Celălalt trebuie să-și facă un cont?",
+				"answer": "Nu, nici ca să vadă videoul, nici ca să comenteze. Doar tu te conectezi."
+			},
+			{
+				"question": "Pot lua un link înapoi?",
+				"answer": "Da. Deschide „Distribuie” în editor și dă clic pe „Șterge linkul”."
+			},
+			{
+				"question": "Dacă am nevoie de el mai mult de 90 de zile?",
+				"answer": "Înregistrarea e tot pe Macul tău, așa că poți face din ea un link nou. Dacă ceva trebuie să stea online ani de zile, exportă fișierul și pune-l pe site-ul tău."
+			},
+			{
+				"question": "Pot distribui fără să încarc nimic?",
+				"answer": "Da. „Copiază”, de pe card, îți pune în clipboard un MP4 [sub 20 MB](features/file-size), iar tu îl lipești unde vrei."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"guides/screen-recorders-with-share-links",
+			"use/send-a-private-link"
+		],
+		"audiences": ["designers", "remote-teams", "product-managers", "sales", "privacy-first-teams"],
+		"others": ["links"]
+	},
+	"private-by-design": {
+		"title": "Ce rămâne pe Macul tău și ce nu",
+		"description": "Program de înregistrat ecranul pe Mac, offline, fără cont pentru înregistrare sau editare. Vezi ce ajunge online și când și cum oprești telemetria.",
+		"lede": "Cei de la securitate vor să știe unde ajung înregistrările și ar vrea răspunsul într-un rând. Uite-l: rămân pe Macul care le-a făcut până le distribuie cineva. Grip înregistrează, editează, scrie subtitrări și îți elimină fundalul chiar acolo. Pe internet iese pentru alte câteva lucruri, iar fiecare dintre ele e în tabelul de mai jos.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Ce poți opri",
+				"body": [
+					{
+						"steps": [
+							"Apasă `⌘,` în Grip ca să deschizi Configurări.",
+							"Oprește „Trimite statistici de utilizare”.",
+							"Sari peste conectare. Ai nevoie de ea doar pentru linkuri."
+						]
+					},
+					{
+						"list": [
+							"**Ca să nu plece nici măcar o cifră**, setează `DO_NOT_TRACK=1` înainte ca Grip să pornească prima dată. Statisticile sunt pornite până spui tu nu.",
+							"**O linie în profilul shellului** merge doar când pornești Grip din shellul acela. Dacă îl deschizi din Dock, setează variabila pentru toată sesiunea de login sau oprește statisticile din Configurări.",
+							"**Subtitrările au nevoie de o descărcare.** Modelul de transcriere are vreo 670 MB și vine prima dată când ceri o transcriere. După aceea, subtitrările merg și în avion."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Cui îi folosește",
+				"body": [
+					{
+						"list": [
+							"[**Echipe care nu au voie să încarce nimic**](for/privacy-first-teams). Dai în folosință 40 de Macuri și nu vrei să deschizi Configurări pe fiecare. Setează `DO_NOT_TRACK=1` pentru sesiunea de login când le pregătești, iar niciunul nu trimite statistici de utilizare.",
+							"[**Programatori**](for/developers). Nu trebuie să crezi pe cuvânt o pagină web. Codul e [pe GitHub](https://github.com/bestboystudio/grip), iar `electron/usage.ts` e fișierul care trimite statisticile. Începe de acolo.",
+							"[**Echipe de suport**](for/support). În înregistrare apare adresa unui client. [O acoperi](features/video-blur) și tai videoul pe laptopul tău, iar în cloud nu e nicio copie de trecut pe lista locurilor în care se află datele lui.",
+							"[**Profesori**](for/teachers). Înregistrezi fișa de lucru și pui fișierul pe drive-ul școlii. Adică 28 de elevi fără un cont nou, și un profesor."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Ce ajunge online și când",
+				"body": [
+					{
+						"table": {
+							"head": ["Ce", "Când", "Unde"],
+							"rows": [
+								["Căutarea de actualizări, cu un ID aleatoriu, și descărcarea lor", "La pornire, apoi cam la fiecare patru ore", "`github.com`"],
+								["Modelul de transcriere", "O singură dată, la prima transcriere cerută de tine sau de agentul tău", "`huggingface.co`"],
+								["Statisticile de utilizare", "Cât folosești Grip, dacă nu le-ai oprit", "`bestboy.dev`"],
+								["Contul tău", "Când te conectezi sau te deconectezi și de fiecare dată când deschizi o înregistrare în editor cu contul conectat", "`bestboy.dev`"],
+								["Un video sau un proiect pe care îl distribui, cu titlul și un cadru", "Când tu sau agentul tău faceți linkul. O încărcare întreruptă continuă când Grip se deschide din nou", "`bestboy.dev`"],
+								["Modificările unui link, vizualizările lui și numărul de comentarii", "Când schimbi cine îl poate vedea, ștergi linkul sau deschizi „Distribuie”", "`bestboy.dev`"],
+								["Comentariile de la un link", "Când agentul tău le citește sau răspunde la ele", "`bestboy.dev`"],
+								["Un proiect primit de la cineva", "Când îi deschizi linkul în Grip", "Adresa din linkul primit"],
+								["O pagină filmată de agentul tău", "Cât o filmează", "Pagina aceea"]
+							]
+						}
+					},
+					"Statisticile de utilizare sunt numere. Unul spune că s-a terminat o înregistrare, cât a durat și dacă era pornită camera. Altul spune că ai exportat un GIF. Mai numără zilele în care folosești Grip și pașii din configurarea inițială la care ai ajuns. Pleacă și versiunea de Grip și de macOS, împreună cu contul tău, dacă te-ai conectat, sau cu un ID aleatoriu, dacă nu. Numele fișierelor, căile și ce se vede în imagine nu pleacă.",
+					"Când le oprești, mai pleacă un singur mesaj care spune asta, fără ID, iar ID-ul se șterge.",
+					"Actualizările nu se pot opri, iar `DO_NOT_TRACK` nu le atinge. Mai bine ți-o spunem noi aici decât s-o descoperi într-un jurnal de firewall.",
+					"Rapoartele de crash rămân într-un dosar de pe Macul tău, iar Grip nu le trimite niciodată. Dacă conectezi un agent, el vorbește cu Grip pe Macul tău. Ce îi trimite aplicația agentului producătorului ei rămâne între tine și ei."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Îl pot folosi complet fără internet?",
+				"answer": "Da, ca să înregistrezi, să editezi și să exporți. Dacă vrei subtitrări, descarcă modelul de transcriere cât ai internet. Linkurile au nevoie de conexiune, desigur."
+			},
+			{
+				"question": "Unde sunt, mai exact, fișierele mele?",
+				"answer": "Înregistrările sunt în `~/Movies/Grip`. Grip mai păstrează ultima sută de capturi de ecran în dosarul lui din Application Support, plus originalele celor pe care ai desenat."
+			},
+			{
+				"question": "Și un video pe care l-am distribuit?",
+				"answer": "E pe bestboy.dev, iar linkul merge 90 de zile sau până îl ștergi. Dacă ai distribuit proiectul, a plecat cu el și înregistrarea brută. Găsești detaliile pe pagina despre [linkuri](features/share-links)."
+			},
+			{
+				"question": "Eliminarea fundalului folosește un server?",
+				"answer": "Nu. macOS știe singur să găsească un om într-o imagine, iar Grip se folosește de asta."
+			},
+			{
+				"question": "Pe ce rulează?",
+				"answer": "Pe Macuri cu cip Apple, cu macOS 15 sau mai nou. E gratuit și open source."
+			}
+		],
+		"related": [
+			"use/record-what-cannot-leave",
+			"guides/screen-recorders-that-keep-video-on-your-mac",
+			"glossary/on-device"
+		],
+		"audiences": ["privacy-first-teams", "developers", "support", "teachers"],
+		"others": ["storage"]
+	}
+}

@@ -17,6 +17,7 @@
 import { doc, save, trackPlayhead } from './doc.svelte.ts'
 import { invoke } from './ipc.ts'
 import type { InputEvent } from '../shared/events.ts'
+import { localized } from '../shared/messages.ts'
 import { isStill, type Clip, type Project, type Style, type Transcript } from '../shared/project.ts'
 import { mapRange, timeMap, toOutput, toSource } from '../shared/timemap.ts'
 import { outputSize, prepare, sceneAt, type FaceSample, type Paths, type Prepared, type Scene, type SceneInput } from '../engine/scene.ts'
@@ -38,7 +39,7 @@ export const player = $state({ time: 0, duration: 0, playing: false, error: null
 
 /** The output time the preview shows: the hovered moment, else the playhead. */
 export const previewTime = () => player.hover ?? player.time
-trackPlayhead(() => (doc.project ? toSource(timeMap(doc.project.clips), player.time) : 0))
+trackPlayhead(() => player.time)
 
 /** Timing for labs and logs; plain (not reactive) so the hot loop stays cheap. Set `sync` to an
  *  array to log [audio clock, frame time] (output seconds) for each frame drawn while playing. */
@@ -94,8 +95,9 @@ const session = `preview-${crypto.randomUUID()}`
 
 function fail(e: unknown) {
   const msg = e instanceof Error ? e.message : String(e)
-  if (player.error !== msg) console.warn(`Player: ${msg}`)
-  player.error = msg
+  const shown = localized(msg)
+  if (player.error !== shown) console.warn(`Player: ${msg}`)
+  player.error = shown
 }
 
 /** Start rendering the open project into `canvas`. Returns a detach function.

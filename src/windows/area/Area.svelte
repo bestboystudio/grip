@@ -16,6 +16,9 @@
   import { Tween } from 'svelte/motion'
   import logoDot from '../../../build/Grip.icon/Assets/dot.svg'
   import { invoke, on } from '../../lib/ipc.ts'
+  import { letter } from '../../lib/letter.ts'
+  import { t } from '../../shared/i18n.ts'
+  import Rich from '../../ui/Rich.svelte'
   import Icon from '../recorder/Icon.svelte'
   import ZoomHint from '../recorder/ZoomHint.svelte'
   import Countdown, { burst, pop } from './Countdown.svelte'
@@ -24,7 +27,7 @@
   import { fromEngine, shell, startRequest, toEngine, windowList, type Rect, type Settings, type StartRequest, type WindowSource } from '../recorder/shell.svelte.ts'
   import { ASPECTS, clamp, constrainIn, formAt, inside, presetFrame, presetSize, PRESETS, resizeIn, toolsAt, type Handle } from './geometry.ts'
   import { ended, moved, picks, type Drag } from './drag.ts'
-  import { COLORS, letter, P3, paintShapes, TOOLS, type P, type Shape, type Tool } from '../../engine/overlays/annotate.ts'
+  import { COLORS, P3, paintShapes, TOOLS, type P, type Shape, type Tool } from '../../engine/overlays/annotate.ts'
   import Marks from './Marks.svelte'
   import Present from './Present.svelte'
   import Tools from './Tools.svelte'
@@ -618,7 +621,7 @@
         // A window's size is what the app made it: its pixel density is the display's.
         return { image, png, rect: win ? { ...rect, width: image.width / scale, height: image.height / scale } : rect }
       } catch (e) {
-        invoke('shell:fail', e instanceof Error ? e.message : String(e), 'Grip couldn’t take the screenshot.')
+        invoke('shell:fail', e instanceof Error ? e.message : String(e), t('Grip could not take the screenshot.'))
         return null
       } finally {
         capturing = null
@@ -858,8 +861,8 @@
 <!-- A display or window card's actions, like the area's: a screenshot onto the clipboard, or record it. -->
 {#snippet actions(record: () => void)}
   <div class="actions">
-    <button class="action" onclick={() => finishShot()}><UiIcon name="copy" size={16} />Screenshot<kbd>⌘C</kbd></button>
-    <button class="start" onclick={record}><span class="dot" style:background-image="url({logoDot})"></span>Record<kbd>↩</kbd></button>
+    <button class="action" onclick={() => finishShot()}><UiIcon name="copy" size={16} />{t('Screenshot', 'button')}<kbd>⌘C</kbd></button>
+    <button class="start" onclick={record}><span class="dot" style:background-image="url({logoDot})"></span>{t('Record')}<kbd>↩</kbd></button>
   </div>
 {/snippet}
 
@@ -884,12 +887,12 @@
       {#if mouse}
         <div class="card">
           <Icon name="display" width={34} height={26} stroke={1.4} />
-          <div class="title">{display?.label || 'Display'}</div>
+          <div class="title">{display?.label || t('Display')}</div>
           <div class="sub">{px(W)} × {px(H)}</div>
           {@render actions(startDisplay)}
         </div>
       {:else}
-        <div class="hint">Move the pointer onto a display to capture it · Esc to cancel</div>
+        <div class="hint">{t('Move the pointer onto a display to capture it · Esc to cancel')}</div>
       {/if}
     </div>
   {:else if shell.mode === 'window'}
@@ -907,17 +910,17 @@
       >
         <div class="title">{hovered.app}</div>
         {#if hovered.title}<div class="sub ellipsis">{hovered.title}</div>{/if}
-        <div class="segmented" role="radiogroup" aria-label="Window size">
+        <div class="segmented" role="radiogroup" aria-label={t('Window size')}>
           {#each ['current', ...PRESETS.map((p) => p.id)] as id (id)}
             {@const disabled = id !== 'current' && !(display && presetSize(id, display.workArea))}
-            <button role="radio" aria-checked={preset === id} class:on={preset === id} {disabled} onclick={() => hovered && (choice = { id: hovered.id, preset: id })}>{id === 'current' ? 'Current' : id}</button>
+            <button role="radio" aria-checked={preset === id} class:on={preset === id} {disabled} onclick={() => hovered && (choice = { id: hovered.id, preset: id })}>{id === 'current' ? t('Current') : id}</button>
           {/each}
         </div>
         <div class="sub">{px(frame.width)} × {px(frame.height)}</div>
         {@render actions(startWindow)}
       </div>
     {:else}
-      <div class="hint">Move the pointer over a window to capture it · Esc to cancel</div>
+      <div class="hint">{t('Move the pointer over a window to capture it · Esc to cancel')}</div>
     {/if}
   {:else if shell.mode === 'area'}
     {#if sel && view}
@@ -952,36 +955,36 @@
         {/if}
       </div>
       {#if form}
-        <div class="form" style:left="{form.x}px" style:top="{form.y}px" bind:offsetWidth={formW} bind:offsetHeight={formH} role="group" aria-label="Area" onpointerdown={(e) => e.stopPropagation()}>
+        <div class="form" style:left="{form.x}px" style:top="{form.y}px" bind:offsetWidth={formW} bind:offsetHeight={formH} role="group" aria-label={t('Area')} onpointerdown={(e) => e.stopPropagation()}>
           {#if shot}
             <span class="readout">{px(sel.width)} × {px(sel.height)}</span>
-            <button class="start" onclick={() => finishShot()}><UiIcon name="copy" size={16} />Copy<kbd>⌘C</kbd></button>
+            <button class="start" onclick={() => finishShot()}><UiIcon name="copy" size={16} />{t('Copy')}<kbd>⌘C</kbd></button>
           {:else}
             <label class="size"
               ><input
                 type="number"
                 min="64"
-                aria-label="Width in pixels"
+                aria-label={t('Width in pixels')}
                 value={px(sel.width)}
                 onchange={(e) => setSize('width', e.currentTarget)}
                 onblur={(e) => setSize('width', e.currentTarget)}
               /><span>×</span><input
                 type="number"
                 min="64"
-                aria-label="Height in pixels"
+                aria-label={t('Height in pixels')}
                 value={px(sel.height)}
                 onchange={(e) => setSize('height', e.currentTarget)}
                 onblur={(e) => setSize('height', e.currentTarget)}
               /></label
             >
-            <div class="segmented" role="radiogroup" aria-label="Aspect ratio">
+            <div class="segmented" role="radiogroup" aria-label={t('Aspect ratio')}>
               {#each Object.keys(ASPECTS) as a (a)}
-                <button role="radio" aria-checked={aspect === a} class:on={aspect === a} onclick={() => setAspect(a)}>{a === 'free' ? 'Free' : a}</button>
+                <button role="radio" aria-checked={aspect === a} class:on={aspect === a} onclick={() => setAspect(a)}>{a === 'free' ? t('Free') : a}</button>
               {/each}
             </div>
-            <button class="action" onclick={() => finishShot()}><UiIcon name="copy" size={16} />Screenshot<kbd>⌘C</kbd></button>
-            <button class="start" onclick={startArea} disabled={outside(sel)} title={outside(sel) ? 'A recording stays on the screen. The editor adds room around it.' : undefined}
-              ><span class="dot" style:background-image="url({logoDot})"></span>Record<kbd>↩</kbd></button
+            <button class="action" onclick={() => finishShot()}><UiIcon name="copy" size={16} />{t('Screenshot', 'button')}<kbd>⌘C</kbd></button>
+            <button class="start" onclick={startArea} disabled={outside(sel)} title={outside(sel) ? t('A recording stays on the screen. The editor adds room around it.') : undefined}
+              ><span class="dot" style:background-image="url({logoDot})"></span>{t('Record')}<kbd>↩</kbd></button
             >
           {/if}
         </div>
@@ -991,7 +994,7 @@
           class="tools"
           role="toolbar"
           tabindex="-1"
-          aria-label="Draw on the screenshot"
+          aria-label={t('Draw on the screenshot')}
           aria-orientation="vertical"
           style:left="{tools.x}px"
           style:top="{tools.y}px"
@@ -1006,17 +1009,19 @@
       {#if last}
         {@const l = toScreen(last)}
         {@const [x0, y0, x1, y1] = [l.x, l.y, l.x + l.width, l.y + l.height].map((v) => px(v) / scale)}
-        <div class="last" style:left="{x0}px" style:top="{y0}px" style:width="{x1 - x0}px" style:height="{y1 - y0}px"><span class="tag">Last area</span></div>
+        <div class="last" style:left="{x0}px" style:top="{y0}px" style:width="{x1 - x0}px" style:height="{y1 - y0}px"><span class="tag">{t('Last area')}</span></div>
       {/if}
-      <div class="hint">Drag over what you want to capture · Esc to cancel</div>
+      <div class="hint">{t('Drag over what you want to capture · Esc to cancel')}</div>
     {/if}
     {#if pushing}
       <div class="push" role="status" style:left="{pushing.x}px" style:top="{pushing.y}px" bind:offsetWidth={pushW} bind:offsetHeight={pushH}>
-        Keep pushing to go past the screen<i style:width="{pushing.fill * 100}%"></i>
+        {t('Keep pushing to go past the screen')}<i style:width="{pushing.fill * 100}%"></i>
       </div>
     {/if}
     {#if hint}
-      <div class="look" role="status" style:left="{hint.x}px" style:top="{hint.y}px" bind:offsetWidth={hintW} bind:offsetHeight={hintH}>Hold <kbd>Z</kbd> to look closer</div>
+      <div class="look" role="status" style:left="{hint.x}px" style:top="{hint.y}px" bind:offsetWidth={hintW} bind:offsetHeight={hintH}>
+        <Rich text={t('Hold <key>Z</key> to look closer')}>{#snippet key(text)}<kbd>{text}</kbd>{/snippet}</Rich>
+      </div>
     {/if}
     <canvas class="lens" class:on={lensShown} width={Math.round(W * devicePixelRatio)} height={Math.round(H * devicePixelRatio)} aria-hidden="true" bind:this={lens}></canvas>
     {#each gaps as g (g.side)}
@@ -1033,7 +1038,7 @@
   {#if pen && display}
     <canvas class="ink" class:live={shell.drawing} bind:this={inkCanvas} onpointerdown={penDown} onpointermove={penMove} onpointerup={penUp} onpointercancel={penUp} onlostpointercapture={penUp}></canvas>
     {#if shell.drawing}
-      <div class="pen-hint" role="status" style:top="{display.workArea.y - display.bounds.y + 10}px"><UiIcon name="pen" size={16} />Drawing on screen<kbd>esc</kbd></div>
+      <div class="pen-hint" role="status" style:top="{display.workArea.y - display.bounds.y + 10}px"><UiIcon name="pen" size={16} />{t('Drawing on screen')}<kbd>esc</kbd></div>
     {/if}
   {/if}
 </main>

@@ -1,0 +1,165 @@
+{
+	"how-to-start-a-screen-recording-from-raycast": {
+		"title": "Cum pornești o înregistrare de ecran din Raycast",
+		"description": "Pornești o înregistrare de ecran pe Mac din Raycast, din Scurtături sau dintr-un script. Salvezi un URL grip:// ca quicklink și îi dai, dacă vrei, o scurtătură.",
+		"lede": "Fă în Raycast un quicklink cu linkul `grip://record?mode=area`. Rulează-l și se deschide selectorul din Grip. Trage peste zonă, apasă `↩︎` și înregistrezi. Un al doilea quicklink, cu `grip://stop`, oprește înregistrarea. Sunt URL-uri obișnuite, așa că le poate deschide la fel de bine aplicația Scurtături sau un script.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Macul tău are deja o tastă pentru asta",
+				"body": [
+					"Dacă vrei doar să pornești repede, poate nici n-ai nevoie de Raycast.",
+					{
+						"steps": [
+							"Apasă `⇧⌘5`.",
+							"Dă clic pe butonul pentru tot ecranul, pentru o fereastră sau pentru o parte din ecran.",
+							"Dă clic pe **Înregistrați**. Dacă ai ales o fereastră, dă clic direct pe ea.",
+							"Apasă `⌃⌘Esc` ca să oprești."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Pagina Apple despre înregistrarea ecranului" }
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Cum faci quicklinkurile",
+				"body": [
+					"Pentru ele îți trebuie Grip pe Mac. E gratuit și rulează pe macOS 15 sau mai nou, pe un Mac cu cip Apple.",
+					{
+						"steps": [
+							"În Raycast, rulează **Create Quicklink**.",
+							"Dă-i numele „Înregistrează o zonă”, scrie `grip://record?mode=area` ca link și salvează-l.",
+							"Mai fă unul, cu numele „Oprește înregistrarea” și cu `grip://stop`.",
+							"Dacă o să le folosești des, dă-i fiecăruia [un alias sau o scurtătură](https://manual.raycast.com/command-aliases-and-hotkeys)."
+						]
+					},
+					{ "link": "https://manual.raycast.com/quicklinks", "text": "Pagina Raycast despre quicklinkuri" },
+					"Mai sunt câteva [linkuri `grip://`](features/automation) pe care le poți salva:",
+					{
+						"table": {
+							"head": ["Link", "Ce face"],
+							"rows": [
+								["`grip://record?mode=area`", "Deschide selectorul, iar tu tragi peste o zonă"],
+								["`grip://record?mode=window`", "Îl deschide ca să alegi o fereastră"],
+								["`grip://record?mode=display`", "Îl deschide ca să alegi un ecran întreg"],
+								["`grip://record?mode=device`", "Îl deschide pentru un iPhone sau un iPad pe cablu"],
+								["`grip://record`", "Îl deschide așa cum l-ai folosit ultima dată"],
+								["`grip://stop`", "Oprește înregistrarea"]
+							]
+						}
+					},
+					"Într-un script, folosește `open`. Păstrează ghilimelele, pentru că shellul are părerile lui despre semnul întrebării.",
+					{ "code": "open \"grip://record?mode=window\"\nopen \"grip://stop\"" },
+					"Primul te duce doar până la selector. Înregistrarea începe când apeși `↩︎`, așa că un link de pe vreun site nu se poate apuca să te filmeze. Dacă Grip nu rulează, linkul îl deschide."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Ce variantă alegi",
+				"body": [
+					"Grip are și scurtătura lui. Ea deschide selectorul, iar aceleași taste opresc înregistrarea. Dacă doar atât îți trebuie, lasă quicklinkurile.",
+					"Fă-le când vrei o tastă pentru o fereastră și alta pentru o zonă. Sunt bune și într-un plan de testare sau în wiki-ul echipei. „Dă clic aici ca să înregistrezi fereastra” se înțelege mai ușor decât un paragraf despre moduri.",
+					"Iar dacă vrei să scapi de încă o instalare, rămâi la `⇧⌘5`."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Pot pune pauză din Raycast?",
+				"answer": "Nu, pentru pauză nu există link. Apasă `⌥⇧⌘P` în timpul înregistrării și încă o dată ca s-o reiei. [Toate tastele sunt pe o singură pagină](guides/grip-keyboard-shortcuts)."
+			},
+			{
+				"question": "Ce se întâmplă dacă rulez de două ori linkul de înregistrare?",
+				"answer": "Înregistrarea merge mai departe. Grip îți spune că deja înregistrează și îți arată din nou butoanele."
+			},
+			{
+				"question": "Poate un script să înregistreze fără nimeni la Mac?",
+				"answer": "Ecranul tău, nu, pentru că cineva trebuie să apese `↩︎`. Cu o pagină web e altfel. Grip poate deschide una și [o filmează de unul singur](guides/how-to-record-a-web-demo-from-the-terminal)."
+			}
+		],
+		"related": ["features/automation", "guides/grip-keyboard-shortcuts", "guides/how-to-record-a-web-demo-from-the-terminal"],
+		"audiences": ["developers"]
+	},
+	"how-to-record-a-web-demo-from-the-terminal": {
+		"title": "Cum înregistrezi un demo web din terminal",
+		"description": "Înregistrezi un demo din browser cu linia de comandă, pe Mac. Scrii clicurile într-un fișier JSON, rulezi o comandă și primești un MP4 și un GIF cu localhost.",
+		"lede": "Scrie URL-ul și clicurile într-un fișier JSON și rulează `grip record_demo < demo.json`. Grip deschide pagina fără să-ți apară pe ecran, mișcă un cursor prin pașii tăi și salvează un MP4 și un GIF. De mouse nu trebuie să te atingi. Când se schimbă pagina luna viitoare, rulezi din nou același fișier.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Fără Grip",
+				"body": [
+					"Pentru un demo de care ai nevoie o singură dată, folosește înregistrarea din macOS și dă tu clicurile:",
+					{
+						"steps": [
+							"Apasă `⇧⌘5` și dă clic pe **Înregistrați porțiunea selectată**.",
+							"Trage chenarul în jurul paginii.",
+							"Dă clic pe **Înregistrați** și treci prin demo.",
+							"Apasă `⌃⌘Esc` ca să oprești."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Pagina Apple despre înregistrarea ecranului" },
+					"Dacă ai teste Playwright pentru pagina aceea, mai ai puțin. Playwright poate [înregistra un video cu fiecare test](https://playwright.dev/docs/videos), cu opțiunea `video` din fișierul lui de configurare. E oprită până o pornești tu."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Cu comanda grip",
+				"body": [
+					{
+						"steps": [
+							"Pornește-ți aplicația, de exemplu pe localhost.",
+							"Salvează pașii ca `demo.json`.",
+							"Rulează cele două linii de sub pași. Comanda [vine odată cu Grip](features/automation), iar prima linie îi dă un nume scurt.",
+							"Uită-te la MP4. Comanda îți scrie unde e: pe desktop sau în dosarul în care ai exportat ultima dată."
+						]
+					},
+					{
+						"code": "{\n  \"url\": \"http://localhost:3000/invoices\",\n  \"title\": \"Filter by customer\",\n  \"steps\": [\n    { \"click\": \"text=Filter\", \"say\": \"Open the filter\" },\n    { \"type\": \"Fernwood\", \"into\": \"#customer\" },\n    { \"press\": \"Enter\" },\n    { \"wait\": \"text=\\\"2 invoices\\\"\", \"say\": \"Only theirs are left\" }\n  ]\n}"
+					},
+					{ "code": "alias grip=/Applications/Grip.app/Contents/Resources/grip\ngrip record_demo < demo.json" },
+					{
+						"table": {
+							"head": ["Pas", "Ce îi dai"],
+							"rows": [
+								["`click`, `hover`, `scroll`", "Un selector CSS sau un text de pe pagină, cum e `text=Filter`"],
+								["`type`", "Cuvintele, cu câmpul în `into`"],
+								["`press`", "O tastă, cum e `Enter` sau `Meta+K`"],
+								["`wait`", "Ceva ce trebuie să apară sau un număr de milisecunde"]
+							]
+						}
+					},
+					"Într-un fișier încap până la 30 de pași. Dacă un buton nu apare în 10 secunde, rularea se oprește. Afli la care pas s-a oprit și de ce și nu rămâi cu un video pe jumătate, de șters.",
+					"Un demo lung merge mai departe și după ce comanda a răspuns. Se întâmplă la 45 de secunde, cu un `id`, starea `running` și codul de ieșire 0. Întreabă din nou cu `grip export_status` și acel `id`, până scrie `done` sau `failed`. Într-un script, scrie calea întreagă, pentru că un alias merge doar în shellul tău.",
+					"Ai nevoie de un Mac cu cip Apple și macOS 15 sau mai nou."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Când merită fișierul",
+				"body": [
+					"Înregistrează de mână dacă n-o să mai filmezi niciodată asta. Durează mai mult să scrii pașii decât să dai clicurile o dată.",
+					"Scrie fișierul când videoul stă într-un loc la care se tot uită lumea, cum e un README sau documentația. Pune-l în repository, lângă cod. Nici nu trebuie să-l scrii tu. [Îl poate scrie agentul](agents), care știe selectorii CSS."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Poate filma o pagină din spatele unui login?",
+				"answer": "Da, dar fiecare rulare începe fără niciun cont conectat. Pune loginul în primii pași și folosește un cont de test, pentru că parola stă în fișier și o poate citi oricine."
+			},
+			{
+				"question": "Pot filma pagina la mărime de telefon?",
+				"answer": "Da. Adaugă `\"width\": 390` și `\"height\": 844` lângă URL. Fără ele, pagina are 1440 pe 900."
+			},
+			{
+				"question": "Mai pot schimba videoul?",
+				"answer": "Da. Fiecare rulare salvează și un proiect Grip obișnuit. Deschide-l ca să tai ceva, să adaugi un zoom sau [să vorbești peste el](features/voiceover), pentru că demo-ul nu are sunet."
+			}
+		],
+		"related": ["features/automation", "agents/gemini-cli", "agents"],
+		"audiences": ["developers", "open-source-maintainers", "agents"]
+	}
+}

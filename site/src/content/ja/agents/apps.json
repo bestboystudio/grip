@@ -1,0 +1,524 @@
+{
+	"claude-code": {
+		"title": "変更した画面をClaude Codeに録画してもらう",
+		"description": "画面録画のMCPサーバーGripを、1行でClaude Codeに追加。あとは頼むだけで、変更したばかりの画面をデモ動画にしてくれます。",
+		"lede": "「メニュー、動くようになりました」とClaude Code。そうかもしれません。手を止めて自分でクリックして回ってもいいし、「録画して見せて」と返してもいい。Gripを追加しておけば、Claude Codeは見えないところでページを開き、自分で作ったメニューをクリックして、MP4を持って戻ってきます。",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "デプロイのダッシュボード。カーソルがDeployボタンへ滑っていくと画面がズームし、クリックに合わせて画面がふくらみ、ビルドの表示がBuildingからReadyに変わります。",
+			"caption": "Deployボタンのデモ。自動ズームを「ほどよく」か「しっかり」にすれば、自分のデモでも画面が寄ります。"
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "追加は最初の1回だけ",
+				"body": [
+					{
+						"steps": [
+							"Gripがまだ「アプリケーション」フォルダになければ、ドラッグして入れます。",
+							"下の1行をターミナルで実行します。どの部分が何をするかは、[Claude CodeのMCPのページ](https://code.claude.com/docs/en/mcp)に全部書いてあります。",
+							"`claude mcp list`を実行し、`grip`の横に`✔ Connected`と出ているか確かめます。",
+							"新しいセッションを始めます。ツールを見たいときは、`/mcp`と入力します。"
+						]
+					},
+					{ "code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"`--scope user`は残しておいてください。これがないと、Gripが入るのは今いるプロジェクトだけです。このページが見つからなくなっても、同じ1行がGripの「設定」の「エージェント」セクションにあります。",
+					"Gripを開いておく必要はありません。Claude Codeが使うときに、メニューバーにアイコンが出るだけ。ウインドウは開きません。"
+				]
+			},
+			{
+				"id": "ask",
+				"title": "最初に頼むこと",
+				"body": [
+					{
+						"list": [
+							"**「アカウントメニューをGripで録画して。メニューを開いて、Billingに進んで。」**Claude Codeが`record_demo`を呼び出します。MP4とGIFができて、前に別のフォルダに書き出していなければ、デスクトップに入ります。Claude Codeには手順ごとの画像も届くので、メニューが開かなかったら自分で気づけます。",
+							"**「幅390ピクセルで、もう一度録って。」**クリックは同じで、ページの幅だけがスマホ並みになります。メニューがどこへ行くか、見ものです。",
+							"**「Billingをクリックするところでズームして、もう一度書き出して。」**Claude Codeが`edit_project`でズームを足し、`export_project`が1つ目の隣に2つ目のファイルを書き出します。"
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "録画できないもの",
+				"body": [
+					"`record_demo`が録るのはWebページです。ターミナルやMacのアプリは、[いつものショートカット](features/one-shortcut)を押して自分で録画してください。",
+					"Gripは、ページを録画する前に何も聞きません。録るのは目の前の画面ではないので、macOSも聞きません。聞いてくるのはClaude Codeで、Gripを初めて呼び出すときに許可を求めることがあります。どのページをクリックして回るつもりなのか、確かめるならそのときです。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "毎回聞かれないようにできますか？",
+				"answer": "はい、できます。Claude Codeの[権限ルール](https://code.claude.com/docs/en/permissions)では、`mcp__grip__*`がGripのすべてのツールを指します。アップロードするツールも入っているので、そこは自分で決めたいなら、書かないでおきましょう。"
+			},
+			{
+				"question": "リポジトリに入れて、チームでも使えますか？",
+				"answer": "はい、使えます。`--scope project`にすると、設定がプロジェクトの`.mcp.json`に入ります。それでも、「アプリケーション」にGripを入れたMacは1人ずつ必要です。サーバーを使う前には、Claude Codeがそれぞれの人に確認します。"
+			},
+			{
+				"question": "Claude Codeにスクショも見せられますか？",
+				"answer": "はい、見せられます。「そっちじゃなくて、このボタン」と伝えたいだけなら、動画より早く済みます。[矢印を書き込んで、貼り付けましょう](use/show-your-agent)。ターミナルでは`Ctrl+V`、iTerm2なら`⌘V`です。"
+			}
+		],
+		"related": ["use/show-your-agent", "use/pull-request-demo", "agents/codex"],
+		"audiences": ["agents", "developers"],
+		"close": "次に「できました」と言われたら、見せてもらおう"
+	},
+	"claude-desktop": {
+		"title": "Claude Desktopとチャットしながら録画を編集",
+		"description": "MacのClaude Desktopの設定ファイルにGripを追加すると、画面録画をMCP経由で編集できます。無音のカットも、字幕の直しも、MP4の書き出しも、頼むだけです。",
+		"lede": "「um」が14回。数えてしまったら、もう耳から離れません。タイムラインで1つずつ探してもいいし、Claude Desktopに「全部取って」と言ってもいい。設定ファイルに1か所書き足せば、Gripの録画を編集してもらえるようになります。あとは、気になるところをチャットに書くだけ。日本語の音声には、フィラーのカットも字幕も未対応です。",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "ターミナルのエージェントに、Gripのプロジェクトからフィラーをカットし、クリックにズームし、字幕をオンにするよう頼んでいます。隣で開いているエディタに、編集が1つずつ反映されていきます。",
+			"caption": "これはターミナルに入力したところ。Claude Desktopではチャットに入力しますが、エディタの動きは同じです。"
+		},
+		"sections": [
+			{
+				"id": "setup",
+				"title": "設定ファイル",
+				"body": [
+					{
+						"steps": [
+							"Gripを「アプリケーション」フォルダに入れます。",
+							"Claude Desktopで**Settings > Developer**を開き、**Edit Config**をクリックします。[Anthropicの案内](https://claude.com/docs/connectors/building/mcp-apps/getting-started)でも、`claude_desktop_config.json`はこうして開きます。",
+							"下の行を貼り付けて保存します。ファイルにもう`mcpServers`があるなら、足すのは`grip`の部分だけで、間はカンマで区切ります。",
+							"**Developer**メニューで**Reload MCP Configuration**を選びます。",
+							"チャット欄の下の**+**をクリックし、**Connectors**を選びます。一覧にGripがあるはずです。"
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "まず送ってみたいメッセージ3つ",
+				"body": [
+					"先に録画をGripのエディタで開き、開いたままにしておきます。カットが入っていくのが見えて、`⌘Z`を押せば1回分がまとめて元に戻ります。",
+					{
+						"list": [
+							"**「Gripには何が入ってる？」**Claudeが`list_projects`を実行し、名前と長さと、最後に編集した日時を1つずつ教えてくれます。何も変わらないので、最初に送るならこれが安心です。",
+							"**「Pricing walkthroughから『um』と長い無音を取って。何分になった？」**これには話した言葉が必要なので、GripがMacの中で文字起こしします。最初の1回は、約670 MBの音声認識モデルもダウンロードします。それから`edit_project`でカットが入り、新しい長さが返ってきます。",
+							"**「これが台本。字幕を台本に合わせてオンにして、MP4もちょうだい。」**その下に台本を貼り付けます。Gripが台本と話した言葉を突き合わせるので、製品名も台本どおりの表記になります。MP4が今あるファイルを上書きすることはありません。"
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "自分でやること",
+				"body": [
+					"Claudeに画面の録画はできません。録画を始めるのは自分で、Claudeの出番はそのあとです。Claudeだけで録れるのは[Webページ](features/agent-demos)だけで、その前にGripが確認してくることはありません。",
+					"ただ、Claude Desktopは確認してくることがあります。そのときは**Allow once**にしておき、**Always allow**は、1回分のカットを見て気に入ってからにしましょう。",
+					"壁紙、BGM、カメラにも、Claudeが使えるツールはありません。エディタで自分で決めます。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Claudeは動画を見ているのですか？",
+				"answer": "いいえ、見るのではなく、読んでいます。Gripが渡すのは、話した言葉、クリックした場所、それにClaudeが求めたときのフレーム1枚です。Macの外に出せない録画なら、自分でカットしてください。"
+			},
+			{
+				"question": "プロジェクトを閉じたままカットされました。元に戻せますか？",
+				"answer": "戻せますが、`⌘Z`ではできません。どのカットを戻したいか、Claudeに伝えてください。元の録画はその下にまるごと残っているので、`restore_cut`でその部分が戻ります。"
+			},
+			{
+				"question": "設定ファイルの代わりに、拡張機能を入れる方法はありますか？",
+				"answer": "いいえ、ありません。Anthropicのヘルプセンターは、ローカルのサーバーには[デスクトップ拡張機能](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)を勧めていますが、Gripには拡張機能版がありません。設定ファイルに書いてください。"
+			}
+		],
+		"related": ["use/agent-edits-your-video", "features/agent-editing", "agents/claude-code"],
+		"audiences": ["agents", "founders", "creators"],
+		"close": "まずは「um」から"
+	},
+	"codex": {
+		"title": "Codexにプルリクエストへ動画を付けてもらう",
+		"description": "codex mcp addで、画面録画のMCPサーバーGripをCodex CLIに追加。CodexがUIのデモを録画して、動画をプルリクエストに付けてくれます。",
+		"lede": "会議に1時間。その間に、Codexはチケットを片づけていました。差分は900行で、全部がアプリの1ページの話です。だったら、先にページを見ましょう。CodexにGripを追加しておけば、作ったものを録画して、説明のいちばん上にリンクを貼ってもらえます。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "設定のしかた",
+				"body": [
+					{
+						"steps": [
+							"Gripを「アプリケーション」に入れて開きます。メニューバーにあるGripのメニューで、**ログインしてリンクを共有**を選びます。ログインしていないと、Codexはリンクを作れません。",
+							"下の1行を実行します。書き方は[CodexのMCPのドキュメント](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)のとおりです。",
+							"`codex mcp list`を実行します。Gripが出てくるはずです。",
+							"Codexを起動し直し、`/mcp`と入力して、有効になっているか確かめます。"
+						]
+					},
+					{ "code": "codex mcp add grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"Codexは、サーバーの設定を`~/.codex/config.toml`にまとめています。自分で書くなら、こうです。",
+					{ "code": "[mcp_servers.grip]\ncommand = \"/Applications/Grip.app/Contents/Resources/grip-mcp\"\nargs = []" }
+				]
+			},
+			{
+				"id": "ask",
+				"title": "いつ、何と頼むか",
+				"body": [
+					{
+						"list": [
+							"**できあがったら：**「このブランチで変わったところをGripで録画して。説明のいちばん上に『デモ』という見出しを置いて、その下にリンクを貼って。」Codexが`share`をオンにして`record_demo`を呼び出し、リンクを受け取ります。アプリが動いていないと録れないので、アドレスも伝えましょう。",
+							"**足りないものがあったら：**「もう一度録って。今度はリストが空の状態から始めて、リンクは同じのを使って。」新しい動画は、そのリンクのバージョン2になります。説明には誰もさわらなくて済みます。",
+							"**みんなが見てくれたら：**「あのリンクに、どんなコメントが付いた？」`get_feedback`で、コメントが1件ずつ、動画の何秒目か、どこを指しているかと一緒に届きます。Codexは返信もできます。返信はGripにログインしているアカウントから出るので、投稿される前に読んでおきましょう。"
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "リンクを出す前に",
+				"body": [
+					"ここでは、Gripは何も聞きません。リンクを頼むと、録画、書き出し、アップロードまで一気に進むので、自分が動画を見られるのは、ほかのみんなと同時です。チームより先に見たいなら、まず動画だけを頼み、MP4を見てから「共有して」と言いましょう。",
+					"「破壊的」という印の付いたツールなら、[Codexは必ず確認します](https://learn.chatgpt.com/docs/agent-approvals-security)。Gripのツールは何も削除できないので、この印の付いたものはありません。ほかのツールで確認するかどうかは、サーバーごとの設定`default_tools_approval_mode`で決めます。",
+					"録れるのは、ここでもWebページだけです。チケットがMacのアプリやコマンドラインツールの話だったなら、[自分で録画してください](use/pull-request-walkthrough)。",
+					"それに、リンクは無限には作れません。早期アクセスの間、アップロードは月25回まで。新しいバージョンも1回と数えます。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "リンクを使わずに、ファイルを添付できますか？",
+				"answer": "はい、できます。どのデモもMP4とGIFでMacに保存されます。これはログインしていなくても同じです。GitHubに載せられるGIFは10 MBまで。[動画の上限](guides/github-pull-request-video-size)はプランによって変わります。"
+			},
+			{
+				"question": "1つのプロジェクトだけにGripを追加できますか？",
+				"answer": "はい、できます。そのプロジェクトの中の`.codex/config.toml`に設定を書きます。Codexがこのファイルを読むのは、信頼済みにしたプロジェクトだけです。"
+			},
+			{
+				"question": "レビュアーにもアカウントが必要ですか？",
+				"answer": "いいえ、必要ありません。リンクはブラウザで再生できて、ゲストとしてコメントもできます。リポジトリが非公開なら、Codexに非公開リンクを頼みましょう。"
+			}
+		],
+		"related": ["use/pull-request-demo", "agents/claude-code", "guides/github-pull-request-video-size"],
+		"audiences": ["agents", "developers", "remote-teams"],
+		"close": "ページを見てから、900行を読もう"
+	},
+	"cursor": {
+		"title": "Grok Buildからアプリのデモを録画する",
+		"metaTitle": "Grok Build（旧Cursor）からデモを録画する",
+		"description": "画面を録画できるMCPサーバーGripを、Grok Build（旧Cursor）に追加。mcp.jsonに1か所書けば、エージェントがlocalhostのアプリのデモを録画します。",
+		"lede": "アプリはlocalhostで動いています。チャットのすぐ隣です。でも、今のところ見たことがあるのは自分だけ。エージェントに録画してもらいましょう。登録フォームに入力して、ボタンを押して、それで人に送れる動画ができます。このページは、Grok Build（[旧Cursor](https://cursor.com/changelog)）の話です。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "mcp.jsonに1か所書き足す",
+				"body": [
+					{
+						"steps": [
+							"Gripを「アプリケーション」フォルダに入れます。",
+							"`~/.cursor/mcp.json`を開きます。なければ作ります。フォルダの名前は前のままで、[Grok Buildのドキュメント](https://docs.grok.com/build/agents-window/mcp)でもそうなっています。",
+							"下の設定を貼り付けて保存します。前からあるサーバーは残しておいて、`grip`をその隣に並べます。",
+							"Grok Buildを再起動します。",
+							"サイドバーの**Customize**を開き、Gripがオンになっているか確かめます。"
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": []\n    }\n  }\n}" },
+					"ドキュメントには、`grok mcp add`というコマンドもあります。ただ、これはTerminal UI用で、書き込む先も別のファイルです。"
+				]
+			},
+			{
+				"id": "ask",
+				"title": "最初に録画するもの",
+				"body": [
+					{
+						"list": [
+							"**「localhost:3000の登録の流れをGripで録画して。sam@example.comを使って、Create accountを押して、ようこそのページが出るまで待って。」**エージェントがこれを`record_demo`の手順に直します。文字は人が打つくらいの速さで入り、MP4とGIFができます。",
+							"**「今度は@を抜いて、エラーを録画して。」**うまくいくほうは、もう見飽きているはずです。見ておきたいのは、こっちの動画です。",
+							"**「その手順をdemos/signup.jsonに保存して。」**来月は、もうエージェントがいなくても大丈夫。[`grip`コマンド](features/automation)が、そのファイルのとおりにページを録り直します。"
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "本物のページで、本物のクリック",
+				"body": [
+					"Grok Buildは、設定を変えていなければ、MCPのツールを使う前に確認します。Gripのほうは何も聞かず、録画の間も画面には何も出ません。だから、許可する前にアドレスを見てください。localhostなら、クリックしてもたいてい困りません。でも、公開中のショップで「注文する」を押せば、本当に注文が入ります。",
+					"ボタンを探す時間は、手順ごとに10秒です。見つからなければ、デモはそこで止まります。エージェントには、どの手順だったかとページの画像が届くので、やり直せます。途中までの動画が残ることはありません。",
+					"Grok Build自体も、デスクトップのほかのものも録画できません。それは[やっぱり自分の仕事](features/one-shortcut)です。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "アプリの名前が変わる前にGripを追加しました。やり直しですか？",
+				"answer": "いいえ、やり直さなくて大丈夫です。`~/.cursor/mcp.json`に書いてあるなら、今もそのファイルで合っています。"
+			},
+			{
+				"question": "ログインの必要なアプリでは、どうすればいいですか？",
+				"answer": "ログインも手順に入れてください。デモは毎回、ログアウトした状態から始まるからです。入力するパスワードはエージェントにも見えるので、渡すのはテスト用のアカウントにしましょう。"
+			},
+			{
+				"question": "動画がズームしないのはなぜですか？",
+				"answer": "自動ズームが、Gripの「設定」でオンにするまでオフだからです。強さは「控えめ」から始まり、標準サイズのページなら全体が映ったままです。「ほどよく」か「しっかり」を選ぶと、画面が寄ります。クリック1か所だけにズームしたいなら、エージェントに頼めば足してくれます。"
+			}
+		],
+		"related": ["use/agent-answers-comments", "agents/vscode-copilot", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "localhostにあるものを、誰かに見せよう"
+	},
+	"vscode-copilot": {
+		"title": "VS CodeのCopilotにGripを追加する",
+		"description": "Macの画面を録画できるMCPサーバーGripを、VS Codeに追加。Copilotのファイルとcode --add-mcp、両方の例つきです。Copilotがデモ動画を録れるようになります。",
+		"lede": "差分を読んで、設定ページを思い浮かべられる人はいません。だから、プルリクエストの最初のコメントは「今はどんな見た目ですか？」になります。作り直したのはCopilotなので、答えるのも任せましょう。Gripを追加しておけば、スイッチを切り替えて保存するところを録画してくれます。あとは、そのGIFをスレッドに貼るだけです。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "まずはCopilotのファイル",
+				"body": [
+					"VS Codeがサーバーの設定を読む場所は、1つではありません。新しく追加するなら、[ドキュメント](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)が案内しているのはCopilot専用のファイルです。",
+					{
+						"steps": [
+							"Gripを「アプリケーション」フォルダに入れます。",
+							"`~/.copilot/mcp-config.json`を開きます。なければ作ります。`COPILOT_HOME`を設定しているなら、ファイルはそのフォルダに置きます。",
+							"下の設定を貼り付けて保存します。",
+							"新しいチャットを始めて、こう頼みます。「Gripのプロジェクトを一覧にして。」答えの中に、`list_projects`の呼び出しがあるか見てください。"
+						]
+					},
+					{ "code": "{\n    \"mcpServers\": {\n        \"grip\": {\n            \"type\": \"stdio\",\n            \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n            \"args\": [],\n            \"tools\": [\"*\"]\n        }\n    }\n}" },
+					"もう1つの場所はVS Codeのプロファイルで、こちらに追加するコマンドもあります。",
+					{ "code": "code --add-mcp '{\"name\":\"grip\",\"type\":\"stdio\",\"command\":\"/Applications/Grip.app/Contents/Resources/grip-mcp\",\"args\":[]}'" },
+					"入力は少なくて済みますが、Copilotのファイルは変わりません。実行したのにCopilotがGripを知らないなら、そのせいかもしれません。"
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Copilotに頼むこと",
+				"body": [
+					{
+						"list": [
+							"**「設定ページをGripで録画して。週1回のメールをオンにして、Saveを押して、Savedが出るまで待って。」**これが`record_demo`の呼び出し1回分です。MP4とGIFができます。",
+							"**「Saveのあとの1秒を半分の速さにして、もう一度書き出して。」**読む前に消えてしまうメッセージに便利です。`edit_project`が遅くするのはそこだけで、残りはそのままです。",
+							"**「小さいGIFも作って。480ピクセル、1秒10フレームで。」**`export_project`が新しいファイルを書き出し、最初のファイルはそのまま残ります。"
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "録画の前に確認するのはどっち？",
+				"body": [
+					"VS Codeです。サーバーを起動する前と、ツールを動かす前に、止まって確認することがあります。[**Allow Once**](https://code.visualstudio.com/docs/agents/run/approvals)なら、通るのはその呼び出しだけです。Gripは何も聞きません。見えないところでページを開いて、クリックを始めます。",
+					"VS Codeも、VS Code用に作っている拡張機能も録画できません。`record_demo`が開くのはWebページだけです。VS Codeの中を見せたいなら、[自分で録画して](use/pull-request-walkthrough)、何をしているか話しましょう。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Copilotは「できました」と言うのに、動画がありません。なぜですか？",
+				"answer": "チャットの中に、ツール呼び出しがあるか見てください。なければ、Copilotは返事を書いただけで、Gripには何も頼んでいません。**MCP: List Servers**を実行し、Gripを選んでから**Show Output**を選ぶと、サーバーの返事を読めます。"
+			},
+			{
+				"question": "「running」と出ています。固まっているのですか？",
+				"answer": "いいえ、動いています。Gripは遅くても45秒で返事をして、長いデモはそのあとも裏で続けます。Copilotは、ファイルができるまで`export_status`で何度でも聞けます。忘れているようなら、聞くように言ってください。"
+			},
+			{
+				"question": "IntelのMacでも使えますか？",
+				"answer": "VS Codeは使えますが、Gripは使えません。Appleシリコン搭載のMacと、macOS 15以降が必要です。"
+			}
+		],
+		"related": ["agents/cursor", "use/pull-request-walkthrough", "features/automation"],
+		"audiences": ["agents", "developers"],
+		"close": "そのコメントにはGIFで答えよう"
+	},
+	"windsurf": {
+		"title": "Devin DesktopにGripを追加する",
+		"metaTitle": "Devin Desktop（旧Windsurf）にGripを追加する",
+		"description": "Devin Desktop（旧Windsurf）にMacでMCPサーバーを設定する方法。今のアプリが読む設定ファイルの場所と、画面録画用にGripを追加する書き方です。",
+		"lede": "チュートリアルのとおりにしたのに、アプリは知らん顔。そのチュートリアルがどの名前で呼んでいるか、見てください。Windsurfは[今はDevin Desktopという名前](https://devin.ai/desktop)で、古いページは別のファイルを案内しているかもしれません。ここで使うのは、今のドキュメントに載っているファイルです。Gripの設定も入れてあるので、Devinにページを録画してもらえます。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "今のアプリが読むファイル",
+				"body": [
+					{
+						"steps": [
+							"Gripを「アプリケーション」フォルダに入れます。",
+							"`~/.config/devin/mcp_config.json`を開きます。なければ作ります。[Devinのドキュメント](https://docs.devin.ai/desktop/devin-local/customizations)ではユーザー用のファイルとされているので、Gripはどのプロジェクトでも使えます。",
+							"下の行を貼り付けて保存します。",
+							"Agentsのウインドウで**Customize**を開き、**MCPs**をクリックします。**This computer**の下にGripがあるはずです。"
+						]
+					},
+					{ "code": "{\n  \"mcpServers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"Devin CLIも同じ書き方です。CLIを入れてあるなら、[この1行](https://docs.devin.ai/cli/extensibility/mcp/configuration)でファイルを編集する手間が省けます。",
+					{ "code": "devin mcp add -s user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"`-s user`は残しておいてください。これがないと、設定が入るのは今いるプロジェクトだけです。"
+				]
+			},
+			{
+				"id": "ask",
+				"title": "最初のデモ",
+				"body": [
+					{
+						"list": [
+							"**「localhost:5173をGripで録画して。New projectを押して、名前を入力して、Enterを押して。」**Devinが`record_demo`を呼び出し、MP4とGIFができます。Gripが動いていなければ先に起動するので、数秒待ってください。画面で変わるのは、メニューバーにアイコンが増えることだけです。",
+							"**「今度はグラフの3月にカーソルを乗せて、そのまま3秒待って。」**デモでは、カーソルを乗せるのも、スクロールするのも、待つのもできます。これなら、ツールチップが読み終わるまで映っています。",
+							"**「それをGripで開いて。」**`open_project`で、できた動画の入ったエディタが手前に出てきます。録画は作業の邪魔になりませんが、こちらは画面をふさぐので、通話の最中には頼まないでください。"
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Devinが確認すること",
+				"body": [
+					"Devinは、MCPのツールを呼び出す前に確認します。許可するのはそのツールだけでも、Grip全体でも大丈夫。[このセッションの間だけか、これからずっとか](https://docs.devin.ai/desktop/devin-local/permissions)も選べます。許可が出たら、Gripは録画を始めます。もう一度聞くことはありません。",
+					"録れるのはアドレスのあるページなので、デスクトップやMacのアプリは録れません。動画には音も入りません。何が起きているのか説明を付けたいなら、エディタで[声を重ねましょう](features/voiceover)。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "クラウドで動くDevinでも使えますか？",
+				"answer": "いいえ、使えません。GripはMacに入れるアプリなので、エージェントも同じMacで動いている必要があります。**This computer**という名前の一覧が、それです。"
+			},
+			{
+				"question": "Gripをプロジェクトの設定ファイルに書いたほうがいいですか？",
+				"answer": "いいえ、やめておきましょう。`.devin/mcp_config.json`はコードと一緒にコミットされますが、この設定が指しているのは自分のMacにあるアプリです。Linuxを使う同僚のところでは、そのパスに何もありません。"
+			},
+			{
+				"question": "サーバーはなくて、HTMLファイルだけです。録画できますか？",
+				"answer": "はい、できます。`record_demo`には`file://`のアドレスも渡せます。ファイルがどこにあるか、Devinに伝えてください。"
+			}
+		],
+		"related": ["agents/zed", "agents/cursor", "features/agent-demos"],
+		"audiences": ["agents", "developers"],
+		"close": "さっそく何か録ってもらおう"
+	},
+	"gemini-cli": {
+		"title": "Gemini CLIで動画を録って、カットする",
+		"description": "gemini mcp addでGripを追加すると、Gemini CLIがWebページを画面録画し、動画を編集して書き出せるようになります。最初から最後までの例つきです。",
+		"lede": "何でもターミナルで済ませているのに、誰かにデモを頼まれたとたん、動画編集ソフトで最初の部分をトリムするボタンを探すはめになります。それもGemini CLIに頼みましょう。Gripを追加しておけば、ページを録画し、最初の部分をカットして、GIFをリポジトリに入れてくれます。自分はプロンプトの前にいるままです。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "Gripを追加する",
+				"body": [
+					"[GoogleのREADME](https://github.com/google-gemini/gemini-cli)によると、Gemini CLIは今、Gemini Code AssistのStandardかEnterpriseのライセンスを持つ人向けです。無料での利用とGoogle AI Pro、Google AI Ultraは、2026年6月18日にAntigravity CLIへ移りました。移ったほうの人は、このページの終わりにある最初の質問まで進んでください。",
+					{
+						"steps": [
+							"Gripを「アプリケーション」フォルダに入れます。",
+							"下の1行を実行します。[ドキュメントのMCPのページ](https://geminicli.com/docs/tools/mcp-server/)にある`gemini mcp add`です。",
+							"Gemini CLIを起動し、`/mcp`と入力します。`grip`の横に`CONNECTED`と出ていれば大丈夫です。"
+						]
+					},
+					{ "code": "gemini mcp add --scope user grip /Applications/Grip.app/Contents/Resources/grip-mcp" },
+					"`--scope user`を付けると、設定は`~/.gemini/settings.json`に入り、どこでも使えます。付けなければ、今いるプロジェクトの設定に入ります。"
+				]
+			},
+			{
+				"id": "ask",
+				"title": "デモを1本、最初から最後まで",
+				"body": [
+					{
+						"steps": [
+							"**「localhost:3000をGripで録画して。invoiceで検索して、最初の結果を開いて。」**`record_demo`がクリックと入力を順に進め、MP4とGIFのパスを返します。",
+							"**「最初の1秒をカットして、読み込み中のところは4倍速にして。」**`edit_project`が両方を一度に済ませ、新しい長さをGemini CLIに返します。どのクリックが何秒目かはGripがGemini CLIに伝えるので、自分で調べなくて済みます。",
+							"**「このリポジトリのdocs/search.gifに書き出して。」**`docs`フォルダがあれば、`export_project`がそこに書き出します。`search.gif`がもうあるなら、新しいほうに番号が付きます。前のファイルを上書きすることはありません。"
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "始められる録画と、始められない録画",
+				"body": [
+					"GripはWebページを録画する前に何も聞かないので、確認してくるのはGemini CLIだけです。**Always allow this server**を選ぶと、Gripのすべてのツールを許可したことになります。アップロードするツールも一緒です。",
+					"自分の画面は、話が別です。それを録画するツールはGripにありません。シェルにできるのは、`open grip://record`で[選択画面](features/one-shortcut)を開くところまで。あとは`↩︎`が押されるのを待ちます。今まさに使っているターミナルを録るなら、この方法です。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Antigravity CLIに移りました。そちらでもGripを使えますか？",
+				"answer": "Antigravity CLIにサーバーを追加する方法は、まだ確かめていません。間違っているかもしれないので、コマンドは載せないでおきます。ローカルのMCPサーバーを追加できるなら、指定するのは`/Applications/Grip.app/Contents/Resources/grip-mcp`です。シェルのコマンドを実行できるなら、[`grip`コマンド](features/automation)を使えます。"
+			},
+			{
+				"question": "先にスクショを見せられますか？",
+				"answer": "はい、見せられます。撮ったスクショをファイルに保存して、ターミナルにドラッグします。Gemini CLIが、プロンプトに`@`とパスを入れてくれます。"
+			},
+			{
+				"question": "そもそも、これにエージェントは必要ですか？",
+				"answer": "いいえ、必要ありません。クリックをJSONファイルに書いておけば、同じツールをシェルから動かせます。やり方は[こちらのガイド](guides/how-to-record-a-web-demo-from-the-terminal)にあります。"
+			}
+		],
+		"related": ["guides/how-to-record-a-web-demo-from-the-terminal", "agents/codex", "features/agent-editing"],
+		"audiences": ["agents", "developers"],
+		"close": "次のデモはプロンプトから作ろう"
+	},
+	"zed": {
+		"title": "ZedのエージェントにGripを追加する",
+		"description": "Mac版Zedの設定、context_serversの書き方の例です。MCPサーバーの付いた画面録画ソフトGripを追加すれば、WebページのUIデモをZedのエージェントに録画してもらえます。",
+		"lede": "正解は`context_servers`です。ほかのアプリからコピーした設定には`mcpServers`とありますが、Zedでは、サーバーをまとめる場所に独自の名前が付いています。そこにGripを書けば、作りかけのダイアログをZedのエージェントに録画してもらえます。フォーカスが入力欄を順に移っていくところも映ります。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "setup",
+				"title": "設定ファイルに書く",
+				"body": [
+					{
+						"steps": [
+							"Gripを「アプリケーション」フォルダに入れます。",
+							"`~/.config/zed/settings.json`を開きます。今の中身は残したまま、下の`context_servers`の部分を足します。",
+							"保存して、**Settings > AI > MCP Servers**を開きます。",
+							"`grip`の横にある点を見ます。緑なら動いていて、[ツールチップに「Server is active」と出ます](https://zed.dev/docs/ai/mcp)。"
+						]
+					},
+					{ "code": "{\n  \"context_servers\": {\n    \"grip\": {\n      \"command\": \"/Applications/Grip.app/Contents/Resources/grip-mcp\",\n      \"args\": [],\n      \"env\": {}\n    }\n  }\n}" },
+					"同じことができるターミナルのコマンドも探しましたが、Zedのドキュメントには見つかりませんでした。サーバーはSettingsのそのページからも追加できて、書き込まれるのは同じファイルです。"
+				]
+			},
+			{
+				"id": "ask",
+				"title": "エージェントに頼むこと",
+				"body": [
+					{
+						"list": [
+							"**「Inviteをクリックして、ダイアログをGripで録画して。Tabで入力欄を順に移って、最後はEscapeで閉じて。」**`record_demo`は本物のキーを押すので、フォーカスがどこへ行くかが見えます。ダイアログの裏へ迷い込めば、それも映ります。MP4とGIFができます。",
+							"**「Inviteをクリックした場所にルーペを置いて、もう一度書き出して。」**丸いルーペがそこだけを大きくし、[ページの残りは見えたままです](features/glass-loupe)。どこをクリックしたかはエージェントが`get_project`で調べるので、場所を教えなくて済みます。",
+							"**「非公開リンクで共有して。」**`share_project`が動画をアップロードし、アドレスを返します。開けるのは、チームの人と、リンク全体を送った相手です。Gripへのログインが必要で、**ログインしてリンクを共有**はメニューバーのGripのメニューにあります。"
+						]
+					}
+				]
+			},
+			{
+				"id": "limits",
+				"title": "許可したあとのこと",
+				"body": [
+					"Zedは、聞かないように設定していなければ、どのツールの前にも確認します。Gripがもう一度聞くことはありません。画面に出ないウインドウでページを開き、手順を始めます。1つのデモに入る手順は、30個までです。",
+					"そのウインドウは、使っている人のことを何も知りません。自分はアプリにログインしていても、デモはログインしていないので、ログインの必要なページなら、最初の手順をログインにします。",
+					"それに、開けるのはWebページだけです。Zedそのものも、Zedで作っているMacのアプリも、エージェントには録画できません。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "点が緑になりません。どうすればいいですか？",
+				"answer": "Gripが「アプリケーション」にあるか、パスに打ち間違いがないかを確かめてください。次に、自分でGripを開いてから、Zedを再起動します。ZedがGripも起動するとなると、待つのは20秒ほどまでです。先に開いてあれば、その心配は要りません。"
+			},
+			{
+				"question": "1つのプロジェクトだけで使えますか？",
+				"answer": "はい、使えます。そのプロジェクトの中の`.zed/settings.json`に書きます。Zedがそこからサーバーを起動するのは、[フォルダを信頼した](https://zed.dev/docs/worktree-trust)ときだけです。"
+			},
+			{
+				"question": "録画だけを許可して、ほかは許可しないようにできますか？",
+				"answer": "はい、できます。Zedの権限ルールはツールごとで、録画のツールは`mcp:grip:record_demo`という名前です。ただ、このツールは、エージェントがリンクを求めるとアップロードもします。"
+			}
+		],
+		"related": ["agents/windsurf", "agents/claude-code", "use/pull-request-demo"],
+		"audiences": ["agents", "developers"],
+		"close": "Tabの行き先を確かめよう"
+	}
+}

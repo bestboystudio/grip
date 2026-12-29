@@ -2,6 +2,7 @@
      the whole card drags Grip into the privacy list it is missing from. -->
 <script lang="ts">
   import { invoke } from '../../lib/ipc.ts'
+  import { t } from '../../shared/i18n.ts'
   import Icon from '../../ui/Icon.svelte'
   import appIcon from '../../../build/icon.png'
 
@@ -21,10 +22,10 @@
 <main class="card hud" draggable="true" ondragstart={drag}>
   <img src={appIcon} alt="Grip" width="44" height="44" />
   <div class="text">
-    <div class="title">Drag Grip into the list above</div>
-    <div class="hint">Already in the list? Turn it on there.</div>
+    <div class="title">{t('Drag Grip into the list above')}</div>
+    <div class="hint">{t('Already in the list? Turn it on there.')}</div>
   </div>
-  <button class="icon-btn" aria-label="Close" onclick={() => invoke('grant:close')}><Icon name="close" size={16} /></button>
+  <button class="icon-btn" aria-label={t('Close')} onclick={() => invoke('grant:close')}><Icon name="close" size={16} /></button>
 </main>
 
 <style>

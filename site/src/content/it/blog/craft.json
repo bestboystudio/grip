@@ -1,0 +1,345 @@
+{
+	"how-we-drew-an-arrow": {
+		"title": "Come abbiamo disegnato una freccia, e poi l’abbiamo ridisegnata",
+		"metaTitle": "Come abbiamo disegnato una freccia, cinque volte",
+		"description": "Una freccia su uno screenshot, in cinque versioni: come si piega, perché quella sottile si perdeva, e i numeri di quella che Grip disegna ora, con il codice.",
+		"lede": "Mandi lo screenshot di un calendario intero con sopra una freccia, e ti rispondono “ma quale dici?”. La freccia c’era. Era sottile, e un calendario è un sacco di caselle. Quella freccia è uscita a novembre, ed era la nostra terza. Quella che c’è oggi in Grip è la quinta.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Un calendario settimanale con due frecce disegnate sopra: una rossa, corta e dritta, sull’evento Design review, e una blu, lunga e curva, su Launch day. Tutte e due hanno la punta piena e una linea che si allarga verso la punta.",
+			"caption": "La quarta freccia. Nella quinta, quelle lunghe come la blu hanno la punta più grande."
+		},
+		"sections": [
+			{
+				"id": "first",
+				"title": "Una linea con un triangolo in punta",
+				"body": [
+					"La prima freccia è arrivata con la versione 0.3, il 6 ottobre. Era una linea spessa 4 punti con un triangolo pieno in fondo. (Il punto è l’unità con cui macOS misura lo schermo. Su uno schermo Retina vale due pixel.) Dipingevamo la linea, poi dipingevamo il triangolo, e ognuno dei due faceva la sua ombra morbida. Così la punta faceva ombra alla sua stessa linea.",
+					"È durata un giorno. Quella della mattina dopo era una forma sola, con una coda sottile che si allargava fino alla punta. Una forma sola fa un’ombra sola. Però sapeva andare solo dritta, ed è rimasta così per sette settimane."
+				]
+			},
+			{
+				"id": "bend",
+				"title": "Come farla curvare",
+				"body": [
+					"Una freccia dritta fino al pulsante nell’angolo passa proprio sopra il testo lì accanto. Il 28 novembre abbiamo fatto le frecce che ci girano intorno.",
+					"Il primo tentativo aveva una maniglia sola, al centro. La tiravi, e la freccia diventava un pezzo di cerchio. Così hai una curva sola. Nel giro di mezz’ora la maniglia aveva lasciato il posto ai punti di passaggio: la freccia passa per tutti quelli che le dai, e tra uno e l’altro c’è un puntino da trascinare per aggiungerne un altro.",
+					"La linea che passa di lì è una catena di curve di Bézier cubiche, quelle con le maniglie che conosci dalle app di disegno. In ogni punto, la maniglia ha la stessa direzione di una linea che va dal punto prima al punto dopo. Così le due curve che si incontrano lì sono d’accordo su dove andare. La maniglia è lunga quanto quella linea, per 1,25, diviso 6. Togli l’1,25, e hai una curva da manuale che si chiama Catmull-Rom. La nostra è un po’ più piena.",
+					"Su una curva, la punta vuole un po’ di attenzione. Non puoi orientarla dalla coda al vertice, perché la linea arriva da un’altra parte. Allora metti un cerchio intorno al vertice, con la lunghezza della punta come raggio. La punta comincia dove la linea attraversa quel cerchio, e da lì guarda verso il vertice.",
+					"All’inizio una freccia selezionata mostrava tutti quei puntini, sempre, e ci affogava dentro. Ora quelli che aggiungono un punto si vedono solo finché il cursore è sulla freccia."
+				]
+			},
+			{
+				"id": "thin",
+				"title": "Quella sottile",
+				"body": [
+					"Quella sera stessa abbiamo cambiato anche l’aspetto. Abbiamo provato una punta che cresceva con la freccia, un decimo della sua lunghezza. Quattordici minuti dopo non c’era più, e al suo posto c’era una linea uniforme con una V aperta in fondo, come la faresti con una penna. Due minuti dopo abbiamo ingrandito la V, perché in cima a una freccia lunga, su uno screenshot intero, sembrava debole.",
+					{
+						"media": "arrow-before",
+						"alt": "Lo stesso calendario settimanale con le stesse due frecce, disegnate come linee sottili e uniformi con una V aperta come punta. Tra gli eventi colorati si fa più fatica a trovarle.",
+						"caption": "La terza freccia, sullo stesso calendario."
+					},
+					"Le note di versione della 0.48 dicevano “Frecce più pulite”. Pulite lo erano. Il 13 dicembre abbiamo riaperto il codice che le disegna e ci abbiamo scritto perché le stavamo rifacendo: una linea tutta della stessa larghezza, con una V aperta, su uno screenshot intero sembrava debole. Era la stessa lamentela di 15 giorni prima, e una V più grande non era bastata."
+				]
+			},
+			{
+				"id": "back",
+				"title": "Il retro della punta",
+				"body": [
+					"Così siamo tornati a una sola forma piena. La coda è tonda e larga 2,4 punti, e la linea cresce fino a 8 punti dove incontra la punta. La punta è lunga 24 punti, larga quasi altrettanto, e ha gli angoli arrotondati. È la freccia del secondo giorno, con quasi il doppio del peso.",
+					"Restava il bordo di dietro della punta, quello a cui non pensa mai nessuno. Tagliato dritto, sembrava tozzo. Abbiamo tirato i due angoli verso la coda di un quinto della lunghezza della punta, ed era troppo. Ci siamo fermati a un ottavo.",
+					"È uscita quella sera, con la 0.59. Circa tre ore dopo l’abbiamo sostituita."
+				]
+			},
+			{
+				"id": "length",
+				"title": "Frecce corte e frecce lunghe",
+				"body": [
+					"Nella 0.59 tutte le frecce avevano la stessa punta, e su una freccia lunga era strana. Verrebbe da ingrandire tutto insieme, e via. Ma quando la linea cresceva in fretta quanto la punta, sembrava grassa. E una punta più grande vuole gli angoli più arretrati.",
+					"Quindi ogni parte cresce con il suo passo. Ogni volta che la lunghezza della freccia raddoppia, da 80 punti fino a 640, la punta si allunga di 6 punti e la linea si allarga di 1.",
+					{
+						"table": {
+							"head": ["Lunghezza della freccia", "Linea alla punta", "Lunghezza della punta", "Angoli arretrati di"],
+							"rows": [
+								["80 punti", "8", "24", "un ottavo della punta"],
+								["160 punti", "9", "30", "0,15 della punta"],
+								["320 punti", "10", "36", "0,175 della punta"],
+								["640 punti e oltre", "11", "42", "un quinto della punta"]
+							]
+						}
+					},
+					"Nell’ultima riga c’è lo stesso quinto che sulla punta piccola era troppo. Una freccia sotto gli 80 punti si rimpicciolisce tutta intera.",
+					"E una punta che cresce con la sua freccia è l’idea che a novembre avevamo buttato via dopo 14 minuti."
+				]
+			},
+			{
+				"id": "shape",
+				"title": "La forma, da portare via",
+				"body": [
+					"I numeri sono questi, e `len` è la lunghezza di tutta la linea. È tutto in punti.",
+					{
+						"code": "const g = Math.min(3, Math.log2(Math.max(1, len / 80))) // doublings past 80\nconst base = 8 * Math.min(1, len / 80)                  // under 80, all of it shrinks\n\nconst head = 3 * base * (1 + g / 4)    // length of the head\nconst half = 0.48 * head               // half its width\nconst sweep = head * (0.125 + g / 40)  // how far the corners are pulled back\nconst shaft = base * (1 + g / 8)       // width of the line at the head\n\n// width of the line on the way: t is 0 at the tail and 1 at the head\nconst width = (t) => shaft * (0.3 + 0.7 * t)"
+					},
+					"Per disegnarla, percorri la curva e segna metà di `width(t)` da ogni lato. Unisci i due bordi alla punta, arrotonda gli angoli della punta di 0,06 della sua lunghezza, e riempi tutto come un unico tracciato.",
+					"Quella vera è una funzione che si chiama `arrowShape`, nel [codice di Grip](https://github.com/bestboystudio/grip). Quel codice è sotto licenza AGPL, quindi leggila prima di incollarlo in qualcosa di chiuso."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Cosa ancora non sa fare",
+				"body": [
+					"Lo spessore non si può scegliere, e non ci sono frecce tratteggiate o a due punte. La crescita, poi, si ferma a 640 punti. Su uno schermo grande ne puoi disegnare una lunga il doppio, e la punta resta quella da 42 punti."
+				]
+			}
+		],
+		"related": ["features/arrow", "use/show-your-agent", "blog/how-we-made-glass-from-pixels"]
+	},
+	"how-we-made-glass-from-pixels": {
+		"title": "Come abbiamo fatto il vetro con i pixel",
+		"description": "Come è disegnata la lente di vetro di Grip: cosa si piega sul bordo, perché il vetro satinato è durato 12 giorni, e le righe di shader che fanno la piega.",
+		"lede": "Ritaglia un cerchio dallo schermo, mostralo grande il doppio, e il suo lavoro lo fa. Sembra anche un adesivo. Noi volevamo un pezzo di vetro appoggiato sulla pagina. Ci abbiamo messo dalla prima settimana di ottobre al primo dicembre, e nel mezzo, per 12 giorni, è stato satinato.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "loupe",
+			"alt": "Una dashboard dei ricavi con sopra una lente di vetro rotonda. La lente segue il cursore lungo un grafico e ingrandisce la cifra di ogni giorno. Le linee che arrivano al bordo si piegano, con sottili frange di colore, e sotto cade un’ombra morbida.",
+			"caption": "Guarda le linee del grafico quando arrivano al bordo."
+		},
+		"sections": [
+			{
+				"id": "sticker",
+				"title": "Un disco con un anello bianco",
+				"body": [
+					"In Grip si chiama lente, e basta. La prima, del 5 ottobre, era un cerchio ingrandito con un po’ di cose dipinte sopra: un anello bianco, un riflesso bianco da in alto a sinistra, un’ombra. L’immagine dentro era quasi piatta.",
+					"Il 16 ottobre abbiamo tolto l’anello e l’ombra, e ci siamo messi a inseguire una goccia d’acqua su uno schermo. Al centro la goccia è piatta, e ingrandisce quello che ha sotto. Verso il bordo scende, e lì l’immagine deve piegarsi.",
+					"A piegarla è uno shader, un piccolo programma che il chip grafico esegue una volta per ogni pixel. Per la lente risponde a una domanda sola: sono a questa distanza dal centro, quindi quale punto della registrazione mostro? Nel centro piatto di una lente 2×, quello a metà della distanza. Per il bordo ci sono voluti quattro tentativi."
+				]
+			},
+			{
+				"id": "rim",
+				"title": "Quattro bordi",
+				"body": [
+					{
+						"list": [
+							"**Schiacciato.** Nel 22% esterno del raggio, l’immagine tornava alla misura normale, così sull’orlo combaciava con la pagina. È tanta pagina in una fascia sottile, e si spezzava in scie.",
+							"**Fermo.** Due giorni dopo l’immagine rallentava lungo il bordo e sull’orlo restava immobile. A quel punto ogni tratto di lettera che arrivava fin lì si spalmava fino all’orlo.",
+							"**Ripiegato.** Il 3 novembre si fermava un po’ prima dell’orlo e tornava indietro. La parte esterna del bordo è diventata lo specchio di quello che c’è appena più dentro.",
+							"**A uncino.** Il 15 novembre abbiamo fatto tornare indietro l’ultimo pezzetto 4,5 volte più in fretta. Ora una linea che arriva all’orlo finisce in un piccolo uncino, come succede nel vetro spesso."
+						]
+					},
+					"Il quarto è rimasto. Questa è la piega di una lente da 1.5× in su:",
+					{
+						"code": "// rho: how far this pixel is from the center, 1 at the edge of the lens\n// returns how far from the center to look in the recording\nfn look(rho: f32, mag: f32) -> f32 {\n  if (rho <= 0.85) { return rho / mag; } // the flat middle\n  let s = (rho - 0.85) / 0.15;           // 0 to 1 across the rim\n  let c = max(s - 0.72, 0.0);            // the hook, in its last part\n  return (0.85 + 0.15 * (s - 0.5 * s * s / 0.6 - 6.76 * c * c)) / mag;\n}"
+					},
+					"Sotto 1.5× la piega si spegne in un vetro piatto, quindi a 1× la lente mostra esattamente quello che ha sotto."
+				]
+			},
+			{
+				"id": "light",
+				"title": "Colore e luce",
+				"body": [
+					"Il vetro piega la luce blu più di quella rossa, ed è per questo che una lente spessa ha l’orlo con le frange di colore. All’inizio le nostre le ottenevamo leggendo il rosso e il blu un po’ più in fuori e un po’ più in dentro. Quando poi l’immagine ha cominciato a ripiegarsi sul bordo, i colori si sfilacciavano in arcobaleni. Ora il rosso e il blu si separano in proporzione a quanto il vetro piega l’immagine in quel punto. Nel centro piatto non si piega niente, quindi lì il testo non ha frange.",
+					"Con i riflessi si esagera in fretta. Con larghe mezzelune di luce lungo il bordo, la lente sembrava di plastica. Non andava bene nemmeno un contorno: scuro è un anello grigio su una pagina chiara, chiaro è un anello bianco su una pagina scura. È rimasta una linea di luce sottile, in alto. Una volta la luce veniva da in alto a sinistra, e così l’ombra della lente cadeva storta rispetto a quelle sotto la finestra e la webcam. Ora viene dritta dall’alto."
+				]
+			},
+			{
+				"id": "frost",
+				"title": "Dodici giorni di vetro satinato",
+				"body": [
+					"Il 3 novembre abbiamo satinato il bordo. Vicino all’orlo si vedeva soprattutto una sfocatura larga, che prendeva il tono della pagina. I nostri appunti di quella notte dicono com’era: “lattiginoso sulle interfacce chiare, fumoso su quelle scure”.",
+					"Il 15 novembre abbiamo tolto la satinatura. Gli appunti di quella notte dicono cosa non andava, con le stesse parole: “lattiginoso sulle interfacce chiare, fumoso su quelle scure”.",
+					"Ora il vetro è limpido fino all’orlo e finisce con un taglio netto."
+				]
+			},
+			{
+				"id": "around",
+				"title": "La pagina intorno",
+				"body": [
+					"La lente deve staccarsi dalla pagina, e per un po’ l’abbiamo fatto con un velo scuro su tutto il resto. L’abbiamo provato uniforme, e l’abbiamo provato più scuro vicino alla lente e sfumato verso l’esterno. Quello sfumato aveva [un problema tutto suo](blog/why-gradients-break-into-rings). La sera del 2 novembre eravamo di nuovo all’uniforme, e siamo passati dal 15% al 10% e poi all’8% in circa 12 minuti.",
+					"Alla fine il velo l’abbiamo tolto. Ora la lente ha un’ombra larga e morbida, e basta quella. Il resto della pagina tiene la luminosità che hai registrato."
+				]
+			},
+			{
+				"id": "arrive",
+				"title": "Come entra in scena",
+				"body": [
+					"Il 17 novembre la lente cresceva dal punto che stava per mostrare. L’abbiamo tenuta così per due giorni. Una cosa che si gonfia da un puntino sembra un glitch.",
+					"Adesso invece la vedi sollevarsi. Parte piatta sulla pagina a 1×, a poco più di tre quarti della sua misura. Poi sale a 2× in circa un terzo di secondo, e mentre si stacca dalla pagina la sua ombra diventa più scura e più larga. A scendere è il 30% più veloce."
+				]
+			},
+			{
+				"id": "blur",
+				"title": "Il tooltip che cercavi di leggere",
+				"body": [
+					"Grip aggiunge la [sfocatura di movimento](glossary/motion-blur) alle cose che si muovono, e una volta sfocava anche quello che c’era nella lente. La lente seguiva un cursore lento, e il tooltip che doveva far leggere era una sbavatura di 7 pixel.",
+					"Dal 1° dicembre, quello che vedi attraverso il vetro resta nitido mentre la lente si muove. L’orlo e la luce si sfocano ancora. Anche le lettere hanno un aiuto in più, perché a 2× i pixel della registrazione non bastano. Ma questo è [un altro post](blog/how-zoomed-text-stays-sharp)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Cosa non fa",
+				"body": [
+					"La lente è rotonda, e non ha altre forme. (Con “Elastica” si allunga mentre si muove.) Copre anche quello che sta accanto alla cosa che mostri. Se chi guarda deve vedere anche i vicini, usa uno zoom normale."
+				]
+			}
+		],
+		"related": ["features/glass-loupe", "blog/how-zoomed-text-stays-sharp", "guides/how-to-zoom-in-on-a-screen-recording-on-mac"]
+	},
+	"how-zoomed-text-stays-sharp": {
+		"title": "La piccola rete neurale che tiene nitido il testo negli zoom",
+		"metaTitle": "Testo nitido negli zoom, con una piccola rete neurale",
+		"description": "Zoomi su una registrazione dello schermo, e il testo si sfoca. Come una rete da 121 KB, allenata su pagine di app inventate, lo ridisegna, e cosa non salva.",
+		"lede": "Zooma su una registrazione al doppio della misura, e le lettere diventano minestrone. La registrazione ha solo i pixel che aveva il tuo schermo. A 2×, ognuno deve riempire lo spazio di quattro, e qualcosa deve decidere cosa metterci. In Grip lo decide una rete neurale. Pesa 121 KB, e ha imparato da pagine che non hanno il minimo senso.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "soup",
+				"title": "Da dove viene il minestrone",
+				"body": [
+					"Di solito il vuoto si riempie con la media dei pixel intorno. Si chiama interpolazione bilineare, e ogni chip grafico ce l’ha già dentro. In una foto quasi non te ne accorgi. Ma una lettera è un bordo netto, nero accanto a bianco, e la media tra nero e bianco è grigio. Così ogni tratto si ritrova un contorno grigio e sfumato.",
+					"Non serve nemmeno uno zoom. Registra un’area larga 1.526 pixel, esportala a 1440p, e ogni pixel che hai registrato si spalma su 1,7 pixel del video.",
+					"Faceva così anche Grip, fino alla versione 0.45 di fine novembre."
+				]
+			},
+			{
+				"id": "pages",
+				"title": "Pagine su cui studiare",
+				"body": [
+					"Una rete lo impara dalle coppie: un’immagine piccola, e la stessa immagine con tutti i suoi pixel. Per le schermate delle app le coppie te le puoi fare in casa, perché un browser sa disegnare la stessa pagina a qualsiasi densità.",
+					"Quindi abbiamo uno script che inventa pagine. Hanno barre laterali, barre degli strumenti, tabelle, moduli, menu, chat e codice. Le parole sono pescate a caso dal file del dizionario che c’è su ogni Mac, e il codice è quello di Grip. Un po’ meno della metà delle pagine è scura. Pensa a un modulo compilato da un dizionario.",
+					"Ogni pagina la disegniamo a misura normale, a 2× e a 4×. Il disegno più denso è la risposta giusta. La rete riceve quello stesso disegno rimpicciolito a forza di medie, e deve ritrovare la strada.",
+					"Una volta su due, l’immagine piccola passa prima anche dalla compressione [HEVC](glossary/hevc) del registratore. Ci passa anche ogni registrazione vera, quindi la rete deve sapere cosa succede lì alle lettere.",
+					"Su quelle pagine ci sono anche immagini, gradienti e rumore. È così che impara a lasciarli stare."
+				]
+			},
+			{
+				"id": "network",
+				"title": "Cosa c’è nei 121 KB",
+				"body": [
+					"Nel file ci sono due reti, una che fa l’immagine grande il doppio e una che la fa grande il quadruplo. Ognuna ha quattro strati, e ogni strato guarda quadratini di 3 per 3. La prima è fatta di circa 5.400 numeri, la seconda di circa 7.100.",
+					"Guardano solo la luminosità. Una registrazione salva comunque il colore a metà della risoluzione, quindi per il colore resta la semplice media.",
+					"E la rete non disegna una lettera dal niente. Parte dall’immagine sfocata, quella fatta con le medie, e aggiunge quello che manca."
+				]
+			},
+			{
+				"id": "score",
+				"title": "Quanto aiuta",
+				"body": [
+					"Dall’allenamento teniamo fuori 24 pagine, così abbiamo qualcosa che la rete non ha mai visto su cui metterla alla prova. Il punteggio è in decibel. Dice quanto un’immagine è vicina a quella giusta, e 10 in più vogliono dire un decimo dell’errore quadratico.",
+					{
+						"table": {
+							"head": ["Su pagine mai viste", "Meglio della semplice media di"],
+							"rows": [
+								["Interpolazione bicubica, una media più furba", "1,5 decibel"],
+								["La rete", "circa 10 decibel"]
+							]
+						}
+					},
+					"Abbiamo anche un test che disegna un testo da 11 a 20 pixel, lo mostra a 2×, e fallisce se la rete batte la semplice media di meno di 4 decibel."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Quando lavora",
+				"body": [
+					"Lavora sul chip grafico, nell’anteprima e nell’esportazione, e solo sulla parte di schermo che si vede. Finché l’immagine è ferma, fa il suo lavoro una volta e tiene il risultato.",
+					"Deve anche partire senza farsi notare. Se le lettere passassero da sfocate a nitide in un fotogramma, a metà di uno zoom vedresti un salto. Quindi l’immagine nitida affiora sopra quella sfocata man mano che l’inquadratura si avvicina.",
+					"Non c’è niente da attivare. Funziona allo stesso modo negli [zoom](features/auto-zoom) e sotto [la lente di vetro](blog/how-we-made-glass-from-pixels)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Cosa resta sfocato",
+				"body": [
+					"Il colore. Tra lettere rosse e un grigio altrettanto luminoso la rete non vede nessun bordo, quindi quelle lettere restano sfocate come prima.",
+					"E se una registrazione è enorme, Grip ripiega dalla rete 4× a quella 2×, perché i pixel da ridisegnare sarebbero troppi. Il nostro test per questo caso è uno schermo 8K, zoomato a 3×."
+				]
+			}
+		],
+		"related": ["features/auto-zoom", "glossary/punch-in", "blog/how-we-made-glass-from-pixels"]
+	},
+	"why-gradients-break-into-rings": {
+		"title": "Perché un’ombra morbida si rompe in anelli",
+		"description": "Un’ombra può essere liscia nell’anteprima e piena di anelli nel video esportato. Perché l’encoder annulla il solito rimedio, e quanto può sfumare un bordo.",
+		"lede": "A ottobre, l’alone scuro e morbido intorno alla nostra lente, un vetro rotondo che ingrandisce, si è rotto in anelli, come un bersaglio. Abbiamo capito perché, l’abbiamo sistemato, e l’immagine era liscia. Due settimane dopo gli anelli erano ancora lì, in ogni video che usciva dall’esportazione. Quella che avevamo sistemato era l’anteprima.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Da dove vengono gli anelli",
+				"body": [
+					"Un video ha un numero fisso di livelli di luminosità. In [H.264](glossary/h264), il formato di quasi tutti i video, sono 220. Un bordo morbido prende alcuni di quei livelli e li distribuisce su tanti pixel. Se i livelli sono pochi per tutta quella distanza, ognuno diventa una banda piatta. Intorno a una lente rotonda, le bande sono anelli. Il fenomeno si chiama [color banding](glossary/color-banding).",
+					"I nostri venivano da un velo scuro. Finché c’era la lente, il resto dell’immagine si scuriva un po’, soprattutto lì accanto. Era una sfumatura leggerissima su una distanza lunga, quindi gli anelli erano larghi da 10 a 30 pixel."
+				]
+			},
+			{
+				"id": "noise",
+				"title": "Il rimedio che ha curato l’anteprima",
+				"body": [
+					"La cura classica si chiama dithering. Aggiungi un rumore così fine che non si vede, e il confine tra due livelli si sparpaglia invece di formare una linea. Grip lo faceva già, ma lasciava stare il video registrato. Il 18 ottobre, nove ore dopo l’arrivo del velo sfumato, abbiamo attivato il rumore anche lì sotto. L’anteprima era liscia.",
+					"Un encoder fa pesare meno un video buttando via quello che non ti mancherà. Un rumore troppo fine da vedere è proprio questo. Quindi l’encoder toglie il rumore, e le bande tornano.",
+					"Più tardi l’abbiamo misurato. Un rumore forte due livelli, in grani di 2 pixel, non sopravvive a H.264 alla qualità che usiamo per questo sito. A una qualità più alta il file pesa diverse volte tanto, e qualche banda c’è ancora.",
+					"Il 2 novembre abbiamo rinunciato alla sfumatura. Il velo è diventato un 8% uniforme su tutta l’immagine. Una cosa piatta non ha gradini."
+				]
+			},
+			{
+				"id": "dark",
+				"title": "Perché sugli schermi scuri è peggio",
+				"body": [
+					"Il 15 novembre il velo se n’è andato, e [la lente](blog/how-we-made-glass-from-pixels) ha avuto un’ombra larga e morbida. Su una pagina chiara va bene. Su una scura, nel video esportato c’erano di nuovo gli anelli, larghi decine di pixel.",
+					"Un’ombra toglie una parte della luce, e una pagina scura di luce da togliere ne ha poca. E al buio ogni gradino si vede meglio.",
+					{
+						"table": {
+							"head": ["La nostra ombra", "Su una pagina bianca", "Su una pagina scura"],
+							"rows": [
+								["Livelli a disposizione", "137", "9"],
+								["Quanto cambia la luce a ogni gradino", "circa l’1%", "circa l’8%"]
+							]
+						}
+					},
+					"Con 137 livelli puoi andare molto largo. Su una pagina chiara non si nota nemmeno un gradino ogni 30 pixel. Con 9 livelli non puoi."
+				]
+			},
+			{
+				"id": "width",
+				"title": "Quanto può essere largo un bordo morbido",
+				"body": [
+					"Quindi ora l’ombra guarda dove cade. Per ogni pixel legge quanto è luminosa la pagina in quel punto e calcola di quanti livelli sta per scurirla. Per ognuno di quei livelli può sfumare su 2 pixel (in un video a 1080p), e non di più. Su una pagina chiara hai l’ombra larga. Su una scura resta vicina alla lente.",
+					"È uscito tutto con la 0.41, il 16 novembre, ed è una regola che puoi prendere in prestito per qualsiasi video. Conta i livelli tra la parte più scura del tuo bordo morbido e la pagina intorno. Se a ogni livello tocca una banda più larga di qualche pixel, stringi il bordo.",
+					"Le ombre sotto la registrazione e sotto la webcam non guardano niente, perché sono già abbastanza strette. Su un wallpaper scuro, nel caso peggiore, hanno un gradino ogni 9 pixel."
+				]
+			},
+			{
+				"id": "gif",
+				"title": "La GIF aveva i suoi anelli",
+				"body": [
+					"Con una GIF è ancora più difficile, perché deve arrangiarsi con [256 colori](glossary/gif-palette). Ma lì a rovinare le nostre ombre non era quello. Quando Grip cercava il colore più vicino nella palette, prima smistava i colori in secchielli da quattro livelli. I livelli 12, 13, 14 e 15 di un’ombra scura uscivano tutti dello stesso colore, anche quando nella palette c’erano tutti e quattro.",
+					"L’abbiamo sistemato lo stesso giorno dell’ombra. Ora cerca il colore esatto."
+				]
+			},
+			{
+				"id": "check",
+				"title": "Uno script a caccia di gradini",
+				"body": [
+					"L’anteprima ci aveva già fregati una volta, quindi quel giorno abbiamo scritto anche un piccolo script che legge il file esportato. Cerca tre o più bande piatte di fila, ognuna a un livello o due da quella prima e spessa almeno 24 pixel, nella parte scura di un fotogramma. Se le trova, scrive quanto sono larghe e fallisce."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Dove le bande possono tornare",
+				"body": [
+					"Se la pagina che registri ha un gradiente suo, Grip lo lascia com’è, e l’encoder può ancora farlo a bande. Può succedere anche a un wallpaper in una GIF. E un video compresso una seconda volta, come fanno molti siti su cui lo carichi, può tirare fuori anelli che nel tuo file non c’erano."
+				]
+			}
+		],
+		"related": ["glossary/color-banding", "wallpapers/midnight", "features/backgrounds"]
+	}
+}

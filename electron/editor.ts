@@ -11,11 +11,12 @@ import { constants } from 'node:fs'
 import { copyFile, mkdir, stat } from 'node:fs/promises'
 import { basename, extname, isAbsolute, join, relative } from 'node:path'
 import { begin } from './work.ts'
+import { t } from '../src/shared/i18n.ts'
 
-const KINDS: Record<string, { ext: string[]; max: number; what: string }> = {
-  image: { ext: ['.png', '.jpg', '.jpeg', '.webp'], max: 200e6, what: 'a PNG, JPEG, or WebP image' },
-  lut: { ext: ['.cube'], max: 100e6, what: 'a .cube LUT' },
-  audio: { ext: ['.m4a', '.mp3', '.aac', '.wav'], max: 4e9, what: 'an M4A, MP3, AAC, or WAV file' },
+const KINDS: Record<string, { ext: string[]; max: number; refused: (name: string) => string }> = {
+  image: { ext: ['.png', '.jpg', '.jpeg', '.webp'], max: 200e6, refused: (name) => t('“{name}” is not a PNG, JPEG, or WebP image.', { name }) },
+  lut: { ext: ['.cube'], max: 100e6, refused: (name) => t('“{name}” is not a .cube LUT.', { name }) },
+  audio: { ext: ['.m4a', '.mp3', '.aac', '.wav'], max: 4e9, refused: (name) => t('“{name}” is not an M4A, MP3, AAC, or WAV file.', { name }) },
 }
 
 /** Checks a user-picked file against `kind`: an absolute path to a file of its type and size. Returns the path. */
@@ -23,10 +24,10 @@ export async function checkFile(file: unknown, kind: unknown): Promise<string> {
   const k = typeof kind === 'string' ? KINDS[kind] : undefined
   if (!k || typeof file !== 'string' || !isAbsolute(file)) throw new Error('Invalid import request.')
   const name = basename(file)
-  if (!k.ext.includes(extname(file).toLowerCase())) throw new Error(`“${name}” is not ${k.what}.`)
+  if (!k.ext.includes(extname(file).toLowerCase())) throw new Error(k.refused(name))
   const info = await stat(file).catch(() => null)
-  if (!info?.isFile()) throw new Error(`“${name}” could not be found.`)
-  if (info.size > k.max) throw new Error(`“${name}” is too large.`)
+  if (!info?.isFile()) throw new Error(t('“{name}” could not be found.', { name }))
+  if (info.size > k.max) throw new Error(t('“{name}” is too large.', { name }))
   return file
 }
 
@@ -34,7 +35,7 @@ export async function importAsset(bundle: unknown, picked: unknown, kind: unknow
   if (typeof bundle !== 'string' || !isAbsolute(bundle)) throw new Error('Invalid import request.')
   const file = await checkFile(picked, kind)
   const name = basename(file)
-  if (!(await stat(join(bundle, 'project.json')).catch(() => null))) throw new Error('This project is no longer on disk.')
+  if (!(await stat(join(bundle, 'project.json')).catch(() => null))) throw new Error(t('This project is no longer on disk.'))
 
   // Already inside this bundle (re-picking an imported asset): reference it in place.
   const rel = relative(bundle, file)
@@ -51,8 +52,8 @@ export async function importAsset(bundle: unknown, picked: unknown, kind: unknow
       return `assets/${target}`
     } catch (e) {
       const code = (e as NodeJS.ErrnoException).code
-      if (code === 'ENOSPC') throw new Error('The disk is full.')
-      if (code !== 'EEXIST') throw new Error(`“${name}” could not be copied into the project.`)
+      if (code === 'ENOSPC') throw new Error(t('The disk is full.'))
+      if (code !== 'EEXIST') throw new Error(t('“{name}” could not be copied into the project.', { name }))
     }
   }
 }

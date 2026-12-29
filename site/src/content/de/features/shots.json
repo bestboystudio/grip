@@ -1,0 +1,333 @@
+{
+	"one-shortcut": {
+		"title": "Ein Tastenkürzel für Screenshots und Aufnahmen",
+		"description": "Ersetze das Tastenkürzel für Screenshots am Mac durch eins, das auch aufnimmt: Bereich aufziehen, dann kopiert ⌘C ein Bild und ↩︎ startet ein Video.",
+		"lede": "Die Fehlermeldung ist ungefähr eine Sekunde lang zu sehen. In dieser Sekunde überlegst du, welche App das Bild macht und welche aufnimmt. In Grip gibt es dafür ein einziges Tastenkürzel, und das darf das `⇧⌘5` sein, das deine Finger schon kennen. Der Bildschirm friert ein, du ziehst einen Bereich um den Fehler auf, und dann entscheidest du: `⌘C` kopiert ein Bild, `↩︎` startet ein Video.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "take",
+			"alt": "Eine Kundenliste auf dem eingefrorenen Bildschirm. Ein Bereich ist ausgewählt, ein Pfeil zeigt auf Payment failed, eine E-Mail-Adresse ist verpixelt, und das Bild wird kopiert. Dann läuft eine Aufnahme desselben Bereichs, während ein roter Kreis um Payment failed entsteht, und eine Karte mit Copy, GIF, Link und Edit erscheint.",
+			"caption": "Erst ein Bild, dann ein Video von derselben Stelle, mit demselben Tastenkürzel."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "So geht’s",
+				"body": [
+					{
+						"steps": [
+							"Schalte in den Einstellungen **Mit `⇧⌘5` aufnehmen** ein oder leg dort eigene Tasten fest.",
+							"Drücke das Tastenkürzel, sobald das auf dem Bildschirm ist, was du zeigen willst.",
+							"Zieh einen Bereich um die Stelle auf, die du brauchst.",
+							"Drücke `⌘C`, um ein Bild zu kopieren, oder `↩︎`, um aufzunehmen.",
+							"Wenn du aufnimmst, stoppst du mit demselben Tastenkürzel."
+						]
+					},
+					{
+						"list": [
+							"**Dein letzter Bereich ist noch da.** Er hat einen Umriss mit dem Etikett „Letzter Bereich“. Ein Klick darauf, und er ist wieder ausgewählt.",
+							"**Das Overlay öffnet sich so, wie du es verlassen hast.** War es zuletzt ein Fenster, fängt es wieder mit Fenstern an. Unter der Quelle in der Symbolleiste gibt es auch Bereiche, Bildschirme und [ein iPhone oder iPad am Kabel](features/record-iphone).",
+							"**Für ein Video drückst du `↩︎`, bevor du zeichnest.** Sobald du ein Werkzeug zum Zeichnen nimmst, wird es ein Bild, und `↩︎` kopiert es.",
+							"**`Esc` schließt das Overlay,** und nichts wird gespeichert."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Wo das hilft",
+				"body": [
+					{
+						"list": [
+							"[**Softwareentwicklung**](for/developers). Ein Toast mit dem Stacktrace schiebt sich herein und ist gleich wieder weg. Du drückst die Tasten, und schon ist er Teil des eingefrorenen Bildschirms. Den Bereich ziehst du auf, wenn du so weit bist.",
+							"[**Coden mit Agenten**](for/agents). Runde fünf mit derselben kaputten Karte. Dein letzter Bereich ist umrandet, genau da, wo er war. Also ein Klick, `⌘C` und ab in den Chat damit.",
+							"[**Supportteams**](for/support). Du wolltest ein Bild vom Druckdialog schicken. Dann merkst du, dass der Ärger erst nach dem Klick anfängt. Drücke `↩︎` auf dem Bereich, den du schon hast, und zeig den Klick.",
+							"[**Tests und QA**](for/qa). Das Dropdown-Menü geht zu, sobald du irgendwo anders hinklickst. Öffne es, zeig auf die falsche Zeile und drücke das Tastenkürzel. Das Menü ist im Bild, und die Zeile ist noch hervorgehoben."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Was dahintersteckt",
+				"body": [
+					"Grip wartet in der Menüleiste, und sein Overlay ist schon geladen, eins für jeden Bildschirm. Deshalb ist es 8 ms nach den Tasten da. Das eingefrorene Bild kommt einen Moment später, denn macOS braucht etwa 100 ms, um einen ganzen Bildschirm zu übergeben. Als wir noch auf dieses Bild gewartet haben, bevor wir irgendetwas zeigten, dauerte jedes Öffnen 200 ms.",
+					"In diesem ersten Moment geht deine Maus einfach durch das Overlay hindurch, und die Tastatur lässt es in Ruhe. Die App darunter merkt gar nicht, dass sich über ihr etwas geöffnet hat. Deshalb bleiben Menüs für das Bild offen.",
+					"Dein letzter Bereich kommt nur als Umriss zurück. Zwischen zwei Aufnahmen wandern Fenster. Wäre der Bereich gleich ausgewählt, würde ein schnelles `↩︎` die falsche Stelle aufnehmen.",
+					"`⇧⌘5` gehört macOS. Der Schalter in den Einstellungen setzt das Tastenkürzel vom Mac außer Kraft, solange Grip läuft, und braucht dafür keine Berechtigung. Beende Grip oder wähle andere Tasten, und es funktioniert wieder. Wenn du die Tasten lieber direkt in das Feld für das Tastenkürzel drückst, erlaube zuerst „System & App Protection Override“ (vor macOS 27 „Bedienungshilfen“, vor 27.3 „Gerätesteuerung und Datenzugriff“). Sonst bekommt das Feld die Tasten nicht mit, die macOS für sich behält.",
+					"Ein voreingestelltes Tastenkürzel gibt es nicht, weil alle nach anderen Tasten greifen. Deins suchst du dir beim Einrichten aus. Auch ein kurzes wie `⌘4` ist in Ordnung, aber dann bekommt keine andere App mehr diese Tasten, und genau das sagt dir Grip bei der Auswahl."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Funktionieren die anderen Screenshot-Tasten vom Mac noch?",
+				"answer": "Ja. Grip nimmt sich nur die Tasten, die du ihm gibst, `⇧⌘3` und `⇧⌘4` bleiben also bei macOS. [So änderst du die](guides/how-to-change-screenshot-shortcuts-on-mac)."
+			},
+			{
+				"question": "Kann die Symbolleiste vom Mac nicht schon beides?",
+				"answer": "Die auf `⇧⌘5` kann Screenshots machen und aufnehmen, ja. [Diese Seite](vs/macos-screenshot) stellt die beiden nebeneinander, dann siehst du, ob du den Wechsel brauchst."
+			},
+			{
+				"question": "Was ist, wenn ich zwei Bildschirme habe?",
+				"answer": "Beide frieren ein, und die Symbolleiste folgt deinem Cursor auf den, an dem du gerade arbeitest."
+			},
+			{
+				"question": "Was kostet Grip, und was braucht es?",
+				"answer": "Grip ist kostenlos, auch für die Arbeit, und braucht kein Konto. Du brauchst einen Mac mit Apple-Chip ab macOS 15."
+			}
+		],
+		"related": ["guides/how-to-change-screenshot-shortcuts-on-mac", "guides/mac-screenshot-shortcuts", "use/show-your-agent"],
+		"audiences": ["developers", "agents", "support", "qa"]
+	},
+	"exact-area": {
+		"title": "Einen Bereich pixelgenau auswählen",
+		"description": "Screenshot mit exakter Größe am Mac: Tippe die Maße ein, halte das Seitenverhältnis fest und lies beim Ziehen jeden Abstand in Pixeln von einer Linie ab.",
+		"lede": "Rechts 44 Pixel Platz, unten 26. Du siehst, dass etwas nicht stimmt, also schneidest du noch mal zu, und jetzt ist es andersherum schief. In Grip zählen blaue Linien die Pixel, während du ziehst. Halte an einer Ecke `⇧`, und beide Abstände werden gleich.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Ein Bereich wird um ein Fenster aufgezogen und über den Bildschirmrand hinausgeschoben, und der Bildschirm rückt zurück und macht Platz. Eine Lupe zeigt die Ecke des Fensters mit blauen Linien, an denen 44 und 26 Pixel stehen. Mit gehaltener Umschalttaste steht an beiden Linien dieselbe Zahl.",
+			"caption": "44 und 26. Dann hältst du `⇧`, und sie sind gleich."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "So wird es genau",
+				"body": [
+					{
+						"steps": [
+							"Drücke dein Tastenkürzel und zieh grob einen Bereich um das Motiv auf.",
+							"Greif dir eine Ecke und lies die beiden Zahlen ab.",
+							"Halte `⇧`, damit sie gleich werden, und zieh weiter, bis dir der Platz gefällt.",
+							"Halte `Z`, wenn du einzelne Pixel sehen musst.",
+							"Drücke `⌘C`."
+						]
+					},
+					{
+						"list": [
+							"**Du kannst die Größe eintippen.** Unter dem Bereich sind zwei Felder. Schreib 1200 ins erste und drücke `↩︎`.",
+							"**Du kannst die Form festhalten.** Wähle neben der Größe 16:9, 4:3, 1:1 oder 9:16. Der nächste Bereich, den du aufziehst, behält sie.",
+							"**Auch ein Fenster kann seine Größe ändern.** Nimm „Fenster“ als Quelle und dann eine Form auf der Karte. Für 16:9 macht Grip das Fenster 1920 mal 1080 Punkt groß oder nimmt die nächste gängige Größe, die auf deinen Bildschirm passt.",
+							"**Ein Fenster am Rand bekommt trotzdem Luft.** Schieb den Bereich gegen den Bildschirmrand und halte ihn dort eine halbe Sekunde. Der Bildschirm rückt zurück, und dein Hintergrundbild geht hinter dem Rand weiter."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Wo das hilft",
+				"body": [
+					{
+						"list": [
+							"[**Design**](for/designers). Die Karte hängt nach einer Seite, und du willst wissen, um wie viel. Setz die Ecke des Bereichs knapp in die Ecke der Karte. Die Linien laufen bis zum Text und sagen 44 und 26, und damit ist dein Kommentar geschrieben.",
+							"[**Dokumentation**](for/docs-writers). Kapitel 4 hat elf Bilder, und alle sollen so breit sein wie die Spalte. Du tippst einmal 1200 ein. Bei den anderen zehn klickst du auf deinen letzten Bereich.",
+							"[**Tests und QA**](for/qa). Ist diese Linie ein Pixel breit oder zwei? Halte `Z` darüber und zähl nach, bevor du einen Bug dazu aufmachst.",
+							"[**Solo-Gründung**](for/founders). Deine App klebt direkt am Bildschirmrand, und das Bild zum Launch braucht etwas Luft. Schieb den Bereich gegen diese Kante, und das Fenster bekommt einen Rand, den es nie hatte.",
+							"[**Softwareentwicklung**](for/developers). Die README braucht genau ein Fenster. Wähle „Fenster“, drücke `⌘C`, und es kommt allein heraus, mit transparenten Ecken. Die Chat-App dahinter bleibt draußen."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Was dahintersteckt",
+				"body": [
+					"Wenn der Bildschirm einfriert, geht Grip das Bild durch und markiert jede Stelle, an der sich ein Pixel deutlich vom nächsten unterscheidet. An diesen Stellen enden die blauen Linien. Ein weicher Schatten ändert sich von Pixel zu Pixel zu wenig, um zu zählen, also läuft eine Linie durch den Schatten hindurch und endet an der Karte, die ihn wirft.",
+					"Linien bekommst du nur an den Seiten, an denen du ziehst. Vier auf einmal wären nur Gewusel. Einrasten tut auch nichts, denn ein Bereich, der von selbst an eine Kante springt, kämpft gegen deine Hand. Für den Moment, in dem du Hilfe willst, gibt es `⇧`.",
+					"Die Lupe hinter `Z` macht alles sechsmal größer, und dein Cursor bleibt auf dem Pixel, auf das du zielst. Anfangs kam sie von selbst, sobald du langsamer wurdest. Dann lag sie genau über dem, was du einrahmen wolltest, also wartet sie jetzt auf die Taste.",
+					"Der zusätzliche Platz hinter dem Bildschirmrand ist dein eigenes Hintergrundbild, gespiegelt, damit man keine Naht sieht. Ragt ein Fenster über den Bildschirm hinaus, bleibt es dort abgeschnitten. Diesen Platz gibt es auch nur für Bilder. Eine Aufnahme endet am Rand des Bildschirms, und Luft drumherum gibst du ihr später im Editor.",
+					"Eine eingetippte Größe ist nicht fest. Ziehst du danach an einem Griff, ändert sich die Zahl mit. Wenn du den Bereich verschieben und seine Größe behalten willst, zieh ihn an der Mitte."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Sind das echte Pixel oder Punkte?",
+				"answer": "Echte Pixel. Auf einem Retina-Display kommen zwei auf jeden Punkt, aus 24 auf der Linie werden also 12 in deinem CSS."
+			},
+			{
+				"question": "Kann ich damit nur messen und kein Bild machen?",
+				"answer": "Ja. Zieh, lies die Zahl ab, drücke `Esc`. [Diese Anleitung](guides/how-to-measure-pixels-on-a-mac-screen) geht das mit dir durch."
+			},
+			{
+				"question": "Kann ich auch in einer genauen Größe aufnehmen?",
+				"answer": "Ja. Drücke `↩︎` statt `⌘C`. Der Bereich muss dafür ganz auf dem Bildschirm liegen und darf nicht über den Rand gehen."
+			},
+			{
+				"question": "Auf welchen Macs läuft Grip?",
+				"answer": "Auf denen mit Apple-Chip, ab macOS 15. Grip ist kostenlos und braucht kein Konto."
+			}
+		],
+		"related": ["guides/how-to-measure-pixels-on-a-mac-screen", "use/docs-screenshots", "use/prove-a-layout-gap"],
+		"audiences": ["designers", "docs-writers", "qa", "founders", "developers"]
+	},
+	"screenshot-editor": {
+		"title": "Mach den Screenshot schick, bevor du ihn postest",
+		"description": "Screenshot mit Hintergrund am Mac: Leg einen Verlauf oder ein Hintergrundbild dahinter, runde die Ecken ab, gib Schatten dazu und kopiere ihn für deinen Post.",
+		"lede": "Deine App ist weiß. Der Feed ist weiß. Du postest einen Screenshot, und niemand erkennt, wo die Seite aufhört und deine App anfängt. Klicke auf der kleinen Karte, die nach dem Screenshot erscheint, auf „Bearbeiten“, wähle ein Hintergrundbild und runde die Ecken ab. `⌘C` kopiert ihn wieder heraus, und kein Pixel fehlt.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "screenshot-background",
+			"alt": "Der Screenshot eines Wochenkalenders ist in Grips Editor geöffnet. Der Cursor fährt über die Hintergrundbilder, und jedes erscheint hinter dem Screenshot, bis ein Klick eins auswählt. Die Ecken werden rund, ein Schatten kommt dazu, und der Cursor hält auf Copy an.",
+			"caption": "Zeig auf ein Hintergrundbild, um es auszuprobieren. Mit einem Klick nimmst du es."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "So machst du es",
+				"body": [
+					{
+						"steps": [
+							"Mach mit deinem Tastenkürzel und `⌘C` einen Screenshot.",
+							"Klicke auf der Karte in der Ecke auf **Bearbeiten**.",
+							"Öffne „Hintergrund“, dann „Hintergrundbild“, und fahr mit dem Cursor über die Kacheln.",
+							"Klicke auf das Bild, das dir gefällt, und zieh dann an „Rundung“ und „Schatten“.",
+							"Drücke `⌘C` zum Kopieren oder `⌘S` zum Speichern auf dem Schreibtisch."
+						]
+					},
+					{
+						"list": [
+							"**Ein altes Bild geht auch.** Zieh ein PNG auf Grips Symbol in der Menüleiste oder im Dock.",
+							"**Wähle die Form für den Feed.** 16:9, 4:5, 1:1, 9:16 oder eigene Zahlen. „Automatisch“ und 16:9 zeigen einen breiten Screenshot ganz, mit dem Hintergrundbild drumherum. Bei 4:5, 1:1 und 9:16 füllt er die Höhe, und links und rechts fällt etwas weg. Soll er dort ganz zu sehen sein, klicke auf „Zuschneiden“, wähle die Form und dann „Einpassen“. Dafür wird er kleiner.",
+							"**Du kannst den Look als Preset speichern.** Der nächste Screenshot bekommt ihn mit einem Klick.",
+							"**Was du gezeichnet hast, sitzt noch nicht fest.** Ein Pfeil, den du vor dem Kopieren gezeichnet hast, ist auch hier noch ein Pfeil. Bieg ihn oder zieh ein Rechteck woandershin."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Wo das hilft",
+				"body": [
+					{
+						"list": [
+							"[**Solo-Gründung**](for/founders). Der Post zum Launch ist geschrieben, in einer Minute geht er raus, und das Bild ist ein nacktes Fenster. Du gibst ihm ein Hintergrundbild und einen Schatten, kopierst es und klickst auf „Posten“.",
+							"[**Design**](for/designers). Jemand schickt dir ein PNG der neuen Registrierungsseite. Du ziehst es auf Grip und fährst mit dem Cursor über zehn Hintergrundbilder, und das Bild ändert sich unter deiner Hand. Ausgewählt ist erst etwas, wenn du klickst.",
+							"[**Softwareentwicklung**](for/developers). Das Bild für die README ist fertig, und erst jetzt siehst du, dass dein Pfeil die Versionsnummer verdeckt. Du schubst den Pfeil zur Seite und kopierst noch einmal. Die App musst du dafür nicht wieder in diesen Zustand bringen.",
+							"[**Videoproduktion**](for/creators). Der Feed will 4:5, und dein Screenshot ist so breit wie dein Bildschirm. Klicke auf „Zuschneiden“, wähle 4:5 und „Füllen“ und zieh den Ausschnitt auf den Teil, um den es geht."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Was dahintersteckt",
+				"body": [
+					"Ein Screenshot öffnet sich im selben Editor wie ein Video, und zwar als Video, das sich nie bewegt. Die Timeline fehlt, und zwei Tabs bleiben übrig: „Presets“ und „Hintergrund“. Derselbe Code legt ein Hintergrundbild hinter eine Aufnahme und hinter dein Bild, also können der Post und das Video zum Launch zusammenpassen.",
+					"Es gibt [166 Hintergrundbilder](wallpapers), und keins davon ist eine Bilddatei. Der Grafikchip deines Macs zeichnet jedes in der Größe, die du brauchst, deshalb ist es hinter einem ganzen 5K-Bildschirm so scharf wie hinter einem winzigen Dialog. Ein Verlauf, eine einfache Farbe oder ein eigenes Bild geht auch.",
+					"Dein Screenshot wird nicht verkleinert, damit er passt. Das Bild wächst um ihn herum, und die fertige Größe siehst du über der Vorschau. Eine Grenze gibt es: 8000 Pixel an der langen Seite. Wenn du einem riesigen Bildschirm viel Rand gibst, wird ab dort das ganze Bild kleiner.",
+					"Wählst du ein Hintergrundbild, solange es noch keinen Rand gibt, fügt Grip einen hinzu, sonst würdest du das Hintergrundbild nie sehen. Ein einziges „Rückgängig“ nimmt beides zurück.",
+					"Klicke morgen beim selben Screenshot auf „Bearbeiten“, und du bekommst dasselbe Projekt mit allem, was du daran gemacht hast. Würde jeder Klick ein neues anlegen, sähe es aus, als wären deine Änderungen weg.",
+					"Grip liest hier PNG-Dateien und schreibt PNG-Dateien, sonst nichts. Einen Link zum Teilen gibt es für ein Bild auch nicht. Du kopierst es oder speicherst es."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kann ich ein JPEG öffnen?",
+				"answer": "Nein, nur ein PNG. Öffne das JPEG in der App „Vorschau“, exportiere es als PNG und zieh das auf Grip."
+			},
+			{
+				"question": "Wo liegt das bearbeitete Bild?",
+				"answer": "Als Projekt im Ordner „Grip“ unter „Filme“, auf deinem Mac. In der Menüleiste findest du es auch unter „Zuletzt“."
+			},
+			{
+				"question": "Setzt Grip sein Logo auf das Bild?",
+				"answer": "Nein. Es gibt kein Wasserzeichen, und Grip ist auch für die Arbeit kostenlos."
+			},
+			{
+				"question": "Kann ich es in einen Laptop-Rahmen setzen?",
+				"answer": "Ja. Im selben Tab gibt es ein MacBook, ein iPhone und ein iPad. Mehr dazu steht unter [Geräterahmen](features/device-frames)."
+			},
+			{
+				"question": "Worauf läuft Grip?",
+				"answer": "Auf Macs mit Apple-Chip ab macOS 15."
+			}
+		],
+		"related": ["guides/how-to-add-a-background-to-a-screenshot-on-mac", "use/post-your-progress", "guides/mac-screenshot-apps"],
+		"audiences": ["founders", "designers", "developers", "creators"]
+	},
+	"result-card": {
+		"title": "Eine Karte nach jeder Aufnahme: Kopieren, GIF, Link, Bearbeiten",
+		"metaTitle": "Bildschirmaufnahme kopieren, als GIF oder als Link",
+		"description": "Kopiere eine Bildschirmaufnahme am Mac oder mach ein GIF oder einen Link daraus, alles auf einer kleinen Karte. „Zuletzt“ öffnet die letzte noch einmal.",
+		"lede": "Wenn du in Grip eine Aufnahme stoppst, geht kein Editor auf. In der Ecke erscheint eine kleine Karte mit vier Buttons: „Kopieren“, „GIF“, „Link“ und „Bearbeiten“. Klicke auf „Kopieren“, füg das Video ein, wo du es brauchst, und fertig. Lässt du die Karte links liegen, verschwindet sie nach 4 Sekunden. Die Aufnahme wartet in der Menüleiste unter „Zuletzt“.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "take",
+			"alt": "Ein Screenshot wird kopiert, und auf einer Karte in der Ecke steht Copied to clipboard, mit dem Button Save to Desktop. Dann wird dieselbe Stelle aufgenommen, und eine zweite Karte zeigt die Aufnahme, 7 Sekunden lang, mit Copy, GIF, Link und Edit über dem Bild.",
+			"caption": "Eine Karte nach dem Bild und noch eine nach dem Video."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "So benutzt du die Karte",
+				"body": [
+					{
+						"steps": [
+							"Drücke dein Tastenkürzel, um die Aufnahme zu stoppen.",
+							"Fahr mit der Maus auf die Karte. Die Buttons erscheinen über dem Bild.",
+							"Klicke auf **Kopieren**, **GIF** oder **Link**.",
+							"Warte auf das Häkchen und füg es dann ein."
+						]
+					},
+					{
+						"list": [
+							"**Ein Screenshot ist schon kopiert.** Das hat `⌘C` erledigt. Auf seiner Karte stehen „Auf den Schreibtisch“ und, falls er [einen Hintergrund](features/screenshot-editor) braucht, „Bearbeiten“.",
+							"**Die Vorschau ist eine Datei.** Zieh sie in eine andere App und lass sie dort los. Bei einer Aufnahme klickst du erst auf „Kopieren“ oder „GIF“, denn vorher gibt es die Datei noch nicht.",
+							"**Die Karte bleibt, solange deine Maus darauf ist,** und auch, solange sie etwas erstellt. Schließt du sie vorher, macht Grip weiter und sagt dir, wenn das Video in der Zwischenablage liegt.",
+							"**Zu spät?** Mach in der Menüleiste einen Rechtsklick auf Grip und öffne „Zuletzt“. Klicke auf eine Aufnahme, und ihre Karte ist wieder da."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Wo das hilft",
+				"body": [
+					{
+						"list": [
+							"[**Supportteams**](for/support). Im Chat wartet noch jemand und findet den Export immer noch nicht. Du nimmst den Weg dorthin einmal auf, klickst auf „Kopieren“ und fügst ein MP4 unter 20 MB ein, bevor die nächste Nachricht kommt.",
+							"[**Softwareentwicklung**](for/developers). Das Issue muss das Flackern zeigen, und ein GIF läuft direkt auf der Seite. Du klickst auf „GIF“ und fügst eine Datei unter 10 MB ein, ohne Konverter dazwischen.",
+							"[**Remote-Teams**](for/remote-teams). Der Upload braucht noch eine Minute, und der Link liegt schon in deiner Zwischenablage. Du schickst die Nachricht jetzt, solange du noch weißt, worum es ging.",
+							"[**Tests und QA**](for/qa). „Hast du die von gestern noch?“ Öffne „Zuletzt“ und schau unter „Gestern“. Es ist die dritte Miniatur, die mit dem kaputten Header.",
+							"[**Coden mit Agenten**](for/agents). Dein Agent will eine Datei, und du hast ein Bild in der Zwischenablage. Zieh die Vorschau von der Karte ins Fenster des Agenten. Dein Schreibtisch bleibt so leer, wie er war."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Was dahintersteckt",
+				"body": [
+					"Jeder Button hat genau eine Einstellung, und die haben wir für dich ausgesucht. „Kopieren“ macht ein MP4 in 1080p, das [unter 20 MB bleiben](features/file-size) muss. Eine Aufnahme von zweieinhalb Minuten passt in dieser Größe noch hinein. Danach wird das Bild kleiner, und irgendwo jenseits von elf Minuten sagt dir Grip, dass die Aufnahme zu lang ist.",
+					"[Ein GIF](features/gif-export) hat 720p und 15 Bilder pro Sekunde. Wird es größer als 10 MB, macht Grip das Bild kleiner und versucht es noch einmal. Wenn du die Zahlen selbst bestimmen willst, klicke auf „Bearbeiten“.",
+					"Bei „Link“ erstellt Grip erst das Video und holt dann die Adresse, noch bevor es etwas hochlädt. So kannst du den Link schon einfügen, während der Upload läuft. Teilen fühlt sich langsam an, wenn man dasitzt und auf einen Fortschrittsbalken schaut.",
+					"Früher blieb die Karte, bis du sie geschlossen hast. Sie lag nach jeder Aufnahme mitten auf deiner Arbeit, also geht sie jetzt von selbst.",
+					"„Zuletzt“ zeigt deine letzten hundert Screenshots und Aufnahmen und deine Projekte, nach Tagen sortiert, wie du es aus dem Finder kennst. In der ersten Version waren es fünf, und am Nachmittag waren die Aufnahmen vom Morgen weg. Fällt ein Screenshot hinten herunter, löscht Grip seine eigene Kopie. Was du auf dem Schreibtisch gespeichert hast, bleibt, und jede Aufnahme auch."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Was füge ich da ein, ein Video oder ein Bild davon?",
+				"answer": "Das Video. „Kopieren“ legt eine echte MP4-Datei in die Zwischenablage, du fügst sie also in einen Chat oder eine E-Mail ein wie jede andere Datei."
+			},
+			{
+				"question": "Wo sind meine Aufnahmen?",
+				"answer": "Im Ordner „Grip“ unter „Filme“, auf deinem Mac. Grip löscht sie nicht, also wirf weg, was du nicht mehr brauchst."
+			},
+			{
+				"question": "Brauche ich ein Konto?",
+				"answer": "Nur für „Link“. Du meldest dich einmal an, und wer zuschaut, braucht keins. Links halten 90 Tage, und [diese Seite](features/share-links) nennt die Limits."
+			},
+			{
+				"question": "Worauf läuft Grip?",
+				"answer": "Auf Macs mit Apple-Chip ab macOS 15. Grip ist kostenlos, auch für die Arbeit."
+			}
+		],
+		"related": ["use/answer-a-ticket", "guides/slack-video-size", "guides/how-to-change-where-screenshots-save-on-mac"],
+		"audiences": ["support", "developers", "remote-teams", "qa", "agents"]
+	}
+}

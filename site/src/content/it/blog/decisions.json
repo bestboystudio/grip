@@ -1,0 +1,297 @@
+{
+	"why-auto-zoom-is-off": {
+		"title": "Perché lo zoom automatico è spento finché non lo chiedi",
+		"metaTitle": "Perché lo zoom automatico è spento di default",
+		"description": "In Grip lo zoom automatico era attivo da subito, e in più della metà delle registrazioni è stato poi disattivato. Cosa non andava, e cosa abbiamo cambiato.",
+		"lede": "Ti registri mentre compili un modulo, premi play, e l’inquadratura piomba sul pulsante Salva. Non l’avevi chiesto. Nei suoi primi due mesi, Grip lo faceva a ogni nuova registrazione. Poi abbiamo guardato quante volte lo zoom automatico era stato disattivato. Era successo in più della metà delle registrazioni su cui aveva lavorato.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "auto-zoom",
+			"alt": "Un calendario settimanale su un wallpaper. Si trascina per creare un nuovo evento, e l’inquadratura si avvicina e resta ferma mentre si scrive il titolo Design review. Si sposta una volta sugli invitati e sui colori, poi si allarga su tutta la settimana.",
+			"caption": "Dalle note di versione del 1° dicembre, otto giorni prima che lo spegnessimo."
+		},
+		"sections": [
+			{
+				"id": "on",
+				"title": "Acceso per tutti",
+				"body": [
+					"Lo [zoom automatico](features/auto-zoom) c’era già nella prima versione, il 5 ottobre 2026. Grip tiene accanto al video un elenco dei tuoi clic e dei tasti che premi, e a registrazione finita trasforma quell’elenco in zoom. Non dovevi nemmeno saperlo. Cliccavi, e il video si avvicinava.",
+					"Tre giorni dopo, con la versione 0.7, in Impostazioni è arrivato un interruttore, e noi l’abbiamo lasciato acceso. La settimana dopo, il conto alla rovescia prima di una registrazione diceva se era attivo, e `Z` lo disattivava lì per lì. Per le registrazioni già fatte, l’editor aveva un interruttore fin dall’inizio."
+				]
+			},
+			{
+				"id": "wrong",
+				"title": "Cosa sbagliavano gli zoom",
+				"body": [
+					"“Più della metà” non dice perché. Allora ecco cosa abbiamo misurato negli zoom stessi:",
+					{
+						"list": [
+							"**Se ne andavano troppo presto.** Quattro su dieci finivano entro 2,6 secondi. L’inquadratura si avvicinava e tornava indietro prima che si leggesse quello per cui era andata lì.",
+							"**Tornavano.** Uno su cinque si avvicinava di nuovo allo stesso punto, meno di sei secondi dopo averlo lasciato.",
+							"**Si avvicinavano troppo.** Uno schermo da 27 pollici arrivava a 2.65×. A quel punto di schermo ne vedi così poco che in qualche secondo il cursore è già fuori, e l’inquadratura deve allargarsi. In un tratto di lavoro di 31 secondi, così da vicino lo zoom resisteva 7 secondi. Alla distanza che usiamo ora ne resiste 27.",
+							"**Zoomavano su testo che si leggeva già.** In un terzo delle registrazioni l’inquadratura si muoveva per un testo che era abbastanza grande fin dall’inizio."
+						]
+					},
+					"E questo dopo che avevamo già provato a calmarlo. La nota della versione 0.51, del 1° dicembre, comincia con “Zoom più calmi”. È la versione della clip qui sopra. Ormai uno zoom stava fermo e non ondeggiava più dietro al cursore. Un clic singolo non muoveva più l’inquadratura, ma così non si capiva su cosa era caduto, e allora gli abbiamo dato [una piccola lente](features/glass-loupe) di vetro, rotonda.",
+					"Nove su dieci di quelle lenti restavano su un secondo e mezzo o meno. Tra uno zoom e l’altro, sembrava che qualcosa lampeggiasse sullo schermo. E chi registrava continuava a disattivare lo zoom automatico."
+				]
+			},
+			{
+				"id": "off",
+				"title": "Spento dal 9 dicembre",
+				"body": [
+					"Otto giorni dopo è arrivata la versione 0.54. Anche la sua nota dice “Zoom più calmi”, ma più in basso. La prima riga è “Spento finché non lo attivi”. Una nuova registrazione si vede come l’hai fatta.",
+					"Nel nostro codice, il commento accanto all’interruttore la mette così: “un’inquadratura che si muove da sola è una scelta di chi registra, e un video senza regista si vede com’è stato registrato”. Se prima di quel giorno in Impostazioni avevi lo zoom automatico attivo, è rimasto attivo.",
+					"Sono cambiati anche gli zoom. Durano almeno 2,5 secondi. Uno schermo da 27 pollici arriva a 1.65×, e quando il testo si legge bene senza zoom, l’inquadratura resta larga. La lente sui clic singoli non c’è più, a meno che tu non scelga uno stile che la usa.",
+					"Puoi anche dire quanto si avvicina. Con uno slider dovremmo chiederti quanto deve essere grande il testo in pixel, e se 16 è meglio di 20. Non lo sa nessuno. Quindi le scelte si chiamano “Leggera”, “Bilanciata” e “Forte”. Si parte da “Leggera”, quella che si muove meno."
+				]
+			},
+			{
+				"id": "clicks",
+				"title": "I tuoi clic mentre è spento",
+				"body": [
+					"Grip se li segna comunque. Gli [effetti clic](features/click-effects) si vedono lo stesso, e l’elenco resta nel progetto.",
+					"Quindi puoi cambiare idea a registrazione finita. Apri la scheda Zoom nell’editor e attiva **Zoom su clic e scrittura**. Grip prepara gli zoom dai clic che hai già fatto, e non devi registrare niente di nuovo. Oppure lascialo spento e premi `Z` nell’unico momento che ha bisogno di uno zoom."
+				]
+			},
+			{
+				"id": "cost",
+				"title": "Il rovescio della medaglia",
+				"body": [
+					"Il tuo primo video è più spoglio di una volta. Registra uno schermo da 27 pollici, manda il video sul telefono di qualcuno, e il testo è minuscolo. Grip lo lascia così finché non gli dici altro.",
+					"Può anche sfuggirti tutta la funzione. Il conto alla rovescia dice “Senza zoom automatico”, con accanto il tasto `Z`, e l’interruttore in Impostazioni ha una piccola anteprima. Più o meno è tutto qui.",
+					"Abbiamo dovuto cambiare anche il README. Diceva che una registrazione di Grip esce con gli zoom già dentro. Quel giorno abbiamo tolto gli zoom dalla frase."
+				]
+			}
+		],
+		"related": [
+			"features/auto-zoom",
+			"guides/mac-screen-recorders-with-auto-zoom",
+			"use/show-your-clicks"
+		]
+	},
+	"why-the-cursor-is-not-in-the-video": {
+		"title": "Perché il cursore non è nella tua registrazione",
+		"description": "Grip registra lo schermo senza cursore e lo disegna dopo. Così un elenco di posizioni del mouse diventa un cursore fluido, da ingrandire o nascondere.",
+		"lede": "Nel Finder, clicca con il tasto destro su una registrazione di Grip, scegli “Mostra contenuto pacchetto” e riproduci il video grezzo che c’è dentro. I pulsanti si illuminano, i menu si aprono, e non si vede chi lo fa. Il cursore non c’è. Lo lasciamo fuori apposta, e lo ridisegniamo dopo, da un elenco di dov’era il tuo mouse.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Una pagina di deploy. Il cursore scivola fino al pulsante Deploy e diventa una mano mentre preme. A quel punto l’inquadratura è vicina, e segue il cursore fino allo stato della build, che passa da Building a Ready.",
+			"caption": "Nella registrazione grezza il cursore non c’è. Questo l’abbiamo disegnato dopo."
+		},
+		"sections": [
+			{
+				"id": "baked-in",
+				"title": "Il guaio di un cursore nell’immagine",
+				"body": [
+					"Metti che stai spiegando una riga di testo, e la freccia ci è parcheggiata sopra. Se il cursore è stato registrato insieme allo schermo, resta così. Non puoi spostarlo dalla parola, perché sotto non è stato registrato niente. Non puoi nemmeno ingrandirlo. E se noi ne disegnassimo sopra uno più bello, ne vedresti due.",
+					"Per questo Grip ne fa a meno fin dall’inizio. La riga che spegne il cursore è già nella prima versione del codice, del 5 ottobre 2026. La nota che la spiega dice “l’editor ridisegna il cursore dagli eventi”."
+				]
+			},
+			{
+				"id": "list",
+				"title": "Cosa si segna Grip al suo posto",
+				"body": [
+					"Accanto al video c’è un file di testo che si chiama `events.jsonl`. Quando il mouse si muove, preme, lascia o scorre, nel file arriva una riga con il momento e il punto sullo schermo. L’orologio è lo stesso del video.",
+					"Grip tiene d’occhio anche la forma. Quando la freccia diventa una mano sopra un link, salva un’immagine della mano e segna quando è comparsa. Lo controlla anche mentre il mouse è fermo, circa 30 volte al secondo. Altrimenti cliccheresti un link, si aprirebbe la pagina dopo, e nel video ci sarebbe ancora una mano senza niente da premere."
+				]
+			},
+			{
+				"id": "smooth",
+				"title": "Da un elenco tremolante a una linea fluida",
+				"body": [
+					"Se disegnassimo l’elenco così com’è, rivedresti la tua mano, tremolio compreso. Quindi Grip legge la posizione 120 volte per ogni secondo di video, e fa la media di ogni punto con quelli appena prima e appena dopo. Può guardare avanti perché la registrazione è già finita. È anche per questo che il cursore fluido non resta indietro rispetto a quello vero.",
+					"La media, però, taglia gli angoli. Corri verso un pulsante, clicchi, torni indietro, e la linea fluida gira prima di arrivarci. Allora ogni clic la inchioda. Nel momento in cui hai cliccato, il cursore è esattamente dov’era il tuo, e la linea si piega verso quel punto da 0,3 secondi di distanza al massimo.",
+					"Per trascinare serve una regola a parte. Abbiamo un test che scarabocchia con il pulsante premuto, su e giù quattro volte al secondo. Con la sola media, quello scarabocchio si appiattirebbe di circa 100 pixel. In un’app di disegno vedresti la linea comparire da una parte e il cursore galleggiare da un’altra. Mentre trascini, Grip torna al tuo percorso reale, e quando lasci rientra piano in quello fluido. Una mano che trema e basta durante un clic non conta come trascinamento.",
+					"Poi ci sono i tagli. Togli dieci secondi, e il tuo mouse è di colpo da un’altra parte. Il cursore ci arriva in 0,4 secondi, così non sparisce da un lato per spuntare dall’altro."
+				]
+			},
+			{
+				"id": "later",
+				"title": "Cosa puoi ancora cambiare",
+				"body": [
+					"Parecchio, visto che si disegna per ultimo. Le dimensioni vanno dalla metà a 4×, e noi partiamo da 1.6×. Dopo un secondo e mezzo senza movimento svanisce. Puoi nasconderlo in una clip sola, o cambiarlo con un cerchio come la punta di un dito. Nella [pagina sul cursore](features/smooth-cursor) c’è tutto.",
+					"Niente di tutto questo tocca l’elenco. Se il mese prossimo rivuoi il tuo movimento reale, è ancora lì."
+				]
+			},
+			{
+				"id": "cost",
+				"title": "Il rovescio della medaglia",
+				"body": [
+					"Il video grezzo, da solo, non serve a molto. Se qualcuno vuole un file, esportane uno.",
+					"Poi Grip non può fare niente di tutto questo con un video di un’altra app. Lì il cursore fa parte dell’immagine, e l’elenco non c’è.",
+					"E la linea fluida non è quello che ha fatto la tua mano. Di solito è proprio il bello. Ma se registri un bug in come qualcosa segue il mouse, nella scheda Animazione imposta l’animazione del cursore su “Nessuna”. Così hai il tuo percorso, tentennamenti compresi.",
+					"Quando adesso il cursore ha qualcosa di strano, la colpa è nostra. A ottobre poteva uscire cinque volte troppo grande per un istante, proprio mentre cambiava forma. La freccia che ci dà macOS ha, in larghezza, cinque volte i pixel che occupa sullo schermo, e la mano ne ha tanti quanti ne occupa. La nostra [sfocatura di movimento](glossary/motion-blur) disegnava una delle due con la scala dell’altra. L’abbiamo corretto il 18 ottobre.",
+					"Da una cosa preferiremmo non dipendere. Per salvare la forma, Grip chiede a macOS un’immagine del cursore che si vede in quel momento. Apple ha segnato quella chiamata come superata, a favore del cursore che il sistema registra dentro il video. È l’unica cosa che non possiamo fare, e non c’è un altro modo pubblico per avere il cursore di un’altra app. Quindi usiamo ancora la vecchia chiamata."
+				]
+			}
+		],
+		"related": [
+			"features/smooth-cursor",
+			"features/click-effects",
+			"guides/how-to-make-the-cursor-bigger-in-a-recording",
+			"blog/one-time-map"
+		]
+	},
+	"why-we-left-the-compressor-out": {
+		"title": "Perché il compressore è rimasto fuori",
+		"description": "Abbiamo aggiunto a Grip un compressore per la voce, l’abbiamo provato su 30 registrazioni e tolto dopo cinque giorni. Cosa faceva al rumore, e cosa c’è ora.",
+		"lede": "La versione 0.16 è uscita il 19 ottobre, e la sua nota diceva che le parole dette piano si sentivano meglio. Era il lavoro di un compressore. Cinque giorni dopo l’abbiamo tolto. L’avevamo valutato su 30 registrazioni, insieme alla riduzione del rumore che gli stava davanti, e i due non facevano meglio del microfono grezzo.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "before",
+				"title": "Prima del compressore",
+				"body": [
+					"La prima versione di Grip faceva due cose alla tua voce. RNNoise, un piccolo strumento open source contro il rumore, lo abbassava. Poi tutta la traccia si alzava o si abbassava fino a un volume fisso.",
+					"Un giorno dopo la prima versione abbiamo dovuto metterci mano. Se il microfono aveva preso solo una stanza tranquilla e qualche clic del trackpad, Grip la scambiava per una voce bassissima e la alzava di 24 decibel, clic compresi. Da allora misura solo le parti in cui qualcuno parla.",
+					"Restavano le frasi dette piano. Quasi tutti, a fine frase, ci spegniamo un po’, e accanto alle parti forti quelle parole si sentivano a fatica. Di solito per questo si usa un compressore, quindi ne abbiamo fatto uno."
+				]
+			},
+			{
+				"id": "compressor",
+				"title": "Cosa fa un compressore",
+				"body": [
+					"Abbassa i momenti forti. Poi si rialza tutto per compensare, e così quelli piano finiscono più forti di prima.",
+					"Il nostro era impostato su 3 a 1: per ogni 3 decibel di voce oltre la soglia, ne usciva 1. Mentre parlavi toglieva circa 6 decibel, e il decimo più silenzioso di un discorso saliva di circa 4. L’avevamo regolato su registrazioni fatte con microfoni veri, di portatili e USB. Sulla carta faceva il suo lavoro."
+				]
+			},
+			{
+				"id": "test",
+				"title": "Il test",
+				"body": [
+					"Poi abbiamo controllato se la voce ci guadagnava davvero. Abbiamo preso 12 registrazioni vere, più 18 con dentro il rumore vero di tastiere e ventole, e abbiamo dato i voti in tre modi:",
+					{
+						"list": [
+							"**DNSMOS** prova a indovinare che voto darebbe al suono una persona che ascolta.",
+							"**PESQ** lo confronta con una registrazione pulita dello stesso discorso.",
+							"**STOI** stima quanto del discorso si capisce ancora."
+						]
+					},
+					"RNNoise e il compressore, insieme, non prendevano un voto migliore del microfono lasciato com’era.",
+					"Il guaio è la seconda metà, quella in cui si rialza tutto. Di quel tutto fa parte anche la stanza. RNNoise aveva appena abbassato la ventola, e il compressore ne riportava su quello che restava, proprio sotto la voce. E rendeva più taglienti anche le S."
+				]
+			},
+			{
+				"id": "now",
+				"title": "Cosa succede ora alla tua voce",
+				"body": [
+					"Già che c’eravamo, abbiamo sostituito anche RNNoise. Dalla versione 0.24, del 24 ottobre, l’ordine è questo:",
+					{
+						"steps": [
+							"DeepFilterNet3, un altro modello contro il rumore, lo abbassa di 30 decibel al massimo.",
+							"Un filtro toglie il rimbombo sotto gli 80 Hz.",
+							"Un [de-esser](glossary/de-esser) smorza le S troppo dure.",
+							"Un livellatore lento avvicina le frasi dette piano al tuo volume di sempre.",
+							"La voce si porta a -14 [LUFS](glossary/lufs), come nei video online, e un [limiter](glossary/limiter) fa in modo che i momenti forti non distorcano."
+						]
+					},
+					"Il livellatore fa il vecchio lavoro del compressore, ma con molta meno fretta. Il compressore reagiva entro 5 millesimi di secondo. Il livellatore si regola sull’ultimo secondo e mezzo di parlato, e non sposta mai la tua voce di più di 6 decibel. Quando smetti di parlare resta dov’era, così nelle pause non tira su la stanza.",
+					"Per farlo deve sapere quando hai smesso. Tutti e due gli strumenti contro il rumore hanno un’opinione su cosa sia voce, e tutti e due ci cascavano con la tastiera. Quindi quel lavoro l’abbiamo dato a un modello a parte, Silero, che sta lì ad ascoltare se c’è una voce e non fa altro."
+				]
+			},
+			{
+				"id": "more",
+				"title": "Perché si ferma a 30 decibel",
+				"body": [
+					"Abbiamo provato a togliere più rumore. I voti non salivano, e le parole si capivano peggio. Abbiamo provato anche a scegliere l’intensità per ogni registrazione, a seconda del rumore. Non andava meglio che con lo stesso limite per tutte, quindi il limite è lo stesso per tutte."
+				]
+			},
+			{
+				"id": "cost",
+				"title": "Il rovescio della medaglia",
+				"body": [
+					"Per via di quel limite, un po’ della tua stanza potresti sentirla ancora.",
+					"E non succede più in tempo reale. I vecchi passaggi lavoravano mentre il video andava. Quelli nuovi lavorano una volta, dopo la registrazione, sul tuo Mac. Se apri l’editor prima che abbiano finito, all’inizio senti il microfono grezzo.",
+					"E magari a te un compressore piace. Il suono di una voce alla radio viene in buona parte da lì, e quello Grip non te lo può dare. Nella scheda Audio c’è un interruttore solo, **Migliora la voce**, senza nessuno slider dietro. Disattivalo, esporta, e il compressore aggiungilo in un editor audio.",
+					"La nota della 0.24 dice “Voce più chiara”. Che il compressore non c’era più, lì non l’abbiamo scritto."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/lufs",
+			"guides/how-to-remove-background-noise-on-mac"
+		]
+	},
+	"small-models-make-the-same-video": {
+		"title": "Come un modello piccolo fa lo stesso video",
+		"description": "Cosa abbiamo imparato facendo strumenti MCP per modelli piccoli: Grip trova gli “ehm” e controlla gli zoom, e l’agente deve solo dire cosa vuole.",
+		"lede": "Chiedi a un agente di togliere un solo “ehm”. Gli servono il secondo in cui la parola comincia, quello in cui finisce, e un’idea di quanto silenzio deve andarsene con lei. Se sbaglia di poco, sparisce anche metà della parola dopo. Nella prima versione degli strumenti di Grip per gli agenti, il problema era del modello. Un giorno dopo era nostro.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "In un terminale qualcuno chiede a un agente di tagliare gli intercalari da un progetto di Grip, zoomare su un clic e attivare i sottotitoli. Nell’editor accanto i tagli e lo zoom arrivano sulla timeline, e poi parte il video finito.",
+			"caption": "A sinistra l’agente chiede, e a destra l’editor gli va dietro."
+		},
+		"sections": [
+			{
+				"id": "first",
+				"title": "La prima versione",
+				"body": [
+					"Il 3 novembre Grip ha avuto un [server MCP](glossary/mcp-server), che è il modo in cui l’app di un agente usa gli strumenti di un’altra app. Gli strumenti erano otto, e quello per montare conosceva sei tipi di modifica. Taglia da questo secondo a quello. Zooma da qui a lì. Cambia la parola 212 nei sottotitoli.",
+					"Facevano esattamente quello che gli dicevano, e non bastava. Se un taglio passava in mezzo a una parola, Grip lo faceva. Andava bene anche uno zoom che finiva prima che si riuscisse a leggere qualcosa. Accorgersene toccava al modello."
+				]
+			},
+			{
+				"id": "moved",
+				"title": "Cosa abbiamo spostato in Grip",
+				"body": [
+					"La versione 0.30 è uscita il giorno dopo. I nostri appunti di allora lo dicono in una riga: “il modello dice cosa vuole, il codice di Grip, che abbiamo già regolato, decide come”.",
+					{
+						"list": [
+							"**Intercalari.** Il modello chiede `cut_fillers`. Grip trova ogni “ehm” rimasto nel video e lo taglia, con la pausa che ha intorno. È lo stesso codice del pulsante nella scheda Trascrizione.",
+							"**Pause.** `shorten_pauses` porta a mezzo secondo ogni pausa che supera il secondo. Se lì dentro hai cliccato, scritto o fatto scorrere la pagina, la pausa resta, perché quella è la demo.",
+							"**Tagli.** Il modello può ancora tagliare da un secondo a un altro. Se un’estremità cade dentro una parola, si sposta sul bordo di quella parola.",
+							"**Sottotitoli.** Il modello consegna tutto il copione, e Grip lo allinea a quello che hai detto. Nessuno deve contare fino alla parola 212. Se ne combacia meno della metà, Grip si rifiuta e dice perché, per esempio “il copione combacia solo con 3 delle 51 parole dei sottotitoli, quindi non è quello che si dice lì”.",
+							"**Zoom.** Grip elenca ogni clic con il suo momento e il suo punto. Il modello può mirare al pulsante che hai premuto, e non deve indovinare dalla trascrizione dov’era."
+						]
+					},
+					"Due modelli che chiedono `cut_fillers` sulla stessa registrazione ricevono gli stessi tagli, perché non li ha fatti nessuno dei due."
+				]
+			},
+			{
+				"id": "problems",
+				"title": "Ogni risposta dice cosa ancora non va",
+				"body": [
+					"Dopo ogni giro di modifiche, Grip controlla il video e rimanda un elenco di problemi. Un movimento dell’inquadratura troppo breve, per esempio, “sembra un sussulto. Tienilo almeno 1 s”. Lì accanto c’è la chiamata che lo corregge, già compilata, e il modello deve solo rimandarla.",
+					"In quella chiamata abbiamo dovuto pensare perfino all’arrotondamento. Se andasse dalla parte sbagliata, il modello manderebbe la correzione, lo zoom sarebbe troppo corto di un centesimo di secondo, e arriverebbe di nuovo la stessa lamentela.",
+					"Il modello può anche chiedere qualsiasi fotogramma del video finito e guardarlo."
+				]
+			},
+			{
+				"id": "habits",
+				"title": "Cosa abbiamo scoperto sui modelli",
+				"body": [
+					"Quelli piccoli hanno le loro abitudini. Scrivono `null` per tutto quello che vogliono lasciare fuori, e mandano un elenco come un unico, lungo testo. Avremmo potuto rispondere con un errore. Grip legge tutte e due le cose come se fossero arrivate giuste.",
+					"Certe app per agenti non mostrano mai al modello le istruzioni che arrivano con un server. Quindi quello che un modello deve sapere di uno strumento è anche nella descrizione di quello strumento. Altre app passano i dati e perdono per strada il testo lì accanto, quindi ogni informazione sta in tutti e due.",
+					"E poi c’era `auto_zoom`. Una parola del modello, e Grip avrebbe messo tutti gli zoom sui clic. Ai modelli dicevamo perfino di cominciare da lì. Non l’hanno mai chiamato, quindi l’abbiamo tolto prima ancora che uscisse la 0.30."
+				]
+			},
+			{
+				"id": "cost",
+				"title": "Il rovescio della medaglia",
+				"body": [
+					"Ti tocca il nostro gusto. `shorten_pauses` lavora su tutto il video, e non distingue una pausa a effetto da una in cui hai perso il filo. Se ne vuoi tenere una, il modello deve tornare a tagliare al secondo.",
+					"Il tuo video, il modello lo deve comunque capire. Grip si accorge che uno zoom è troppo breve. Non si accorge che è sul pulsante sbagliato, o che i primi due minuti potrebbero sparire.",
+					"E non abbiamo un punteggio da mostrarti. Quello che cerchiamo è un modello piccolo che riceve la stessa breve richiesta di uno grande, esporta un video che in quell’elenco non ha problemi, e arriva vicino a quello del modello grande. Se vuoi sapere quanto vicino, dai al modello più piccolo che hai una registrazione a cui non tieni, e chiedigli di tagliare gli “ehm”."
+				]
+			}
+		],
+		"related": [
+			"agents",
+			"features/agent-editing",
+			"features/agent-demos",
+			"use/agent-edits-your-video"
+		]
+	}
+}

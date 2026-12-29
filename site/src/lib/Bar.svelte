@@ -2,16 +2,8 @@
 	import { asset } from '$app/paths';
 	import type { TransitionConfig } from 'svelte/transition';
 	import GitHubIcon from './GitHubIcon.svelte';
-	import {
-		APPS,
-		BESTBOY_URL,
-		DOWNLOAD_URL,
-		GITHUB_URL,
-		isExternal,
-		MENUS,
-		type Link,
-		type Menu,
-	} from './links';
+	import LanguageMenu from './LanguageMenu.svelte';
+	import { BESTBOY_URL, DOWNLOAD_URL, GITHUB_URL } from './links.ts';
 	import {
 		CLICK_GRACE_MS,
 		drop,
@@ -21,7 +13,13 @@
 		MOVE_MS,
 		REST_MS,
 		still,
-	} from './menu';
+	} from './menu.ts';
+	import { apps, families, isExternal, menus as bar, type Link, type Menu } from './nav.ts';
+	import { t } from './text.ts';
+
+	const APPS = $derived(apps());
+	const MENUS = $derived(bar());
+	const LINKS = $derived(families());
 
 	let open = $state<string | null>(null);
 	let moving = $state(false);
@@ -31,6 +29,7 @@
 	let menus = $state<HTMLElement>();
 	let brand = $state<HTMLElement>();
 	let sheet = $state<HTMLElement>();
+	let row = $state<HTMLElement>();
 	let size = $state<{ w: number; h: number; from: number }>();
 	const triggers: Record<string, HTMLButtonElement | undefined> = $state({});
 	const panes: Record<string, HTMLElement | undefined> = $state({});
@@ -166,8 +165,19 @@
 
 	const fold = (): void => sheet?.hidePopover();
 
-	const reloads = (link: Link): true | undefined =>
-		link.reload || isExternal(link) ? true : undefined;
+	const reloads = (link: Link): true | undefined => (isExternal(link) ? true : undefined);
+
+	// The links that do not fit wrap onto a line nobody sees, so they leave the keyboard's way too.
+	$effect(() => {
+		const list = row;
+		if (!list) return;
+		const seen = new ResizeObserver(() => {
+			const items = [...list.querySelectorAll('li')];
+			for (const item of items) item.inert = item.offsetTop > (items[0]?.offsetTop ?? 0);
+		});
+		seen.observe(list);
+		return () => seen.disconnect();
+	});
 </script>
 
 {#snippet chevron()}
@@ -178,6 +188,7 @@
 	<a
 		class={['item', { plain }]}
 		href={link.href}
+		hreflang={link.hreflang}
 		data-sveltekit-reload={reloads(link)}
 		aria-current={link.current ? 'true' : undefined}
 		onclick={close}
@@ -216,6 +227,22 @@
 	</div>
 {/snippet}
 
+{#snippet rows(links: readonly Link[])}
+	<ul>
+		{#each links as link (link.href)}
+			<li>
+				<a
+					class="row-link"
+					href={link.href}
+					hreflang={link.hreflang}
+					data-sveltekit-reload={reloads(link)}
+					onclick={fold}>{link.title}</a
+				>
+			</li>
+		{/each}
+	</ul>
+{/snippet}
+
 <header class="topbar" data-place="bar">
 	<div
 		class={['row', { moving }]}
@@ -243,7 +270,7 @@
 				type="button"
 				aria-expanded={open === APPS.id}
 				aria-controls="bar-{APPS.id}"
-				aria-label="Grip, switch app"
+				aria-label={t('bar.switch')}
 				onpointerenter={(event) => rest(APPS.id, event)}
 				onclick={() => toggle(APPS.id)}
 				onkeydown={(event) => nameKey(APPS.id, event)}
@@ -268,6 +295,11 @@
 				onfocusin={focused}
 				onfocusout={blurred}
 			>
+				<ul class="families" bind:this={row}>
+					{#each LINKS as link (link.href)}
+						<li><a class="link" href={link.href} hreflang={link.hreflang}>{link.title}</a></li>
+					{/each}
+				</ul>
 				<ul class="links">
 					{#each MENUS as menu (menu.id)}
 						<li>
@@ -291,7 +323,7 @@
 						</li>
 					{/each}
 					<li>
-						<a class="link" href={GITHUB_URL}><GitHubIcon size={15} />Source</a>
+						<a class="link" href={GITHUB_URL}><GitHubIcon size={15} /><span class="source">{t('bar.source')}</span></a>
 					</li>
 				</ul>
 				{#if open && open !== APPS.id}
@@ -299,41 +331,29 @@
 				{/if}
 			</div>
 			<span class="divider" aria-hidden="true"></span>
-			<a class="button primary small" href={DOWNLOAD_URL}>Download</a>
-			<button class="burger" type="button" popovertarget="bar-sheet" aria-label="Menu">
+			<div class="language"><LanguageMenu place="bar" /></div>
+			<a class="button primary small" href={DOWNLOAD_URL}>{t('bar.download')}</a>
+			<button class="burger" type="button" popovertarget="bar-sheet" aria-label={t('bar.menu')}>
 				<i></i>
 				<i></i>
 			</button>
 			<div id="bar-sheet" class="sheet" popover bind:this={sheet}>
+				<div class="sheet-group">
+					<LanguageMenu place="sheet" picked={fold} />
+				</div>
+				<div class="sheet-group">
+					{@render rows(LINKS)}
+				</div>
 				{#each MENUS as menu (menu.id)}
 					{#each menu.columns as column (column.label)}
 						<div class="sheet-group">
 							<p class="label">{column.label}</p>
-							<ul>
-								{#each column.links as link (link.href)}
-									<li>
-										<a
-											class="row-link"
-											href={link.href}
-											data-sveltekit-reload={reloads(link)}
-											onclick={fold}
-										>
-											{#if link.icon}
-												<img class="app-icon" src={link.icon} width="24" height="24" alt="" />
-											{/if}
-											<span class="item-title">
-												{link.title}
-												{#if link.tag}<span class="tag">{link.tag}</span>{/if}
-											</span>
-										</a>
-									</li>
-								{/each}
-							</ul>
+							{@render rows(column.links.filter(({ href }) => !LINKS.some((link) => link.href === href)))}
 						</div>
 					{/each}
 				{/each}
 				<div class="sheet-group">
-					<a class="row-link" href={GITHUB_URL} onclick={fold}><GitHubIcon size={15} />Source</a>
+					<a class="row-link" href={GITHUB_URL} onclick={fold}><GitHubIcon size={15} />{t('bar.source')}</a>
 				</div>
 			</div>
 		</nav>
@@ -444,18 +464,42 @@
 
 	.nav {
 		display: flex;
+		flex: 1;
 		align-items: center;
+		justify-content: flex-end;
 		gap: 12px;
+		min-width: 0;
+	}
+
+	.menus {
+		display: flex;
+		flex: 1;
+		gap: 2px;
+		min-width: 0;
 	}
 
 	ul {
 		list-style: none;
 	}
 
-	.links {
+	.links,
+	.families {
 		display: flex;
 		align-items: center;
 		gap: 2px;
+	}
+
+	/* The plain links take the room the menus leave, on the menus' side of it. The last ones that do not fit wrap onto
+	   a line that is cut off, whatever the language. Its edge leaves room for a focus ring. */
+	.families {
+		flex: 1;
+		flex-wrap: wrap;
+		gap: 4px 2px;
+		justify-content: flex-end;
+		height: 40px;
+		margin: -4px;
+		padding: 4px;
+		overflow: clip;
 	}
 
 	.link {
@@ -472,6 +516,7 @@
 		font-size: 14px;
 		font-weight: 500;
 		text-decoration: none;
+		white-space: nowrap;
 		cursor: pointer;
 		-webkit-user-select: none;
 		user-select: none;
@@ -807,11 +852,6 @@
 		background: var(--surface-hover);
 	}
 
-	.row-link .app-icon {
-		--s: 24px;
-		flex: none;
-	}
-
 	@media (hover: hover) and (pointer: fine) {
 		.link:hover {
 			color: var(--fg-default);
@@ -830,6 +870,21 @@
 		}
 	}
 
+	/* Narrower than the column, the words that say what a mark beside them says give their room to the links. */
+	@media (min-width: 860px) and (max-width: 1279px) {
+		.org {
+			display: none;
+		}
+
+		.source {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+	}
+
 	@media (max-width: 1023px) {
 		.row {
 			border-inline: 0;
@@ -843,7 +898,8 @@
 
 	@media (max-width: 859px) {
 		.menus,
-		.divider {
+		.divider,
+		.language {
 			display: none;
 		}
 

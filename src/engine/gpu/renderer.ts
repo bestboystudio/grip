@@ -530,13 +530,14 @@ export class Renderer {
     })
 
     // ponytail: the 4 newest clicks show at once; a storage buffer if rapid clicking needs more
-    const style = scene.clicks[0]?.style // one style per project
+    const { style, unit = 0 } = scene.clicks[0] ?? {} // one style and size per project
     if (style && style !== 'none' && CLICK_FX[style]) {
       scene.clicks.slice(-MAX_CLICKS).forEach((c, i) => {
         const [r, k] = CLICK_FX[style].at(c.age)
-        set(CLK + i, c.x, c.y, r * scene.unit, k)
+        set(CLK + i, c.x, c.y, r * unit, k)
       })
       u[FIN * 4 + 1] = CLICK_KIND[style]
+      u[FIN * 4 + 3] = unit
     }
 
     const cam = scene.camera

@@ -26,6 +26,7 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use dispatch2::DispatchQueue;
+use napi_derive::napi;
 use objc2::rc::{Retained, autoreleasepool};
 use objc2::{AllocAnyThread, ClassType, MainThreadMarker, msg_send};
 use objc2_app_kit::{NSBitmapImageFileType, NSBitmapImageRep, NSCursor};
@@ -353,6 +354,9 @@ unsafe extern "C" {
     fn AXIsProcessTrusted() -> u8;
 }
 
+/// The keyboard type of a US keyboard.
+const ANSI: u32 = 40;
+
 /// A keyboard layout ('uchr' data), copied out of TIS so any thread can use it.
 type Layout = Arc<[u32]>;
 
@@ -395,13 +399,27 @@ fn key_label(code: u16, flags: u64, kbd_type: u32, km: &Keymap) -> Option<String
 }
 
 /// Main thread only.
+fn read_layout(copy: unsafe extern "C" fn() -> Option<NonNull<CFType>>) -> Option<Layout> {
+    let source = unsafe { CFRetained::from_raw(copy()?) };
+    layout_of(&source)
+}
+
+/// Main thread only.
 fn refresh_keymap() {
-    let read = |copy: unsafe extern "C" fn() -> Option<NonNull<CFType>>| {
-        let source = unsafe { CFRetained::from_raw(copy()?) };
-        layout_of(&source)
-    };
-    let km = Keymap { typing: read(TISCopyCurrentKeyboardLayoutInputSource), shortcuts: read(TISCopyCurrentASCIICapableKeyboardLayoutInputSource) };
+    let km = Keymap { typing: read_layout(TISCopyCurrentKeyboardLayoutInputSource), shortcuts: read_layout(TISCopyCurrentASCIICapableKeyboardLayoutInputSource) };
     *lock(&KEYMAP) = km;
+}
+
+/// Whether any key types a Latin letter. macOS's own flag (kTISPropertyInputSourceIsASCIICapable) says no
+/// for some that do, Kabyle AZERTY among them.
+fn types_latin(layout: &[u32]) -> bool {
+    (0..0x32).any(|code| translate(layout, code, 0, ANSI).is_some_and(|s| matches!(s.as_bytes(), [b'a'..=b'z'])))
+}
+
+/// Whether the keyboard layout in use, as it is now, types Latin letters: AZERTY does, Greek and Korean do not.
+#[napi]
+pub fn latin_layout() -> bool {
+    read_layout(TISCopyCurrentKeyboardLayoutInputSource).is_none_or(|l| types_latin(&l))
 }
 
 unsafe extern "C-unwind" fn layout_changed(_: *mut CFNotificationCenter, _: *mut c_void, _: *const CFNotificationName, _: *const c_void, _: *const CFDictionary) {
@@ -547,7 +565,7 @@ fn spawn_tap(s: Arc<Shared>) -> Result<JoinHandle<()>, &'static str> {
             Err(REFUSED)
         }
         Err(mpsc::RecvTimeoutError::Timeout) => {
-            Err("Keystrokes and scrolling are not recorded: macOS did not start Grip's input listener in time.")
+            Err("Keystrokes and scrolling are not recorded: macOS did not start Grip’s input listener in time.")
         }
     }
 }
@@ -793,8 +811,6 @@ mod tests {
         static kTISPropertyInputSourceID: &'static CFString;
     }
 
-    const ANSI: u32 = 40;
-
     fn layout(id: &str) -> Layout {
         let key: &CFString = unsafe { kTISPropertyInputSourceID };
         let filter = CFDictionary::<CFString, CFString>::from_slices(&[key], &[&CFString::from_str(id)]);
@@ -860,6 +876,10 @@ mod tests {
         let dq = Keymap { typing: Some(dq.clone()), shortcuts: Some(dq) };
         assert_eq!(label(&dq, 0x22, 0).as_deref(), Some("c"));
         assert_eq!(label(&dq, 0x22, CMD).as_deref(), Some("I"));
+        // Which layouts type Latin letters, whatever macOS's flag says of Kabyle.
+        for (id, latin) in [("Greek", false), ("Bulgarian", false), ("Ukrainian", false), ("2SetHangul", false), ("German", true), ("French", true), ("Dvorak", true), ("Kabyle-AZERTY", true)] {
+            assert_eq!(types_latin(&layout(&format!("com.apple.keylayout.{id}"))), latin, "{id}");
+        }
         // Layout-independent keys.
         for (code, key) in [(0x24, "↩"), (0x30, "⇥"), (0x33, "⌫"), (0x75, "⌦"), (0x35, "⎋"), (0x31, "Space"), (0x7B, "←"), (0x7E, "↑"), (0x7A, "F1"), (0x5A, "F20"), (0x74, "⇞"), (0x77, "↘")] {
             assert_eq!(label(&km(&ru), code, SHIFT).as_deref(), Some(key));

@@ -1,0 +1,165 @@
+{
+	"how-to-start-a-screen-recording-from-raycast": {
+		"title": "Como começar uma gravação de tela pelo Raycast",
+		"description": "Comece uma gravação de tela no Mac pelo Raycast, pelo app Atalhos ou por um script. Salve uma URL grip:// como quicklink e, se quiser, dê um atalho a ela.",
+		"lede": "Crie um quicklink no Raycast com `grip://record?mode=area` como link. Rode, e a camada do Grip se abre. Arraste sobre a área, aperte `↩︎`, e a gravação começa. Um segundo quicklink, com `grip://stop`, termina a gravação. São URLs comuns, então o app Atalhos ou um script abrem do mesmo jeito.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "O Mac já tem uma tecla para isso",
+				"body": [
+					"Se tudo o que você quer é um jeito rápido de começar, talvez nem precise do Raycast.",
+					{
+						"steps": [
+							"Aperte `⇧⌘5`.",
+							"Clique no botão da tela inteira, de uma janela ou de uma parte da tela.",
+							"Clique em **Gravar**. Se você escolheu uma janela, clique nela em vez disso.",
+							"Aperte `⌃⌘Esc` para parar."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Página da Apple sobre como gravar a tela" }
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Configure os quicklinks",
+				"body": [
+					"Para isso você precisa do Grip. Ele é grátis e funciona no macOS 15 ou mais recente, em um Mac com Apple Silicon.",
+					{
+						"steps": [
+							"No Raycast, rode **Create Quicklink**.",
+							"Dê o nome “Gravar área”, ponha `grip://record?mode=area` como link e salve.",
+							"Crie outro com o nome “Parar gravação” e com `grip://stop`.",
+							"Se você vai usar muito, dê a cada um [um alias ou um atalho](https://manual.raycast.com/command-aliases-and-hotkeys)."
+						]
+					},
+					{ "link": "https://manual.raycast.com/quicklinks", "text": "Página do Raycast sobre quicklinks" },
+					"Tem mais alguns [links `grip://`](features/automation) que dá para salvar:",
+					{
+						"table": {
+							"head": ["Link", "O que faz"],
+							"rows": [
+								["`grip://record?mode=area`", "Abre a camada do Grip, e você arrasta sobre uma área"],
+								["`grip://record?mode=window`", "Abre a camada para escolher uma janela"],
+								["`grip://record?mode=display`", "Abre a camada para escolher uma tela inteira"],
+								["`grip://record?mode=device`", "Abre a camada para um iPhone ou iPad no cabo"],
+								["`grip://record`", "Abre a camada como você usou da última vez"],
+								["`grip://stop`", "Termina a gravação"]
+							]
+						}
+					},
+					"Em um script, use `open`. Não tire as aspas, porque o shell tem ideias próprias sobre um ponto de interrogação.",
+					{ "code": "open \"grip://record?mode=window\"\nopen \"grip://stop\"" },
+					"O primeiro só leva você até a camada. A gravação começa quando você aperta `↩︎`, então um link em um site qualquer não consegue sair gravando a sua tela. Se o Grip não está aberto, o link abre o app."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Qual usar",
+				"body": [
+					"O Grip tem um atalho próprio. Ele abre a camada, e as mesmas teclas terminam a gravação. Se é só isso que você faz, esqueça os quicklinks.",
+					"Crie os quicklinks quando você quer uma tecla para uma janela e outra para uma área. Eles também vão bem em um plano de testes ou na wiki do time. “Clique aqui para gravar a janela” é mais fácil de seguir do que um parágrafo sobre modos.",
+					"E, se a ideia é não instalar mais nada, fique com o `⇧⌘5`."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Dá para pausar pelo Raycast?",
+				"answer": "Não dá, porque não tem link para isso. Aperte `⌥⇧⌘P` durante a gravação, e de novo para continuar. [Todas as teclas estão em uma página só](guides/grip-keyboard-shortcuts)."
+			},
+			{
+				"question": "O que acontece se eu rodar o link de gravar duas vezes?",
+				"answer": "A sua gravação continua. O Grip avisa que já está gravando e mostra os controles de novo."
+			},
+			{
+				"question": "Um script consegue gravar sem ninguém no Mac?",
+				"answer": "A sua tela, não, porque alguém tem que apertar `↩︎`. Com uma página da web é diferente. O Grip consegue abrir uma e [gravar sem ninguém por perto](guides/how-to-record-a-web-demo-from-the-terminal)."
+			}
+		],
+		"related": ["features/automation", "guides/grip-keyboard-shortcuts", "guides/how-to-record-a-web-demo-from-the-terminal"],
+		"audiences": ["developers"]
+	},
+	"how-to-record-a-web-demo-from-the-terminal": {
+		"title": "Como gravar uma demo web pelo terminal",
+		"description": "Grave uma demo do navegador pela linha de comando no Mac. Escreva os cliques em um arquivo JSON, rode um comando e receba um MP4 e um GIF do localhost.",
+		"lede": "Escreva a URL e os cliques em um arquivo JSON e rode `grip record_demo < demo.json`. O Grip abre a página fora da sua vista, leva um cursor pelos seus passos e salva um MP4 e um GIF. Você não precisa encostar no mouse. Quando a página mudar no mês que vem, rode o mesmo arquivo de novo.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Sem o Grip",
+				"body": [
+					"Para uma demo de que você precisa uma vez só, use o gravador do próprio Mac e faça os cliques à mão:",
+					{
+						"steps": [
+							"Aperte `⇧⌘5` e clique em **Gravar Parte Selecionada**.",
+							"Arraste a seleção em volta da página.",
+							"Clique em **Gravar** e vá clicando pela sua demo.",
+							"Aperte `⌃⌘Esc` para parar."
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Página da Apple sobre como gravar a tela" },
+					"Se você tem testes do Playwright para essa página, já está quase lá. O Playwright consegue [gravar um vídeo de cada teste](https://playwright.dev/docs/videos) com a opção `video` na configuração. Ela vem desativada até você definir um valor."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Com o comando grip",
+				"body": [
+					{
+						"steps": [
+							"Deixe o seu app rodando, no localhost, por exemplo.",
+							"Salve os passos como `demo.json`.",
+							"Rode as duas linhas que estão embaixo dele. O comando [já vem com o Grip](features/automation), e a primeira linha dá a ele um nome curto.",
+							"Assista ao MP4. O comando imprime onde ele está. É na Mesa, ou na última pasta para onde você exportou."
+						]
+					},
+					{
+						"code": "{\n  \"url\": \"http://localhost:3000/invoices\",\n  \"title\": \"Filter by customer\",\n  \"steps\": [\n    { \"click\": \"text=Filter\", \"say\": \"Open the filter\" },\n    { \"type\": \"Fernwood\", \"into\": \"#customer\" },\n    { \"press\": \"Enter\" },\n    { \"wait\": \"text=\\\"2 invoices\\\"\", \"say\": \"Only theirs are left\" }\n  ]\n}"
+					},
+					{ "code": "alias grip=/Applications/Grip.app/Contents/Resources/grip\ngrip record_demo < demo.json" },
+					{
+						"table": {
+							"head": ["Passo", "O que você dá a ele"],
+							"rows": [
+								["`click`, `hover`, `scroll`", "Um seletor CSS, ou um texto da página, como `text=Filter`"],
+								["`type`", "As palavras, com o campo em `into`"],
+								["`press`", "Uma tecla, como `Enter` ou `Meta+K`"],
+								["`wait`", "Uma coisa que tem que aparecer, ou um número de milissegundos"]
+							]
+						}
+					},
+					"Um arquivo aceita até 30 passos. Se um botão não aparece em 10 segundos, a demo para. Você fica sabendo qual foi o passo e por quê, e não sobra um vídeo pela metade para apagar.",
+					"Uma demo longa continua depois que o comando já respondeu. Isso acontece aos 45 segundos, com um `id`, o estado `running` e o código de saída 0. Pergunte de novo com `grip export_status` e o `id`, até ele dizer `done` ou `failed`. Em um script, escreva o caminho completo, porque um alias só funciona no seu próprio shell.",
+					"Você precisa de um Mac com Apple Silicon e do macOS 15 ou mais recente."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Quando o arquivo vale a pena",
+				"body": [
+					"Faça à mão se você nunca mais vai gravar isso. Escrever os passos demora mais do que clicar neles uma vez.",
+					"Escreva o arquivo quando o vídeo fica em um lugar que as pessoas não param de olhar, como um README ou a sua documentação. Guarde no repositório, ao lado do código. E nem é você quem precisa escrever. [O seu agente escreve](agents), e ele conhece os seletores."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Dá para gravar uma página que pede login?",
+				"answer": "Dá, mas toda demo começa sem login. Faça dele os seus primeiros passos e use uma conta de teste, porque a senha fica no arquivo para qualquer pessoa ler."
+			},
+			{
+				"question": "Dá para gravar a página no tamanho de um celular?",
+				"answer": "Dá. Adicione `\"width\": 390` e `\"height\": 844` ao lado da URL. Sem isso, a página fica com 1440 por 900."
+			},
+			{
+				"question": "Ainda dá para mudar o vídeo?",
+				"answer": "Dá. Cada demo também salva um projeto normal do Grip. Abra o projeto para cortar alguma coisa, adicionar um zoom ou [falar por cima](features/voiceover), já que a demo não tem som."
+			}
+		],
+		"related": ["features/automation", "agents/gemini-cli", "agents"],
+		"audiences": ["developers", "open-source-maintainers", "agents"]
+	}
+}

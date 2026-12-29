@@ -51,12 +51,12 @@ test('a GIF size limit lands close under the target, in few passes', () => {
 })
 
 test('hostile project names make safe, faithful file names', () => {
-  assert.equal(safeFileName('Demo #1 ✨ café'), 'Demo #1 ✨ café')
-  assert.equal(safeFileName('a/b:c'), 'a-b-c')
-  assert.equal(safeFileName('..hidden'), 'hidden')
-  assert.equal(safeFileName(' \u0000 '), '-')
-  assert.equal(safeFileName('   '), 'Untitled')
-  assert.ok(new TextEncoder().encode(safeFileName('✨'.repeat(200))).length <= 220)
+  assert.equal(safeFileName('Demo #1 ✨ café', 'Untitled'), 'Demo #1 ✨ café')
+  assert.equal(safeFileName('a/b:c', 'Untitled'), 'a-b-c')
+  assert.equal(safeFileName('..hidden', 'Untitled'), 'hidden')
+  assert.equal(safeFileName(' \u0000 ', 'Untitled'), '-')
+  assert.equal(safeFileName('   ', 'Без названия'), 'Без названия')
+  assert.ok(new TextEncoder().encode(safeFileName('✨'.repeat(200), 'Untitled')).length <= 220)
   const taken = new Set(['x.mp4', 'x 2.mp4'])
   assert.equal(uniqueName('x', 'mp4', (n) => taken.has(n)), 'x 3.mp4')
   assert.equal(uniqueName('x', 'gif', (n) => taken.has(n)), 'x.gif')

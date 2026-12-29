@@ -1,0 +1,512 @@
+{
+	"agents": {
+		"title": "Pro ty, kdo programují s agenty",
+		"description": "Screenshoty a nahrávání obrazovky na Macu pro programování s AI. Ukaž agentovi šipkou, co myslíš, a pak ho nech natočit demo toho, co udělal.",
+		"lede": "Agent posunul špatné tlačítko. Napíšeš „ne, to druhé“, tak posune i to druhé, a ty najednou popisuješ tlačítka jako notář parcelu. Ukaž mu obrazovku. Stiskni svou zkratku, tažením vyber oblast, natáhni šipku k tlačítku, stiskni `⌘C` a přes `⌘V` vlož obrázek do chatu. A až ohlásí, že má hotovo, ať natočí, co udělal.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Týdenní kalendář a na něm dvě šipky. Krátká červená ukazuje na událost Design review, dlouhá modrá obloukem mine Farmers market a končí u Launch day.",
+			"caption": "Vezmi dvě barvy a „červené přesuň, modré nech“ je celá zpráva."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Co mu ukázat a o co si říct",
+				"body": [
+					{
+						"list": [
+							"**Změnil něco jiného.** Stiskni `A` a [natáhni šipku](features/arrow) k tomu, co myslíš. [Celý postup](use/show-your-agent) má čtyři kroky.",
+							"**Dvě věci jsou špatně a jedna z nich počká.** Stiskni `R` a dej [obdélník](features/markup) kolem té, co spěchá. Pak stiskni `T` a připiš k ní „nejdřív tohle“.",
+							"**Na obrázku je zákazník.** Než ho zkopíruješ, [zakryj jméno](features/pixelate) klávesou `B`, protože co vložíš, to dostane i model. Heslo do výběru vůbec neber.",
+							"**Hlásí, že má hotovo.** Řekni si o video. Agent změnu ve tvojí webové aplikaci prokliká a [klip dá do pull requestu](use/pull-request-demo).",
+							"**Tým ten klip okomentoval.** Agent umí [přečíst komentáře, opravit stránku a odepsat](use/agent-answers-comments). Jen ať ti odpovědi nejdřív ukáže.",
+							"**Nahrávka je tvoje a je moc dlouhá.** Řekni agentovi, [co vystřihnout](use/agent-edits-your-video), a dívej se, jak střihy naskakují v otevřeném editoru."
+						]
+					}
+				]
+			},
+			{
+				"id": "words",
+				"title": "Co napsat pod obrázek",
+				"body": [
+					"Šipka řekne kde. Co s tím, to musíš říct ty. „Tohle udělej modře“ stačí, protože agent vidí, které myslíš. U „oprav to“ hádá, co ti vadí.",
+					"Nech kolem toho místa kus stránky. Podle nadpisu nebo názvu pole ho agent najde ve tvém kódu.",
+					"Když jde o nabídku, která zmizí, jakmile klikneš jinam, nejdřív ji otevři a zkratku stiskni až pak. Obrazovka se zmrazí [i s otevřenou nabídkou](guides/how-to-screenshot-an-open-menu-on-mac).",
+					"Chybovou hlášku, která jde zkopírovat, vlož jako text, a celou. Obrázek si nech na to, co zkopírovat nejde."
+				]
+			},
+			{
+				"id": "film",
+				"title": "Když kameru drží agent",
+				"body": [
+					"Grip je [MCP server](glossary/mcp-server), takže ho agent používá stejně jako svoje ostatní nástroje. Do [Claude Code](agents/claude-code) ho přidáš jedním řádkem:",
+					{
+						"code": "claude mcp add --scope user grip -- /Applications/Grip.app/Contents/Resources/grip-mcp"
+					},
+					"Podobný řádek má i [Codex](agents/codex). [Grok Build](agents/cursor) (dříve Cursor) a [Devin Desktop](agents/windsurf) (dříve Windsurf) chtějí pár řádků JSONu. Jestli má tvůj agent jen shell, [příkaz `grip`](features/automation) mu dá stejné nástroje.",
+					"Pak mu napiš: „Natoč Gripem nový formulář s pozvánkou a odkaz dej do pull requestu.“ Agent [napíše kroky](features/agent-demos) a Grip je natočí v okně, které nevidíš, takže můžeš pracovat dál. Dostaneš MP4 a GIF, a když je Grip přihlášený, tak i odkaz.",
+					"Když demo trvá déle než 45 sekund, dostane agent odpověď `running` a musí se zeptat znovu. Jestli se ti ohlásí bez videa, řekni mu, ať se zeptá.",
+					"Ať ty kroky uloží i do repozitáře. Po příštím redesignu [ten soubor spustíš](use/refresh-a-demo) a obejdeš se bez agenta."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Co vědět, než začneš Grip používat",
+				"body": [
+					"Grip agentovi neukazuje tvoji obrazovku. Natáčí pro něj webové stránky a zbytek mu vkládáš ty. Aplikaci na Macu, terminál nebo telefon taky nahráváš ty.",
+					"Jakmile ale Grip připojíš, dostane se agent k nahrávkám, které v něm už máš. Slova a snímky videa, které si z nich přečte, [jdou do jeho modelu](features/agent-editing).",
+					"Každé demo začíná odhlášené. Když se do tvojí aplikace přihlašuje, dej agentovi testovací účet.",
+					"Diff si pořád musíš přečíst. Z klipu poznáš, jestli už to stojí za to.",
+					"A odkazy docházejí. Po 90 dnech přestanou fungovat, a dokud je Grip v předběžném přístupu, máš 25 odeslání měsíčně. Na malou změnu stačí GIF."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Se kterými agenty to funguje?",
+				"answer": "Snímek ukážeš každému, který bere vložené obrázky. V terminálu se někdy vkládá přes `Ctrl+V`, třeba v [Claude Code](agents/claude-code). Natáčet a stříhat dokáže každý, který umí MCP nebo spustí příkaz v shellu. Jak který nastavit, najdeš [na téhle stránce](agents)."
+			},
+			{
+				"question": "Zeptá se mě Grip, než začne natáčet?",
+				"answer": "Nezeptá. Zeptat se může aplikace, ve které agent běží, ještě než Grip zavolá. Kliknutí jsou skutečná, takže se podívej na adresu, než řekneš ano."
+			},
+			{
+				"question": "Potřebuju účet?",
+				"answer": "Jen na odkazy. Grip je zdarma, i pro práci, a potřebuje Mac s čipem Apple a macOS 15 nebo novější. Kolik stojí tvůj agent, to určuje jeho výrobce."
+			}
+		],
+		"related": [
+			"use/show-your-agent",
+			"features/agent-demos",
+			"agents"
+		]
+	},
+	"developers": {
+		"title": "Pro vývojáře",
+		"description": "Nahrávání obrazovky a screenshoty pro vývojáře a programátory na Macu. Nahraj ukázku kódu, chybu nebo pull request a rovnou to vlož, kam patří.",
+		"lede": "Popis pull requestu má tři odstavce a ty pořád vysvětluješ, která rozbalovací nabídka to je. Video by mělo čtyři sekundy. S Gripem stiskneš zkratku, tažením vybereš oblast, nabídku rozbalíš a klip vložíš tam, kde byly ty odstavce. Zbytek téhle stránky je o tom, který soubor patří kam.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "capture",
+			"alt": "Webová aplikace zmrazená pod překryvem Gripu. Kolem pole ve formuláři je červený obdélník, šipka s poznámkou ukazuje na tlačítko Create project a vedle oblasti je sloupec nástrojů na kreslení.",
+			"caption": "Obrazovka je zmrazená a zatím se nic nezkopírovalo. Nejdřív kreslíš."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Co nahrát a kam s tím",
+				"body": [
+					"Na tohle všechno je [jedna zkratka](features/one-shortcut) a klidně to může být `⇧⌘5`, kterou už znáš. Tažením vyber oblast a stiskni `⌘C` pro obrázek, nebo `↩︎` pro video. Nahrávání zastavíš stejnou zkratkou.",
+					{
+						"list": [
+							"**Chyba v cizím kódu.** Načti stránku znovu a [rozbij to před kamerou](use/bug-report). Na kartičce klikni na **Zkopírovat** a vlož MP4 do issue.",
+							"**Velký pull request.** Zapni mikrofon, otevři diff a [jdi rovnou na soubor, na kterém záleží](use/pull-request-walkthrough). `⌥⇧⌘D` ti dá pero, kterým ten řádek zakroužkuješ.",
+							"**README.** Malé okno, velké písmo, spustit příkaz, kliknout na **GIF**. [Soubor](features/gif-export) se vejde do 10 MB a [celý postup](use/readme-gif) je tady, i s řádkem v Markdownu.",
+							"**Tlačítko se špatným slovem.** Na to stačí snímek. `A` k tlačítku natáhne [šipku](features/arrow) a `T` vedle něj napíše to správné slovo."
+						]
+					}
+				]
+			},
+			{
+				"id": "keys",
+				"title": "Co lidé vidí, když píšeš kód",
+				"body": [
+					"Tvoje zkratky se ukážou [jako klávesy](features/keystrokes), jakmile Gripu povolíš „System & App Protection Override“ (před macOS 27 „Zpřístupnění“, před 27.3 „Ovládání zařízení a přístup k datům“). Otevřeš soubor přes `⌘P` a nikdo se nemusí ptát, jak se to dělá. Psaní se neukazuje a jedno písmeno je taky psaní. Když tedy předvádíš Vim, uvidí lidé hodně `Esc` a jinak skoro nic.",
+					"U pomalého buildu stiskni v editoru `C` tam, kde začíná, a `C` tam, kde končí. Klikni na ten klip pravým tlačítkem a nastav [„Rychlost“](features/speed) na 8×. Dvě minuty koukání na ukazatel průběhu máš za patnáct sekund.",
+					"Než cokoliv pošleš, podívej se, jestli tam není terminál s tokenem. Na snímku ho `B` [rozpixeluje](features/pixelate). Ve videu na něj v editoru [dáš masku](features/video-blur). A token pak stejně vyměň."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Demo, které by se muselo natáčet znovu",
+				"body": [
+					"Jestli je tvoje aplikace webová stránka, můžou kliknutí bydlet v repozitáři. Zapiš adresu a kroky do souboru JSON, přidej [příkaz `grip`](features/automation) do `PATH` a ten stránku natočí v okně, které vůbec neuvidíš.",
+					{
+						"code": "grip record_demo < demos/invite.json"
+					},
+					"Dostaneš MP4 a GIF. Když někdo mezitím přejmenuje tlačítko, natáčení se zastaví a řekne ti, který krok to byl. Jak to nastavit, je v [tomhle návodu](guides/how-to-record-a-web-demo-from-the-terminal). Nebo nech kroky napsat [agenta](features/agent-demos), když už napsal i to tlačítko, a [video dej do pull requestu](use/pull-request-demo)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Co pořád musíš napsat",
+				"body": [
+					"Grip nahrává obrazovku, kliknutí a klávesy. Konzole ani síťové požadavky ve videu nejsou, leda že je máš otevřené uvnitř oblasti. Stack trace vlož i jako text, protože číslo řádku si z videa nikdo nezkopíruje.",
+					"Než video přiložíš k pull requestu, podívej se, jak je velké. **Zkopírovat** slibuje jen to, že bude pod 20 MB, a v repozitáři na GitHubu s tarifem zdarma [je limit 10](guides/github-pull-request-video-size). Při exportu z editoru si [těch 10 nastavíš](features/file-size).",
+					"A odkaz je na review, které běží tenhle týden. Po 90 dnech přestane fungovat. Popis commitu tam zůstane, takže důvod změny patří do něj."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Můžu Grip spustit z Raycastu nebo ze skriptu?",
+				"answer": "Můžeš. `open \"grip://record?mode=window\"` otevře překryv a nahrávání pak spustíš ty. Za tvými zády obrazovku žádný skript nahrávat nezačne. [Tady je nastavení pro Raycast](guides/how-to-start-a-screen-recording-from-raycast)."
+			},
+			{
+				"question": "Odesílá se někam můj kód?",
+				"answer": "Jen když vytvoříš odkaz ty nebo agent, kterého připojíš. Nahrávání, střih i export běží na tvém Macu a **Zkopírovat** dá soubor do schránky."
+			},
+			{
+				"question": "Můžu si Grip sestavit?",
+				"answer": "Můžeš. Kód je [na GitHubu](https://github.com/bestboystudio/grip) pod licencí AGPL-3.0 a potřebuješ k tomu Node 24, Rust a nástroje příkazového řádku z Xcode. Hotová aplikace je taky zdarma, i pro práci. Tak či tak musíš mít Mac s čipem Apple a macOS 15 nebo novější."
+			}
+		],
+		"related": [
+			"use/pull-request-walkthrough",
+			"features/automation",
+			"guides/github-pull-request-video-size"
+		]
+	},
+	"founders": {
+		"title": "Pro sólo zakladatele",
+		"description": "Nahrávání obrazovky na Macu zdarma, pro startupy a indie vývojáře. Demo video, smyčku na landing page i klip pro zákazníka uděláš bez designéra.",
+		"lede": "Od pondělí jsi i oddělení videa. Nikdo se tě neptal, jestli chceš. Na landing page je místo dema šedý obdélník a ty ho už týden obcházíš. Nahraj svůj produkt jednou, tak, jak ho ukazuješ kamarádům, a zoomy nech jet za tvým klikáním. Grip je zdarma, takže aspoň nepřibude další faktura.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Stránka se seznamem nasazení. Kurzor doklouže k tlačítku Deploy, obraz se při kliknutí přiblíží a nový build nahoře v seznamu přejde z Building na Ready.",
+			"caption": "Pět sekund, ve kterých někdo používá produkt. Automatický zoom byl zapnutý, takže ten zoom nikdo nepřidával ručně."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Co natočit jako první",
+				"body": [
+					"Začni tím šedým obdélníkem, protože na něj lidé koukají každý den. Udělej v aplikaci jednu věc a skonči na stejné obrazovce, na které to začalo, ať [klip může běžet dokola](use/landing-page-loop). Když vypadá moc hole, dej kolem něj na záložce Pozadí [MacBook](features/device-frames).",
+					"Pak video k uvedení. Zapni v Nastavení [automatický zoom](features/auto-zoom), protože je vypnutý, dokud ho nezapneš. Projdi tu jednu věc, na kterou tvůj produkt je, a při klikání mluv. [Tady jsou kroky](use/launch-video) od prvního kliknutí až po soubor.",
+					"To další už vůbec není marketing. Někdo se ti v e-mailu ptá, kde je export, a není první. Nahraj, jak se to dělá, klikni na kartičce na **Zkopírovat** a [vlož video do odpovědi](use/answer-a-ticket). Editor kvůli tomu ani neotvíráš.",
+					"A když ten týden nic nevychází, stačí na příspěvek [jeden snímek toho, co přibylo](use/post-your-progress)."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Ať to vypadá jako od jedné firmy",
+				"body": [
+					"Mezi těmi videi budou měsíce a u třetího už nebudeš vědět, která modrá to byla. Takže až bude to první vypadat dobře, otevři záložku Předvolby a klikni na **Uložit aktuální vzhled**. V nabídce ⋯ vedle nové předvolby vyber **Použít pro nové nahrávky**. Další video začne se stejnou [tapetou, rohy a stínem](features/backgrounds).",
+					"Když feed chce čtverec nebo video na výšku, [exportuj stejnou nahrávku v tom tvaru](use/one-take-every-feed). Obraz [jde za tvým kurzorem](features/every-format) a strany široké nahrávky zůstanou venku. Když lidé musí vidět celé okno, klikni na **Oříznout**, vyber tvar a zvol **Přizpůsobit**. Ve videu na výšku pak bude okno malé, takže jestli je v něm drobný text, zveřejni to široké."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kdy potřebuješ jinou aplikaci, nebo člověka",
+				"body": [
+					"Grip nemá mezititulky přes celý obraz, hudbu si musíš přinést a dvě nahrávky spojit neumí. Jestli chceš na začátku logo na černé obrazovce, přidej ho potom v iMovie.",
+					"Neporadí ti ani, co říkat. Když se každý, komu produkt ukážeš, zeptá na totéž, začni video odpovědí.",
+					"A na [odkazech](features/share-links) svůj web nestav. Dokud je Grip v předběžném přístupu, jsou zdarma, ale máš 25 odeslání měsíčně a každý odkaz po 90 dnech přestane fungovat. MP4 si dej na vlastní web. Odkazy jsou dobré pro investora, který chce, ať ho [provedeš čísly za tenhle měsíc](use/walk-investors-through-numbers)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Je Grip zdarma i pro firmu?",
+				"answer": "Ano, i pro komerční použití. Je bez předplatného a bez vodoznaku a účet potřebuješ, jen když chceš odkaz. Běží na Macu s čipem Apple a macOS 15 nebo novějším. Programy, které na Macu nahrávají obrazovku zdarma, porovnává [tenhle návod](guides/free-screen-recorders-mac)."
+			},
+			{
+				"question": "Můj produkt je aplikace pro iPhone. Jde to taky?",
+				"answer": "Jde, přes kabel. Nahraješ přímo obrazovku telefonu a [iPhone kolem ní dáš](use/show-your-iphone-app) až potom. Telefon Macu neřekne, kam klepeš, takže zoomy přidáš ručně."
+			},
+			{
+				"question": "Stříhat video vůbec neumím. Kde začít?",
+				"answer": "Na obou koncích. Začátek klipu přetáhni tam, kde se začne něco dít, a s druhým koncem udělej totéž. Jestli se nepovedla věta uprostřed, [smaž ji v přepisu](features/edit-by-transcript). `⌘Z` vrátí cokoliv z toho."
+			}
+		],
+		"related": [
+			"use/launch-video",
+			"use/landing-page-loop",
+			"guides/free-screen-recorders-mac"
+		]
+	},
+	"designers": {
+		"title": "Pro designéry",
+		"description": "Nahrávání obrazovky na Macu pro designéry. Nahraj průchod prototypem, sbírej připomínky k designu přímo ve videu a změř mezeru, která nesedí.",
+		"lede": "„Nemohlo by to mít víc šťávy?“ Jediný komentář pod obrazovkou, kterou celé odpoledne ladíš po jednom pixelu. Zakázat to lidem nemůžeš. Můžeš jim ale poslat video prototypu, kde komentář patří k jedné sekundě a umí ukázat na místo. Pak aspoň víš, co je „to“.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Kolem okna se tažením vybírá oblast. Kulatá lupa zvětšuje roh okna a modré čáry ukazují, kolik pixelů je mezi oknem a okraji oblasti.",
+			"caption": "Modré čáry počítají místo kolem okna, zatímco táhneš. S podrženým `⇧` vyjdou obě strany stejně."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Od prototypu k buildu",
+				"body": [
+					"Když chceš slyšet názor, zapni mikrofon a nahraj, jak prototypem procházíš. U místa, kde váháš, stiskni `⌥⇧⌘D`, [zakroužkuj ho](features/draw-while-recording) a zeptej se. Pak na kartičce klikni na **Odkaz** a [odkaz](features/share-links) rozešli. Pár otázek, které fungují líp než „co vy na to?“, je [na téhle stránce](use/design-review).",
+					"Když přijde build a karta v něm sedí moc vysoko, změř to. Stiskni svou zkratku, tažením vyber oblast a její stranu přetáhni přes tu mezeru. Pixely počítá [modrá čára](features/exact-area). Na obrazovce Retina to číslo [vyděl dvěma](use/prove-a-layout-gap), než ho porovnáš s návrhem. Napiš ho vedle mezery klávesou `T`, stiskni `⌘C` a vlož to do tiketu.",
+					"Když ta obrazovka ještě neexistuje a všichni jste na hovoru, stiskni v režimu prezentace `2` a [načrtni ji na prázdnou tabuli](use/sketch-on-a-blank-board)."
+				]
+			},
+			{
+				"id": "motion",
+				"title": "Když jde o pohyb",
+				"body": [
+					"V zadání byla nabídka, která na konci zpomalí. To, co přišlo, vypadá divně, a než stihneš říct proč, je po všem. Nahraj, jak se otevírá, zkrať klip na tu půlsekundu a [pusť ho rychlostí 0.25×](use/catch-a-glitch). Teď oba vidíte, jestli zpomalí, nebo se zarazí naráz.",
+					"Totéž udělej se svým prototypem a oba klipy dej do jednoho tiketu."
+				]
+			},
+			{
+				"id": "look",
+				"title": "Do prezentace a do portfolia",
+				"body": [
+					"Vysoký obdélník na slidu může být cokoliv. Po nahrání vyber v sekci [Rámeček zařízení](features/device-frames) iPhone a [je to telefon](use/show-your-iphone-app). Je tam i iPad a MacBook a za ně si můžeš dát [vlastní obrázek na pozadí](features/backgrounds).",
+					"Jestli prototyp běží na opravdovém telefonu, [připoj ho kabelem](features/record-iphone) a nahraj jeho obrazovku rovnou odtamtud. Text, který se v okně prohlížeče čte dobře, může být na telefonu maličký, a takhle to uvidí i klient."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Co zůstane v tvém nástroji na design",
+				"body": [
+					"Jestli lidé tu nabídku najdou, zjistíš tak, že jim dáš prototyp a díváš se. Video ukáže jen to, že ji najdeš ty.",
+					"Grip počítá, co je na obrazovce, a tvůj návrh nikdy neviděl. Řekne ti 12, a že tam má být 16, to musíš vědět ty.",
+					"Rámečky jsou vidět rovně zepředu a od každého zařízení je jeden. Na notebook, který se vznáší našikmo, potřebuješ 3D nástroj. A pero, kterým při nahrávání kreslíš, je červené. V editoru můžeš schovat celou kresbu, ale jedno kolečko z ní nevyndáš."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Budou sedět barvy?",
+				"answer": "Na snímku, který zkopíruješ přes `⌘C`, budou. Zůstanou v něm barvy Display P3, které ukazuje tvůj Mac. Video je v sRGB, a snímek, který si v editoru vyzdobíš, taky, takže výrazná barva mimo tenhle rozsah trochu vybledne. Snímek v GIFu má nejvýš 256 barev, takže podle něj barevný přechod nesuď."
+			},
+			{
+				"question": "Potřebuje klient ke komentování účet?",
+				"answer": "Nepotřebuje. Otevře odkaz v prohlížeči a píše. U nové nahrávky vytvoří kartička odkaz, který otevře každý, kdo ho má. Jestli ho má vidět jen klient, klikni na **Upravit** a pod **Sdílet** vytvoř [soukromý odkaz](use/send-a-private-link)."
+			},
+			{
+				"question": "Funguje to s mým nástrojem na design?",
+				"answer": "Funguje, protože Grip nahrává obrazovku a je mu jedno, která aplikace na ní je. Proto ti taky nepřečte vrstvy a nevloží komentář do souboru. Je zdarma, i pro práci, a potřebuje Mac s čipem Apple a macOS 15 nebo novější."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"use/prove-a-layout-gap",
+			"features/device-frames"
+		]
+	},
+	"product-managers": {
+		"title": "Pro produktové manažery",
+		"description": "Nahrávání obrazovky na Macu pro produktové manažery. Nahraj, jak funkce funguje dnes, nakresli, co se má změnit, a až vyjde, natoč video s novinkou.",
+		"lede": "Nová funkce měla zatím jedno promítání. Bylo ve tvojí hlavě a dopadlo skvěle. Všichni ostatní dostali tiket. Otevři postup tak, jak funguje dnes, nahraj, jak jím procházíš, a nakresli, co má být jinak. To je pro ty, kdo ji staví. Až vyjde, nahraješ tu opravdovou pro ty, kdo za ni platí.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Nahrávka otevřená v editoru Gripu. V přepisu vlevo jsou tři přeškrtnutá vycpávková slova, v náhledu vpravo je skleněná lupa nad tlačítkem a dole běží časová osa.",
+			"caption": "Ukázka funkce v editoru. Přeškrtnutá slova jsou pryč i z videa."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Pro ty, kdo to staví",
+				"body": [
+					"Klip dej [na začátek zadání](use/show-the-flow-you-want), nad body. Při nahrávání ti `⌥⇧⌘D` dá [červené pero](features/draw-while-recording). Přeškrtni krok, který má zmizet, a řekni, co přijde místo něj.",
+					"Pak to projdi ještě jednou jako zákazník, který nechá jedno pole prázdné. Na toho se v tiketech rádo zapomíná.",
+					"Jestli je nová obrazovka zatím jen wireframe, není co natáčet. Stiskni svou zkratku, přejeď přes něj myší a klávesou `T` [piš přímo do obrázku](features/markup)."
+				]
+			},
+			{
+				"id": "customers",
+				"title": "Pro ty, kdo za to platí",
+				"body": [
+					"„Rychlejší filtry,“ stojí v poznámkách k verzi. Nahraj, jak někdo filtruje, zkrať to na [chvíli, kdy to zafunguje](use/changelog-clip), a dej to vedle toho řádku. Hodí se to i jako odpověď zákazníkovi, který si o to na jaře psal.",
+					"Někdy je celá novinka jedno číslo ve velké tabulce. Stiskni v editoru `Z` a u položky „Typ“ vyber [„Lupa“](features/glass-loupe). To jedno číslo se zvětší a tabulka kolem zůstane, kde je, takže lidé vidí, na kterém jsou řádku."
+				]
+			},
+			{
+				"id": "cut",
+				"title": "Když je to moc dlouhé",
+				"body": [
+					"Měly to být tři minuty a je jich devět, protože odpovídáš i na otázky, které nikdo nepoložil. Klikni na kartičce na **Upravit**, otevři [záložku Přepis](features/edit-by-transcript) a klikni na **Vytvořit přepis**. Teď můžeš video [stříhat čtením](use/cut-the-rambling): vyber větu, stiskni `Delete` a ta část videa je pryč.",
+					"**Vystřihnout vycpávková slova** najde každé „ehm“ a **Vystřihnout** je odstraní. K prvnímu přepisu si Grip stáhne model, asi 670 MB, takže to poprvé nezkoušej pět minut před poradou."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Co za tebe video neudělá",
+				"body": [
+					"Body v zadání nech. „Max. 50 řádků“ nikdo nenajde tak, že bude jezdit videem sem a tam, takže čísla a texty tlačítek patří do zadání.",
+					"Když obchod chce jedno a vývoj pravý opak, klip to nerozsekne. Dostaň je na hovor, a zatímco mluví, [kresli na sdílenou obrazovku](use/draw-on-a-call).",
+					"A kdo se díval, to nezjistíš. [Odkaz](features/share-links) počítá zhlédnutí beze jmen. Jestli potřebuješ vědět, že video viděl jeden konkrétní člověk, zeptej se ho."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Potřebuje Mac celý tým?",
+				"answer": "Jen ti, kdo nahrávají, a musí to být Mac s čipem Apple a macOS 15 nebo novějším. Grip mají všichni zdarma, i pro práci. Ostatní otevřou odkaz v prohlížeči a komentovat tam můžou i bez účtu."
+			},
+			{
+				"question": "Můžu vyměnit video pod odkazem, který už mají?",
+				"answer": "U vlastní nahrávky nemůžeš. Nový střih dostane nový odkaz. Když ale [demo natočil agent](features/agent-demos), umí [projít komentáře](use/agent-answers-comments) a další verzi dát pod starý odkaz."
+			},
+			{
+				"question": "Funkce ještě není oznámená. Je odkaz dost bezpečný?",
+				"answer": "U nové nahrávky vytvoří kartička odkaz, který otevře každý, kdo ho má. V editoru můžeš pod **Sdílet** vytvořit [soukromý](use/send-a-private-link), pro svůj tým a pro lidi, kterým ho pošleš. I tak se ale video odešle na bestboy.dev. Jestli je to moc, exportuj MP4 a dej ho tam, kde máte zadání."
+			}
+		],
+		"related": [
+			"use/show-the-flow-you-want",
+			"use/changelog-clip",
+			"features/edit-by-transcript"
+		]
+	},
+	"qa": {
+		"title": "Pro testery a QA",
+		"description": "Nahrávání chyb na Macu pro testery a QA. Nahraj obrazovku i s kliknutími a klávesami, nebo označ chybu na screenshotu, a vlož to do tiketu.",
+		"lede": "Tiket je zpátky ve tvém sloupci a stojí v něm „mně to funguje“. Pro jistotu to zkusíš znovu. Nastavíš filtr, vrátíš se, nastavíš ho ještě jednou a seznam je prázdný. Trvalo to šest sekund. Nahraj těch šest sekund v Gripu, s každým kliknutím, a vlož je pod ten komentář. Pod video, na kterém to nefunguje, se „mně to funguje“ píše těžko.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Kolem okna se tažením za roh vybírá oblast. S podrženým Shiftem se dole v obraze objeví klávesa Shift a po puštění zmizí.",
+			"caption": "`⇧` je dole proto, že ho zrovna někdo drží. Ve tvém tiketu je to ten krok, kterého si nikdo nevšimne."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Která chyba co potřebuje",
+				"body": [
+					{
+						"table": {
+							"head": [
+								"Chyba",
+								"Co dát do tiketu"
+							],
+							"rows": [
+								[
+									"Vedou k ní čtyři kroky",
+									"[Video, které začíná na čisté stránce](use/bug-report)"
+								],
+								[
+									"Musí se při ní držet klávesa",
+									"[Klávesu na obrazovce](use/show-the-keys-that-break-it), hned vedle kliknutí"
+								],
+								[
+									"Blikne a je pryč",
+									"[Tu samou půlsekundu rychlostí 0.25×](use/catch-a-glitch)"
+								],
+								[
+									"Je o čtyři pixely vedle",
+									"[Snímek, na kterém je to číslo](use/prove-a-layout-gap)"
+								],
+								[
+									"Je jen na telefonu",
+									"[Přímo obrazovku iPhonu](use/iphone-bug), přes kabel"
+								],
+								[
+									"Je v účtu zákazníka",
+									"Cokoliv z toho, [se zakrytým jménem](use/hide-customer-data)"
+								]
+							]
+						}
+					},
+					"Ty čtyři pixely ti [modrá čára](features/exact-area) spočítá, zatímco táhneš oblast. Když cesta k chybě trvá minuty, nech ji ve videu celou a [pusť ji rychlostí 8×](features/speed).",
+					"[Kliknutí](features/click-effects) jsou ve videu vidět od první nahrávky. [Klávesy](features/keystrokes) se ukážou, až když Gripu povolíš „System & App Protection Override“ (před macOS 27 „Zpřístupnění“, před 27.3 „Ovládání zařízení a přístup k datům“), takže to udělej hned první den. Co se nahrálo bez toho, v tom žádné klávesy nejsou a dodatečně je nepřidáš."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Když přijde oprava",
+				"body": [
+					"Najdi svou první nahrávku na řádku nabídek pod položkou **Nedávné**, kde zůstává posledních sto snímků a nahrávek. Jednou si ji pusť, ať uděláš stejné kroky ve stejném pořadí, a pak to nahraj znovu. Teď je v tiketu před a po.",
+					"Webovou stránku nemusíš pokaždé proklikávat ručně. [Příkaz `grip`](features/automation) ji natočí podle seznamu kroků, a když tam některé tlačítko není, skončí s chybou. Testy to ale nenahradí. Grip ví, že šlo kliknout. Jestli sedí součet, na to se pořád musíš podívat ty."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Co Grip nezachytí",
+				"body": [
+					"Grip má jen to, co se stalo po spuštění nahrávání. Na chybu, která přijde jednou za den, spusť nahrávání, udělej svoje obvyklé kolečko a [zbytek vystřihni](features/keyboard-timeline). Hlídej u toho disk. Když místo dochází, Grip tě varuje, a když je volného místa pod 1 GB, nahrávat nezačne.",
+					"Číslo buildu, prohlížeč ani výpis z konzole nezapíše a tiket nezaloží. Video vložíš a tohle k němu připíšeš ty.",
+					"A potřebuje Mac s čipem Apple a macOS 15 nebo novější. Nahraje ten Mac, nebo [iPhone či iPad připojený kabelem](features/record-iphone). Na chybu ve Windows nebo v Androidu potřebuješ jiný program."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Vezme Jira ten soubor?",
+				"answer": "Vezme. **Zkopírovat** ti dá MP4 pod 20 MB a Jira bere až 1 GB, pokud to váš správce nezměnil. Podrobnosti jsou [na téhle stránce](guides/jira-video-size)."
+			},
+			{
+				"question": "Bude ve videu vidět moje testovací heslo?",
+				"answer": "Jako klávesy ne, a co píšeš do pole pro heslo, to Grip vůbec neukládá. Ostatní text, který píšeš, zůstává v projektu na tvém Macu. Přikládej proto MP4 a projekt neposílej."
+			},
+			{
+				"question": "Můžu to dát do našeho testovacího plánu?",
+				"answer": "Můžeš. Odkaz `grip://record?mode=window` otevře překryv, takže nikdo z testerů nemusí vědět, který režim vybrat. Nahrávání si pořád spouštějí sami a na Macu potřebují Grip. Ten je pro všechny zdarma, i pro práci."
+			}
+		],
+		"related": [
+			"use/bug-report",
+			"use/catch-a-glitch",
+			"guides/jira-video-size"
+		]
+	},
+	"open-source-maintainers": {
+		"title": "Pro správce open source projektů",
+		"description": "Nahraj na Macu demo svého projektu z GitHubu a dej ho do README jako GIF. Program na nahrávání obrazovky pro správce, který je sám open source.",
+		"lede": "Tvůj nástroj vypíše celý strom závislostí, barevně, a ty těžké balíčky červeně. V README stojí „CLI na zkoumání závislostí“. Že je to pěkné, zjistí člověk, až když si ho nainstaluje. Nebo se může podívat, jak běží. Nahraj deset sekund svého terminálu a GIF dej nad příkaz k instalaci. Program, kterým to nahraješ, je taky open source.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Demo z README samotného Gripu. Kurzor dojede k tlačítku Deploy a stiskne ho, obraz jde za ním a build nahoře v seznamu přejde z Building na Ready, než se obraz zase oddálí.",
+			"caption": "Tahle nahrávka je úplně nahoře v našem vlastním README. Má pět sekund a končí tam, kde začíná, takže běží dokola."
+		},
+		"sections": [
+			{
+				"id": "jobs",
+				"title": "Kde ti obrázek ušetří psaní",
+				"body": [
+					"Nejdřív README. Zmenši terminál, zvětši písmo, jednou svůj nástroj spusť a klikni na kartičce na **GIF**. [Vejde se do 10 MB](features/gif-export), a to je přesně to, [co GitHub vezme](guides/github-readme-video-size) u přiloženého obrázku. Všechny kroky, až po ten řádek v Markdownu, jsou [na stránce o README](use/readme-gif).",
+					"Pak ta otázka, která se pořád vrací jako nové issue. Lidé nemůžou najít jedno nastavení a ty víš přesně, kde je. Stiskni svou zkratku, tažením vyber oblast a klávesou `A` k němu natáhni šipku. [Text a obdélníky](features/markup) mají taky po jedné klávese. `⌘C` to zkopíruje a ty to vložíš do komentáře. Příště na ten komentář stačí dát odkaz.",
+					"V poznámkách k verzi vyber změnu, o kterou si lidé psali, a [ukaž ji](use/changelog-clip). Nové verze závislostí můžou zůstat textem.",
+					"O obrázky si můžeš taky říct. Přidej do šablony pull requestu řádek: „Jestli se tím mění něco na obrazovce, přidej nahrávku.“ V jaké aplikaci vznikne, to je jedno."
+				]
+			},
+			{
+				"id": "rerun",
+				"title": "Demo hned vedle kódu",
+				"body": [
+					"Jestli je tvůj projekt webová aplikace, může být demo soubor v repozitáři. Je v něm stránka a kliknutí a [příkaz `grip`](features/automation) je natočí.",
+					{
+						"code": "grip record_demo < demos/quickstart.json"
+					},
+					"Když přesuneš panel nástrojů, spusť to znovu a commitni nový GIF. [Co do souboru patří, je tady](use/refresh-a-demo). Agent ho umí [napsat i natočit](features/agent-demos). Nástroj pro příkazový řádek nebo aplikaci pro Mac pořád nahráváš ručně."
+				]
+			},
+			{
+				"id": "license",
+				"title": "Open source po našem",
+				"body": [
+					"Grip je [na GitHubu](https://github.com/bestboystudio/grip) pod licencí AGPL-3.0, takže si ho můžeš přečíst, sestavit i forknout. Na jména Grip a Bestboy ani na jejich loga se licence nevztahuje, takže fork potřebuje vlastní jméno.",
+					"Pull requesty zvenku nebereme. Jestli je to pro tebe konečná, je lepší to vědět hned, a ostatní open source programy na nahrávání obrazovky na Macu jsou v [tomhle návodu](guides/open-source-screen-recorders-mac). Issue ale založit můžeš a o zoomu, který přistane na špatném místě, opravdu chceme vědět."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Kdo Grip nepoužije",
+				"body": [
+					"Přispěvatelé na Linuxu a na Windows. Grip potřebuje Mac s čipem Apple a macOS 15 nebo novější. Příkaz taky, takže linuxový runner ti demo při každém pushi nenatočí.",
+					"A text pod GIFem nech. Vyhledávání nenajde, co je na obrázku, a na GitHubu si lidé můžou [animované obrázky vypnout](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-accessibility-settings)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Posílá Grip něco domů?",
+				"answer": "Posílá počty, třeba „skončila nahrávka“, a nikdy to, co je na ní. Vypneš to v Nastavení, nebo nastav `DO_NOT_TRACK=1`. Kód, který to dělá, je v `electron/usage.ts` a všechno ostatní, co jde na internet, je [na téhle stránce](features/private-by-design)."
+			},
+			{
+				"question": "Je na GIFu vodoznak?",
+				"answer": "Není. Nepotřebuješ na něj ani účet a je zdarma, i když tvůj projekt vydělává."
+			},
+			{
+				"question": "Nemá to být radši video než GIF?",
+				"answer": "Jestli v něm mluvíš nebo je delší než minuta, tak ano. GIF nemá zvuk a rychle roste. Limity pro obojí jsou v [tomhle návodu](guides/github-readme-video-size)."
+			}
+		],
+		"related": [
+			"use/readme-gif",
+			"guides/open-source-screen-recorders-mac",
+			"guides/github-readme-video-size"
+		]
+	}
+}

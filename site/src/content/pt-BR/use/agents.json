@@ -1,0 +1,432 @@
+{
+	"show-your-agent": {
+		"title": "Mostre ao agente do que você está falando",
+		"description": "Print, seta, colar. Como mostrar ao Claude Code, ao Codex ou ao Grok Build (antigo Cursor) o ponto exato da sua tela, com o Grip.",
+		"lede": "Você já passou por isso. O botão está 4 pixels baixo demais, e você vai no terceiro parágrafo explicando qual botão. Pare de digitar. Aperte o seu atalho, arraste em volta da bagunça, desenhe uma seta e aperte `⌘C`. Cole no Claude Code, no Codex ou no Grok Build (antigo Cursor). Agora o agente vê o que você vê.",
+		"updated": "2026-12-27",
+		"media": {
+			"media": "capture",
+			"alt": "A camada do Grip sobre uma tela congelada: um retângulo vermelho em volta de um campo de formulário, uma seta vermelha com um texto que aponta para um botão e dois nomes de projeto pixelados.",
+			"caption": "A camada do Grip sobre uma tela congelada. Um retângulo, uma seta e dois nomes pixelados antes de colar."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "A versão curta",
+				"body": [
+					{
+						"steps": [
+							"Aperte o seu atalho. A camada do Grip aparece 8 ms depois, e a tela congela.",
+							"Arraste sobre a parte que está errada.",
+							"Aperte `A` e desenhe a seta. Aperte `T` se quiser escrever “é este aqui”.",
+							"Aperte `⌘C` e cole no chat do agente."
+						]
+					}
+				]
+			},
+			{
+				"id": "why",
+				"title": "Por que a seta faz diferença",
+				"body": [
+					"Agentes leem capturas de tela muito bem. O que eles não conseguem é adivinhar qual dos nove botões tirou você do sério. A seta aponta. Um retângulo vermelho diz “só esta parte”. É o que você faria por um colega de trabalho. Acontece que este colega é um modelo."
+				]
+			},
+			{
+				"id": "details",
+				"title": "Detalhes que ajudam todo dia",
+				"body": [
+					{
+						"list": [
+							"**O Grip pode ficar no `⇧⌘5`.** Um botão nos Ajustes põe o app no lugar da barra de captura de tela do macOS. Você não decora nenhuma tecla nova.",
+							"**A área fica guardada.** Quinta captura do mesmo bug? A sua última área aparece contornada, com a etiqueta “Última área”, e basta um clique para selecionar.",
+							"**Segredo continua segredo.** Aperte `B` e arraste sobre a chave de API antes de copiar.",
+							"**Uma janela, sem o resto.** Mude para “Janela” e aponte para a que você quer. Ela sai sozinha, com cantos transparentes.",
+							"**A imagem fica no seu Mac até você colar.** Sem envio e sem conta. `⌘C` põe a imagem na área de transferência."
+						]
+					}
+				]
+			},
+			{
+				"id": "recording",
+				"title": "Quando uma imagem não basta",
+				"body": [
+					"Aperte o atalho de novo, clique na sua última área e aperte `↩︎` no lugar de `⌘C`, antes de desenhar qualquer coisa. Agora a mesma área é uma gravação. Os seus cliques aparecem no vídeo, e os atalhos que você aperta também, depois que você permite “System & App Protection Override” (“Acessibilidade” antes do macOS 27, “Controle do Dispositivo e Acesso a Dados” antes do 27.3) para o Grip. Ou inverta os papéis: o Grip é um servidor MCP, então o agente pode gravar a própria correção para o pull request.",
+					{ "link": "use/pull-request-demo", "text": "Deixe o agente gravar a demo do pull request" }
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Funciona com o meu agente?",
+				"answer": "Se ele aceita uma imagem colada, funciona. `⌘C` põe a imagem na área de transferência. Se você prefere arrastar um arquivo, clique em **Salvar na Mesa** no cartão que aparece."
+			},
+			{
+				"question": "É grátis?",
+				"answer": "É. O Grip é open source, sem conta e sem marca d’água. E também é grátis para trabalho."
+			},
+			{
+				"question": "Em quais Macs funciona?",
+				"answer": "Nos que têm Apple Silicon, com o macOS 15 ou mais recente."
+			}
+		],
+		"related": ["agents"],
+		"audiences": ["agents"],
+		"close": "Teste no próximo bug"
+	},
+	"pull-request-demo": {
+		"title": "Deixe o agente gravar a demo do pull request",
+		"description": "Um vídeo em cada pull request, automaticamente. O seu agente de IA grava a mudança na interface com o Grip, e você vê a demo antes de ler o código.",
+		"lede": "Enquanto você almoçava, o agente abriu quatro pull requests, e todos dizem “layout melhorado”. Qual layout? Dá para baixar as quatro branches e descobrir. Ou você avisa o agente uma vez só: mudou alguma coisa na tela, vem um vídeo junto. Aí você assiste a dez segundos antes de abrir o diff.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "hero",
+			"alt": "Um painel de deploys: a imagem se aproxima enquanto o cursor desliza até o botão Deploy, o clique se expande pela tela, e a build passa de Building para Ready.",
+			"caption": "Uma mudança, cinco segundos. Se quiser zooms no seu, ative o zoom automático e escolha Médio ou Forte."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Configure uma vez só",
+				"body": [
+					{
+						"steps": [
+							"Abra os Ajustes do Grip. Na seção Agentes, copie a linha do Claude Code, ou o JSON para outro app, como o Grok Build (antigo Cursor).",
+							"Clique com o botão direito no ícone do Grip, na barra de menus, e escolha **Entrar para Compartilhar Links**, para o agente poder criar [um link](features/share-links).",
+							"Cole a regra abaixo no arquivo que o agente lê primeiro, como `CLAUDE.md` ou `AGENTS.md`.",
+							"Peça a próxima mudança do jeito de sempre."
+						]
+					},
+					{
+						"prompt": "Quando uma mudança aparecer na tela, grave com o record_demo do Grip antes de abrir o pull request.\nMostre um fluxo só, em menos de 30 segundos, e olhe o quadro de cada passo.\nPonha o link sob o título Demo, no começo da descrição."
+					},
+					"O agente sabe o que mudou, então sabe onde clicar. O Grip [abre a página onde você não vê](features/agent-demos) e grava esses cliques."
+				]
+			},
+			{
+				"id": "ask",
+				"title": "Peça o que ficou de fora",
+				"body": [
+					"Quem escreveu o código e quem planejou o vídeo é o mesmo agente, então você vai ver o caminho que funciona. Mande ele de volta para gravar os outros:",
+					{
+						"list": [
+							"“Grave com a tabela vazia”.",
+							"“Grave com 390 pixels de largura”.",
+							"“Digite um nome comprido demais e me mostre o erro”."
+						]
+					},
+					"Diga para ele usar o link que já tem. O vídeo novo passa a abrir nesse mesmo link, e a descrição fica como está."
+				]
+			},
+			{
+				"id": "link",
+				"title": "Link ou arquivo",
+				"body": [
+					"O link é o que dá menos trabalho, porque o agente cola sozinho. O time assiste no navegador e deixa comentários, e [o agente também cuida deles](use/agent-answers-comments).",
+					"Só que os links acabam. Enquanto o Grip está em acesso antecipado, você tem 25 envios por mês, e cada versão nova gasta um. Com quatro pull requests por dia, a cota termina na segunda semana.",
+					"Então, para as mudanças pequenas, use os arquivos. Cada demo também fica salva em MP4 e em GIF no seu Mac, e é só arrastar um deles para a descrição. O GitHub aceita GIF de até 10 MB, e [o limite para vídeo](guides/github-pull-request-video-size) depende do plano."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "O que o vídeo não mostra",
+				"body": [
+					"Ele não mostra o código. Um botão pode parecer certo no vídeo e, mesmo assim, pedir ao banco de dados tudo o que existe lá dentro.",
+					"Desse jeito, o Grip grava páginas da web e nada mais. Para um app de Mac ou de celular, [a gravação é com você](use/pull-request-walkthrough). E cada demo começa sem login, então, se o seu app pede um, dê ao agente uma conta de teste."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Dá para ter o vídeo em um pull request que já está aberto?",
+				"answer": "Dá. Deixe essa branch rodando e peça: “Grave a mudança deste pull request com o Grip e coloque o link na descrição”."
+			},
+			{
+				"question": "Dá para continuar trabalhando enquanto ele grava?",
+				"answer": "Dá. A página nunca aparece na sua tela, e a demo tem um cursor só dela. O seu fica onde está."
+			},
+			{
+				"question": "Quem pode abrir o link?",
+				"answer": "Qualquer pessoa que tenha o link. Se o repositório é fechado, peça ao agente um link privado. Esse abre para o seu time e para quem recebe de você o link inteiro."
+			}
+		],
+		"related": [
+			"features/agent-demos",
+			"agents/codex",
+			"guides/github-pull-request-video-size"
+		],
+		"audiences": [
+			"agents",
+			"developers",
+			"remote-teams"
+		],
+		"close": "Teste no próximo pull request"
+	},
+	"agent-answers-comments": {
+		"title": "Deixe o agente cuidar dos comentários do vídeo",
+		"description": "Passe o link ao seu agente de IA e deixe o feedback do vídeo com ele. Ele lê os comentários por MCP, corrige a página, grava de novo e responde.",
+		"lede": "Onze comentários de cinco pessoas, e hoje era dia de programar. Nada ali é difícil. São onze coisinhas, e duas delas dizem o contrário uma da outra. Cole o link no chat do agente, pergunte o que ele faria com cada uma e só então deixe ele começar.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "O que pedir, em ordem",
+				"body": [
+					{
+						"steps": [
+							"Confira se [o seu agente tem as ferramentas do Grip](agents) e se você entrou na sua conta no Grip. Se ainda não entrou, clique com o botão direito no ícone dele, na barra de menus, e escolha **Entrar para Compartilhar Links**.",
+							"Cole o link e escreva: “Leia os comentários deste vídeo com o Grip. Me diga o que você faria com cada um”.",
+							"Leia a lista dele e tire o que você não quer.",
+							"Escreva: “Faça o resto, grave de novo no mesmo link e me mostre as suas respostas antes de publicar”.",
+							"Assista à versão nova. Depois deixe ele publicar."
+						]
+					}
+				]
+			},
+			{
+				"id": "sees",
+				"title": "O que o agente consegue ver",
+				"body": [
+					"“Isto está perto demais” é um comentário inútil até você saber o que é “isto”. Em [um link do Grip](features/share-links), o comentário fica em um segundo do vídeo e pode apontar para um ponto da imagem. O agente recebe as duas coisas, com o nome de quem escreveu e o que os outros responderam.",
+					"Se o link foi criado neste Mac, ele recebe também o quadro daquele segundo, com um círculo em volta do ponto."
+				]
+			},
+			{
+				"id": "sort",
+				"title": "Nem todo comentário é uma correção",
+				"body": [
+					"Esta parte é com você, no passo 3.",
+					{
+						"table": {
+							"head": [
+								"O comentário",
+								"O que dizer ao agente"
+							],
+							"rows": [
+								[
+									"“A linha pula quando vira Ready”",
+									"Corrija, grave e feche a thread"
+								],
+								[
+									"“Dá para ordenar por data também?”",
+									"Diga que isso é outra issue e feche"
+								],
+								[
+									"“Deixa azul” e, logo abaixo, “por favor, mantém o cinza”",
+									"Pergunte aos dois e deixe aberta"
+								],
+								[
+									"“Erro de digitação na legenda em 0:14”",
+									"[Corrija a legenda](features/agent-editing) e não mexa na página"
+								]
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "version",
+				"title": "Quando o link continua o mesmo",
+				"body": [
+					"Se foi o agente que gravou o vídeo, ele consegue colocar o próximo no mesmo link, como versão 2. Ninguém precisa mandar nada de novo. Quem abre o link da mensagem de terça vê o vídeo corrigido.",
+					"Se foi você que gravou, o agente ainda consegue cortar o vídeo ou corrigir uma legenda. Mas a nova edição ganha um link só dela, e esse é você que precisa mandar."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Ele responde em seu nome",
+				"body": [
+					"As respostas saem da conta que está no Grip, e o nome do app do agente vai junto. Alguém gastou cinco minutos para escrever um parágrafo caprichado para você e vai notar quando “Corrigido” não for verdade. Leia as respostas antes.",
+					"Espere todo mundo comentar e faça uma rodada só. Cada versão nova é um dos 25 envios que você tem por mês enquanto o Grip está em acesso antecipado."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "O time precisa de conta para comentar?",
+				"answer": "Não precisa. Dá para comentar como convidado, e o agente lê esses comentários também."
+			},
+			{
+				"question": "Funciona com link privado?",
+				"answer": "Funciona. O Grip precisa estar em uma conta do time do link, ou você passa ao agente o link inteiro, com a chave no final."
+			},
+			{
+				"question": "E se ele não conseguir fazer o que alguém pediu?",
+				"answer": "Mande ele escrever o motivo e deixar a thread aberta. Responder e fechar são duas coisas separadas, então ele não precisa fazer as duas."
+			}
+		],
+		"related": [
+			"features/share-links",
+			"use/design-review",
+			"agents/cursor"
+		],
+		"audiences": [
+			"agents",
+			"product-managers",
+			"remote-teams"
+		],
+		"close": "Comece pela thread mais longa"
+	},
+	"agent-edits-your-video": {
+		"title": "Entregue o vídeo bruto ao seu agente",
+		"description": "Edite um vídeo de demo conversando com a IA. Abra a gravação no Grip, diga ao agente o que cortar e onde dar zoom, e desfaça tudo com uma tecla.",
+		"lede": "A gravação ficou boa. Também ficou com nove minutos, e em dois deles você está esperando um relatório carregar e dizendo “então…”. Você sabe dizer o que está errado nela. Só não quer passar a noite em uma linha do tempo. Então diga ao agente, em uma mensagem só, e veja os cortes aparecerem.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "agent-edit",
+			"alt": "Em um terminal, alguém pede a um agente para cortar os vícios de linguagem de um projeto do Grip, dar zoom em um clique e ativar as legendas, e o editor aberto ao lado acompanha cada edição.",
+			"caption": "Você digita à esquerda. A linha do tempo se mexe à direita."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Uma mensagem, e depois o play",
+				"body": [
+					{
+						"steps": [
+							"[Dê ao seu agente as ferramentas do Grip](agents). É uma vez só, e a linha para copiar está nos Ajustes, na seção Agentes.",
+							"Abra a gravação no editor do Grip e deixe aberta.",
+							"Diga ao agente o que você quer, como na mensagem abaixo.",
+							"Assista ao resultado desde o começo.",
+							"Se ficou errado, aperte `⌘Z`. Ele desfaz de uma vez a última rodada de edições do agente. Se ficou quase bom, diga o que mudar.",
+							"Peça o MP4. Ele nunca substitui um arquivo que você já tem."
+						]
+					},
+					{
+						"prompt": "Edite \"Tour dos preços\" no Grip.\nO vídeo é para quem já paga pelo produto, então corte a introdução.\nTire os \"ahn\" e as pausas longas.\nPasse em 4x a parte em que o relatório carrega.\nDê zoom quando eu clico em Exportar e ative as legendas."
+					}
+				]
+			},
+			{
+				"id": "say",
+				"title": "Como pedir",
+				"body": [
+					"Com “deixa mais curto”, o agente tem que adivinhar de qual metade você gosta. Diga para quem é o vídeo, e ele entende que a introdução tem que sair.",
+					"Você não precisa procurar os tempos. O agente recebe cada palavra que você disse e cada clique que você deu, com o segundo de cada um, então “onde eu falo das faturas” já basta. Se você leu um roteiro, cole também, e as legendas seguem a grafia dele.",
+					"Se o [zoom automático](features/auto-zoom) estava ativado na hora de gravar, o vídeo já tem zooms. Aí é só dizer “tira o segundo zoom”, como você diria a uma pessoa."
+				]
+			},
+			{
+				"id": "check",
+				"title": "Ouça antes de mandar",
+				"body": [
+					"O agente trabalha com as palavras. Ele não sabe que aquela pausa foi de propósito, nem que o pedaço que ele cortou era o único em que você riu.",
+					"Peça esse pedaço de volta. Os cortes ficam por cima da gravação, e os nove minutos continuam todos lá embaixo."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "O que fica com você",
+				"body": [
+					"O papel de parede, a música, o desfoque e a câmera são com você, no editor. O agente não tem ferramenta para isso.",
+					"A transcrição vai para o app do agente e para o modelo que está por trás dele, e os quadros que ele pede também. Se essa gravação não pode ir para lá, [faça você os cortes](use/cut-the-rambling).",
+					"Deixe o editor aberto enquanto ele trabalha. Com o projeto fechado, o agente salva as edições direto no arquivo, e o `⌘Z` não fica sabendo delas.",
+					"E, se o seu único problema são os “ahn”, dispense o agente. [Tem um botão para isso](features/filler-words) na aba Transcrição."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Ele pode estragar a minha gravação?",
+				"answer": "Não pode. Nenhuma ferramenta do Grip deixa um agente apagar uma gravação, e as edições dele nunca mexem no material original."
+			},
+			{
+				"question": "Preciso de um modelo caro para isso?",
+				"answer": "Isso nós não medimos. Quem acha onde cada “ahn” começa e termina é o Grip, então o modelo não precisa fazer isso. O que ele precisa é entender o seu vídeo. Teste o modelo que você já tem em uma gravação que não vai fazer falta. [Contamos aqui como as ferramentas funcionam](blog/small-models-make-the-same-video)."
+			},
+			{
+				"question": "De qual app eu preciso para o chat?",
+				"answer": "De um que fale MCP. O [Claude Desktop](agents/claude-desktop) é um bom começo para quem não vive no terminal. O Claude Code e o Codex também servem."
+			}
+		],
+		"related": [
+			"features/agent-editing",
+			"agents/claude-desktop",
+			"blog/small-models-make-the-same-video"
+		],
+		"audiences": [
+			"agents",
+			"founders",
+			"creators"
+		],
+		"close": "Teste naquele vídeo comprido da semana passada"
+	},
+	"refresh-a-demo": {
+		"title": "Refaça a demo depois de cada redesign",
+		"description": "Mantenha os vídeos do produto em dia. Salve os cliques em um arquivo, grave a página de novo depois do redesign e troque o vídeo no mesmo link.",
+		"lede": "Você mudou um botão de lugar, e agora seis vídeos estão errados. Um está em um pull request, outro no changelog, e o resto em chats que você teria que revirar. Deixe os links onde estão. Se o Grip gravou a página a partir de um arquivo de cliques, você roda o arquivo de novo, e os links antigos mostram o vídeo novo.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Grave a partir de um arquivo",
+				"body": [
+					{
+						"steps": [
+							"Coloque [o comando `grip`](features/automation) no seu `PATH` e clique com o botão direito no ícone do Grip, na barra de menus, para entrar na sua conta.",
+							"Salve a página e os cliques junto com o seu código. O arquivo de uma demo está logo abaixo.",
+							"Rode `grip record_demo < demos/invite.json` e publique o link que ele mostra.",
+							"Adicione esse link ao arquivo, como `\"link\"`.",
+							"Depois do redesign, rode a mesma linha de novo."
+						]
+					},
+					{
+						"code": "{\n  \"url\": \"http://localhost:3000/team\",\n  \"title\": \"Invite a teammate\",\n  \"share\": true,\n  \"steps\": [\n    { \"click\": \"text=Invite\", \"say\": \"Open the invite\" },\n    { \"type\": \"sam@example.com\", \"into\": \"#email\" },\n    { \"click\": \"text=Send\" },\n    { \"wait\": \"text=Invited\" }\n  ]\n}"
+					},
+					"O comando responde em no máximo 45 segundos. Se a demo ainda não terminou, você recebe um `id` e o estado `running`. Rode `grip export_status` com esse `id` até receber o link. [O guia do terminal](guides/how-to-record-a-web-demo-from-the-terminal) lista o que um passo pode fazer.",
+					"Deu preguiça de escrever isso? [O seu agente](features/agent-demos) escreve. Peça para ele gravar o convite e salvar os passos em `demos`."
+				]
+			},
+			{
+				"id": "breaks",
+				"title": "Quando um passo não acha o botão",
+				"body": [
+					"Alguém trocou o nome do botão Invite para “Add people”. A gravação para ali e diz em qual passo parou, com uma imagem da página. Nada é enviado, então o vídeo antigo continua no ar até você mudar a palavra no arquivo.",
+					"Dá raiva por um minuto. Também é assim que você descobre que a demo estava errada, antes que um cliente avise."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Quais dos seis vale a pena refazer assim",
+				"body": [
+					"Escolha os que mostram uma coisa só, em uma página da web, do começo ao fim. Esses não precisam de você.",
+					"O tour com a sua voz precisa. Uma página gravada assim não tem som e, se você adicionar [uma narração](features/voiceover) no editor, essa edição ganha um link só dela. Ela não pode entrar no link antigo. O mesmo vale para tudo o que você gravou à mão."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Os links acabam depois de 90 dias",
+				"body": [
+					"Não conte com uma versão nova para recomeçar os 90 dias. Em [um artigo de ajuda](use/help-center-video) ou em uma landing page, use o MP4 ou o GIF, que saem em cada gravação. Esse arquivo é você que troca.",
+					"Seis vídeos também são seis envios, dos 25 que você tem por mês enquanto o Grip está em acesso antecipado.",
+					"Cada gravação abre a página sem login. Se o fluxo começa depois de um, o login faz parte dos passos, então use uma conta de teste que possa ficar em um arquivo sem problema."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Dá para rodar sozinho a cada versão?",
+				"answer": "Dá, com um script em um Mac que tenha o Grip instalado e com a sua conta. Um servidor de build Linux não consegue."
+			},
+			{
+				"question": "Ainda dá para achar a versão antiga?",
+				"answer": "Dá. A página do link lista todas as versões. Se a antiga mostrava algo que não devia, apague o link e publique um novo."
+			},
+			{
+				"question": "Os zooms saem iguais toda vez?",
+				"answer": "Eles seguem os seus Ajustes. Com o zoom automático desativado, não tem nenhum. Com ele ativado, vale a intensidade que você escolheu. Em Sutil, que é onde ele começa, uma página no tamanho padrão aparece inteira. Médio se aproxima até 1.3×, e Forte, até 1.65×."
+			}
+		],
+		"related": [
+			"features/automation",
+			"use/help-center-video",
+			"guides/how-to-record-a-web-demo-from-the-terminal"
+		],
+		"audiences": [
+			"agents",
+			"founders",
+			"docs-writers",
+			"open-source-maintainers"
+		],
+		"close": "Comece pelo que está mais errado"
+	}
+}

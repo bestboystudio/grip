@@ -1,0 +1,293 @@
+{
+	"how-a-take-survives-a-power-cut": {
+		"title": "Slik overlever et opptak et strømbrudd",
+		"description": "Derfor lar en videofil seg ikke åpne etter et krasj, slik kommer Grip rundt det med en liten liste hvert sekund, og dette har vi ikke fått testet.",
+		"lede": "Strømmen går, og Macen går med den. Du var en time inne i et opptak. Når den er tilbake, ligger det en fil på disken, og den er stor, så timen må være der inne. Du dobbeltklikker på den, og avspilleren vil ikke åpne den. Bildet er helt fint. Det som mangler, er listen som sier hvor alt ligger.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "list",
+				"title": "Listen på slutten",
+				"body": [
+					"En MP4-fil har to deler. Den ene er dataene, en lang rekke komprimerte bilder eller lyd. Den andre er en liste over hva som er i dataene: Bilde 1 begynner på denne byten og er så langt, bilde 2 begynner der borte. Standarden kaller den listen `moov`-boksen. Uten den vet ikke en avspiller hvor det ene bildet slutter og det neste begynner.",
+					"Du har ikke hele listen før du har det siste bildet. Så den vanlige måten er å skrive den når du trykker på «Stopp». Dør Macen før det, blir den aldri skrevet, og du sitter igjen med en time fin video som ingenting kan lese."
+				]
+			},
+			{
+				"id": "fragments",
+				"title": "En kort liste hvert sekund",
+				"body": [
+					"MP4-standarden har en vei rundt dette, og den heter fragmenter. Du skriver en bit video og en kort liste for den biten, så den neste biten med listen sin. Stopper alt sammen, kan hver bit som rakk å få en liste, fortsatt spilles av.",
+					"Det er Apples `AVAssetWriter` som skriver filene våre, og den gjør dette hvis du ber om det. Vi ber om en liste hvert sekund:",
+					{
+						"code": "/// Seconds between movie fragments: the most a crash can lose.\nconst FRAGMENT_SECS: f64 = 1.0;\n\nw.setMovieFragmentInterval(CMTime::with_seconds(FRAGMENT_SECS, 600));"
+					},
+					"Skjermen, kameraet, mikrofonen din og lyden fra Macen får én fil hver, og alle skrives på denne måten. Vi kunne ha laget en ny, liten fil hver gang i stedet. Men tre timer med opptak ville ha blitt titusenvis av filer, og det er tregt å kopiere og å sikkerhetskopiere.",
+					"Musen og tastene dine er enklere. De går i en tekstfil, én linje for hver ting du gjorde, og filen blir oppdatert fire ganger i sekundet. Er den siste linjen revet i to, hopper Grip over den."
+				]
+			},
+			{
+				"id": "still",
+				"title": "Når ingenting rører seg",
+				"body": [
+					"macOS sender bare et nytt bilde når noe på skjermen endrer seg. Snakker du over ett lysbilde i ti minutter, er det ikke noe nytt å skrive. Etter et krasj ville videoen ha sluttet der noe sist rørte seg, ti minutter før stemmen din.",
+					"Så når skjermen står stille, skriver Grip det siste bildet en gang til hvert halve sekund. Filen fortsetter å vokse, og den blir så lang som den skal være."
+				]
+			},
+			{
+				"id": "launch",
+				"title": "Dette skjer når du åpner Grip igjen",
+				"body": [
+					"Et opptak som slutter på vanlig måte, får en fil som heter `project.json`. Når du åpner Grip, leter appen etter opptak som har video eller lyd, men ingen slik fil. Det er de som ble avbrutt.",
+					"Grip leser hver fil fra begynnelsen til den kommer til noe som er revet av, og kutter den tilbake til det siste hele bildet. Peker den siste listen forbi slutten av filen, nekter Apples egen leser å ta imot noe som helst, og ett avrevet sekund tar med seg hele timen.",
+					"Så kopierer Grip bildene over i en vanlig MP4 med én full liste. Ingenting blir komprimert på nytt, så bildet er nøyaktig det du tok opp. Den avrevne filen blir først erstattet når kopien er i havn. Dør Macen under reparasjonen også, begynner Grip på nytt neste gang du åpner appen.",
+					"Etter det åpner opptaket seg i editoren, med en linje som sier «Dette opptaket ble gjenopprettet etter at Grip avsluttet uventet.»"
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Slik tester vi det",
+				"body": [
+					"Én test starter et opptak i en egen prosess, gir det omtrent tre og et halvt sekund og dreper det med `kill -9`. Prosessen får ingen sjanse til å rydde etter seg. Det som er igjen, må la seg spille av, og minst to sekunder av det må være der.",
+					"En annen test lager avrevne filer med vilje. Den tar et opptak som ble avbrutt, og kutter det en gang til: ved kanten av hver boks i filen, ni byte lenger inn, halvveis gjennom og midt i et bilde. Etter hvert kutt kjører den reparasjonen og teller. Hvert hele bilde må være der, og ingen andre.",
+					"Redigeringen din har sin egen test. Et skript lagrer et prosjekt om og om igjen, og vi dreper det på et tilfeldig tidspunkt, hundre ganger. Filen på disken må være den gamle versjonen eller den nye, aldri en blanding. Det går bra fordi Grip skriver den nye versjonen til en egen fil, får disken til å bekrefte den med `F_FULLFSYNC`, og bytter de to først etter det."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Dette kan vi ikke love",
+				"body": [
+					"Vi har aldri dratt ut kontakten i en test. Når bare Grip dør, kjører macOS fortsatt og skriver ferdig det Grip har levert fra seg. Når strømmen går, er det ingen som gjør det. Vi overlater til `AVAssetWriter` å få videoen ned på disken, og vi har ikke målt hvor langt etter den kan ligge. Så «omtrent ett sekund» er det vi vet om et krasj. Etter et strømbrudd kjører den samme reparasjonen på det som rakk frem til disken, og da kan det mangle mer.",
+					"Selve begynnelsen er også et svakt punkt. Før den første listen er skrevet, er det ingenting å reparere.",
+					"Og når du stopper, noterer Grip hvor tett pikslene på skjermen din sitter, så det mangler i et opptak som ble avbrutt. Reparasjonen går ut fra at det var hovedskjermen din. Tok du opp en annen slags skjerm, kan autozoom ta feil av hvor stor teksten er, og da vil du kanskje legge inn de zoomene for hånd.",
+					"Alt dette ligger på én disk. Dør selve disken, kan vi ikke hjelpe."
+				]
+			}
+		],
+		"related": [
+			"features/safe-takes",
+			"use/record-a-lesson",
+			"blog/one-time-map"
+		]
+	},
+	"one-time-map": {
+		"title": "Ett tidskart, og undertekster som holder takten",
+		"description": "Undertekster kommer ut av takt etter et kutt når hver del av en editor regner for seg. I Grip spør alle den samme lille filen, og slik virker den.",
+		"lede": "Du klipper bort ti sekunder midt i, og videoen blir bedre. Så dukker undertekstene etter kuttet opp ti sekunder for sent, under feil setning. Zoomen du la på Lagre-knappen, viser nå et tomt hjørne av siden. De står fortsatt der de sto før du klippet.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Editoren i Grip med en kort demo åpen. I transkripsjonen er to «um» og en «ah» strøket over. Tidslinjen har fire klipp med et oransje saksemerke ved hvert av de tre kuttene, to zoomer over klippene, og tastene og ordene på egne rader under dem.",
+			"caption": "Tre kutt, fire klipp. Zoomene, tastene og ordene rykket alle frem og lukket hullene."
+		},
+		"sections": [
+			{
+				"id": "clocks",
+				"title": "To klokker",
+				"body": [
+					"En redigert video har to klokker. Du sa «klikk på Lagre» halvannet minutt inn i opptaket, og det vil alltid være sant. Men klipper du bort ti sekunder før det, hører den som ser på, det ved 1:20. Spill begynnelsen i dobbel hastighet, så kommer det enda tidligere.",
+					"Så alt må komme seg fra klokken i opptaket til klokken i videoen: undertekstene, zoomene, tastene på skjermen, stemmen din. I editorer som vår har hver av dem lett for å regne for seg og få sin egen feil. Undertekstfilen glemmer kuttene. Mikrofonen glir bort fra bildet når det blir mange av dem. Zoomer flytter på seg når et klipp blir lengre."
+				]
+			},
+			{
+				"id": "recording",
+				"title": "Alt går etter klokken i opptaket",
+				"body": [
+					"I Grip er det ingenting av det du legger til, som vet når det spilles i videoen. En zoom er lagret som «fra 1:29 til 1:33 i opptaket». Det samme gjelder hvert ord i transkripsjonen (som du dessverre ikke får av norsk tale), hvert uskarpe område, hvert klikk og hver tast du trykket på. Til og med spillehodet lagres slik.",
+					"Når du klipper, endrer ingen av dem seg. Det som endrer seg, er en liste over klipp, altså bitene du beholdt. Hvert av dem har en start og en slutt i opptaket, og en hastighet. På bildet øverst er det fire av dem, og ordene som er strøket over, står fortsatt i transkripsjonen, fordi de fortsatt er i opptaket."
+				]
+			},
+			{
+				"id": "map",
+				"title": "Kartet",
+				"body": [
+					"Mellom de to klokkene ligger en liten fil som heter `timemap.ts`. For å vite hvor hvert klipp havner i videoen, legger den sammen dem som kommer før:",
+					{
+						"code": "for (const c of clips) {\n  outStarts.push(t)\n  t += (c.end - c.start) / c.speed\n}"
+					},
+					"Du kan spørre den om to ting. For å tegne videoen ved 0:45 spør Grip hvilket øyeblikk i opptaket som spilles der. For å plassere en undertekst spør Grip motsatt vei: Når spilles dette ordet? Svaret på det kan være «aldri», fordi du klippet det bort. Har du duplisert et klipp, er det flere steder, og hver kopi viser undertekstene sine, klikkeffektene, tastene og det du tegnet.",
+					"Både forhåndsvisningen og eksporten spør denne filen. Det gjør også undertekstene, `.srt`-filen, lyden, tidslinjen og en KI-agent som redigerer videoen for deg. Øverst står det en kommentar til den som får en lur idé ved midnatt: «Lag aldri denne omregningen på nytt et annet sted.»"
+				]
+			},
+			{
+				"id": "edges",
+				"title": "Rett ved et kutt",
+				"body": [
+					"«Aldri» viste seg å være feil for klikk. Når du klikker, kan Grip vise en liten effekt som varer i rundt et halvt sekund. Si at du klippet bort delen der du lette etter knappen, og at kuttet sluttet et blunk etter klikket. Øyeblikket med klikket var borte, så effekten var også borte, og i videoen åpnet en side seg helt av seg selv.",
+					"Siden november spilles det som er igjen av effekten, videre rett etter kuttet. Det samme gjelder en tast du trykket på.",
+					"Ord trenger en annen regel. Går et kutt tvers gjennom et ord, kommer det bare med i underteksten når du hører mer enn halve ordet. Og når du klipper et «um» ut av en setning, holder linjen seg hel.",
+					"Det må også gå fort. Mens du drar i kanten av et klipp, får alt på tidslinjen en ny plass for hvert bilde. Så kartet går ikke gjennom klippene ett for ett. Det ser midt i listen, avgjør hvilken halvdel svaret er i, og gjør det igjen til det er fremme. Det er slik du ville ha funnet et navn i telefonkatalogen."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Slik tester vi det",
+				"body": [
+					"Én test tar 200 runder med tilfeldige kutt, slettinger og endringer i hastigheten. Etter hver runde velger den tre øyeblikk inne i hver undertekst og spør kartet hva som spilles der. Det må være ordet i underteksten.",
+					"For lyden hakker vi opp et opptak med hundre korte pip i 300 klipp. Hvert pip må komme innen to millisekunder fra der kartet plasserer det.",
+					"Vi har også et oppdiktet prosjekt på to timer, med 500 klipp, 300 zoomer og rundt 20\u00a0000 ord. Tar det 40 millisekunder eller mer å regne ut alle plassene på nytt, feiler testen."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Her går det fortsatt galt",
+				"body": [
+					"Bakgrunnsmusikken bruker ikke kartet. En sang hører til videoen, så den spiller videre mens du klipper i bildet under. Har du lagt et taktslag til et klikk, vil et kutt før det flytte klikket og la taktslaget stå igjen."
+				]
+			}
+		],
+		"related": [
+			"features/keyboard-timeline",
+			"features/captions",
+			"glossary/ripple-delete",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"why-the-export-is-done-early": {
+		"title": "Derfor starter eksporten før du ber om den",
+		"description": "Grip koder videoen i biter på to sekunder mens du redigerer, og bruker om igjen dem som fortsatt passer. Slik vet Grip hvilke det er, og når alt må gjøres om.",
+		"lede": "Ett minutt 4K-video med 60 bilder i sekundet er 3\u00a0600 bilder. I testene våre tar videoenkoderen i en Mac unna rundt 80 av dem i sekundet. Det er 45 sekunder med å stirre på en fremdriftslinje, for hvert minutt av en video du trodde var ferdig. Så når Macen din er koblet til strøm, begynner Grip mens du fortsatt redigerer.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "work",
+				"title": "Dette venter du på",
+				"body": [
+					"For å eksportere en video tegner Grip hvert bilde i den, med bakgrunnsbildet, zoomen, musepekeren og undertekstene. Så går hvert bilde til enkoderen, den delen av brikken i Macen som gjør bilder om til H.264 eller HEVC.",
+					"Vi prøvde å kjøre flere enkodere side om side. Med én eller fire holdt summen seg på rundt 80 bilder i sekundet i 4K, for de deler den samme maskinvaren. Vi kunne ikke gjøre jobben stort kortere. Det vi kunne, var å begynne før."
+				]
+			},
+			{
+				"id": "pieces",
+				"title": "Biter på to sekunder",
+				"body": [
+					"Endre én undertekst i en video på ti minutter, og nesten alt er som før. Du skulle gjerne ha beholdt den gamle eksporten og byttet ut delen som endret seg. Men de fleste bildene i en video er lagret som «som bildet ved siden av meg, bortsett fra her», og noen støtter seg på bilder i begge retninger. De kalles [B-bilder (B-frames)](glossary/b-frame). Løft et stykke ut av midten, og det kan miste bildene det støtter seg på.",
+					"Så Grip lager videoen i biter på to sekunder. Hver bit begynner med et bilde som er lagret helt, og ingenting i den støtter seg på et bilde utenfor. Ferdige biter går inn i den endelige filen etter hverandre, kopiert byte for byte."
+				]
+			},
+			{
+				"id": "name",
+				"title": "Slik vet Grip at en bit fortsatt duger",
+				"body": [
+					"Vi kunne ha holdt styr på endringene dine: Du flyttet en zoom, så disse tre bitene er utdaterte. Men glemmer vi ett tilfelle, eksporterer noen en video med underteksten fra forrige uke i.",
+					"I stedet får en bit navnet sitt fra det du ser i den. For hvert av bildene skriver Grip ned alt som skal tegnes: hvilket øyeblikk i opptaket det er, hvor kameraet er, og hvilke ord som står på skjermen. Så kommer innstillingene til enkoderen og filene Grip leser fra, og alt sammen blir til et kort fingeravtrykk, en SHA-256-hash.",
+					{
+						"code": "for (let i = from; i < to; i++) {\n  const { t, ...scene } = sceneAt(p, i / fps)\n  parts.push(JSON.stringify([scene, motionAt(p, i / fps) ?? 0], steady))\n}"
+					},
+					"`sceneAt` sier hvordan et bilde ser ut. Den gir også tilbake `t`, som er når det bildet spilles i videoen, og den tar vi bort med vilje. Klipp bort de to første sekundene, så spilles hver bit etterpå to sekunder tidligere, men den viser de samme bildene. Navnet har ikke endret seg, så Grip bruker den om igjen.",
+					"Endre margen rundt vinduet, så ser hvert bilde annerledes ut. Da er hvert navn nytt, og alt blir laget på nytt."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Når det skjer",
+				"body": [
+					"Arbeidet starter tre sekunder etter at den siste endringen din er lagret, i et vindu du aldri ser. Det bruker innstillingene fra den forrige eksporten din. Var det en GIF, eller hadde den en størrelsesgrense, lager Grip den versjonen en lenke ville ha brukt.",
+					"Det går av veien når du tar opp, eksporterer eller spiller av forhåndsvisningen. Det stopper også når Macen går på batteri eller blir varm. Bitene som er ferdige, blir liggende på disken.",
+					"Når du trykker på «Eksporter», slår Grip opp navnet på hver bit, tar dem som finnes, og koder resten. Lyden er ikke delt opp slik. Endrer du noe i den, blir hele lyden laget på nytt. Det går rundt 90 ganger fortere enn å spille den av, så en video på ti minutter trenger rundt sju sekunder."
+				]
+			},
+			{
+				"id": "warm",
+				"title": "Bitene som så dårligere ut",
+				"body": [
+					"Da vi satte sammen bitene, ble de som var laget etter en endring, dårligere enn resten. En enkoder bestemmer hvor mye detalj den skal spandere på et bilde, delvis ut fra hva den har sett så langt. Vår var blitt slått på midt i en video og hadde ikke sett noe som helst. Den spanderte for lite, og slik holdt den på i 14 sekunder.",
+					"Nå får den ta tilløp. Før enkoderen lager en bit midt i, får den de åtte sekundene som kommer før, og den delen kaster vi. Vi sammenligner resultatet med en video laget i ett strekk, med VMAF, en poengsum fra 0 til 100 for hvor lik en video er originalen. Det skiller ikke mer enn 0,05 mellom de to."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Når Grip likevel begynner på nytt",
+				"body": [
+					"Bitene ligger i et fast rutenett, én for hvert andre sekund fra starten av videoen. Klipper du bort 1,3 sekunder, havner alt etter kuttet mellom linjene, og alle de bitene lages på nytt. Et nytt rutenett for hvert klipp ville ha løst det. Det har vi ikke gjort ennå.",
+					"En GIF begynner fra null når du trykker på «Eksporter», og det gjør også en video med [størrelsesgrense](features/file-size).",
+					"Bitene tar også plass. Grip beholder opptil 20 GB av dem, kaster dem som ikke har vært i bruk på lengst, og slutter å lagre flere når disken er nede på de siste 20 GB. En ny versjon av Grip begynner helt uten, siden den kan tegne et bilde annerledes."
+				]
+			}
+		],
+		"related": [
+			"glossary/b-frame",
+			"features/every-format",
+			"features/file-size",
+			"blog/one-time-map"
+		]
+	},
+	"why-screen-recordings-look-washed-out": {
+		"title": "Derfor ser skjermopptak utvaskede ut",
+		"description": "Vi følger én gråfarge fra skjermen til filen og ut på et nettsted, og finner merkelappen som gjør den lysere. Pluss fiksen fra november, som vi tok tilbake.",
+		"lede": "Sett appen din ved siden av et opptak av den. Gråfargen i sidepanelet er lysere i videoen. Svart er fortsatt svart, hvitt er fortsatt hvitt, og alt imellom ser ut som om det har gått en runde for mye i vaskemaskinen. Ingen har rørt fargene.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "label",
+				"title": "Et tall og en merkelapp",
+				"body": [
+					"En grå piksel er lagret som et tall. Ta 128, omtrent midt mellom svart på 0 og hvitt på 255.",
+					"Tallet alene sier ikke hvor lys pikselen skal være. Det kommer an på en kurve, og det finnes mer enn én. Appene på skjermen din bruker stort sett en som heter sRGB. Video har sin egen, fra en standard som heter BT.709. Så en videofil har med seg en merkelapp som sier hvilken kurve tallene er laget for.",
+					"Kurvene møtes ved svart og ved hvitt, men ikke imellom. Sett feil merkelapp på en video, så gjør avspilleren hver gråfarge litt lysere eller mørkere enn den var. Blir alle sammen lysere, ser det utvasket ut."
+				]
+			},
+			{
+				"id": "capture",
+				"title": "Feil merkelapp fra starten",
+				"body": [
+					"På en Mac kommer bildet av skjermen fra Apples ScreenCaptureKit. Der får vi de riktige tallene med feil merkelapp. Din 128 kommer frem som 128, merket som BT.709. Lagrer du det slik, tror QuickTime på merkelappen og viser 139.",
+					"Så Grip bytter merkelappen på hvert bilde til sRGB før bildet blir lagret. Tallene får være som de er.",
+					"Opptak fra før den fiksen har fortsatt den gamle merkelappen, og vi går ikke tilbake og endrer filene dine. Når et av dem spilles av i Grip, går hver piksel gjennom dette på grafikkbrikken:",
+					{
+						"code": "let linear = select(pow((s + 0.055) / 1.055, vec3f(2.4)), s / 12.92, s <= vec3f(0.04045));\nreturn pow(linear, vec3f(1.0 / 1.961));"
+					},
+					"Den første linjen tar bort sRGB-kurven. Den andre opphever kurven macOS bruker for å vise BT.709, altså tallet opphøyd i 1,961. En 139 går inn, og 128 kommer ut."
+				]
+			},
+			{
+				"id": "export",
+				"title": "Fiksen vi tok tilbake",
+				"body": [
+					"Virket den ærlige merkelappen for opptak, burde den virke for eksport også. Den 2. november, i versjon 0.28.1, begynte vi å merke eksporten som sRGB. I versjonsnotatene sto det «Fargene er nøyaktig som de skal være, og ser ikke lenger bleke ut i QuickTime.» I QuickTime stemte det.",
+					"Så ble mørke partier i videoer svarte på enkelte nettsteder. Et nettsted som tar imot videoen din, lager som regel sin egen kopi, og den vil det ha i BT.709. Det leste merkelappen vår, fant sRGB og regnet om. En mørk gråfarge på 17 kom ut som 7, og det er nesten ingenting.",
+					"En video har denne merkelappen to steder, én gang i filen og én gang inne i selve videostrømmen. Vi hadde bare endret den i filen. Det hjelper ikke å endre den andre også, for noen nettsteder leser den og regner om akkurat like mye.",
+					"Så siden 0.44, fra 19. november, står det BT.709 begge steder når vi eksporterer, og tallene er fortsatt de samme som på skjermen din. Strengt tatt er den merkelappen feil. Det er også den nettstedene lar være i fred.",
+					"Det har sin pris. QuickTime gjør gråfargene lysere igjen, så en 136 ser ut som 146, akkurat som med annen video på nettet. Vi tok det heller enn svarte skygger. En avspiller viser bare videoen lysere, og filen din er like fin. Når et nettsted regner den om, er de mørke detaljene borte fra kopien."
+				]
+			},
+			{
+				"id": "missing",
+				"title": "Når merkelappen faller av",
+				"body": [
+					"Et klipp kan også bli blekt av en annen grunn. Vi gjør klippene i README-en vår mindre før vi legger dem der, og på veien faller merkelappen av. En nettleser som ikke finner noen merkelapp på en video, gjetter på BT.709, så de mørke vinduene våre ville ha blitt grå, mens originalene fortsatt var fine. Skriptet som lager dem, setter merkelappen på igjen.",
+					"Blir opptakene dine først bleke når de har vært gjennom et annet verktøy, sjekker du dette først. Merkelappen er lett å miste, og du får ikke noe varsel."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Slik tester vi det",
+				"body": [
+					"Én test lager en gråfarge på 128 med feil merkelapp, slik macOS leverer den, og tar den opp. I filen må det stå 128, og det må stå sRGB.",
+					"En annen eksporterer tre farger: en gråfarge fra et gammelt opptak, en gråfarge fra et nytt og en ren rødfarge. Hver av dem må komme tilbake høyst tre trinn unna der den startet, med BT.709 på merkelappen."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Dette stemmer fortsatt ikke helt",
+				"body": [
+					"En eksportert video ser litt lysere ut i QuickTime enn den gjorde i Grip. Vi kjenner ikke til noen merkelapp som er riktig der og trygg på alle nettsteder.",
+					"Grip tar også opp i sRGB, og mange Mac-skjermer kan vise sterkere farger enn sRGB har plass til. Det større området heter [Display P3](glossary/display-p3). Har appen din en veldig sterk aksentfarge, mister den litt av trøkket i et opptak. Skjermbilder beholder det."
+				]
+			}
+		],
+		"related": [
+			"glossary/display-p3",
+			"guides/youtube-export-settings",
+			"features/every-format"
+		]
+	}
+}

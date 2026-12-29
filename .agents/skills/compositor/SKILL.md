@@ -39,7 +39,10 @@ GPU composition of each output frame.
   An output shaped to the recording alone leaves the padding thicker at the sides and makes the rest framing zoom in over it.
 - Crop with a shape offers Cover and Fit.
   Cover cuts the recording to the shape that fills the output up to its padding (`coverRatio`), not to the bare shape.
-  Fit keeps the whole recording and sets the output aspect instead, so the background fills the rest.
+  Fit keeps the whole recording and sets the output aspect instead, so the background fills the rest, in a square or tall shape too.
+  There the format menu's pick of the same shape fills the height, so the document says which one it is: `style.fit`, which Crop sets, the format menu takes off, and any crop wins over (`isFit`).
+  With no flag, Fit in 9:16 showed a third of the recording's width under a caption that promised all of it.
+  The format menu names Fit as an entry of its own while it is on: a menu that already shows 9:16 sends no change when 9:16 is picked.
 - Sensitive-data masks blur or pixelate and take their color from what they cover; highlight masks dim the rest.
   Masks stay locked to content through zooms.
 - The keystroke overlay draws each key as its own keycap with the macOS symbol and name.
@@ -50,9 +53,14 @@ GPU composition of each output frame.
   All four live on the screen's glass, so they are drawn in the screen pass, not on the overlay canvas: the loupe and motion blur carry them, and the cursor stays sharp above them.
   A crest narrower than a few times its refraction folds text into rainbow noise and reads as a ring drawn over the UI; keep crests broad so text bends and swells.
   Lighting on a crest can only darken white UI, so it shows as a gray ring; the swell is unlit.
-- A click or shortcut cut out with the dead time before it still shows over the footage kept after the cut, as that footage showed it before the cut (`carryToOutput`).
+  They are sized in units of the frame, and in Crop's Fit they shrink with the recording (`fitScale`), so a click bends the same share of it as in a 16:9 video.
+  At the frame's size, one smeared a third of the text of the small recording.
+- The cursor and ink take the recording's scale, and key caps and captions the frame's, so those two read the same however small the recording sits.
+- A click or shortcut cut out with the dead time before it still shows over the footage kept after the cut, as that footage showed it before the cut (`carryToOutputs`).
   Dropping it with its press erases what the user saw in footage they kept.
   The click effect plays on mid-animation, since the cut changes the picture under it anyway; the shortcut label enters at the cut, so the stack of labels lasting across it slides instead of jumping.
+- A duplicated or pasted clip plays its source again, so its clicks, shortcuts, and ink show in every copy (`toOutputs`).
+  Mapped to the first play alone (`toOutput`), the second copy showed the cursor clicking with no effect, sound, key, or ink.
 - Device mockups match each model: bezel, corner radius, Dynamic Island, portrait and landscape.
 - Past the recording's pixel density, screen samples read the UI-text upscaler's redraw instead of the bare recording (`upscale.ts`, `upscale.wgsl`).
   Compute passes redraw the part the view and the lenses show, 2x denser, or 4x under 0.5 source px per output px, once per decoded frame.

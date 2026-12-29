@@ -1,0 +1,172 @@
+{
+	"lufs": {
+		"title": "LUFS",
+		"description": "A LUFS azt méri, milyen hangosnak hall egy ember egy egész felvételt. Mit jelent a -14 LUFS, és milyen hangos a beszéded egy Grippel készült videón.",
+		"lede": "A LUFS annak a mértékegysége, hogy milyen hangosnak hall egy ember egy felvételt, többnyire az egészet egyben mérve. Az egyik videó suttog, úgyhogy felhangosítod, a következő meg rád ordít. Annak a kettőnek más a LUFS-értéke.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Hogyan olvasd a számot",
+				"body": [
+					"A LUFS-értékek nulla alatt vannak, és amelyik közelebb van a nullához, az a hangosabb. A -14 tehát hangosabb, mint a -20. Egy lépés egy decibel.",
+					"Összehasonlításul: az európai műsorszolgáltatók a tévében és a rádióban [-23 LUFS-ra céloznak](https://tech.ebu.ch/docs/r/r128.pdf). Egy -14-es beszéd ennél 9 decibellel hangosabb."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Miért számít egy képernyőfelvételen",
+				"body": [
+					"Az első felét hétfőn vetted fel, közel a mikrofonhoz. A többit csütörtökön, hátradőlve a székben. Tedd össze a kettőt, és a közepén mindenki a hangerő után nyúl. Állítsd mindkét felét ugyanarra a LUFS-értékre, és nem kell hozzányúlniuk.",
+					"A csúcsokból ez nem derül ki. Egy köhögésnek magasabb lehet a csúcsa, mint bármelyik mondatodnak, és attól a videó még nem hangos."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Mit kezd vele a Grip",
+				"body": [
+					"A Grip -14 LUFS-ra állítja a hangodat, mint a többi netes videó. Csak azokat a részeket méri, ahol beszélsz, így egy hosszú csend nem viszi félre a számot. Ez a [Hangjavítás](features/clean-voice) része, ami mindennél be van kapcsolva, amit felveszel. Olyan mező nincs, ahová LUFS-értéket írhatnál. Ha hangosabban vagy halkabban szeretnéd hallani magadat, húzd a Hang fülön a „Hangerő” csúszkáját."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUFS és limiter",
+				"body": [
+					"A LUFS az egész felvételről szól. Egy [limiter](glossary/limiter) egyes pillanatokkal dolgozik, azokkal, amik túl hangosak ahhoz, hogy beleférjenek. Akkor kell, ha felhangosítasz egy halk beszédet, mert a mögötted becsapódó ajtó is hangosabb lett."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Mit jelent a -14 LUFS?",
+				"answer": "Azt, hogy a felvétel egésze 14 lépéssel a nulla alatt van, és a nulla a legtöbb, amit egy hangfájl el tud tárolni. A gyakorlatban ez jól hallható beszéd, és marad fölötte egy kis hely a hangosabb pillanatoknak."
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"blog/why-we-left-the-compressor-out",
+			"glossary/limiter"
+		]
+	},
+	"limiter": {
+		"title": "Limiter",
+		"description": "A limiter a hang plafonja. Lehalkítja azt, ami fölé menne, hogy ne recsegjen. Mit tud megmenteni egy felvételen, és mit nem.",
+		"lede": "A limiter, magyarul jelkorlátozó, a hang plafonja: ami fölé menne, azt lehalkítja, a többihez nem nyúl. Hangosíts fel egy halk beszédet, és az egyetlen nevetésből recsegés lehet benne. Limiterrel csak hangos nevetés lesz.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Honnan jön a recsegés",
+				"body": [
+					"Egy hangfájlban van egy legnagyobb érték, és afölé semmi sem fér. Ha egy hang feljebb menne, laposan levágódik a teteje. Ez a túlvezérlés (clipping), és recsegésnek vagy berregésnek hallod.",
+					"Egy képernyőfelvételen sokszor nem egyetlen hang okozza. Beszélsz, az appod csilingel egyet, és mindkettő alatt szól a zene. Külön egyikkel sincs baj. Együtt már túl sok."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Hol van ilyen a Gripben",
+				"body": [
+					"Minden videó átmegy egy limiteren, amit a Gripből exportálsz, és az előnézet is. Ez az utolsó lépés, amikor a hangod, az appjaid hangja és a zene már össze van keverve. Előtte a hangod -14 [LUFS](glossary/lufs) hangerőre áll be. A limitert nem kell bekapcsolnod, és nincs rajta mit állítani. Az előtte lévő lépéseket [a tiszta hang oldalán](features/clean-voice) találod.",
+					"Azt a nevetést nem tudja megmenteni, ami már a mikrofonnak is túl hangos volt. Olyankor magában a felvételben van a recsegés, és egyetlen limiter sem veszi ki. Ülj egy kicsit hátrébb, és [mondd el újra azt a mondatot](features/voiceover)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Limiter vagy kompresszor",
+				"body": [
+					"Egy kompresszor mindent lehalkít, ami egy bizonyos szint fölött van, úgyhogy szinte végig dolgozik, amíg beszélsz. Egy limiter csak akkor lép közbe, amikor valami épp túl hangos lenne. A Gripben is volt egy ideig kompresszor, aztán [kivettük](blog/why-we-left-the-compressor-out)."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/lufs",
+			"glossary/de-esser"
+		]
+	},
+	"de-esser": {
+		"title": "De-esser",
+		"description": "A de-esser tompítja a felvett beszédben az éles sz hangokat, a többihez nem nyúl. Miért sziszeg egy sz, és hogyan lesz kevesebb belőle már a felvételen.",
+		"lede": "A de-esser, magyarul sziszegéscsökkentő, az éles sz hangokat halkítja le a beszédben, és csak addig, amíg az sz tart. Ha sziszegett már a füledbe egy fejhallgatóból az, hogy „összes szerkesztés”, akkor tudod, mire való.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Miért sziszeg egy sz",
+				"body": [
+					"Az sz levegő, amit átpréselsz a fogaid között. Magas és éles hang, és van mikrofon, amelyik még élesebbé teszi. Egy demóban pár másodpercenként azt mondod, hogy „szerkesztés”, „szöveg” vagy „összes”, és aki nézi, annak egyenesen a fülébe beszélsz.",
+					"Levehetnéd a magas hangokat az egész videóban. Attól eltűnik a sziszegés, de vele együtt minden t és k éle is, és úgy hangzol, mintha egy sálon át beszélnél. Egy de-esser megvárja az sz-t.",
+					"A sziszegés egy részétől még a felvétel előtt megszabadulhatsz. Told a mikrofont egy kicsit a szád mellé, hogy a levegő elmenjen mellette."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Mit csinál a Grip",
+				"body": [
+					"Egy de-esser is van a [Hangjavítás](features/clean-voice) lépései között, az pedig mindennél be van kapcsolva, amit felveszel. Saját csúszkája nincs. Ha hallani szeretnéd, keress egy mondatot, amiben sok az sz, nyisd meg a Hang fület, és kapcsold ki, aztán újra be a „Hangjavítás” kapcsolót. A háttérzaj is változik vele együtt, úgyhogy az sz-re figyelj."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "De-esser vagy zajszűrés",
+				"body": [
+					"A zajszűrés azokat a hangokat veszi célba, amik nem tőled jönnek, például egy ventilátort. Az sz a te hangod része, ezért külön eszköz kell hozzá. Ha a ventilátorral van bajod, [ezt az útmutatót](guides/how-to-remove-background-noise-on-mac) olvasd el."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/limiter",
+			"guides/how-to-remove-background-noise-on-mac"
+		]
+	},
+	"time-stretch": {
+		"title": "Időnyújtás (time-stretch)",
+		"description": "Az időnyújtás gyorsabban vagy lassabban játszik le egy hangot, de nem lesz tőle magasabb vagy mélyebb. Miért lesz mókushangod, és hogyan kerülöd el.",
+		"lede": "Az időnyújtás (time-stretch) rövidebbé vagy hosszabbá tesz egy hangot, a magasságát pedig ott hagyja, ahol volt. Játssz le egy podcastot 1.5× sebességgel, és a műsorvezető gyorsabban beszél, de ugyanaz az ember marad. Enélkül egy rajzfilmes mókust hallgatnál.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Miért lesz magasabb egy felgyorsított hang",
+				"body": [
+					"A hangmagasság az, hogy másodpercenként hányszor ismétlődik egy hanghullám. Játssz le egy kazettát kétszer olyan gyorsan, és a hullámok kétszer olyan sűrűn jönnek, így a hang egy oktávval feljebb megy. Fele sebességnél egy oktávval lejjebb, és mindenki úgy hangzik, mintha félig aludna.",
+					"Az időnyújtás azt változtatja meg, hogy meddig tart a hang, a hullámokat pedig úgy hagyja, ahogy vannak. Ha rosszul csinálják, robothang lesz belőle."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Mikor kell",
+				"body": [
+					"Elmagyarázol egy űrlapot, aztán 20 másodpercig tölt egy oldal. Az oldalt 8× sebességgel szeretnéd, a saját részedet pedig 1.25× sebességgel, hogy ne legyen olyan lassú a videó. Senkit sem zavar, ha gyorsan betölt egy oldal. Azt viszont észreveszik, ha félúton megváltozik a hangod."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Mit csinál a Grip",
+				"body": [
+					"A Gripben minden klipnek [saját sebessége](features/speed) van, 0.25× és 8× között, és a hangmagasság magától a helyén marad, beállítás nélkül. A te hangodnál is, és a Mac hangjánál is.",
+					"A hangmagasságot megtartja, de attól még senki sem fog gyorsabban érteni. 8× sebességnél egy szót sem lehet követni, úgyhogy azt a klipet némítsd el az `M` billentyűvel."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Időnyújtás és képkockasebesség",
+				"body": [
+					"Az időnyújtás csak a hangnak való. Ha lelassítasz egy videót, a képen nincs mit nyújtani: egy felvételből, amin másodpercenként 60 kép van, 0.25× sebességnél 15 jut egy másodpercre. Ez a szám a [képkockasebesség](glossary/frame-rate)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Miért lett magas a felgyorsított hangom?",
+				"answer": "Az app gyorsabban játszotta le a hangot, és a magasságát nem igazította ki. Keress egy beállítást, ami a hangmagasságról szól. Az iMovie-ban ez egy jelölőnégyzet, [„Hangmagasság megtartása”](https://support.apple.com/guide/imovie/change-clip-speed-mov6c442b2eb/mac) a neve."
+			}
+		],
+		"related": [
+			"features/speed",
+			"guides/how-to-speed-up-a-video-on-mac",
+			"glossary/frame-rate"
+		]
+	}
+}

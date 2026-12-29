@@ -6,6 +6,7 @@ import { kindOf } from '../windows.ts'
 import { importDialog, openOnboarding, openProjectDialog, showPicker } from './recorder.ts'
 import { settingsListeners, workingShortcut } from './settings.ts'
 import { updateMenuItems } from './update.ts'
+import { t } from '../../src/shared/i18n.ts'
 
 export const REPO = 'https://github.com/bestboystudio/grip'
 
@@ -31,36 +32,37 @@ function editItem(action: 'undo' | 'redo' | 'cut' | 'copy' | 'paste' | 'selectAl
   }
 }
 
+/** Every role has its label from Grip: Electron's own are English. macOS itself turns Enter Full Screen to Exit. */
 export function setAppMenu() {
   const template: MenuItemConstructorOptions[] = [
     {
       label: app.name,
       submenu: [
-        { role: 'about' },
+        { role: 'about', label: t('About Grip') },
         ...updateMenuItems(),
         { type: 'separator' },
-        { label: 'Settings…', accelerator: 'Command+,', click: () => openOnboarding('page=settings') },
+        { label: t('Settings…'), accelerator: 'Command+,', click: () => openOnboarding('page=settings') },
         { type: 'separator' },
-        { role: 'services' },
+        { role: 'services', label: t('Services') },
         { type: 'separator' },
-        { role: 'hide' },
-        { role: 'hideOthers' },
-        { role: 'unhide' },
+        { role: 'hide', label: t('Hide Grip') },
+        { role: 'hideOthers', label: t('Hide Others') },
+        { role: 'unhide', label: t('Show All') },
         { type: 'separator' },
-        { role: 'quit' },
+        { role: 'quit', label: t('Quit Grip') },
       ],
     },
     {
-      label: 'File',
+      label: t('File'),
       submenu: [
-        { label: 'New Recording', accelerator: workingShortcut() || undefined, registerAccelerator: false, click: () => showPicker() },
-        { label: 'Open Project…', accelerator: 'Command+O', click: openProjectDialog },
-        { role: 'recentDocuments', submenu: [{ role: 'clearRecentDocuments' }] },
+        { label: t('New Recording'), accelerator: workingShortcut() || undefined, registerAccelerator: false, click: () => showPicker() },
+        { label: t('Open Project…'), accelerator: 'Command+O', click: openProjectDialog },
+        { role: 'recentDocuments', label: t('Open Recent'), submenu: [{ role: 'clearRecentDocuments', label: t('Clear Menu') }] },
         { type: 'separator' },
-        { label: 'Import Video…', accelerator: 'Command+I', click: importDialog },
+        { label: t('Import Video…'), accelerator: 'Command+I', click: importDialog },
         { type: 'separator' },
         {
-          label: 'Show in Finder',
+          label: t('Show in Finder', 'macOS menu'),
           accelerator: 'Shift+Command+R',
           click: () => {
             const path = focusedProject()
@@ -68,38 +70,49 @@ export function setAppMenu() {
           },
         },
         { type: 'separator' },
-        { role: 'close' },
+        { role: 'close', label: t('Close Window') },
       ],
     },
     {
-      label: 'Edit',
+      label: t('Edit', 'macOS menu'),
       submenu: [
-        editItem('undo', 'Undo', 'Command+Z'),
-        editItem('redo', 'Redo', 'Shift+Command+Z'),
+        editItem('undo', t('Undo', 'macOS menu'), 'Command+Z'),
+        editItem('redo', t('Redo', 'macOS menu'), 'Shift+Command+Z'),
         { type: 'separator' },
-        editItem('cut', 'Cut', 'Command+X'),
-        editItem('copy', 'Copy', 'Command+C'),
-        editItem('paste', 'Paste', 'Command+V'),
-        { role: 'pasteAndMatchStyle' },
-        { role: 'delete' },
-        editItem('selectAll', 'Select All', 'Command+A'),
+        editItem('cut', t('Cut', 'macOS menu'), 'Command+X'),
+        editItem('copy', t('Copy', 'macOS menu'), 'Command+C'),
+        editItem('paste', t('Paste'), 'Command+V'),
+        { role: 'pasteAndMatchStyle', label: t('Paste and Match Style') },
+        { role: 'delete', label: t('Delete', 'macOS menu') },
+        editItem('selectAll', t('Select All'), 'Command+A'),
         { type: 'separator' },
-        { label: 'Substitutions', submenu: [{ role: 'showSubstitutions' }, { type: 'separator' }, { role: 'toggleSmartQuotes' }, { role: 'toggleSmartDashes' }, { role: 'toggleTextReplacement' }] },
-        { label: 'Speech', submenu: [{ role: 'startSpeaking' }, { role: 'stopSpeaking' }] },
+        {
+          label: t('Substitutions'),
+          submenu: [
+            { role: 'showSubstitutions', label: t('Show Substitutions') },
+            { type: 'separator' },
+            { role: 'toggleSmartQuotes', label: t('Smart Quotes') },
+            { role: 'toggleSmartDashes', label: t('Smart Dashes') },
+            { role: 'toggleTextReplacement', label: t('Text Replacement') },
+          ],
+        },
+        { label: t('Speech'), submenu: [{ role: 'startSpeaking', label: t('Start Speaking') }, { role: 'stopSpeaking', label: t('Stop Speaking') }] },
       ],
     },
-    { label: 'View', submenu: [{ role: 'togglefullscreen' }, ...(app.isPackaged ? [] : [{ type: 'separator' as const }, { role: 'reload' as const }, { role: 'toggleDevTools' as const }])] },
-    { role: 'windowMenu' },
+    { label: t('View'), submenu: [{ role: 'togglefullscreen', label: t('Enter Full Screen') }, ...(app.isPackaged ? [] : [{ type: 'separator' as const }, { role: 'reload' as const }, { role: 'toggleDevTools' as const }])] },
+    { role: 'windowMenu', label: t('Window', 'macOS menu'), submenu: [{ role: 'minimize', label: t('Minimize') }, { role: 'zoom', label: t('Zoom', 'window') }, { type: 'separator' }, { role: 'front', label: t('Bring All to Front') }] },
     {
       role: 'help',
+      label: t('Help'),
       submenu: [
-        { label: 'Grip Guide', click: () => void shell.openExternal(`${REPO}/blob/main/docs/guide.md`) },
-        { label: 'Star Grip on GitHub', click: () => void shell.openExternal(REPO) },
+        { label: t('Grip Guide'), click: () => void shell.openExternal(`${REPO}/blob/main/docs/guide.md`) },
+        { label: t('Star Grip on GitHub'), click: () => void shell.openExternal(REPO) },
       ],
     },
   ]
   Menu.setApplicationMenu(Menu.buildFromTemplate(template))
 }
 
-// New Recording shows the record shortcut while it works: built again when it changes, or another app takes it.
-settingsListeners.push((s, prev) => void (workingShortcut(s) !== workingShortcut(prev) && setAppMenu()))
+// Built again when the language changes, and when the record shortcut, which New Recording shows while it works,
+// does or another app takes it.
+settingsListeners.push((s, prev) => void ((s.language !== prev.language || workingShortcut(s) !== workingShortcut(prev)) && setAppMenu()))

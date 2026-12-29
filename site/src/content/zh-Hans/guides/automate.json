@@ -1,0 +1,165 @@
+{
+	"how-to-start-a-screen-recording-from-raycast": {
+		"title": "Mac 怎么用 Raycast 开始录屏",
+		"description": "在苹果电脑上从 Raycast、快捷指令或脚本开始录屏：把 grip:// 链接存成 Quicklink，喜欢的话，再给它配一组快捷键。",
+		"lede": "在 Raycast 里建一个 Quicklink，链接填 `grip://record?mode=area`。一运行，Grip 的浮层就打开了。拖动鼠标框住区域，按 `↩︎`，就开始录了。再建一个 Quicklink，链接填 `grip://stop`，用来停止录制。它们都是普通的 URL，所以快捷指令或者脚本也一样能打开。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Mac 自己就有快捷键",
+				"body": [
+					"要是只想快点开始录，说不定根本用不着 Raycast。",
+					{
+						"steps": [
+							"按 `⇧⌘5`。",
+							"要录整个屏幕、一个窗口还是屏幕的一部分，就点对应的按钮。",
+							"点**录制**。选的是窗口的话，就改点那个窗口。",
+							"按 `⌃⌘Esc` 停止。"
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Apple 官方页面：录制屏幕" }
+				]
+			},
+			{
+				"id": "grip",
+				"title": "把 Quicklink 设好",
+				"body": [
+					"Mac 上得先装好 Grip。Grip 免费，需要搭载 Apple 芯片的 Mac，系统是 macOS 15 或更高版本。",
+					{
+						"steps": [
+							"在 Raycast 里运行 **Create Quicklink**。",
+							"名字填“录制区域”，链接填 `grip://record?mode=area`，保存。",
+							"再建一个，名字填“停止录制”，链接填 `grip://stop`。",
+							"要是经常用，就给每一个设好[别名或快捷键](https://manual.raycast.com/command-aliases-and-hotkeys)。"
+						]
+					},
+					{ "link": "https://manual.raycast.com/quicklinks", "text": "Raycast 官方页面：Quicklink" },
+					"还有几个 [`grip://` 链接](features/automation)也能存下来：",
+					{
+						"table": {
+							"head": ["链接", "作用"],
+							"rows": [
+								["`grip://record?mode=area`", "打开浮层，拖动框住区域"],
+								["`grip://record?mode=window`", "打开浮层，选一个窗口"],
+								["`grip://record?mode=display`", "打开浮层，选一整块屏幕"],
+								["`grip://record?mode=device`", "打开浮层，选用线连着的 iPhone 或 iPad"],
+								["`grip://record`", "打开浮层，沿用上次的模式"],
+								["`grip://stop`", "停止录制"]
+							]
+						}
+					},
+					"写在脚本里，就用 `open`。引号要留着，因为 shell 对问号另有想法。",
+					{ "code": "open \"grip://record?mode=window\"\nopen \"grip://stop\"" },
+					"第一个只会带你走到浮层。你按下 `↩︎` 才开始录，所以没有哪个网站能靠一个链接就录下你的屏幕。Grip 要是没在运行，链接会把它打开。"
+				]
+			},
+			{
+				"id": "which",
+				"title": "该用哪个",
+				"body": [
+					"Grip 有自己的快捷键：按一下打开浮层，录完再按一下就停止。只需要这些的话，就不用建 Quicklink 了。",
+					"想用一组键录窗口，另一组键录区域，就建几个。放进测试计划或者团队 wiki 里也好用。“点这里录制窗口”，比一整段讲模式的说明好懂。",
+					"要是本来就不想多装一个 App，就接着用 `⇧⌘5`。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "能从 Raycast 暂停吗？",
+				"answer": "没有用来暂停的链接。录制时按 `⌥⇧⌘P` 暂停，再按一次继续。[所有快捷键都在这一页](guides/grip-keyboard-shortcuts)。"
+			},
+			{
+				"question": "录制的链接运行了两次，会怎么样？",
+				"answer": "录屏照常继续。Grip 会告诉你已经在录了，再把控制条显示出来。"
+			},
+			{
+				"question": "Mac 前面没有人，脚本能录屏吗？",
+				"answer": "不能录你的屏幕，因为得有人按 `↩︎`。网页就不一样了，Grip 能打开一个网页，[自己录下来](guides/how-to-record-a-web-demo-from-the-terminal)。"
+			}
+		],
+		"related": ["features/automation", "guides/grip-keyboard-shortcuts", "guides/how-to-record-a-web-demo-from-the-terminal"],
+		"audiences": ["developers"]
+	},
+	"how-to-record-a-web-demo-from-the-terminal": {
+		"title": "Mac 怎么从终端录网页演示",
+		"description": "在苹果电脑上用命令行录网页演示：把点击写进 JSON 文件，运行一条命令，localhost 上的页面就录成了 MP4 和 GIF。",
+		"lede": "把网址和点击写进一个 JSON 文件，运行 `grip record_demo < demo.json`。Grip 在你看不见的地方打开页面，移动光标，把步骤一个个走完，再存成一个 MP4 和一个 GIF。鼠标不用你碰。下个月页面改了，把同一个文件再跑一遍就行。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "不用 Grip 怎么做",
+				"body": [
+					"演示只用一次，就用 Mac 自带的录屏工具，自己来点：",
+					{
+						"steps": [
+							"按 `⇧⌘5`，点**录制所选部分**。",
+							"拖动边框，围住页面。",
+							"点**录制**，把演示从头点到尾。",
+							"按 `⌃⌘Esc` 停止。"
+						]
+					},
+					{ "link": "https://support.apple.com/102618", "text": "Apple 官方页面：录制屏幕" },
+					"这个页面要是已经有 Playwright 测试，就只差一步了。Playwright 能[给每个测试录一段视频](https://playwright.dev/docs/videos)，用的是配置里的 `video` 选项。你不设，它就是关的。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "用 grip 命令怎么做",
+				"body": [
+					{
+						"steps": [
+							"把你的 App 跑起来，比如在 localhost 上。",
+							"把步骤存成 `demo.json`。",
+							"运行它下面的那两行。这个命令[随 Grip 一起装好了](features/automation)，第一行给它起了个短名字。",
+							"看看那个 MP4。它在哪里，命令会打印出来：在桌面上，或者在你上次导出用的文件夹里。"
+						]
+					},
+					{
+						"code": "{\n  \"url\": \"http://localhost:3000/invoices\",\n  \"title\": \"Filter by customer\",\n  \"steps\": [\n    { \"click\": \"text=Filter\", \"say\": \"Open the filter\" },\n    { \"type\": \"Fernwood\", \"into\": \"#customer\" },\n    { \"press\": \"Enter\" },\n    { \"wait\": \"text=\\\"2 invoices\\\"\", \"say\": \"Only theirs are left\" }\n  ]\n}"
+					},
+					{ "code": "alias grip=/Applications/Grip.app/Contents/Resources/grip\ngrip record_demo < demo.json" },
+					{
+						"table": {
+							"head": ["步骤", "填什么"],
+							"rows": [
+								["`click`、`hover`、`scroll`", "CSS 选择器，或者页面上的文字，比如 `text=Filter`"],
+								["`type`", "要输入的文字，输入框写在 `into` 里"],
+								["`press`", "一个键，比如 `Enter` 或 `Meta+K`"],
+								["`wait`", "要等什么出现，或者等多少毫秒"]
+							]
+						}
+					},
+					"一个文件最多 30 步。等了 10 秒，按钮还没出现，就会停下。是哪一步、什么原因，它都会告诉你，也不会留下录了一半的视频要你去删。",
+					"演示要是很长，命令回答以后还会接着录。到了 45 秒，它会给你一个 `id`、状态 `running` 和退出码 0。拿这个 `id` 运行 `grip export_status` 再问一次，直到它说 `done` 或 `failed`。在脚本里要写完整路径，因为 alias 只在你自己的 shell 里管用。",
+					"需要搭载 Apple 芯片的 Mac，系统是 macOS 15 或更高版本。"
+				]
+			},
+			{
+				"id": "which",
+				"title": "什么时候值得写这个文件",
+				"body": [
+					"以后不会再录第二遍，就自己动手点。把步骤写下来，比点一遍还费时间。",
+					"视频要放在大家一直会看的地方，比如 README 或者文档里，就写这个文件，和代码一起放进仓库。也不一定要你自己写。[交给 AI 智能体](agents)就行，选择器它都清楚。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "要登录才能看的页面，也能录吗？",
+				"answer": "能，不过每次运行，一开始都是没登录的。把登录写成最前面的几步，而且用测试账户，因为密码就写在文件里，谁都读得到。"
+			},
+			{
+				"question": "能按手机的尺寸来录吗？",
+				"answer": "能。在网址旁边加上 `\"width\": 390` 和 `\"height\": 844`。不加的话，页面就是 1440 × 900。"
+			},
+			{
+				"question": "录完还能改视频吗？",
+				"answer": "能。每次运行，还会存下一个普通的 Grip 项目。打开它，可以剪掉一段，加一个缩放，或者[对着画面讲](features/voiceover)，因为演示本身没有声音。"
+			}
+		],
+		"related": ["features/automation", "agents/gemini-cli", "agents"],
+		"audiences": ["developers", "open-source-maintainers", "agents"]
+	}
+}

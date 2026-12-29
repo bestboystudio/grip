@@ -49,6 +49,7 @@ Agent apps list, read, edit, export, and share projects through Grip's MCP serve
   The page is an offscreen window in its own in-memory session, sandboxed, with no Node, popups, downloads, permissions, or dialogs, so it needs no Screen Recording permission and never shows.
   Its GPU textures reach a hidden encoder window (`#/demo`, `src/windows/demo/Demo.svelte`) as VideoFrames, each at the time it painted, and leave as the screen track of a fresh recording: no cursor in the pixels, input in events.jsonl in video px, so the smooth cursor and click effects apply.
   Auto zoom follows Settings as it does for a recording (`forRecording`): off until the user turns it on, then in their style and strength.
+  At the default page size, 1440x900, body text is 15.6 px in a 1080p export: Subtle plays wide, Balanced goes 1.3x deep, and Close 1.65x, as the tool's description says.
   Input is real (`sendInputEvent`), the pointer gliding to each target on the same eased arc as the README demos, after the target shows, comes into view (wheeled there), is uncovered, and holds still.
   Then it exports an MP4 and a GIF, renders one frame per step through get_frame, and shares the MP4 with the GIF when asked; past 45 s it answers with an id for export_status.
   With `link` (a share link or its id, read by `parseLink`), the video becomes that link's next version (`version` in the data), so every place the link was posted shows the fix; `link` implies share, a version counts as an upload and keeps its link's privacy, and its title renames the link.

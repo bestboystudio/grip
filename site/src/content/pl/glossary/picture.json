@@ -1,0 +1,244 @@
+{
+	"color-banding": {
+		"title": "Color banding",
+		"description": "Color banding to paski tam, gdzie miało być płynne przejście koloru. Czemu w wideo dostają ich ciemne gradienty i cienie i jak się ich pozbyć.",
+		"lede": "Color banding, w skrócie banding, to paski w miejscu, w którym kolor miał przechodzić płynnie. Znasz to z ciemnych filmów: ktoś świeci latarką na ścianę, a wokół światła widać kręgi.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Czemu na gradiencie są paski",
+				"body": [
+					"Większość wideo ma [220 poziomów jasności](blog/why-gradients-break-into-rings) między czernią a bielą. Ciemne tło używa może dziesięciu z nich. Rozciągnij te dziesięć na ekran szeroki na 2000 pikseli, a z każdego zrobi się pasek na 200 pikseli.",
+					"Na jasnym tle też są stopnie, tylko ich nie widać. Na ciemnym ten sam stopień to dużo większa zmiana.",
+					"Często wychodzi to dopiero po eksporcie. Edytor może schować stopnie pod bardzo drobnym szumem. Eksport musi oszczędzać miejsce, więc szum wyrzuca i paski wracają. Zanim coś opublikujesz, obejrzyj gotowy plik, a nie tylko podgląd."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Co pomaga, w Gripie i gdzie indziej",
+				"body": [
+					"Wybierz jaśniejsze [tło](features/backgrounds) albo gradient z dwóch kolorów, które są dalej od siebie. Poziomów do podziału jest wtedy więcej i każdy pasek robi się węższy.",
+					"Z cieniami jest tak samo. Nasz był kiedyś szeroki i blady i rozpadł się na kręgi. Teraz jest wąski."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Banding w GIF-ie",
+				"body": [
+					"Wideo może mieszać miliony kolorów. GIF ma ich [najwyżej 256](glossary/gif-palette), więc płynne przejście rozpada się w nim dużo szybciej."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Czy pomoże wyższy bitrate?",
+				"answer": "Raczej nie. U nas plik urósł kilka razy, a paski i tak w nim były. Lepiej zmień gradient."
+			}
+		],
+		"related": [
+			"blog/why-gradients-break-into-rings",
+			"features/backgrounds",
+			"glossary/gif-palette"
+		]
+	},
+	"display-p3": {
+		"title": "Display P3",
+		"description": "Display P3 to szerszy zestaw kolorów niż sRGB, dzieło Apple. Czemu czerwień na cudzym ekranie jest bledsza i co dzieje się z nią w wideo.",
+		"lede": "Display P3 to zestaw kolorów, który sięga dalej niż sRGB, czyli ten zwykły, używany w internecie. Jeśli czerwień na Twoim Macu jest bardziej czerwona niż na monitorze kogoś z zespołu, to może być właśnie to. Twój ekran umie ją pokazać, a tamten nie.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Kiedy to widać",
+				"body": [
+					"Zestaw [stworzyło Apple](https://developer.apple.com/documentation/coregraphics/cgcolorspace/displayp3) i jest on [o około 50 procent większy od sRGB](https://webkit.org/blog/10042/wide-gamut-color-in-css-with-display-p3/). Całe to dodatkowe miejsce zajmują mocne kolory. Szara strona z ustawieniami wygląda w obu tak samo. Jaskrawozielony przycisk już niekoniecznie.",
+					"Obraz w P3 ma też etykietę, która mówi, że to P3. Niektóre aplikacje jej nie czytają. Pokazują liczby tak, jakby to było sRGB, i wszystko wychodzi trochę płaskie. Jeśli zrzut po wklejeniu gdzieś blaknie, to pewnie dlatego."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Zrzuty i wideo w Gripie",
+				"body": [
+					"[Zrzut ekranu](features/one-shortcut) zostaje w Display P3, tak samo jak ten z macOS. Nie trzeba nic ustawiać.",
+					"Wideo jest w sRGB, więc bardzo mocny kolor trochę po drodze traci. Jeśli ktoś ma ocenić dokładny odcień, dołącz do wideo zrzut ekranu. A jeśli blady jest cały film, a nie tylko mocne kolory, [chodzi o coś innego](blog/why-screen-recordings-look-washed-out)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Display P3 i LUT",
+				"body": [
+					"Display P3 mówi, jakie kolory obraz może mieć. [LUT](glossary/lut) zmienia te, które już ma."
+				]
+			}
+		],
+		"related": [
+			"blog/why-screen-recordings-look-washed-out",
+			"features/one-shortcut",
+			"glossary/lut"
+		]
+	},
+	"lut": {
+		"title": "LUT",
+		"description": "LUT to tabela, która zamienia każdy kolor w obrazie na inny. Czym jest plik .cube i jak użyć go na obrazie z kamery w nagraniu ekranu.",
+		"lede": "LUT to tabela, która dla każdego koloru w obrazie mówi, jaki kolor pokazać zamiast niego. Skrót pochodzi od angielskiego lookup table. Działa to jak ciepły filtr w telefonie: wchodzi biel, a wychodzi biel lekko żółta.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Po co Ci LUT w nagraniu ekranu",
+				"body": [
+					"Do twarzy. Nagrywasz w nocy przy ciepłej lampie i obok czystej, białej aplikacji masz pomarańczową cerę. Z chłodniejszymi kolorami lepiej do niej pasujesz.",
+					"Samego ekranu nie ruszaj. Ktoś te kolory wybrał i ludzie powinni je zobaczyć takie, jakie są.",
+					"Jeśli ktoś przysłał Ci plik `.cube`, to jest właśnie ta tabela, zapisana jako tekst. Wiele takich plików powstaje dla kamer, które specjalnie nagrywają szary i płaski obraz. Na zwykłej kamerce mogą być o wiele za mocne, więc najpierw popatrz na skórę."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Jak użyć go w Gripie",
+				"body": [
+					{
+						"steps": [
+							"Otwórz nagranie w edytorze i przejdź do zakładki Kamera.",
+							"Otwórz „Kolor” i wypróbuj „Ciepły”, „Chłodny”, „Żywy”, „Filmowy” albo „Czarno-biały”.",
+							"Jeśli masz własny plik, wybierz **Wczytaj LUT .cube** na końcu tej listy."
+						]
+					},
+					"Zmienia się tylko [obraz z kamery](features/camera-layouts) i nic poza nim. Suwaka siły tu nie ma. Jeśli efekt jest za mocny, wybierz inny albo wróć do „Naturalny”.",
+					"Grip czyta LUT-y 3D. Jeśli napisze, że Twój jest 1D, poproś o wersję 3D tego, kto Ci go przysłał."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUT i Display P3",
+				"body": [
+					"LUT zmienia kolory w obrazie. [Display P3](glossary/display-p3) mówi, jakie kolory obraz w ogóle może mieć."
+				]
+			}
+		],
+		"related": [
+			"features/camera-layouts",
+			"glossary/display-p3",
+			"features/backgrounds"
+		]
+	},
+	"motion-blur": {
+		"title": "Rozmycie ruchu (motion blur)",
+		"description": "Rozmycie ruchu to smuga, którą szybki ruch zostawia w obrazie. Czemu bez niej nagrany kursor skacze i gdzie ją wzmocnić, osłabić albo wyłączyć.",
+		"lede": "Gdy coś się rusza, a kamera właśnie robi zdjęcie, zostaje na nim smuga. To jest rozmycie ruchu, po angielsku motion blur. Pomachaj do kamerki i zatrzymaj wideo. Zamiast dłoni jest smuga, a gdy puścisz film dalej, widać zwykłe machanie.",
+		"updated": "2026-12-27",
+		"media": {
+			"media": "hero",
+			"alt": "Lista wdrożeń. Kursor leci do przycisku Deploy, a widok się przybliża i po drodze jedno i drugie się rozmywa. Gdy kursor klika przycisk, wszystko znów jest ostre.",
+			"caption": "Patrz na tekst, gdy widok się przybliża. Przez chwilę jest rozmyty, a prawie tego nie widać."
+		},
+		"sections": [
+			{
+				"id": "why",
+				"title": "Po co ono w nagraniu ekranu",
+				"body": [
+					"Mac rysuje kursor ostro w jednym miejscu, a potem ostro w następnym. Gdy ruszasz nim powoli, te miejsca są tak blisko, że wygląda to dobrze. Machnij nim przez cały ekran, a zobaczysz kilka osobnych strzałek z przerwami. Wygląda to tak, jakby kursor skakał.",
+					"Dodaj smugę wzdłuż jego drogi, a strzałki znów zleją się w jeden ruch."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Gdzie dodaje je Grip",
+				"body": [
+					"Na kursorze, na zoomach i na szklanej lupie, gdy się przesuwa. Obraz pod szkłem zostaje ostry. Im szybszy ruch, tym dłuższa smuga, a to, co się zatrzyma, jest ostre. Grip rysuje [kursor](features/smooth-cursor) dopiero po nagraniu, z listy miejsc, w których była mysz, więc zna jego drogę. [Dlatego kursora nie ma w nagraniu](blog/why-the-cursor-is-not-in-the-video).",
+					"Na początku rozmycie jest włączone. Żeby je zmienić, otwórz zakładkę Animacja i w sekcji „Rozmycie ruchu” przeciągnij suwak „Siła”. Przy najniższej wartości jest wyłączone."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Rozmycie ruchu i klatkaż",
+				"body": [
+					"[Klatkaż](glossary/frame-rate) mówi, ile klatek jest w sekundzie. Rozmycie ruchu zasłania przerwy między nimi, więc przy 30 przydaje się bardziej niż przy 60."
+				]
+			}
+		],
+		"related": [
+			"features/smooth-cursor",
+			"glossary/frame-rate",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"gif-palette": {
+		"title": "Paleta GIF-a",
+		"description": "Paleta GIF-a to lista kolorów, których może on użyć, najwyżej 256. Czemu GIF z Twojej aplikacji robi się ziarnisty i co możesz z tym zrobić.",
+		"lede": "GIF bierze kolory z listy, na której jest ich najwyżej 256. Ta lista to jego paleta. To przez nią zdjęcie zapisane jako GIF wygląda jak wycięte z gazety. Kolory, których na liście nie ma, GIF udaje kropkami.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Co robi z Twoją aplikacją",
+				"body": [
+					"Większości okien nic się nie dzieje. Jest biel, parę szarości i niebieski przycisk, a na to 256 wystarczy. Potem pojawia się zdjęcie, gradient albo miękki cień. I GIF musi mieszać kropki z tych kolorów, które ma.",
+					"Gorzej jest, gdy jedna lista ma wystarczyć na cały GIF. Jeśli powstała dla strony logowania, to galeria zdjęć, która pojawia się po niej, dostaje kolory strony logowania."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Jak Grip wybiera kolory",
+				"body": [
+					"[Grip robi nową paletę](features/gif-export), gdy zmienia się scena, i trzyma się jej, dopóki pasuje. Dzięki temu kolory nie migoczą, gdy piszesz. Jednolite miejsca, na przykład biała strona, dostają swój dokładny kolor jako pierwsze.",
+					"Samodzielnie kolorów nie ustawisz. Jeśli GIF nadal jest ziarnisty, za dużo się w nim dzieje. Zdejmij tapetę albo nie pokazuj zdjęcia. A jeśli i to nie pomoże, wyślij MP4."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Kropki albo paski",
+				"body": [
+					"Kropki są po to, żeby ukryć brak koloru. Bez nich płynne przejście zamienia się w paski, a to już [color banding](glossary/color-banding)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Czemu GIF ma tylko 256 kolorów?",
+				"answer": "GIF nie zapisuje koloru każdego piksela. Zapisuje numer, który wskazuje miejsce na liście, a [ten format](https://www.w3.org/Graphics/GIF/spec-gif89a.txt) nie pomieści listy dłuższej niż 256."
+			}
+		],
+		"related": [
+			"features/gif-export",
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif"
+		]
+	},
+	"mask": {
+		"title": "Maska",
+		"description": "Maska to kawałek obrazu, który ma własny efekt, na przykład rozmyte nazwisko. Czemu rozmycie ucieka, gdy wideo się przybliża, i co z tym zrobić.",
+		"lede": "Maska zaznacza kawałek obrazu, żeby efekt trafił tam i nigdzie indziej. Rozmyta tablica rejestracyjna w wiadomościach to właśnie maska. Tablica jest pod nią, a ulica dookoła zostaje taka, jak ją nagrano.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Po co Ci maska i czemu ucieka",
+				"body": [
+					"W pasku bocznym jest e-mail klienta, a Ty nie chcesz nagrywać wszystkiego od nowa. Rozmywasz go i wygląda to dobrze. Potem wideo się przybliża, e-mail przesuwa się w górę i w lewo, a rozmycie zostaje tam, gdzie było.",
+					"Dzieje się tak, gdy maska leży na gotowym obrazie. Musi leżeć na nagraniu, pod zoomem, żeby jedno i drugie ruszało się razem."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Maski w Gripie",
+				"body": [
+					"Naciśnij `B` i przeciągnij po tym miejscu. Maska jest [przypięta do nagranego ekranu](features/video-blur), więc gdy zoom powiększa nazwisko, rozmycie rośnie razem z nim. Kliknij ją na osi czasu prawym przyciskiem, a znajdziesz dwa pozostałe rodzaje. „Pikselizacja” zamienia to miejsce w klocki, a „Wyróżnienie” przyciemnia wszystko dookoła.",
+					"Za przewijaną stroną maska nie pójdzie. [Ten poradnik](guides/how-to-blur-part-of-a-video-on-mac) pokazuje, co wtedy zrobić. A nazwisko nadal jest w Twoim projekcie, pod maską, więc wysyłaj ludziom wyeksportowane wideo."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Maska czy kadrowanie",
+				"body": [
+					"[Kadrowanie](guides/how-to-crop-a-screen-recording-on-mac) obcina brzegi całego filmu. Maska zostawia obraz w tym samym rozmiarze i zasłania jedno miejsce, na tak długo, jak chcesz."
+				]
+			}
+		],
+		"related": [
+			"features/video-blur",
+			"guides/how-to-blur-part-of-a-video-on-mac",
+			"use/hide-customer-data"
+		]
+	}
+}

@@ -1,0 +1,178 @@
+{
+	"how-to-start-a-screen-recording-from-raycast": {
+		"title": "Raycast’ten ekran kaydı nasıl başlatılır?",
+		"description": "Mac’te ekran kaydını Raycast’ten, Kestirmeler’den ya da bir script’ten başlat. grip:// adresini quicklink olarak kaydet, istersen ona bir kısayol ver.",
+		"lede": "Raycast’te, bağlantısı `grip://record?mode=area` olan bir quicklink oluştur. Onu çalıştırınca Grip’in seçim ekranı açılır. Alanı sürükleyerek seç, `↩︎` tuşuna bas, kayıttasın. `grip://stop` ile ikinci bir quicklink de kaydı bitirir. Bunlar düz URL, yani Kestirmeler ya da bir script de onları açabilir.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Mac’inde bunun için bir kısayol var",
+				"body": [
+					"Tek istediğin çabuk başlamaksa Raycast’e hiç ihtiyacın olmayabilir.",
+					{
+						"steps": [
+							"`⇧⌘5` tuşlarına bas.",
+							"Ekranın tamamını, bir pencereyi ya da ekranın bir kısmını seçen düğmeye tıkla.",
+							"**Kayıt Yap** düğmesine tıkla. Pencereyi seçtiysen düğmeye değil, o pencereye tıkla.",
+							"Bitirmek için `⌃⌘Esc` tuşlarına bas."
+						]
+					},
+					{
+						"link": "https://support.apple.com/102618",
+						"text": "Apple’ın ekran kaydı sayfası"
+					}
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Quicklink’leri hazırla",
+				"body": [
+					"Bunun için Mac’inde Grip kurulu olmalı. Grip ücretsiz, Apple silicon işlemcili Mac’lerde, macOS 15 ve üstünde çalışır.",
+					{
+						"steps": [
+							"Raycast’te **Create Quicklink** komutunu çalıştır.",
+							"Adını “Alanı kayda al” koy, bağlantı olarak `grip://record?mode=area` yaz, kaydet.",
+							"`grip://stop` ile “Kaydı bitir” adında bir tane daha oluştur.",
+							"Onları çok kullanacaksan her birine [bir takma ad ya da kısayol](https://manual.raycast.com/command-aliases-and-hotkeys) ver."
+						]
+					},
+					{
+						"link": "https://manual.raycast.com/quicklinks",
+						"text": "Raycast’in quicklink sayfası"
+					},
+					"Kaydedebileceğin birkaç [`grip://` bağlantısı](features/automation) daha var:",
+					{
+						"table": {
+							"head": ["Bağlantı", "Ne yapar?"],
+							"rows": [
+								["`grip://record?mode=area`", "Seçim ekranını açar, alanı sürükleyerek seçersin"],
+								["`grip://record?mode=window`", "Tek bir pencere seçmen için açar"],
+								["`grip://record?mode=display`", "Bir ekranın tamamını seçmen için açar"],
+								["`grip://record?mode=device`", "Kabloyla bağlı bir iPhone ya da iPad için açar"],
+								["`grip://record`", "En son nasıl kullandıysan öyle açar"],
+								["`grip://stop`", "Kaydı bitirir"]
+							]
+						}
+					},
+					"Script’te `open` kullan. Tırnaklar kalsın, çünkü kabuk soru işaretini kendi kafasına göre yorumlar.",
+					{
+						"code": "open \"grip://record?mode=window\"\nopen \"grip://stop\""
+					},
+					"İlk satır seni yalnızca seçim ekranına götürür. Kayıt sen `↩︎` tuşuna basınca başlar, yani bir web sitesindeki bağlantı seni çekmeye başlayamaz. Grip çalışmıyorsa bağlantı onu açar."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Hangisini kullanmalısın?",
+				"body": [
+					"Grip’in kendi kısayolu var. Seçim ekranını o açar, kaydı da aynı tuşlar bitirir. Yapacağın bundan ibaretse quicklink’lerle hiç uğraşma.",
+					"Pencere için bir tuş, alan için başka bir tuş istiyorsan onları hazırla. Test planında ya da ekibin wiki’sinde de işe yararlar. “Pencereyi kayda almak için buraya tıkla” demek, modları anlatan bir paragraftan daha kolay anlaşılır.",
+					"Yeni bir şey kurmak istemiyorsan da `⇧⌘5` ile devam et."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Raycast’ten duraklatabilir miyim?",
+				"answer": "Duraklatamazsın, bunun için bir bağlantı yok. Kayıt sırasında `⌥⇧⌘P` tuşlarına bas, devam etmek için bir daha. [Bütün tuşlar tek sayfada](guides/grip-keyboard-shortcuts)."
+			},
+			{
+				"question": "Kayıt bağlantısını iki kez çalıştırırsam ne olur?",
+				"answer": "Kaydın sürer. Grip zaten kayıt yaptığını söyler, kontrolleri de yeniden gösterir."
+			},
+			{
+				"question": "Mac’in başında kimse yokken bir script kayıt yapabilir mi?",
+				"answer": "Ekranının kaydını yapamaz, çünkü birinin `↩︎` tuşuna basması gerekir. Web sayfasında durum farklı. Grip bir sayfayı açıp [kendi başına kayda alabilir](guides/how-to-record-a-web-demo-from-the-terminal)."
+			}
+		],
+		"related": ["features/automation", "guides/grip-keyboard-shortcuts", "guides/how-to-record-a-web-demo-from-the-terminal"],
+		"audiences": ["developers"]
+	},
+	"how-to-record-a-web-demo-from-the-terminal": {
+		"title": "Terminalden web demosu nasıl kayda alınır?",
+		"description": "Mac’te tarayıcı demosunu komut satırından kayda al. Tıklamaları bir JSON dosyasına yaz, tek komut çalıştır, localhost’un MP4’ünü ve GIF’ini al.",
+		"lede": "URL’yi ve tıklamaları bir JSON dosyasına yaz, `grip record_demo < demo.json` komutunu çalıştır. Grip sayfayı senin görmediğin bir yerde açar, adımlarını bir imleçle yapar, bir MP4 ve bir GIF kaydeder. Fareye dokunman gerekmez. Sayfa gelecek ay değişirse aynı dosyayı bir daha çalıştırırsın.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "builtin",
+				"title": "Grip olmadan",
+				"body": [
+					"Yalnızca bir kez lazım olacak bir demo için Mac’in kendi kaydedicisini kullan, tıklamaları da kendin yap:",
+					{
+						"steps": [
+							"`⇧⌘5` tuşlarına bas, **Seçilen Bölümün Kaydını Yap** düğmesine tıkla.",
+							"Çerçeveyi sayfanın çevresine sürükle.",
+							"**Kayıt Yap** düğmesine tıkla, demonu tıklaya tıklaya göster.",
+							"Bitirmek için `⌃⌘Esc` tuşlarına bas."
+						]
+					},
+					{
+						"link": "https://support.apple.com/102618",
+						"text": "Apple’ın ekran kaydı sayfası"
+					},
+					"O sayfa için Playwright testlerin varsa işin çoğu zaten hazır. Playwright, ayar dosyasındaki `video` seçeneğiyle [her testin videosunu kaydedebilir](https://playwright.dev/docs/videos). Sen açana kadar bu seçenek kapalıdır."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "grip komutuyla",
+				"body": [
+					{
+						"steps": [
+							"Uygulamanı başlat, örneğin localhost’ta.",
+							"Adımları `demo.json` adıyla kaydet.",
+							"Onun altındaki iki satırı çalıştır. Komut [Grip’le birlikte gelir](features/automation), ilk satır da ona kısa bir ad verir.",
+							"MP4’ü izle. Nerede olduğunu komut yazar: masaüstünde ya da en son dışa aktardığın klasörde."
+						]
+					},
+					{
+						"code": "{\n  \"url\": \"http://localhost:3000/invoices\",\n  \"title\": \"Filter by customer\",\n  \"steps\": [\n    { \"click\": \"text=Filter\", \"say\": \"Open the filter\" },\n    { \"type\": \"Fernwood\", \"into\": \"#customer\" },\n    { \"press\": \"Enter\" },\n    { \"wait\": \"text=\\\"2 invoices\\\"\", \"say\": \"Only theirs are left\" }\n  ]\n}"
+					},
+					{
+						"code": "alias grip=/Applications/Grip.app/Contents/Resources/grip\ngrip record_demo < demo.json"
+					},
+					{
+						"table": {
+							"head": ["Adım", "Ona ne verirsin?"],
+							"rows": [
+								["`click`, `hover`, `scroll`", "Bir CSS seçicisi ya da sayfadaki bir yazı, örneğin `text=Filter`"],
+								["`type`", "Yazılacak kelimeler, alanı da `into` içinde"],
+								["`press`", "Bir tuş, örneğin `Enter` ya da `Meta+K`"],
+								["`wait`", "Sayfada çıkması gereken bir şey ya da milisaniye olarak bir sayı"]
+							]
+						}
+					},
+					"Bir dosya en fazla 30 adım alır. Bir düğme 10 saniye sonra hâlâ ortada yoksa demo durur. Hangi adımda, neden durduğunu öğrenirsin, geride silmen gereken yarım bir video da kalmaz.",
+					"Uzun bir demo, komut cevap verdikten sonra da sürer. Komut 45 saniyede cevap verir: bir `id`, `running` durumu ve 0 çıkış kodu. `done` ya da `failed` diyene kadar `grip export_status` ile o `id` için yeniden sor. Script’te komutun tam yolunu yaz, çünkü alias yalnızca kendi kabuğunda çalışır.",
+					"Apple silicon işlemcili bir Mac ve en az macOS 15 lazım."
+				]
+			},
+			{
+				"id": "which",
+				"title": "Dosya yazmaya ne zaman değer?",
+				"body": [
+					"Bunu bir daha hiç kayda almayacaksan elle yap. Adımları yazmak, onları bir kez tıklamaktan uzun sürer.",
+					"Video, README’n ya da dokümanların gibi insanların hep baktığı bir yerde duracaksa dosyayı yaz. Onu repoda kodun yanına koy. Kendin yazman da şart değil. [Ajanın yazabilir](agents), seçicileri de bilir."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Giriş isteyen bir sayfayı kayda alabilir mi?",
+				"answer": "Alabilir, ama her seferinde giriş yapılmamış hâlde başlar. İlk adımların giriş olsun, bir de test hesabı kullan, çünkü parola dosyada duruyor, açan herkes okur."
+			},
+			{
+				"question": "Sayfayı telefon boyutunda kayda alabilir miyim?",
+				"answer": "Alabilirsin. URL’nin yanına `\"width\": 390` ve `\"height\": 844` ekle. Eklemezsen sayfa 1440’a 900 olur."
+			},
+			{
+				"question": "Videoyu sonradan değiştirebilir miyim?",
+				"answer": "Değiştirebilirsin. Her seferinde sıradan bir Grip projesi de kaydedilir. Onu aç, bir yeri kes, yakınlaştırma ekle ya da demoda ses olmadığı için [üzerine konuş](features/voiceover)."
+			}
+		],
+		"related": ["features/automation", "agents/gemini-cli", "agents"],
+		"audiences": ["developers", "open-source-maintainers", "agents"]
+	}
+}

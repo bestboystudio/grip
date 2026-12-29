@@ -22,7 +22,8 @@ export async function openAudio(source: Source, label: string): Promise<AudioFil
   try {
     const track = await input.getPrimaryAudioTrack()
     if (!track) throw new Error(`${label} has no audio track`)
-    if (!(await track.canDecode())) throw new Error(`${label} uses ${(await track.getCodec()) ?? 'an unknown'} audio, which this Mac cannot decode`)
+    const codec = await track.getCodec()
+    if (!(await track.canDecode())) throw new Error(`${label} uses ${codec ? codec + ' audio' : 'an unknown audio format'}, which this Mac cannot decode`)
     const [rate, channels, decoded, size] = await Promise.all([track.getSampleRate(), track.getNumberOfChannels(), track.computeDuration(), source.getSize()])
     return { label, rate, channels, duration: Math.min(decoded, presented(track) ?? Infinity), size, sink: new AudioSampleSink(track), input }
   } catch (e) {

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { editorCloser, NO_ANSWER, type Choice } from './closing.ts'
+import { editorCloser, noAnswer, type Choice } from './closing.ts'
 import { setLogSink } from '../log.ts'
 
 const lines: string[] = []
@@ -69,7 +69,7 @@ test('a close waits for the save; a failed one asks and never drops the edits on
   const c = win('c', ['disk full'], ['discard'])
   closer.closing(c)
   await settle()
-  assert.deepEqual(log.splice(0), ['ask c', 'prompt c: disk full', 'close c'], 'Discard Edits closes')
+  assert.deepEqual(log.splice(0), ['ask c', 'prompt c: disk full', 'close c'], 'Discard Changes closes')
 })
 
 test('no answer in time asks too, and a late answer changes nothing', async () => {
@@ -79,7 +79,7 @@ test('no answer in time asks too, and a late answer changes nothing', async () =
   await sleep(30)
   closer.answered(a, '')
   await settle()
-  assert.deepEqual(log, ['ask a', `prompt a: ${NO_ANSWER}`])
+  assert.deepEqual(log, ['ask a', `prompt a: ${noAnswer()}`])
   assert.ok(!a.closed)
 })
 

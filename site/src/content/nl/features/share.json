@@ -1,0 +1,349 @@
+{
+	"file-size": {
+		"title": "Kies een limiet, en je video past eronder",
+		"description": "Exporteer een video op je Mac onder de 20 MB, of onder 5, 10 of 15. Je kiest de limiet vooraf, en zonder limiet kun je tot 4K met 60 fps gaan.",
+		"lede": "Het uploadveld accepteert 10 MB, en je bestand is er 61. Dus je exporteert het opnieuw, kleiner, en krijgt er 14. Dan 11. In Grip kies je de limiet voordat je exporteert, en wat eruit komt, zit eronder. Is de video daar te lang voor, dan zegt het menu dat meteen, en heb je nergens op zitten wachten.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Zo stel je de limiet in",
+				"body": [
+					{
+						"steps": [
+							"Druk in de editor op `⇧⌘E`.",
+							"Kies onder ‘Groottelimiet’ voor 5, 10, 15 of 20 MB.",
+							"Kijk naar de regel die verschijnt als er iets moet wijken. Daar staat welke resolutie je krijgt, en welke framerate als die omlaaggaat.",
+							"Sla de video op in een map of kopieer hem naar het klembord."
+						]
+					},
+					"De volgende keer doet `⌘E` dezelfde export nog eens, met limiet en al. Met H.264 past er ongeveer dit in:",
+					{
+						"table": {
+							"head": ["Limiet", "Blijft 1080p tot", "Past nog tot"],
+							"rows": [
+								["5 MB", "39 seconden", "2 min 45 s"],
+								["10 MB", "1 min 20 s", "5,5 minuten"],
+								["15 MB", "2 minuten", "8 min 20 s"],
+								["20 MB", "2 min 40 s", "11 minuten"]
+							]
+						}
+					},
+					{
+						"list": [
+							"**Heb je net iets meer nodig?** Zet de codec op HEVC. In 1080p past er dan ongeveer 40 procent meer in, maar oudere spelers kunnen het bestand niet openen.",
+							"**Wil je alleen maar plakken?** ‘Kopieer’, op het kaartje na een opname, maakt een MP4 onder de 20 MB en vraagt je niets."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Voor wie het handig is",
+				"body": [
+					{
+						"list": [
+							"[**Supportteams**](for/support). Het ticketformulier van je leverancier accepteert 10 MB. Je voegt 50 seconden van de fout toe, en het eerste bestand is meteen goed.",
+							"[**Videomakers**](for/creators). De versie in 4K met 60 fps is voor je kanaal. De kleine gaat naar die ene persoon die altijd de typefout ziet. Je start beide exports en knipt rustig verder.",
+							"[**Developers**](for/developers). Met het gratis abonnement van GitHub mag een video in een pull request 10 MB zijn. Je stelt dat één keer in, en vanaf dan maakt `⌘E` een bestand dat GitHub accepteert. [De andere limieten](guides/github-pull-request-video-size) staan er ook bij.",
+							"[**Testers**](for/qa). De duurtest liep een uur, en een uur past niet in 20 MB. Zet hem op [8× snelheid](features/speed), en het wordt zevenenhalve minuut. Dat past wel."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Zo werkt het vanbinnen",
+				"body": [
+					"Grip levert zo min mogelijk in. Eerst krijgt de video minder bits. Daarna gaat hij van 60 frames per seconde naar 30, en dan pas wordt het beeld kleiner, tot 360p.",
+					"Op een bepaald punt haalt Grip er geen bits meer af. Daaronder wordt tekst pap zodra je scrolt, en een kleiner beeld dat scherp is, leest makkelijker.",
+					"Grip mikt 10 procent onder je limiet, want een encoder komt niet altijd uit waar je hem op richt. Is het bestand dan nog te groot, dan maakt Grip het opnieuw met minder, hooguit twee keer.",
+					"Dat kan langer duren dan een gewone export. Hangt je Mac aan de lader, is hij koel en is er ruimte op de schijf, dan [bereidt Grip de video voor in de pauzes tijdens het bewerken](blog/why-the-export-is-done-early), en is een deel misschien al klaar als je erom vraagt. Met een limiet hangt elke seconde af van hoelang het geheel is, dus dan moet Grip bij nul beginnen.",
+					"Zelf een getal invullen kan niet, en de lijst stopt bij 20 MB. Een limiet maakt een bestand ook nooit groter. Komt je clip uit op 3 MB, dan blijft het 3 MB."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Wat als mijn video te lang is voor de limiet?",
+				"answer": "Dan zegt het menu dat. Je kunt hem inkorten, het trage stuk versnellen of [een link](features/share-links) sturen, want daarvoor telt de limiet niet."
+			},
+			{
+				"question": "Moet ik weten wat een codec is?",
+				"answer": "Nee. H.264 is al gekozen, en dat kun je overal afspelen. HEVC-bestanden zijn ongeveer een derde kleiner, voor wie weet dat de ander ze kan openen."
+			},
+			{
+				"question": "Kan ik echt in 4K met 60 fps exporteren?",
+				"answer": "Ja, als je geen limiet kiest. H.264 stopt bij 4096 pixels per kant, dus neem HEVC als je video breder is."
+			},
+			{
+				"question": "Wat kost het?",
+				"answer": "Niets, bij geen enkele grootte, en er zit geen watermerk op. Je hebt Apple silicon en macOS 15 of nieuwer nodig."
+			}
+		],
+		"related": [
+			"guides/video-size-limits",
+			"guides/how-to-make-a-screen-recording-smaller-on-mac",
+			"glossary/bitrate"
+		],
+		"audiences": ["support", "creators", "developers", "qa"]
+	},
+	"gif-export": {
+		"title": "Een GIF met de juiste kleuren, onder je limiet",
+		"description": "Maak een GIF van je schermopname met een Mac-app die vraagt hoe groot hij mag zijn. Je krijgt een mooie GIF onder de 10 MB die zich herhaalt en niet flikkert.",
+		"lede": "Een frame van een GIF kan 256 kleuren hebben. Je app heeft er een paar meer. Dus flikkert de GIF, worden de schaduwen ringen en weigert de site het bestand sowieso, want het is 38 MB. Grip kiest nieuwe kleuren als het beeld verandert en houdt ze daartussen vast. Jij zegt hoeveel megabyte het mag zijn, en het beeld wordt op maat gemaakt.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Zo maak je er een",
+				"body": [
+					{
+						"steps": [
+							"Stop de opname. Er verschijnt een kaartje.",
+							"Klik op het kaartje op ‘GIF’. Je krijgt 720p met 15 frames per seconde, onder de 10 MB.",
+							"Plak de GIF. Hij staat al op je klembord."
+						]
+					},
+					"Wil je zelf meer kiezen, klik dan op ‘Bewerk’, druk op `⇧⌘E` en zet het formaat op GIF.",
+					{
+						"list": [
+							"**De groottelimiet** kan 5, 10, 15 of 20 MB zijn, of geen.",
+							"**De herhaling** gaat eindeloos door, of één, twee of drie keer.",
+							"**De framerate** gaat van 10 tot 30. Voor een formulier of een menu is 10 prima, en dan kan het beeld groter zijn.",
+							"**Langer dan een minuut?** Het menu waarschuwt dat de GIF groot en traag wordt. Geloof dat maar, en stuur een MP4."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Voor wie het handig is",
+				"body": [
+					{
+						"list": [
+							"[**Maintainers van open source**](for/open-source-maintainers). Iemand opent je README en geeft hem vier seconden. De demo speelt dan al, en hij blijft onder de [10 MB die GitHub accepteert](guides/github-readme-video-size).",
+							"[**Developers**](for/developers). De bug is een menu dat te vroeg dichtgaat. In de pull request gaat het steeds opnieuw dicht, en de reviewer hoefde niet eens op afspelen te drukken.",
+							"[**Documentatieschrijvers**](for/docs-writers). Stap 3 is ‘sleep de kolom voorbij de rand’, en uit die zin haalt niemand het. Nu zie je het slepen er pal naast, keer op keer.",
+							"[**Designers**](for/designers). Je header verloopt van perzik naar roze. In de GIF doet hij dat nog steeds, waar je normaal vijf stroken telt."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Zo werkt het vanbinnen",
+				"body": [
+					"Het meeste werk zit in het kiezen van de kleuren. Grip houdt één set aan zolang die past bij wat er op het scherm staat. Ga je naar een andere pagina, of duikt er een kleur op die niet in de set zit, dan maakt Grip een nieuwe. Terwijl je in een veld typt, verandert er niets, dus er flikkert ook niets.",
+					"Vlakke delen, zoals een witte pagina of een grijze zijbalk, krijgen als eerste hun exacte kleur. Verlopen worden gemengd uit piepkleine puntjes in een vast patroon. Een puntje dat stilstaat, hoeft niet opnieuw te worden opgeslagen, en Grip bewaart alleen het deel van het beeld dat verandert. Drie seconden waarin je zit te lezen, wegen bijna niets.",
+					"Om op een grootte uit te komen, maakt Grip eerst de hele GIF heel klein, op 240p, en weegt die. Alleen het begin meten werkt niet, want schermopnames gaan met horten en stoten. Tien seconden gebeurt er niets, en dan scrol je door een fotogalerij. Na die proef maakt Grip het beeld zo groot als je limiet toestaat.",
+					"Donkere schaduwen vielen vroeger ook hier in ringen uiteen. We rondden de kleuren te grof af, en dat doen we nu niet meer.",
+					"Er zit geen geluid in, want dat kent het formaat niet. Zelf een afmeting invullen of aan de kleuren draaien kan niet. En zou het beeld kleiner moeten worden dan 120 pixels, dan stopt Grip en zegt het dat je de clip korter moet maken."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "GIF of MP4?",
+				"answer": "Een GIF voor een paar seconden die zich herhalen zonder dat iemand op afspelen drukt. Een MP4 voor alles wat langer dan een minuut duurt, of waar je stem in zit."
+			},
+			{
+				"question": "Kan ik een GIF maken van een video die ik al heb?",
+				"answer": "Ja. Open de MP4 of MOV in Grip en exporteer hem als GIF."
+			},
+			{
+				"question": "Waarom is mijn GIF kleiner dan 720p geworden?",
+				"answer": "Dat moest, om onder de limiet te blijven. Grip verkleint het beeld en laat de framerate en de kleuren met rust. Knip er een paar seconden af, en het beeld wordt groter."
+			},
+			{
+				"question": "Is het gratis, en werkt het op mijn Mac?",
+				"answer": "Het is gratis, ook voor je werk. Het werkt als je Mac Apple silicon en macOS 15 of nieuwer heeft."
+			}
+		],
+		"related": [
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif",
+			"guides/mac-screen-recorders-that-make-gifs"
+		],
+		"audiences": ["open-source-maintainers", "developers", "docs-writers", "designers"],
+		"others": ["export"]
+	},
+	"share-links": {
+		"title": "Een link waarop je team kan reageren",
+		"description": "Stuur een opname als link vanaf je Mac. Mensen bekijken hem in de browser en reageren op de exacte seconde van de video, en dat kan zonder account.",
+		"lede": "‘Ergens in het midden, dat blauwe ding.’ Dat is de feedback die je kreeg op een bestand van negen minuten. Klik de volgende keer op ‘Link’ als je stopt met opnemen. Zodra de video is gemaakt, staat het adres op je klembord, en je kunt het al plakken terwijl de upload nog loopt. Wie de link opent, zet een reactie op de exacte seconde, en op dat blauwe ding.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Zo stuur je er een",
+				"body": [
+					{
+						"steps": [
+							"Stop de opname en klik op het kaartje op ‘Link’.",
+							"De eerste keer log je in via je browser, en dat is eenmalig. Het gaat met Google of met een code per e-mail, dus er komt geen nieuw wachtwoord bij.",
+							"Plak de link. Opent iemand hem te vroeg, dan toont de pagina hoever de upload is.",
+							"Open de pagina later en lees wat iedereen schreef."
+						]
+					},
+					{
+						"list": [
+							"**In de editor** klik je op ‘Deel’ en dan op ‘Maak link’. Daar kies je ook tussen ‘Iedereen met de link’ en ‘Privélink’.",
+							"**Een privélink** is voor je team en voor mensen aan wie je precies dat adres stuurt. De eerste link van een opname is van de andere soort, tenzij je in de editor ‘Privélink’ kiest. Daarna is een nieuwe videolink net zo privé als de nieuwste die het project nog heeft, ook vanaf het kaartje. Is er geen meer over, of is de upload van de nieuwste link mislukt, dan gaat Grip af op wat het laatst kwam: een link die je maakte, zelfs een naar het project zelf, of een keuze bij ‘Zichtbaarheid’. ‘Deel’ laat zien welke soort je krijgt voordat je de link maakt. Maak je een link later privé, dan krijgt hij een nieuw adres en werkt het oude niet meer.",
+							"**Wifi kwijt?** De upload gaat verder waar hij stopte, ook als je Grip tussendoor afsluit.",
+							"**Om het project zelf te sturen** gebruik je het tabblad Project onder ‘Deel’. De ander heeft daar Grip voor nodig en krijgt ook de ruwe opname: wat je wegknipte, wat er [onder een masker](features/video-blur) zit en de toetsen die je indrukte, behalve in wachtwoordvelden."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Voor wie het handig is",
+				"body": [
+					{
+						"list": [
+							"[**Designers**](for/designers). ‘De witruimte klopt niet.’ De reactie staat op 0:42, op de linkerrand van de prijskaart, dus je hoeft niet terug te schrijven met de vraag waar.",
+							"[**Remote teams**](for/remote-teams). De freelancer loopt negen uur voor en zit in geen enkele tool van jullie. Bij het ontbijt gaat de video aan en komen er twee reacties binnen, en niemand hoefde een uitnodiging te sturen.",
+							"[**Productmanagers**](for/product-managers). Het ticket van vorige maand linkt nog naar de bug. Je vraagt je agent om [de fix te filmen](features/agent-demos) in de webapp en die achter dezelfde link te zetten. Nu toont het oude ticket de nieuwe video.",
+							"[**Sales**](for/sales). Je stuurde de demo op donderdag, en op vrijdag staan er vier weergaven. Die van je eigen team tellen niet mee, dus aan de andere kant zit iemand te kijken.",
+							"[**Teams die niets mogen uploaden**](for/privacy-first-teams). De meeste van jullie opnames gaan nooit van de Mac af. Deze mag dat wel, dus je maakt in de editor een privélink. Tot die klik was er nergens iets naartoe gegaan."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Zo werkt het vanbinnen",
+				"body": [
+					"Grip maakt eerst de MP4 en vraagt daar een adres voor bij bestboy.dev. Het kopieert dat adres, en dan pas begint de upload. Door het wachten op de upload voelt een video delen traag, dus hier komt de link eerst.",
+					"Wat Grip uploadt, is de video met zijn titel en bestandsnaam, zijn lengte en grootte, en één frame voor de preview. Bij een demo die je agent filmde, gaan ook de hoofdstukken en een GIF mee. Het transcript blijft op je Mac.",
+					"Links zijn gratis zolang Grip in early access is. Je krijgt 25 uploads per maand, tot 2 GB per stuk, en een link blijft 90 dagen werken. Een gedeeld project telt als een upload. Voor weergaven en reacties is er geen limiet.",
+					"In Grip zit geen teller voor die 25. Die hebben we weggelaten, zodat niemand gaat afwegen of een opname het delen waard is. Zijn ze toch op, dan blijven je links werken, en Grip zegt vanaf welke datum je weer kunt uploaden.",
+					"Een wachtwoord op een link kan niet, en de weergaven zijn een getal zonder namen. De editor toont hoeveel reacties er zijn, maar lezen doe je ze op de pagina. En pas je de video zelf aan, dan geeft ‘Nieuwe link’ je een nieuw adres. Alleen een agent kan een nieuwe video achter de oude link zetten."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Moet de ander een account maken?",
+				"answer": "Nee, niet om te kijken en niet om te reageren. Jij bent de enige die inlogt."
+			},
+			{
+				"question": "Kan ik een link weer intrekken?",
+				"answer": "Ja. Open ‘Deel’ in de editor en klik op ‘Verwijder link’."
+			},
+			{
+				"question": "Wat als ik de link langer dan 90 dagen nodig heb?",
+				"answer": "De opname staat nog op je Mac, dus je kunt er een nieuwe link van maken. Moet iets jarenlang online blijven, exporteer het bestand dan en zet het op je eigen site."
+			},
+			{
+				"question": "Kan ik delen zonder iets te uploaden?",
+				"answer": "Ja. ‘Kopieer’, op het kaartje, zet een MP4 [onder de 20 MB](features/file-size) op je klembord, en je plakt hem waar je wilt."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"guides/screen-recorders-with-share-links",
+			"use/send-a-private-link"
+		],
+		"audiences": ["designers", "remote-teams", "product-managers", "sales", "privacy-first-teams"],
+		"others": ["links"]
+	},
+	"private-by-design": {
+		"title": "Wat op je Mac blijft, en wat niet",
+		"description": "Een schermrecorder voor de Mac die offline werkt. Opnemen en bewerken kan zonder account. Lees wat er online gaat, wanneer, en hoe je de telemetrie uitzet.",
+		"lede": "Security wil weten waar de opnames heen gaan, en het liefst in één zin. Hier is die zin: ze blijven op de Mac waarop ze zijn gemaakt, tot iemand er een deelt. Grip neemt op, bewerkt, maakt ondertiteling en verwijdert je achtergrond, en dat gebeurt allemaal daar. Voor een paar andere dingen gaat Grip wel online, en die staan stuk voor stuk in de tabel hieronder.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Wat je uitzet",
+				"body": [
+					{
+						"steps": [
+							"Druk in Grip op `⌘,` om Instellingen te openen.",
+							"Zet ‘Deel gebruiksgegevens’ uit.",
+							"Sla het inloggen over. Dat heb je alleen voor links nodig."
+						]
+					},
+					{
+						"list": [
+							"**Wil je nooit ook maar één telling sturen**, stel dan `DO_NOT_TRACK=1` in voordat Grip voor het eerst start. Het delen staat aan tot je nee zegt.",
+							"**Een regel in je shellprofiel** werkt alleen als je Grip vanuit die shell start. Open je Grip vanuit het Dock, stel de variabele dan in voor de hele inlogsessie of gebruik de schakelaar.",
+							"**Voor ondertiteling is één download nodig.** Het spraakmodel is ongeveer 670 MB en komt binnen als je voor het eerst om een transcript vraagt. Daarna werkt ondertiteling ook in het vliegtuig."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Voor wie het handig is",
+				"body": [
+					{
+						"list": [
+							"[**Teams die niets mogen uploaden**](for/privacy-first-teams). Je deelt 40 Macs uit en wilt niet op elke Mac Instellingen openen. Stel bij het klaarmaken `DO_NOT_TRACK=1` in voor de inlogsessie, en geen enkele stuurt gebruiksgegevens.",
+							"[**Developers**](for/developers). Je hoeft hiervoor geen webpagina te geloven. De code staat [op GitHub](https://github.com/bestboystudio/grip), en `electron/usage.ts` is het bestand dat de gegevens stuurt. Begin daar.",
+							"[**Supportteams**](for/support). In de opname staat het adres van een klant. Je [dekt het af](features/video-blur) en knipt de video op je eigen laptop, dus er komt geen kopie in de cloud bij op de lijst van plekken waar die data staat.",
+							"[**Docenten**](for/teachers). Je neemt het werkblad op en zet het bestand op de schijf van school. Dat zijn 28 leerlingen zonder nieuw account, en één docent."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Wat er online gaat, en wanneer",
+				"body": [
+					{
+						"table": {
+							"head": ["Wat", "Wanneer", "Waarheen"],
+							"rows": [
+								["Zoeken naar updates, met een willekeurig ID, en de downloads", "Bij het starten, en daarna ongeveer om de vier uur", "`github.com`"],
+								["Het spraakmodel", "Eén keer, bij het eerste transcript waar jij of je agent om vraagt", "`huggingface.co`"],
+								["Gebruiksgegevens", "Terwijl je Grip gebruikt, tenzij je het delen hebt uitgezet", "`bestboy.dev`"],
+								["Je account", "Als je in- of uitlogt, en elke keer dat je een opname in de editor opent terwijl je bent ingelogd", "`bestboy.dev`"],
+								["Een video of project dat je deelt, met de titel en één frame", "Als jij of je agent de link maakt. Een onderbroken upload gaat verder als je Grip weer opent", "`bestboy.dev`"],
+								["Wijzigingen aan een link, en het aantal weergaven en reacties", "Als je wijzigt wie mag kijken, de link verwijdert of ‘Deel’ opent", "`bestboy.dev`"],
+								["Reacties bij een link", "Als je agent ze leest of beantwoordt", "`bestboy.dev`"],
+								["Een project dat iemand je stuurde", "Als je die link in Grip opent", "Het adres in die link"],
+								["Een pagina die je agent filmt", "Tijdens het filmen", "Die pagina"]
+							]
+						}
+					},
+					"De gebruiksgegevens zijn tellingen. De ene zegt dat er een opname is afgelopen, hoelang die duurde en of de camera aanstond. Een andere zegt dat je een GIF hebt geëxporteerd. Ze tellen ook de dagen waarop je Grip gebruikt en hoever je bij het instellen kwam. De versies van Grip en macOS gaan mee, met je account als je bent ingelogd en een willekeurig ID als je dat niet bent. Bestandsnamen, paden en wat er in beeld is, gaan niet mee.",
+					"Zet je het uit, dan meldt één laatste telling dat, zonder ID, en het ID wordt verwijderd.",
+					"Voor de updates is er geen schakelaar, en `DO_NOT_TRACK` houdt ze niet tegen. We zeggen het je liever hier dan dat je het in een firewall-log tegenkomt.",
+					"Crashrapporten blijven in een map op je Mac, en Grip verstuurt ze nooit. Koppel je een agent, dan praat die op je Mac met Grip. Wat de app van die agent naar de maker stuurt, is iets tussen jou en die maker."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Kan ik Grip helemaal zonder internet gebruiken?",
+				"answer": "Ja, om op te nemen, te bewerken en te exporteren. Wil je ondertiteling, haal het spraakmodel dan binnen terwijl je online bent. Voor links heb je natuurlijk wel verbinding nodig."
+			},
+			{
+				"question": "Waar staan mijn bestanden precies?",
+				"answer": "Je opnames staan in `~/Movies/Grip`. Grip bewaart ook je laatste honderd screenshots in een eigen map in Application Support, met de originelen van de screenshots waar je op tekende."
+			},
+			{
+				"question": "En een video die ik wel heb gedeeld?",
+				"answer": "Die staat op bestboy.dev, en de link werkt 90 dagen, of tot je hem verwijdert. Deelde je het project, dan ging de ruwe opname mee. Bij [links om te delen](features/share-links) lees je er meer over."
+			},
+			{
+				"question": "Gebruikt Grip een server om mijn achtergrond te verwijderen?",
+				"answer": "Nee. macOS kan zelf een persoon in een beeld vinden, en dat gebruikt Grip."
+			},
+			{
+				"question": "Waar werkt het op?",
+				"answer": "Op Macs met Apple silicon en macOS 15 of nieuwer. Grip is gratis en open source."
+			}
+		],
+		"related": [
+			"use/record-what-cannot-leave",
+			"guides/screen-recorders-that-keep-video-on-your-mac",
+			"glossary/on-device"
+		],
+		"audiences": ["privacy-first-teams", "developers", "support", "teachers"],
+		"others": ["storage"]
+	}
+}

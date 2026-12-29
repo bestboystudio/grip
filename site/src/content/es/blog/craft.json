@@ -1,0 +1,343 @@
+{
+	"how-we-drew-an-arrow": {
+		"title": "Cómo dibujamos una flecha, y luego otra vez",
+		"description": "Una flecha sobre una captura, en cinco versiones: cómo se curva, por qué la fina se perdía y los números de la que Grip dibuja ahora, con el código.",
+		"lede": "Envías la captura de un calendario entero con una flecha encima, y te contestan: “¿cuál dices?”. La flecha estaba ahí. Era fina, y un calendario tiene muchas casillas. Esa flecha la publicamos en noviembre. Era la tercera. La que hay hoy en Grip es la quinta.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "Un calendario semanal con dos flechas dibujadas: una roja, corta y recta, en el evento Design review, y otra azul, larga y curva, en Launch day. Las dos tienen la punta rellena y una línea que se ensancha hacia ella.",
+			"caption": "La cuarta flecha. La quinta les pone una punta más grande a las largas, como la azul."
+		},
+		"sections": [
+			{
+				"id": "first",
+				"title": "Una línea con un triángulo",
+				"body": [
+					"La primera flecha llegó con la versión 0.3, el 6 de octubre. Era una línea de 4 puntos de ancho con un triángulo relleno en el extremo. (El punto es la unidad con la que macOS mide una pantalla. En una Retina son dos píxeles.) Pintábamos la línea, luego el triángulo, y cada uno tenía su sombra suave. Así que la punta le hacía sombra a su propia línea.",
+					"Aquella duró un día. La de la mañana siguiente era una sola forma, con una cola fina que se ensanchaba hasta la punta. Una sola forma da una sola sombra. Eso sí, solo sabía ir en línea recta, y así siguió siete semanas."
+				]
+			},
+			{
+				"id": "bend",
+				"title": "Que se curve",
+				"body": [
+					"Una flecha recta hasta el botón de la esquina pasa por encima del texto que hay al lado. El 28 de noviembre hicimos flechas que dan un rodeo.",
+					"El primer intento tenía un solo tirador, en el centro. Tirabas de él, y la flecha se convertía en un trozo de círculo. Con eso tienes una curva y ninguna más. En menos de media hora ya tenía puntos: la flecha pasa por todos los que le pongas, y entre cada dos hay otro que puedes arrastrar para añadir uno más.",
+					"La línea que pasa por esos puntos es una cadena de curvas de Bézier cúbicas, las de los tiradores que conoces de las apps de dibujo. En cada punto, el tirador lleva la misma dirección que una línea desde el punto anterior hasta el siguiente. Así, las dos curvas que se juntan ahí están de acuerdo en hacia dónde van. El tirador mide lo que esa línea, multiplicado por 1,25 y dividido entre 6. Quita el 1,25 y tienes una curva de manual que se llama Catmull-Rom. La nuestra es un poco más redonda.",
+					"En una curva, la punta tiene su truco. No la puedes orientar desde la cola, porque la línea llega desde otro lado. Así que pon un círculo alrededor del extremo, con el largo de la punta como radio. La punta empieza donde la línea cruza ese círculo, y desde ahí señala al extremo.",
+					"Al principio, una flecha seleccionada enseñaba todos esos puntos todo el rato, y casi no se la veía. Ahora, los que añaden un punto solo salen mientras el cursor está sobre la flecha."
+				]
+			},
+			{
+				"id": "thin",
+				"title": "La fina",
+				"body": [
+					"Esa misma tarde le cambiamos también el aspecto. Probamos una punta que crecía con la flecha, una décima parte de su longitud. Catorce minutos después estaba fuera, y teníamos una línea uniforme con una V abierta en el extremo, como la dibujarías a mano. Dos minutos más tarde agrandamos la V, porque se veía floja al final de una flecha larga en una captura completa.",
+					{
+						"media": "arrow-before",
+						"alt": "El mismo calendario semanal con las mismas dos flechas, dibujadas con una línea fina y uniforme y una V abierta como punta. Cuesta más encontrarlas entre los eventos de colores.",
+						"caption": "La tercera flecha, en el mismo calendario."
+					},
+					"Las notas de la versión 0.48 decían “Flechas más limpias”. Limpias eran. El 13 de diciembre volvimos a abrir el código del dibujo y apuntamos el porqué: una línea de un solo grosor con una V abierta se veía floja en una captura completa. Era la misma queja de 15 días antes, y una V más grande no la había resuelto."
+				]
+			},
+			{
+				"id": "back",
+				"title": "La parte de atrás de la punta",
+				"body": [
+					"Así que volvimos a una sola forma rellena. La cola es redonda y mide 2,4 puntos de ancho, y la línea crece hasta 8 puntos donde se une a la punta. La punta mide 24 puntos de largo y casi lo mismo de ancho, con las esquinas redondeadas. Es la flecha del segundo día con casi el doble de peso.",
+					"Quedaba el borde de atrás de la punta, eso en lo que nadie piensa nunca. Cortado en recto se veía tosco. Llevamos las dos esquinas hacia la cola una quinta parte del largo de la punta, y era demasiado. Nos quedamos en una octava parte.",
+					"Salió esa misma tarde, como 0.59. La cambiamos unas tres horas después."
+				]
+			},
+			{
+				"id": "length",
+				"title": "Flechas cortas y flechas largas",
+				"body": [
+					"En la 0.59, todas las flechas tenían la misma punta, y en una larga quedaba rara. Parece que basta con agrandarlo todo. Pero cuando la línea crecía tan rápido como la punta, se veía gorda. Y una punta más grande pide las esquinas más atrás.",
+					"Así que cada parte crece a su ritmo. Cada vez que se duplica la longitud de la flecha, de 80 puntos hasta 640, la punta gana 6 puntos de largo y la línea, 1 punto de ancho.",
+					{
+						"table": {
+							"head": ["Longitud de la flecha", "Línea junto a la punta", "Largo de la punta", "Esquinas hacia atrás"],
+							"rows": [
+								["80 puntos", "8", "24", "una octava parte de la punta"],
+								["160 puntos", "9", "30", "0,15 de la punta"],
+								["320 puntos", "10", "36", "0,175 de la punta"],
+								["640 puntos o más", "11", "42", "una quinta parte de la punta"]
+							]
+						}
+					},
+					"En la última fila está la misma quinta parte que era demasiado en la punta pequeña. Una flecha de menos de 80 puntos encoge entera.",
+					"Y una punta que crece con su flecha es la idea que tiramos en noviembre, a los 14 minutos."
+				]
+			},
+			{
+				"id": "shape",
+				"title": "La forma, para llevar",
+				"body": [
+					"Estos son los números, con `len` como longitud de la línea entera. Todo va en puntos.",
+					{
+						"code": "const g = Math.min(3, Math.log2(Math.max(1, len / 80))) // doublings past 80\nconst base = 8 * Math.min(1, len / 80)                  // under 80, all of it shrinks\n\nconst head = 3 * base * (1 + g / 4)    // length of the head\nconst half = 0.48 * head               // half its width\nconst sweep = head * (0.125 + g / 40)  // how far the corners are pulled back\nconst shaft = base * (1 + g / 8)       // width of the line at the head\n\n// width of the line on the way: t is 0 at the tail and 1 at the head\nconst width = (t) => shaft * (0.3 + 0.7 * t)"
+					},
+					"Para dibujarla, recorre la curva y marca la mitad de `width(t)` a cada lado. Une los dos bordes con la punta, redondea las esquinas de la punta en 0,06 de su largo y rellénalo todo como un solo trazado.",
+					"La de verdad es una función que se llama `arrowShape` y está en [el código de Grip](https://github.com/bestboystudio/grip). Ese código tiene licencia AGPL, así que lee la licencia antes de pegarlo en algo cerrado."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Lo que todavía no sabe hacer",
+				"body": [
+					"El grosor no se puede cambiar, y no hay flechas discontinuas ni de dos puntas. Además, a los 640 puntos deja de crecer. En una pantalla grande puedes dibujar una el doble de larga, y se lleva la misma punta de 42 puntos."
+				]
+			}
+		],
+		"related": ["features/arrow", "use/show-your-agent", "blog/how-we-made-glass-from-pixels"]
+	},
+	"how-we-made-glass-from-pixels": {
+		"title": "Cómo hicimos cristal con píxeles",
+		"description": "Cómo se dibuja la lupa de cristal de Grip: qué se dobla en el borde, por qué le quitamos la escarcha a los 12 días y el código del shader que lo dobla todo.",
+		"lede": "Recorta un círculo de la pantalla, enséñalo el doble de grande, y cumple. También parece una pegatina. Nosotros queríamos un trozo de cristal apoyado en la página. Nos llevó de la primera semana de octubre al 1 de diciembre, y 12 de esos días los pasó con escarcha.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "loupe",
+			"alt": "Un panel de ingresos con una lupa redonda de cristal encima. La lupa sigue el cursor por una gráfica y amplía la cifra de cada día. Las líneas que llegan a su borde se doblan, con finos ribetes de color, y debajo cae una sombra suave.",
+			"caption": "Fíjate en las líneas de la gráfica cuando llegan al borde."
+		},
+		"sections": [
+			{
+				"id": "sticker",
+				"title": "Un disco con un aro blanco",
+				"body": [
+					"La llamamos lupa. La primera, del 5 de octubre, era un círculo ampliado con cosas pintadas encima: un aro blanco, un brillo blanco desde arriba a la izquierda, una sombra. La imagen de dentro era casi plana.",
+					"El 16 de octubre quitamos el aro y la sombra, y nos pusimos a imitar una gota de agua en una pantalla. El centro de la gota es plano y agranda las cosas. Hacia el borde baja en pendiente, y ahí la imagen se tiene que doblar.",
+					"De doblarla se encarga un shader, un programa pequeño que el chip gráfico ejecuta una vez por cada píxel. En la lupa responde a una sola pregunta: estoy a esta distancia del centro, así que ¿qué punto de la grabación enseño? En el centro plano de una lupa de 2×, es el punto que está a la mitad de distancia. El borde nos costó cuatro intentos."
+				]
+			},
+			{
+				"id": "rim",
+				"title": "Cuatro bordes",
+				"body": [
+					{
+						"list": [
+							"**Apretado.** En el 22% exterior del radio, la imagen encogía hasta su tamaño normal, para encajar con la página al llegar al filo. Eso es mucha página en una tira estrecha, y se deshacía en rayas.",
+							"**Parado.** Dos días después, la imagen frenaba a lo largo del borde y se quedaba quieta en el filo. Ahora, cada trazo de una letra que llegaba hasta ahí se emborronaba hasta el final.",
+							"**Plegado.** El 3 de noviembre se paraba un poco antes del filo y daba media vuelta. La parte exterior del borde pasó a ser un espejo de lo que hay justo dentro.",
+							"**En gancho.** El 15 de noviembre hicimos que el último trozo volviera 4,5 veces más rápido. Ahora, una línea que llega al filo termina en un gancho pequeño, igual que en un cristal grueso."
+						]
+					},
+					"El cuarto se quedó. Así se dobla la imagen en una lupa de 1.5× o más:",
+					{
+						"code": "// rho: how far this pixel is from the center, 1 at the edge of the lens\n// returns how far from the center to look in the recording\nfn look(rho: f32, mag: f32) -> f32 {\n  if (rho <= 0.85) { return rho / mag; } // the flat middle\n  let s = (rho - 0.85) / 0.15;           // 0 to 1 across the rim\n  let c = max(s - 0.72, 0.0);            // the hook, in its last part\n  return (0.85 + 0.15 * (s - 0.5 * s * s / 0.6 - 6.76 * c * c)) / mag;\n}"
+					},
+					"Por debajo de 1.5× se va quedando en cristal plano, así que a 1× la lupa enseña exactamente lo que tiene debajo."
+				]
+			},
+			{
+				"id": "light",
+				"title": "Color y luz",
+				"body": [
+					"El cristal desvía la luz azul más que la roja, y por eso una lente gruesa tiene ribetes de color en el borde. Al principio sacábamos los nuestros leyendo el rojo y el azul un poco más hacia fuera y un poco más hacia dentro. Cuando la imagen empezó a plegarse en el borde, eso rompió los colores en arcoíris. Ahora el rojo y el azul se separan según cuánto dobla el cristal la imagen en ese punto. En el centro plano no se dobla nada, así que el texto de ahí no tiene ribetes.",
+					"Con el brillo es fácil pasarse. Unas medialunas anchas y claras a lo largo del borde hacían que la lupa pareciera de plástico. Un contorno tampoco funcionaba: uno oscuro es un aro gris en una página clara, y uno claro es un aro blanco en una página oscura. Lo que queda es una línea fina de luz en la parte de arriba. Antes la luz venía de arriba a la izquierda, y la sombra de la lupa caía en un ángulo raro al lado de las de tu ventana y tu cámara. Ahora viene justo de arriba."
+				]
+			},
+			{
+				"id": "frost",
+				"title": "Doce días de escarcha",
+				"body": [
+					"El 3 de noviembre le pusimos escarcha al borde. Casi todo lo que veías en la parte de fuera era un desenfoque ancho, así que tomaba el tono de la página. Nuestras notas de esa noche dicen cómo se veía: “lechoso sobre una interfaz clara, ahumado sobre una oscura”.",
+					"El 15 de noviembre le quitamos la escarcha. Las notas de esa noche dicen qué tenía de malo, con las mismas palabras: “lechoso sobre una interfaz clara, ahumado sobre una oscura”.",
+					"Ahora el cristal es transparente hasta el mismo filo y acaba en un corte limpio."
+				]
+			},
+			{
+				"id": "around",
+				"title": "La página de alrededor",
+				"body": [
+					"La lupa tiene que destacar sobre la página, y durante un tiempo lo conseguíamos oscureciendo todo lo demás. Lo probamos por igual en toda la imagen, y lo probamos más oscuro junto a la lupa y cada vez más claro hacia fuera. Lo segundo tenía [su propio problema](blog/why-gradients-break-into-rings). La noche del 2 de noviembre ya habíamos vuelto a oscurecer por igual, y pasamos del 15% al 10% y al 8% en unos 12 minutos.",
+					"Al final lo quitamos. Ahora la lupa tiene una sombra ancha y suave, y con eso basta. El resto de la página conserva el brillo que grabaste."
+				]
+			},
+			{
+				"id": "arrive",
+				"title": "Cómo aparece",
+				"body": [
+					"El 17 de noviembre, la lupa crecía desde el punto que iba a enseñar. Lo dejamos así dos días. Algo que se hincha a partir de un puntito parece un fallo.",
+					"Así que ahora se despega de la página, igual que una lupa que alguien levanta de la mesa. Empieza plana en la página, a 1× y con algo más de tres cuartas partes de su tamaño. Luego sube a 2× en un tercio de segundo, más o menos, y su sombra se hace más oscura y más ancha según se separa de la página. La bajada es un 30% más rápida."
+				]
+			},
+			{
+				"id": "blur",
+				"title": "La etiqueta de ayuda que intentabas leer",
+				"body": [
+					"Grip añade [desenfoque de movimiento](glossary/motion-blur) a lo que se mueve, y antes desenfocaba también lo que había en la lupa. La lupa seguía un cursor lento, y la etiqueta de ayuda que tenía que enseñar salía emborronada a lo largo de 7 píxeles.",
+					"Desde el 1 de diciembre, lo que ves a través del cristal sigue nítido mientras la lupa se mueve. El borde y la luz sí se desenfocan. Las letras, además, reciben un poco de ayuda, porque a 2× la grabación no tiene píxeles suficientes para ellas. Eso va en [otra entrada](blog/how-zoomed-text-stays-sharp)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Lo que no hace",
+				"body": [
+					"La lupa es redonda, y no hay otra forma. (Con “Elástica” se estira al moverse.) También tapa lo que está al lado de lo que enseñas. Si la gente necesita ver a los vecinos, usa un zoom normal."
+				]
+			}
+		],
+		"related": ["features/glass-loupe", "blog/how-zoomed-text-stays-sharp", "guides/how-to-zoom-in-on-a-screen-recording-on-mac"]
+	},
+	"how-zoomed-text-stays-sharp": {
+		"title": "La red diminuta que deja nítido el texto de cerca",
+		"description": "Acerca una grabación de pantalla y el texto se ve borroso. Cómo entrenamos una red de 121 KB con páginas de apps inventadas, y qué no puede arreglar aún.",
+		"lede": "Amplía una grabación al doble de su tamaño, y las letras se convierten en sopa. La grabación solo tiene los píxeles que tenía tu pantalla. A 2×, cada uno tiene que llenar el sitio de cuatro, y algo tiene que decidir qué va ahí. En Grip lo decide una red neuronal. Pesa 121 KB, y aprendió con páginas que no tienen ningún sentido.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "soup",
+				"title": "De dónde sale la sopa",
+				"body": [
+					"Lo habitual para llenar el hueco es sacar la media de los píxeles de alrededor. Se llama escalado bilineal, y todos los chips gráficos lo traen de serie. En una foto apenas lo notarías. Pero una letra es un borde duro, negro junto a blanco, y la media de negro y blanco es gris. Así que cada trazo se queda con un reborde gris y borroso.",
+					"Para eso ni siquiera hace falta un zoom. Graba un área de 1526 píxeles de ancho, expórtala a 1440p, y cada píxel que grabaste se reparte entre 1,7 píxeles del vídeo.",
+					"Grip también lo hacía así, hasta la versión 0.45, a finales de noviembre."
+				]
+			},
+			{
+				"id": "pages",
+				"title": "Páginas para aprender",
+				"body": [
+					"Una red aprende esto con parejas: una imagen pequeña, y la misma imagen con todos sus píxeles. Las de pantallas de apps las puedes fabricar tú, porque un navegador dibuja la misma página con la densidad que le pidas.",
+					"Así que tenemos un script que inventa páginas. Tienen barras laterales, barras de herramientas, tablas, formularios, menús, chats y código. Las palabras salen al azar del diccionario que viene en todos los Mac, y el código es el del propio Grip. Algo menos de la mitad de las páginas son oscuras. Es como un formulario que ha rellenado un diccionario.",
+					"Cada página se dibuja a tamaño normal, a 2× y a 4×. El dibujo más denso es la respuesta correcta. La red recibe ese mismo dibujo, reducido a base de medias, y tiene que encontrar el camino de vuelta.",
+					"La mitad de las veces, la imagen pequeña pasa antes por la misma compresión [HEVC](glossary/hevc) que usa el grabador. Una grabación de verdad también ha pasado por ahí, así que conviene que la red sepa lo que les hace a las letras.",
+					"En esas páginas también hay fotos, degradados y ruido. Así aprende a no tocarlos."
+				]
+			},
+			{
+				"id": "network",
+				"title": "Qué hay en esos 121 KB",
+				"body": [
+					"En el archivo hay dos redes, una que hace la imagen el doble de grande y otra que la hace cuatro veces más grande. Cada una tiene cuatro capas, y cada capa mira cuadrados de 3 por 3. La primera son unos 5400 números, y la segunda, unos 7100.",
+					"Solo miran el brillo. De todos modos, una grabación guarda el color a la mitad de resolución, así que el color se queda con la media de siempre.",
+					"Y la red no dibuja una letra de la nada. Parte de la imagen borrosa que sale de la media y le añade lo que falta."
+				]
+			},
+			{
+				"id": "score",
+				"title": "Cuánto ayuda",
+				"body": [
+					"Dejamos 24 páginas fuera del entrenamiento, para probar la red con algo que no ha visto nunca. La puntuación va en decibelios. Dice cuánto se parece una imagen a la correcta, y 10 más significan una décima parte del error cuadrático.",
+					{
+						"table": {
+							"head": ["En páginas que no ha visto nunca", "Supera a la media simple en"],
+							"rows": [
+								["El escalado bicúbico, una media más lista", "1,5 decibelios"],
+								["La red", "unos 10 decibelios"]
+							]
+						}
+					},
+					"También tenemos un test que dibuja texto de 11 a 20 píxeles, lo enseña a 2× y falla si la red supera a la media simple en menos de 4 decibelios."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Cuándo trabaja",
+				"body": [
+					"Trabaja en el chip gráfico, en la vista previa y en la exportación, y solo con la parte de la pantalla que se ve. Mientras la imagen está quieta, lo hace una vez y se guarda el resultado.",
+					"Además, tiene que empezar sin que nadie lo note. Si las letras pasaran de borrosas a nítidas en un solo fotograma, verías un salto en mitad del zoom. Así que la imagen nítida va apareciendo sobre la borrosa a medida que la vista se acerca.",
+					"No hay nada que activar. Funciona igual en [los zooms](features/auto-zoom) y bajo [la lupa de cristal](blog/how-we-made-glass-from-pixels)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Lo que sigue borroso",
+				"body": [
+					"El color. Unas letras rojas sobre un gris igual de claro no tienen ningún borde que la red pueda ver, así que se quedan tan borrosas como antes.",
+					"Y si la grabación es enorme, Grip pasa de la red de 4× a la de 2×, porque habría demasiados píxeles que redibujar. Eso lo probamos con una pantalla 8K acercada a 3×."
+				]
+			}
+		],
+		"related": ["features/auto-zoom", "glossary/punch-in", "blog/how-we-made-glass-from-pixels"]
+	},
+	"why-gradients-break-into-rings": {
+		"title": "Por qué una sombra suave se convierte en anillos",
+		"description": "Una sombra lisa en la vista previa puede exportarse como anillos. Por qué el codificador deshace el arreglo de siempre, y qué ancho aguanta un borde suave.",
+		"lede": "En octubre, la penumbra suave que rodeaba nuestra lupa, una lente redonda de cristal, se rompió en anillos, como una diana. Descubrimos por qué, lo arreglamos, y la imagen quedó lisa. Dos semanas después, los anillos seguían ahí, en todos los vídeos que salían de la exportación. Lo que habíamos arreglado era la vista previa.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "De dónde salen los anillos",
+				"body": [
+					"El vídeo tiene un número fijo de niveles de brillo. En [H.264](glossary/h264), el formato de casi todos los vídeos, son 220. Un borde suave toma unos pocos de esos niveles y los reparte por muchos píxeles. Si son pocos niveles para tanta distancia, cada uno se convierte en una franja plana. Alrededor de una lupa redonda, las franjas son anillos. Esto tiene un nombre, [bandas de color (banding)](glossary/color-banding).",
+					"Las nuestras venían de un oscurecimiento. Mientras la lupa estaba en pantalla, el resto de la imagen se oscurecía un poco, sobre todo justo al lado de la lupa. Era una pendiente muy leve y muy larga, así que los anillos medían de 10 a 30 píxeles de ancho."
+				]
+			},
+			{
+				"id": "noise",
+				"title": "El arreglo que arregló la vista previa",
+				"body": [
+					"El remedio habitual se llama tramado (dithering). Añades un ruido tan fino que no se ve, y el límite entre dos niveles queda esparcido en vez de formar una línea. Grip ya lo hacía, pero no tocaba el vídeo grabado. El 18 de octubre, nueve horas después de estrenar el oscurecimiento en pendiente, activamos el ruido también debajo de él. La vista previa quedó lisa.",
+					"Un codificador hace pequeño un vídeo tirando lo que no vas a echar de menos. Un ruido tan fino que no se ve es exactamente eso. Así que quita el ruido, y las franjas vuelven.",
+					"Lo medimos más adelante. Un ruido de dos niveles de fuerza, en granos de 2 píxeles, no sobrevive a H.264 con la calidad que usamos en esta web. Con más calidad, el archivo pesa varias veces más, y todavía tiene bandas.",
+					"El 2 de noviembre renunciamos a la pendiente. El oscurecimiento pasó a ser un 8% uniforme en toda la imagen. Lo que es plano no tiene escalones."
+				]
+			},
+			{
+				"id": "dark",
+				"title": "Por qué es peor en las pantallas oscuras",
+				"body": [
+					"El 15 de noviembre quitamos el oscurecimiento, y [la lupa](blog/how-we-made-glass-from-pixels) recibió una sombra ancha y suave. En una página clara queda bien. En una oscura volvió a exportarse en anillos, de decenas de píxeles de ancho.",
+					"Una sombra quita una parte de la luz, y una página oscura no tiene mucha luz que quitar. Además, en la oscuridad cada escalón se ve mejor.",
+					{
+						"table": {
+							"head": ["Nuestra sombra", "En una página blanca", "En una página oscura"],
+							"rows": [
+								["Niveles que tiene para trabajar", "137", "9"],
+								["Cuánto cambia la luz en cada escalón", "alrededor del 1%", "alrededor del 8%"]
+							]
+						}
+					},
+					"Con 137 niveles puedes hacerla muy ancha. En una página clara no se nota ni un escalón cada 30 píxeles. Con 9 niveles no puedes."
+				]
+			},
+			{
+				"id": "width",
+				"title": "Qué ancho puede tener un borde suave",
+				"body": [
+					"Así que ahora la sombra mira dónde cae. Para cada píxel, lee cuánto brilla la página en ese punto y calcula cuántos niveles la va a oscurecer. Puede extenderse 2 píxeles por cada uno de esos niveles (en un vídeo de 1080p), y ni uno más. En una página clara tienes la sombra ancha. En una oscura se queda cerca de la lupa.",
+					"Eso salió en la 0.41, el 16 de noviembre, y es una regla que te sirve para cualquier vídeo. Cuenta los niveles que hay entre la parte más oscura de tu borde suave y la página de alrededor. Si a cada nivel le toca una franja de más de unos pocos píxeles, haz el borde más estrecho.",
+					"Las sombras de tu grabación y de tu cámara no miran nada, porque ya son bastante estrechas. Sobre un fondo de pantalla oscuro, en el peor de los casos tienen un escalón cada 9 píxeles."
+				]
+			},
+			{
+				"id": "gif",
+				"title": "El GIF tenía sus propios anillos",
+				"body": [
+					"Un GIF es todavía más difícil, porque se las tiene que arreglar con [256 colores](glossary/gif-palette). Pero no era eso lo que rompía ahí nuestras sombras. Cuando Grip buscaba el color más parecido de la paleta, primero repartía los colores en grupos de cuatro niveles. Los niveles 12, 13, 14 y 15 de una sombra oscura salían todos del mismo color, aunque la paleta tuviera los cuatro.",
+					"Lo arreglamos el mismo día que la sombra. Ahora busca el color exacto."
+				]
+			},
+			{
+				"id": "check",
+				"title": "Un script que busca escaleras",
+				"body": [
+					"La vista previa ya nos había engañado una vez, así que ese día escribimos también un script pequeño que lee el archivo exportado. Busca tres o más bandas planas seguidas, cada una a un nivel o dos de la anterior y con al menos 24 píxeles de grosor, en la parte oscura de un fotograma. Si las encuentra, dice cuánto miden de ancho y falla."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Dónde pueden salir bandas todavía",
+				"body": [
+					"Si la página que grabas tiene un degradado propio, Grip lo deja como está, y el codificador todavía lo puede cortar en bandas. A un fondo de pantalla en un GIF también le pueden salir. Y un vídeo que se comprime por segunda vez, como pasa en muchas de las webs donde lo subes, puede acabar con anillos que no estaban en tu archivo."
+				]
+			}
+		],
+		"related": ["glossary/color-banding", "wallpapers/midnight", "features/backgrounds"]
+	}
+}

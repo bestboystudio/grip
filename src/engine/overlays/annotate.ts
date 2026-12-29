@@ -12,17 +12,15 @@ export type Arrow = Extract<Shape, { kind: 'arrow' }>
 export type Tool = 'arrow' | 'rect' | 'pen' | 'text' | 'blur' | 'erase'
 
 /** Keyboard shortcuts of the tools, in toolbar order. */
-export const TOOLS: Array<{ id: Tool; key: string; label: string }> = [
-  { id: 'arrow', key: 'a', label: 'Arrow' },
-  { id: 'rect', key: 'r', label: 'Rectangle' },
-  { id: 'pen', key: 'p', label: 'Pen' },
-  { id: 'text', key: 't', label: 'Text' },
-  { id: 'blur', key: 'b', label: 'Pixelate' },
+export const TOOLS: Array<{ id: Tool; key: string }> = [
+  { id: 'arrow', key: 'a' },
+  { id: 'rect', key: 'r' },
+  { id: 'pen', key: 'p' },
+  { id: 'text', key: 't' },
+  { id: 'blur', key: 'b' },
 ]
 /** Takes a shape away whole, where shapes pile up with no image to go back to: a presentation's. */
-export const ERASER: (typeof TOOLS)[number] = { id: 'erase', key: 'e', label: 'Eraser' }
-/** A key press as a shortcut letter, on any layout: the typed Latin letter, else the key's place (QWERTY). */
-export const letter = (e: KeyboardEvent) => (/^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.code.replace(/^Key/, '').toLowerCase())
+export const ERASER: (typeof TOOLS)[number] = { id: 'erase', key: 'e' }
 export const COLORS = [
   { value: '#ff3b30', name: 'Red' },
   { value: '#ffcc00', name: 'Yellow' },
@@ -222,6 +220,7 @@ export function paintShapes(ctx: Ctx, shapes: Shape[], image: CanvasImageSource 
         ctx.arc(c.x, c.y, dist(a, b) / 2, Math.atan2(b.y - c.y, b.x - c.x), Math.atan2(a.y - c.y, a.x - c.x), true)
         ctx.fill()
       } else if (s.kind === 'text') {
+        Object.assign(ctx, { lang: 'en' }) // not the app's language, as in drawOverlays
         ctx.font = `600 ${FONT}px ${FONT_FAMILY}`
         ctx.textBaseline = 'top'
         s.text.split('\n').forEach((line, i) => ctx.fillText(line, s.at.x, s.at.y + i * FONT * 1.25))

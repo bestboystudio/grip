@@ -1,0 +1,182 @@
+{
+	"srt": {
+		"title": "SRT",
+		"metaTitle": "SRT 是什麼？字幕檔怎麼打開、怎麼做",
+		"description": "SRT 是純文字檔，裝著影片的字幕，還有每一句的時間。裡面長什麼樣子，怎麼打開，又怎麼從錄影做出一個。",
+		"lede": "SRT 檔把影片的字幕存成純文字，每一句都附上出現和消失的時間。幫影片加字幕的時候，[YouTube 收的檔案](https://support.google.com/youtube/answer/2734698?hl=en)裡就有它。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "裡面有什麼",
+				"body": [
+					{
+						"code": "1\n00:00:01,200 --> 00:00:03,400\nOpen Settings first.\n\n2\n00:00:03,900 --> 00:00:06,100\nThen turn on the second switch."
+					},
+					"每一句字幕都有編號、開始時間、結束時間和文字。逗號後面是千分之幾秒。SRT 這個名字來自 [SubRip](https://en.wikipedia.org/wiki/SubRip)，一個把 DVD 字幕抄成文字檔的程式。"
+				]
+			},
+			{
+				"id": "why",
+				"title": "為什麼要另外存一個檔案",
+				"body": [
+					"嵌在畫面裡的字幕，想關也關不掉。用 SRT，看的人可以自己關。還有，假設你把客戶的名字打錯了，只要改一行字，再把那個小檔案上傳一次，影片完全不用動。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "怎麼用 Grip 做一個",
+				"body": [
+					"在編輯器裡把錄影轉成逐字稿（不支援中文語音），再按「逐字稿」頁籤最下面的 **SRT**。檔案裡的時間，對得上剪過的影片。最後一刀剪完再存，因為之後你再剪，檔案也不會跟著變。[這篇教學](guides/how-to-get-an-srt-file-from-a-recording-on-mac)有每個步驟。"
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "該選 SRT 還是 VTT",
+				"body": [
+					"[VTT](glossary/vtt) 是給網頁用的版本，裡面的文字一樣。如果上傳表單沒寫要哪一種，就先試 SRT。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "SRT 檔怎麼打開？",
+				"answer": "用任何文字編輯器都能打開，在 Mac 上可以用「文字編輯」。打開會看到文字和時間。想看到字幕出現在影片上，就把檔案加到放影片的地方，例如 YouTube。"
+			}
+		],
+		"related": [
+			"guides/how-to-get-an-srt-file-from-a-recording-on-mac",
+			"glossary/vtt",
+			"features/captions"
+		]
+	},
+	"vtt": {
+		"title": "VTT",
+		"metaTitle": "VTT 是什麼？跟 SRT 差在哪裡",
+		"description": "VTT 又叫 WebVTT，是網頁用的字幕檔。它長什麼樣子，跟 SRT 差在哪裡，又怎麼從錄影存出一個。",
+		"lede": "網頁的字幕放在 VTT 檔裡。它是純文字，每一行都有開始和結束的時間。你在某個說明中心的影片上按 CC，跳出來的字可能就是從這種檔案來的。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "什麼時候需要它",
+				"body": [
+					"你在自己網站的說明文章裡，放了一部兩分鐘的影片。有人在捷運上打開，沒帶耳機。有人根本聽不見。影片旁邊有 VTT，兩個人都能打開字幕，跟著看。",
+					"網頁用 [`track` 標籤](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/track)指向這個檔案，其他的交給瀏覽器。它的全名是 WebVTT，[由 W3C 維護](https://www.w3.org/TR/webvtt1/)。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "怎麼用 Grip 做一個",
+				"body": [
+					"先做好[逐字稿](features/captions)（不支援中文語音），再按「逐字稿」頁籤最下面的 **VTT**。檔案裡有文字和時間，跟你剪過的影片對得上。裡面沒有字體，也沒有顏色，所以字幕長什麼樣子，由你網頁上的播放器決定。"
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "該選 VTT 還是 SRT",
+				"body": [
+					{
+						"code": "WEBVTT\n\n00:00:01.200 --> 00:00:03.400\nOpen Settings first."
+					},
+					"這就是一個完整的 VTT 檔。開頭是 `WEBVTT` 這個字，千分之幾秒的前面是一個點。[SRT](glossary/srt) 沒有這樣的第一行，時間裡用的是逗號。要放在自己的網頁上，就選 VTT。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "把 .srt 改名成 .vtt 就可以了嗎？",
+				"answer": "不可以。瀏覽器會找最上面的 `WEBVTT` 和時間裡的點，只改名字的檔案，兩樣都沒有。在 Grip 裡，兩個按鈕都按一下，兩種檔案就都有了。"
+			}
+		],
+		"related": [
+			"glossary/srt",
+			"features/captions",
+			"guides/how-to-add-captions-to-a-recording-on-mac"
+		]
+	},
+	"mcp-server": {
+		"title": "MCP 伺服器",
+		"metaTitle": "MCP 伺服器（MCP server）是什麼？",
+		"description": "MCP 伺服器是一個小程式，讓 AI 代理有工具可以操作 App。這三個字母是什麼意思，用 Grip 的 MCP 伺服器，AI 代理又能做什麼。",
+		"lede": "MCP 伺服器是一個小程式，讓 AI 代理有工具可以操作別的 App。叫 AI 代理把影片裡的 um 剪掉，它只能告訴你怎麼剪。給它剪的工具，它就自己動手了。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "它有什麼用，三個字母又是什麼意思",
+				"body": [
+					"一個 App 只要有一個 MCP 伺服器，Claude、ChatGPT 和其他 AI 代理的 App 就都能用。MCP 是 Model Context Protocol 的縮寫，這是[一套開放的標準](https://modelcontextprotocol.io/docs/getting-started/intro)。",
+					"叫「伺服器」，聽起來像資料中心裡的一台機器。其實很多都只是你自己電腦上的小程式，AI 代理的 App 需要的時候才啟動它。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "用 Grip 的 MCP 伺服器能做什麼",
+				"body": [
+					"Grip 本來就附 MCP 伺服器。把它加進你的 AI 代理，加一次就好，做法在[給 AI 代理的那一頁](agents)。",
+					"假設 AI 代理剛改好你的網頁 App。你輸入「把你修好的選單拍下來」，它就[打開頁面，一步步點過去](features/agent-demos)，你就拿到一段影片。你也可以把自己錄的影片交給它，叫它[剪掉停頓、加上字幕](features/agent-editing)（不支援中文語音）。它沒有能刪除錄影的工具。"
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "AI 代理會看到什麼",
+				"body": [
+					"Grip 的伺服器在你的 Mac 上執行。可是工具回答的內容，AI 代理都會讀，例如你的逐字稿，或影片裡的一格畫面，而它的 App 會把這些傳給模型。所以用 AI 代理剪輯，不算完全[在裝置上](glossary/on-device)。如果那個螢幕不能讓外面的人看到，就自己動手剪。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "我要會寫程式嗎？",
+				"answer": "不用會。把一行字，或幾行設定，複製到你的 AI 代理 App 裡就好。Grip 的就在「設定」的「AI 代理」區段，附有「複製」按鈕。"
+			}
+		],
+		"related": [
+			"agents",
+			"features/agent-editing",
+			"blog/small-models-make-the-same-video"
+		]
+	},
+	"on-device": {
+		"title": "裝置端（on-device）",
+		"metaTitle": "裝置端（on-device）是什麼意思？",
+		"description": "裝置端的意思是，事情由你自己的電腦來做，不會為了它把東西傳出去。用在螢幕錄影軟體上，這包括哪些，又不包括哪些。",
+		"lede": "一件事在裝置端（on-device）處理，就是由你自己的電腦來做，不會為了它把東西傳到伺服器。有個簡單的測試：關掉 Wi-Fi，再試一次。還能用的話，就是在裝置端做的。",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "錄影時為什麼要在意",
+				"body": [
+					"螢幕錄影裡的東西，比你想給人看的還多。側邊欄有客戶的名字，錄到一半，老闆又傳了訊息來。如果 App 在雲端產生字幕，那段錄影的聲音就會先跑到別人的電腦上。在裝置上處理，聲音就留在你的電腦裡。"
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Grip 有哪些是在你的 Mac 上做",
+				"body": [
+					"錄影、剪輯、上字幕（不支援中文語音）、降噪和去背，全都在你的 Mac 上做。上字幕要先下載一次語音模型，大約 670 MB。之後[關掉 Wi-Fi 也能上字幕](use/caption-with-the-wifi-off)。"
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "它沒告訴你的事",
+				"body": [
+					"裝置端說的，只是某一件事在哪裡做。同一個 App，還是可能為了別的事連上網路。Grip 會送出使用統計，直到你關掉，而建立分享連結就是上傳。透過 [MCP 伺服器](glossary/mcp-server)接上的 AI 代理，也會把讀到的東西傳給它的模型。[Grip 會為了哪些事連網](features/private-by-design)，全都寫在同一頁。"
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "雲端會做得比較好嗎？",
+				"answer": "有時候會。伺服器能跑的模型，比你的筆電跑得動的更大。不過它也需要你的檔案，還要連得上網路。"
+			}
+		],
+		"related": [
+			"features/private-by-design",
+			"use/caption-with-the-wifi-off",
+			"glossary/mcp-server"
+		]
+	}
+}

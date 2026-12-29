@@ -9,11 +9,13 @@
   import { doc, edit, selection } from '../../lib/doc.svelte.ts'
   import { player, attach, currentScene, previewTime } from '../../lib/player.svelte.ts'
   import { outputSize, type Scene } from '../../engine/scene.ts'
+  import { t } from '../../shared/i18n.ts'
   import { isStill, type CameraPosition, type Shape } from '../../shared/project.ts'
   import type { Tool } from '../../engine/overlays/annotate.ts'
   import Marks from '../area/Marks.svelte'
   import { take } from '../../lib/take.svelte.ts'
   import Icon from '../../ui/Icon.svelte'
+  import Rich from '../../ui/Rich.svelte'
   import Countdown, { burst, pop } from '../area/Countdown.svelte'
   import { cornerAt, outputPoint, reason, screenPoint } from './helpers.ts'
 
@@ -195,7 +197,7 @@
       onpointercancel={() => ((drag = null), (aiming = false), (shaping = null))}
       onpointerleave={() => !drag && !aiming && (hover = '')}
     >
-      <canvas {@attach render}>Video preview</canvas>
+      <canvas {@attach render}>{t('Video preview')}</canvas>
       {#if image && marking && project.sources.screen}
         {@const { width, height, scale } = project.sources.screen}
         <div class="image" style:left={image.left} style:top={image.top} style:width={image.width} style:height={image.height}>
@@ -214,8 +216,8 @@
         <span class="quadrant {drag.corner}" aria-hidden="true"></span>
         <span class="ghost" style:left={pct(drag.x, drag.W)} style:top={pct(drag.y, drag.H)} style:width={pct(drag.w, drag.W)} style:height={pct(drag.h, drag.H)} style:border-radius="{pct(drag.r, drag.w)} / {pct(drag.r, drag.h)}" aria-hidden="true"></span>
       {/if}
-      {#if player.look}<span class="looking" role="status" transition:fade={{ duration: 180 }}>Previewing <b>{player.look.name}</b> · click to apply</span>{/if}
-      {#if failed}<p class="failed" role="alert">Preview unavailable: {failed}</p>
+      {#if player.look}<span class="looking" role="status" transition:fade={{ duration: 180 }}><Rich text={t('Previewing <name>{name}</name> · click to apply', { name: player.look.name })}>{#snippet name(text)}<b>{text}</b>{/snippet}</Rich></span>{/if}
+      {#if failed}<p class="failed" role="alert">{t('Preview unavailable: {reason}', { reason: failed })}</p>
       {:else if player.error}<p class="failed" role="alert">{player.error}</p>{/if}
     </div>
     <!-- A voiceover's 3-2-1, the mic it records under it. Over the frame, not in it, so a short preview
@@ -224,8 +226,8 @@
       <div class="countdown" in:pop out:burst={{ fade: !take.phase }}>
         <Countdown count={take.count} />
         <div class="hint" in:fly|global={{ y: 6, duration: 320, delay: 120, easing: cubicOut }}>
-          {#key take.mic}<span class="state" in:blur={{ amount: 2, duration: 200 }}><Icon name="mic" size={16} />{take.mic || 'Microphone'}</span>{/key}
-          <span class="key"><kbd>Esc</kbd>to cancel</span>
+          {#key take.mic}<span class="state" in:blur={{ amount: 2, duration: 200 }}><Icon name="mic" size={16} />{take.mic || t('Microphone')}</span>{/key}
+          <span class="key"><Rich text={t('<key>Esc</key> to cancel')}>{#snippet key(text)}<kbd>{text}</kbd>{/snippet}</Rich></span>
         </div>
       </div>
     {/if}
@@ -258,11 +260,11 @@
   .quadrant.bottom-left { left: 0; top: 50%; }
   .quadrant.bottom-right { left: 50%; top: 50%; }
   .looking {
-    position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 5px;
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 5px; max-width: calc(100% - 24px);
     height: 26px; padding: 0 11px; border-radius: 13px; background: rgb(17 17 19 / 0.84); backdrop-filter: blur(14px);
     box-shadow: var(--hairline), 0 4px 14px rgb(0 0 0 / 0.3); font-size: 12px; color: var(--fg-secondary); white-space: nowrap; pointer-events: none;
   }
-  .looking b { color: var(--fg-default); font-weight: 500; }
+  .looking b { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--fg-default); font-weight: 500; }
   .countdown { position: absolute; left: 50%; top: 50%; translate: -50% -50%; pointer-events: none; }
   /* The recorder's hint pill (ZoomHint), under the circle. */
   .hint {

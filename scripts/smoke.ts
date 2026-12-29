@@ -25,7 +25,8 @@
 //   moved     The toolbar and the tooltip window, shown off the user's Space, give way to fresh ones, and the next
 //             pick shows the toolbar on it (electron/windows.ts, reveal).
 //   shared    A share that starts or ends under the open toolbar, picking included, shows within 2 s: Present
-//             says so, and the bar grows or shrinks about its middle. Closed, the toolbar asks no more.
+//             says so, and the bar grows or shrinks about its middle, as it does for a language with longer
+//             words. Closed, the toolbar asks no more.
 //   tips      The toolbar's and the recording controls' tooltips show in the tip window, above the bar they
 //             have no room in: hovered, morphed to the next control, closed when left or when the bar hides.
 //   displays  Two displays and a pointer the smoke moves, main's `screen` answering from them: the toolbar follows
@@ -67,7 +68,7 @@ if (!existsSync(fixture)) {
 }
 const vite = await createServer({ configFile: 'vite.config.ts' })
 await vite.listen()
-const base = { ...process.env, VITE_DEV_SERVER_URL: vite.resolvedUrls!.local[0], STUDIO_HIDDEN: '1', STUDIO_FAKE_RECORDING: fixture }
+const base = { ...process.env, VITE_DEV_SERVER_URL: vite.resolvedUrls!.local[0], STUDIO_HIDDEN: '1', STUDIO_LANGUAGE: 'en', STUDIO_FAKE_RECORDING: fixture }
 
 /** One hidden launch, as `npm run dev` starts it, with the main process's inspector open. */
 async function launch(name: string, env: Record<string, string> = {}) {
@@ -191,7 +192,8 @@ const scenarios: Record<string, [env: Record<string, string>, (g: Grip) => Promi
       // The project opens in an editor (its voice pass and camera analysis start), and its preview plays.
       await g.invoke('recorder', 'shell:open-project', project)
       await g.until(() => g.page('editor'), 30_000, 'the editor')
-      await sleep(2_000) // its page says it is paused once it loaded
+      // Its page says it is paused as it mounts, which a busy Mac puts seconds after its load.
+      await g.until(async () => evaluate((await g.page('editor'))!.webSocketDebuggerUrl, `!!document.querySelector('.editor')`), 30_000, 'the mounted editor')
       await g.invoke('editor', 'editor:playing', true)
       // An agent exports, transcribes, and films a demo, over the MCP socket as grip-mcp does.
       const socket = await g.until(() => g.lines().map((l) => l.match(/\[agents\] listening on (.+)$/)?.[1]).find(Boolean), 10_000, 'the agents socket')
@@ -435,6 +437,12 @@ const scenarios: Record<string, [env: Record<string, string>, (g: Grip) => Promi
       await g.until(async () => (await g.phase()) === 'toolbar' && (await says()), 10_000, 'the toolbar')
       const narrow = await bar()
       check(!narrow.shared && !(await says()).includes('shared'), 'the toolbar opens unshared')
+      // A language longer than English: the page says what its words need (shell:words), the bar takes it, and gives it back.
+      await g.invoke('recorder', 'shell:words', 600, false)
+      const long = await bar()
+      await g.invoke('recorder', 'shell:words', 1, false)
+      const short = await bar()
+      check(long.toolbar.width === 600 && middle(long) === middle(narrow) && short.toolbar.width === narrow.toolbar.width, `longer words widen the bar about its middle (${long.toolbar.width}, then ${short.toolbar.width})`)
       await share(true)
       const wide = await g.until(async () => ((await bar()).shared ? bar() : null), 2_000, 'the share to show').catch(() => null)
       check(wide, 'a share that starts under the open toolbar shows within 2 s')

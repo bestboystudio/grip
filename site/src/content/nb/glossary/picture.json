@@ -1,0 +1,244 @@
+{
+	"color-banding": {
+		"title": "Color banding",
+		"description": "Striper i det som skulle vært en jevn overgang. Hvorfor mørke gradienter og skygger får dem i en video, og hvordan du blir kvitt dem.",
+		"lede": "Color banding er når en jevn overgang kommer ut som striper. Du har sett det i en mørk film, når noen lyser på en vegg med en lommelykt og lyset har ringer rundt seg.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Hvorfor gradienten din har striper",
+				"body": [
+					"De fleste videoer har [220 lysnivåer](blog/why-gradients-break-into-rings) mellom svart og hvitt. En mørk bakgrunn bruker kanskje ti av dem. Strekk de ti over en skjerm som er 2\u00a0000 piksler bred, så blir hvert av dem en stripe på 200 piksler.",
+					"Lyse bakgrunner har også trinn, men du ser dem ikke. Det samme trinnet er en mye større endring på noe mørkt.",
+					"Ofte dukker det først opp etter eksporten. En editor kan gjemme trinnene under veldig fin støy. Eksporten må spare plass, så den kaster støyen, og stripene er tilbake. Se på den ferdige filen før du legger den ut, ikke bare på forhåndsvisningen."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Hva som hjelper, i Grip og ellers",
+				"body": [
+					"Velg en lysere [bakgrunn](features/backgrounds), eller en gradient der de to fargene ligger lenger fra hverandre. Da er det flere nivåer å ta av, og hver stripe blir smalere.",
+					"Skygger får det også. Vår var bred og svak en gang, og den delte seg opp i ringer. Nå er den smal."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Banding i en GIF",
+				"body": [
+					"En video kan blande millioner av farger. En GIF har [256 på det meste](glossary/gif-palette), så der deler en overgang seg opp mye før."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Hjelper det med høyere bitrate?",
+				"answer": "Egentlig ikke. Da vi prøvde, ble filen flere ganger så stor og hadde fortsatt striper. Bytt gradient i stedet."
+			}
+		],
+		"related": [
+			"blog/why-gradients-break-into-rings",
+			"features/backgrounds",
+			"glossary/gif-palette"
+		]
+	},
+	"display-p3": {
+		"title": "Display P3",
+		"description": "Et større sett med farger enn sRGB, laget av Apple. Hvorfor en rødfarge ser mattere ut på skjermen til noen andre, og hva som skjer med den i en video.",
+		"lede": "Display P3 er et sett med farger som går lenger enn sRGB, det vanlige på nettet. Er rødfargen på Macen din rødere enn på skjermen til kollegaen din, kan det være derfor. Din skjerm kan vise den rødfargen, og det kan ikke skjermen til kollegaen.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Når du merker det",
+				"body": [
+					"Apple [laget det](https://developer.apple.com/documentation/coregraphics/cgcolorspace/displayp3), og det er [rundt 50\u00a0% større enn sRGB](https://webkit.org/blog/10042/wide-gamut-color-in-css-with-display-p3/). All den ekstra plassen ligger i de sterke fargene. En grå side med innstillinger ser lik ut i begge. Det er ikke sikkert at en knallgrønn knapp gjør det.",
+					"Et P3-bilde har også med seg en merkelapp som sier at det er P3. Noen apper leser ikke merkelappen. De viser tallene som om de var sRGB, og alt ser litt flatt ut. Mister et skjermbilde trøkket når du limer det inn et sted, kan det godt være derfor."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Skjermbilder og videoer i Grip",
+				"body": [
+					"Et [skjermbilde](features/one-shortcut) beholder Display P3, akkurat som et fra macOS. Du trenger ikke å stille inn noe.",
+					"En video er sRGB, så en veldig sterk farge mister litt på veien. Skal noen vurdere den nøyaktige fargetonen, sender du et skjermbilde sammen med videoen. Og er hele videoen blek, ikke bare de sterke fargene, [er det noe annet](blog/why-screen-recordings-look-washed-out)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Display P3 og en LUT",
+				"body": [
+					"Display P3 sier hvilke farger et bilde kan ha. [En LUT](glossary/lut) endrer dem det har."
+				]
+			}
+		],
+		"related": [
+			"blog/why-screen-recordings-look-washed-out",
+			"features/one-shortcut",
+			"glossary/lut"
+		]
+	},
+	"lut": {
+		"title": "LUT",
+		"description": "En tabell som bytter ut hver farge i et bilde med en annen. Hva en .cube-fil er, og hvordan du bruker en på kameraet ditt i et skjermopptak.",
+		"lede": "En LUT er en tabell som for hver farge i et bilde sier hvilken farge som skal vises i stedet. Bokstavene står for «lookup table», altså oppslagstabell. Den virker som det varme filteret på telefonen din: Hvitt går inn, og en litt gulere hvitfarge kommer ut.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Hva du skal med den i et skjermopptak",
+				"body": [
+					"Den er til ansiktet ditt. Du tar opp om kvelden med en varm lampe på, og så blir du oransje ved siden av en ren, hvit app. Med en kjøligere tone passer du bedre sammen med den.",
+					"La selve skjermen være i fred. Noen har valgt de fargene, og folk bør se dem som de er.",
+					"Har noen sendt deg en `.cube`-fil, er det tabellen, lagret som tekst. Mange av dem er laget for kameraer som filmer grått og flatt med vilje. På et vanlig webkamera kan de bli altfor sterke, så se på huden din først."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Slik bruker du en i Grip",
+				"body": [
+					{
+						"steps": [
+							"Åpne opptaket i editoren og gå til fanen Kamera.",
+							"Åpne «Farge» og prøv «Varm», «Kjølig», «Livlig», «Film» eller «Svart-hvitt».",
+							"Vil du bruke din egen fil, velger du **Last inn .cube-LUT…** nederst på den listen."
+						]
+					},
+					"Den endrer [kameraet ditt](features/camera-layouts) og ingenting annet. Det finnes ingen skyveknapp for styrken. Blir det for mye, velger du en annen, eller går tilbake til «Naturlig».",
+					"Grip leser 3D-LUT-er. Får du beskjed om at din er 1D, ber du avsenderen om 3D-versjonen."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUT og Display P3",
+				"body": [
+					"En LUT endrer fargene i et bilde. [Display P3](glossary/display-p3) sier hvilke farger bildet kan ha i utgangspunktet."
+				]
+			}
+		],
+		"related": [
+			"features/camera-layouts",
+			"glossary/display-p3",
+			"features/backgrounds"
+		]
+	},
+	"motion-blur": {
+		"title": "Bevegelsesuskarphet (motion blur)",
+		"description": "Sløret en rask bevegelse etterlater i et bilde. Hvorfor musepekeren i et opptak ser ut til å hoppe uten det, og hvor du skrur det opp, ned eller av.",
+		"lede": "Når noe beveger seg mens et kamera tar bildet, etterlater det et slør, og det er bevegelsesuskarphet. Vink til webkameraet og sett videoen på pause. Hånden din er en stripe, men når du spiller av, ser det ut som et vink.",
+		"updated": "2026-12-27",
+		"media": {
+			"media": "hero",
+			"alt": "En liste over deployer. Musepekeren farer bort til Deploy-knappen mens bildet zoomer inn, og begge er uskarpe på veien. De er skarpe igjen når noen klikker på knappen.",
+			"caption": "Se på teksten mens bildet zoomer inn. Den er uskarp et øyeblikk, og du merker det nesten ikke."
+		},
+		"sections": [
+			{
+				"id": "why",
+				"title": "Hvorfor et skjermopptak trenger det",
+				"body": [
+					"Macen din tegner musepekeren skarpt på ett sted, og så skarpt på det neste. Beveger du den sakte, ligger stedene så tett at det ser fint ut. Lar du den fare over skjermen, får du noen få piler hver for seg, med hull imellom. Musepekeren ser ut til å hoppe.",
+					"Legg et slør langs banen, så blir pilene til én bevegelse igjen."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Hvor Grip legger det på",
+				"body": [
+					"På musepekeren, på zoomer og på lupen av glass mens den er på vei. Det som ligger under glasset, holder seg skarpt. Jo raskere bevegelsen er, desto lengre blir sløret, og alt som stopper, er skarpt. Grip tegner [musepekeren](features/smooth-cursor) etter opptaket, ut fra en liste over hvor musen din var, og kjenner derfor banen. [Derfor er ikke musepekeren med i opptaket](blog/why-the-cursor-is-not-in-the-video).",
+					"Det er på når du begynner. Vil du endre det, åpner du fanen Animasjon og drar i «Styrke» under Bevegelsesuskarphet. Helt nede er det av."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Bevegelsesuskarphet og bildefrekvens",
+				"body": [
+					"[Bildefrekvensen](glossary/frame-rate) er hvor mange bilder det er i ett sekund. Bevegelsesuskarpheten dekker hullene mellom dem, så du trenger den mer ved 30 enn ved 60."
+				]
+			}
+		],
+		"related": [
+			"features/smooth-cursor",
+			"glossary/frame-rate",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"gif-palette": {
+		"title": "GIF-palett",
+		"description": "Listen over farger en GIF får bruke, 256 på det meste. Hvorfor en GIF av appen din blir kornete, og hva du kan gjøre med det.",
+		"lede": "En GIF henter fargene sine fra en liste på maks 256, og den listen er paletten. Derfor ser et foto som er lagret som GIF, ut som noe fra en avis. Fargene som ikke står på listen, blir etterlignet med prikker.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Hva den gjør med appen din",
+				"body": [
+					"De fleste appvinduer klarer seg fint. Der er det hvitt, noen gråtoner og en blå knapp, og til det holder det med 256. Så dukker det opp et foto, eller en gradient, eller en myk skygge. Da må GIF-en blande prikker av de fargene den har.",
+					"Det blir verre når én liste skal holde til hele GIF-en. Er den laget for innloggingssiden din, får bildegalleriet etterpå fargene til innloggingssiden."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Slik velger Grip fargene",
+				"body": [
+					"[Grip lager en ny palett](features/gif-export) når scenen skifter, og beholder den så lenge den passer. Derfor flimrer ikke fargene mens du skriver. Ensfargede flater, som en hvit side, får den nøyaktige fargen sin først.",
+					"Du kan ikke velge fargene selv. Er GIF-en din fortsatt kornete, er det for mye i bildet. Ta bort bakgrunnsbildet, eller hold fotoet utenfor. Hjelper ingen av delene, sender du en MP4."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Prikker eller striper",
+				"body": [
+					"Prikkene er der for å skjule at en farge mangler. Uten dem blir en overgang til striper, og det er [color banding](glossary/color-banding)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Hvorfor har GIF-er bare 256 farger?",
+				"answer": "Fordi en GIF ikke lagrer en farge for hver piksel. Den lagrer et nummer som peker inn i listen, og [formatet](https://www.w3.org/Graphics/GIF/spec-gif89a.txt) har ikke plass til en lengre liste enn 256."
+			}
+		],
+		"related": [
+			"features/gif-export",
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif"
+		]
+	},
+	"mask": {
+		"title": "Maske",
+		"description": "En del av bildet som får sin egen effekt, for eksempel uskarphet over et navn. Hvorfor uskarpheten sklir når videoen zoomer, og hvordan du unngår det.",
+		"lede": "En maske avgrenser én del av bildet, så en effekt havner der og ingen andre steder. Et uskarpt bilskilt på nyhetene er en slik. Skiltet er under masken, og gaten rundt er som den ble filmet.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Hvorfor du trenger en, og hvordan den sklir",
+				"body": [
+					"E-postadressen til en kunde står i sidepanelet, i et opptak du ikke har lyst til å ta på nytt. Du gjør den uskarp, og det ser fint ut. Så zoomer videoen inn, adressen flytter seg opp og til venstre, og uskarpheten blir stående der den var.",
+					"Det skjer når en maske ligger på det ferdige bildet. Den må ligge på opptaket, under zoomen, så begge flytter seg sammen."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Masker i Grip",
+				"body": [
+					"Trykk på `B` og dra over stedet. Masken er [festet til skjermen du tok opp](features/video-blur), så når en zoom gjør navnet større, blir uskarpheten også større. Høyreklikk på den på tidslinjen for de to andre typene. «Pikseler» gjør stedet om til blokker, og «Utheving» gjør alt rundt mørkere.",
+					"Den følger ikke med når en side ruller. [Veiledningen](guides/how-to-blur-part-of-a-video-on-mac) viser hva du gjør da. Og navnet er fortsatt med i prosjektet ditt, under masken, så send folk den eksporterte videoen."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Maske eller beskjæring",
+				"body": [
+					"[En beskjæring](guides/how-to-crop-a-screen-recording-on-mac) kutter kantene av hele videoen. En maske lar bildet være like stort som før og dekker ett sted, så lenge du vil."
+				]
+			}
+		],
+		"related": [
+			"features/video-blur",
+			"guides/how-to-blur-part-of-a-video-on-mac",
+			"use/hide-customer-data"
+		]
+	}
+}

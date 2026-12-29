@@ -10,7 +10,7 @@ A soft ramp bands when it spreads a few 8-bit levels over many pixels: each leve
 ## Why it happens
 
 - Every delivery format keeps 8 bits or fewer.
-  H.264 keeps 219 levels of luma, and a GIF keeps 256 colors per scene.
+  H.264 keeps 220 levels of luma, and a GIF keeps 256 colors per scene.
 - The compositor works in 16-bit float and dithers by half a level in its final pass.
   The preview and a PNG keep that dither, so a ramp is smooth there and proves nothing about an export.
 - Every video encoder strips the dither.

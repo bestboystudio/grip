@@ -1,0 +1,293 @@
+{
+	"how-a-take-survives-a-power-cut": {
+		"title": "Näin nauhoitus selviää sähkökatkosta",
+		"description": "Miksi videotiedosto ei aukea kaatumisen jälkeen, miten Grip kiertää sen kirjoittamalla joka sekunti pienen luettelon ja mitä emme ole pystyneet testaamaan.",
+		"lede": "Sähköt katkeavat, ja Mac sammuu niiden mukana. Olit nauhoittanut jo tunnin. Kun Mac on taas päällä, levyllä on tiedosto, ja se on iso, joten tunnin täytyy olla siellä. Kaksoisklikkaat sitä, eikä soitin suostu avaamaan sitä. Kuvassa ei ole mitään vikaa. Puuttuu vain luettelo, joka kertoo, missä mikäkin on.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "list",
+				"title": "Luettelo lopussa",
+				"body": [
+					"MP4-tiedostossa on kaksi osaa. Toinen on data, pitkä jono pakattuja kuvia tai ääntä. Toinen on luettelo siitä, mitä datassa on: ruutu 1 alkaa tästä tavusta ja on näin pitkä, ruutu 2 alkaa tuolta. Standardi kutsuu luetteloa nimellä `moov`. Ilman sitä soitin ei tiedä, mihin yksi ruutu loppuu ja mistä seuraava alkaa.",
+					"Koko luettelo on tiedossa vasta, kun viimeinen ruutu on tullut. Siksi se yleensä kirjoitetaan, kun pysäytät nauhoituksen. Jos Mac sammuu sitä ennen, luettelo jää kirjoittamatta, ja sinulla on tunti hyvää videota, jota mikään ei osaa lukea."
+				]
+			},
+			{
+				"id": "fragments",
+				"title": "Lyhyt luettelo joka sekunti",
+				"body": [
+					"MP4-standardissa on tähän kiertotie, jonka nimi on fragmentit. Ensin kirjoitetaan pätkä videota ja sille lyhyt luettelo, sitten seuraava pätkä ja sen luettelo. Jos kaikki pysähtyy, jokainen pätkä, joka ehti saada luettelonsa, toistuu yhä.",
+					"Tiedostomme kirjoittaa Applen `AVAssetWriter`, ja se tekee näin, jos sitä pyytää. Me pyydämme luettelon joka sekunti:",
+					{
+						"code": "/// Seconds between movie fragments: the most a crash can lose.\nconst FRAGMENT_SECS: f64 = 1.0;\n\nw.setMovieFragmentInterval(CMTime::with_seconds(FRAGMENT_SECS, 600));"
+					},
+					"Näyttö, kamera, mikrofonisi ja Macin oma ääni saavat kukin oman tiedostonsa, ja ne kaikki kirjoitetaan näin. Olisimme voineet tehdä joka kerta uuden pienen tiedoston. Mutta kolmen tunnin nauhoituksesta tulisi kymmeniätuhansia tiedostoja, ja niitä on hidasta kopioida ja varmuuskopioida.",
+					"Hiiresi ja näppäimesi ovat helpompia. Ne menevät tekstitiedostoon, yksi rivi jokaisesta asiasta, jonka teit, ja tiedosto tuodaan ajan tasalle neljä kertaa sekunnissa. Jos viimeinen rivi on revennyt kahtia, Grip ohittaa sen."
+				]
+			},
+			{
+				"id": "still",
+				"title": "Kun mikään ei liiku",
+				"body": [
+					"macOS lähettää uuden kuvan vain, kun jokin näytöllä muuttuu. Jos puhut kymmenen minuuttia yhden dian päälle, uutta kirjoitettavaa ei ole. Kaatumisen jälkeen video loppuisi siihen, mikä viimeksi liikkui, kymmenen minuuttia ennen kuin puheesi loppuu.",
+					"Siksi Grip kirjoittaa viimeisen kuvan uudelleen puolen sekunnin välein, kun näyttö pysyy paikallaan. Tiedosto kasvaa koko ajan ja on juuri niin pitkä kuin pitääkin."
+				]
+			},
+			{
+				"id": "launch",
+				"title": "Mitä tapahtuu, kun avaat Gripin uudelleen",
+				"body": [
+					"Kun nauhoitus päättyy niin kuin pitää, se saa tiedoston nimeltä `project.json`. Käynnistyessään Grip etsii nauhoitukset, joissa on videota tai ääntä mutta ei sitä tiedostoa. Ne ovat ne, jotka jäivät kesken.",
+					"Grip lukee jokaisen tiedoston alusta, kunnes löytää jotain repeytynyttä, ja katkaisee tiedoston viimeisen ehjän ruudun jälkeen. Jos viimeinen luettelo osoittaa tiedoston lopun ohi, Applen oma lukija hylkää koko tiedoston, ja yksi repeytynyt sekunti vie tunnin mennessään.",
+					"Sitten Grip kopioi ruudut tavalliseen MP4-tiedostoon, jossa on yksi täysi luettelo. Mitään ei pakata uudelleen, joten kuva on täsmälleen se, jonka nauhoitit. Repeytynyt tiedosto korvataan vasta, kun kopio on onnistunut. Jos Mac sammuu vielä korjauksenkin aikana, seuraava käynnistys tekee sen uudelleen.",
+					"Sen jälkeen nauhoitus aukeaa editoriin, ja mukana on viesti: ”Tämä nauhoitus palautettiin, kun Grip oli sulkeutunut odottamatta.”"
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Näin testaamme sen",
+				"body": [
+					"Yksi testi aloittaa nauhoituksen toisessa prosessissa, antaa sille noin kolme ja puoli sekuntia ja tappaa sen komennolla `kill -9`. Prosessi ei ehdi siivota jälkiään. Sen, mitä jää, pitää toistua, ja siitä pitää olla tallessa ainakin kaksi sekuntia.",
+					"Toinen testi tekee repeytyneitä tiedostoja tahallaan. Se ottaa kesken jääneen nauhoituksen ja katkaisee sen uudelleen: tiedoston jokaisen lohkon reunasta, yhdeksän tavua siitä eteenpäin, lohkon puolivälistä ja keskeltä ruutua. Jokaisen katkaisun jälkeen se ajaa korjauksen ja laskee. Jokaisen ehjän ruudun pitää olla tallessa, eikä yhtään muuta saa olla.",
+					"Muokkauksillasi on oma testinsä. Skripti tallentaa projektia yhä uudelleen, ja me tapamme sen satunnaisella hetkellä, sata kertaa. Levyllä olevan tiedoston pitää olla joko vanha versio tai uusi, ei koskaan sekoitus niistä. Se onnistuu, koska Grip kirjoittaa uuden version erilliseen tiedostoon, vaatii levyltä vahvistuksen kutsulla `F_FULLFSYNC` ja vaihtaa tiedostot keskenään vasta sitten."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mitä emme voi luvata",
+				"body": [
+					"Emme ole koskaan testanneet niin, että töpseli vedetään seinästä. Kun vain Grip kaatuu, macOS on yhä käynnissä ja kirjoittaa loppuun sen, minkä Grip sille antoi. Kun sähköt katkeavat, sitä ei tee kukaan. Videon saaminen levylle on luokan `AVAssetWriter` vastuulla, emmekä ole mitanneet, kuinka paljon se voi olla jäljessä. ”Noin sekunti” on siis se, mitä tiedämme kaatumisesta. Sähkökatkon jälkeen sama korjaus ajetaan sille, mitä levylle asti ehti, ja sinulta voi puuttua enemmän.",
+					"Myös aivan alku on heikko kohta. Ennen kuin ensimmäinen luettelo on kirjoitettu, korjattavaa ei ole.",
+					"Näyttösi pikselien tiheyden Grip kirjaa vasta, kun pysäytät, joten kesken jääneestä nauhoituksesta se puuttuu. Korjaus olettaa, että nauhoitit päänäyttöäsi. Jos näyttö oli toisenlainen, automaattizoomaus voi arvioida tekstisi koon väärin, ja ne zoomaukset kannattaa ehkä säätää käsin.",
+					"Kaikki tämä on yhdellä levyllä. Jos levy itse hajoaa, emme voi auttaa."
+				]
+			}
+		],
+		"related": [
+			"features/safe-takes",
+			"use/record-a-lesson",
+			"blog/one-time-map"
+		]
+	},
+	"one-time-map": {
+		"title": "Yksi aikakartta, eikä tekstitys karkaa",
+		"description": "Leikkaat videota, ja tekstitys karkaa, jos editorin jokainen osa laskee ajat itse. Gripissä kaikki kysyvät samalta pieneltä tiedostolta. Näin se toimii.",
+		"lede": "Otat keskeltä kymmenen sekuntia pois, ja video paranee. Sitten leikkauksen jälkeinen tekstitys tulee kymmenen sekuntia myöhässä, väärän lauseen alle. Zoomaus, jonka laitoit Tallenna-nappiin, näyttää nyt sivun tyhjää nurkkaa. Ne istuvat yhä siinä, missä istuivat ennen leikkausta.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Gripin editori, jossa on auki lyhyt demo. Litteroinnissa on yliviivattu kaksi ”um”-sanaa ja yksi ”ah”. Aikajanalla on neljä klippiä ja oranssi saksimerkki jokaisessa kolmesta leikkauskohdasta. Klippien yläpuolella on kaksi zoomausta, ja näppäimet ja sanat ovat riveillä niiden alla.",
+			"caption": "Kolme leikkausta, neljä klippiä. Zoomaukset, näppäimet ja sanat siirtyivät kaikki aiemmaksi ja sulkivat aukot."
+		},
+		"sections": [
+			{
+				"id": "clocks",
+				"title": "Kaksi kelloa",
+				"body": [
+					"Muokatussa videossa on kaksi kelloa. Sanoit ”klikkaa Tallenna” puolitoista minuuttia nauhoituksen alusta, ja se pitää aina paikkansa. Mutta jos leikkaat sen edeltä kymmenen sekuntia pois, katsoja kuulee sen kohdassa 1:20. Toista alku tuplanopeudella, ja hän kuulee sen vielä aiemmin.",
+					"Kaiken pitää siis päästä nauhoituksen kellosta videon kelloon: tekstityksen, zoomausten, näytöllä näkyvien näppäinten ja puheesi. Tällaisissa editoreissa jokaisella niistä on tapana laskea omat laskunsa ja kasvattaa oma buginsa. Tekstitystiedosto unohtaa leikkaukset. Mikrofoni liukuu irti kuvasta, kun leikkauksia on paljon. Zoomaukset siirtyvät, kun klippi pitenee."
+				]
+			},
+			{
+				"id": "recording",
+				"title": "Kaikki elää nauhoituksen ajassa",
+				"body": [
+					"Gripissä mikään lisäämäsi ei tiedä, milloin se videossa näkyy. Zoomaus tallennetaan muodossa ”nauhoituksen kohdasta 1:29 kohtaan 1:33”. Sama koskee litteroinnin jokaista sanaa, jokaista sumennettua aluetta, jokaista klikkausta ja jokaista näppäintä, jota painoit. Jopa toistopaikka tallennetaan niin.",
+					"Kun leikkaat, mikään niistä ei muutu. Muuttuu lista klipeistä, niistä paloista, jotka säilytit. Jokaisella on alku ja loppu nauhoituksessa sekä nopeus. Sivun yläosan kuvassa niitä on neljä, ja yliviivatut sanat ovat yhä litteroinnissa, koska ne ovat yhä nauhoituksessa."
+				]
+			},
+			{
+				"id": "map",
+				"title": "Kartta",
+				"body": [
+					"Kahden kellon välissä on pieni tiedosto nimeltä `timemap.ts`. Se saa selville klipin paikan videossa laskemalla yhteen klipit, jotka ovat ennen sitä:",
+					{
+						"code": "for (const c of clips) {\n  outStarts.push(t)\n  t += (c.end - c.start) / c.speed\n}"
+					},
+					"Siltä voi kysyä kahta asiaa. Kun Grip piirtää videon kohtaa 0:45, se kysyy, mikä nauhoituksen hetki siinä toistuu. Kun se asettaa tekstitystä paikalleen, se kysyy toisin päin: milloin tämä sana kuuluu? Siihen vastaus voi olla ”ei koskaan”, koska leikkasit sanan pois. Jos olet monistanut klipin, paikkoja on useampi kuin yksi, ja jokainen kopio näyttää tekstityksensä, klikkausefektinsä, näppäimensä ja sen, mitä piirsit.",
+					"Tältä tiedostolta kysyvät sekä esikatselu että vienti. Niin kysyvät myös tekstitys, `.srt`-tiedosto, ääni, aikajana ja tekoälyagentti, joka muokkaa videota puolestasi. Tiedoston alussa on kommentti sille, joka saa keskiyöllä nerokkaan idean: ”Älä koskaan toteuta tätä muunnosta uudelleen muualla.”"
+				]
+			},
+			{
+				"id": "edges",
+				"title": "Leikkauksen vieressä",
+				"body": [
+					"Klikkauksille ”ei koskaan” osoittautui vääräksi vastaukseksi. Kun klikkaat, Grip voi näyttää pienen efektin, joka kestää noin puoli sekuntia. Sanotaan, että leikkasit pois kohdan, jossa etsit nappia, ja leikkaus päättyi silmänräpäys klikkauksen jälkeen. Klikkauksen oma hetki oli poissa, joten efektikin oli poissa, ja videolla sivu aukesi itsestään.",
+					"Marraskuusta lähtien se, mitä efektistä on jäljellä, on näkynyt heti leikkauksen jälkeen. Painamasi näppäin toimii samoin.",
+					"Sanat tarvitsevat toisen säännön. Jos leikkaus menee keskeltä sanaa, sana näkyy tekstityksessä vain, kun siitä kuuluu yli puolet. Ja kun leikkaat lauseesta ”um”-sanan pois, rivi pysyy yhtenäisenä.",
+					"Kartan pitää olla myös nopea. Kun vedät klipin reunaa, kaikki aikajanalla saa uuden paikan jokaisessa ruudussa. Siksi kartta ei käy klippejä läpi yksitellen. Se katsoo listan keskeltä, päättää, kummalla puolella vastaus on, ja tekee saman uudelleen, kunnes on perillä. Niin etsisit nimen puhelinluettelostakin."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Näin testaamme sen",
+				"body": [
+					"Yksi testi tekee 200 kierrosta satunnaisia leikkauksia, poistoja ja nopeuden muutoksia. Jokaisen kierroksen jälkeen se valitsee jokaisesta tekstityksestä kolme hetkeä ja kysyy kartalta, mitä niissä kuuluu. Vastauksen pitää olla se sana, joka tekstityksessä on.",
+					"Ääntä varten pilkomme 300 klippiin nauhoituksen, jossa on sata lyhyttä piippausta. Jokaisen piippauksen pitää kuulua enintään kahden millisekunnin päässä siitä, mihin kartta sen asettaa.",
+					"Meillä on myös keksitty projekti, joka kestää kaksi tuntia ja jossa on 500 klippiä, 300 zoomausta ja noin 20\u00a0000 sanaa. Jos kaikkien sen paikkojen laskeminen uudelleen vie 40 millisekuntia tai enemmän, testi epäonnistuu."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Missä menee yhä vikaan",
+				"body": [
+					"Taustamusiikki ei käytä karttaa. Kappale kuuluu videoon, joten se soi eteenpäin, kun leikkaat kuvaa sen päältä. Jos olet ajoittanut iskun samaan kohtaan kuin klikkauksen, leikkaus ennen sitä siirtää klikkauksen ja jättää iskun paikalleen."
+				]
+			}
+		],
+		"related": [
+			"features/keyboard-timeline",
+			"features/captions",
+			"glossary/ripple-delete",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"why-the-export-is-done-early": {
+		"title": "Miksi vienti alkaa, ennen kuin painat Vie-nappia",
+		"description": "Grip pakkaa videotasi kahden sekunnin paloina jo muokatessasi ja käyttää kelpaavat palat uudelleen. Mistä se tunnistaa ne ja milloin se aloittaa alusta.",
+		"lede": "Minuutti 4K-videota, 60 ruutua sekunnissa, on 3\u00a0600 kuvaa. Testeissämme Macin videoenkooderi ehtii käsitellä noin 80 kuvaa sekunnissa. Se on 45 sekuntia edistymispalkin tuijottamista jokaisesta minuutista videota, jonka luulit olevan valmis. Siksi Grip aloittaa jo silloin, kun vielä muokkaat, jos Macisi on laturissa.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "work",
+				"title": "Mitä oikein odotat",
+				"body": [
+					"Kun Grip vie videon, se piirtää siitä jokaisen ruudun taustakuvineen, zoomauksineen, kursoreineen ja tekstityksineen. Jokainen ruutu menee sitten enkooderille, siihen osaan Macin sirua, joka tekee kuvista H.264:ää tai HEVC:tä.",
+					"Kokeilimme ajaa useaa enkooderia rinnakkain. Oli niitä yksi tai neljä, 4K-videota syntyi yhteensä noin 80 ruutua sekunnissa, koska enkooderit käyttävät samaa rautaa. Työtä emme saaneet juuri lyhyemmäksi. Sen sijaan voimme aloittaa sen aiemmin."
+				]
+			},
+			{
+				"id": "pieces",
+				"title": "Kahden sekunnin palat",
+				"body": [
+					"Muuta kymmenen minuutin videosta yksi tekstitys, ja melkein kaikki muu on niin kuin ennen. Olisi mukavaa pitää vanha vienti ja vaihtaa siihen vain muuttunut kohta. Mutta useimmat videon ruudut on tallennettu muodossa ”samanlainen kuin viereinen ruutu, paitsi tästä”, ja jotkin nojaavat ruutuihin kummassakin suunnassa. Niiden nimi on [B-ruutu (B-frame)](glossary/b-frame). Kun pätkän nostaa pois keskeltä, se voi menettää ruudut, joihin se nojaa.",
+					"Siksi Grip tekee videon kahden sekunnin paloina. Jokaisen palan ensimmäinen ruutu on tallennettu kokonaisena, eikä mikään palan sisällä nojaa ruutuun sen ulkopuolella. Valmiit palat menevät lopulliseen tiedostoon peräkkäin, tavu tavulta kopioituina."
+				]
+			},
+			{
+				"id": "name",
+				"title": "Mistä Grip tietää, että pala kelpaa yhä",
+				"body": [
+					"Olisimme voineet pitää kirjaa muokkauksistasi: siirsit zoomausta, joten nämä kolme palaa ovat vanhentuneet. Mutta kun yksi tapaus unohtuu, joku vie videon, jossa on viime viikon tekstitys.",
+					"Siksi pala saa nimensä siitä, mitä siinä näkyy. Grip kirjaa palan jokaisesta ruudusta kaiken, mitä siihen piirretään: mikä nauhoituksen hetki se on, missä kamera on ja mitkä sanat ovat näytöllä. Se lisää mukaan enkooderin asetukset ja tiedostot, joista se lukee, ja tekee kaikesta lyhyen sormenjäljen, SHA-256-tiivisteen.",
+					{
+						"code": "for (let i = from; i < to; i++) {\n  const { t, ...scene } = sceneAt(p, i / fps)\n  parts.push(JSON.stringify([scene, motionAt(p, i / fps) ?? 0], steady))\n}"
+					},
+					"`sceneAt` kertoo, miltä ruutu näyttää. Sen palauttama `t` on hetki, jolloin ruutu videossa näkyy, ja sen otamme pois tarkoituksella. Leikkaa kaksi ensimmäistä sekuntia, ja jokainen myöhempi pala toistuu kaksi sekuntia aiemmin mutta näyttää samat kuvat. Palan nimi ei ole muuttunut, joten Grip käyttää sen uudelleen.",
+					"Muuta marginaalia ikkunan ympärillä, ja jokainen ruutu näyttää erilaiselta. Silloin jokainen nimi on uusi, ja kaikki tehdään uudelleen."
+				]
+			},
+			{
+				"id": "when",
+				"title": "Milloin työ tehdään",
+				"body": [
+					"Työ alkaa kolme sekuntia sen jälkeen, kun viimeisin muutoksesi on tallennettu, ikkunassa, jota et koskaan näe. Se käyttää viimeisimmän vientisi asetuksia. Jos se oli GIF tai siinä oli kokoraja, Grip tekee sellaisen version, jonka linkki tarvitsisi.",
+					"Se väistyy, kun nauhoitat, viet videota tai toistat esikatselua. Se pysähtyy myös, kun Macisi toimii akulla tai kuumenee. Valmiit palat pysyvät levyllä.",
+					"Kun painat Vie-nappia, Grip etsii jokaisen palan nimellä, ottaa ne, jotka sillä jo on, ja pakkaa loput. Ääntä ei jaeta tällä tavalla. Jos muutat siitä mitä tahansa, se tehdään kokonaan uudelleen. Se käy noin 90 kertaa nopeammin kuin ääni toistuu, joten kymmenen minuutin videoon menee noin seitsemän sekuntia."
+				]
+			},
+			{
+				"id": "warm",
+				"title": "Palat, jotka näyttivät huonommilta",
+				"body": [
+					"Kun liitimme paloja yhteen, muokkauksen jälkeen tehdyt palat näyttivät muita huonommilta. Enkooderi päättää ruudun tarkkuudesta osittain sen mukaan, mitä se on tähän mennessä nähnyt. Meidän enkooderimme oli käynnistetty keskellä videota, eikä se ollut nähnyt mitään. Se antoi ruuduille liian vähän, ja sitä kesti 14 sekuntia.",
+					"Nyt se saa ottaa vauhtia. Ennen kuin enkooderi tekee palan keskeltä videota, se saa sitä edeltävät kahdeksan sekuntia, ja heitämme sen osan pois. Vertaamme tulosta videoon, joka on tehty yhdellä kertaa. Mittarina on VMAF, joka kertoo pisteinä 0-100, kuinka lähellä video on alkuperäistä. Niiden ero on enintään 0,05."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Milloin se aloittaa silti alusta",
+				"body": [
+					"Palat ovat kiinteässä ruudukossa, yksi kahden sekunnin välein videon alusta. Jos leikkaat pois 1,3 sekuntia, kaikki leikkauksen jälkeen osuu viivojen väliin, ja ne palat tehdään uudelleen. Asia korjaantuisi, jos jokaisesta klipistä alkaisi uusi ruudukko. Emme ole tehneet sitä vielä.",
+					"GIF alkaa nollasta, kun painat Vie-nappia, ja samoin alkaa video, jolla on [kokoraja](features/file-size).",
+					"Palat vievät myös tilaa. Grip säilyttää niitä enintään 20 GB, heittää pois ne, joiden käytöstä on pisin aika, ja lakkaa lisäämästä uusia, kun levyllä on tilaa enää 20 GB. Gripin uusi versio aloittaa ilman yhtäkään palaa, koska se saattaa piirtää ruudun eri tavalla."
+				]
+			}
+		],
+		"related": [
+			"glossary/b-frame",
+			"features/every-format",
+			"features/file-size",
+			"blog/one-time-map"
+		]
+	},
+	"why-screen-recordings-look-washed-out": {
+		"title": "Miksi näytön nauhoitus näyttää haalealta",
+		"description": "Seuraamme yhtä harmaata näytöltä tiedostoon ja sivustolle ja löydämme lapun, joka vaalentaa sen. Mukana korjaus, jonka julkaisimme marraskuussa ja peruimme.",
+		"lede": "Laita ohjelmasi ja sen nauhoitus vierekkäin. Sivupalkin harmaa on videolla vaaleampi. Musta on yhä mustaa, valkoinen on yhä valkoista, ja kaikki siltä väliltä näyttää käyneen pesukoneessa kerran liikaa. Kukaan ei koskenut väreihin.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "label",
+				"title": "Numero ja lappu",
+				"body": [
+					"Harmaa pikseli tallennetaan numerona. Otetaan vaikka 128, joka on suunnilleen puolivälissä, kun musta on 0 ja valkoinen 255.",
+					"Numero ei yksin kerro, kuinka kirkas pikselin pitäisi olla. Se riippuu käyrästä, ja käyriä on useampi kuin yksi. Ohjelmat näytölläsi käyttävät enimmäkseen käyrää nimeltä sRGB. Videolla on omansa, ja se tulee standardista nimeltä BT.709. Siksi videotiedostossa on lappu, vähän niin kuin pesulappu, joka kertoo, mitä käyrää varten sen numerot on tehty.",
+					"Käyrät kohtaavat mustassa ja valkoisessa, mutta siltä väliltä ne eivät kohtaa. Kun videossa on väärä lappu, soitin tekee jokaisesta harmaasta vähän vaaleamman tai tummemman kuin se oli. Kun kaikki harmaat vaalenevat, video näyttää haalealta."
+				]
+			},
+			{
+				"id": "capture",
+				"title": "Väärä lappu heti alussa",
+				"body": [
+					"Macilla kuva näytöstäsi tulee Applen ScreenCaptureKitistä. Se antaa meille oikeat numerot ja väärän lapun. Sinun 128 tulee perille lukuna 128, mutta lapussa lukee BT.709. Jos sen tallentaa sellaisenaan, QuickTime uskoo lappua ja näyttää 139.",
+					"Siksi Grip vaihtaa jokaisen ruudun lappuun sRGB:n, ennen kuin ruutu tallennetaan. Numerot pysyvät sellaisina kuin ne ovat.",
+					"Sitä korjausta vanhemmissa nauhoituksissa on yhä vanha lappu, emmekä mene muuttamaan tiedostojasi jälkikäteen. Kun sellainen toistetaan Gripissä, jokainen pikseli kulkee grafiikkapiirillä tämän läpi:",
+					{
+						"code": "let linear = select(pow((s + 0.055) / 1.055, vec3f(2.4)), s / 12.92, s <= vec3f(0.04045));\nreturn pow(linear, vec3f(1.0 / 1.961));"
+					},
+					"Ensimmäinen rivi ottaa sRGB-käyrän pois. Toinen kumoaa käyrän, jolla macOS näyttää BT.709:n, siis luvun korotettuna potenssiin 1,961. Sisään menee 139, ja ulos tulee 128."
+				]
+			},
+			{
+				"id": "export",
+				"title": "Korjaus, jonka peruimme",
+				"body": [
+					"Jos rehellinen lappu auttoi nauhoituksissa, sen pitäisi auttaa viennissäkin. Marraskuun 2. päivänä, versiossa 0.28.1, merkitsimme myös viedyt videot sRGB:ksi. Julkaisutiedoissa luki: ”Värit pysyvät tarkkoina eivätkä enää näytä haalistuneilta QuickTimessa.” QuickTimen osalta se piti paikkansa.",
+					"Sitten videoiden tummat kohdat muuttuivat joillakin sivustoilla mustiksi. Sivusto, joka ottaa videosi vastaan, tekee siitä yleensä oman kopion, ja kopion se haluaa BT.709-muodossa. Se luki lappumme, näki sRGB:n ja muunsi. Tummasta harmaasta 17 tuli 7, ja se on melkein pelkkää mustaa.",
+					"Tämä lappu on videossa kahdessa paikassa, kerran tiedostossa ja kerran sen sisällä videovirrassa. Olimme vaihtaneet vain tiedoston lapun. Toisenkaan vaihtaminen ei auta, koska jotkin sivustot lukevat juuri sen ja muuntavat aivan samalla tavalla.",
+					"Versiosta 0.44 eli 19. marraskuuta lähtien viedyissä videoissamme on siis molemmissa paikoissa BT.709, ja numerot ovat yhä ne, jotka tulivat näytöltäsi. Tarkasti ottaen se lappu on väärä. Se on myös ainoa, jonka sivustot jättävät rauhaan.",
+					"Sillä on hintansa. QuickTime vaalentaa taas harmaat, joten 136 näyttää samalta kuin 146, niin kuin muissakin nettivideoissa. Otimme sen mieluummin kuin mustat varjot. Soitin vain näyttää videon vaaleampana, ja tiedostosi on yhä kunnossa. Kun sivusto muuntaa videon, tummat yksityiskohdat ovat sen kopiosta poissa."
+				]
+			},
+			{
+				"id": "missing",
+				"title": "Kun lappu irtoaa",
+				"body": [
+					"Klippi voi haalistua toisestakin syystä. Pienennämme READMEmme klipit, ennen kuin laitamme ne sinne, ja siinä vaiheessa lappu putoaa. Kun selain ei löydä videosta lappua, se arvaa BT.709, joten tummat ikkunamme muuttuisivat harmaiksi, vaikka alkuperäisissä ei ole mitään vikaa. Klipit tekevä skripti laittaa lapun takaisin.",
+					"Jos nauhoituksesi näyttävät haaleilta vasta, kun ne ovat käyneet jonkin toisen työkalun läpi, tarkista tämä ensin. Lappu irtoaa helposti, eikä siitä saa varoitusta."
+				]
+			},
+			{
+				"id": "tests",
+				"title": "Näin testaamme sen",
+				"body": [
+					"Yksi testi tekee harmaan 128 ja antaa sille väärän lapun, niin kuin macOS sen meille antaa, ja nauhoittaa sen. Tiedostossa pitää lukea 128 ja lapussa sRGB.",
+					"Toinen testi vie kolme väriä: harmaan vanhasta nauhoituksesta, harmaan uudesta ja puhtaan punaisen. Jokaisen pitää tulla takaisin enintään kolmen askeleen päässä siitä, mistä se lähti, ja lapussa pitää lukea BT.709."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Mikä on yhä pielessä",
+				"body": [
+					"Viety video näyttää QuickTimessa vähän vaaleammalta kuin Gripissä. Emme tunne lappua, joka olisi siellä oikea ja kaikilla sivustoilla turvallinen.",
+					"Grip myös nauhoittaa sRGB-väreillä, ja monen Macin näyttö pystyy vahvempiin väreihin kuin sRGB:hen mahtuu. Sen laajemman alueen nimi on [Display P3](glossary/display-p3). Jos ohjelmassasi on todella kirkas korostusväri, siitä katoaa nauhoituksessa vähän terää. Kuvakaappauksessa se säilyy."
+				]
+			}
+		],
+		"related": [
+			"glossary/display-p3",
+			"guides/youtube-export-settings",
+			"features/every-format"
+		]
+	}
+}

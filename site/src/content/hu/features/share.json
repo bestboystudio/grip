@@ -1,0 +1,349 @@
+{
+	"file-size": {
+		"title": "Mondj egy méretet, és a videó belefér",
+		"description": "Exportálj 20 MB alatti videót a Maceden, vagy 5, 10, 15 MB alattit. A mérethatárt előre kiválasztod. Határ nélkül legfeljebb 4K-ban exportál, 60 fps-sel.",
+		"lede": "A feltöltőmezőbe 10 MB fér, a fájlod 61. Úgyhogy újra exportálod, kisebben, és 14 lesz belőle. Aztán 11. A Gripben még exportálás előtt kiválasztod a határt, és ami kijön, az alatta marad. Ha a videó túl hosszú ehhez, a menü rögtön szól, és semmire sem vártál hiába.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Hogyan állítsd be a határt",
+				"body": [
+					{
+						"steps": [
+							"Nyomj a szerkesztőben `⇧⌘E`-t.",
+							"A „Mérethatár” alatt válassz: 5, 10, 15 vagy 20 MB.",
+							"Ha valamiből engedni kell, megjelenik egy sor. Nézd meg: kiírja, mekkora lesz a kép, és ha a képkockasebesség is csökken, azt is.",
+							"Mentsd egy mappába, vagy másold a vágólapra."
+						]
+					},
+					"Legközelebb a `⌘E` ugyanígy exportál, a határral együtt. H.264-ben nagyjából ennyi fér bele:",
+					{
+						"table": {
+							"head": ["Határ", "Eddig marad 1080p", "Eddig fér bele"],
+							"rows": [
+								["5 MB", "39 másodperc", "2 perc 45 mp"],
+								["10 MB", "1 perc 20 mp", "5 és fél perc"],
+								["15 MB", "2 perc", "8 perc 20 mp"],
+								["20 MB", "2 perc 40 mp", "11 perc"]
+							]
+						}
+					},
+					{
+						"list": [
+							"**Kellene még egy kicsi?** Állítsd a kodeket HEVC-re. Így nagyjából 40 százalékkal hosszabb videó marad 1080p, de a régebbi lejátszók nem nyitják meg a fájlt.",
+							"**Csak beillesztenéd valahová?** A felvétel után megjelenő kis kártyán a „Másolás” 20 MB alatti MP4-et készít, és semmit sem kérdez."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kinek jön jól",
+				"body": [
+					{
+						"list": [
+							"[**Ügyfélszolgálatok**](for/support). A beszállítótok hibabejelentő űrlapja 10 MB-ot enged. Csatolsz 50 másodpercet a hibáról, és már az első fájl átmegy.",
+							"[**Videósok**](for/creators). A 4K-s, 60 fps-es a csatornádra megy. A kicsit egy barátod kapja, aki mindig kiszúrja az elütést. Elindítod mindkét exportálást, és vágsz tovább.",
+							"[**Fejlesztők**](for/developers). A GitHub ingyenes csomagjában legfeljebb 10 MB-os videó fér egy pull requestbe. Ezt egyszer beállítod, és onnantól a `⌘E` olyan fájlt készít, amit elfogad. [A többi határt](guides/github-pull-request-video-size) is leírtuk.",
+							"[**Tesztelők**](for/qa). A tartós terheléses teszt egy órán át futott, és egy óra nem fér bele 20 MB-ba. Állítsd [8× sebességre](features/speed), és hét és fél perc lesz belőle. Az már belefér."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Hogyan működik belülről",
+				"body": [
+					"A Grip csak annyiból enged, amennyiből muszáj. Először kevesebb bitet kap a videó. Aztán másodpercenként 60 képkocka helyett 30 lesz, és csak ezután zsugorodik a kép, de 360p alá nem megy.",
+					"Egy ponton túl nem vesz el több bitet. Az alatt a szöveg szétkenődik, amint görgetsz, és egy kisebb, de éles képet könnyebb elolvasni.",
+					"10 százalékkal a határod alá céloz, mert a kódoló nem mindig oda talál, ahová irányítod. Ha a fájl így is túl nagy, kevesebb bittel újra elkészíti, legfeljebb kétszer.",
+					"Ez tovább tarthat, mint egy sima exportálás. Ha a Maced töltőn van, nem melegszik, és van hely a lemezén, a Grip [a szerkesztés szüneteiben előre elkészíti a videót](blog/why-the-export-is-done-early), és mire kéred, egy része már megvan. Mérethatárnál viszont minden másodperc azon múlik, milyen hosszú az egész, ezért nulláról kell kezdenie.",
+					"Saját számot nem írhatsz be, és a lista 20 MB-nál véget ér. És a határtól sosem lesz nagyobb egy fájl. Ha a klipedből 3 MB jön ki, az 3 MB marad."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Mi van, ha túl hosszú a videóm a határhoz?",
+				"answer": "A menü szól. Levághatsz belőle, felgyorsíthatod a lassú részt, vagy küldhetsz [linket](features/share-links), arra nem vonatkozik a határ."
+			},
+			{
+				"question": "Tudnom kell, mi az a kodek?",
+				"answer": "Nem. A H.264 már ki van választva, és mindenhol lejátszható. A HEVC-fájlok nagyjából harmadával kisebbek, és annak valók, aki tudja, hogy a másik fél meg tudja nyitni őket."
+			},
+			{
+				"question": "Tényleg exportálhatok 4K-ban, 60 fps-sel?",
+				"answer": "Igen, ha nem állítasz be határt. A H.264 oldalanként legfeljebb 4096 pixelt tud, úgyhogy ha ennél szélesebb a videód, válaszd a HEVC-t."
+			},
+			{
+				"question": "Mennyibe kerül?",
+				"answer": "Semmibe, bármekkora méretben, és vízjel sem kerül rá. Egy Apple-chipes Mac kell hozzá, macOS 15 vagy újabb rendszerrel."
+			}
+		],
+		"related": [
+			"guides/video-size-limits",
+			"guides/how-to-make-a-screen-recording-smaller-on-mac",
+			"glossary/bitrate"
+		],
+		"audiences": ["support", "creators", "developers", "qa"]
+	},
+	"gif-export": {
+		"title": "GIF, ami tartja a színeit és a mérethatárt",
+		"description": "Csinálj GIF-et képernyőfelvételből egy maces appal, ami megkérdezi, mekkora lehet. Jó minőségű, 10 MB alatti GIF-et kapsz, ami ismétlődik, és nem villog.",
+		"lede": "Egy GIF képkockáján legfeljebb 256 szín lehet. Az appodban ennél azért több van. Így a GIF villog, az árnyékokból gyűrűk lesznek, és az oldal végül el sem fogadja a fájlt, mert 38 MB. A Grip akkor választ új színeket, amikor változik a jelenet, és közben nem nyúl hozzájuk. Te megmondod, hány megabájt lehet, és a kép ehhez igazodik.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Hogyan csinálj egyet",
+				"body": [
+					{
+						"steps": [
+							"Állítsd le a felvételt. Megjelenik egy kártya.",
+							"Kattints rajta a „GIF” gombra. 720p-s GIF-et kapsz, másodpercenként 15 képkockával, 10 MB alatt.",
+							"Illeszd be. Már a vágólapodon van."
+						]
+					},
+					"Ha többről is te döntenél, kattints a „Szerkesztés” gombra, nyomj `⇧⌘E`-t, és a formátum legyen GIF.",
+					{
+						"list": [
+							"**A mérethatár** 5, 10, 15 vagy 20 MB, de határ nélkül is mehet.",
+							"**Az ismétlődés** lehet végtelen, de úgy is beállíthatod, hogy egyszer, kétszer vagy háromszor játssza le.",
+							"**A képkockasebesség** 10 és 30 között állítható. Egy űrlaphoz vagy egy menühöz elég a 10, és cserébe nagyobb lehet a kép.",
+							"**Egy percnél hosszabb?** A menü figyelmeztet, hogy nagy és lassú lesz. Hidd el neki, és küldj MP4-et."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kinek jön jól",
+				"body": [
+					{
+						"list": [
+							"[**Nyílt forráskódú projektek karbantartói**](for/open-source-maintainers). Valaki megnyitja a README-det, és négy másodpercet szán rá. Addigra a demó már megy, és belefér abba a [10 MB-ba, amennyit a GitHub elfogad](guides/github-readme-video-size).",
+							"[**Fejlesztők**](for/developers). A hiba egy menü, ami túl korán bezárul. A pull requestben újra meg újra bezárul, és a reviewernek még a lejátszást sem kellett megnyomnia.",
+							"[**Dokumentációírók**](for/docs-writers). A 3. lépés az, hogy „húzd az oszlopot a szélén túlra”, és ebből a mondatból senki sem érti meg. Most ott megy mellette a húzás, újra meg újra.",
+							"[**Designerek**](for/designers). A fejléced barackszínből rózsaszínbe megy át. A GIF-en is szép átmenet marad, pedig máskor öt csíkot számolnál meg rajta."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Hogyan működik belülről",
+				"body": [
+					"A munka nagy része a színek kiválasztása. A Grip addig tart meg egy készletet, amíg az illik ahhoz, ami a képernyőn van. Ha átmész egy másik oldalra, vagy felbukkan egy szín, ami nincs a készletben, újat készít. Amíg egy mezőbe írsz, semmi sem változik, így semmi sem villog.",
+					"Az egyszínű felületek, például egy fehér oldal vagy egy szürke oldalsáv, elsőként kapják meg a pontos színüket. A színátmenetek apró pontokból állnak össze, rögzített minta szerint. Amelyik pont nem mozdul, azt nem kell újra elmenteni, és a Grip a képnek csak azt a részét tárolja, ami változott. Az a három másodperc, amíg olvasol, szinte semmit sem nyom.",
+					"Hogy eltalálja a méretet, előbb az egész GIF-et elkészíti nagyon kicsiben, 240p-ben, és azt méri le. Nem elég az elejét megmérni, mert egy képernyőfelvételen hol semmi, hol minden egyszerre történik. Tíz másodpercig áll a kép, aztán végiggörgetsz egy fotógalérián. A próba után akkora képet készít, amekkorát a határod enged.",
+					"Régen nálunk is gyűrűk lettek a sötét árnyékokból. Túl durván kerekítettük a színeket, most már nem.",
+					"Hangja nincs, mert a formátum nem tud hangot. Saját méretet nem írhatsz be, és a színeken sem állíthatsz. Ha pedig a képnek 120 pixel alá kellene mennie, a Grip megáll, és szól, hogy rövidítsd le a klipet."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "GIF vagy MP4?",
+				"answer": "GIF, ha csak pár másodperc, és magától kell ismétlődnie, lejátszás gomb nélkül. MP4, ha egy percnél hosszabb, vagy te is beszélsz benne."
+			},
+			{
+				"question": "Csinálhatok GIF-et egy meglévő videómból?",
+				"answer": "Igen. Nyisd meg az MP4-et vagy a MOV-ot a Gripben, és exportáld GIF-ként."
+			},
+			{
+				"question": "Miért lett a GIF-em kisebb 720p-nél?",
+				"answer": "Muszáj volt, hogy a határ alatt maradjon. A Grip a képet kicsinyíti, a képkockasebességhez és a színekhez nem nyúl. Vágj ki pár másodpercet, és nagyobb lesz."
+			},
+			{
+				"question": "Ingyenes? És fut az én Macemen?",
+				"answer": "Ingyenes, munkára is. Akkor fut, ha Apple-chipes a Maced, és macOS 15 vagy újabb van rajta."
+			}
+		],
+		"related": [
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif",
+			"guides/mac-screen-recorders-that-make-gifs"
+		],
+		"audiences": ["open-source-maintainers", "developers", "docs-writers", "designers"],
+		"others": ["export"]
+	},
+	"share-links": {
+		"title": "Egy link, amihez a csapatod hozzászólhat",
+		"description": "Küldd el a felvételt linken a Macedről. A többiek a böngészőben nézik meg, a videó adott másodpercéhez szólnak hozzá, és még fiók sem kell nekik.",
+		"lede": "„Úgy a közepe táján, az a kék izé.” Ennyi visszajelzést kaptál egy kilencperces fájlra. Legközelebb, amikor leállítod a felvételt, kattints a „Link” gombra. Amint kész a videó, a cím a vágólapodon van, és már feltöltés közben beillesztheted. Aki megnyitja, pont ahhoz a másodperchez szólhat hozzá, és pont ahhoz a kék izéhez.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Hogyan küldj egyet",
+				"body": [
+					{
+						"steps": [
+							"Állítsd le a felvételt, és kattints a kártyán a „Link” gombra.",
+							"Az első alkalommal jelentkezz be a böngésződben, elég egyszer. Google-fiókkal megy, vagy egy e-mailben kapott kóddal, úgyhogy nem kell új jelszó.",
+							"Illeszd be a linket. Ha valaki túl korán nyitja meg, az oldal megmutatja, hol tart a feltöltés.",
+							"Később nyisd meg az oldalt, és olvasd el, mit írtak."
+						]
+					},
+					{
+						"list": [
+							"**A szerkesztőben** a „Megosztás” alatt találod a „Link létrehozása” gombot. Ott választhatsz a „Bárki, akinek megvan a link” és a „Privát link” között is.",
+							"**A privát link** a csapatodnak szól, és azoknak, akiknek pontosan azt a címet küldöd el. Egy felvétel első linkje a másik fajta, hacsak a szerkesztőben nem a „Privát link” lehetőséget választod. Utána minden új videólink a projekt legújabb meglévő linkjéhez igazodik, az is, amit a kártyáról készítesz. Ha már egy sincs, vagy a legújabb link feltöltése nem sikerült, a Grip azt nézi, mi történt utoljára: létrehoztál egy linket, akár magához a projekthez, vagy választottál valamit a „Láthatóság” alatt. A „Megosztás” előre megmutatja, melyik fajtát kapod. Ha egy linket később teszel priváttá, új címet kap, és a régi nem működik tovább.",
+							"**Elment a Wi-Fi?** A feltöltés onnan folytatódik, ahol abbamaradt, akkor is, ha közben kiléptél a Gripből.",
+							"**Magát a projektet** a „Megosztás” Projekt fülén küldheted el. A másiknak is kell hozzá a Grip. A nyers felvételt is megkapja: azt, amit kivágtál, azt, ami [egy maszk alatt](features/video-blur) van, és a billentyűket, amiket lenyomtál, kivéve a jelszómezőkben."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kinek jön jól",
+				"body": [
+					{
+						"list": [
+							"[**Designerek**](for/designers). „Nem jó a térköz.” A hozzászólás 0:42-nél van, az árkártya bal szélén, úgyhogy nem kell visszaírnod, hogy mégis hol.",
+							"[**Távolról dolgozó csapatok**](for/remote-teams). A külsős kilenc órával előrébb jár, és egyik rendszeretekben sincs benne. Reggeli közben megnézi, ír két hozzászólást, és senkinek sem kellett meghívnia.",
+							"[**Product managerek**](for/product-managers). A múlt havi hibajegyben még mindig a hibáról szóló link van. Megkéred az ügynöködet, hogy a webappban [vegye fel a javítást](features/agent-demos), és tegye ugyanahhoz a linkhez. A régi hibajegy most már az új videót mutatja.",
+							"[**Értékesítők**](for/sales). Csütörtökön elküldted a bemutatót, és pénteken négy megtekintésnél tart. A saját csapatod nem számít bele, tehát odaát valaki nézi.",
+							"[**Csapatok, amelyek semmit sem tölthetnek fel**](for/privacy-first-teams). A legtöbb felvételed soha nem hagyja el a Macet. Ez most elhagyhatja, úgyhogy a szerkesztőben privát linket készítesz hozzá. Addig a kattintásig semmi sem ment el sehová."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Hogyan működik belülről",
+				"body": [
+					"A Grip előbb elkészíti az MP4-et, és címet kér hozzá a bestboy.dev oldaltól. Kimásolja a címet, és csak utána kezd feltölteni. Egy videó megosztása attól tűnik lassúnak, hogy meg kell várni a feltöltést, ezért itt a link van előbb.",
+					"Ami felkerül: a videó a címével és a fájlnevével, a hossza, a mérete, és egy képkocka az előnézethez. Ha a demót az ügynököd vette fel, a fejezetei és egy GIF is vele megy. Az átirat a Maceden marad.",
+					"A linkek ingyenesek, amíg a Grip korai hozzáférésben van. Havonta 25 feltöltést kapsz, egyenként legfeljebb 2 GB-ig, és egy link 90 napig él. Egy megosztott projekt is feltöltésnek számít. A megtekintéseknek és a hozzászólásoknak nincs határa.",
+					"A Gripben nem látod, hol tartasz a 25-ből. Szándékosan hagytuk ki a számlálót, hogy senki se mérlegelje, megér-e egy felvétel egy megosztást. Ha mégis elfogy, a linkjeid továbbra is működnek, és a Grip megírja, melyik naptól tölthetsz fel újra.",
+					"A linkre nem tehetsz jelszót, és a megtekintés csak egy szám, nevek nélkül. A szerkesztő megmutatja, hány hozzászólás van, de elolvasni az oldalon tudod őket. Ha pedig te változtatsz a videón, az „Új link” új címet ad. A régi linkhez csak egy ügynök tehet új videót."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "A másiknak is regisztrálnia kell?",
+				"answer": "Nem, sem ahhoz, hogy megnézze, sem ahhoz, hogy hozzászóljon. Egyedül te jelentkezel be."
+			},
+			{
+				"question": "Visszavonhatok egy linket?",
+				"answer": "Igen. A szerkesztőben kattints a „Megosztás”, majd a „Link törlése” gombra."
+			},
+			{
+				"question": "Mi van, ha 90 napnál tovább kell?",
+				"answer": "A felvétel ott van a Maceden, úgyhogy új linket készíthetsz hozzá. Ha valaminek évekig elérhetőnek kell lennie, exportáld a fájlt, és tedd ki a saját oldaladra."
+			},
+			{
+				"question": "Megoszthatom úgy is, hogy semmit sem töltök fel?",
+				"answer": "Igen. A kártyán a „Másolás” egy [20 MB alatti](features/file-size) MP4-et tesz a vágólapodra, és oda illeszted be, ahová akarod."
+			}
+		],
+		"related": [
+			"use/design-review",
+			"guides/screen-recorders-with-share-links",
+			"use/send-a-private-link"
+		],
+		"audiences": ["designers", "remote-teams", "product-managers", "sales", "privacy-first-teams"],
+		"others": ["links"]
+	},
+	"private-by-design": {
+		"title": "Mi marad a Maceden, és mi nem",
+		"description": "Offline képernyőfelvevő Macre, a felvételhez és a szerkesztéshez fiók sem kell. Nézd meg, mi megy fel a netre és mikor, és hogyan kapcsolod ki a telemetriát.",
+		"lede": "A biztonsági csapat tudni akarja, hová kerülnek a felvételek, és egy mondatban kérik a választ. Itt van: azon a Macen maradnak, amelyiken készültek, amíg valaki meg nem oszt egyet. A Grip helyben vesz fel és szerkeszt, helyben ír feliratot, és a hátteredet is helyben tünteti el. Néhány más dolog miatt viszont felmegy a netre, és ezek közül mindegyik ott van a lenti táblázatban.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Mit kapcsolj ki",
+				"body": [
+					{
+						"steps": [
+							"Nyomj a Gripben `⌘,`-t, és megnyílnak a Beállítások.",
+							"Kapcsold ki a „Használati adatok megosztása” lehetőséget.",
+							"A bejelentkezést hagyd ki. Csak a linkekhez kell."
+						]
+					},
+					{
+						"list": [
+							"**Ha soha egyetlen adatot sem küldenél,** állítsd be ezt, mielőtt a Grip először elindul: `DO_NOT_TRACK=1`. A használati adatok küldése be van kapcsolva, amíg nemet nem mondasz.",
+							"**Egy sor a shell profiljában** csak akkor hat, ha abból a shellből indítod a Gripet. Ha a Dockról nyitod meg, a teljes bejelentkezési munkamenetre állítsd be a változót, vagy használd a kapcsolót.",
+							"**A felirathoz egyetlen letöltés kell.** A beszédmodell nagyjából 670 MB, és akkor jön le, amikor először kérsz átiratot. Utána a felirat repülőn is működik."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Kinek jön jól",
+				"body": [
+					{
+						"list": [
+							"[**Csapatok, amelyek semmit sem tölthetnek fel**](for/privacy-first-teams). 40 Macet osztasz ki, és nem akarod mindegyiken megnyitni a Beállításokat. Amikor előkészíted őket, állítsd be a bejelentkezési munkamenetre, hogy `DO_NOT_TRACK=1`, és egyik sem küld használati adatokat.",
+							"[**Fejlesztők**](for/developers). Ezt nem kell elhinned egy weboldalnak. A kód [fent van a GitHubon](https://github.com/bestboystudio/grip), és az `electron/usage.ts` az a fájl, amelyik a használati adatokat küldi. Kezdd azzal.",
+							"[**Ügyfélszolgálatok**](for/support). A felvételen ott van egy ügyfél címe. A saját laptopodon [takarod ki](features/video-blur), és ott is vágod meg a videót, így nem kell egy felhős másolatot is felírni arra a listára, hogy hol vannak az adatai.",
+							"[**Tanárok**](for/teachers). Videóra veszed a feladatlapot, és a fájlt felteszed az iskola meghajtójára. Az 28 diák új fiók nélkül, meg egy tanár."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Mi megy fel a netre, és mikor",
+				"body": [
+					{
+						"table": {
+							"head": ["Mi", "Mikor", "Hová"],
+							"rows": [
+								["Frissítések keresése egy véletlenszerű azonosítóval, és a letöltésük", "Indításkor, aztán nagyjából négyóránként", "`github.com`"],
+								["A beszédmodell", "Egyszer, amikor te vagy az ügynököd először kér átiratot", "`huggingface.co`"],
+								["Használati adatok", "Miközben használod a Gripet, hacsak ki nem kapcsoltad", "`bestboy.dev`"],
+								["A fiókod", "Amikor be- vagy kijelentkezel, és valahányszor bejelentkezve megnyitsz egy felvételt a szerkesztőben", "`bestboy.dev`"],
+								["A videó vagy projekt, amit megosztasz, a címével és egy képkockával", "Amikor te vagy az ügynököd linket készít. A félbeszakadt feltöltés akkor folytatódik, amikor a Grip újra megnyílik", "`bestboy.dev`"],
+								["Egy link módosításai, a megtekintései és a hozzászólásainak száma", "Amikor átállítod, ki nézheti meg, törlöd a linket, vagy megnyitod a „Megosztás” menüt", "`bestboy.dev`"],
+								["Hozzászólások egy linken", "Amikor az ügynököd elolvassa őket, vagy válaszol rájuk", "`bestboy.dev`"],
+								["Egy projekt, amit neked küldtek", "Amikor a Gripben megnyitod a linkjét", "A linkben lévő címre"],
+								["Egy oldal, amit az ügynököd felvesz", "Amíg felveszi", "Arra az oldalra"]
+							]
+						}
+					},
+					"A használati adatok azt számolják, mi hányszor történt. Az egyik azt mondja, hogy véget ért egy felvétel, milyen hosszú volt, és be volt-e kapcsolva a kamera. Egy másik azt, hogy exportáltál egy GIF-et. Azt is számolják, hány napon használod a Gripet, és az első beállításban meddig jutottál. Velük megy a Grip és a macOS verziója, meg a fiókod, ha be vagy jelentkezve, vagy egy véletlenszerű azonosító, ha nem. A fájlnevek, az elérési utak és az, ami a képen látszik, nem megy velük.",
+					"Ha kikapcsolod őket, erről még elmegy egy utolsó jelzés, azonosító nélkül, az azonosító pedig törlődik.",
+					"A frissítésekhez nincs kapcsoló, és a `DO_NOT_TRACK` sem állítja le őket. Inkább itt mondjuk el, mint hogy egy tűzfal naplójában akadj rá.",
+					"Az összeomlási jelentések egy mappában maradnak a Maceden, a Grip soha nem küldi el őket. Ha csatlakoztatsz egy ügynököt, az a Maceden beszél a Grippel. Hogy az ügynök saját appja mit küld a készítőjének, az már a ti dolgotok."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Teljesen internet nélkül is használhatom?",
+				"answer": "Igen, felvételre, szerkesztésre és exportálásra. Ha feliratot is szeretnél, töltsd le a beszédmodellt, amíg van neted. A linkekhez persze kell kapcsolat."
+			},
+			{
+				"question": "Hol vannak pontosan a fájljaim?",
+				"answer": "A felvételek itt vannak: `~/Movies/Grip`. A Grip az utolsó száz képernyőképedet is megtartja a saját mappájában, az Application Support mappán belül, és azoknak az eredetijét is, amelyekre jelölést tettél."
+			},
+			{
+				"question": "És mi van azzal a videóval, amit megosztottam?",
+				"answer": "A bestboy.dev oldalon van, és a link 90 napig működik, vagy amíg nem törlöd. Ha a projektet osztottad meg, a nyers felvétel is vele ment. A részletek [a linkekről szóló oldalon](features/share-links) vannak."
+			},
+			{
+				"question": "Szerverre megy a kép, amikor a Grip eltünteti a hátteremet?",
+				"answer": "Nem. A macOS magától is megtalálja az embert a képen, és a Grip ezt használja."
+			},
+			{
+				"question": "Min fut?",
+				"answer": "Apple-chipes Macen, macOS 15 vagy újabb rendszerrel. Ingyenes és nyílt forráskódú."
+			}
+		],
+		"related": [
+			"use/record-what-cannot-leave",
+			"guides/screen-recorders-that-keep-video-on-your-mac",
+			"glossary/on-device"
+		],
+		"audiences": ["privacy-first-teams", "developers", "support", "teachers"],
+		"others": ["storage"]
+	}
+}

@@ -1,6 +1,6 @@
 // Timeline edits and the commands that reach them. Every edit goes through doc.edit() (undo, dirty,
-// autosave). Edits that move content in output time put the playhead back on the same source moment:
-// keep the source time, seek through toOutput afterwards.
+// autosave). Edits that move content in output time put the playhead back on the same source moment
+// (M.sameMoment).
 
 import { tick } from 'svelte'
 import { screenCrop, uid, type CameraLayout, type CameraLayoutKind, type Clip, type Mask, type Project, type Voiceover, type Zoom } from '../../../shared/project.ts'
@@ -9,7 +9,9 @@ import { newZoom } from '../../../shared/edits.ts'
 import { canRedo, canUndo, doc, edit, pickLook, redo, selection, undo, zoomLook } from '../../../lib/doc.svelte.ts'
 import { player, seek, toggle } from '../../../lib/player.svelte.ts'
 import { startTake } from '../../../lib/take.svelte.ts'
-import type { Command } from '../commands/registry.ts'
+import { t } from '../../../shared/i18n.ts'
+import type { Command, Say } from '../commands/registry.ts'
+import { volume } from '../helpers.ts'
 import * as M from './model.ts'
 
 export type Kind = 'clips' | M.ItemTrack
@@ -22,8 +24,9 @@ export type Made = Exclude<M.ItemTrack, 'voiceovers'>
 export const SPEEDS = [0.25, 0.5, 1, 1.25, 1.5, 2, 3, 4, 8]
 export const VOLUMES = [0, 0.5, 1, 1.5, 2]
 export const LEVELS = [1.5, 2, 2.5, 3, 4, 5]
-export const LAYOUTS: Array<[CameraLayoutKind, string]> = [['pip', 'Picture in picture'], ['fullscreen', 'Fullscreen'], ['split', 'Split'], ['hidden', 'Hidden']]
-export const MASKS: Array<[Mask['kind'], string]> = [['blur', 'Blur'], ['pixelate', 'Pixelate'], ['highlight', 'Highlight']]
+// Their names, by the t given: the command menu asks for the English ones too (registry.ts).
+export const LAYOUTS = (t: Say): Array<[CameraLayoutKind, string]> => [['pip', t('Picture in picture')], ['fullscreen', t('Fullscreen')], ['split', t('Split', 'camera layout')], ['hidden', t('Hidden', 'camera layout')]]
+export const MASKS = (t: Say): Array<[Mask['kind'], string]> => [['blur', t('Blur', 'mask')], ['pixelate', t('Pixelate')], ['highlight', t('Highlight')]]
 
 const project = () => doc.project as Project
 const list = (k: Kind) => project()[k] as M.Item[]
@@ -58,11 +61,11 @@ export async function keepingPlayhead(fn: () => void) {
 /** Undo or redo. Paused, the playhead returns to where it was at that step (inside a clip a ripple
  *  delete took, not at the cut), so the view stays on what came back. Playing, it stays on the frame
  *  it plays, so what is heard carries on rather than jump back to the step. */
-async function restoring(fn: () => void) {
+async function restoring(fn: () => number | undefined) {
   if (player.playing) return keepingPlayhead(fn)
-  fn()
+  const at = fn()
   await tick() // let the player see the new duration before seeking
-  if (doc.project) seek(M.momentAt(mapNow(), doc.project.playhead))
+  if (doc.project && at !== undefined) seek(at)
 }
 
 /** Edit only when `next` differs, so no-ops leave no undo step. */
@@ -323,77 +326,81 @@ export function jump(dir: 1 | -1) {
 
 // ---- Commands ----
 
-export function timelineCommands(view: { zoom: (f: number) => void; fit: () => void; split: () => void }): Command[] {
+export function timelineCommands(t: Say, view: { zoom: (f: number) => void; fit: () => void; split: () => void }): Command[] {
+  const groups = {
+    Playback: t('Playback'), Edit: t('Edit', 'command group'), Clip: t('Clip'), Zoom: t('Zoom'), 'Camera layout': t('Camera layout'), Mask: t('Mask'), Voiceover: t('Voiceover'), Timeline: t('Timeline'),
+  }
   const open = () => !!doc.project
   const clipTarget = () => open() && targetClips().size > 0
-  const c = (id: string, group: string, title: string, run: () => void, enabled: () => boolean = open, keys?: string[], extra: Partial<Command> = {}): Command => ({
-    id: `timeline.${id}`, group, title, run, enabled, keys, ...extra,
+  const c = (id: string, group: keyof typeof groups, title: string, run: () => void, enabled: () => boolean = open, keys?: string[], extra: Partial<Command> = {}): Command => ({
+    id: `timeline.${id}`, group: groups[group], title, run, enabled, keys, ...extra,
   })
   return [
-    c('play', 'Playback', 'Play / pause', toggle, open, ['Space']),
-    c('back', 'Playback', 'Step back 0.5 s', () => step(-0.5), open, ['←'], { repeat: true }),
-    c('forward', 'Playback', 'Step forward 0.5 s', () => step(0.5), open, ['→'], { repeat: true }),
-    c('back1', 'Playback', 'Step back 1 s', () => step(-1), open, ['⇧←'], { repeat: true }),
-    c('forward1', 'Playback', 'Step forward 1 s', () => step(1), open, ['⇧→'], { repeat: true }),
-    c('prevEdge', 'Playback', 'Previous cut', () => jump(-1), open, ['↑'], { repeat: true }),
-    c('nextEdge', 'Playback', 'Next cut', () => jump(1), open, ['↓'], { repeat: true }),
-    c('start', 'Playback', 'Go to start', () => seek(0), open, ['↖']),
-    c('end', 'Playback', 'Go to end', () => seek(mapNow().duration), open, ['↘']),
+    c('play', 'Playback', t('Play / pause'), toggle, open, ['Space']),
+    c('back', 'Playback', t('Step back {n} s', { n: 0.5 }), () => step(-0.5), open, ['←'], { repeat: true }),
+    c('forward', 'Playback', t('Step forward {n} s', { n: 0.5 }), () => step(0.5), open, ['→'], { repeat: true }),
+    c('back1', 'Playback', t('Step back {n} s', { n: 1 }), () => step(-1), open, ['⇧←'], { repeat: true }),
+    c('forward1', 'Playback', t('Step forward {n} s', { n: 1 }), () => step(1), open, ['⇧→'], { repeat: true }),
+    c('prevEdge', 'Playback', t('Previous cut'), () => jump(-1), open, ['↑'], { repeat: true }),
+    c('nextEdge', 'Playback', t('Next cut'), () => jump(1), open, ['↓'], { repeat: true }),
+    c('start', 'Playback', t('Go to start'), () => seek(0), open, ['↖']),
+    c('end', 'Playback', t('Go to end'), () => seek(mapNow().duration), open, ['↘']),
 
-    c('undo', 'Edit', 'Undo', () => restoring(undo), () => open() && canUndo(), ['⌘Z'], { repeat: true }),
-    c('redo', 'Edit', 'Redo', () => restoring(redo), () => open() && canRedo(), ['⇧⌘Z'], { repeat: true }),
-    c('cut', 'Edit', 'Cut at playhead', () => cut(), open, ['⌘B', 'C'], { hint: 'split the selected track, or the video and voiceover' }),
-    c('trimBefore', 'Edit', 'Delete before playhead', () => trimToPlayhead(-1), open, ['Q'], { hint: 'in the selected track, or the clip under it' }),
-    c('trimAfter', 'Edit', 'Delete after playhead', () => trimToPlayhead(1), open, ['W'], { hint: 'in the selected track, or the clip under it' }),
-    c('split', 'Edit', 'Split tool', view.split, open, ['S'], { hint: 'or hold ⌥' }),
-    c('delete', 'Edit', 'Delete', remove, () => open() && (selection.ids.length > 0 || targetClips().size > 0), ['X', '⌫', '⌦'], {
-      hint: 'ripple delete for clips',
+    c('undo', 'Edit', t('Undo'), () => restoring(undo), () => open() && canUndo(), ['⌘Z'], { repeat: true }),
+    c('redo', 'Edit', t('Redo'), () => restoring(redo), () => open() && canRedo(), ['⇧⌘Z'], { repeat: true }),
+    c('cut', 'Edit', t('Cut at playhead'), () => cut(), open, ['⌘B', 'C'], { hint: t('split the selected track, or the video and voiceover') }),
+    c('trimBefore', 'Edit', t('Delete before playhead'), () => trimToPlayhead(-1), open, ['Q'], { hint: t('in the selected track, or the clip under it') }),
+    c('trimAfter', 'Edit', t('Delete after playhead'), () => trimToPlayhead(1), open, ['W'], { hint: t('in the selected track, or the clip under it') }),
+    c('split', 'Edit', t('Split tool'), view.split, open, ['S'], { hint: t('or hold ⌥') }),
+    c('delete', 'Edit', t('Delete'), remove, () => open() && (selection.ids.length > 0 || targetClips().size > 0), ['X', '⌫', '⌦'], {
+      hint: t('ripple delete for clips'),
     }),
-    c('cutItems', 'Edit', 'Cut', () => (copy(), remove()), () => open() && selection.ids.length > 0, ['⌘X'], { hint: 'copy, then delete' }),
-    c('copy', 'Edit', 'Copy', copy, () => open() && selection.ids.length > 0, ['⌘C']),
-    c('paste', 'Edit', 'Paste at playhead', paste, canPaste, ['⌘V']),
-    c('duplicate', 'Edit', 'Duplicate', duplicate, () => open() && selection.ids.length > 0, ['⌘D']),
-    c('selectAll', 'Edit', 'Select all', selectAll, open, ['⌘A']),
-    c('deselect', 'Edit', 'Deselect', () => { selection.ids = [] }, () => selection.ids.length > 0, ['⎋']),
+    c('cutItems', 'Edit', t('Cut', 'clipboard'), () => (copy(), remove()), () => open() && selection.ids.length > 0, ['⌘X'], { hint: t('copy, then delete') }),
+    c('copy', 'Edit', t('Copy'), copy, () => open() && selection.ids.length > 0, ['⌘C']),
+    c('paste', 'Edit', t('Paste at playhead'), paste, canPaste, ['⌘V']),
+    c('duplicate', 'Edit', t('Duplicate'), duplicate, () => open() && selection.ids.length > 0, ['⌘D']),
+    c('selectAll', 'Edit', t('Select all'), selectAll, open, ['⌘A']),
+    c('deselect', 'Edit', t('Deselect'), () => { selection.ids = [] }, () => selection.ids.length > 0, ['⎋']),
 
-    ...SPEEDS.map((s) => c(`speed${s}`, 'Clip', `Set speed ${s}×`, () => setSpeed(s), clipTarget)),
-    c('speedAll', 'Clip', 'Apply speed to all clips', speedToAll, () => open() && has('clips')),
-    ...VOLUMES.map((v) => c(`volume${v}`, 'Clip', `Set mic volume ${v * 100}%`, () => setVolume(v), () => clipTarget() && !!project().sources.mic)),
-    ...VOLUMES.map((v) => c(`systemVolume${v}`, 'Clip', `Set system audio volume ${v * 100}%`, () => setSystemVolume(v), () => clipTarget() && !!project().sources.system)),
-    c('mute', 'Clip', 'Mute / unmute clip', () => toggleClips('muted'), clipTarget, ['M']),
-    c('muteVoiceover', 'Voiceover', 'Mute / unmute voiceover', toggleVoiceovers, () => open() && has('voiceovers'), ['M']),
-    c('mergePrev', 'Clip', 'Merge with previous clip', () => merge(-1), () => open() && canMerge(-1)),
-    c('mergeNext', 'Clip', 'Merge with next clip', () => merge(1), () => open() && canMerge(1)),
-    c('moveEarlier', 'Clip', 'Move clip earlier', () => moveClip(-1), () => open() && movable(-1) >= 0, [], { hint: 'or drag it' }),
-    c('moveLater', 'Clip', 'Move clip later', () => moveClip(1), () => open() && movable(1) >= 0, [], { hint: 'or drag it' }),
-    c('resetTrim', 'Clip', 'Reset trim', resetTrim, canResetTrim, [], { hint: 'grows the clip over the source cut next to it' }),
-    c('restoreCut', 'Clip', 'Restore the nearest cut', () => restore(nearestCut()!.after), () => open() && !!nearestCut(), [], { hint: 'brings back what was cut there' }),
-    c('hideCursor', 'Clip', 'Hide / show cursor in clip', () => toggleClips('hideCursor'), () => clipTarget() && hasCursor() && project().style.cursor.visible),
-    c('rawCursor', 'Clip', 'Cursor smoothing on / off in clip', () => toggleClips('rawCursor'), () => clipTarget() && hasCursor() && project().style.cursor.animation !== 'none'),
+    ...SPEEDS.map((s) => c(`speed${s}`, 'Clip', t('Set speed {speed}×', { speed: s }), () => setSpeed(s), clipTarget)),
+    c('speedAll', 'Clip', t('Apply speed to all clips'), speedToAll, () => open() && has('clips')),
+    ...VOLUMES.map((v) => c(`volume${v}`, 'Clip', t('Set mic volume {volume}', { volume: volume(v) }), () => setVolume(v), () => clipTarget() && !!project().sources.mic)),
+    ...VOLUMES.map((v) => c(`systemVolume${v}`, 'Clip', t('Set system audio volume {volume}', { volume: volume(v) }), () => setSystemVolume(v), () => clipTarget() && !!project().sources.system)),
+    c('mute', 'Clip', t('Mute / unmute clip'), () => toggleClips('muted'), clipTarget, ['M']),
+    c('muteVoiceover', 'Voiceover', t('Mute / unmute voiceover'), toggleVoiceovers, () => open() && has('voiceovers'), ['M']),
+    c('mergePrev', 'Clip', t('Merge with previous clip'), () => merge(-1), () => open() && canMerge(-1)),
+    c('mergeNext', 'Clip', t('Merge with next clip'), () => merge(1), () => open() && canMerge(1)),
+    c('moveEarlier', 'Clip', t('Move clip earlier'), () => moveClip(-1), () => open() && movable(-1) >= 0, [], { hint: t('or drag it') }),
+    c('moveLater', 'Clip', t('Move clip later'), () => moveClip(1), () => open() && movable(1) >= 0, [], { hint: t('or drag it') }),
+    c('resetTrim', 'Clip', t('Reset trim'), resetTrim, canResetTrim, [], { hint: t('grows the clip over the source cut next to it') }),
+    c('restoreCut', 'Clip', t('Restore the nearest cut'), () => restore(nearestCut()!.after), () => open() && !!nearestCut(), [], { hint: t('brings back what was cut there') }),
+    c('hideCursor', 'Clip', t('Hide / show cursor in clip'), () => toggleClips('hideCursor'), () => clipTarget() && hasCursor() && project().style.cursor.visible),
+    c('rawCursor', 'Clip', t('Cursor smoothing on / off in clip'), () => toggleClips('rawCursor'), () => clipTarget() && hasCursor() && project().style.cursor.animation !== 'none'),
 
-    c('addZoom', 'Zoom', 'Add zoom at playhead', () => add('zooms'), open, ['Z']),
+    c('addZoom', 'Zoom', t('Add zoom at playhead'), () => add('zooms'), open, ['Z']),
     ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d) =>
-      c(`level${d}`, 'Zoom', `Set zoom level ${M.levelForDigit(d)}×`, () => setLevel(M.levelForDigit(d)), () => open() && has('zooms'), [String(d)]),
+      c(`level${d}`, 'Zoom', t('Set zoom level {level}×', { level: M.levelForDigit(d) }), () => setLevel(M.levelForDigit(d)), () => open() && has('zooms'), [String(d)]),
     ),
-    c('toggleZoom', 'Zoom', 'Enable / disable zoom', toggleZooms, () => open() && has('zooms'), ['E']),
-    c('instant', 'Zoom', 'Instant / animated zoom', toggleInstant, () => open() && has('zooms'), [], { hint: 'cut in and out' }),
-    c('loupe', 'Zoom', 'Loupe / full zoom', toggleLoupe, () => open() && has('zooms'), [], { hint: 'magnify in place' }),
-    c('liquid', 'Zoom', 'Liquid / rigid loupe', toggleLiquid, () => open() && selected('zooms').some((z) => z.mode === 'loupe'), [], { hint: 'glass stretches as it moves' }),
-    c('followCursor', 'Zoom', 'Zoom follows the cursor', followCursor, () => open() && has('zooms'), [], { hint: 'or click the preview to aim' }),
-    c('levelAll', 'Zoom', 'Apply zoom level to all zooms', levelToAll, () => open() && has('zooms')),
+    c('toggleZoom', 'Zoom', t('Enable / disable zoom'), toggleZooms, () => open() && has('zooms'), ['E']),
+    c('instant', 'Zoom', t('Instant / animated zoom'), toggleInstant, () => open() && has('zooms'), [], { hint: t('cut in and out') }),
+    c('loupe', 'Zoom', t('Loupe / full zoom'), toggleLoupe, () => open() && has('zooms'), [], { hint: t('magnify in place') }),
+    c('liquid', 'Zoom', t('Liquid / rigid loupe'), toggleLiquid, () => open() && selected('zooms').some((z) => z.mode === 'loupe'), [], { hint: t('loupe stretches as it moves') }),
+    c('followCursor', 'Zoom', t('Zoom follows the cursor'), followCursor, () => open() && has('zooms'), [], { hint: t('or click the preview to aim') }),
+    c('levelAll', 'Zoom', t('Apply zoom level to all zooms'), levelToAll, () => open() && has('zooms')),
 
-    c('addLayout', 'Camera layout', 'Add camera layout at playhead', () => add('layouts'), () => open() && !!project().sources.camera, ['L']),
-    ...LAYOUTS.map(([k, name]) => c(`layout-${k}`, 'Camera layout', `Camera layout: ${name}`, () => setLayout(k), () => open() && has('layouts'))),
-    c('layoutAll', 'Camera layout', 'Apply camera layout to all', layoutToAll, () => open() && has('layouts')),
+    c('addLayout', 'Camera layout', t('Add camera layout at playhead'), () => add('layouts'), () => open() && !!project().sources.camera, ['L']),
+    ...LAYOUTS(t).map(([k, name]) => c(`layout-${k}`, 'Camera layout', t('Camera layout: {name}', { name }), () => setLayout(k), () => open() && has('layouts'))),
+    c('layoutAll', 'Camera layout', t('Apply camera layout to all'), layoutToAll, () => open() && has('layouts')),
 
-    c('addMask', 'Mask', 'Add blur at playhead', () => add('masks'), open, ['B'], { hint: 'hide a name or email' }),
-    ...MASKS.map(([k, name]) => c(`mask-${k}`, 'Mask', `Mask: ${name}`, () => setMask(k), () => open() && has('masks'))),
+    c('addMask', 'Mask', t('Add blur at playhead'), () => add('masks'), open, ['B'], { hint: t('hide a name or email') }),
+    ...MASKS(t).map(([k, name]) => c(`mask-${k}`, 'Mask', t('Mask: {name}', { name }), () => setMask(k), () => open() && has('masks'))),
 
-    c('voiceover', 'Voiceover', 'Record voiceover', () => void startTake(), open, ['V'], { hint: 'talk over the video from the playhead' }),
-    c('recordAgain', 'Voiceover', 'Record voiceover again', recordAgain, () => open() && canRecordAgain(), [], { hint: 'replaces the selected one' }),
+    c('voiceover', 'Voiceover', t('Record voiceover'), () => void startTake(), open, ['V'], { hint: t('talk over the video from the playhead') }),
+    c('recordAgain', 'Voiceover', t('Record voiceover again'), recordAgain, () => open() && canRecordAgain(), [], { hint: t('replaces the selected one') }),
 
-    c('zoomIn', 'Timeline', 'Zoom in timeline', () => view.zoom(1.5), open, ['⌘=', '⇧⌘+'], { repeat: true }),
-    c('zoomOut', 'Timeline', 'Zoom out timeline', () => view.zoom(1 / 1.5), open, ['⌘-'], { repeat: true }),
-    c('fit', 'Timeline', 'Fit timeline', view.fit, open, ['⌘0']),
+    // The menu shows ⌘+ alone: a German or Spanish keyboard has no "=" without ⇧, and types "+" with none.
+    c('zoomIn', 'Timeline', t('Zoom in timeline'), () => view.zoom(1.5), open, ['⌘+', '⌘=', '⇧⌘+'], { repeat: true, shown: 1 }),
+    c('zoomOut', 'Timeline', t('Zoom out timeline'), () => view.zoom(1 / 1.5), open, ['⌘-'], { repeat: true }),
+    c('fit', 'Timeline', t('Fit timeline'), view.fit, open, ['⌘0']),
   ]
 }

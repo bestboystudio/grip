@@ -1,0 +1,172 @@
+{
+	"lufs": {
+		"title": "LUFS",
+		"description": "LUFS is a scale for how loud a whole recording sounds to a person. What -14 LUFS means, and how loud your voice is in a Grip video.",
+		"lede": "LUFS is the unit for how loud a recording sounds to a person, usually measured over the whole of it. One video whispers, so you turn it up, and the next one shouts at you. Those two have a different LUFS.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "How to read the number",
+				"body": [
+					"LUFS numbers are below zero, and the one closer to zero is louder. So -14 is louder than -20. One step is one decibel.",
+					"For comparison, Europe’s broadcasters [aim for -23 LUFS](https://tech.ebu.ch/docs/r/r128.pdf) on TV and radio. A voice at -14 is 9 decibels louder than that."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Why it matters in a screen recording",
+				"body": [
+					"You recorded the first half on Monday, close to the mic. On Thursday you did the rest, leaning back in your chair. Put the two together, and people reach for the volume in the middle. Set both halves to the same LUFS, and they can leave it alone.",
+					"The peaks won’t tell you this. A cough can peak higher than anything you say, and the video still isn’t a loud one."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "What Grip does with it",
+				"body": [
+					"Grip sets your voice to -14 LUFS, like other online video. It measures only the parts where you talk, so a long silence doesn’t throw the number off. This is part of [Enhance voice](features/clean-voice), which is on for everything you record. There’s no box to type a LUFS into. If you want your voice louder or quieter, drag Volume in the Audio tab."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUFS and a limiter",
+				"body": [
+					"LUFS describes the whole recording. A [limiter](glossary/limiter) works on single moments, the ones too loud to fit. You need it after you turn a quiet voice up, because the door that slammed behind you got louder too."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "What does -14 LUFS mean?",
+				"answer": "The recording as a whole sits 14 steps under zero, and zero is the top of what a sound file can hold. In practice that’s a voice you hear well, with some room above it for the louder moments."
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"blog/why-we-left-the-compressor-out",
+			"glossary/limiter"
+		]
+	},
+	"limiter": {
+		"title": "Limiter",
+		"description": "A limiter is a ceiling for sound. It turns down the moments that would go over the top, so they don’t crack. What it can save in a recording, and what it can’t.",
+		"lede": "A limiter is a ceiling for sound: it turns down whatever would go over it and leaves the rest alone. Turn up a quiet voice, and the one laugh in it can come out as a crack. With a limiter, it’s only a loud laugh.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Where the crack comes from",
+				"body": [
+					"A sound file has a highest value, and nothing above it fits. When a sound tries to go higher, its top gets cut off flat. That’s clipping, and you hear it as a crack or a buzz.",
+					"In a screen recording it’s often not one sound that does it. You’re talking, your app plays a chime, and there’s music under both. Each of them is fine alone. Added up, they go over."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Where Grip has one",
+				"body": [
+					"Every video you export from Grip goes through a limiter, and so does the preview. It comes last, when your voice, the sound of your apps and the music are already one mix. Before that, your voice is set to -14 [LUFS](glossary/lufs). You don’t turn the limiter on, and there’s nothing to set. [Clean voice](features/clean-voice) has the steps that come before it.",
+					"It can’t save a laugh that was too loud for the mic. Then the crack is in the recording itself, and no limiter takes it out. Sit back a little and [say that line again](features/voiceover)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Limiter or compressor",
+				"body": [
+					"A compressor turns down everything over a certain level, so it’s at work through most of a talk. A limiter only steps in when something is about to go over the top. Grip had a compressor for a while, and [we took it out](blog/why-we-left-the-compressor-out)."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/lufs",
+			"glossary/de-esser"
+		]
+	},
+	"de-esser": {
+		"title": "De-esser",
+		"description": "A de-esser softens harsh S sounds in a recorded voice and leaves the rest of it alone. Why an S hisses, and how to get less of it before you record.",
+		"lede": "A de-esser turns down the sharp S sounds in a voice, and only while the S lasts. If the words “six settings” have ever hissed at you through headphones, you know the sound it’s for.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Why an S hisses",
+				"body": [
+					"An S is air pushed past your teeth. The sound is high and sharp, and some mics make it sharper. In a demo you say “settings”, “press” and “select” every few seconds, and the people watching have you right in their ears.",
+					"You could turn down the treble for the whole video. That takes the hiss away, and the edge of every T and K with it, so you sound like you’re talking through a scarf. A de-esser waits for the S.",
+					"You can get rid of some of the hiss before you record. Move the mic a little to the side of your mouth, so the air goes past it."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "What Grip does",
+				"body": [
+					"A de-esser is one of the steps in [Enhance voice](features/clean-voice), and that’s on for everything you record. It has no slider of its own. To hear it, find a sentence with a lot of S in it, open the Audio tab and switch Enhance voice off and on. The background noise changes at the same time, so listen for the S."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "De-esser or noise removal",
+				"body": [
+					"Noise removal goes after sounds that aren’t you, such as a fan. The S is part of your voice, so it needs a tool of its own. If the fan is your problem, [this guide](guides/how-to-remove-background-noise-on-mac) is the one to read."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/limiter",
+			"guides/how-to-remove-background-noise-on-mac"
+		]
+	},
+	"time-stretch": {
+		"title": "Time-stretch",
+		"description": "Time-stretch plays a sound faster or slower without changing its pitch. Why a sped-up voice turns into a chipmunk, and how to keep yours.",
+		"lede": "Time-stretch makes a sound shorter or longer and leaves its pitch where it was. Play a podcast at 1.5×, and the host talks faster and is still the same person. Without it, you’d be listening to a chipmunk.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Why a sped-up voice goes up",
+				"body": [
+					"Pitch is how many times a second a sound wave repeats. Play a tape twice as fast, and the waves go by twice as often, so the voice is an octave higher. At half speed it’s an octave lower, and everybody sounds half asleep.",
+					"Time-stretch changes how long the sound takes and leaves the waves as they are. Done badly, it makes a voice sound like a robot."
+				]
+			},
+			{
+				"id": "why",
+				"title": "When you need it",
+				"body": [
+					"You explain a form, and then a page loads for 20 seconds. You want the page at 8× and your own part at 1.25×, so the video isn’t so slow. People don’t mind a page that loads fast. They do notice when your voice changes halfway through."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "What Grip does",
+				"body": [
+					"In Grip each clip has [its own speed](features/speed), from 0.25× to 8×, and the pitch stays put without a setting. That goes for your voice and for the sound of your Mac.",
+					"It keeps the pitch, but it can’t make people listen faster. At 8× nobody can follow a word, so press `M` to mute that clip."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Time-stretch and frame rate",
+				"body": [
+					"Time-stretch is only for sound. When you slow a video down, the picture has nothing to stretch: a recording at 60 pictures a second has 15 left for each second at 0.25×. That number is the [frame rate](glossary/frame-rate)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Why does my sped-up voice sound high?",
+				"answer": "The app played the sound faster and didn’t correct the pitch. Look for a setting about pitch. In iMovie it’s a checkbox [called Preserve Pitch](https://support.apple.com/guide/imovie/change-clip-speed-mov6c442b2eb/mac)."
+			}
+		],
+		"related": [
+			"features/speed",
+			"guides/how-to-speed-up-a-video-on-mac",
+			"glossary/frame-rate"
+		]
+	}
+}

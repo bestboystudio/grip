@@ -31,6 +31,10 @@ Encoding, muxing, and delivery of the final video.
   Its stream cannot say sRGB either: ffmpeg-based sites read the stream, and YouTube converts it.
   The cost: macOS players lift a BT.709 midtone (136 shows as 146), QuickTime and Safari from the box and Chrome from the stream, as they do for every web video.
   WebGPU's import of a hardware-decoded BT.709 frame lifts it too, which the compositor undoes.
+  Near a cut, while a second decoder starts, the hardware decoder labels some BT.709 frames sRGB: none in one export, one in 200 in another.
+  The import converts a frame by its label, so those frames showed other colors than their neighbors, and an export differed from the next.
+  The engine decodes such a frame again when its file does not say sRGB (`labeled` in `src/engine/media/index.ts`), and keeps the frame it has when that fails, since one frame a shade off beats a failed export.
+  Frames of a file that says sRGB, as recordings do, always came out labeled right.
 - Progress is truthful from 0 to 100, finalization included.
   An export stuck at 95% is the classic failure, and long static stretches must still advance the encoder.
 - No step of an export may hang: each one runs under a watchdog (`STALL_MS`), and a hardware encoder that stops answering restarts the export in software.

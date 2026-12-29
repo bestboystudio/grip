@@ -8,7 +8,7 @@
 // The screen's viewport is where the zoom view shows it: the whole output, or in split layouts the
 // screen's own panel, so a zoom magnifies inside the panel and the split stays a split.
 
-import { screenCrop, type CameraLayoutKind, type Mask, type NRect, type Rect, type Style, type Word } from '../shared/project.ts'
+import { isFit, screenCrop, type CameraLayoutKind, type Mask, type NRect, type Rect, type Style, type Word } from '../shared/project.ts'
 import { mapRange, toSource, type TimeMap } from '../shared/timemap.ts'
 import { easeOut } from './motion/spring.ts'
 import type { CameraLayer, FaceSample, MaskLayer, ScreenLayer, SceneInput } from './scene.ts'
@@ -65,6 +65,14 @@ export function screenAt(l: PreparedLayout, t: number): ScreenPlace | null {
   return l.input.project.sources.screen ? stateAt(l, t, lastChange(l.changes, t)) : null
 }
 export type ScreenPlace = Pick<State, 'screen' | 'visible' | 'screenRadius' | 'viewport'>
+
+/** How much smaller Crop's Fit draws the recording than a 16:9 video does, at most 1, and 1 without Fit. Click effects
+ *  shrink with it: at the frame's size, one bent the text of a third of the small recording. */
+export function fitScale(l: PreparedLayout): number {
+  if (!isFit(l.input.project)) return 1
+  const wide = target({ ...l.input, width: 1920 * l.unit, height: 1080 * l.unit }, l.unit, 'pip')
+  return Math.min(1, l.targets.pip.screen.w / wide.screen.w)
+}
 
 /** The frame around the shown recording at `s` (inset, device mockup), kept inside its viewport. */
 export function frameOf(l: PreparedLayout, s: ScreenPlace): Rect {

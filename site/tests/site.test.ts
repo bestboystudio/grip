@@ -1,27 +1,28 @@
 // The built page and the worker in front of it: `npm test` builds first.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { fingerprint, HASH, IMAGE, RENDER } from '../og.ts';
-import { pages, text } from '../seo.ts';
+import { cardOf, cards, imageOf, RENDER, stale } from '../og.ts';
+import { benchmarked, localesOf, pagesOf, product, released, spoken, stringsOf } from '../content.ts';
+import { pages, sitemapFile, text } from '../seo.ts';
+import english from '../src/content/en/home/index.json' with { type: 'json' };
 import editor from '../src/lib/editor.json' with { type: 'json' };
-import { CHECKED, compare, compared, FACTS, RECORDERS, SHOWN } from '../src/lib/benchmark.ts';
-import { RELEASES } from '../src/lib/changelog.ts';
 import { HEADLINES, NAMES } from '../src/lib/headline.ts';
+import { joined, localized, loose } from '../src/lib/locale.ts';
 import { LOGDASH_SITE } from '../src/lib/logdash.ts';
+import { compares, type Page } from '../src/lib/schema.ts';
+import { track } from '../src/lib/track.ts';
 import worker, { type Env } from '../worker/index.ts';
 
 const SITE = 'https://bestboy.dev/grip';
 const build = join(import.meta.dirname, '..', 'build', 'grip');
 const page = readFileSync(join(build, 'index.html'), 'utf8');
-const card = readFileSync(join(build, 'og.html'), 'utf8');
 const changelog = readFileSync(join(build, 'changelog.html'), 'utf8');
 const agents = readFileSync(join(build, 'agents.html'), 'utf8');
 const benchmark = readFileSync(join(build, 'benchmark.html'), 'utf8');
-// The Open Graph image, named by a hash of its content.
-const SHARED =
-	/<meta property="og:image" content="https:\/\/bestboy\.dev\/grip\/(_app\/immutable\/assets\/og\.[\w-]+\.jpg)"/u;
+// The Open Graph image, named by its language and a hash of its content.
+const SHARED = /<meta property="og:image" content="https:\/\/bestboy\.dev\/grip\/(_app\/immutable\/assets\/[\w-]+\.[\w-]+\.jpg)"/u;
 
 // Every built page, read as search engines read it. Pages added later are checked with no list to extend.
 const built = pages();
@@ -30,7 +31,7 @@ const read = (file: string): string => readFileSync(join(build, file), 'utf8');
 // The URL a built file is served at: index.html at the site's root, every other page without its extension.
 const served = (file: string): string => (file === 'index.html' ? SITE : `${SITE}/${file.replace(/\.html$/u, '')}`);
 
-test('every page has one H1, and every indexed page a short unique title and description and its own canonical URL', () => {
+test('every page has one H1, and every indexed page a short title and description, unique in its language, and its own canonical URL', () => {
 	assert.ok(indexed.some((page) => page.file === 'index.html'), 'the home page is not indexed');
 	for (const { file, html } of built) assert.equal(html.match(/<h1\b/gu)?.length, 1, `${file} has no single H1`);
 	for (const { file, title, description, canonical, html } of indexed) {
@@ -39,22 +40,30 @@ test('every page has one H1, and every indexed page a short unique title and des
 		assert.equal(html.match(/<link rel="canonical"/gu)?.length, 1, `${file} has no single canonical link`);
 		assert.equal(canonical, served(file), file);
 	}
-	for (const key of ['title', 'description'] as const) {
-		const values = indexed.map((page) => page[key]);
-		assert.equal(new Set(values).size, values.length, `two pages share a ${key}`);
+	for (const lang of spoken())
+		for (const key of ['title', 'description'] as const) {
+			const values = indexed.filter((page) => page.lang === lang).map((page) => page[key]);
+			assert.equal(new Set(values).size, values.length, `two pages in ${lang} share a ${key}`);
+		}
+});
+
+test('each language has a sitemap of its indexed pages, each once with its other languages, and the index names them all', () => {
+	const locs = (xml: string): (string | undefined)[] => [...xml.matchAll(/<loc>([^<]+)<\/loc>/gu)].map((match) => match[1]);
+	assert.deepEqual(locs(read('sitemap.xml')), spoken().map((lang) => `${SITE}/${sitemapFile(lang)}`));
+	for (const lang of spoken()) {
+		const xml = read(sitemapFile(lang));
+		const listed = indexed.filter((page) => page.lang === lang);
+		assert.deepEqual(locs(xml), listed.map((page) => page.canonical));
+		const links = xml.split('</url>').map((url) => [...url.matchAll(/hreflang="([^"]+)" href="([^"]+)"/gu)].map(([, code, href]) => [code, href]));
+		for (const [i, { file, alternates }] of listed.entries()) assert.deepEqual(links[i], [...alternates], file);
 	}
 });
 
-test('the sitemap lists every indexed page once and nothing else', () => {
-	const urls = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/gu)].map((match) => match[1]);
-	assert.deepEqual(urls, indexed.map((page) => page.canonical));
-	assert.equal(new Set(urls).size, urls.length);
-});
-
-test('llms.txt sums Grip up and links every indexed page, each link to the site a file it ships', () => {
+test('llms.txt sums Grip up and links every indexed English page, each link to the site a file it ships', () => {
 	const llms = read('llms.txt');
 	assert.match(llms, /^# Grip\n\n> .+\n\n## /u);
-	for (const page of indexed) assert.ok(llms.includes(`](${page.canonical}): `), `llms.txt leaves out ${page.file}`);
+	for (const page of indexed.filter((page) => page.lang === 'en'))
+		assert.ok(llms.includes(`](${page.canonical}): `), `llms.txt leaves out ${page.file}`);
 	for (const [, url = ''] of llms.matchAll(/\]\((https:\/\/bestboy\.dev\/grip[^)]*)\)/gu)) {
 		const path = url.slice(SITE.length + 1);
 		const file = path === '' ? 'index.html' : path.includes('.') ? path : `${path}.html`;
@@ -72,7 +81,7 @@ test('every page’s structured data parses, and the home page’s questions are
 	assert.ok(graph.some((node) => node['@type'] === 'SoftwareApplication'));
 	assert.doesNotMatch(JSON.stringify(graph), /"(?:aggregateRating|review)"/u, 'Grip has no rating or review to cite');
 	const shown = [...page.matchAll(/<span class="q[ "][^>]*>([\s\S]*?)<\/span>[\s\S]*?<\/summary>\s*<p[^>]*>([\s\S]*?)<\/p>/gu)].map(
-		([, question = '', answer = '']) => [text(question), text(answer)],
+		([, question = '', answer = '']) => [loose(text(question)), loose(text(answer))],
 	);
 	const faq = graph.find((node) => node['@type'] === 'FAQPage')?.mainEntity ?? [];
 	assert.ok(shown.length > 0);
@@ -82,47 +91,97 @@ test('every page’s structured data parses, and the home page’s questions are
 	);
 });
 
+test('each language with posts or a changelog has a feed its pages link, with every entry once and a link that opens', () => {
+	const feeds = [
+		...spoken().flatMap((lang) => {
+			const posts = [...pagesOf(lang).values()].filter(({ family, slug }) => family === 'blog' && slug !== 'index');
+			const under = lang === 'en' ? '' : `${lang.toLowerCase()}/`;
+			return [
+				...(posts.length ? [{ path: `${under}blog`, lang, entries: posts.length }] : []),
+				...(pagesOf(lang).has('changelog') ? [{ path: `${under}changelog`, lang, entries: released(lang).length }] : []),
+			];
+		}),
+	];
+	for (const { path, lang, entries } of feeds) {
+		const xml = read(`${path}/rss.xml`);
+		assert.ok(xml.includes(`<language>${lang}</language>`), path);
+		assert.ok(xml.includes(`<atom:link href="${SITE}/${path}/rss.xml" rel="self"`), path);
+		const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gu)].map(([, item = '']) => item);
+		assert.equal(items.length, entries, path);
+		const days = items.map((item) => Date.parse(/<pubDate>([^<]+)/u.exec(item)?.[1] ?? ''));
+		assert.deepEqual(days, days.toSorted((a, b) => b - a), `${path}: its newest is not first`);
+		for (const item of items) {
+			const [address = '', hash = ''] = (/<link>([^<]+)/u.exec(item)?.[1] ?? '').split('#');
+			const page = built.find((page) => page.canonical === address);
+			assert.ok(page && (!hash || page.html.includes(`id="${hash}"`)), `${path} links ${address}#${hash}`);
+		}
+	}
+	const linked = built.filter(({ html }) => html.includes('type="application/rss+xml"'));
+	assert.ok(linked.some(({ file }) => file === 'changelog.html'));
+	for (const { file, html } of linked) {
+		const href = /<link[^>]*type="application\/rss\+xml"[^>]*>/u.exec(html)?.[0].match(/href="([^"]+)"/u)?.[1] ?? '';
+		assert.ok(existsSync(join(build, href.slice(SITE.length + 1))), `${file} links ${href}, which is not built`);
+	}
+});
+
+test('no text of a Japanese or Chinese page or feed has a space after a full-width mark, where the site joins two', () => {
+	const files = readdirSync(build, { recursive: true, encoding: 'utf8' }).filter((file) => /^(?:ja|zh-han[st])(?:\/.*)?\.(?:html|xml)$/u.test(file));
+	assert.ok(files.length);
+	// A search title ends with " - Grip" in every language.
+	for (const file of files) assert.doesNotMatch(read(file).replace(/<!--.*?-->/gsu, ''), /.{0,20}[、。，：；！？] (?!- Grip).{0,20}/u, file);
+});
+
 test('benchmark.md holds every fact of the benchmark with its source and the day it was checked', () => {
 	const markdown = read('benchmark.md');
-	for (const { name, facts } of RECORDERS)
-		for (const { key } of FACTS) assert.ok(markdown.includes(`](${facts[key].source})`), `${name}'s ${key}`);
-	const day = new Date(`${CHECKED}T00:00:00Z`).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
-	assert.ok(markdown.includes(day), `benchmark.md leaves out ${day}, the day its facts were checked`);
+	const keys = compares(pagesOf('en').get('benchmark')?.page as Page)[0]?.keys ?? [];
+	assert.ok(keys.length && benchmarked().length > 1);
+	for (const { name, facts } of benchmarked().map(product))
+		for (const key of keys) {
+			const fact = facts[key];
+			if (fact) assert.match(markdown, new RegExp(`^\\| ${name} \\| \\[.+\\]\\(${RegExp.escape(fact.source)}\\) \\|.* \\| ${fact.checked} \\|$`, 'mu'), `${name}'s ${key}`);
+		}
 });
 
-test('the Open Graph image shows the hero as it is built', () => {
-	assert.equal(
-		fingerprint(),
-		readFileSync(HASH, 'utf8').trim(),
-		`The hero changed since its Open Graph image was rendered: run \`${RENDER}\` from the repo root and commit site/src/lib/og.jpg and og.hash.`,
-	);
+// The lines of the hero's H1, an element each.
+const h1 = (html: string): string[] =>
+	[...(/<h1\b[^>]*>([\s\S]*?)<\/h1>/u.exec(html)?.[1] ?? '').matchAll(/<span\b[^>]*>([\s\S]*?)<\/span>/gu)].map(([, line = '']) => loose(text(line)));
+
+test('each language’s Open Graph image shows its hero as it is built', () => {
+	const old = stale().join(', ');
+	assert.equal(old, '', `The hero of ${old} changed since its Open Graph image was rendered, or has none: run \`${RENDER}\` from the repo root and commit site/src/lib/og.`);
 });
 
-test('every page that shares the image names it by its content, with its size and what it shows', () => {
-	const headline = (/<h1[^>]*>([\s\S]*?)<\/h1>/u.exec(card)?.[1] ?? '')
-		.replace(/<[^>]+>/gu, '')
-		.replace(/\s+/gu, ' ')
-		.trim();
-	assert.ok(headline);
-	// The card is the image's source, and shares nothing.
-	for (const { file, html } of built.filter((page) => page.file !== 'og.html')) {
+test('every page shares the image of its own language, named by its content, with its size and what it shows', () => {
+	const sources = new Set(cards().map((lang) => `${cardOf(lang).slice('/grip/'.length)}.html`));
+	for (const lang of cards()) {
+		// The card is the image's source, and shares nothing.
+		const headline = joined(lang, h1(read(`${cardOf(lang).slice('/grip/'.length)}.html`)));
+		assert.ok(headline && stringsOf(lang)?.['og.alt']?.includes(headline), `og.alt in ${lang}/ui.json leaves out the headline the image shows, “${headline}”`);
+	}
+	for (const { file, html, lang } of built.filter((page) => !sources.has(page.file))) {
 		const image = SHARED.exec(html)?.[1];
 		assert.ok(image, `${file} shares no content-named image`);
-		assert.deepEqual(readFileSync(join(build, image)), readFileSync(IMAGE), file);
+		const source = imageOf(cards().find((code) => code === lang) ?? 'en');
+		// `deepEqual` would spend minutes on a diff of the bytes.
+		assert.ok(readFileSync(join(build, image)).equals(readFileSync(source)), `${file} shares ${image}, which is not ${source}: run \`npm run build\` in site if the image is newer than the build`);
 		assert.match(html, /<meta property="og:image:width" content="1200"/u, file);
 		assert.match(html, /<meta property="og:image:height" content="630"/u, file);
 		assert.match(html, /<meta name="twitter:card" content="summary_large_image"/u, file);
-		const alt = /<meta property="og:image:alt" content="([^"]+)"/u.exec(html)?.[1] ?? '';
-		assert.ok(
-			alt.includes(headline),
-			`${file}: the og:image:alt in src/lib/Head.svelte leaves out the headline the image shows, “${headline}”`,
+		const own = spoken().find((code) => code === lang);
+		assert.equal(
+			text(/<meta property="og:image:alt" content="([^"]+)"/u.exec(html)?.[1] ?? ''),
+			loose(stringsOf(own ?? 'en')?.['og.alt'] ?? stringsOf('en')?.['og.alt'] ?? ''),
+			file,
 		);
 	}
 });
 
-test('the card the image is rendered from stays out of search', () => {
-	assert.match(card, /<meta name="robots" content="noindex"/u);
-	assert.doesNotMatch(card, /rel="canonical"/u);
+test('the cards the images are rendered from stay out of search', () => {
+	for (const lang of cards()) {
+		const card = read(`${cardOf(lang).slice('/grip/'.length)}.html`);
+		assert.match(card, /<meta name="robots" content="noindex"/u);
+		assert.doesNotMatch(card, /rel="canonical"/u);
+	}
 });
 
 test('every download goes through bestboy.dev, which finds the latest DMG', () => {
@@ -171,20 +230,21 @@ test('the changelog runs newest first, each clip silent and its still beside it'
 	const versions = [...changelog.matchAll(/<article class="release[^"]*" id="v(\d+)\.(\d+)"/gu)].map(
 		([, major, minor]) => Number(major) * 1000 + Number(minor),
 	);
-	assert.equal(versions.length, RELEASES.length);
+	const releases = released('en');
+	assert.equal(versions.length, releases.length);
 	assert.ok(
 		versions.every((version, index) => index === 0 || version < (versions[index - 1] ?? 0)),
 		'releases out of order',
 	);
 	const stills = new Set([...changelog.matchAll(/poster="\/grip\/(media\/changelog-[\d.]+)\.webp"/gu)].map((match) => match[1]));
-	assert.equal(stills.size, RELEASES.filter((release) => release.clip).length);
+	assert.equal(stills.size, releases.filter((release) => release.clip).length);
 	for (const name of stills) {
 		assert.ok(existsSync(join(build, `${name}.webp`)), `${name}.webp`);
 		const handlers = tracks(readFileSync(join(build, `${name}.mp4`)));
 		assert.ok(handlers.includes('vide') && !handlers.includes('soun'), `${name}.mp4 has ${handlers.join(', ')}`);
 	}
 	const sides = [...changelog.matchAll(/src="\/grip\/(media\/changelog-[\d.]+-(?:before|after)\.webp)"/gu)].map((match) => match[1]);
-	assert.equal(sides.length, RELEASES.filter((release) => release.compare).length * 2, 'a comparison without both sides');
+	assert.equal(sides.length, releases.filter((release) => release.compare).length * 2, 'a comparison without both sides');
 	for (const name of sides) assert.ok(existsSync(join(build, name)), name);
 });
 
@@ -203,42 +263,6 @@ test('the agents page hands agents its playbook, and every way in starts the sam
 	const stills = [...agents.matchAll(/url\(\/grip\/(media\/agents-[\w-]+)\.webp\)/gu)].map((match) => match[1]);
 	assert.equal(stills.length, 4);
 	for (const name of stills) assert.ok(existsSync(join(build, `${name}.webp`)), name);
-});
-
-test('the benchmark gives every fact a short value and a source on the web, and every take its silent clip', () => {
-	assert.match(benchmark, new RegExp(`<link rel="canonical" href="${SITE}/benchmark"`, 'u'));
-	assert.match(CHECKED, /^\d{4}-\d{2}-\d{2}$/u);
-	assert.equal(new Set(RECORDERS.map((recorder) => recorder.id)).size, RECORDERS.length);
-	// A column shown from the start that names no recorder leaves the table a column short.
-	for (const id of SHOWN) assert.ok(RECORDERS.some((recorder) => recorder.id === id), `${id} is no recorder`);
-	// A pick goes through the address and back, the rest of the query kept, and the first pick leaves no trace.
-	assert.equal(compare(new Set(SHOWN), '?ref=x&compare=cap'), '?ref=x');
-	assert.equal(compare(new Set(['loom', 'grip']), '?ref=x'), '?ref=x&compare=grip+loom');
-	assert.deepEqual(compared('?ref=x&compare=grip+loom+nope'), ['grip', 'loom']);
-	assert.equal(compared('?compare=nope'), SHOWN);
-	// A green or red answer that no recorder gives is a typo, and the dot it was meant for stays gray.
-	for (const { key, good = [], bad = [] } of FACTS)
-		for (const value of [...good, ...bad])
-			assert.ok(
-				RECORDERS.some(({ facts }) => facts[key].value === value),
-				`no recorder answers ${value} for ${key}`,
-			);
-	for (const { id, name, url, take, facts } of RECORDERS) {
-		assert.ok(benchmark.includes(`href="${url}"`), `${name} is not on the page`);
-		for (const { key } of FACTS) {
-			const { value, source } = facts[key];
-			// A value is read at a glance in its column; more words go in its note.
-			for (const words of [value].flat()) assert.match(words, /^\S+(?: \S+){0,2}$/u, `${name}'s ${key}: ${words}`);
-			assert.match(source, /^https:\/\/[^\s"&<>]+$/u, `${name}'s ${key} has no source`);
-			assert.ok(benchmark.includes(`href="${source}"`), `${name}'s ${key} links nowhere`);
-		}
-		const clip = `media/benchmark-${id}.mp4`;
-		assert.equal(benchmark.includes(`src="/grip/${clip}"`), Boolean(take), `${name}'s take`);
-		if (!take) continue;
-		assert.ok(existsSync(join(build, `media/benchmark-${id}.webp`)), `${name}'s still`);
-		const handlers = tracks(readFileSync(join(build, clip)));
-		assert.ok(handlers.includes('vide') && !handlers.includes('soun'), `${clip} has ${handlers.join(', ')}`);
-	}
 });
 
 test('the page loads Logdash from the Grip site and reports to it', () => {
@@ -283,8 +307,7 @@ test('the worker gives each visitor one headline, the same on every visit, and n
 	const home: Env = {
 		ASSETS: { fetch: () => Promise.resolve(new Response(page, { headers: { 'Content-Type': 'text/html' } })) },
 	};
-	const h1 = (html: string): string => text(/<h1\b[^>]*>([\s\S]*?)<\/h1>/u.exec(html)?.[1] ?? '');
-	const visit = async (ip: string): Promise<[string, string]> => {
+	const visit = async (ip: string): Promise<[string, string[]]> => {
 		const request = new Request(SITE, { headers: { 'CF-Connecting-IP': ip, 'User-Agent': 'Safari' } });
 		const response = await worker.fetch(request, home);
 		assert.equal(response.headers.get('Cache-Control'), 'private, max-age=0, stale-while-revalidate=86400');
@@ -293,7 +316,8 @@ test('the worker gives each visitor one headline, the same on every visit, and n
 		return [/<html data-headline="([^"]+)"/u.exec(html)?.[1] ?? '', h1(html)];
 	};
 	// The worker swaps the lines the build wrote, each of them once in the page, for text that needs no escaping.
-	assert.equal(h1(page), HEADLINES.current.join(' '));
+	assert.deepEqual(english.index.hero.title, HEADLINES.current, 'headline.ts and the home page’s content differ');
+	assert.deepEqual(h1(page), HEADLINES.current);
 	for (const line of HEADLINES.current) assert.equal(page.split(`>${line}</span>`).length, 2, line);
 	for (const line of Object.values(HEADLINES).flat()) assert.doesNotMatch(line, /[&<>"]/u, line);
 	const given = new Set<string>();
@@ -301,16 +325,64 @@ test('the worker gives each visitor one headline, the same on every visit, and n
 		const [name, shown] = await visit(`203.0.113.${visitor}`);
 		const headline = NAMES.find((known) => known === name);
 		assert.ok(headline, `visitor ${visitor} got “${name}”`);
-		assert.equal(shown, HEADLINES[headline].join(' '));
+		assert.deepEqual(shown, HEADLINES[headline].map(loose));
 		assert.deepEqual(await visit(`203.0.113.${visitor}`), [name, shown]);
 		given.add(name);
 	}
 	assert.deepEqual([...given].sort(), [...NAMES].sort());
 });
 
+test('a translated home page shows its own headline to every visitor, and its events name its language', async () => {
+	const translated = localesOf('home').filter((lang) => lang !== 'en');
+	assert.ok(translated.length);
+	for (const lang of translated) {
+		const address = localized(lang, '');
+		const html = read(`${address.slice('/grip/'.length)}.html`);
+		const { title } = (pagesOf(lang).get('home')?.page as unknown as (typeof english)['index']).hero;
+		assert.deepEqual(h1(html), title, lang);
+		for (const line of Object.values(HEADLINES).flat()) assert.ok(!html.includes(line), `${lang}: “${line}” is on the page`);
+		const env: Env = {
+			ASSETS: { fetch: () => Promise.resolve(new Response(html, { headers: { 'Content-Type': 'text/html' } })) },
+		};
+		// As many visitors as give each English line on the English page, in the test above.
+		for (let visitor = 0; visitor < 64; visitor++) {
+			const headers = { 'CF-Connecting-IP': `203.0.113.${visitor}`, 'User-Agent': 'Safari' };
+			assert.equal(await (await worker.fetch(new Request(`https://bestboy.dev${address}`, { headers }), env)).text(), html, lang);
+		}
+	}
+	// A visitor who got an English line first and then opens a translated page.
+	const sent: unknown[] = [];
+	const browser = {
+		window: { logdash: { track: (_: string, event: { headline?: string }) => sent.push(event.headline) } },
+		document: { documentElement: { dataset: { headline: 'superpowers' } } },
+		location: { pathname: '' },
+	};
+	Object.assign(globalThis, browser);
+	try {
+		for (const pathname of ['/grip', '/grip/changelog', ...translated.map((lang) => localized(lang, ''))]) {
+			browser.location.pathname = pathname;
+			track('grip_web_section_viewed', { section: 'hero' });
+		}
+	} finally {
+		for (const name of Object.keys(browser)) Reflect.deleteProperty(globalThis, name);
+	}
+	assert.deepEqual(sent, ['superpowers', 'superpowers', ...translated]);
+});
+
+test('the worker gives a language’s pages one address each, which any cache may keep', async () => {
+	for (const path of ['/pl', '/pt-br/use/show-your-agent'])
+		assert.equal((await get(`${SITE}${path}`)).headers.get('Cache-Control'), 'public, max-age=0, stale-while-revalidate=86400', path);
+	for (const path of ['/pl', '/pl/use/show-your-agent']) {
+		const slash = await get(`${SITE}${path}/?x=1`);
+		assert.equal(slash.status, 301, path);
+		assert.equal(slash.headers.get('Location'), `${SITE}${path}?x=1`);
+	}
+});
+
 test('the worker serves the files for search engines and agents as typed text that revalidates', async () => {
 	for (const [path, type] of [
 		['/sitemap.xml', 'application/xml; charset=utf-8'],
+		['/sitemap-pt-br.xml', 'application/xml; charset=utf-8'],
 		['/llms.txt', 'text/plain; charset=utf-8'],
 		['/benchmark.md', 'text/markdown; charset=utf-8'],
 		['/agents.md', 'text/markdown; charset=utf-8'],
@@ -401,7 +473,7 @@ const bezier =
 	};
 
 test('the blur of every entrance follows --enter-ease until it is a fraction of a pixel, then stops', () => {
-	const source = ['src/app.css', 'src/lib/Hero.svelte', 'src/routes/(site)/agents/+page.svelte']
+	const source = ['src/app.css', 'src/lib/Hero.svelte', 'src/routes/(site)/[[lang=locale]]/agents/+page.svelte']
 		.map((file) => readFileSync(join(import.meta.dirname, '..', file), 'utf8'))
 		.join('\n');
 	const curve = (name: string): number[] =>

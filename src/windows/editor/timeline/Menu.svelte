@@ -10,11 +10,13 @@
   import { seek } from '../../../lib/player.svelte.ts'
   import { startTake } from '../../../lib/take.svelte.ts'
   import * as A from './actions.svelte.ts'
+  import { t } from '../../../shared/i18n.ts'
+  import { times, volume as percent } from '../helpers.ts'
   import { step, submenuAim } from '../../../ui/aim.ts'
   import { drop } from '../../../ui/motion.ts'
 
   // trigger: the button that opened the menu; pressing it again is not an outside press (it toggles)
-  let { x, y, t, target, trigger, onclose }: { x: number; y: number; t: number; target: Target; trigger?: HTMLElement; onclose: () => void } = $props()
+  let { x, y, t: at, target, trigger, onclose }: { x: number; y: number; t: number; target: Target; trigger?: HTMLElement; onclose: () => void } = $props()
 
   let el: HTMLDivElement | undefined
   let openSub = $state('') // the submenu showing its choices
@@ -31,7 +33,7 @@
   const systemVolume = $derived(uniform(clips.map((c) => (c.muted ? 0 : (c.systemVolume ?? 1)))))
   const sources = $derived(doc.project?.sources)
   const cursor = $derived(doc.project?.style.cursor)
-  const volumes = A.VOLUMES.map((v) => [v, v ? `${v * 100}%` : 'Mute'] as [number, string])
+  const volumes = $derived(A.VOLUMES.map((v) => [v, v ? percent(v) : t('Mute', 'volume')] as [number, string]))
   const level = $derived(uniform(zooms.map((z) => z.level)))
   const layout = $derived(uniform(layouts.map((l) => l.kind)))
   const mask = $derived(uniform(masks.map((m) => m.kind)))
@@ -52,7 +54,7 @@
     node.focus() // arrows move into the items; a mouse-opened menu shows no highlight yet
   }
 
-  // Act first: closing unmounts the menu, and its props (t) read the parent's state, gone by then.
+  // Act first: closing unmounts the menu, and its props (at) read the parent's state, gone by then.
   function act(fn: () => void) {
     try {
       fn()
@@ -105,7 +107,7 @@
   <div class="choices" role="group" aria-label={label}>
     <span class="label">{label}</span>
     <div class="row">
-      {#each options as [value, text] (text)}
+      {#each options as [value, text] (value)}
         <button role="menuitemradio" aria-checked={value === current} class:on={value === current} onclick={() => act(() => fn(value))}>{text}</button>
       {/each}
     </div>
@@ -118,7 +120,7 @@
     </button>
     {#if openSub === label}
       <div class="flyout" role="menu" aria-label={label} {@attach flip} in:drop>
-        {#each options as [value, text] (text)}
+        {#each options as [value, text] (value)}
           <button role="menuitemradio" aria-checked={value === current} class:on={value === current} onclick={() => act(() => fn(value))}>{text}</button>
         {/each}
       </div>
@@ -136,77 +138,77 @@
   onpointermove={(e) => aim.move(e, (e.target as Element).closest<HTMLElement>('.sub')?.dataset.sub ?? '', el?.querySelector('.flyout'))}
 >
   {#if target.kind === 'clips'}
-    {@render submenu('Speed', A.SPEEDS.map((s) => [s, `${s}×`]), speed, A.setSpeed)}
+    {@render submenu(t('Speed'), A.SPEEDS.map((s) => [s, times(s)]), speed, A.setSpeed)}
     {#if sources?.mic}
-      {@render submenu(sources.system ? 'Mic volume' : 'Volume', volumes, volume, A.setVolume)}
+      {@render submenu(sources.system ? t('Mic volume') : t('Volume'), volumes, volume, A.setVolume)}
     {/if}
     {#if sources?.system}
-      {@render submenu(sources.mic ? 'System audio volume' : 'Volume', volumes, systemVolume, A.setSystemVolume)}
+      {@render submenu(sources.mic ? t('System audio volume') : t('Volume'), volumes, systemVolume, A.setSystemVolume)}
     {/if}
     <hr />
-    {@render item('Split here', () => A.cut(t, ['clips']), '⌘B')}
-    {@render item(many ? 'Duplicate clips' : 'Duplicate clip', A.duplicate, '⌘D')}
-    {@render item('Copy', A.copy, '⌘C')}
-    {@render item('Reset trim', A.resetTrim, '', !A.canResetTrim())}
-    {@render item('Merge with previous', () => A.merge(-1), '', !A.canMerge(-1))}
-    {@render item('Merge with next', () => A.merge(1), '', !A.canMerge(1))}
-    {@render item('Apply speed to all clips', A.speedToAll, '', speed === undefined)}
+    {@render item(t('Split here'), () => A.cut(at, ['clips']), '⌘B')}
+    {@render item(many ? t('Duplicate clips') : t('Duplicate clip'), A.duplicate, '⌘D')}
+    {@render item(t('Copy'), A.copy, '⌘C')}
+    {@render item(t('Reset trim'), A.resetTrim, '', !A.canResetTrim())}
+    {@render item(t('Merge with previous'), () => A.merge(-1), '', !A.canMerge(-1))}
+    {@render item(t('Merge with next'), () => A.merge(1), '', !A.canMerge(1))}
+    {@render item(t('Apply speed to all clips'), A.speedToAll, '', speed === undefined)}
     {#if A.hasCursor() && cursor}
       <hr />
-      {@render item(clips.every((c) => c.rawCursor) ? 'Enable cursor smoothing' : 'Disable cursor smoothing', () => A.toggleClips('rawCursor'), '', cursor.animation === 'none')}
-      {@render item(clips.every((c) => c.hideCursor) ? 'Show cursor' : 'Hide cursor', () => A.toggleClips('hideCursor'), '', !cursor.visible)}
+      {@render item(clips.every((c) => c.rawCursor) ? t('Enable cursor smoothing') : t('Disable cursor smoothing'), () => A.toggleClips('rawCursor'), '', cursor.animation === 'none')}
+      {@render item(clips.every((c) => c.hideCursor) ? t('Show cursor', 'action') : t('Hide cursor'), () => A.toggleClips('hideCursor'), '', !cursor.visible)}
     {/if}
     <hr />
-    {@render item(many ? 'Delete clips' : 'Delete clip', A.remove, '⌫')}
+    {@render item(many ? t('Delete clips') : t('Delete clip'), A.remove, '⌫')}
   {:else if target.kind === 'zooms'}
-    {@render choices('Zoom level', A.LEVELS.map((l) => [l, `${l}×`]), level, A.setLevel)}
+    {@render choices(t('Zoom level'), A.LEVELS.map((l) => [l, times(l)]), level, A.setLevel)}
     <hr />
-    {@render item(zooms.every((z) => z.enabled) ? 'Disable' : 'Enable', A.toggleZooms, 'E')}
-    {@render item('Apply level to all zooms', A.levelToAll, '', level === undefined)}
-    {@render item('Duplicate', A.duplicate, '⌘D')}
-    {@render item('Copy', A.copy, '⌘C')}
+    {@render item(zooms.every((z) => z.enabled) ? t('Disable') : t('Enable'), A.toggleZooms, 'E')}
+    {@render item(t('Apply level to all zooms'), A.levelToAll, '', level === undefined)}
+    {@render item(t('Duplicate'), A.duplicate, '⌘D')}
+    {@render item(t('Copy'), A.copy, '⌘C')}
     <hr />
-    {@render item('Delete', A.remove, '⌫')}
+    {@render item(t('Delete'), A.remove, '⌫')}
   {:else if target.kind === 'layouts'}
-    {@render choices('Camera', A.LAYOUTS, layout, A.setLayout)}
+    {@render choices(t('Camera'), A.LAYOUTS(t), layout, A.setLayout)}
     <hr />
-    {@render item('Apply layout to all', A.layoutToAll, '', layout === undefined)}
-    {@render item('Duplicate', A.duplicate, '⌘D')}
-    {@render item('Copy', A.copy, '⌘C')}
+    {@render item(t('Apply layout to all'), A.layoutToAll, '', layout === undefined)}
+    {@render item(t('Duplicate'), A.duplicate, '⌘D')}
+    {@render item(t('Copy'), A.copy, '⌘C')}
     <hr />
-    {@render item('Delete', A.remove, '⌫')}
+    {@render item(t('Delete'), A.remove, '⌫')}
   {:else if target.kind === 'masks'}
-    {@render choices('Mask', A.MASKS, mask, A.setMask)}
+    {@render choices(t('Mask'), A.MASKS(t), mask, A.setMask)}
     <hr />
-    {@render item('Duplicate', A.duplicate, '⌘D')}
-    {@render item('Copy', A.copy, '⌘C')}
+    {@render item(t('Duplicate'), A.duplicate, '⌘D')}
+    {@render item(t('Copy'), A.copy, '⌘C')}
     <hr />
-    {@render item('Delete', A.remove, '⌫')}
+    {@render item(t('Delete'), A.remove, '⌫')}
   {:else if target.kind === 'voiceovers'}
-    {@render item('Record again', A.recordAgain, '', !A.canRecordAgain())}
-    {@render item(voiceovers.every((v) => v.muted) ? 'Unmute' : 'Mute', A.toggleVoiceovers, 'M')}
-    {@render item('Split here', () => A.cut(t, ['voiceovers']), '⌘B')}
-    {@render item('Duplicate', A.duplicate, '⌘D')}
-    {@render item('Copy', A.copy, '⌘C')}
+    {@render item(t('Record again'), A.recordAgain, '', !A.canRecordAgain())}
+    {@render item(voiceovers.every((v) => v.muted) ? t('Unmute') : t('Mute', 'voiceover'), A.toggleVoiceovers, 'M')}
+    {@render item(t('Split here'), () => A.cut(at, ['voiceovers']), '⌘B')}
+    {@render item(t('Duplicate'), A.duplicate, '⌘D')}
+    {@render item(t('Copy'), A.copy, '⌘C')}
     <hr />
-    {@render item('Delete', A.remove, '⌫')}
+    {@render item(t('Delete'), A.remove, '⌫')}
   {:else if target.kind === 'add'}
-    {@render item('Zoom', () => A.add('zooms', t), 'Z')}
+    {@render item(t('Zoom'), () => A.add('zooms', at), 'Z')}
     {#if sources?.camera}
-      {@render item('Camera layout', () => A.add('layouts', t), 'L')}
+      {@render item(t('Camera layout'), () => A.add('layouts', at), 'L')}
     {/if}
-    {@render item('Blur', () => A.add('masks', t), 'B')}
-    {@render item('Voiceover', () => void startTake(), 'V')}
+    {@render item(t('Blur', 'mask'), () => A.add('masks', at), 'B')}
+    {@render item(t('Voiceover'), () => void startTake(), 'V')}
   {:else if target.kind === 'lane'}
     {#if target.track === 'voiceovers'}
-      {@render item('Record voiceover here', () => (seek(t), void startTake()))}
+      {@render item(t('Record voiceover here'), () => (seek(at), void startTake()))}
     {:else}
       {@const track = target.track}
-      {@render item({ zooms: 'Add zoom here', layouts: 'Add camera layout here', masks: 'Add blur here' }[track], () => A.add(track, t))}
+      {@render item({ zooms: t('Add zoom here'), layouts: t('Add camera layout here'), masks: t('Add blur here') }[track], () => A.add(track, at))}
     {/if}
-    {@render item('Paste at playhead', A.paste, '⌘V', !A.canPaste())}
+    {@render item(t('Paste at playhead'), A.paste, '⌘V', !A.canPaste())}
   {:else}
-    {@render item('Paste at playhead', A.paste, '⌘V', !A.canPaste())}
+    {@render item(t('Paste at playhead'), A.paste, '⌘V', !A.canPaste())}
   {/if}
 </div>
 
@@ -284,6 +286,7 @@
     border-radius: var(--radius-sm);
     background: none;
     text-align: left;
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
   .flyout button:hover,

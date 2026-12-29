@@ -1,0 +1,562 @@
+{
+	"record-any-source": {
+		"title": "Tela, câmera, microfone e som em uma gravação só",
+		"description": "Gravador de tela para Mac com câmera e áudio. Grave uma janela, uma área ou a tela inteira, e uma hora depois a voz ainda bate com os lábios.",
+		"lede": "No vídeo, a sua boca já fechou. Meio segundo depois vem o “valeu por assistir”. A câmera e o microfone contaram o tempo cada um do seu jeito, e depois de cinquenta minutos dá para notar. No Grip, os dois seguem o mesmo relógio que a tela e o som do Mac. Escolha uma tela, uma janela ou uma área, ative o que precisar e aperte `↩︎`.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "editor",
+			"alt": "Uma gravação aberta no editor do Grip. A linha do tempo mostra imagens da tela, a voz como uma onda azul embaixo delas e, em uma faixa separada, as teclas que foram apertadas.",
+			"caption": "Uma gravação no editor. A voz e as teclas ficam separadas da imagem, então dá para mexer em uma coisa e deixar o resto como está."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Como gravar",
+				"body": [
+					{
+						"steps": [
+							"Aperte o seu atalho.",
+							"Clique no botão de origem na barra de ferramentas e escolha “Tela”, “Janela” ou “Área”.",
+							"Clique na câmera e no microfone e escolha os seus na lista.",
+							"Arraste sobre uma área ou aponte para a janela ou a tela que você quer.",
+							"Aperte `↩︎`. Depois do 3, 2, 1, já está gravando.",
+							"Aperte o atalho de novo para parar."
+						]
+					},
+					{
+						"list": [
+							"**A câmera e o microfone ficam desativados até você escolher um.** [O som do Mac](features/system-audio) já vem ativado. O Grip lembra a sua escolha na próxima vez.",
+							"**Diga alguma coisa antes de apertar `↩︎`.** Uma barrinha embaixo do ícone do microfone se mexe quando o Grip ouve você.",
+							"**Uma janela soterrada está na lista.** Clique com o botão direito no botão de origem para ver todas as que estão abertas. A contagem regressiva começa quando você escolhe uma.",
+							"**Grava celular também.** “Aparelho”, no mesmo menu, [grava um iPhone ou iPad pelo cabo](features/record-iphone)."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Para quem serve",
+				"body": [
+					{
+						"list": [
+							"[**Quem dá aula**](for/teachers). Desta vez, a aula de frações levou 50 minutos. Quando você pergunta “alguma dúvida?”, lá no finalzinho, os lábios ainda acompanham as palavras.",
+							"[**Quem vende**](for/sales). A planilha do funil de vendas está aberta bem ao lado da demo. Você escolhe a janela da demo como origem, e a planilha não aparece no vídeo, nem quando passa por cima.",
+							"[**Quem faz vídeos**](for/creators). O app que você está mostrando tem uma abertura duas vezes mais alta que a sua voz. Ela está em uma faixa separada, então você baixa para 50% e aproveita a gravação.",
+							"[**Devs**](for/developers). O bug está no segundo monitor, e o cursor também. A barra de ferramentas já está lá. Com “Tela” como origem, `↩︎` grava a tela para onde você está apontando."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Como funciona por dentro",
+				"body": [
+					"Uma gravação é um punhado de arquivos separados: a tela, a câmera, o microfone, o som do Mac e uma lista dos seus cliques e teclas. O cursor nem está no arquivo da tela. O Grip desenha o cursor de novo a partir dessa lista, então dá para [deixar mais suave ou maior](features/smooth-cursor) depois.",
+					"O difícil é o tempo. Cada microfone tem a própria ideia de quanto dura um segundo, e um que corre 0,03% mais rápido está um segundo inteiro adiantado depois de uma hora. Por isso, o Grip não para de comparar o som com o relógio do Mac. Quando a diferença chega a um milissegundo, ele põe ou tira uma amostra, que dura 1/48.000 de segundo. Isso ninguém ouve. No nosso teste, esse microfone apressado grava por uma hora e termina com menos de 1,5 milissegundo de diferença.",
+					"A tela é gravada pixel por pixel, a até 60 quadros por segundo. A câmera grava em 1080p, a 30.",
+					"Uma janela é gravada sozinha e sem a sombra, e o Grip vai atrás quando você muda a janela de lugar. Se você fechar a janela, a gravação termina ali e fica salva.",
+					"Cada gravação tem uma origem de tela, uma câmera e um microfone. Não dá para gravar duas telas ao mesmo tempo nem usar um segundo microfone para quem você convidou."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Dá para gravar só a câmera?",
+				"answer": "Sem uma origem de tela, não dá. Grave as duas e depois, no editor, [deixe a câmera ocupar o quadro inteiro](features/camera-layouts)."
+			},
+			{
+				"question": "O Mac já não faz isso?",
+				"answer": "Faz, em partes. `⇧⌘5` grava a tela com o microfone. A câmera é outra gravação, no QuickTime Player, e quem junta as duas é você. [Este guia](guides/how-to-record-screen-and-camera-on-mac) traz o passo a passo."
+			},
+			{
+				"question": "Quais permissões o Grip pede?",
+				"answer": "“Gravação do Áudio do Sistema e da Tela”, quando você configura o Grip, e “System & App Protection Override” (“Acessibilidade” antes do macOS 27, “Controle do Dispositivo e Acesso a Dados” antes do 27.3), se você quer as suas teclas no vídeo. O macOS pergunta sobre a câmera e o microfone na primeira vez que você escolhe um."
+			},
+			{
+				"question": "Onde o Grip funciona e quanto custa?",
+				"answer": "Em um Mac com Apple Silicon e macOS 15 ou mais recente. É grátis, inclusive para trabalho, e você não precisa de conta para gravar."
+			}
+		],
+		"related": ["guides/how-to-record-your-screen-on-mac", "features/system-audio", "glossary/picture-in-picture"],
+		"audiences": ["teachers", "sales", "creators", "developers"],
+		"others": ["capture"]
+	},
+	"system-audio": {
+		"title": "Grave a tela com o som do Mac",
+		"description": "Gravador de tela para Mac que grava o som interno sem instalar driver. O áudio do sistema e o microfone são duas faixas, cada uma com o seu volume.",
+		"lede": "Você gravou o bug para provar que ele apita duas vezes, e a resposta é “cadê o som?”. Justo, o vídeo está mudo. O Grip grava o que toca no Mac junto com a tela, e isso já vem ativado. A sua voz vai para uma faixa só dela, então dá para baixar o volume do app sem mexer no seu.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Como gravar o som",
+				"body": [
+					{
+						"steps": [
+							"Aperte o seu atalho e escolha o que gravar.",
+							"Ache na barra de ferramentas o ícone de uma nota musical em uma tela. Se ele estiver riscado, clique nele.",
+							"Se quiser falar também, escolha o microfone, logo ao lado.",
+							"Aperte `↩︎` e toque o som.",
+							"Aperte o atalho de novo para parar."
+						]
+					},
+					{
+						"list": [
+							"**Use fones de ouvido quando for falar.** Sem eles, o microfone ouve os alto-falantes, e cada som entra duas vezes no vídeo. O Grip não tira esse eco.",
+							"**Acerte os volumes depois da gravação.** Clique em “Editar” no cartão e abra a aba Áudio. “Microfone” e “Áudio do sistema” têm um controle deslizante cada, de 0 a 200%.",
+							"**Um trecho alto pode ter um volume só dele.** Clique com o botão direito nesse clipe na linha do tempo e mude o áudio do sistema dele. O resto do vídeo fica como está."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Para quem serve",
+				"body": [
+					{
+						"list": [
+							"[**QA e testes**](for/qa). O widget de chat continua apitando mesmo no mudo. Você escreveu isso na semana passada, e a issue voltou com um “não consegui reproduzir”. Desta vez tem um vídeo nela, e todo mundo ouve.",
+							"[**Quem faz vídeos**](for/creators). Você está mostrando um sintetizador, e ele engole a sua voz. No editor, você baixa o som dele para 60% e não precisa tocar o solo de novo.",
+							"[**Quem dá aula**](for/teachers). A aula tem 40 segundos de canto de baleia. Em casa, a turma ouve a baleia, e não você imitando a baleia.",
+							"[**Times de suporte**](for/support). Um cliente diz que o widget de chamadas toca com o som errado. Você deixa tocar uma vez enquanto grava, e a engenharia ouve com os próprios ouvidos."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Como funciona por dentro",
+				"body": [
+					"Você não instala nenhum driver. O macOS sabe entregar a um app o som que está tocando, do mesmo jeito que entrega a tela, e o Grip pede os dois juntos. É por isso que a permissão nos Ajustes do Sistema se chama “Gravação do Áudio do Sistema e da Tela”.",
+					"Gravar uma janela só era a exceção. O macOS entrega apenas o som do app dono da janela. Então, se você gravasse o navegador com uma chamada aberta em outro app, a chamada não entrava no vídeo. Agora o Grip abre um segundo fluxo só para o som, e você leva tudo o que o Mac toca, não importa o que escolheu.",
+					"E tudo é tudo mesmo. Não dá para escolher um app só, então encerre a música e o chat do time antes de começar. O Grip só deixa de fora os próprios sons e as notificações do macOS, com o som delas. Se o apito que você quer mostrar vem de uma notificação, não conte com ele no vídeo.",
+					"O Grip só tira o ruído do microfone, então o sintetizador soa como soava na sala. Bem no fim, um limitador cuida das duas faixas juntas, e o som não estoura quando você põe uma delas em 200%."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "O Mac faz isso sem outro app?",
+				"answer": "Do macOS 27 em diante, faz. Aperte `⇧⌘5`, abra “Opções” e escolha “Incluir Áudio do Sistema”. [Este guia](guides/how-to-record-system-audio-on-mac) mostra também as versões anteriores."
+			},
+			{
+				"question": "Deixei ativado sem querer. Dá para silenciar depois?",
+				"answer": "Dá, no vídeo inteiro ou em um clipe só. É uma faixa separada, então a sua voz não muda."
+			},
+			{
+				"question": "O Grip grava o som do iPhone?",
+				"answer": "Grava, quando você [grava o celular pelo cabo](features/record-iphone). O mesmo ícone com a nota musical ativa e desativa o som."
+			},
+			{
+				"question": "Dá para salvar só o som?",
+				"answer": "Não dá. O Grip exporta um MP4 com o som ou um GIF sem ele."
+			},
+			{
+				"question": "É grátis?",
+				"answer": "É, inclusive para trabalho, e você não precisa de conta para gravar. O Grip funciona no macOS 15 ou mais recente, em um Mac com Apple Silicon."
+			}
+		],
+		"related": ["guides/how-to-record-system-audio-on-mac", "features/record-any-source", "use/bug-report"],
+		"audiences": ["qa", "creators", "teachers", "support"]
+	},
+	"record-iphone": {
+		"title": "Grave a tela do iPhone ou iPad pelo Mac",
+		"description": "Grave a tela do iPhone ou iPad no Mac pelo cabo USB, com som. O vídeo sai com os pixels do próprio aparelho e cabe em uma moldura de iPhone.",
+		"lede": "Ninguém pediu para ver o seu polegar. Mas é só filmar o celular com outro celular, e o polegar vira protagonista, ao lado do reflexo da lâmpada do teto. Conecte o iPhone ao Mac, e o Grip grava a própria tela, com o som, pelo cabo. Se quiser um celular em volta, adicione um desenhado no editor.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Como gravar um celular",
+				"body": [
+					{
+						"steps": [
+							"Conecte o iPhone ou iPad com um cabo e digite o código dele.",
+							"Aperte o seu atalho e clique no botão de origem na barra de ferramentas.",
+							"Em “Aparelho”, escolha o celular pelo nome. O 3, 2, 1 começa na hora.",
+							"Use o app no celular.",
+							"Aperte o atalho no Mac para parar.",
+							"Clique em “Editar” no cartão, abra a aba Fundo e escolha “iPhone” em “Moldura do aparelho”."
+						]
+					},
+					{
+						"list": [
+							"**Escolha o microfone e a câmera antes.** Eles gravam junto com o celular, e depois que você escolhe o aparelho só resta a contagem regressiva.",
+							"**Vire o celular antes de começar.** O Grip mantém a orientação do primeiro quadro. Se você virar o celular no meio da gravação, esse trecho fica deitado no vídeo.",
+							"**Olhe para o celular.** O Mac não mostra a tela dele ao vivo enquanto você grava.",
+							"**Deixe a tela dele acesa.** Celular bloqueado não manda imagem."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Para quem serve",
+				"body": [
+					{
+						"list": [
+							"[**Devs**](for/developers). No simulador estava tudo certo. No celular de verdade, o teclado cobre o botão “Pagar”, e agora o pull request tem um vídeo disso.",
+							"[**Founders solo**](for/founders). A landing page fica com a gravação na moldura de iPhone. Para o post de hoje, você muda a moldura para “Nenhuma” e exporta os mesmos dez segundos de novo.",
+							"[**QA e testes**](for/qa). O iPad de teste trava quando você abre a terceira foto. Você grava pelo cabo, então não precisa garimpar o vídeo no app Fotos e dar um jeito de passar para o Mac.",
+							"[**Designers**](for/designers). Todo mundo revisou o protótipo em uma janela do navegador, onde a barra de abas parece ótima. No celular ela fica perto demais da borda, e desta vez dá para ver."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Como funciona por dentro",
+				"body": [
+					"Para o Mac, a tela de um iPhone conectado se parece muito com uma câmera. O Grip grava o que ela manda, pixel por pixel, então um iPhone com 402 pontos de largura dá um vídeo de 1206 por 2622. É também por isso que o macOS pede a permissão “Câmera” aqui, mesmo com a sua própria câmera desativada.",
+					"O que o celular não manda é o seu dedo. O Grip não vê os toques, então aqui não tem efeito de clique nem zoom automático. Os zooms você adiciona à mão: aperte `Z` no editor e clique no ponto certo da prévia. A [caneta para desenhar na tela](features/draw-while-recording) também fica desativada, já que ela desenha nas telas do Mac.",
+					"A moldura fica em volta da imagem e não corta nada. Grave com o celular deitado, e a moldura deita junto. Tem um iPhone e um iPad, sem lista de modelos nem de cores. O iPhone tem Dynamic Island. Se o seu não tem, aquela pílula preta cobre um pedacinho do seu app, e talvez você prefira ficar sem moldura.",
+					"Se alguém tropeçar no cabo, a gravação termina ali, e o Grip salva até esse ponto."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "O meu celular não está na lista. E agora?",
+				"answer": "Digite o código no celular e abra o menu de novo. Se ele continuar sumido, tente outro cabo, porque alguns só carregam."
+			},
+			{
+				"question": "Funciona sem cabo?",
+				"answer": "Não funciona. O Grip só vê um celular conectado por cabo."
+			},
+			{
+				"question": "O QuickTime Player já não faz isso?",
+				"answer": "Faz, ele grava um iPhone conectado. [Aqui está o passo a passo](guides/how-to-record-an-iphone-screen-on-mac). Use o Grip quando você quiser também a moldura ou o seu rosto ao lado do app."
+			},
+			{
+				"question": "Dá para fazer uma captura da tela do celular?",
+				"answer": "Pelo Mac, não dá. Faça no celular, mande para o Mac e solte o PNG no Grip para [colocar um papel de parede atrás](features/screenshot-editor)."
+			},
+			{
+				"question": "Do que eu preciso?",
+				"answer": "De um Mac com Apple Silicon, do macOS 15 ou mais recente e do cabo. O Grip é grátis, inclusive para trabalho."
+			}
+		],
+		"related": ["use/iphone-bug", "guides/how-to-record-an-iphone-screen-on-mac", "features/device-frames"],
+		"audiences": ["developers", "founders", "qa", "designers"]
+	},
+	"camera-bubble": {
+		"title": "A bolha da câmera que levanta o seu olhar",
+		"description": "Uma bolha de câmera flutuante para o Mac. Olhe para a câmera enquanto grava a tela e só depois escolha onde a webcam aparece no vídeo.",
+		"lede": "Assista a um vídeo seu e repare nos olhos. Para baixo e para a esquerda, o tempo todo, porque era ali que estava a janelinha com o seu rosto. O Grip põe essa janelinha no alto da tela, logo abaixo da câmera. Você ainda vai conferir o rosto a cada dez segundos. Mas agora parece que está olhando nos olhos de quem assiste.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Como usar",
+				"body": [
+					{
+						"steps": [
+							"Aperte o seu atalho.",
+							"Clique no ícone da câmera, na barra de ferramentas, e escolha a sua. A bolha aparece no alto da tela.",
+							"Arraste sobre a sua área, aperte `↩︎` e fale com a bolha.",
+							"Aperte o atalho para parar e clique em “Editar” no cartão.",
+							"Abra a aba Câmera e escolha um canto para o seu rosto, ou arraste até lá na prévia."
+						]
+					},
+					{
+						"list": [
+							"**Ela fica transparente quando você aponta para ela.** Dá para ver o que está embaixo, mas o clique ainda cai na bolha. Se precisar do botão que está ali, arraste a bolha para o lado.",
+							"**Ela fica onde você solta.** Cada tela lembra o próprio lugar. Solte perto do centro, no alto, e a bolha volta a se encaixar embaixo da câmera.",
+							"**Dá para esconder.** Clique no ícone da câmera e desative “Mostrar Prévia da Câmera”. A câmera continua gravando."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Para quem serve",
+				"body": [
+					{
+						"list": [
+							"[**Quem vende**](for/sales). Quem vai comprar está a nove fusos de distância e vai assistir no café da manhã. Você gravou sem ninguém por perto, mas na hora do preço está olhando nos olhos da pessoa.",
+							"[**Quem faz vídeos**](for/creators). Tem um tufo de cabelo em pé do lado esquerdo. A bolha funciona como um espelho, então você acerta de primeira, e ela não aparece no vídeo.",
+							"[**Quem dá aula**](for/teachers). Você está explicando um menu que abre bem atrás da bolha. É só levar o cursor até lá, e o seu rosto sai da frente da linha 3.",
+							"[**Times remotos**](for/remote-teams). Você editou uma tabela por dez minutos sem nada em cima dela. No vídeo que o time recebe, o seu rosto está no canto inferior direito, ou à esquerda, se os totais estão à direita."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Como funciona por dentro",
+				"body": [
+					"A bolha é só para você. O Grip deixa as próprias janelas fora da gravação, e a câmera vai para um arquivo separado, em 1080p. O vídeo começa com o seu rosto no canto inferior direito, não importa onde a bolha estava. No começo, erramos nisso: quando você tirava a bolha do caminho, o seu rosto também mudava de lugar no vídeo.",
+					"O Grip não sabe onde está a sua câmera. Ele aposta no centro, no alto da tela, onde ficam as câmeras embutidas e onde quase todo mundo prende a webcam. Se a sua está em um tripé à esquerda, arraste a bolha até lá uma vez.",
+					"O seu rosto aparece espelhado na bolha e no vídeo. Se a sua camiseta tem algo escrito, desative “Espelhar” na aba Câmera, senão todo mundo vai ler ao contrário.",
+					"Se você desconectar a câmera, a bolha avisa. Ela não mostra outra câmera no lugar, porque não é essa que está gravando.",
+					"A bolha é sempre redonda e tem um tamanho só. E o Grip não corrige os seus olhos no vídeo. Desviou o olhar, está desviado."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Dá para aumentar o meu rosto no vídeo?",
+				"answer": "Dá, com o controle “Tamanho” na aba Câmera. Ele também pode [ocupar o quadro inteiro](features/camera-layouts) na abertura e voltar para o canto depois."
+			},
+			{
+				"question": "Posso usar o iPhone como câmera?",
+				"answer": "Pode, se o macOS oferecer o iPhone como câmera. Aí ele aparece na lista do Grip."
+			},
+			{
+				"question": "Dá para deixar as minhas anotações lá em cima também?",
+				"answer": "Dá. As [anotações do apresentador](features/speaker-notes) também abrem no centro, no alto, então arraste uma das duas para o lado."
+			},
+			{
+				"question": "A imagem da minha câmera vai para algum lugar?",
+				"answer": "Não vai. Ela é gravada no seu Mac e fica nele até você compartilhar o vídeo."
+			},
+			{
+				"question": "Onde o Grip funciona?",
+				"answer": "No macOS 15 ou mais recente, em um Mac com Apple Silicon. É grátis, inclusive para trabalho."
+			}
+		],
+		"related": ["features/camera-layouts", "use/read-a-script-on-camera", "guides/how-to-record-screen-and-camera-on-mac"],
+		"audiences": ["sales", "creators", "teachers", "remote-teams"]
+	},
+	"speaker-notes": {
+		"title": "Anotações do apresentador que só você vê",
+		"description": "Um teleprompter para gravar a tela do Mac. As anotações do apresentador rolam perto da câmera, na sua velocidade, e não aparecem no vídeo.",
+		"lede": "Três. Dois. Um. E a segunda frase sumiu. Um minuto atrás, na cozinha, ela estava na ponta da língua. O Grip tem uma janelinha de anotações que abre perto da câmera e rola enquanto você fala. Dá para deixar bem em cima do app que você está gravando, e ela não aparece no vídeo.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Como preparar",
+				"body": [
+					{
+						"steps": [
+							"Aperte o seu atalho.",
+							"Clique na engrenagem da barra de ferramentas e escolha “Mostrar Anotações do Apresentador”.",
+							"Digite ou cole o que você quer dizer.",
+							"Arraste sobre a área que você quer e aperte `↩︎`.",
+							"Depois do 3, 2, 1, aperte `⌥⌘.` e comece a ler."
+						]
+					},
+					{
+						"list": [
+							"**Ache a sua velocidade uma vez só.** O texto começa a 20 linhas por minuto. Enquanto ele rola, aparecem um controle de velocidade e um de tamanho, e o Grip lembra os dois.",
+							"**Perdeu o fio?** Clique no texto para segurar e clique de novo para continuar. Dá também para voltar o texto com dois dedos.",
+							"**`⌥⌘.` não é pausa.** Aperte pela segunda vez, e o texto para de rolar. Na próxima, ele começa do início.",
+							"**As anotações esperam a segunda tentativa.** Elas continuam lá na próxima vez que você gravar."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Para quem serve",
+				"body": [
+					{
+						"list": [
+							"[**Founders solo**](for/founders). São três preços, e você sempre erra o do meio. Desta vez, 9, 24 e 60 vão passando enquanto você fala.",
+							"[**Quem vende**](for/sales). O nome de quem vai comprar está na sua tela, escrito do jeito que se fala, com as duas perguntas que a pessoa fez na terça. No vídeo, parece que você sabe tudo de cor.",
+							"[**Quem dá aula**](for/teachers). Você está no meio do exercício, com as duas mãos ocupadas. `⌥⌘.` funciona em qualquer app, então as anotações começam sem você sair da folha de exercícios.",
+							"[**Quem faz vídeos**](for/creators). O seu roteiro ficava no segundo monitor, e em todo vídeo você parecia olhar para alguém que acabou de entrar na sala. Agora ele está um dedo abaixo da lente."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Como funciona por dentro",
+				"body": [
+					"Quando o Grip pede ao macOS a imagem da sua tela, ele também diz o que deixar de fora, e as próprias janelas estão nessa lista. O app atrás das anotações é gravado como se não tivesse nada na frente.",
+					"O texto anda em uma velocidade constante. Ele não escuta você, então, se a sua fala é mais rápida, mude a velocidade. Movemos o texto em frações de pixel. Assim ele desliza até a 5 linhas por minuto, em vez de subir aos trancos.",
+					"A janela abre sempre no centro, no alto da tela. Arraste pela barra de cima ou puxe uma borda para caber mais linhas. A [bolha da câmera](features/camera-bubble) abre no mesmo lugar, então afaste uma das duas antes de começar.",
+					"É uma página só, de texto simples. Não tem negrito, nem um segundo roteiro para trocar, nem arquivo para abrir."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Posso usar em uma chamada de vídeo?",
+				"answer": "As anotações não foram feitas para isso. Elas só abrem com a barra de ferramentas do Grip ou enquanto você grava. O Grip até pede ao macOS que esconda as anotações dos outros apps, mas as versões recentes do macOS nem sempre obedecem. Teste com alguém de confiança antes de testar com um cliente."
+			},
+			{
+				"question": "O que acontece no fim do texto?",
+				"answer": "Ele para ali, e as últimas linhas ficam na tela."
+			},
+			{
+				"question": "Errei uma frase mesmo assim. Gravo tudo de novo?",
+				"answer": "Não precisa. [Fale essa frase de novo por cima do vídeo](features/voiceover), e o resto da gravação fica."
+			},
+			{
+				"question": "Onde ficam salvas as minhas anotações?",
+				"answer": "No seu Mac, nos ajustes do Grip. Elas não vão para a internet."
+			},
+			{
+				"question": "Onde o Grip funciona?",
+				"answer": "No macOS 15 ou mais recente, em um Mac com Apple Silicon. É grátis, e você não precisa de conta."
+			}
+		],
+		"related": ["use/read-a-script-on-camera", "features/camera-bubble", "features/voiceover"],
+		"audiences": ["founders", "sales", "teachers", "creators"]
+	},
+	"pause-and-restart": {
+		"title": "Pause ou recomece sem mostrar os controles no vídeo",
+		"description": "Gravador de tela para Mac com botão de pausa. Pause em qualquer app, ou jogue a gravação fora e recomece. Os controles não aparecem no vídeo.",
+		"lede": "Você está no minuto seis de sete, e a campainha toca. Claro que toca. Aperte `⌥⇧⌘P`, pegue a encomenda, aperte de novo e volte para a mesma gravação. Se você tropeçar logo na primeira frase, jogue tudo fora e recomece com dois cliques. Os botões para isso ficam na sua tela, e não no vídeo.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "Passo a passo",
+				"body": [
+					{
+						"steps": [
+							"Aperte `⌥⇧⌘P` para pausar. O cronômetro para.",
+							"Aperte de novo para continuar.",
+							"Para recomeçar, clique na seta circular dos controles do Grip e depois em “Recomeçar”.",
+							"Para jogar a gravação fora, aperte `⌥⇧⌘⌫` e clique em “Apagar”.",
+							"Para parar, aperte o seu atalho."
+						]
+					},
+					{
+						"list": [
+							"**Pause pelo teclado.** O Grip grava por onde o cursor anda. Se você levar o cursor até o botão de pausa, esse passeio entra no vídeo.",
+							"**“Recomeçar” não tem contagem regressiva.** A nova gravação já está rodando quando você confirma, então antes ponha as janelas de volta no lugar.",
+							"**Não clique no ícone da barra de menus para pausar.** Esse clique termina a gravação. Com o botão direito, aparecem “Pausar Gravação” e “Apagar Gravação”.",
+							"**Os controles saem do caminho.** Arraste para outro lugar, ou clique neles com o botão direito e oculte. O ícone da barra de menus traz os controles de volta.",
+							"**A mesa bagunçada também some.** Antes de gravar, clique na engrenagem da barra de ferramentas e escolha “Ocultar Ícones da Mesa”."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Para quem serve",
+				"body": [
+					{
+						"list": [
+							"[**Quem dá aula**](for/teachers). O arquivo da aula tem 300 MB e nenhuma pressa. Você pausa quando a barra de progresso aparece e continua quando o arquivo abre.",
+							"[**Quem faz vídeos**](for/creators). “Oi, boas-vindas ao meu, ahn…” Recomeçar. Hoje à noite não tem pasta com onze gravações ruins para limpar.",
+							"[**Times de suporte**](for/support). Uma pasta na sua mesa tem o nome de outro cliente. Você oculta os ícones, e este cliente vê o seu papel de parede.",
+							"[**Times remotos**](for/remote-teams). O celular toca no meio do recado de segunda-feira. Você aperta `⌥⇧⌘P` e atende. As quarenta pessoas que recebem o vídeo nunca ficam sabendo."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Como funciona por dentro",
+				"body": [
+					"Uma pausa faz parar um relógio só. A tela, a câmera e todo o som leem o tempo nele, então param juntos e continuam juntos. A câmera e o microfone seguem abertos enquanto você está longe, e a luz da câmera fica acesa. O que eles captam nesse meio-tempo não é salvo.",
+					"No vídeo, a pausa é um salto. O último quadro de antes emenda no primeiro de depois, e a linha do tempo não marca o ponto. Deixe as janelas onde estavam, e quase ninguém vai notar.",
+					"Os controles não aparecem porque o Grip deixa as próprias janelas fora de toda gravação. Ele faz o mesmo com as notificações do macOS, então a mensagem sobre o almoço também não entra.",
+					"Os ícones da mesa só somem na gravação. Na sua tela, eles continuam onde estão. Tem uma pegadinha: com os ícones ocultos, uma janela do Finder que você abre durante a gravação também não aparece no vídeo. Abra a janela antes de começar.",
+					"“Recomeçar” e “Apagar” perguntam antes. A gravação antiga não vai para o Lixo, então não tem como recuperar."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Quanto tempo uma pausa pode durar?",
+				"answer": "O tempo que você precisar. O Grip não tem limite para isso."
+			},
+			{
+				"question": "E se eu parar a gravação durante a pausa?",
+				"answer": "O vídeo termina no momento em que você pausou."
+			},
+			{
+				"question": "Esqueci de pausar. Dá para remover esse trecho?",
+				"answer": "Dá. Se você estava falando, [apague as palavras](features/edit-by-transcript), e o vídeo vai junto. Se não estava, remova o trecho na linha do tempo."
+			},
+			{
+				"question": "Dá para mudar as teclas da pausa?",
+				"answer": "Não dá. O atalho que começa e para uma gravação é você quem escolhe, e a pausa fica em `⌥⇧⌘P`."
+			},
+			{
+				"question": "Onde o Grip funciona?",
+				"answer": "No macOS 15 ou mais recente, em um Mac com Apple Silicon. É grátis, inclusive para trabalho."
+			}
+		],
+		"related": ["guides/how-to-pause-a-screen-recording-on-mac", "guides/how-to-hide-desktop-icons-on-mac", "use/record-a-lesson"],
+		"audiences": ["teachers", "creators", "support", "remote-teams"]
+	},
+	"safe-takes": {
+		"title": "Se o Grip travar, você perde segundos, não a gravação",
+		"description": "Recupere uma gravação de tela interrompida. O Grip salva no disco enquanto grava, reconstrói tudo quando você abre o app e avisa se o microfone está mudo.",
+		"lede": "Um segundo ou dois. É o que você perde quando o Grip trava no meio de uma gravação, mesmo depois de quarenta minutos falando. A gravação vai para o disco enquanto você grava. Abra o Grip de novo, mesmo com um certo medo de olhar, e ela está no editor, pronta para cortar.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "how",
+				"title": "O que fazer se o Grip travar",
+				"body": [
+					{
+						"steps": [
+							"Abra o Grip.",
+							"Espere o editor. A gravação abre nele sozinha, com um aviso de que foi recuperada.",
+							"Reproduza os últimos dez segundos, para saber onde ela para.",
+							"Corte e exporte como qualquer outra."
+						]
+					},
+					"Algumas coisas estragam uma gravação sem o Grip travar. Destas ele avisa enquanto ainda dá tempo de fazer algo:",
+					{
+						"list": [
+							"**O microfone está mudo.** Depois de 3 segundos sem sinal, uma notificação diz qual é o microfone e pergunta se ele está no mudo ou se a tampa está fechada.",
+							"**O microfone ou a câmera sumiu.** Uma notificação diz qual dos dois foi desconectado, e a gravação continua sem ele.",
+							"**O disco está enchendo.** O aviso chega quando restam menos de 3 GB livres. Abaixo de 300 MB, o Grip para e salva o que você tem.",
+							"**Você apertou `⌘Q` sem querer.** O Grip pergunta primeiro e salva a gravação antes de encerrar."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Para quem serve",
+				"body": [
+					{
+						"list": [
+							"[**Quem dá aula**](for/teachers). O Grip trava cinco minutos antes do fim da aula. Você abre de novo, e a aula está lá até os últimos segundos. Só falta gravar o final.",
+							"[**Quem faz vídeos**](for/creators). O botão de mudo do microfone está ligado. Você descobre depois de três segundos, com a hora inteira ainda pela frente.",
+							"[**Founders solo**](for/founders). O disco enche durante a quarta tentativa da demo para investidores, e a quarta era a boa. O Grip salva a gravação e diz por que parou.",
+							"[**QA e testes**](for/qa). O app que você está testando devora a memória inteira, e o Grip cai junto. Esse é o bug, e ele está em vídeo até um ou dois segundos antes do fim."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Como funciona por dentro",
+				"body": [
+					"Um MP4 normal só ganha o índice quando a gravação para. Se a luz cai antes disso, sobra um arquivo enorme que não abre. Por isso, o Grip fecha um pedacinho do arquivo a cada segundo. Depois de uma falha, ele guarda todos os quadros inteiros, joga fora a ponta rasgada e transforma o resto em um MP4 comum. A imagem não é comprimida uma segunda vez.",
+					"A tela, a câmera, o microfone e o som do Mac são um arquivo cada. Não queríamos um arquivo novo para cada pedacinho. Três horas dariam dezenas de milhares deles, e isso demora para copiar e para fazer backup.",
+					"Um dos nossos testes derruba uma gravação depois de uns três segundos e meio e confere se pelo menos dois deles continuam lá. Outro grava em um disco pequeno até acabar o espaço e confere se o vídeo ainda toca.",
+					"As suas edições também estão protegidas. Cada vez que salva, o Grip escreve um arquivo novo antes de substituir o antigo, e guarda a versão anterior como backup.",
+					"Existem limites. O aviso do microfone só percebe a falta total de sinal, então ele não diz que a sua voz está distante. Os avisos são notificações do macOS, e um Foco pode segurar todos eles. E uma gravação fica em um disco só, na pasta Grip, dentro de Filmes. Se você não pode perder a gravação, copie para outro lugar."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Uma queda de luz é diferente de o Grip travar?",
+				"answer": "É, e pode custar mais. Quando só o Grip trava, o macOS ainda escreve no disco o que o Grip entregou. Em uma queda de luz ninguém faz isso, e você recupera o que já tinha chegado ao disco. Testamos o Grip travando, e [ainda não testamos uma queda de luz](blog/how-a-take-survives-a-power-cut)."
+			},
+			{
+				"question": "Dá para continuar a mesma gravação?",
+				"answer": "Não dá. A parte que foi salva é um projeto, e o resto você grava em um projeto novo."
+			},
+			{
+				"question": "E se eu fechar a janela que estou gravando?",
+				"answer": "O Grip termina a gravação ali e salva. É a mesma coisa quando você desconecta a tela ou o iPhone que estava gravando."
+			},
+			{
+				"question": "Por que o Grip não começa a gravar?",
+				"answer": "Se a mensagem fala de espaço em disco, você tem menos de 1 GB livre. Abra espaço e tente de novo."
+			},
+			{
+				"question": "Onde o Grip funciona?",
+				"answer": "No macOS 15 ou mais recente, em um Mac com Apple Silicon. O Grip é grátis e open source, e você não precisa de conta para gravar."
+			}
+		],
+		"related": ["blog/how-a-take-survives-a-power-cut", "features/pause-and-restart", "use/record-a-lesson"],
+		"audiences": ["teachers", "creators", "founders", "qa"]
+	}
+}

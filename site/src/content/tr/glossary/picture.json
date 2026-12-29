@@ -1,0 +1,244 @@
+{
+	"color-banding": {
+		"title": "Renk bantlanması (color banding)",
+		"description": "Yumuşak olması gereken bir geçişte çıkan bantlar. Koyu gradyanlarda ve gölgelerde neden olur, videoda bundan nasıl kurtulursun?",
+		"lede": "Renk bantlanması, yumuşak bir geçişin bant bant çıkmasıdır. Karanlık bir filmde görmüşsündür: biri el fenerini duvara tutar, ışığın çevresinde halkalar belirir.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Gradyanında neden çizgiler var?",
+				"body": [
+					"Çoğu videoda siyahla beyaz arasında [220 parlaklık düzeyi](blog/why-gradients-break-into-rings) var. Koyu bir arka plan bunların belki onunu kullanır. O on düzeyi 2.000 piksel genişliğinde bir ekrana yay, her biri 200 piksellik bir bant olur.",
+					"Açık renkli arka planlarda da basamaklar var, ama onları görmezsin. Aynı basamak koyu bir şeyin üzerinde çok daha büyük bir değişikliktir.",
+					"Çoğu zaman ancak dışa aktardıktan sonra ortaya çıkar. Düzenleyici, basamakları çok ince bir kumlanmanın altına saklayabilir. Dışa aktarılan dosyanın ise küçük olması gerekir, o yüzden kumlanma atılır, bantlar geri gelir. Videoyu paylaşmadan önce yalnızca önizlemeye değil, bitmiş dosyaya da bak."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Grip’te ve başka yerlerde çaresi ne?",
+				"body": [
+					"Daha açık renkli bir [arka plan](features/backgrounds) seç ya da iki rengi birbirinden daha uzak bir gradyan. O zaman ortada daha çok düzey olur, her bant incelir.",
+					"Gölgelerde de aynı şey olur. Bizimki bir zamanlar geniş ve soluktu, halka halka çıktı. Artık dar."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "GIF’te renk bantlanması",
+				"body": [
+					"Videoda milyonlarca renk olabilir. GIF’te [en fazla 256](glossary/gif-palette) renk var, o yüzden yumuşak geçişler orada çok daha çabuk bozulur."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Bit hızını yükseltmek bunu düzeltir mi?",
+				"answer": "Pek düzeltmez. Denediğimizde dosya birkaç katına çıktı, bantlar yine yerindeydi. Onun yerine gradyanı değiştir."
+			}
+		],
+		"related": [
+			"blog/why-gradients-break-into-rings",
+			"features/backgrounds",
+			"glossary/gif-palette"
+		]
+	},
+	"display-p3": {
+		"title": "Display P3",
+		"description": "Apple’ın yaptığı, sRGB’den daha geniş bir renk aralığı. Kırmızı neden başkasının ekranında daha sönük durur, videoda ona ne olur?",
+		"lede": "Display P3, web’de alışıldık olan sRGB’den daha geniş bir renk aralığıdır. Mac’indeki kırmızı, iş arkadaşının monitöründekinden daha kırmızıysa nedeni bu olabilir. Senin ekranın o kırmızıyı gösterebiliyor, onunki gösteremiyor.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Ne zaman fark edersin?",
+				"body": [
+					"Display P3’ü [Apple yarattı](https://developer.apple.com/documentation/coregraphics/cgcolorspace/displayp3), [sRGB’den yaklaşık yüzde 50 daha geniş](https://webkit.org/blog/10042/wide-gamut-color-in-css-with-display-p3/). Fazladan yerin hepsi güçlü renklerde. Gri bir ayarlar sayfası ikisinde de aynı görünür. Parlak yeşil bir düğme aynı görünmeyebilir.",
+					"P3 bir resim, P3 olduğunu söyleyen bir not da taşır. Bazı uygulamalar o notu okumaz. Sayıları sRGB’ymiş gibi gösterirler, her şey biraz donuk durur. Bir ekran görüntüsü yapıştırdığın yerde canlılığını kaybediyorsa nedeni büyük ihtimalle bu."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Grip’te ekran görüntüleri ve videolar",
+				"body": [
+					"[Ekran görüntüsü](features/one-shortcut) Display P3 olarak kalır, macOS’in kendi aldığı gibi. Ayarlayacağın bir şey yok.",
+					"Video ise sRGB, yani çok güçlü bir renk yolda biraz canlılık kaybeder. Biri rengin tam tonuna bakacaksa videonun yanında bir ekran görüntüsü de gönder. Yalnızca güçlü renkler değil de videonun tamamı soluksa [o başka bir konu](blog/why-screen-recordings-look-washed-out)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Display P3 ve LUT",
+				"body": [
+					"Display P3, bir görüntüde hangi renklerin olabileceğini söyler. [LUT](glossary/lut) ise olanları değiştirir."
+				]
+			}
+		],
+		"related": [
+			"blog/why-screen-recordings-look-washed-out",
+			"features/one-shortcut",
+			"glossary/lut"
+		]
+	},
+	"lut": {
+		"title": "LUT",
+		"description": "Görüntüdeki her rengin yerine bir başkasını koyan tablo. .cube dosyası nedir, ekran kaydında kameranın görüntüsüne nasıl uygulanır?",
+		"lede": "LUT, görüntüdeki her renk için yerine hangi rengin gösterileceğini söyleyen bir tablodur. Harfler “lookup table”, yani arama tablosu demek. Telefonundaki sıcak filtre gibi çalışır: beyaz girer, hafif sarı bir beyaz çıkar.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Ekran kaydında neye yarar?",
+				"body": [
+					"Yüzüne yarar. Gece sıcak ışıklı bir lambayla kayıt yapıyorsun, tertemiz, beyaz bir uygulamanın yanında turuncu çıkıyorsun. Daha soğuk bir görünüm seni ona yaklaştırır.",
+					"Ekranın kendisine dokunma. O renkleri biri seçti, insanlar onları olduğu gibi görmeli.",
+					"Sana `.cube` uzantılı bir dosya gönderdilerse o tablo işte bu, metin olarak kaydedilmiş. Birçoğu, bilerek gri ve donuk çeken kameralar için yapılır. Sıradan bir bilgisayar kamerasında fazlasıyla sert kaçabilir, o yüzden önce tenine bak."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Grip’te nasıl kullanılır?",
+				"body": [
+					{
+						"steps": [
+							"Kaydı düzenleyicide aç, Kamera sekmesine geç.",
+							"“Renk” listesini aç, “Sıcak”, “Soğuk”, “Canlı”, “Film” ya da “Siyah beyaz” dene.",
+							"Kendi dosyan için o listenin en altındaki **.cube LUT ekle** seçeneğini seç."
+						]
+					},
+					"Yalnızca [kameranı](features/camera-layouts) değiştirir, başka hiçbir şeye dokunmaz. Yoğunluk ayarı yok. Bir görünüm fazla gelirse başkasını seç ya da “Doğal” seçeneğine dön.",
+					"Grip 3D LUT’ları okur. Seninkinin 1D olduğunu söylerse dosyayı gönderen kişiden 3D sürümünü iste."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUT ve Display P3",
+				"body": [
+					"LUT, bir görüntüdeki renkleri değiştirir. [Display P3](glossary/display-p3) ise o görüntüde en baştan hangi renklerin olabileceğini söyler."
+				]
+			}
+		],
+		"related": [
+			"features/camera-layouts",
+			"glossary/display-p3",
+			"features/backgrounds"
+		]
+	},
+	"motion-blur": {
+		"title": "Hareket bulanıklığı (motion blur)",
+		"description": "Hızlı bir hareketin görüntüde bıraktığı iz. Kayıttaki imleç o olmayınca neden zıplıyor gibi durur, iz nereden artırılır, azaltılır, kapatılır?",
+		"lede": "Kamera resmi çekerken bir şey hareket ediyorsa ardında bir iz bırakır, hareket bulanıklığı da budur. Kamerana el salla, videoyu durdur. Elin upuzun bir leke, ama videoyu oynatınca el sallıyorsun.",
+		"updated": "2026-12-27",
+		"media": {
+			"media": "hero",
+			"alt": "Bir deploy listesi. Görüntü yaklaşırken imleç Deploy düğmesine uçuyor, yol boyunca ikisi de bulanıyor. Düğmeye tıklandığı anda ikisi de yeniden net.",
+			"caption": "Görüntü yaklaşırken yazılara bak. Bir an bulanıyorlar, sen de neredeyse fark etmiyorsun."
+		},
+		"sections": [
+			{
+				"id": "why",
+				"title": "Ekran kaydına neden lazım?",
+				"body": [
+					"Mac’in imleci önce bir yerde net çizer, sonra bir sonraki yerde yine net. Yavaş gidersen bu yerler birbirine o kadar yakındır ki sorun görünmez. İmleci ekranın öbür ucuna fırlatırsan aralarında boşluk olan birkaç ayrı ok görürsün. İmleç zıplıyor gibi durur.",
+					"Yol boyunca bir iz ekle, oklar yeniden tek bir harekete dönüşür."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Grip bunu nereye ekliyor?",
+				"body": [
+					"İmlece, yakınlaştırmalara, bir de yer değiştirirken cam büyütece ekliyor. Camın içinden gördüğün şey net kalıyor. Hareket ne kadar hızlıysa iz o kadar uzar, duran her şey nettir. Grip [imleci](features/smooth-cursor) kayıttan sonra, farenin nerede olduğunu tutan bir listeye bakarak çizer, yani izlediği yolu bilir. [İmleç kaydın içinde bu yüzden yok](blog/why-the-cursor-is-not-in-the-video).",
+					"Başta açıktır. Değiştirmek için Animasyon sekmesini aç, “Hareket bulanıklığı” altındaki “Miktar” kaydırıcısını sürükle. Sonuna kadar kısarsan kapanır."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Hareket bulanıklığı ve kare hızı",
+				"body": [
+					"[Kare hızı](glossary/frame-rate) bir saniyede kaç kare olduğudur. Hareket bulanıklığı karelerin arasındaki boşlukları örter, o yüzden 30 karede 60 kareden daha çok lazım olur."
+				]
+			}
+		],
+		"related": [
+			"features/smooth-cursor",
+			"glossary/frame-rate",
+			"blog/why-the-cursor-is-not-in-the-video"
+		]
+	},
+	"gif-palette": {
+		"title": "GIF paleti",
+		"description": "GIF’in kullanabildiği renklerin listesi, en fazla 256 tane. Uygulamanın GIF’i neden kumlu çıkar, sen ne yapabilirsin?",
+		"lede": "GIF, renklerini en fazla 256 renklik bir listeden alır, paleti de o listedir. GIF olarak kaydedilen bir fotoğrafın gazeteden kesilmiş gibi durması bundan. Listede olmayan renkler noktalarla taklit edilir.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Uygulamana ne yapar?",
+				"body": [
+					"Çoğu uygulama penceresi bunu sorunsuz atlatır. Beyaz var, birkaç gri, bir de mavi düğme, 256 renk buna yeter. Sonra ekrana bir fotoğraf gelir ya da bir gradyan ya da yumuşak bir gölge. Artık GIF, elindeki renkleri nokta nokta karıştırmak zorunda.",
+					"Tek bir listenin bütün GIF’e yetmesi gerekiyorsa iş daha da kötüleşir. Liste giriş sayfana göre yapıldıysa ondan sonra gelen fotoğraf galerisi de giriş sayfasının renklerine kalır."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Grip renkleri nasıl seçiyor?",
+				"body": [
+					"Sahne değişince [Grip yeni bir palet yapar](features/gif-export), uyduğu sürece de onu kullanır. O yüzden sen yazı yazarken renkler titremez. Beyaz bir sayfa gibi düz alanlar önce kendi tam rengini alır.",
+					"Renkleri kendin ayarlayamazsın. GIF’in hâlâ kumluysa görüntüde fazla şey var demektir. Duvar kâğıdını kaldır ya da fotoğrafı görüntüye alma. İkisi de işe yaramazsa MP4 gönder."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Noktalar mı, bantlar mı?",
+				"body": [
+					"Noktalar, bir rengin eksik olduğunu gizlemek için var. Onlar olmasa yumuşak geçiş bant bant olur, bunun adı da [renk bantlanması](glossary/color-banding)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "GIF’lerde neden yalnızca 256 renk var?",
+				"answer": "Çünkü GIF her pikselin rengini ayrı ayrı saklamaz. Listedeki bir yeri gösteren bir sayı saklar, [formatta](https://www.w3.org/Graphics/GIF/spec-gif89a.txt) da 256’dan uzun bir listeye yer yok."
+			}
+		],
+		"related": [
+			"features/gif-export",
+			"guides/how-to-make-a-gif-from-a-recording-on-mac",
+			"use/readme-gif"
+		]
+	},
+	"mask": {
+		"title": "Maske",
+		"description": "Görüntünün kendine ait bir efekt alan parçası, mesela bir adın üzerindeki bulanıklık. Yakınlaştırınca neden kayar, bunu nasıl önlersin?",
+		"lede": "Maske görüntünün bir parçasını ayırır, efekt yalnızca oraya gelir. Haberlerde bulanıklaştırılmış bir plaka gördüysen o bir maskeydi. Plaka maskenin altında kalır, çevresindeki sokak çekildiği gibi durur.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Neden lazım, neden kayar?",
+				"body": [
+					"Kenar çubuğunda bir müşterinin e-posta adresi görünüyor, sen de kaydı baştan almak istemiyorsun. Adresi bulanıklaştırıyorsun, gayet iyi duruyor. Sonra görüntü yaklaşıyor, adres yukarı ve sola gidiyor, bulanıklık ise olduğu yerde kalıyor.",
+					"Maske bitmiş görüntünün üzerinde durursa böyle olur. Kaydın üzerinde, yakınlaştırmanın altında durması gerekir ki ikisi birlikte hareket etsin."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Grip’te maskeler",
+				"body": [
+					"`B` tuşuna bas, o noktanın üzerinden sürükle. Maske [kayda alınan ekrana sabitlenir](features/video-blur), yani yakınlaştırma adı büyütünce bulanıklık da büyür. Diğer iki tür için zaman çizelgesinde maskeye sağ tıkla. “Pikselleştirme” orayı bloklara çevirir, “Vurgulama” ise çevresindeki her yeri karartır.",
+					"Kaydırılan bir sayfayı takip etmez. O zaman ne yapacağını [rehber](guides/how-to-blur-part-of-a-video-on-mac) gösteriyor. Ad da projenin içinde, maskenin altında hâlâ duruyor, o yüzden insanlara dışa aktardığın videoyu gönder."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Maske mi, kırpma mı?",
+				"body": [
+					"[Kırpma](guides/how-to-crop-a-screen-recording-on-mac) bütün videonun kenarlarını keser. Maske ise görüntüyü eski boyutunda bırakır, tek bir noktayı, sen ne kadar istersen o kadar süre örter."
+				]
+			}
+		],
+		"related": [
+			"features/video-blur",
+			"guides/how-to-blur-part-of-a-video-on-mac",
+			"use/hide-customer-data"
+		]
+	}
+}

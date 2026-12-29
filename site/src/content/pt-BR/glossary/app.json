@@ -1,0 +1,178 @@
+{
+	"srt": {
+		"title": "SRT",
+		"description": "Um SRT é um arquivo de texto puro com as legendas de um vídeo e o tempo de cada uma. O que tem dentro, como abrir e como gerar um da sua gravação.",
+		"lede": "Um arquivo SRT guarda as legendas de um vídeo em texto puro, cada uma com o momento em que entra e o momento em que sai. É um dos arquivos que [o YouTube aceita](https://support.google.com/youtube/answer/2734698?hl=en) quando você coloca legendas em um vídeo.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "O que tem dentro",
+				"body": [
+					{
+						"code": "1\n00:00:01,200 --> 00:00:03,400\nOpen Settings first.\n\n2\n00:00:03,900 --> 00:00:06,100\nThen turn on the second switch."
+					},
+					"Cada legenda tem um número, um começo, um fim e as palavras. Depois da vírgula vêm os milésimos de segundo. O nome vem do [SubRip](https://en.wikipedia.org/wiki/SubRip), um programa que copia as legendas de um DVD para um arquivo de texto."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Por que um arquivo separado",
+				"body": [
+					"Legendas que fazem parte da imagem aparecem sempre. Com um SRT, quem assiste pode desativar. E digamos que você escreveu errado o nome de um cliente. Você corrige uma linha de texto, envia o arquivinho de novo, e o vídeo fica como está."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Como gerar um no Grip",
+				"body": [
+					"Transcreva a gravação no editor e depois clique em **SRT**, no fim da aba Transcrição. Os tempos batem com o vídeo já cortado. Salve depois do último corte, porque o arquivo não muda quando você continua editando. [Este guia](guides/how-to-get-an-srt-file-from-a-recording-on-mac) mostra todos os passos."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "SRT ou VTT",
+				"body": [
+					"O [VTT](glossary/vtt) é a versão para páginas da web, com as mesmas palavras. Se o formulário de envio não diz o que quer, tente primeiro o SRT."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Como abrir um arquivo SRT?",
+				"answer": "Com qualquer editor de texto. No Mac, pode ser o app Editor de Texto. Você vai ver o texto e os tempos. Para ver as legendas no vídeo, adicione o arquivo onde o vídeo está, por exemplo no YouTube."
+			}
+		],
+		"related": [
+			"guides/how-to-get-an-srt-file-from-a-recording-on-mac",
+			"glossary/vtt",
+			"features/captions"
+		]
+	},
+	"vtt": {
+		"title": "VTT",
+		"description": "VTT, ou WebVTT, é o arquivo de legendas que as páginas da web usam. Como ele é, a diferença para um SRT e como salvar um a partir de uma gravação.",
+		"lede": "As páginas da web guardam as legendas em um arquivo VTT: texto puro, com um começo e um fim para cada linha. Quando você aperta CC em um vídeo da central de ajuda de alguém, as palavras podem vir de um desses.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Quando usar",
+				"body": [
+					"Você põe um vídeo de dois minutos em um artigo de ajuda, no seu próprio site. Uma pessoa abre no trem, sem fones de ouvido. Outra é surda. Com um VTT ao lado do vídeo, as duas podem ativar as legendas e ler o que é dito.",
+					"A página aponta para o arquivo com [uma tag `track`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/track), e o navegador faz o resto. O nome completo é WebVTT, e [quem cuida dele é o W3C](https://www.w3.org/TR/webvtt1/)."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Como gerar um no Grip",
+				"body": [
+					"Faça primeiro [a transcrição](features/captions) e depois clique em **VTT**, no fim da aba Transcrição. O arquivo tem as palavras e os tempos, e eles batem com os seus cortes. Não tem fonte nem cor nele, então é o player da sua página que decide como as legendas aparecem."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "VTT ou SRT",
+				"body": [
+					{
+						"code": "WEBVTT\n\n00:00:01.200 --> 00:00:03.400\nOpen Settings first."
+					},
+					"Isso é um arquivo VTT inteiro. Ele começa com a palavra `WEBVTT`, e tem um ponto antes dos milésimos de segundo. [Um SRT](glossary/srt) não tem uma primeira linha assim, e usa vírgula. Para a sua própria página, escolha o VTT."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Dá para só trocar o nome de .srt para .vtt?",
+				"answer": "Não dá. O navegador procura `WEBVTT` no começo e pontos nos tempos, e um arquivo renomeado não tem nenhum dos dois. No Grip, clique nos dois botões, e você tem os dois arquivos."
+			}
+		],
+		"related": [
+			"glossary/srt",
+			"features/captions",
+			"guides/how-to-add-captions-to-a-recording-on-mac"
+		]
+	},
+	"mcp-server": {
+		"title": "Servidor MCP",
+		"description": "Um servidor MCP é um programinha que dá a um agente de IA ferramentas para usar em um app. O que a sigla quer dizer, e o que dá para fazer com o do Grip.",
+		"lede": "Um servidor MCP é um programinha que dá a um agente de IA ferramentas para usar em outro app. Peça ao seu agente para tirar os “hum” de um vídeo, e ele só consegue explicar como. Dê a ele uma ferramenta para isso, e ele tira.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Para que serve, e o que a sigla quer dizer",
+				"body": [
+					"Um app precisa de um servidor MCP só, e o Claude, o ChatGPT e outros apps de agentes conseguem usar. A sigla vem de Model Context Protocol, que é [um padrão aberto](https://modelcontextprotocol.io/docs/getting-started/intro).",
+					"“Servidor” faz pensar em uma máquina em um data center. Muitos deles são programinhas no seu próprio computador, e o app do agente abre cada um quando precisa."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "O que dá para fazer com o do Grip",
+				"body": [
+					"O Grip já vem com um servidor MCP. Você adiciona ao seu agente uma vez, e [a página para agentes](agents) mostra como.",
+					"Digamos que ele acabou de mudar o seu app web. Você digita “filme o menu que você consertou”, ele [abre a página e clica por ela](features/agent-demos), e você recebe um vídeo. Também dá para entregar a ele uma gravação sua e pedir para [cortar as pausas e pôr legendas](features/agent-editing). Já para apagar uma gravação, o Grip não dá nenhuma ferramenta."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "O que o seu agente chega a ver",
+				"body": [
+					"O servidor do Grip roda no seu Mac. Mas o agente lê o que as ferramentas respondem, como a sua transcrição ou um quadro do vídeo, e o app dele envia isso para o modelo. Então, quando um agente edita, nem tudo acontece [no próprio aparelho](glossary/on-device). Se ninguém de fora pode ver aquela tela, faça os cortes você."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Preciso saber programar?",
+				"answer": "Não. Você copia uma linha, ou algumas linhas de configuração, para o app do seu agente. As do Grip estão nos Ajustes, na seção Agentes, com um botão “Copiar”."
+			}
+		],
+		"related": [
+			"agents",
+			"features/agent-editing",
+			"blog/small-models-make-the-same-video"
+		]
+	},
+	"on-device": {
+		"title": "No próprio aparelho (on-device)",
+		"description": "No próprio aparelho, ou on-device: o seu computador faz o trabalho e não envia nada para isso. O que entra aí em um gravador de tela, e o que não entra.",
+		"lede": "Se uma coisa roda no próprio aparelho, ou on-device, quem faz o trabalho é o seu computador, e nada vai para um servidor. Tem um teste fácil. Desligue o Wi-Fi e tente de novo. Se continua funcionando, é no próprio aparelho.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Por que isso importa quando você grava",
+				"body": [
+					"Uma gravação de tela tem mais coisas do que você queria mostrar. Tem o nome de um cliente na barra lateral, e no meio chegou uma mensagem da chefia. Se um app faz as legendas na nuvem, o som dessa gravação passa antes pelo computador de outra pessoa. No próprio aparelho, ele fica no seu."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "O que o Grip faz no seu Mac",
+				"body": [
+					"Gravar, editar, fazer legendas, tirar o ruído e remover o seu fundo: tudo isso roda no seu Mac. As legendas precisam de um download antes, um modelo de fala de cerca de 670 MB. Depois disso, dá para [pôr legendas em um vídeo com o Wi-Fi desligado](use/caption-with-the-wifi-off)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "O que isso não conta",
+				"body": [
+					"“No próprio aparelho” diz onde uma tarefa é feita. O mesmo app ainda pode usar a internet para outra coisa. O Grip envia estatísticas de uso até você desativar, e um link para compartilhar é um envio. Um agente que você conecta por [um servidor MCP](glossary/mcp-server) passa o que lê para o modelo dele. [Tudo o que leva o Grip a usar a internet](features/private-by-design) está em uma página só."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "A nuvem faz isso melhor?",
+				"answer": "Às vezes. Um servidor consegue rodar um modelo maior do que o seu notebook consegue. Mas ele também precisa do seu arquivo e de uma conexão."
+			}
+		],
+		"related": [
+			"features/private-by-design",
+			"use/caption-with-the-wifi-off",
+			"glossary/mcp-server"
+		]
+	}
+}

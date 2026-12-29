@@ -47,10 +47,12 @@
   import { fade } from 'svelte/transition'
   import { autoZoomLook, doc, edit } from '../../lib/doc.svelte.ts'
   import { showLook } from '../../lib/player.svelte.ts'
+  import { t } from '../../shared/i18n.ts'
   import { lookOn, sameLook } from '../../shared/project.ts'
   import { setAutoZoom } from '../../engine/zoom/index.ts'
   import { wallpaper } from '../../engine/backgrounds/index.ts'
   import Icon from '../../ui/Icon.svelte'
+  import Rich from '../../ui/Rich.svelte'
   import Select from '../../ui/Select.svelte'
 
   let naming = $state(false)
@@ -61,7 +63,7 @@
   const list = $derived(presets ?? [])
   const base = $derived(list.find((p) => p.id === doc.project?.preset))
   const edited = $derived(!!base && !!doc.project && !sameLook(base.style, doc.project.style))
-  const options = $derived([{ value: '', label: 'No preset' }, ...list.map((p) => ({ value: p.id, label: p.name }))])
+  const options = $derived([{ value: '', label: t('No preset') }, ...list.map((p) => ({ value: p.id, label: p.name }))])
 
   refresh().catch((e) => (status = reason(e))) // behind what is already shown
   $effect(() => () => showLook(null)) // leaving the tab ends a preview
@@ -116,14 +118,14 @@
     run(async () => {
       const p = await save(name.trim())
       naming = false
-      status = `Saved “${p.name}”.`
+      status = t('Saved “{name}”.', { name: p.name })
       await refresh()
     })
 
   const update = () =>
     run(async () => {
       await save(base!.name, base!.id)
-      status = `Saved the changes to “${base!.name}”.`
+      status = t('Saved the changes to “{name}”.', { name: base!.name })
       await refresh()
     })
 
@@ -138,18 +140,18 @@
   async function more(p: Preset, e: MouseEvent) {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
     const items = [
-      { id: 'default', label: 'Use for New Recordings', checked: def === p.id },
+      { id: 'default', label: t('Use for New Recordings'), checked: def === p.id },
       { separator: true },
-      { id: 'rename', label: 'Rename…' },
-      { id: 'export', label: 'Export Preset File…' },
+      { id: 'rename', label: t('Rename…') },
+      { id: 'export', label: t('Export Preset File…') },
       { separator: true },
-      { id: 'delete', label: 'Delete…' },
+      { id: 'delete', label: t('Delete…') },
     ]
     const picked = await invoke('shell:popup', items, r.left, r.bottom + 4)
     if (picked === 'default') await invoke('settings:set', { preset: def === p.id ? null : p.id })
     else if (picked === 'rename') renaming = p.id
-    else if (picked === 'export') await run(async () => (await invoke('projects:presets:export', p.id)) && (status = `Exported “${p.name}”.`))
-    else if (picked === 'delete' && confirm(`Delete the preset “${p.name}”? Projects keep their look; the preset itself can’t be brought back.`))
+    else if (picked === 'export') await run(async () => (await invoke('projects:presets:export', p.id)) && (status = t('Exported “{name}”.', { name: p.name })))
+    else if (picked === 'delete' && confirm(t('Delete the preset “{name}”? Projects keep their look; the preset itself cannot be brought back.', { name: p.name })))
       await run(async () => {
         await invoke('projects:presets:delete', p.id)
         if (def === p.id) await invoke('settings:set', { preset: null })
@@ -161,14 +163,14 @@
     run(async () => {
       const p = (await invoke('projects:presets:import')) as Preset | null // the main process shows the open panel
       if (!p) return
-      status = `Imported “${p.name}”.`
+      status = t('Imported “{name}”.', { name: p.name })
       await refresh()
     })
 
   /** The background, in words: what tells looks apart besides the picture. */
   function describe(s: Style) {
     const b = s.background
-    return b.kind === 'wallpaper' ? `Wallpaper, ${wallpaper(b.id).name}` : b.kind === 'color' ? `Color, ${b.color.toUpperCase()}` : b.kind === 'gradient' ? 'Gradient' : 'Image'
+    return b.kind === 'wallpaper' ? t('Wallpaper, {name}', { name: wallpaper(b.id).name }) : b.kind === 'color' ? t('Color, {hex}', { hex: b.color.toUpperCase() }) : b.kind === 'gradient' ? t('Gradient') : t('Image')
   }
 
   const focus = (node: HTMLInputElement) => {
@@ -179,23 +181,23 @@
 
 <div class="presets">
   <div class="head">
-    <h2>Presets</h2>
-    {#if !naming}<button class="btn" disabled={busy} onclick={() => (naming = true)}><Icon name="plus" size={14} />Save current look</button>{/if}
+    <h2>{t('Presets')}</h2>
+    {#if !naming}<button class="btn" disabled={busy} onclick={() => (naming = true)}><Icon name="plus" size={14} />{t('Save current look')}</button>{/if}
   </div>
   {#if naming}
     <form class="naming" onsubmit={(e) => (e.preventDefault(), saveNew(new FormData(e.currentTarget).get('name') as string))}>
-      <input name="name" placeholder="Preset name" aria-label="Preset name" maxlength="100" {@attach focus} onkeydown={(e) => e.key === 'Escape' && (naming = false)} />
-      <button class="btn primary" disabled={busy}>Save</button>
+      <input name="name" placeholder={t('Preset name')} aria-label={t('Preset name')} maxlength="100" {@attach focus} onkeydown={(e) => e.key === 'Escape' && (naming = false)} />
+      <button class="btn primary" disabled={busy}>{t('Save')}</button>
     </form>
   {/if}
 
   <div class="list">
     {#if base && edited}
       <div class="edited">
-        <p><span class="dot"></span>You changed <b>{base.name}</b> in this project.</p>
+        <p><span class="dot"></span><Rich text={t('You changed <name>{name}</name> in this project.', { name: base.name })}>{#snippet name(text)}<b>{text}</b>{/snippet}</Rich></p>
         <div class="buttons">
-          <button class="btn primary" disabled={busy} onclick={update}>Update “{base.name}”</button>
-          <button class="btn" disabled={busy} onclick={() => apply(base!)}>Revert</button>
+          <button class="btn primary" disabled={busy} onclick={update}>{t('Update “{name}”', { name: base.name })}</button>
+          <button class="btn" disabled={busy} onclick={() => apply(base!)}>{t('Revert')}</button>
         </div>
       </div>
     {/if}
@@ -207,7 +209,7 @@
           <input
             class="rename"
             value={p.name}
-            aria-label="Preset name"
+            aria-label={t('Preset name')}
             maxlength="100"
             {@attach focus}
             onblur={(e) => rename(p, e.currentTarget.value)}
@@ -221,22 +223,22 @@
             <span class="thumb">{#if thumb}<img src={thumb} alt="" decoding="sync" in:fade={{ duration: 150 }} />{/if}</span>
             <span class="text">
               <b>{p.name}</b>
-              <small>{#if p === base}{#if edited}<span class="dot"></span>In use, edited{:else}In use{/if}{:else}{describe(p.style)}{/if}</small>
-              {#if def === p.id}<small><span class="rec"></span>New recordings</small>{/if}
+              <small>{#if p === base}{#if edited}<span class="dot"></span>{t('In use, edited')}{:else}{t('In use')}{/if}{:else}{describe(p.style)}{/if}</small>
+              {#if def === p.id}<small><span class="rec"></span>{t('New recordings')}</small>{/if}
             </span>
           </button>
         {/if}
-        <button class="icon-btn more" aria-label="More for {p.name}" onclick={(e) => more(p, e)}><Icon name="more" size={16} /></button>
+        <button class="icon-btn more" aria-label={t('More for {name}', { name: p.name })} onclick={(e) => more(p, e)}><Icon name="more" size={16} /></button>
       </div>
     {:else}
-      {#if presets}<p class="empty">No presets yet. Save this project’s look to apply it to any recording in one click.</p>{/if}
+      {#if presets}<p class="empty">{t('No presets yet. Save this project’s look to apply it to any recording in one click.')}</p>{/if}
     {/each}
     {#if status}<p class="status" role="status">{status}</p>{/if}
   </div>
 
   <div class="foot">
-    <Select label="New recordings" value={def ?? ''} {options} onchange={(v) => invoke('settings:set', { preset: v || null })} />
-    <button class="link" disabled={busy} onclick={importOne}>Import preset file…</button>
+    <Select label={t('New recordings')} value={def ?? ''} {options} onchange={(v) => invoke('settings:set', { preset: v || null })} />
+    <button class="link" disabled={busy} onclick={importOne}>{t('Import preset file…')}</button>
   </div>
 </div>
 
@@ -244,7 +246,7 @@
   /* The tab's own title bar and edges: it fills the inspector panel (Inspector.svelte gives it a bare
      content box, 16 px in from each side). */
   .presets { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0 -16px; }
-  .head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 10px 12px 4px 16px; } /* the title where the other tabs have theirs */
+  .head { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 10px 12px 4px 16px; } /* the title where the other tabs have theirs */
   h2 { margin: 0; font-size: 13px; font-weight: 600; }
   .naming { flex: none; display: flex; gap: 6px; padding: 2px 12px 8px 16px; }
   .naming input, .rename {
@@ -258,7 +260,7 @@
   .edited p { margin: 0; font-size: 12px; color: var(--fg-secondary); }
   .edited .dot { display: inline-block; margin-right: 6px; vertical-align: middle; }
   .edited b { color: var(--fg-default); font-weight: 500; }
-  .buttons { display: flex; gap: 6px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 6px; }
   .dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--warm); }
   .rec { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--record); }
 
@@ -276,7 +278,7 @@
   .row.on:is(:hover, :focus-within) .thumb { box-shadow: 0 0 0 2px var(--surface-hover), 0 0 0 3.5px var(--brand); }
   .text { display: grid; gap: 3px; min-width: 0; }
   .text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
-  .text small { display: flex; align-items: center; gap: 5px; overflow: hidden; white-space: nowrap; font-size: 11.5px; color: var(--fg-secondary); }
+  .text small { display: flex; align-items: center; gap: 5px; font-size: 11.5px; line-height: 1.3; color: var(--fg-secondary); }
   .more { margin-right: 6px; opacity: 0; }
   .row:is(:hover, :focus-within) .more, .more:focus-visible { opacity: 1; }
 

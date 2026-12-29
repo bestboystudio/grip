@@ -1,0 +1,332 @@
+{
+	"one-shortcut": {
+		"title": "Jeden skrót do zrzutów ekranu i nagrań",
+		"description": "Zamień skrót do zrzutów ekranu na Macu na taki, który też nagrywa. Naciśnij go, zaznacz obszar, a potem ⌘C kopiuje zrzut albo ↩︎ nagrywa wideo.",
+		"lede": "Błąd jest na ekranie jakąś sekundę. Ta sekunda mija Ci na przypominaniu sobie, która aplikacja robi zrzuty, a która nagrywa. W Gripie jest jeden skrót i może to być `⇧⌘5`, które Twoje palce już znają. Ekran zamiera, zaznaczasz błąd i dopiero wtedy decydujesz: `⌘C` kopiuje zrzut, `↩︎` nagrywa wideo.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "take",
+			"alt": "Lista klientów na zamrożonym ekranie. Ktoś zaznacza obszar, rysuje strzałkę do Payment failed, zasłania pikselami jeden e-mail i kopiuje zrzut. Potem nagrywa ten sam obszar i zakreśla Payment failed na czerwono, a na koniec pojawia się karta z przyciskami Copy, GIF, Link i Edit.",
+			"caption": "Najpierw zrzut, potem wideo tego samego miejsca, a skrót jeden."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Co nacisnąć",
+				"body": [
+					{
+						"steps": [
+							"Włącz w Ustawieniach **Nagrywaj skrótem `⇧⌘5`** albo ustaw tam własne klawisze.",
+							"Naciśnij skrót, gdy masz na ekranie to, co chcesz pokazać.",
+							"Zaznacz fragment, o który Ci chodzi.",
+							"Naciśnij `⌘C`, żeby skopiować zrzut, albo `↩︎`, żeby nagrywać.",
+							"Nagranie zatrzymasz tym samym skrótem."
+						]
+					},
+					{
+						"list": [
+							"**Ostatni obszar nadal tam jest.** Ma kontur i podpis „Ostatni obszar”. Kliknij go, a znów będzie zaznaczony.",
+							"**Otwiera się tak jak ostatnio.** Jeśli poprzednio było to okno, zaczyna od okien. Pod przyciskiem źródła na pasku narzędzi są też obszary, ekrany oraz [iPhone albo iPad podłączony kablem](features/record-iphone).",
+							"**Do wideo naciśnij `↩︎`, zanim zaczniesz rysować.** Gdy wybierzesz narzędzie do rysowania, robi się z tego zrzut, a `↩︎` go kopiuje.",
+							"**`Esc` zamyka nakładkę** i nic się nie zapisuje."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Komu się przyda",
+				"body": [
+					{
+						"list": [
+							"[**Programiści**](for/developers). Wyskakuje toast ze stack trace’em i zaraz zniknie. Naciskasz skrót i toast zamiera razem z ekranem. Zaznaczysz go, kiedy zechcesz.",
+							"[**Kodujący z agentami**](for/agents). Piąta runda z tą samą zepsutą kartą. Kontur ostatniego obszaru czeka tam, gdzie był, więc wystarczy jedno kliknięcie, `⌘C` i wklejenie na czat.",
+							"[**Obsługa klienta**](for/support). Miał być zrzut okna drukowania. Ale widzisz, że kłopot zaczyna się dopiero po kliknięciu. Obszar już masz, więc naciskasz `↩︎` i pokazujesz samo kliknięcie.",
+							"[**Testerzy**](for/qa). Lista rozwijana zamyka się, gdy tylko klikniesz gdzie indziej. Otwórz ją, najedź na zły wiersz i naciśnij skrót. Lista jest na zrzucie, a ten wiersz nadal jest podświetlony."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Jak to działa od środka",
+				"body": [
+					"Grip czeka na pasku menu z gotową nakładką, po jednej na każdy ekran. Dlatego pokazuje ją 8 ms po naciśnięciu skrótu. Zamrożony obraz dochodzi chwilę później, bo macOS potrzebuje około 100 ms, żeby oddać cały ekran. Gdy nakładka czekała na ten obraz, każde otwarcie trwało 200 ms.",
+					"W tej pierwszej chwili mysz przechodzi przez nakładkę na wylot, a klawiatura działa po staremu. Aplikacja pod spodem nawet nie wie, że coś się nad nią otworzyło. Dlatego rozwinięte menu się nie zamyka i jest na zrzucie.",
+					"Ostatni obszar wraca tylko jako kontur. Między nagraniami okna zmieniają miejsce. Gdyby obszar wracał od razu zaznaczony, jedno szybkie `↩︎` nagrałoby nie to, co trzeba.",
+					"`⇧⌘5` należy do macOS. Przełącznik w Ustawieniach wyłącza skrót Maca, dopóki Grip działa, i nie potrzebuje do tego żadnego uprawnienia. Zamknij Gripa albo wybierz inne klawisze, a skrót Maca wróci. Jeśli wolisz nacisnąć te klawisze w polu skrótu, najpierw włącz „System & App Protection Override” (przed macOS 27 „Dostępność”, przed 27.3 „Sterowanie urządzeniami i dostęp do danych”). Bez tego pole nie słyszy klawiszy, które macOS trzyma dla siebie.",
+					"Domyślnego skrótu nie ma, bo każdy ma pod ręką inne klawisze. Swój wybierasz na samym początku. Krótki, taki jak `⌘4`, też może być, ale wtedy nie dostanie go żadna inna aplikacja. Grip powie Ci o tym, gdy go wybierzesz."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Czy inne skróty Maca do zrzutów nadal działają?",
+				"answer": "Tak. Grip bierze tylko te klawisze, które mu dasz, więc `⇧⌘3` i `⇧⌘4` zostają przy macOS. [Tu przeczytasz, jak je zmienić](guides/how-to-change-screenshot-shortcuts-on-mac)."
+			},
+			{
+				"question": "Czy pasek narzędzi Maca nie robi już jednego i drugiego?",
+				"answer": "Ten spod `⇧⌘5` robi zrzuty i nagrywa, zgadza się. [Ta strona](vs/macos-screenshot) stawia oba obok siebie, więc sprawdzisz, czy przesiadka jest Ci potrzebna."
+			},
+			{
+				"question": "A jeśli mam dwa ekrany?",
+				"answer": "Zamierają oba, a pasek narzędzi idzie za kursorem na ten, na którym pracujesz."
+			},
+			{
+				"question": "Ile to kosztuje i czego potrzebuję?",
+				"answer": "Nic, do pracy też, i nie zakładasz konta. Potrzebujesz Maca z Apple silicon i macOS 15 lub nowszego."
+			}
+		],
+		"related": ["guides/how-to-change-screenshot-shortcuts-on-mac", "guides/mac-screenshot-shortcuts", "use/show-your-agent"],
+		"audiences": ["developers", "agents", "support", "qa"]
+	},
+	"exact-area": {
+		"title": "Zaznacz obszar co do piksela",
+		"description": "Zrzut ekranu o dokładnych wymiarach na Macu. Wpisz rozmiar, zablokuj proporcje, a przy zaznaczaniu niebieskie linie pokażą każdy odstęp w pikselach.",
+		"lede": "44 piksele odstępu z prawej, 26 na dole. Widać, że coś jest nierówno, więc kadrujesz jeszcze raz i teraz jest nierówno w drugą stronę. W Gripie ciągniesz za krawędź, a piksele liczą niebieskie linie. Przytrzymaj `⇧` na rogu, a oba odstępy wyjdą takie same.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "exact-area",
+			"alt": "Ktoś zaznacza obszar wokół okna i wypycha go za krawędź ekranu, a ekran się cofa, żeby zrobić miejsce. Lupa pokazuje róg okna i niebieskie linie z odstępami 44 i 26 pikseli. Z przytrzymanym klawiszem Shift obie linie pokazują tę samą liczbę.",
+			"caption": "44 i 26. Potem dochodzi `⇧` i jest równo."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Jak trafić co do piksela",
+				"body": [
+					{
+						"steps": [
+							"Naciśnij swój skrót i zaznacz z grubsza to, o co Ci chodzi.",
+							"Złap za róg i odczytaj obie liczby.",
+							"Przytrzymaj `⇧`, żeby je wyrównać, i ciągnij dalej, aż odstęp będzie taki, jak chcesz.",
+							"Przytrzymaj `Z`, gdy chcesz widzieć pojedyncze piksele.",
+							"Naciśnij `⌘C`."
+						]
+					},
+					{
+						"list": [
+							"**Rozmiar możesz wpisać.** Pod obszarem są dwa pola. W pierwsze wpisz 1200 i naciśnij `↩︎`.",
+							"**Kształt możesz zablokować.** Obok rozmiaru wybierz 16:9, 4:3, 1:1 albo 9:16. Następny obszar też będzie go miał.",
+							"**Okno też zmieni rozmiar.** Wybierz Okno jako źródło, a potem kształt na karcie. Przy 16:9 Grip da oknu 1920 na 1080 punktów albo kolejny popularny rozmiar, który mieści się na Twoim ekranie.",
+							"**Okno przy krawędzi może dostać margines.** Dociśnij obszar do krawędzi ekranu i przytrzymaj tam pół sekundy. Ekran się cofnie, a za krawędzią będzie dalszy ciąg tapety."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Komu się przyda",
+				"body": [
+					{
+						"list": [
+							"[**Projektanci**](for/designers). Zawartość karty ucieka w bok, a Ty chcesz wiedzieć, o ile. Ustaw róg obszaru w środku karty, tuż przy jej rogu. Linie dochodzą do tekstu i mówią 44 i 26, a komentarz masz gotowy.",
+							"[**Autorzy dokumentacji**](for/docs-writers). W rozdziale 4 jest jedenaście zrzutów i każdy ma być szeroki jak kolumna. 1200 wpisujesz raz. Przy pozostałych dziesięciu klikasz ostatni obszar.",
+							"[**Testerzy**](for/qa). To obramowanie ma jeden piksel czy dwa? Przytrzymaj nad nim `Z` i policz, zanim zgłosisz błąd.",
+							"[**Solo founderzy**](for/founders). Aplikacja stoi przy samej krawędzi ekranu, a obrazek na premierę potrzebuje oddechu. Dociśnij obszar do tej krawędzi, a okno dostanie margines, którego nigdy nie miało.",
+							"[**Programiści**](for/developers). Do README potrzebujesz jednego okna. Wybierz Okno, naciśnij `⌘C`, a wyjdzie samo, z przezroczystymi rogami. Czatu, który stoi za nim, na zrzucie nie będzie."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Jak to działa od środka",
+				"body": [
+					"Gdy ekran zamiera, Grip przegląda obraz i zaznacza każde miejsce, w którym jeden piksel wyraźnie różni się od następnego. Tam zatrzymują się niebieskie linie. W miękkim cieniu różnice między pikselami są na to za małe, więc linia przechodzi przez cień i staje dopiero na karcie, która go rzuca.",
+					"Linie widać tylko po tych stronach, które ciągniesz. Cztery naraz to już bałagan. Nic się też samo nie przykleja, bo obszar, który sam skacze do krawędzi, walczy z Twoją ręką. A gdy chcesz pomocy, masz `⇧`.",
+					"Lupa spod `Z` powiększa wszystko sześć razy, a kursor zostaje na pikselu, w który celujesz. Na początku pokazywała się sama, gdy tylko ręka zwalniała. Zasłaniała akurat to, co trzeba było zaznaczyć, więc teraz czeka na klawisz.",
+					"Dodatkowe miejsce za krawędzią ekranu to Twoja własna tapeta, odbita jak w lustrze, żeby nie było widać łączenia. Okno, które wychodzi poza ekran, zostaje tam ucięte. To miejsce jest też tylko dla zrzutów. Nagranie kończy się na krawędzi ekranu, a margines wokół niego dodasz później, w edytorze.",
+					"Wpisany rozmiar nie jest zablokowany. Pociągnij potem za uchwyt, a liczba się zmieni. Żeby przesunąć obszar i zachować rozmiar, złap go w środku."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "To prawdziwe piksele czy punkty?",
+				"answer": "Prawdziwe piksele. Na ekranie Retina na jeden punkt przypadają dwa, więc odstęp 24 to w Twoim CSS-ie 12."
+			},
+			{
+				"question": "Czy mogę tylko coś zmierzyć i nie robić zrzutu?",
+				"answer": "Tak. Zaznacz, odczytaj liczbę, naciśnij `Esc`. [Ten poradnik](guides/how-to-measure-pixels-on-a-mac-screen) pokazuje to krok po kroku."
+			},
+			{
+				"question": "Czy mogę nagrać wideo w dokładnym rozmiarze?",
+				"answer": "Tak. Zamiast `⌘C` naciśnij `↩︎`. Obszar musi mieścić się na ekranie i nie może wystawać za krawędź."
+			},
+			{
+				"question": "Na jakich Macach to działa?",
+				"answer": "Na tych z Apple silicon i macOS 15 lub nowszym. Za darmo i bez konta."
+			}
+		],
+		"related": ["guides/how-to-measure-pixels-on-a-mac-screen", "use/docs-screenshots", "use/prove-a-layout-gap"],
+		"audiences": ["designers", "docs-writers", "qa", "founders", "developers"]
+	},
+	"screenshot-editor": {
+		"title": "Dodaj tło do zrzutu ekranu, zanim go wrzucisz",
+		"description": "Podłóż pod zrzut ekranu na Macu tapetę albo gradient, zaokrąglij rogi, dodaj cień i skopiuj ładny obrazek, gotowy do wrzucenia.",
+		"lede": "Twoja aplikacja jest biała. Feed też jest biały. Wrzucasz zrzut i nikt nie wie, gdzie kończy się strona, a zaczyna aplikacja. Po zrobieniu zrzutu kliknij „Edytuj” na karcie, wybierz tapetę i zaokrąglij rogi. `⌘C` skopiuje go z powrotem, co do piksela taki, jaki był.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "screenshot-background",
+			"alt": "Zrzut kalendarza z widokiem tygodnia otwarty w edytorze Gripa. Kursor jedzie po tapetach, a każda pokazuje się za zrzutem, aż kliknięcie wybiera jedną. Potem rogi się zaokrąglają, dochodzi cień, a kursor staje na Copy.",
+			"caption": "Najedź na tapetę, żeby ją przymierzyć. Kliknij, żeby została."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Jak to zrobić",
+				"body": [
+					{
+						"steps": [
+							"Zrób zrzut swoim skrótem i `⌘C`.",
+							"Kliknij **Edytuj** na karcie w rogu.",
+							"Otwórz Tło, potem Tapeta, i przejedź kursorem po kafelkach.",
+							"Kliknij tę, która Ci się podoba, a potem przesuń suwaki Zaokrąglenie i Cień.",
+							"Naciśnij `⌘C`, żeby skopiować, albo `⌘S`, żeby zapisać na biurku."
+						]
+					},
+					{
+						"list": [
+							"**Stary zrzut też się nada.** Upuść PNG na ikonę Gripa na pasku menu albo w Docku.",
+							"**Wybierz kształt pod feed.** 16:9, 4:5, 1:1, 9:16 albo własne liczby. Auto i 16:9 pokazują szeroki zrzut w całości, z tapetą wokół. W 4:5, 1:1 i 9:16 zrzut wypełnia całą wysokość, a boki zostają poza kadrem. Jeśli ma się tam zmieścić cały, kliknij „Kadruj”, wybierz kształt, a potem „Zmieść”. Wyjdzie wtedy mniejszy.",
+							"**Wygląd zapiszesz jako preset.** Następny zrzut dostanie go jednym kliknięciem.",
+							"**Rysunki nadal da się ruszyć.** Strzałka sprzed kopiowania otwiera się tu jako strzałka. Wygnij ją albo przeciągnij prostokąt gdzie indziej."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Komu się przyda",
+				"body": [
+					{
+						"list": [
+							"[**Solo founderzy**](for/founders). Post o premierze jest napisany i wychodzi za minutę, a obrazek to gołe okno. Dodajesz tapetę i cień, kopiujesz i publikujesz.",
+							"[**Projektanci**](for/designers). Ktoś wysyła Ci PNG z nową stroną rejestracji. Upuszczasz go na Gripa, przejeżdżasz kursorem po dziesięciu tapetach, a obrazek zmienia się pod ręką. Dopóki nie klikniesz, nic nie jest wybrane.",
+							"[**Programiści**](for/developers). Obrazek do README gotowy i dopiero teraz widać, że strzałka zasłania numer wersji. Przesuwasz strzałkę i kopiujesz jeszcze raz. Nie musisz znów doprowadzać aplikacji do tego samego stanu.",
+							"[**Twórcy wideo**](for/creators). Feed chce 4:5, a zrzut jest szeroki jak Twój ekran. Kliknij „Kadruj”, wybierz 4:5 i „Wypełnij”, a potem przeciągnij kadr na to, co ma być widać."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Jak to działa od środka",
+				"body": [
+					"Zrzut otwiera się w tym samym edytorze co wideo, jako wideo, które nigdy się nie rusza. Osi czasu nie ma, a z zakładek zostają dwie: Presety i Tło. Tapetę pod zrzut podkłada ten sam kod, który podkłada ją pod nagranie, więc post i film o premierze mogą do siebie pasować.",
+					"Jest [166 tapet](wallpapers) i żadna nie jest plikiem z obrazkiem. Każdą rysuje układ graficzny Twojego Maca, w takim rozmiarze, jakiego trzeba, więc za całym ekranem 5K jest tak samo ostra jak za malutkim oknem. Możesz też wybrać gradient, jeden kolor albo własny obrazek.",
+					"Grip nie zmniejsza zrzutu, żeby go zmieścić. To obrazek rośnie wokół niego, a końcowy rozmiar widać nad podglądem. Limit jest jeden: 8000 pikseli na dłuższym boku. Gdy ogromny ekran dostanie duży margines i przekroczy tę granicę, zmniejszy się cały obrazek.",
+					"Gdy wybierasz tapetę, a marginesu nie ma, Grip go doda, bo inaczej tapety nie byłoby widać. Jedno cofnięcie zdejmuje jedno i drugie.",
+					"Kliknij jutro „Edytuj” przy tym samym zrzucie, a otworzy się ten sam projekt ze wszystkimi zmianami. Gdyby każde kliknięcie tworzyło nowy, zmiany wyglądałyby na zgubione.",
+					"Edytor otwiera zrzuty w PNG i w PNG je zapisuje, w niczym innym. Linku do zrzutu też nie zrobisz: kopiujesz go albo zapisujesz."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Czy mogę otworzyć JPEG-a?",
+				"answer": "Nie, tylko PNG. Otwórz JPEG-a w Podglądzie, wyeksportuj jako PNG i upuść na Gripa."
+			},
+			{
+				"question": "Gdzie jest potem ten obrazek?",
+				"answer": "Jako projekt w folderze Grip w Filmach, na Twoim Macu. Znajdziesz go też na pasku menu, pod „Ostatnie”."
+			},
+			{
+				"question": "Czy Grip dodaje do obrazka swoje logo?",
+				"answer": "Nie. Znaku wodnego nie ma, a Grip jest darmowy, do pracy też."
+			},
+			{
+				"question": "Czy mogę włożyć zrzut w ramkę laptopa?",
+				"answer": "Tak. W tej samej zakładce masz MacBooka, iPhone’a i iPada. Więcej jest na stronie [Ramki urządzeń](features/device-frames)."
+			},
+			{
+				"question": "Na czym to działa?",
+				"answer": "Na Macu z Apple silicon i macOS 15 lub nowszym."
+			}
+		],
+		"related": ["guides/how-to-add-a-background-to-a-screenshot-on-mac", "use/post-your-progress", "guides/mac-screenshot-apps"],
+		"audiences": ["founders", "designers", "developers", "creators"]
+	},
+	"result-card": {
+		"title": "Karta po każdym nagraniu: kopiuj, GIF, link, edytuj",
+		"description": "Skopiuj nagranie ekranu na Macu do schowka albo zrób z niego GIF-a lub link, prosto z małej karty. Starsze zrzuty i nagrania czekają na pasku menu.",
+		"lede": "Zatrzymujesz nagranie w Gripie i żaden edytor się nie otwiera. W rogu pojawia się mała karta z czterema przyciskami: Kopiuj, GIF, Link i Edytuj. Kliknij „Kopiuj”, wklej wideo tam, gdzie trzeba, i po sprawie. Jeśli nie ruszysz karty, zniknie po 4 sekundach. Nagranie czeka na pasku menu, pod „Ostatnie”.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "take",
+			"alt": "Po skopiowaniu zrzutu karta w rogu mówi Copied to clipboard i ma przycisk Save to Desktop. Potem ktoś nagrywa to samo miejsce, a druga karta pokazuje 7-sekundowe nagranie z przyciskami Copy, GIF, Link i Edit na obrazku.",
+			"caption": "Jedna karta po zrzucie, druga po nagraniu."
+		},
+		"sections": [
+			{
+				"id": "how",
+				"title": "Jak używać karty",
+				"body": [
+					{
+						"steps": [
+							"Naciśnij swój skrót, żeby zatrzymać nagranie.",
+							"Najedź myszą na kartę. Na obrazku pokażą się przyciski.",
+							"Kliknij **Kopiuj**, **GIF** albo **Link**.",
+							"Poczekaj na ptaszka i wklej."
+						]
+					},
+					{
+						"list": [
+							"**Zrzut jest już skopiowany.** Zrobiło to `⌘C`. Na jego karcie jest „Zapisz na biurku” oraz „Edytuj”, gdy chcesz [dodać tło](features/screenshot-editor).",
+							"**Podgląd to plik.** Przeciągnij go do innej aplikacji i upuść. Przy nagraniu kliknij najpierw „Kopiuj” albo „GIF”, bo wcześniej pliku jeszcze nie ma.",
+							"**Karta zostaje, dopóki masz na niej mysz,** i dopóki coś robi. Jeśli zamkniesz ją wcześniej, Grip dokończy i da Ci znać, gdy wideo będzie w schowku.",
+							"**Karta już zniknęła?** Kliknij Gripa na pasku menu prawym przyciskiem i otwórz „Ostatnie”. Kliknij nagranie, a jego karta wróci."
+						]
+					}
+				]
+			},
+			{
+				"id": "helps",
+				"title": "Komu się przyda",
+				"body": [
+					{
+						"list": [
+							"[**Obsługa klienta**](for/support). Klient nadal jest na czacie i nadal nie może znaleźć eksportu. Nagrywasz to raz, klikasz „Kopiuj” i wklejasz MP4 poniżej 20 MB, zanim znów coś napisze.",
+							"[**Programiści**](for/developers). W zgłoszeniu musi być widać to migotanie, a GIF odtwarza się od razu na stronie. Klikasz „GIF” i wklejasz plik poniżej 10 MB, bez konwertera po drodze.",
+							"[**Zespoły zdalne**](for/remote-teams). Wysyłanie potrwa jeszcze minutę, a link już masz w schowku. Wiadomość wysyłasz teraz, póki pamiętasz, o co w niej chodziło.",
+							"[**Testerzy**](for/qa). „Masz jeszcze to wczorajsze?” Otwierasz „Ostatnie” i patrzysz pod „Wczoraj”. To trzecia miniatura, ta z rozjechanym nagłówkiem.",
+							"[**Kodujący z agentami**](for/agents). Agent chce pliku, a Ty masz obrazek w schowku. Przeciągasz podgląd z karty do okna agenta. Biurko zostaje tak puste, jak było."
+						]
+					}
+				]
+			},
+			{
+				"id": "inside",
+				"title": "Jak to działa od środka",
+				"body": [
+					"Każdy przycisk ma jedno ustawienie i wybraliśmy je za Ciebie. „Kopiuj” robi MP4 w 1080p, które musi [zmieścić się w 20 MB](features/file-size). Nagranie na dwie i pół minuty jeszcze się w tym rozmiarze mieści. Przy dłuższych obraz robi się mniejszy, a gdzieś za jedenastą minutą Grip mówi, że nagranie jest za długie.",
+					"[GIF](features/gif-export) ma 720p i 15 klatek na sekundę. Jeśli wyjdzie większy niż 10 MB, Grip zmniejsza obraz i próbuje jeszcze raz. Jeśli wolisz ustawić to po swojemu, od tego jest „Edytuj”.",
+					"Gdy klikasz „Link”, Grip najpierw robi wideo, a potem prosi o adres, zanim cokolwiek wyśle. Dzięki temu wklejasz link, gdy plik jeszcze się wysyła. Udostępnianie dłuży się wtedy, gdy trzeba siedzieć i patrzeć na pasek postępu.",
+					"Kiedyś karta zostawała, dopóki ktoś jej nie zamknął. Po każdym nagraniu zasłaniała kawałek roboty, więc teraz znika sama.",
+					"„Ostatnie” to sto ostatnich zrzutów i nagrań oraz Twoje projekty, pod datami, które znasz z Findera. Pierwsza wersja trzymała ich pięć i po południu nie było już śladu po porannych nagraniach. Gdy zrzut wypada z listy, Grip usuwa swoją kopię. Te zapisane na biurku zostają, tak samo jak wszystkie nagrania."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Co właściwie wklejam, wideo czy obrazek?",
+				"answer": "Wideo. „Kopiuj” wrzuca do schowka prawdziwy plik MP4, więc wklejasz go na czat albo do maila jak każdy inny plik."
+			},
+			{
+				"question": "Gdzie są moje nagrania?",
+				"answer": "W folderze Grip w Filmach, na Twoim Macu. Grip ich nie usuwa, więc te niepotrzebne wyrzucasz Ty."
+			},
+			{
+				"question": "Czy potrzebuję konta?",
+				"answer": "Tylko do linku. Logujesz się raz, a ci, którzy oglądają, nie muszą wcale. Linki działają 90 dni, a limity są opisane [na tej stronie](features/share-links)."
+			},
+			{
+				"question": "Na czym to działa?",
+				"answer": "Na Macu z Apple silicon i macOS 15 lub nowszym. Za darmo, do pracy też."
+			}
+		],
+		"related": ["use/answer-a-ticket", "guides/slack-video-size", "guides/how-to-change-where-screenshots-save-on-mac"],
+		"audiences": ["support", "developers", "remote-teams", "qa", "agents"]
+	}
+}

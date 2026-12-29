@@ -1,0 +1,343 @@
+{
+	"how-we-drew-an-arrow": {
+		"title": "How we drew an arrow, and then drew it again",
+		"description": "An arrow on a screenshot, in five versions: how it bends, why the thin one got lost, and the numbers behind the one Grip draws now, with the code.",
+		"lede": "You send a screenshot of a whole calendar with one arrow on it, and the reply is “which one do you mean?” The arrow was there. It was thin, and a calendar is a lot of boxes. We shipped that arrow in November. It was our third. The one in Grip today is the fifth.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "arrow",
+			"alt": "A week calendar with two arrows drawn on it, a short straight red one at the Design review event and a long curved blue one at Launch day. Both have a solid head and a line that gets wider toward it.",
+			"caption": "The fourth arrow. The fifth gives long ones like the blue one a bigger head."
+		},
+		"sections": [
+			{
+				"id": "first",
+				"title": "A line with a triangle on it",
+				"body": [
+					"The first arrow came with version 0.3, on October 6. It was a line 4 points wide with a solid triangle on the end. (A point is the unit macOS measures a screen in. On a Retina display it’s two pixels.) We painted the line, then we painted the triangle, and each of them cast a soft shadow. So the head dropped a shadow on its own line.",
+					"That one lasted a day. The next morning’s version was a single shape, with a thin tail that got wider up to the head. One shape casts one shadow. It could only go straight, though, and it stayed that way for seven weeks."
+				]
+			},
+			{
+				"id": "bend",
+				"title": "Making it bend",
+				"body": [
+					"A straight arrow to the button in the corner runs right over the text beside it. On November 28 we made arrows that go around.",
+					"The first try had one handle, in the middle. You pulled it, and the arrow became a piece of a circle. That gets you one bend. Within half an hour it had points instead: the arrow goes through as many as you give it, and between every two there’s a dot you can drag to add another.",
+					"The line through those points is a chain of cubic Bézier curves, the kind with handles that you know from drawing apps. At each point, the handle runs in the same direction as a line from the point before to the point after. That way the two curves that meet there agree on where they’re going. The handle is as long as that line, times 1.25, divided by 6. Leave out the 1.25 and you have a textbook curve called Catmull-Rom. Ours is a little fuller.",
+					"The head needs some care on a curve. You can’t aim it from the tail to the tip, because the line arrives from somewhere else. So put a circle around the tip, with the length of the head as its radius. The head starts where the line crosses that circle, and it points from there to the tip.",
+					"At first a selected arrow showed all those dots all the time, and they crowded it. Now the ones that add a point show only while the pointer is on the arrow."
+				]
+			},
+			{
+				"id": "thin",
+				"title": "The thin one",
+				"body": [
+					"That same evening we changed the look as well. We tried a head that grew with the arrow, a tenth of its length. Fourteen minutes later that was out, and we had one even line with an open V on the end, the way you’d draw it with a pen. Two minutes after that we made the V bigger, because it looked weak at the tip of a long arrow on a full screenshot.",
+					{
+						"media": "arrow-before",
+						"alt": "The same week calendar with the same two arrows, drawn as even thin lines with an open V for a head. They are harder to find among the colored events.",
+						"caption": "The third arrow, on the same calendar."
+					},
+					"The release notes for 0.48 said “Cleaner arrows.” They were clean. On December 13 we opened the drawing code again and wrote down why: a line of one width with an open V looked weak on a full screenshot. It was the same complaint as 15 days before, and a bigger V hadn’t fixed it."
+				]
+			},
+			{
+				"id": "back",
+				"title": "The back of the head",
+				"body": [
+					"So we went back to one filled shape. The tail is round and 2.4 points wide, and the line grows to 8 points where it meets the head. The head is 24 points long, almost as wide, and its corners are rounded. That’s the arrow from day two at nearly twice the weight.",
+					"Then there was the back edge of the head, the part you never think about. Cut straight across, it looked blunt. We pulled the two corners back toward the tail by a fifth of the head’s length, and that was too much. We settled on an eighth.",
+					"It went out as 0.59 that evening. We replaced it about three hours later."
+				]
+			},
+			{
+				"id": "length",
+				"title": "Short arrows and long arrows",
+				"body": [
+					"Every arrow in 0.59 had the same head, and on a long arrow that looked odd. You’d think you could scale the whole thing up. But when the line grew as fast as the head did, it looked fat. And a bigger head wants its corners pulled back further.",
+					"So each part grows at its own speed. Every time the arrow doubles in length, from 80 points up to 640, the head gets 6 points longer and the line gets 1 point wider.",
+					{
+						"table": {
+							"head": ["Arrow length", "Line at the head", "Head length", "Corners pulled back"],
+							"rows": [
+								["80 points", "8", "24", "an eighth of the head"],
+								["160 points", "9", "30", "0.15 of the head"],
+								["320 points", "10", "36", "0.175 of the head"],
+								["640 points and up", "11", "42", "a fifth of the head"]
+							]
+						}
+					},
+					"The last row has the same fifth that was too much on the small head. An arrow under 80 points shrinks as a whole.",
+					"And a head that grows with its arrow is the idea we threw out in November, after 14 minutes."
+				]
+			},
+			{
+				"id": "shape",
+				"title": "The shape, to take with you",
+				"body": [
+					"These are the numbers, with `len` as the length of the whole line. Everything is in points.",
+					{
+						"code": "const g = Math.min(3, Math.log2(Math.max(1, len / 80))) // doublings past 80\nconst base = 8 * Math.min(1, len / 80)                  // under 80, all of it shrinks\n\nconst head = 3 * base * (1 + g / 4)    // length of the head\nconst half = 0.48 * head               // half its width\nconst sweep = head * (0.125 + g / 40)  // how far the corners are pulled back\nconst shaft = base * (1 + g / 8)       // width of the line at the head\n\n// width of the line on the way: t is 0 at the tail and 1 at the head\nconst width = (t) => shaft * (0.3 + 0.7 * t)"
+					},
+					"To draw it, walk along the curve and mark half of `width(t)` on each side. Join both edges to the head, round the head’s corners by 0.06 of its length, and fill it all as one path.",
+					"The real thing is a function called `arrowShape` in [Grip’s source](https://github.com/bestboystudio/grip). That code is under the AGPL, so read the license before you paste it into something closed."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "What it still can’t do",
+				"body": [
+					"You can’t set the thickness, and there are no dashed arrows or arrows with two heads. The growing also stops at 640 points. On a big display you can draw one twice that long, and it gets the same 42 point head."
+				]
+			}
+		],
+		"related": ["features/arrow", "use/show-your-agent", "blog/how-we-made-glass-from-pixels"]
+	},
+	"how-we-made-glass-from-pixels": {
+		"title": "How we made glass out of pixels",
+		"description": "How Grip’s glass loupe is drawn: what bends at the rim, why the frost came off after 12 days, and the lines of shader code that do the bending.",
+		"lede": "Cut a circle out of the screen, show it twice as big, and it does the job. It also looks like a sticker. We wanted a lump of glass lying on the page. That took from the first week of October to the first of December, and for 12 days in the middle it was frosted.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"media": {
+			"media": "loupe",
+			"alt": "A revenue dashboard with a round glass loupe on it. The loupe follows the cursor along a chart and enlarges the number of each day. Lines that reach its rim bend, with thin color fringes, and a soft shadow falls below it.",
+			"caption": "Watch the lines of the chart where they reach the rim."
+		},
+		"sections": [
+			{
+				"id": "sticker",
+				"title": "A disc with a white ring",
+				"body": [
+					"We call it the loupe. The first one, on October 5, was a magnified circle with things painted on top: a white ring, a white sheen from the upper left, a drop shadow. The picture in it was almost flat.",
+					"On October 16 we took off the ring and the shadow, and went after a drop of water on a screen. The middle of the drop is flat, and it makes things bigger. Toward the edge it slopes down, and there the picture has to bend.",
+					"The bending happens in a shader, a small program that the graphics chip runs once for every pixel. For the loupe it answers one question: I’m this far from the center, so which spot of the recording do I show? In the flat middle of a 2× loupe, that’s the spot half as far out. The rim took us four tries."
+				]
+			},
+			{
+				"id": "rim",
+				"title": "Four rims",
+				"body": [
+					{
+						"list": [
+							"**Squeezed.** Across the outer 22% of the radius, the picture shrank back to its normal size, so that it met the page at the edge. That’s a lot of page in a thin band, and it broke up into streaks.",
+							"**Stopped.** Two days later the picture slowed down across the rim and stood still at the edge. Now every stroke of a letter that got that far was smeared all the way out.",
+							"**Folded.** On November 3 it stopped a little before the edge and turned back. The outer part of the rim became a mirror of what’s just inside it.",
+							"**Hooked.** On November 15 we made the last bit run back 4.5 times as fast. Now a line that reaches the edge ends in a small hook, the way it does in thick glass."
+						]
+					},
+					"The fourth one stayed. This is the bending for a loupe of 1.5× or more:",
+					{
+						"code": "// rho: how far this pixel is from the center, 1 at the edge of the lens\n// returns how far from the center to look in the recording\nfn look(rho: f32, mag: f32) -> f32 {\n  if (rho <= 0.85) { return rho / mag; } // the flat middle\n  let s = (rho - 0.85) / 0.15;           // 0 to 1 across the rim\n  let c = max(s - 0.72, 0.0);            // the hook, in its last part\n  return (0.85 + 0.15 * (s - 0.5 * s * s / 0.6 - 6.76 * c * c)) / mag;\n}"
+					},
+					"Under 1.5× it fades into flat glass, so at 1× the loupe shows exactly what’s below it."
+				]
+			},
+			{
+				"id": "light",
+				"title": "Color and light",
+				"body": [
+					"Glass bends blue light more than red, which is why a thick lens has color fringes at its edge. At first we got ours by reading red and blue from a little further out and a little further in. Once the picture folded at the rim, that tore the colors into rainbows. Now red and blue differ by a share of how far the glass bends the picture at that spot. In the flat middle nothing bends, so the text there has no fringes.",
+					"Shine is easy to overdo. Broad bright crescents along the rim made the loupe look like plastic. An outline didn’t work either: a dark one is a gray ring on a light page, and a bright one is a white ring on a dark page. What’s left is a thin line of light along the top. The light used to come from the upper left, and then the loupe dropped its shadow at an odd angle to the ones under your window and your camera. Now it comes from straight above."
+				]
+			},
+			{
+				"id": "frost",
+				"title": "Twelve days of frost",
+				"body": [
+					"On November 3 we frosted the rim. Most of what you saw at the outer edge was a wide blur, so it took on the tone of the page. Our notes from that night say how it looked: “milky over light UI, smoky over dark.”",
+					"On November 15 we took the frost off. The notes from that night say what was wrong with it, in the same words: “milky over light UI, smoky over dark.”",
+					"Now the glass is clear right up to the edge and ends in a clean cut."
+				]
+			},
+			{
+				"id": "around",
+				"title": "The page around it",
+				"body": [
+					"The loupe has to stand out from the page, and for a while we did that by darkening everything else. We tried it even, and we tried it darkest near the loupe and fading outward. The fading one had [a problem of its own](blog/why-gradients-break-into-rings). On the evening of November 2 we were back to even, and went from 15% to 10% to 8% in about 12 minutes.",
+					"In the end we dropped it. The loupe now has a wide, soft shadow, and that’s enough. The rest of the page keeps the brightness you recorded."
+				]
+			},
+			{
+				"id": "arrive",
+				"title": "How it arrives",
+				"body": [
+					"On November 17 the loupe grew out of the spot it was about to show. We kept that for two days. Something that swells out of a dot looks like a glitch.",
+					"So now you see it being picked up. It starts flat on the page at 1×, at a bit over three quarters of its size. Then it rises to 2× in about a third of a second, and its shadow gets darker and wider as it leaves the page. Going back down is 30% faster."
+				]
+			},
+			{
+				"id": "blur",
+				"title": "The tooltip you were trying to read",
+				"body": [
+					"Grip adds [motion blur](glossary/motion-blur) to things that move, and it used to blur what was in the loupe too. The loupe would follow a slow cursor, and the tooltip it was there to show was smeared over 7 pixels.",
+					"Since December 1, what you see through the glass stays sharp while the loupe moves. The edge and the light still blur. The letters get some extra help as well, because at 2× the recording doesn’t have enough pixels for them. That’s [another post](blog/how-zoomed-text-stays-sharp)."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "What it doesn’t do",
+				"body": [
+					"The loupe is round, and round is the only shape there is. (Liquid stretches it while it moves.) It also covers whatever is next to the thing you’re showing. If people need to see the neighbors, use a normal zoom."
+				]
+			}
+		],
+		"related": ["features/glass-loupe", "blog/how-zoomed-text-stays-sharp", "guides/how-to-zoom-in-on-a-screen-recording-on-mac"]
+	},
+	"how-zoomed-text-stays-sharp": {
+		"title": "A tiny network that keeps zoomed text sharp",
+		"description": "Zoom into a screen recording and the text goes soft. How we trained a 121 KB network on made-up app pages to redraw it, and what it still can’t fix.",
+		"lede": "Zoom into a recording at twice the size, and the letters turn to soup. The recording only has the pixels your screen had. At 2×, each of them has to fill the space of four, and something has to decide what goes in there. In Grip that’s a neural network. It’s 121 KB, and it learned from pages that make no sense at all.",
+		"updated": "2026-12-26",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "soup",
+				"title": "Where the soup comes from",
+				"body": [
+					"The usual way to fill the gap is to take the average of the pixels around it. It’s called bilinear scaling, and every graphics chip has it built in. On a photo you’d hardly notice. But a letter is a hard edge, black next to white, and the average of black and white is gray. So every stroke gets a soft gray border.",
+					"You don’t even need a zoom for that. Record an area 1,526 pixels wide and export it at 1440p, and each pixel you recorded is spread over 1.7 pixels of the video.",
+					"Grip did it this way too, until version 0.45 at the end of November."
+				]
+			},
+			{
+				"id": "pages",
+				"title": "Pages to learn from",
+				"body": [
+					"A network learns this from pairs: a small picture, and the same picture with all its pixels. For app screens you can make those yourself, because a browser can draw the same page at any density.",
+					"So we have a script that makes up pages. They have sidebars, toolbars, tables, forms, menus, chats and code. The words are picked at random from the dictionary file that comes with every Mac, and the code is Grip’s own. A little under half of the pages are dark. Picture a form filled in by a dictionary.",
+					"Each page is drawn at normal size, at 2× and at 4×. The denser drawing is the right answer. The network gets that same drawing averaged down, and has to find its way back.",
+					"Half of the time, the small picture also goes through the recorder’s own [HEVC](glossary/hevc) compression first. A real recording has been through that too, so the network should know what it does to letters.",
+					"Pictures, gradients and noise are on those pages as well. That’s how it learns to leave them alone."
+				]
+			},
+			{
+				"id": "network",
+				"title": "What’s in the 121 KB",
+				"body": [
+					"There are two networks in the file, one that makes the picture twice as big and one that makes it four times as big. Each has four layers, and each layer looks at squares of 3 by 3. The first one comes to about 5,400 numbers and the second to about 7,100.",
+					"They only look at brightness. A recording stores color at half the resolution anyway, so color keeps the plain average.",
+					"And the network doesn’t draw a letter from nothing. It starts with the soft, averaged picture and adds what’s missing."
+				]
+			},
+			{
+				"id": "score",
+				"title": "How much it helps",
+				"body": [
+					"We keep 24 pages out of the training, so there’s something to test on that the network has never seen. The score is in decibels. It says how close a picture is to the right one, and 10 more means a tenth of the squared error.",
+					{
+						"table": {
+							"head": ["On pages it has never seen", "Better than the plain average by"],
+							"rows": [
+								["Bicubic scaling, a smarter kind of average", "1.5 decibels"],
+								["The network", "about 10 decibels"]
+							]
+						}
+					},
+					"We also have a test that draws text at 11 to 20 pixels, shows it at 2×, and fails if the network beats the plain average by less than 4 decibels."
+				]
+			},
+			{
+				"id": "when",
+				"title": "When it runs",
+				"body": [
+					"It runs on the graphics chip, in the preview and in the export, and only on the part of the screen you can see. While the picture stands still, it does its work once and keeps the result.",
+					"It also has to start without being noticed. If the letters went from soft to sharp in one frame, you’d see a jump in the middle of a zoom. So the sharp picture fades in over the soft one as the view moves closer.",
+					"There’s nothing to turn on. It works in [zooms](features/auto-zoom) and under [the glass loupe](blog/how-we-made-glass-from-pixels) alike."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "What stays soft",
+				"body": [
+					"Color does. Red letters on a gray that’s just as bright have no edge the network can see, so they stay as soft as before.",
+					"And if a recording is huge, Grip falls back from the 4× network to the 2× one, because there would be too many pixels to redraw. Our test for that is an 8K screen, zoomed in to 3×."
+				]
+			}
+		],
+		"related": ["features/auto-zoom", "glossary/punch-in", "blog/how-we-made-glass-from-pixels"]
+	},
+	"why-gradients-break-into-rings": {
+		"title": "Why a soft shadow turns into rings",
+		"description": "A shadow can be smooth in the preview and come out of the export as rings. Why the encoder undoes the usual fix, and how wide a soft edge can be.",
+		"lede": "In October, the soft dark glow around our loupe, a round glass lens, broke into rings, like a target. We found out why and fixed it, and the picture was smooth. Two weeks later the rings were still there, in every video that came out of the export. What we’d fixed was the preview.",
+		"updated": "2026-12-27",
+		"author": "The Grip team",
+		"published": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Where rings come from",
+				"body": [
+					"Video has a fixed number of brightness levels. In [H.264](glossary/h264), the format most videos come in, it’s 220. A soft edge takes a few of those levels and spreads them over a lot of pixels. If there are too few levels for the distance, each one becomes a flat stripe. Around a round loupe, the stripes are rings. The name for it is [color banding](glossary/color-banding).",
+					"Ours came from a dim. While the loupe was up, the rest of the picture got a little darker, most of all right next to the loupe. It was a faint slope over a long way, so the rings were 10 to 30 pixels wide."
+				]
+			},
+			{
+				"id": "noise",
+				"title": "The fix that fixed the preview",
+				"body": [
+					"The usual cure is called dithering. You add noise, so fine that you can’t see it, and the border between two levels gets scattered instead of forming a line. Grip already did that, but it left recorded video alone. On October 18, nine hours after the fading dim went in, we switched the noise on under the dim too. The preview was smooth.",
+					"An encoder makes a video small by throwing away what you won’t miss. Noise that’s too fine to see is exactly that. So it takes out the noise, and the stripes are back.",
+					"We measured it later. Noise two levels strong, in grains of 2 pixels, doesn’t survive H.264 at the quality we use for this website. At a higher quality the file is several times as big, and there are still bands in it.",
+					"On November 2 we gave up on the slope. The dim became an even 8% over the whole picture. Something flat has no steps."
+				]
+			},
+			{
+				"id": "dark",
+				"title": "Why dark screens are worse",
+				"body": [
+					"On November 15 the dim went, and [the loupe](blog/how-we-made-glass-from-pixels) got a wide, soft shadow. On a light page that’s fine. On a dark one it exported as rings again, tens of pixels wide.",
+					"A shadow takes away a share of the light, and a dark page doesn’t have much light to take. You also see each step better in the dark.",
+					{
+						"table": {
+							"head": ["Our shadow", "On a white page", "On a dark page"],
+							"rows": [
+								["Levels it has to work with", "137", "9"],
+								["How much one step changes the light", "about 1%", "about 8%"]
+							]
+						}
+					},
+					"With 137 levels you can go very wide. Even a step every 30 pixels goes unnoticed on a light page. With 9 levels you can’t."
+				]
+			},
+			{
+				"id": "width",
+				"title": "How wide a soft edge can be",
+				"body": [
+					"So the shadow now looks at what it falls on. For each pixel, it reads how bright the page is there and works out how many levels it’s going to darken it by. It may blur over 2 pixels for each of those levels (in a 1080p video), and no more. On a light page you get the wide shadow. On a dark one it stays close to the loupe.",
+					"That shipped as 0.41 on November 16, and it’s a rule you can borrow for any video. Count the levels between the darkest part of your soft edge and the page around it. If each level gets a stripe more than a few pixels wide, make the edge tighter.",
+					"The shadows under your recording and your camera don’t look at anything, because they’re narrow enough. On a dark wallpaper, they step every 9 pixels at worst."
+				]
+			},
+			{
+				"id": "gif",
+				"title": "The GIF had its own rings",
+				"body": [
+					"A GIF is harder still, because it has to make do with [256 colors](glossary/gif-palette). But that wasn’t what broke our shadows there. When Grip looked for the nearest color in the palette, it sorted colors into buckets of four levels first. The levels 12, 13, 14 and 15 of a dark shadow all came out as one color, even when the palette had all four.",
+					"We fixed that the same day as the shadow. It now looks up the exact color."
+				]
+			},
+			{
+				"id": "check",
+				"title": "A script that looks for stairs",
+				"body": [
+					"The preview had fooled us once, so that day we also wrote a small script that reads the exported file. It looks for three or more flat bands in a row, each a level or two from the last, each at least 24 pixels thick, in the dark part of a frame. If it finds them, it prints how wide they are and fails."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "What can still band",
+				"body": [
+					"If the page you record has a gradient of its own, Grip leaves it as it is, and the encoder can still cut it into bands. A wallpaper in a GIF can band too. And a video that gets compressed a second time, as happens on many sites you upload to, can grow rings that weren’t in your file."
+				]
+			}
+		],
+		"related": ["glossary/color-banding", "wallpapers/midnight", "features/backgrounds"]
+	}
+}

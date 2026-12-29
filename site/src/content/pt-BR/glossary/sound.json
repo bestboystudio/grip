@@ -1,0 +1,172 @@
+{
+	"lufs": {
+		"title": "LUFS",
+		"description": "LUFS é uma escala que diz o quanto uma gravação inteira soa alta para uma pessoa. O que são -14 LUFS, e o volume da sua voz em um vídeo do Grip.",
+		"lede": "LUFS é a unidade que diz o quanto uma gravação soa alta para uma pessoa, quase sempre medida do começo ao fim. Um vídeo sussurra, você aumenta o volume, e o seguinte grita com você. O LUFS dos dois é diferente.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Como ler o número",
+				"body": [
+					"Os números em LUFS ficam abaixo de zero, e o mais perto de zero é o mais alto. Então -14 é mais alto que -20. Cada degrau é um decibel.",
+					"Para comparar, as emissoras da Europa [miram em -23 LUFS](https://tech.ebu.ch/docs/r/r128.pdf) na TV e no rádio. Uma voz em -14 está 9 decibéis acima disso."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Por que isso importa em uma gravação de tela",
+				"body": [
+					"Você gravou a primeira metade na segunda-feira, com o microfone pertinho. Na quinta, fez o resto, bem para trás na cadeira. Junte as duas, e as pessoas correm para o volume no meio do vídeo. Deixe as duas no mesmo LUFS, e ninguém precisa mexer nele.",
+					"Os picos não contam isso. Uma tosse pode ter um pico mais alto que tudo o que você fala, e nem por isso o vídeo é alto."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "O que o Grip faz com isso",
+				"body": [
+					"O Grip deixa a sua voz em -14 LUFS, como nos outros vídeos da internet. Ele mede só os trechos em que você fala, então um silêncio longo não atrapalha a conta. Isso faz parte da opção [“Melhorar a voz”](features/clean-voice), que já vem ativada em tudo o que você grava. Não tem um campo para digitar um valor em LUFS. Se você quer a sua voz mais alta ou mais baixa, arraste “Volume” na aba Áudio."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "LUFS e limitador",
+				"body": [
+					"O LUFS descreve a gravação inteira. Um [limitador](glossary/limiter) cuida de momentos isolados, aqueles altos demais para caber. Você precisa dele depois de aumentar uma voz baixinha, porque a porta que bateu atrás de você também ficou mais alta."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "O que quer dizer -14 LUFS?",
+				"answer": "Que a gravação, no conjunto, está 14 degraus abaixo de zero, e zero é o máximo que cabe em um arquivo de som. Na prática, é uma voz que se ouve bem, com uma folga em cima para os momentos mais altos."
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"blog/why-we-left-the-compressor-out",
+			"glossary/limiter"
+		]
+	},
+	"limiter": {
+		"title": "Limitador (limiter)",
+		"description": "Um limitador é um teto para o som. Ele abaixa os momentos que passariam do máximo, para não estourarem. O que ele salva em uma gravação, e o que não.",
+		"lede": "Um limitador, ou limiter, é um teto para o som: ele abaixa o que passaria dali e não mexe no resto. Aumente uma voz baixinha, e a única risada da gravação pode sair estourada. Com um limitador, é só uma risada alta.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Por que o som estoura",
+				"body": [
+					"Um arquivo de som tem um valor máximo, e nada acima dele cabe. Quando um som tenta subir mais, o topo dele é cortado reto. Isso é clipping, e você ouve um estalo ou um zumbido.",
+					"Em uma gravação de tela, muitas vezes não é um som só que causa isso. Você está falando, o seu app faz um plim, e tem música por baixo dos dois. Cada um, sozinho, está bem. Somados, eles passam do máximo."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "Onde o Grip usa um",
+				"body": [
+					"Todo vídeo que você exporta do Grip passa por um limitador, e a prévia também. Ele vem por último, quando a sua voz, o som dos seus apps e a música já são uma mixagem só. Antes disso, a sua voz vai para -14 [LUFS](glossary/lufs). Você não precisa ativar o limitador, e não tem nada para definir. As etapas que vêm antes dele estão em [Voz limpa](features/clean-voice).",
+					"Ele não salva uma risada que foi alta demais para o microfone. Aí o som já estourou na própria gravação, e nenhum limitador tira isso. Chegue um pouco para trás e [diga aquela frase de novo](features/voiceover)."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Limitador ou compressor",
+				"body": [
+					"Um compressor abaixa tudo o que passa de um certo nível, então ele trabalha durante quase toda a fala. Um limitador só entra quando alguma coisa está prestes a passar do máximo. O Grip teve um compressor por um tempo, e [nós tiramos](blog/why-we-left-the-compressor-out)."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/lufs",
+			"glossary/de-esser"
+		]
+	},
+	"de-esser": {
+		"title": "De-esser",
+		"description": "Um de-esser suaviza o S que chia em uma voz gravada e não mexe no resto. Por que um S chia, e como diminuir isso antes mesmo de gravar.",
+		"lede": "Um de-esser abaixa o S que chia em uma voz, e só enquanto o S dura. Se as palavras “seis sessões” já chiaram no seu ouvido pelos fones, você sabe para que som ele serve.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "why",
+				"title": "Por que um S chia",
+				"body": [
+					"Um S é ar empurrado entre os dentes. É um som agudo e cortante, e alguns microfones deixam mais cortante ainda. Em uma demo, você diz “ajustes”, “acesse” e “selecione” a cada poucos segundos, e quem assiste está com a sua voz bem no ouvido.",
+					"Dava para abaixar os agudos do vídeo inteiro. Isso tira o chiado, mas leva junto a nitidez de cada T e de cada K, e parece que você fala com um cachecol na boca. Um de-esser espera o S.",
+					"Dá para se livrar de uma parte do chiado antes de gravar. Ponha o microfone um pouco para o lado da boca, e o ar passa por fora."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "O que o Grip faz",
+				"body": [
+					"Um de-esser é uma das etapas de [“Melhorar a voz”](features/clean-voice), e essa opção já vem ativada em tudo o que você grava. Ele não tem um controle só dele. Para ouvir a diferença, ache uma frase cheia de S, abra a aba Áudio, desative “Melhorar a voz” e ative de novo. O ruído de fundo muda ao mesmo tempo, então preste atenção no S."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "De-esser ou redução de ruído",
+				"body": [
+					"A redução de ruído vai atrás dos sons que não são você, como uma ventoinha. O S faz parte da sua voz, então precisa de uma ferramenta só para ele. Se o seu problema é a ventoinha, leia [este guia](guides/how-to-remove-background-noise-on-mac)."
+				]
+			}
+		],
+		"related": [
+			"features/clean-voice",
+			"glossary/limiter",
+			"guides/how-to-remove-background-noise-on-mac"
+		]
+	},
+	"time-stretch": {
+		"title": "Time-stretch",
+		"description": "Time-stretch é tocar um som mais rápido ou mais devagar sem mudar o tom. Por que uma voz acelerada vira voz de esquilo, e como manter a sua.",
+		"lede": "O time-stretch encurta ou estica um som e deixa o tom onde estava. Ouça um podcast em 1.5×, e quem apresenta fala mais rápido, mas continua sendo a mesma pessoa. Sem ele, você ouviria um esquilo.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "what",
+				"title": "Por que uma voz acelerada fica fina",
+				"body": [
+					"O tom é quantas vezes por segundo uma onda de som se repete. Toque uma fita com o dobro da velocidade, e as ondas passam com o dobro da frequência, então a voz sobe uma oitava. Na metade da velocidade, ela desce uma oitava, e todo mundo parece estar com sono.",
+					"O time-stretch muda quanto tempo o som dura e deixa as ondas como são. Quando é malfeito, a voz parece de robô."
+				]
+			},
+			{
+				"id": "why",
+				"title": "Quando usar",
+				"body": [
+					"Você explica um formulário, e aí uma página leva 20 segundos para carregar. Você quer a página em 8× e a sua parte em 1.25×, para o vídeo não ficar tão lento. Ninguém se importa com uma página que carrega rápido. Mas todo mundo nota quando a sua voz muda no meio."
+				]
+			},
+			{
+				"id": "grip",
+				"title": "O que o Grip faz",
+				"body": [
+					"No Grip, cada clipe tem [a própria velocidade](features/speed), de 0.25× a 8×, e o tom fica onde está, sem você definir nada. Isso vale para a sua voz e para o som do Mac.",
+					"Ele mantém o tom, mas não faz ninguém ouvir mais rápido. Em 8×, não dá para entender uma palavra, então aperte `M` para silenciar aquele clipe."
+				]
+			},
+			{
+				"id": "neighbor",
+				"title": "Time-stretch e taxa de quadros",
+				"body": [
+					"O time-stretch é só para o som. Quando você deixa um vídeo mais lento, a imagem não tem o que esticar: uma gravação com 60 quadros por segundo fica com 15 para cada segundo em 0.25×. Esse número é a [taxa de quadros](glossary/frame-rate)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Por que a minha voz acelerada fica fina?",
+				"answer": "Porque o app tocou o som mais rápido e não corrigiu o tom. Procure um ajuste que fale de tom. No iMovie, é uma opção [chamada “Preservar Tom”](https://support.apple.com/guide/imovie/change-clip-speed-mov6c442b2eb/mac)."
+			}
+		],
+		"related": [
+			"features/speed",
+			"guides/how-to-speed-up-a-video-on-mac",
+			"glossary/frame-rate"
+		]
+	}
+}

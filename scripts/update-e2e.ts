@@ -146,11 +146,11 @@ try {
   // Check for Updates… (or Checking…, mid-check) opens the card, which says the check failed.
   await until('the card to say the check failed', async () => {
     if (!menu().includes('Restart to Update')) click(menu().includes('Check for Updates…') ? 'Check for Updates…' : 'Checking for Updates…')
-    return (await card()).includes('Couldn’t check for updates')
+    return (await card()).includes('Could not check for updates')
   })
   latest = '0.0.2'
   // The card's Try Again (unless a check every 5 s has it on Checking… just now).
-  await until('Try Again in the card', async () => (await inCard(`(() => { const b = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Try Again'); b?.click(); return !!b })()`)) === true)
+  await until('Try Again in the card', async () => (await inCard(`(() => { const b = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Try again'); b?.click(); return !!b })()`)) === true)
   await until('the card to offer 0.0.2 and say what is new', async () => /Grip 0\.0\.2[\s\S]*Ready to install[\s\S]*The update card says what’s new in 0\.0\.2/.test(await card()))
   if ((await card()).includes('No news')) throw new Error('the card lists a chore as news')
   console.log(`card: ${(await card()).replace(/\n+/g, ' | ')}`)

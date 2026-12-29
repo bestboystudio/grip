@@ -11,7 +11,8 @@
   import { currentScene, pause, player } from '../../lib/player.svelte.ts'
   import { fileUrl } from '../../engine/media/index.ts'
   import { coverRatio } from '../../engine/layout.ts'
-  import { screenCrop, type Aspect, type Rect, type Style } from '../../shared/project.ts'
+  import { t } from '../../shared/i18n.ts'
+  import { isFit, screenCrop, type Aspect, type Rect, type Style } from '../../shared/project.ts'
   import Icon from '../../ui/Icon.svelte'
   import Popover from '../../ui/Popover.svelte'
   import Segmented from '../../ui/Segmented.svelte'
@@ -22,7 +23,7 @@
   let { open = $bindable(false) }: { open?: boolean } = $props()
 
   const MIN = 32 // recording px, the smallest side
-  const RATIOS: Array<[string, number]> = [['Any', 0], ['16:9', 16 / 9], ['4:3', 4 / 3], ['1:1', 1], ['4:5', 4 / 5], ['9:16', 9 / 16]]
+  const RATIOS: Array<[string, number]> = [['', 0], ['16:9', 16 / 9], ['4:3', 4 / 3], ['1:1', 1], ['4:5', 4 / 5], ['9:16', 9 / 16]]
   const PRESETS = ['16:9', '9:16', '4:5', '1:1'] // the output shapes with a name of their own; 4:3 is a custom one
   const aspectOf = (label: string): Aspect => (PRESETS.includes(label) ? (label as Aspect) : (([w, h]) => ({ w, h }))(label.split(':').map(Number)))
   const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'] as const
@@ -45,7 +46,7 @@
   const stills = new SvelteMap<number, string>() // shape -> the compositor's frame of Fit in it
   const rendering = new Set<number>()
 
-  const label = $derived(RATIOS.find(([, k]) => k === shape)?.[0] ?? 'Any')
+  const label = $derived(RATIOS.find(([, k]) => k === shape)?.[0] ?? '')
   const lock = $derived(shape ? coverRatio(doc.project!.style, shape) : 0) // the crop's w / h that covers `shape`
   const full = $derived(r.x === 0 && r.y === 0 && r.w === W && r.h === H)
   const covers = (k: number) => Math.abs(r.w / r.h / coverRatio(doc.project!.style, k) - 1) < 0.01 // give or take a rounded px
@@ -57,7 +58,7 @@
     const k = shape
     if (!open || !fit || !k || stills.has(k) || rendering.has(k)) return
     rendering.add(k)
-    const style: Style = { ...JSON.parse(JSON.stringify(doc.project!.style)), aspect: aspectOf(label) }
+    const style: Style = { ...JSON.parse(JSON.stringify(doc.project!.style)), aspect: aspectOf(label), fit: true }
     renderStills([style], 1080, untrack(() => player.time), (_, img) => stills.set(k, URL.createObjectURL(img)), 'image/jpeg', true)
       .catch((e) => console.warn('[crop] fit still:', reason(e)))
       .finally(() => rendering.delete(k))
@@ -74,11 +75,12 @@
     pause()
     const c = screenCrop(doc.project!)
     r = { x: Math.round(c.x * W), y: Math.round(c.y * H), w: Math.round(c.w * W), h: Math.round(c.h * H) }
-    // The video's shape reopens as Fit with no crop, as Cover with a crop that covers it, else as Any.
-    const { style, crop } = doc.project!
-    const k = RATIOS.find(([name, v]) => v && JSON.stringify(aspectOf(name)) === JSON.stringify(style.aspect))?.[1] ?? 0
-    shape = k && (!crop || covers(k)) ? k : 0
-    fit = !!shape && !crop
+    // The video's shape reopens as Fit where that was picked here, as Cover with a crop that covers it, else as Any:
+    // the format menu's shape cuts nothing off and shows no background either.
+    const { aspect } = doc.project!.style
+    const k = RATIOS.find(([name, v]) => v && JSON.stringify(aspectOf(name)) === JSON.stringify(aspect))?.[1] ?? 0
+    fit = !!k && isFit(doc.project!)
+    shape = k && (fit || covers(k)) ? k : 0
     drag = null
     at = currentScene()?.src ?? 0
     for (const url of stills.values()) URL.revokeObjectURL(url)
@@ -87,12 +89,15 @@
 
   function confirm() {
     const c = fit || full ? undefined : { x: r.x / W, y: r.y / H, w: r.w / W, h: r.h / H }
-    const aspect = shape ? aspectOf(label) : doc.project!.style.aspect
-    if (JSON.stringify(c) !== JSON.stringify(doc.project?.crop) || JSON.stringify(aspect) !== JSON.stringify(doc.project?.style.aspect)) {
+    const { crop, style } = doc.project!
+    const aspect = shape ? aspectOf(label) : style.aspect
+    if (JSON.stringify([c, aspect, fit]) !== JSON.stringify([crop, style.aspect, isFit(doc.project!)])) {
       edit((p) => {
         if (c) p.crop = c
         else delete p.crop
         p.style.aspect = aspect
+        if (fit) p.style.fit = true
+        else delete p.style.fit
       })
     }
     open = false
@@ -164,9 +169,9 @@
       e.preventDefault()
       return
     }
-    const t = e.target
-    if (t instanceof HTMLInputElement || t instanceof HTMLSelectElement || e.metaKey || e.ctrlKey || e.altKey) return
-    if (e.key === 'Enter' && !(t instanceof HTMLButtonElement)) {
+    const on = e.target
+    if (on instanceof HTMLInputElement || on instanceof HTMLSelectElement || e.metaKey || e.ctrlKey || e.altKey) return
+    if (e.key === 'Enter' && !(on instanceof HTMLButtonElement)) {
       e.preventDefault()
       confirm()
       return
@@ -185,58 +190,64 @@
   {#if open && screen}
     <div class="sheet">
       <header>
-        <h2 id="crop-title">Crop</h2>
-        <span class="label">Size</span>
-        <input type="number" min={MIN} max={W} step="1" value={fit ? W : r.w} disabled={fit} aria-label="Width in pixels" onchange={(e) => { setSize('w', Number(e.currentTarget.value)); e.currentTarget.value = String(r.w) }} />
-        <span class="times" aria-hidden="true">×</span>
-        <input type="number" min={MIN} max={H} step="1" value={fit ? H : r.h} disabled={fit} aria-label="Height in pixels" onchange={(e) => { setSize('h', Number(e.currentTarget.value)); e.currentTarget.value = String(r.h) }} />
+        <h2 id="crop-title">{t('Crop')}</h2>
+        <span class="set">
+          <span class="label">{t('Size')}</span>
+          <input type="number" min={MIN} max={W} step="1" value={fit ? W : r.w} disabled={fit} aria-label={t('Width in pixels')} onchange={(e) => { setSize('w', Number(e.currentTarget.value)); e.currentTarget.value = String(r.w) }} />
+          <span class="times" aria-hidden="true">×</span>
+          <input type="number" min={MIN} max={H} step="1" value={fit ? H : r.h} disabled={fit} aria-label={t('Height in pixels')} onchange={(e) => { setSize('h', Number(e.currentTarget.value)); e.currentTarget.value = String(r.h) }} />
+        </span>
         <label class="pick">
           <Icon name="aspect" size={16} />
-          <select aria-label="Shape" value={String(shape)} onchange={(e) => setShape(Number(e.currentTarget.value))}>
-            {#each RATIOS as [name, k] (name)}<option value={String(k)}>{name}</option>{/each}
+          <select aria-label={t('Shape')} value={String(shape)} onchange={(e) => setShape(Number(e.currentTarget.value))}>
+            {#each RATIOS as [name, k] (name)}<option value={String(k)}>{k ? name : t('Any')}</option>{/each}
           </select>
           <Icon name="chevron" size={14} />
         </label>
         {#if shape}
           <Segmented
-            ariaLabel="Cover or fit"
+            ariaLabel={t('Cover or fit')}
             value={fit ? 'fit' : 'cover'}
             onchange={(v) => {
               fit = v === 'fit'
               if (!fit && !covers(shape)) setShape(shape) // Fit started from the whole recording
             }}
             options={[
-              { value: 'cover', label: 'Cover', title: `Cut the recording to fill ${label}` },
-              { value: 'fit', label: 'Fit', title: `The whole recording in ${label}, over the background` },
+              { value: 'cover', label: t('Cover'), title: t('Cut the recording to fill {ratio}', { ratio: label }) },
+              { value: 'fit', label: t('Fit'), title: t('The whole recording in {ratio}, over the background', { ratio: label }) },
             ]}
           />
         {/if}
-        <span class="label">Position</span>
-        <input type="number" min="0" max={W - r.w} step="1" value={fit ? 0 : r.x} disabled={fit} aria-label="Left edge in pixels" onchange={(e) => { setPos('x', Number(e.currentTarget.value)); e.currentTarget.value = String(r.x) }} />
-        <input type="number" min="0" max={H - r.h} step="1" value={fit ? 0 : r.y} disabled={fit} aria-label="Top edge in pixels" onchange={(e) => { setPos('y', Number(e.currentTarget.value)); e.currentTarget.value = String(r.y) }} />
-        <button class="btn reset" disabled={full && !shape} onclick={reset} {@attach tooltip('Show the whole recording')}><Icon name="reset" size={15} />Reset</button>
-        <Popover label="Crop shortcuts">
-          {#snippet trigger(props)}
-            <button class="icon-btn" aria-label="Shortcuts" {...props} {@attach tooltip('Shortcuts')}><Icon name="keyboard" /></button>
-          {/snippet}
-          <dl class="keys">
-            <dt>Drag an edge or corner</dt><dd>Resize</dd>
-            <dt>Drag outside the crop</dt><dd>Draw a new one</dd>
-            <dt>⇧ while resizing</dt><dd>Keep the shape</dd>
-            <dt>⌥ while resizing</dt><dd>Resize from the center</dd>
-            <dt>Arrow keys</dt><dd>Move 1 px, with ⇧ 10 px</dd>
-            <dt>↩</dt><dd>Confirm</dd>
-            <dt>⎋</dt><dd>Discard</dd>
-          </dl>
-        </Popover>
+        <span class="set">
+          <span class="label">{t('Position')}</span>
+          <input type="number" min="0" max={W - r.w} step="1" value={fit ? 0 : r.x} disabled={fit} aria-label={t('Left edge in pixels')} onchange={(e) => { setPos('x', Number(e.currentTarget.value)); e.currentTarget.value = String(r.x) }} />
+          <input type="number" min="0" max={H - r.h} step="1" value={fit ? 0 : r.y} disabled={fit} aria-label={t('Top edge in pixels')} onchange={(e) => { setPos('y', Number(e.currentTarget.value)); e.currentTarget.value = String(r.y) }} />
+        </span>
+        <span class="set">
+          <button class="btn reset" disabled={full && !shape} onclick={reset} {@attach tooltip(t('Show the whole recording'))}><Icon name="reset" size={15} />{t('Reset')}</button>
+          <Popover label={t('Crop shortcuts')}>
+            {#snippet trigger(props)}
+              <button class="icon-btn" aria-label={t('Shortcuts')} {...props} {@attach tooltip(t('Shortcuts'))}><Icon name="keyboard" /></button>
+            {/snippet}
+            <dl class="keys">
+              <dt>{t('Drag an edge or corner')}</dt><dd>{t('Resize')}</dd>
+              <dt>{t('Drag outside the crop')}</dt><dd>{t('Draw a new one')}</dd>
+              <dt>{t('⇧ while resizing')}</dt><dd>{t('Keep the shape')}</dd>
+              <dt>{t('⌥ while resizing')}</dt><dd>{t('Resize from the center')}</dd>
+              <dt>{t('Arrow keys')}</dt><dd>{t('Move 1 px, with ⇧ 10 px')}</dd>
+              <dt>↩</dt><dd>{t('Confirm')}</dd>
+              <dt>⎋</dt><dd>{t('Discard')}</dd>
+            </dl>
+          </Popover>
+        </span>
       </header>
 
       <div class="stage">
         <div class="fit">
           {#if fit}
             <figure class="frame result" style:--ar={shape}>
-              {#if stills.has(shape)}<img src={stills.get(shape)} alt="The whole recording in a {label} frame, over the background" />{/if}
-              <figcaption>The whole recording in {label}, over the background</figcaption>
+              {#if stills.has(shape)}<img src={stills.get(shape)} alt={t('The whole recording in a {ratio} frame, over the background', { ratio: label })} />{/if}
+              <figcaption>{t('The whole recording in {ratio}, over the background', { ratio: label })}</figcaption>
             </figure>
           {:else}
           <div
@@ -268,8 +279,8 @@
 
       <footer>
         <!-- svelte-ignore a11y_autofocus -->
-        <button class="btn primary" autofocus onclick={confirm}>{fit ? `Use ${label} frame` : 'Confirm changes'}<kbd aria-hidden="true">↩</kbd></button>
-        <button class="btn" onclick={() => (open = false)}>Discard changes</button>
+        <button class="btn primary" autofocus onclick={confirm}>{fit ? t('Use {ratio} frame', { ratio: label }) : t('Confirm changes')}<kbd aria-hidden="true">↩</kbd></button>
+        <button class="btn" onclick={() => (open = false)}>{t('Discard changes')}</button>
       </footer>
     </div>
   {/if}
@@ -284,7 +295,8 @@
     animation: come var(--come) var(--ease-out);
   }
 
-  header { flex: none; display: flex; align-items: center; gap: 6px; height: 52px; padding: 0 12px 0 20px; box-shadow: var(--hairline-b); }
+  header { flex: none; display: flex; flex-wrap: wrap; /* names too long for one row take a second */ align-items: center; justify-content: flex-end; gap: 6px; min-height: 52px; padding: 8px 12px 8px 20px; box-shadow: var(--hairline-b); }
+  .set { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
   h2 { margin: 0 auto 0 0; font-size: 13px; font-weight: 600; }
   .label { margin: 0 2px 0 10px; color: var(--fg-secondary); font-size: 12.5px; }
   .times { color: var(--fg-faint); font-size: 12px; }

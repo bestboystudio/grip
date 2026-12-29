@@ -1,0 +1,378 @@
+{
+	"record-what-cannot-leave": {
+		"title": "Record a screen that must not leave your Mac",
+		"description": "Record a confidential screen offline on your Mac. Grip edits and captions with no account and no upload. Here’s what does go online, and when.",
+		"lede": "The product on your screen doesn’t exist yet, at least not officially. One person outside the room is cleared to see it, and they can’t come by. Record it, cut it and caption it on your own Mac, then hand them the file however your rules say. Grip uploads a recording only when you, or an agent you connected, make a link.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "How to do it",
+				"body": [
+					{
+						"steps": [
+							"Open Grip’s Settings and turn off **Share usage stats**.",
+							"If you’ll want captions, [get the speech model](use/caption-with-the-wifi-off) while you’re still online.",
+							"Turn off the Wi-Fi, if your rules ask for that. From here on, nothing needs it.",
+							"Press your shortcut, pick the one window, and press `↩︎`.",
+							"Press your shortcut to stop. Click **Edit** on the card, not **Link**. That one uploads.",
+							"Press `⇧⌘E`, click **Save as…** and choose the folder."
+						]
+					}
+				]
+			},
+			{
+				"id": "online",
+				"title": "What goes online, and when",
+				"body": [
+					"Grip goes online for these things and nothing else:",
+					{
+						"table": {
+							"head": [
+								"What",
+								"When",
+								"How to stop it"
+							],
+							"rows": [
+								[
+									"A check for a new version, with a random ID, and the download. From `github.com`",
+									"When Grip opens and about every 4 hours",
+									"There’s no switch, and `DO_NOT_TRACK` doesn’t stop it. Grip works offline, though"
+								],
+								[
+									"Usage stats, to `bestboy.dev`",
+									"As you use Grip, for example when a recording ends",
+									"**Share usage stats** in Settings, or `DO_NOT_TRACK=1`"
+								],
+								[
+									"The speech model, about 670 MB, from `huggingface.co`",
+									"Once, the first time you or an agent transcribes a recording",
+									"Don’t transcribe"
+								],
+								[
+									"Your account, at `bestboy.dev`",
+									"When you sign in or out, and each time you open a recording in the editor while you’re signed in",
+									"Stay signed out"
+								],
+								[
+									"A video or a whole project, to `bestboy.dev`",
+									"When you or an agent makes a share link. An upload that was cut off goes on the next time Grip opens",
+									"Don’t make one"
+								],
+								[
+									"Changes to a link, its views and its comment count, at `bestboy.dev`",
+									"When you change who can watch, delete the link, or open **Share**",
+									"Don’t make a link"
+								],
+								[
+									"Comments on a link, at `bestboy.dev`",
+									"When an agent reads or answers them",
+									"Don’t connect an agent"
+								],
+								[
+									"A project somebody shared with you, from the address in its link",
+									"When you open that link in Grip",
+									"Don’t open it"
+								],
+								[
+									"A page an agent films, at that page’s own address",
+									"While the agent films it",
+									"Don’t connect an agent"
+								]
+							]
+						}
+					},
+					"The stats never hold the picture, the sound or the name of a project. They do say things like how many seconds a recording ran, whether the mic was on, which days you use Grip, and which versions of Grip and macOS you have. They carry a random ID for this install, or your account if you’re signed in. When you turn them off in Settings, Grip sends one last stat with no ID and deletes the one it had.",
+					"Crash reports stay on your disk. [There’s more on this here](features/private-by-design)."
+				]
+			},
+			{
+				"id": "files",
+				"title": "Where the files end up",
+				"body": [
+					"Your recordings are in `~/Movies/Grip`. Exports go to the Desktop until you pick another folder, so look at your iCloud settings. With [Desktop & Documents Folders](https://support.apple.com/109344) turned on, macOS keeps your Desktop in iCloud Drive, and an export you leave there goes too.",
+					"Give them the MP4 and keep the `.grip` project. The project still has every second you cut. It also has what’s under a blur, and the keys you pressed while recording, except in password fields.",
+					"Screenshots leave something behind too. When you [cover part of one](features/pixelate), Grip keeps the picture without your marks on this Mac until the screenshot drops off the Recent list, which holds a hundred. If you opened it with **Edit**, the project has that picture too."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "What to know before you use Grip",
+				"body": [
+					"It can’t tell you if you’re allowed to record this. Ask whoever wrote the NDA.",
+					"It has no setting that turns sharing off. Anyone who signs in on that Mac can make a link.",
+					"It can’t look after the file once you’ve handed it over, either. An MP4 has no lock on it, and whoever has it can copy it.",
+					"If you’ve connected an agent to Grip, leave it out of this one. It can read your transcript and make links, and what it reads goes to its model.",
+					"[The code is open](https://github.com/bestboystudio/grip), so your security people can read what it sends."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Do I need an account?",
+				"answer": "No. Recording, editing, captions and export all work without one. Only links need it."
+			},
+			{
+				"question": "Could a message pop up in the video?",
+				"answer": "Not in the picture, if you pick a single window. Then Grip records that window and nothing in front of it. You could still hear it, because system audio is on until you turn it off, and it takes in every app. Click the icon with a music note in the toolbar before you start."
+			},
+			{
+				"question": "What if I click Link by accident?",
+				"answer": "If you’re signed out, Grip opens a sign-in page in your browser, and nothing goes up unless you sign in. If you’re signed in, open the project, click **Share**, and then **Cancel upload** or **Delete link**. The link stops working, but you can’t take it back from somebody who already watched."
+			}
+		],
+		"related": [
+			"features/private-by-design",
+			"guides/screen-recorders-that-keep-video-on-your-mac"
+		],
+		"audiences": [
+			"privacy-first-teams",
+			"developers"
+		],
+		"close": "Try it with the Wi-Fi off"
+	},
+	"caption-with-the-wifi-off": {
+		"title": "Caption a video with the Wi-Fi off",
+		"description": "Offline transcription on a Mac. Download the speech model once, then caption a video without internet or uploading, and export an MP4 or an SRT file.",
+		"lede": "Seat 14C, no internet, and the video is due when you land. All it needs is captions. Your Mac can write those by itself up here, if you did one thing before you left: let Grip download its speech model. You do that once, and from then on it works without a connection.",
+		"updated": "2026-12-26",
+		"media": {
+			"media": "captions",
+			"alt": "A launch checklist: as a voice narrates, big word-by-word captions read “Changelog, done.” and “Demo video, done.” while each item is checked off.",
+			"caption": "Set to Word, each one comes up as it’s said. Line shows the whole line."
+		},
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Before you leave home",
+				"body": [
+					{
+						"steps": [
+							"Open a recording with a voice in it. Ten seconds of “testing, testing” will do.",
+							"Open the Captions tab and click **Transcribe**.",
+							"Let the download finish. It’s about 670 MB.",
+							"Turn the Wi-Fi off and transcribe a second recording. If you get words, you’re ready."
+						]
+					},
+					"There’s no download button in Settings, so don’t look for one there. The first **Transcribe** is what starts it."
+				]
+			},
+			{
+				"id": "plane",
+				"title": "In seat 14C",
+				"body": [
+					{
+						"steps": [
+							"Open your recording, or drop an MP4 or a MOV on Grip.",
+							"Click **Transcribe** in the Captions tab. [The captions](features/captions) show up in the video.",
+							"Go to the Transcript tab and read it through once. Double-click a word to fix it.",
+							"Select what you don’t need and press `Delete`. [The video gets cut there](features/edit-by-transcript).",
+							"Press `⌘E` and save the MP4."
+						]
+					},
+					"If they asked for subtitles as a separate file, the SRT and VTT buttons are at the bottom of the Transcript tab. The times in the file already match your cuts."
+				]
+			},
+			{
+				"id": "rest",
+				"title": "What else works up there",
+				"body": [
+					"The whole editor does. So does recording. If one sentence came out wrong, you can [say it again over the video](features/voiceover), and Grip takes the noise behind you down. It can’t do anything about 14B listening.",
+					"A link has to wait. That’s an upload, so save the file now and send it from the arrivals hall."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "Where this stops",
+				"body": [
+					"If you forgot the download, there’s no way around it in the air. Grip tells you to check your internet connection. You can still cut the video and export it without captions.",
+					"The model knows 25 European languages, all in that one download. It doesn’t know Japanese, Chinese or Arabic. The captions are in the language you spoke, because Grip doesn’t translate.",
+					"It also hasn’t heard of your product or your colleagues. Read the names twice."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Does anything get sent once I’m back online?",
+				"answer": "Not your video, and not your words. The video goes up only if you make a link, and the transcript only if you share the whole project. Grip does look for a new version, and it sends usage stats, such as that you used it that day. You can turn the stats off in Settings. [Here’s the whole list](use/record-what-cannot-leave)."
+			},
+			{
+				"question": "With the Wi-Fi on, does it use a server?",
+				"answer": "No. The transcription runs on your Mac either way."
+			},
+			{
+				"question": "Does it work on a video I didn’t record in Grip?",
+				"answer": "Yes, if it’s an MP4 or a MOV with a voice in it."
+			}
+		],
+		"related": [
+			"features/captions",
+			"guides/how-to-get-an-srt-file-from-a-recording-on-mac",
+			"glossary/on-device"
+		],
+		"audiences": [
+			"privacy-first-teams",
+			"creators"
+		],
+		"close": "Get the model before you pack"
+	},
+	"train-the-team-in-house": {
+		"title": "Train the team on a tool nobody may see",
+		"description": "Make an internal tool training video on your Mac. Blur the private parts, add subtitles, and keep the training videos on your own server.",
+		"lede": "Three people have to learn the admin panel by Monday, and the admin panel holds everyone’s salary. You can’t put that on some website. You also don’t want to give the same tour three times. Record it once, cover the salaries on your own Mac, and put the finished file where the rest of your internal stuff lives.",
+		"updated": "2026-12-26",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "From the panel to your server",
+				"body": [
+					{
+						"steps": [
+							"Open the panel’s test mode, if it has one. Invented people don’t need a blur.",
+							"Press your shortcut, turn on the mic, pick the window, and press `↩︎`.",
+							"Do one job from start to finish, and say why you click what you click.",
+							"Press your shortcut to stop, and click **Edit** on the card.",
+							"Press `B` and drag over the salary column. On the timeline, pull [the blur](features/video-blur) out until it covers every second the column shows.",
+							"Open the Transcript tab and click **Transcribe**. The first time, Grip downloads a speech model of about 670 MB.",
+							"Double-click the words it got wrong, and save the **SRT** at the bottom of the tab.",
+							"Press `⇧⌘E`, click **Save as…** and put the MP4 next to it."
+						]
+					}
+				]
+			},
+			{
+				"id": "cover",
+				"title": "Check the salaries, then check again",
+				"body": [
+					"Play the video once and look at nothing but that column. The blur stays where you drew it, even when the view zooms in. But if you scroll the table, the numbers move and the blur doesn’t. Don’t scroll there, or put a second blur after the scroll.",
+					"Blur is made from the colors under it, and a short number can sometimes be guessed from that. If a salary must never be readable, crop the column off or use the test people.",
+					"And listen for it. If you read a number out loud, it’s in the sound and in the subtitles. [Delete the words](features/edit-by-transcript) and save both files again."
+				]
+			},
+			{
+				"id": "server",
+				"title": "What goes on the server, and what doesn’t",
+				"body": [
+					"Two files go up: the MP4 and the SRT. If your wiki only takes small ones, set [a size limit](features/file-size) before you export. The choices go from 5 to 20 MB.",
+					"The `.grip` project in `~/Movies/Grip` stays off it. The recording in there has no blur, and anyone who opens the project in Grip can take the blur off. Treat that file like the panel itself, or move it to the Trash once the video is done."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "What your server has to do",
+				"body": [
+					"Grip stops at the file. It has no list of who watched and no quiz at the end, and who can open the video depends on the folder you put it in.",
+					"It can’t give you permission, either. Whoever is responsible for that panel should know you’re recording it.",
+					"If it turns out the tool isn’t that secret, [a link is quicker](use/onboard-a-new-hire)."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Does the video go through your servers?",
+				"answer": "Only if you make a share link. Without one, it stays on your Mac until you copy it somewhere. Grip goes online for a few other things, such as usage stats, and [this table](use/record-what-cannot-leave) has all of them."
+			},
+			{
+				"question": "What do I do when the panel changes?",
+				"answer": "Record that one job again and swap the file. That’s a good reason to make one short video per job."
+			},
+			{
+				"question": "Does the team need Grip to watch?",
+				"answer": "No. It’s an ordinary MP4. You’re the only one who needs the Mac, with Apple silicon and macOS 15 or later."
+			}
+		],
+		"related": [
+			"features/video-blur",
+			"guides/how-to-blur-part-of-a-video-on-mac",
+			"use/onboard-a-new-hire"
+		],
+		"audiences": [
+			"privacy-first-teams",
+			"docs-writers"
+		],
+		"close": "Record the first job today"
+	},
+	"send-a-private-link": {
+		"title": "Send a video only the client should open",
+		"description": "Send a client a screen recording from your Mac with a private video link. See that it was opened, and delete the link when you’re done.",
+		"lede": "“Can we see it today?” Sure they can. But you don’t want the client’s video sitting in a public folder until the end of time. Make a private link. They click it and watch, with nothing to install. You see that somebody opened it. After 90 days the link stops working, even if you’ve forgotten all about it.",
+		"updated": "2026-12-27",
+		"sections": [
+			{
+				"id": "steps",
+				"title": "Private first, then the link",
+				"body": [
+					{
+						"steps": [
+							"When you’ve stopped recording, click **Edit** on the card. Don’t click **Link** there. The first link of a recording is the open kind, with no key in it.",
+							"Click **Share** at the top of the editor.",
+							"Under Visibility, pick **Private link**.",
+							"The first time, click **Sign in** and sign in to bestboy.dev in your browser.",
+							"Click **Create link**. Grip makes the video and puts the link on your clipboard.",
+							"Paste it into your message. You don’t have to wait for the upload."
+						]
+					},
+					"The name of the project goes up as the title. If yours is called “acme v3 their logo is ugly”, rename it first."
+				]
+			},
+			{
+				"id": "private",
+				"title": "What private means here",
+				"body": [
+					"A private link has a key at the end. Your own team can open the video, and so can whoever has the whole link. The client doesn’t need an account or a password.",
+					"So the link is the secret. Send it to one person, and not to a channel with forty people in it. If they forward it, it opens for the next person as well."
+				]
+			},
+			{
+				"id": "oops",
+				"title": "If you already sent the open one",
+				"body": [
+					"Go back to **Share** in that project and change Visibility to **Private link**. The old link stops working, and a new one with a key is on your clipboard. Send them that.",
+					"The next link to this video copies the newest one you have, so it’s private too, even from the card or after a restart. If you delete the private one, an older link to the video counts, and that one may be open. If none is left, or the newest link’s upload failed, Grip goes by what came last: a link you made, even one to the project itself, or a pick in Visibility. So look at Visibility before you make the next one."
+				]
+			},
+			{
+				"id": "after",
+				"title": "After they’ve seen it",
+				"body": [
+					"Open **Share** again and you’ll find the number of views, without your team’s own. It’s a number and not a name, so it can’t tell you if it was the client or the client’s boss.",
+					"They can also leave [a comment on the exact second](features/share-links). When the project is over, click **Delete link**, and nobody can open it anymore."
+				]
+			},
+			{
+				"id": "limits",
+				"title": "When a link is the wrong thing",
+				"body": [
+					"The video is uploaded to bestboy.dev. If your contract says it can’t be on anyone else’s server, [hand over a file](use/record-what-cannot-leave).",
+					"A link can’t stop somebody from filming their own screen, either. If a name in there would hurt, [blur it](features/video-blur) before you share.",
+					"While Grip is in early access, you get 25 uploads a month, up to 2 GB each."
+				]
+			}
+		],
+		"faq": [
+			{
+				"question": "Can the link live longer than 90 days?",
+				"answer": "No, there’s no setting for that. If they need to keep the video, export the MP4 and send it."
+			},
+			{
+				"question": "Can they see the parts I cut?",
+				"answer": "Not in a video. The Share menu has a second tab called Project, and that one sends the whole recording with your edits on top. What you cut is in there, and what’s under a blur, and every key you typed, except in password fields. Stay on Video."
+			},
+			{
+				"question": "I found a mistake. Can I swap the video?",
+				"answer": "Not for one you recorded yourself. Fix it, delete the old link so nobody watches the wrong cut, and look at Visibility in **Share**. If that was the project’s only link, it still says **Private link**. If you’ve made others, it may not, so pick it again. Then make the new one."
+			}
+		],
+		"related": [
+			"features/share-links",
+			"use/send-a-product-demo",
+			"guides/screen-recorders-with-share-links"
+		],
+		"audiences": [
+			"privacy-first-teams",
+			"sales",
+			"designers"
+		],
+		"close": "Send it while they’re still asking"
+	}
+}

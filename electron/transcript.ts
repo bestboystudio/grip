@@ -27,9 +27,11 @@ import { readProject, updateProject } from './projects.ts'
 import { begin, track } from './work.ts'
 import { detectLanguage, isFiller, spoken } from '../src/engine/transcript/index.ts'
 import type { Project, Sources, Transcript } from '../src/shared/project.ts'
+import { bytes, t } from '../src/shared/i18n.ts'
+import { localized } from '../src/shared/messages.ts'
 
 // NVIDIA Parakeet TDT 0.6B v3, int8 ONNX export, pinned to a revision so the checksums hold.
-const MODEL_URL = 'https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx/resolve/8f23f0c03c8761650bdb5b40aaf3e40d2c15f1ce/'
+const MODEL_URL = 'https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx/resolve/96a516af41686ac16739edcdf3f3292d8cab5789/'
 const MODEL_FILES: ModelFile[] = [
   { name: 'encoder-model.int8.onnx', size: 652183999, sha256: '6139d2fa7e1b086097b277c7149725edbab89cc7c7ae64b23c741be4055aff09' },
   { name: 'decoder_joint-model.int8.onnx', size: 18202004, sha256: 'eea7483ee3d1a30375daedc8ed83e3960c91b098812127a0d99d1c8977667a70' },
@@ -70,7 +72,7 @@ export async function download(url: string, f: ModelFile, path: string, signal: 
     alive()
     try {
       const res = await fetch(url, { headers: have ? { Range: `bytes=${have}-` } : {}, signal: either })
-      if (!res.ok || !res.body) throw new Error(`The speech model download failed (HTTP ${res.status}).`)
+      if (!res.ok || !res.body) throw new Error(t('The speech model download failed (HTTP {status}).', { status: String(res.status) }))
       if (have && res.status !== 206) [have, hash] = [0, createHash('sha256')] // no resume support: start over
       let received = have
       await pipeline(
@@ -90,14 +92,14 @@ export async function download(url: string, f: ModelFile, path: string, signal: 
     } catch (err) {
       if (!stall.signal.aborted || signal.aborted) throw err
       log(`[transcript] ${f.name}: the download sent nothing for ${stallMs / 1000} s`)
-      throw new Error('The speech model download stopped responding. Check your internet connection and try again.')
+      throw new Error(t('The speech model download stopped responding. Check your internet connection and try again.'))
     } finally {
       clearTimeout(timer)
     }
   }
   if ((await sizeOf(part)) !== f.size || hash.digest('hex') !== f.sha256) {
     await rm(part, { force: true })
-    throw new Error('The speech model download was damaged. Try again.')
+    throw new Error(t('The speech model download was damaged. Try again.'))
   }
   await rename(part, path)
 }
@@ -166,9 +168,9 @@ async function transcribe(bundle: string, signal: AbortSignal, send: (p: Progres
   signal.throwIfAborted()
   const s = (await readProject(bundle)).sources
   const audio = audioOf(s)
-  if (!audio && !s.takes?.length) throw new Error('This recording has no audio to transcribe.')
+  if (!audio && !s.takes?.length) throw new Error(t('This recording has no audio to transcribe.'))
   const path = audio && inBundle(bundle, audio)
-  if (path && (await sizeOf(path)) < 0) throw new Error(`The recording's audio file is missing (${audio}).`)
+  if (path && (await sizeOf(path)) < 0) throw new Error(t('The recording’s audio file is missing ({file}).', { file: audio! }))
   const dir = (await ensureModel(signal, (received) => send({ phase: 'download', progress: received / MODEL_SIZE, received, total: MODEL_SIZE })))!
   send({ phase: 'transcribe', progress: 0 })
   let transcript: Transcript | null = null
@@ -228,9 +230,9 @@ const hasModel = async () => (await Promise.all(MODEL_FILES.map((f) => sizeOf(jo
 /** One plain-language line for the UI. */
 function reason(err: unknown): string {
   const e = err as NodeJS.ErrnoException
-  if (e?.code === 'ENOSPC') return `Not enough disk space for the speech model (${Math.round(MODEL_SIZE / 1e6)} MB).`
-  if (e instanceof TypeError && /fetch/i.test(e.message)) return 'Could not download the speech model. Check your internet connection and try again.'
-  return e?.message ?? String(err)
+  if (e?.code === 'ENOSPC') return t('Not enough disk space for the speech model ({size}).', { size: bytes(MODEL_SIZE) })
+  if (e instanceof TypeError && /fetch/i.test(e.message)) return t('Could not download the speech model. Check your internet connection and try again.')
+  return localized(e?.message ?? String(err))
 }
 
 /** The bundle's transcript, or null before it was transcribed (electron/agents.ts reads it too). */
@@ -242,7 +244,7 @@ export async function loadTranscript(bundle: string): Promise<Transcript | null>
     return Array.isArray(t?.words) ? t : null
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') return null
-    throw new Error(`Could not read the transcript: ${reason(err)}`)
+    throw new Error(t('Could not read the transcript: {reason}', { reason: reason(err) }))
   }
 }
 
@@ -336,7 +338,7 @@ export function registerTranscript() {
     const name = basename(bundle, '.grip').replace(/[/:]/g, '-')
     const options = {
       defaultPath: join(dirname(bundle), `${name}.${format}`),
-      filters: [{ name: format === 'srt' ? 'SubRip subtitles' : 'WebVTT subtitles', extensions: [format] }],
+      filters: [{ name: format === 'srt' ? t('SubRip subtitles') : t('WebVTT subtitles'), extensions: [format] }],
     }
     const win = BrowserWindow.fromWebContents(e.sender)
     const { canceled, filePath } = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options)
