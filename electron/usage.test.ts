@@ -104,7 +104,7 @@ test('journey markers go once, after delivery, with cohort and days; days count 
   assert.equal(named('month').length, 0)
 })
 
-test('a restart into an update never counts the day: the first real use after it does, with its week and month', async (t) => {
+test('a restart into an update counts no day and marks no return: the first real use after it does both', async (t) => {
   g.userData = scratch(t)
   g.settings = { usageCounts: true, onboarded: true }
   mock.timers.enable({ apis: ['Date'] })
@@ -128,7 +128,7 @@ test('a restart into an update never counts the day: the first real use after it
   usage.count('panel_off_space', { kind: 'update', age_s: 1 })
   await settle()
   assert.deepEqual([named('project_opened').length, named('update_held').length, named('panel_off_space').length], [1, 1, 1])
-  assert.equal(named('day').length, 0)
+  assert.equal(named('day').length + named('returned_week_1').length, 0)
   assert.equal(day(), '2026-11-27')
 
   usage.count('project_opened', { recovered: false }) // the user is back
@@ -136,11 +136,17 @@ test('a restart into an update never counts the day: the first real use after it
   await settle()
   assert.deepEqual(named('day').map((d) => [d!.week_first, d!.month_first]), [['yes', 'no']])
   assert.equal(day(), '2026-11-30')
+  assert.deepEqual(named('returned_week_1'), [{ cohort: '2026-11-27', days: 3 }])
 
   await launch('2026-12-01T03:00', true) // a new month, and another update
   assert.equal(named('day').length, 0)
   await launch('2026-12-01T09:00') // the user's own launch
   assert.deepEqual(named('day').map((d) => [d!.week_first, d!.month_first]), [['no', 'yes']])
+
+  await launch('2026-12-07T03:00', true) // 10 days on
+  assert.equal(named('returned_month_1').length, 0)
+  await launch('2026-12-08T09:00')
+  assert.deepEqual(named('returned_month_1'), [{ cohort: '2026-11-27', days: 11 }])
 })
 
 test('closing onboarding marks where it left, once, with how far the login switch explained itself; finishing marks nothing', async (t) => {

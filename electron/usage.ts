@@ -19,6 +19,7 @@
 // shortcut opens it (`shortcutKind`), as `grip_onboarded` does at the end of setup: never the keys. A launch counts,
 // at login too, but not a restart into an update, nor a project Grip opens by itself (reopened after that restart,
 // or recovered), nor a health count: nobody has to be at the Mac for those, and the first use after them sends the day.
+// Coming back (`returned_week_1`, `returned_month_1`) takes the same use.
 // A login item change Grip did not make (System Settings, or another tool) counts `grip_login_item` with
 // `where: 'system'` once Grip sees it: at each count and every minute while it runs. A person who turns it off
 // there and never opens Grip again still counts, since Grip was running when they did.
@@ -110,7 +111,7 @@ function load(): State {
   return state
 }
 
-/** Count one `grip_<name>` event. Never throws and never waits. `used`: a person did this, so it counts the day. */
+/** Count one `grip_<name>` event. Never throws and never waits. `used`: a person did this, so it counts the day and a return. */
 export function count(name: string, props?: Props, used = !props?.update && !HEALTH.includes(name)) {
   if (FIRSTS[name]) journey(FIRSTS[name], name === 'onboarded' ? setupSeconds() : {})
   if (on()) void send(name, props, accountToken())
@@ -179,12 +180,12 @@ function loginWatch() {
   once('login', 'login_item', { on: now, where: 'system' }, () => (s.login = now))
 }
 
-/** The day's count if a person `used` Grip, the return markers, and every journey marker still due. */
+/** The day's count and the return markers if a person `used` Grip, and every journey marker still due. */
 function daily(used = true) {
   loginWatch()
   const s = load()
   const day = today()
-  if (s.first) {
+  if (used && s.first) {
     const d = daysBetween(s.first, day)
     if (d >= 1 && d <= 7) journey('returned_week_1')
     if (d >= 8 && d <= 30) journey('returned_month_1')
