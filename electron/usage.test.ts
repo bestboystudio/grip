@@ -38,15 +38,15 @@ const settle = () => new Promise((r) => setImmediate(r))
 afterEach(() => mock.timers.reset())
 const { settingsListeners } = await import('./shell/settings.ts')
 let launches = 0
-/** A launch: a fresh module that reads usage.json, then the `launched` count main.ts makes. */
-async function launch(at: string) {
+/** A launch: a fresh module that reads usage.json, then the `launched` count main.ts makes; `update`: a restart into one. */
+async function launch(at: string, update = false) {
   mock.timers.setTime(new Date(at).getTime())
   sent = []
   g.ipc = {}
   settingsListeners.length = 0 // only this launch's module hears a settings change
   const usage = await import(`./usage.ts?launch=${++launches}`)
   usage.registerUsage()
-  usage.count('launched')
+  usage.count('launched', { update })
   await settle()
   return usage
 }
@@ -102,6 +102,45 @@ test('journey markers go once, after delivery, with cohort and days; days count 
   assert.deepEqual(named('day'), [{ week_first: 'yes', month_first: 'yes', age: 'month_1', at_login: true, shortcut: 'taken' }])
   assert.deepEqual(named('returned_month_1'), [{ cohort: '2026-11-09', days: 22 }])
   assert.equal(named('month').length, 0)
+})
+
+test('a restart into an update never counts the day: the first real use after it does, with its week and month', async (t) => {
+  g.userData = scratch(t)
+  g.settings = { usageCounts: true, onboarded: true }
+  mock.timers.enable({ apis: ['Date'] })
+  t.after(() => delete g.atLogin)
+  const day = () => JSON.parse(readFileSync(join(g.userData, 'usage.json'), 'utf8')).day
+  let usage = await launch('2026-11-27T09:00') // a Friday
+  assert.equal(day(), '2026-11-27')
+  up = false
+  usage.count('recorded') // its marker waits
+  await settle()
+  up = true
+
+  g.atLogin = false // turned off in System Settings
+  usage = await launch('2026-11-30T03:00', true) // Monday, nobody there: a new week, the same month
+  assert.deepEqual(named('launched'), [{ update: true }])
+  assert.equal(named('first_recording').length, 1)
+  assert.deepEqual(named('login_item'), [{ on: false, where: 'system' }])
+  // What Grip does by itself after it: the editors it reopens, an update it holds back, a panel off the Space.
+  usage.count('project_opened', { recovered: false }, false)
+  usage.count('update_held', { why: 'settings window open' })
+  usage.count('panel_off_space', { kind: 'update', age_s: 1 })
+  await settle()
+  assert.deepEqual([named('project_opened').length, named('update_held').length, named('panel_off_space').length], [1, 1, 1])
+  assert.equal(named('day').length, 0)
+  assert.equal(day(), '2026-11-27')
+
+  usage.count('project_opened', { recovered: false }) // the user is back
+  usage.count('recorded')
+  await settle()
+  assert.deepEqual(named('day').map((d) => [d!.week_first, d!.month_first]), [['yes', 'no']])
+  assert.equal(day(), '2026-11-30')
+
+  await launch('2026-12-01T03:00', true) // a new month, and another update
+  assert.equal(named('day').length, 0)
+  await launch('2026-12-01T09:00') // the user's own launch
+  assert.deepEqual(named('day').map((d) => [d!.week_first, d!.month_first]), [['no', 'yes']])
 })
 
 test('closing onboarding marks where it left, once, with how far the login switch explained itself; finishing marks nothing', async (t) => {

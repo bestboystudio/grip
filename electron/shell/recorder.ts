@@ -1164,7 +1164,7 @@ export function openProject(path: string, { recovered = false, focus = true, at,
   else if (!focus) reveal(win, false)
   routes.set(win, `#/${route}`)
   closeGracefully(win)
-  if (!offscreen) count('project_opened', { recovered })
+  if (!offscreen) count('project_opened', { recovered }, focus && !recovered) // reopened after an update, or recovered: nobody asked
   return win
 }
 

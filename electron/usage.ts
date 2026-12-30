@@ -15,8 +15,10 @@
 // and with later counts, offline no sooner than a backoff of a minute that doubles to an hour.
 // Every marker carries `cohort` (the local day of the first open) and `days` since it, so only a fresh install has
 // a journey. Closing onboarding before its end marks `setup_left`, with its page and how far the login switch explained itself.
-// `grip_day` counts each active local day, with whether Grip opens at login that day and what kind of shortcut
-// opens it (`shortcutKind`), as `grip_onboarded` does at the end of setup: never the keys.
+// `grip_day` counts each local day a person used Grip, with whether Grip opens at login that day and what kind of
+// shortcut opens it (`shortcutKind`), as `grip_onboarded` does at the end of setup: never the keys. A launch counts,
+// at login too, but not a restart into an update, nor a project Grip opens by itself (reopened after that restart,
+// or recovered), nor a health count: nobody has to be at the Mac for those, and the first use after them sends the day.
 // A login item change Grip did not make (System Settings, or another tool) counts `grip_login_item` with
 // `where: 'system'` once Grip sees it: at each count and every minute while it runs. A person who turns it off
 // there and never opens Grip again still counts, since Grip was running when they did.
@@ -34,6 +36,8 @@ type Props = Record<string, string | number | boolean>
 const SETUP = ['welcome', 'permissions', 'shortcut']
 /** Counts whose first one is a journey marker. */
 const FIRSTS: Record<string, string> = { recorded: 'first_recording', exported: 'first_export', onboarded: 'setup_finished' }
+/** Health counts, which fire with nobody using Grip. */
+const HEALTH = ['panel_off_space', 'update_held']
 /** How far onboarding's login switch explained itself (src/windows/onboarding/LoginSwitch.svelte), in order: showed
  *  its promise, stayed up until Grip signed it, was turned off and said what that costs, was turned back on with
  *  the switch or with that card's Keep it on. */
@@ -106,11 +110,11 @@ function load(): State {
   return state
 }
 
-/** Count one `grip_<name>` event. Never throws and never waits. */
-export function count(name: string, props?: Props) {
+/** Count one `grip_<name>` event. Never throws and never waits. `used`: a person did this, so it counts the day. */
+export function count(name: string, props?: Props, used = !props?.update && !HEALTH.includes(name)) {
   if (FIRSTS[name]) journey(FIRSTS[name], name === 'onboarded' ? setupSeconds() : {})
   if (on()) void send(name, props, accountToken())
-  daily()
+  daily(used)
 }
 
 settingsListeners.push((s, prev) => {
@@ -175,8 +179,8 @@ function loginWatch() {
   once('login', 'login_item', { on: now, where: 'system' }, () => (s.login = now))
 }
 
-/** The day's count, the return markers, and every journey marker still due. */
-function daily() {
+/** The day's count if a person `used` Grip, the return markers, and every journey marker still due. */
+function daily(used = true) {
   loginWatch()
   const s = load()
   const day = today()
@@ -187,7 +191,7 @@ function daily() {
   }
   if (!on()) return
   for (const [marker, props] of Object.entries(s.due)) once(marker, marker, props, () => (delete s.due[marker], s.sent.push(marker)))
-  if (s.day !== day) {
+  if (used && s.day !== day) {
     const props = {
       week_first: !s.day || weekStart(s.day) !== weekStart(day) ? 'yes' : 'no',
       month_first: !s.day || s.day.slice(0, 7) !== day.slice(0, 7) ? 'yes' : 'no',
